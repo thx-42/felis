@@ -18,7 +18,7 @@ const askedSchema = z.object({ key: z.string() });
 
 /** « même personne », « same company », 本人: who a card is, not whom it knows. */
 const identity =
-  /(?:^|\s)(?:meme|same|mism[ao]|gleiche[rs]?|selbe)\s+(?:personne|person|persona|individu|societe|entreprise|agence|organisme|entite|etablissement|company|organi[sz]ation|agency|entity|empresa|entidad|firma|unternehmen)(?:\s|$)|本人|同一/u;
+  /(?:^|\s)(?:meme|same|mism[ao]|gleiche[rs]?|selbe)\s+(?:personne|person|persona|individu|societe|entreprise|agence|organisme|entite|etablissement|company|organi[sz]ation|agency|entity|empresa|entidad|firma|unternehmen)(?:\s|$)|本人|同一(?:人|個人|个人|会社|公司|企業|企业|法人|機関|机构|組織|组织|団体)/u;
 
 export const claimsIdentity = (relation: string) =>
   identity.test(fold(relation));
@@ -40,6 +40,15 @@ export function aboutAnother(
     parties.some((party) => party.name !== item.party && quoted(party.name))
   );
 }
+
+const askedKey = (row: { payload: unknown }) =>
+  askedSchema.safeParse(row.payload).data?.key ?? "";
+
+/** « conjoint », of a « conjoint · Anne » key. */
+const wordOf = (key: string) => fold(key.split(separator)[0] ?? "");
+
+/** « client on the same invoice » neither says nor settles that two people are married. */
+const speaksFor = (said: string, of: string) => isKinTie(said) || !isKinTie(of);
 
 type Tie = {
   key: string;
@@ -86,15 +95,14 @@ function tiesOf(actor: CardActor, cardId: string, others: readonly string[]) {
       and(eq(personQuestion.cardId, cardId), eq(personQuestion.kind, "fact")),
     )
     .all()
-    .filter((row) =>
-      names(askedSchema.safeParse(row.payload).data?.key ?? "", others),
-    );
+    .filter((row) => names(askedKey(row), others));
   const refused = db
     .select({ key: rejectedFact.key })
     .from(rejectedFact)
     .where(eq(rejectedFact.cardId, cardId))
     .all()
-    .some((row) => names(row.key, others));
+    .map((row) => row.key)
+    .filter((key) => names(key, others));
   return { facts, questions, refused };
 }
 
@@ -106,9 +114,6 @@ function tiesOf(actor: CardActor, cardId: string, others: readonly string[]) {
 export function knownTies(actor: CardActor) {
   // One document may say two things of a pair: only earlier ones count.
   const fresh = new Set<string>();
-  // « client on the same invoice » neither says nor settles that two people are married.
-  const speaksFor = (said: string, of: string) =>
-    isKinTie(said) || !isKinTie(of);
   const pair = (from: string, to: Iterable<string>) =>
     [...to].map((id) => `${from}>${id}`);
   const both = (
@@ -130,8 +135,11 @@ export function knownTies(actor: CardActor) {
       item: { party: string; relation: string; confidence: number },
       doubtful: boolean,
     ): boolean {
-      if (pair(cardId, others).some((one) => fresh.has(one))) return false;
       const { mine, theirs } = both(cardId, others, item.party);
+      // Someone said no to these very words: no evidence brings them back.
+      if (mine.refused.some((key) => wordOf(key) === fold(item.relation)))
+        return true;
+      if (pair(cardId, others).some((one) => fresh.has(one))) return false;
       if (!doubtful)
         return mine.facts.some(
           (one) =>
@@ -139,7 +147,7 @@ export function knownTies(actor: CardActor) {
             speaksFor(one.key, item.relation),
         );
       return [mine, ...theirs].some(
-        (one) => one.facts.length || one.questions.length || one.refused,
+        (one) => one.facts.length || one.questions.length || one.refused.length,
       );
     },
     /** A sure tie answers the open questions and replaces the unreviewed guesses. */
@@ -150,7 +158,9 @@ export function knownTies(actor: CardActor) {
     ) {
       const { mine, theirs } = both(cardId, others, item.party);
       for (const { questions } of [mine, ...theirs])
-        for (const { id } of questions)
+        for (const { id } of questions.filter((one) =>
+          speaksFor(item.relation, askedKey(one)),
+        ))
           actor.db
             .delete(personQuestion)
             .where(

@@ -1,5 +1,5 @@
 import { expect, test } from "vitest";
-import { kinVerdict } from "./relations-kin.ts";
+import { isKinTie, kinVerdict } from "./relations-kin.ts";
 
 const born = (date: string) => ({
   company: false,
@@ -26,4 +26,18 @@ test("birth dates say which side of a family tie was meant", () => {
   expect(kinVerdict("enfant", mother, { company: false, facts: [] })).toBe(
     "keep",
   );
+});
+
+test("« sœur » is family; a cleaner, a pupil's parent and a parent company are not", () => {
+  for (const word of ["sœur", "soeur", "Parents", "enfants", "子供", "子ども"])
+    expect(isKinTie(word), word).toBe(true);
+  for (const word of [
+    "femme de ménage",
+    "parent d’élève",
+    "child minder",
+    "parent company",
+  ])
+    expect(isKinTie(word), word).toBe(false);
+  // The teacher is older than the parent of a pupil: nothing is backwards.
+  expect(kinVerdict("parent d’élève", mother, born("12/04/1960"))).toBe("keep");
 });

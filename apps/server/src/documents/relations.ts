@@ -4,7 +4,7 @@ import { z } from "zod";
 import { newId } from "../db/id.ts";
 import { cardFact, documentRelation, personQuestion } from "../db/schema.ts";
 import type { StoredDocument } from "../library/document-note.ts";
-import { maySeeCard, viewerOf } from "../people/card-access.ts";
+import { viewerOf } from "../people/card-access.ts";
 import { writeCardFact } from "../people/card-facts.ts";
 import type { CardActor } from "../people/card-log.ts";
 import { libraryThreshold } from "../people/confidence.ts";
@@ -136,11 +136,10 @@ export function noteRelations(
   const agent = { ...actor, agent: {} };
   const threshold = libraryThreshold(actor.db, actor.workspaceId);
   const ties = knownTies(actor);
-  for (const link of strongest(resolvedRelations(relations, parties, cards))) {
-    const tie = oriented(actor, link, parties, cards);
-    if (!tie) continue;
-    const { item, row, others } = tie;
-    if (!maySeeCard(viewer, row)) continue;
+  const placed = strongest(
+    resolvedRelations(relations, parties, cards),
+  ).flatMap((link) => oriented(actor, viewer, link, parties, { cards, sure }));
+  for (const { item, row, others } of placed) {
     // Below this, the reading itself doubts: it is not worth a question.
     if (item.confidence < minRelationConfidence) continue;
     // « BABOU CHRISTOPHE » about M. BABOU Christophe is no relation at all.

@@ -34,11 +34,33 @@ export const company = (name: string): DocumentParty => ({
 export type LinkScene = {
   db: Database;
   /** Links the parties of one more document; gives the names of their cards. */
-  read(parties: DocumentParty[], relations?: Relation[]): string[];
+  read(
+    parties: DocumentParty[],
+    relations?: Relation[],
+    addedBy?: string,
+  ): string[];
   close(): void;
 };
 
-/** A workspace with its owner, Hugo Vidal, and a reader, on a real database. */
+function addMembers(db: Database, workspaceId: string) {
+  const seats = [
+    ["human", "Hugo Vidal", "owner"],
+    ["reader", "Moka", "member"],
+    ["guest", "Iris Noir", "member"],
+  ] as const;
+  db.insert(member)
+    .values(
+      seats.map(([id, displayName, role]) => ({
+        id,
+        workspaceId,
+        displayName,
+        role,
+      })),
+    )
+    .run();
+}
+
+/** A workspace with its owner Hugo Vidal, a reader and a guest, on a real database. */
 export function linkScene(): LinkScene {
   const folder = mkdtempSync(join(tmpdir(), "felis-link-"));
   const { db, close } = openDatabase(join(folder, "felis.db"));
@@ -53,21 +75,11 @@ export function linkScene(): LinkScene {
       createdAt: new Date(),
     })
     .run();
-  db.insert(member)
-    .values([
-      {
-        id: "human",
-        workspaceId: ws,
-        displayName: "Hugo Vidal",
-        role: "owner",
-      },
-      { id: "reader", workspaceId: ws, displayName: "Moka", role: "member" },
-    ])
-    .run();
+  addMembers(db, ws);
   let count = 0;
   return {
     db,
-    read(parties, relations = []) {
+    read(parties, relations = [], addedBy = "human") {
       count += 1;
       const path = `documents/${count}.pdf`;
       db.insert(documentText)
@@ -94,7 +106,7 @@ export function linkScene(): LinkScene {
           data: [],
           read: null,
           people: [],
-          addedBy: "human",
+          addedBy,
           classifiedBy: "reader",
           notes: [],
           header: {},

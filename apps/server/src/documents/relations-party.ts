@@ -20,7 +20,8 @@ function saysRole(relation: string, role: string | null | undefined) {
   return (
     said === own ||
     said.startsWith(`${own} `) ||
-    (own.startsWith(said) && own.length - said.length <= 2)
+    // Not « employé », prefix of « employeur », nor « assuré » of « assureur ».
+    (own.startsWith(said) && /^(?:e?s|e|a|in)$/u.test(own.slice(said.length)))
   );
 }
 

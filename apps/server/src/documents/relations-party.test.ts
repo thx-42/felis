@@ -69,3 +69,19 @@ test("a spouse given as the bank is the other person the clue names, or nobody",
   ]);
   expect(ends("Compte joint")).toEqual([]);
 });
+
+test("an employee is not told backwards because the other side is the employer", () => {
+  const ends = (relation: string, role: string) =>
+    namedRelations(
+      [{ ...said, relation, partyId: 1, toPartyId: 2 }],
+      [
+        { name: "Paul Roy", kind: "person" as const, role: "salarié" },
+        { name: "Azur SA", kind: "company" as const, role },
+      ],
+      new Map(),
+    ).map((one) => one.party);
+  expect(ends("employé", "employeur")).toEqual(["Paul Roy"]);
+  expect(ends("assuré", "assureur")).toEqual(["Paul Roy"]);
+  expect(ends("empleado", "empleador")).toEqual(["Paul Roy"]);
+  expect(ends("client", "cliente")).toEqual(["Azur SA"]);
+});

@@ -1,17 +1,18 @@
 import type { DocumentParty } from "@felis/shared";
 import { and, eq } from "drizzle-orm";
 import { card, cardFact } from "../db/schema.ts";
+import { type CardViewer, maySeeCard } from "../people/card-access.ts";
 import type { CardActor } from "../people/card-log.ts";
 import { profileOf } from "../people/profile-match.ts";
 import { fold } from "./fold.ts";
 import type { Relation } from "./relations.ts";
 
 const child =
-  /^(?:enfant|fils|fille|child|son|daughter|hij[oa]|kind|sohn|tochter|子|子女|儿子|女儿|息子|娘)(?![\p{L}])/u;
+  /^(?:enfants?|fils|filles?(?! au pair)|child(?! (?:minder|care))|children|sons?|daughters?|hij[oa]s?|kind(?:er)?|sohn|tochter|子|子女|子供|子とも|孩子|儿子|女儿|息子|娘)(?![\p{L}])/u;
 const parent =
-  /^(?:pere|mere|parent|father|mother|padre|madre|vater|mutter|elternteil|父|母|父亲|母亲|親)(?![\p{L}])/u;
+  /^(?:pere|mere|parents?(?! (?:d eleve|company))|father|mother|padres?|madre|vater|mutter|eltern(?:teil)?|父|母|父亲|母亲|親)(?![\p{L}])/u;
 const peer =
-  /^(?:conjointe?|epoux|epouse|mari|femme|spouse|husband|wife|conyuge|espos[oa]|ehepartner(?:in)?|ehemann|ehefrau|配偶|配偶者|丈夫|妻子|夫|妻|frere|soeur|s ur|sibling|brother|sister|herman[oa]|bruder|schwester|兄弟|姐妹|兄弟姉妹)(?![\p{L}])/u;
+  /^(?:conjointe?|epoux|epouse|mari|femme(?! de menage)|spouse|husband|wife|conyuge|espos[oa]|ehepartner(?:in)?|ehemann|ehefrau|配偶|配偶者|丈夫|妻子|夫|妻|freres?|s(?:œ|oe)urs?|siblings?|brothers?|sisters?|herman[oa]s?|bruder|schwester|兄弟|姐妹|兄弟姉妹)(?![\p{L}])/u;
 
 type Fields = Parameters<typeof profileOf>[0];
 export type Side = { company: boolean; facts: Fields };
@@ -48,12 +49,18 @@ export function kinVerdict(
   return (word === child) === mine < theirs ? "swap" : "keep";
 }
 
-/** The card a proposed tie is written on, turned round when its dates say so. */
+/**
+ * The cards a proposed tie is written on: the other party's, or this party's
+ * own when the birth dates say it was told backwards. A turned tie carries the
+ * other card's name, so the uploader must see both; and, as any tie, it is not
+ * written on a card that is still a question (`sure`).
+ */
 export function oriented(
   { db, workspaceId }: CardActor,
+  viewer: CardViewer,
   item: Relation,
   parties: readonly Pick<DocumentParty, "name" | "kind" | "data">[],
-  cards: readonly Set<string>[],
+  { cards, sure }: Record<"cards" | "sure", readonly Set<string>[]>,
 ) {
   const factsOf = (id: string) =>
     db.select().from(cardFact).where(eq(cardFact.cardId, id)).all();
@@ -62,12 +69,13 @@ export function oriented(
       .select()
       .from(card)
       .where(and(eq(card.workspaceId, workspaceId), eq(card.id, id)))
-      .get();
+      .all()
+      .find((row) => maySeeCard(viewer, row));
   const index = (item.partyId ?? 0) - 1;
   const party = parties[index];
   const others = cards[index] ?? new Set<string>();
   const row = cardOf(item.cardId);
-  if (!row || !party) return null;
+  if (!row || !party) return [];
   const verdict = kinVerdict(
     item.relation,
     {
@@ -76,14 +84,13 @@ export function oriented(
     },
     { company: row.kind === "company", facts: factsOf(row.id) },
   );
-  if (verdict === "drop") return null;
-  if (verdict === "keep") return { item, row, others };
+  if (verdict === "drop") return [];
+  if (verdict === "keep") return [{ item, row, others }];
   // The tie holds, told from the other card: write it on the party's own.
-  const own = cardOf([...others][0] ?? "");
-  if (!own) return null;
-  return {
-    item: { ...item, party: row.name, cardId: own.id },
-    row: own,
-    others: new Set([row.id]),
-  };
+  return [...(sure[index] ?? [])].flatMap((id) => {
+    const own = cardOf(id);
+    if (!own) return [];
+    const turned = { ...item, party: row.name, cardId: own.id };
+    return [{ item: turned, row: own, others: new Set([row.id]) }];
+  });
 }
