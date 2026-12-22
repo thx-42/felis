@@ -3,6 +3,7 @@ import {
   DisconnectReason,
   downloadMediaMessage,
   makeWASocket,
+  normalizeMessageContent,
   useMultiFileAuthState,
   type WABrowserDescription,
   type WAMessage,
@@ -31,11 +32,30 @@ type BaileysLength =
   | null
   | undefined;
 
+type BaileysContextInfo = { mentionedJid?: string[] | null } | null;
+
 type BaileysMediaMessage = {
+  contextInfo?: BaileysContextInfo;
   caption?: string | null;
   mimetype?: string | null;
   fileName?: string | null;
   fileLength?: BaileysLength;
+};
+
+type BaileysWrapped = { message?: BaileysContent | null } | null;
+
+export type BaileysContent = {
+  conversation?: string | null;
+  extendedTextMessage?: {
+    text?: string | null;
+    contextInfo?: BaileysContextInfo;
+  } | null;
+  imageMessage?: BaileysMediaMessage | null;
+  documentMessage?: BaileysMediaMessage | null;
+  audioMessage?: BaileysMediaMessage | null;
+  videoMessage?: BaileysMediaMessage | null;
+  documentWithCaptionMessage?: BaileysWrapped;
+  ephemeralMessage?: BaileysWrapped;
 };
 
 export type BaileysRawMessage = {
@@ -48,20 +68,7 @@ export type BaileysRawMessage = {
       }
     | null
     | undefined;
-  message?:
-    | {
-        conversation?: string | null;
-        extendedTextMessage?: {
-          text?: string | null;
-          contextInfo?: { mentionedJid?: string[] | null } | null;
-        } | null;
-        imageMessage?: BaileysMediaMessage | null;
-        documentMessage?: BaileysMediaMessage | null;
-        audioMessage?: BaileysMediaMessage | null;
-        videoMessage?: BaileysMediaMessage | null;
-      }
-    | null
-    | undefined;
+  message?: BaileysContent | null | undefined;
   pushName?: string | null | undefined;
   messageTimestamp?:
     | number
@@ -70,6 +77,16 @@ export type BaileysRawMessage = {
     | null
     | undefined;
 };
+
+/**
+ * WhatsApp wraps some messages in another one: a document sent with a caption,
+ * a disappearing message, a view-once photo. This gives what is inside.
+ */
+export function contentOf(raw: BaileysRawMessage): BaileysContent | undefined {
+  return normalizeMessageContent(raw.message as WAMessage["message"]) as
+    | BaileysContent
+    | undefined;
+}
 
 export type BaileysSocketLike = {
   getBotJid?: () => string | undefined;

@@ -130,7 +130,8 @@
     "summary": "Send {{path}} to this conversation",
     "sent": "File sent · {{name}}",
     "unavailable": "Unable to send. Check the connection and file.",
-    "tooLarge": "File exceeds 20 MiB. Reduce its size."
+    "tooLarge": "File exceeds 20 MiB. Reduce its size.",
+    "notReceived": "I did not receive: {{names}}. I accept files up to 20 MiB, {{limit}} per message. Try again, or add them in felis."
   },
   "people": {
     "welcome": "Got it, {{name}}. You can talk to me here whenever you like.",

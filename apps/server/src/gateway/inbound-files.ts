@@ -1,7 +1,13 @@
-import { uploadMaxBytes } from "@felis/shared";
+import { type Locale, uploadMaxBytes } from "@felis/shared";
 import { storeUpload } from "../chat/uploads.ts";
+import { translate } from "../i18n/i18n.ts";
 import type { GatewayDispatchDeps } from "./dispatch.ts";
-import type { GatewayInboundFile } from "./types.ts";
+import { sendTo } from "./send.ts";
+import type {
+  GatewayAdapter,
+  GatewayInboundFile,
+  GatewayTarget,
+} from "./types.ts";
 
 /** At most this many files of one message are kept. */
 const maxFiles = 10;
@@ -54,17 +60,42 @@ async function keepOne(
  * Files sent from a messaging app become uploads of the conversation, like a
  * file sent in felis: the agent sees them, and keeps them in a library only
  * if it judges them worth it (D-359). A file that cannot be fetched is logged
- * and left out; the message still goes through.
+ * and named in `lost`; the message still goes through.
  */
 export async function storeInboundFiles(
   deps: GatewayDispatchDeps,
   sender: Sender,
   files: readonly GatewayInboundFile[],
-): Promise<string[]> {
+): Promise<{ ids: string[]; lost: string[] }> {
   const ids: string[] = [];
+  const lost = files.slice(maxFiles).map((file) => file.name);
   for (const file of files.slice(0, maxFiles)) {
     const id = await keepOne(deps, sender, file);
-    if (id !== undefined) ids.push(id);
+    if (id === undefined) lost.push(file.name);
+    else ids.push(id);
   }
-  return ids;
+  return { ids, lost };
+}
+
+/** Tells the sender which files never arrived, instead of staying silent. */
+export async function reportLostFiles(
+  deps: GatewayDispatchDeps,
+  adapter: GatewayAdapter,
+  target: GatewayTarget,
+  lost: readonly string[],
+  locale: Locale,
+): Promise<void> {
+  if (lost.length === 0) return;
+  const body = translate(locale, "gateway:files.notReceived", {
+    names: lost.join(", "),
+    limit: maxFiles,
+  });
+  try {
+    await sendTo(adapter, target, body);
+  } catch (error) {
+    deps.logger.warn(
+      { err: error, chatId: target.externalChatId },
+      "Gateway lost files notice failed",
+    );
+  }
 }

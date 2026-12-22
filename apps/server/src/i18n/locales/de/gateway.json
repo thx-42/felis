@@ -130,7 +130,8 @@
     "summary": "{{path}} in diesen Chat senden",
     "sent": "Datei gesendet · {{name}}",
     "unavailable": "Senden fehlgeschlagen. Prüfe Verbindung und Datei.",
-    "tooLarge": "Die Datei ist größer als 20 MiB. Verkleinere sie."
+    "tooLarge": "Die Datei ist größer als 20 MiB. Verkleinere sie.",
+    "notReceived": "Nicht angekommen: {{names}}. Ich nehme Dateien bis 20 MiB an, {{limit}} pro Nachricht. Versuche es erneut oder füge sie in felis hinzu."
   },
   "people": {
     "welcome": "Notiert, {{name}}. Du kannst mir hier jederzeit schreiben.",

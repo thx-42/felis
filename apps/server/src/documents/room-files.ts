@@ -1,5 +1,5 @@
 import { createHash } from "node:crypto";
-import { readFile } from "node:fs/promises";
+import { readFile, stat } from "node:fs/promises";
 import { mentionsSchema } from "@felis/shared";
 import { and, desc, eq, gte, inArray, isNull, lt, or, sql } from "drizzle-orm";
 import type { Logger } from "pino";
@@ -9,7 +9,7 @@ import { channel, message, thread, upload } from "../db/schema.ts";
 import { MAX_DOCUMENT_BYTES } from "../library/document-errors.ts";
 import { publicRoom, settings } from "../library/intake-settings.ts";
 import { extractText, readableMediaType } from "./extract.ts";
-import { isBlankSource, keepText } from "./intake.ts";
+import { isBlankSource, isDamaged, keepText, skipSource } from "./intake.ts";
 
 type Deps = { db: Database; dataDir: string };
 const PAGE_SIZE = 30;
@@ -117,6 +117,57 @@ function filesFor(db: Database, id: string, pairs: Pair[]) {
   });
 }
 
+/** The file as it is on disk now; a restored or repaired file has another one. */
+async function stampOf(path: string): Promise<string> {
+  try {
+    const { size, mtimeMs } = await stat(path);
+    return `${size}:${mtimeMs}`;
+  } catch (error) {
+    if ((error as NodeJS.ErrnoException).code === "ENOENT") return "missing";
+    throw error;
+  }
+}
+
+/**
+ * The text of a room file, or null when it cannot be read. A damaged or
+ * missing one is passed over until it changes, not read again every minute.
+ */
+async function readOnce(
+  id: string,
+  origin: string,
+  dataDir: string,
+  row: typeof upload.$inferSelect,
+  logger?: Pick<Logger, "warn">,
+): Promise<{ text: string; fingerprint: string } | null> {
+  const path = uploadPath(dataDir, row);
+  let attempt: string | undefined;
+  let missing = false;
+  try {
+    const stamp = await stampOf(path);
+    missing = stamp === "missing";
+    attempt = `${row.id}@${stamp}`;
+    if (isBlankSource(id, origin, attempt)) return null;
+    const bytes = await readFile(path);
+    const { mediaType, name } = row;
+    const extracted = await extractText({ bytes, mediaType, name });
+    if (!extracted) return null;
+    const fingerprint = createHash("sha256").update(bytes).digest("hex");
+    return { text: extracted.text, fingerprint };
+  } catch (error) {
+    if (attempt && (missing || isDamaged(error)))
+      skipSource(id, origin, attempt);
+    logger?.warn(
+      {
+        workspaceId: id,
+        fileId: row.id,
+        error: error instanceof Error ? error.name : "unknown",
+      },
+      "room file could not be read",
+    );
+    return null;
+  }
+}
+
 /**
  * Keeps the readable files attached in the chosen public room, as sources of
  * the workspace's feed (D-322). Each leaves with its message.
@@ -141,44 +192,17 @@ export async function collectRoomFiles(
       !readableMediaType(row.mediaType, row.name)
     )
       continue;
-    let result: { text: string; fingerprint: string } | null;
-    try {
-      // A file whose bytes are gone has nothing to read: it is passed over.
-      const bytes = await readFile(uploadPath(dataDir, row));
-
-      const extracted = await extractText({
-        bytes,
-        mediaType: row.mediaType,
-        name: row.name,
-      });
-      result = extracted
-        ? {
-            text: extracted.text,
-            fingerprint: createHash("sha256").update(bytes).digest("hex"),
-          }
-        : null;
-    } catch (error) {
-      logger?.warn(
-        {
-          workspaceId: id,
-
-          fileId: row.id,
-          error: error instanceof Error ? error.name : "unknown",
-        },
-        "room file could not be read",
-      );
-      continue;
-    }
+    const read = await readOnce(id, `room:${room}`, dataDir, row, logger);
     if (settings(db, id)?.config.roomId !== room) return;
-    if (!result) continue;
+    if (!read) continue;
     keepText(
       db,
       id,
       `room:${room}`,
       externalId,
       row.name,
-      result.text,
-      result.fingerprint,
+      read.text,
+      read.fingerprint,
     );
     if (--remaining === 0) return;
   }

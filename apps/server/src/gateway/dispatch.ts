@@ -4,7 +4,6 @@ import { noMentions } from "../chat/mentions.ts";
 import { postMessage } from "../chat/post-message.ts";
 import type { Database } from "../db/database.ts";
 import { gatewayChat, toolCall } from "../db/schema.ts";
-import { AppError } from "../errors.ts";
 import { translate } from "../i18n/i18n.ts";
 import { workspaceLocale } from "../i18n/workspace-locale.ts";
 import { accountRequestReply, isAccountRequest } from "../people/claim.ts";
@@ -18,7 +17,7 @@ import {
   syncRespondingAgent,
 } from "./conversation.ts";
 import { configureDiscord, groupAllowed } from "./group-policy.ts";
-import { storeInboundFiles } from "./inbound-files.ts";
+import { reportLostFiles, storeInboundFiles } from "./inbound-files.ts";
 import { mentionsAsMembers } from "./mentions.ts";
 import { resolveLinkedMember, tryConsumePairing } from "./pairing.ts";
 import { parseApprovalReply, parseCommand } from "./parse-command.ts";
@@ -133,11 +132,12 @@ async function postAndRespond(
   chat: ChatRow,
   linked: Linked,
   msg: GatewayInboundMessage,
+  locale: Locale,
 ): Promise<void> {
   const answering = chat.overrideAgentMemberId ?? connection.agentMemberId;
   if (!answering) return;
   syncRespondingAgent(deps.db, chat, answering);
-  const files = await storeInboundFiles(
+  const { ids: files, lost } = await storeInboundFiles(
     deps,
     {
       memberId: linked.memberId,
@@ -146,6 +146,7 @@ async function postAndRespond(
     },
     msg.files ?? [],
   );
+  await reportLostFiles(deps, adapter, msg, lost, locale);
   if (msg.bodyText.trim() === "" && files.length === 0) return;
   const posted = postMessage(deps.db, {
     threadId: chat.threadId,
@@ -208,6 +209,20 @@ export async function handleInbound(
       verdict,
       locale,
     );
+    if (!msg.files?.length) return;
+    // The word was the decision; its files are a message of their own. Without
+    // a user it answers no waiting run: it would refuse the next ask there.
+    const files = { ...msg, bodyText: "" };
+    const sender = { ...linked, userId: null };
+    await postAndRespond(
+      deps,
+      adapter,
+      connection,
+      chat,
+      sender,
+      files,
+      locale,
+    );
     return;
   }
   const command = parseCommand(msg.bodyText);
@@ -223,7 +238,7 @@ export async function handleInbound(
     await sendToChat(adapter, chat, reply);
     return;
   }
-  await postAndRespond(deps, adapter, connection, chat, linked, msg);
+  await postAndRespond(deps, adapter, connection, chat, linked, msg, locale);
 }
 
 export async function handleApprovalAction(

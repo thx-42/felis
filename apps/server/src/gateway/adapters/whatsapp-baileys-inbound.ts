@@ -1,7 +1,9 @@
 import type { GatewayInboundMessage } from "../types.ts";
-import type {
-  BaileysPort,
-  BaileysRawMessage,
+import {
+  type BaileysContent,
+  type BaileysPort,
+  type BaileysRawMessage,
+  contentOf,
 } from "./whatsapp-baileys-port.ts";
 
 type BaileysMedia = {
@@ -19,10 +21,10 @@ function mediaSize(
   return Number.isFinite(parsed) ? parsed : undefined;
 }
 
-function mediaOf(raw: BaileysRawMessage): BaileysMedia | undefined {
-  const content = raw.message;
-  if (!content) return undefined;
-  const id = raw.key?.id ?? "file";
+function mediaOf(
+  content: BaileysContent,
+  id: string,
+): BaileysMedia | undefined {
   const image = content.imageMessage;
   if (image) {
     return {
@@ -63,13 +65,12 @@ function mediaOf(raw: BaileysRawMessage): BaileysMedia | undefined {
 }
 
 function bodyOf(
-  raw: BaileysRawMessage,
+  content: BaileysContent,
   media: BaileysMedia | undefined,
 ): string {
-  const content = raw.message;
   return (
-    content?.conversation ??
-    content?.extendedTextMessage?.text ??
+    content.conversation ??
+    content.extendedTextMessage?.text ??
     media?.caption ??
     ""
   );
@@ -87,14 +88,20 @@ function bareJid(jid: string): string {
 }
 
 function isBotMentioned(
-  raw: BaileysRawMessage,
+  content: BaileysContent,
   botJid: string | undefined,
 ): boolean {
   if (!botJid) return false;
   const target = bareJid(botJid);
-  const mentioned =
-    raw.message?.extendedTextMessage?.contextInfo?.mentionedJid ?? [];
-  return mentioned.some((jid) => bareJid(jid) === target);
+  // A caption mentions people on the media itself, not on a text message.
+  return [
+    content.extendedTextMessage,
+    content.imageMessage,
+    content.documentMessage,
+    content.videoMessage,
+  ].some((part) =>
+    part?.contextInfo?.mentionedJid?.some((jid) => bareJid(jid) === target),
+  );
 }
 
 /** Maps a raw Baileys message, with or without media, to a Gateway message. */
@@ -107,8 +114,10 @@ export function inboundOf(
   if (!key || key.fromMe === true) return undefined;
   const remoteJid = key.remoteJid;
   if (!remoteJid || remoteJid === "status@broadcast") return undefined;
-  const media = mediaOf(raw);
-  const body = bodyOf(raw, media);
+  const content = contentOf(raw);
+  if (!content) return undefined;
+  const media = mediaOf(content, key.id ?? "file");
+  const body = bodyOf(content, media);
   if (body.trim().length === 0 && !media) return undefined;
   const isGroup = remoteJid.endsWith("@g.us");
   return {
@@ -118,7 +127,7 @@ export function inboundOf(
     externalLabel: raw.pushName ?? undefined,
     bodyText: body,
     isGroup,
-    mentionedBot: !isGroup || isBotMentioned(raw, botJid),
+    mentionedBot: !isGroup || isBotMentioned(content, botJid),
     sentAt: sentAtOf(raw),
     ...(media === undefined
       ? {}

@@ -1,7 +1,7 @@
 import { readFile } from "node:fs/promises";
 import { uploadPath, type uploadRows } from "../chat/uploads.ts";
 import { extractText, readableMediaType } from "../documents/extract.ts";
-import { AppError } from "../errors.ts";
+import { isDamaged } from "../documents/intake.ts";
 
 type Sent = ReturnType<typeof uploadRows>[number];
 
@@ -33,9 +33,8 @@ export async function sentDocumentText(
     });
     text = extracted?.text.trim() ? extracted.text.slice(0, textMax) : "";
   } catch (error) {
-    if (error instanceof AppError && error.code === "DOCUMENT_UNREADABLE")
-      return null;
-    throw error;
+    if (!isDamaged(error)) throw error;
+    text = "";
   }
   const [oldest] = texts.keys();
   if (texts.size >= kept && oldest !== undefined) texts.delete(oldest);

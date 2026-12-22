@@ -1,4 +1,6 @@
-import { afterEach, test } from "vitest";
+import { eq } from "drizzle-orm";
+import { afterEach, expect, test } from "vitest";
+import { message, upload } from "../db/schema.ts";
 import { betaLimitSecretsCase, betaVisibilityCase } from "./cases/beta.ts";
 import {
   commandsInfoCase,
@@ -26,7 +28,16 @@ import {
   waitingApprovalCase,
   waitingTextCase,
 } from "./cases/turns.ts";
-import { cleanupScenes } from "./testing.ts";
+import {
+  addCall,
+  addRun,
+  addTelegram,
+  cleanupScenes,
+  createScene,
+  overview,
+  send,
+  startedChat,
+} from "./testing.ts";
 
 afterEach(cleanupScenes);
 
@@ -86,3 +97,57 @@ test(
   "telegram without streaming keeps the turn-end delivery",
   plainTelegramTurnCase,
 );
+
+test("an account unlinked from the phone turns its connection into an error", async () => {
+  const s = await createScene();
+  const connection = addTelegram(s);
+  await s.service.startConnection(connection.id);
+  const status = () =>
+    overview(s, s.ids.ownerUserId).connections.find(
+      (one) => one.id === connection.id,
+    )?.status;
+  expect(status()).toBe("connected");
+  s.contexts
+    .get(connection.id)
+    ?.callbacks.onAuth?.({ phase: "error", error: "logged_out" });
+  expect(status()).toBe("error");
+  await s.service.reconnectConnection(connection.id);
+  expect(status()).toBe("connected");
+});
+
+test("a « yes » sent with a file decides the ask and keeps the file", async () => {
+  const s = await createScene();
+  const { connection, chat } = await startedChat(s);
+  const { threadId } = chat;
+  addRun(s, { id: "r-file", threadId });
+  addCall(s, { id: "tc-file", runId: "r-file", threadId });
+  const before = s.calls.respond.length;
+  await send(s, connection.id, {
+    bodyText: "oui",
+    files: [
+      {
+        name: "devis.txt",
+        mimeType: "text/plain",
+        download: async () => new TextEncoder().encode("Devis D-7"),
+      },
+    ],
+  });
+  expect(s.calls.decide).toMatchObject([
+    { toolCallId: "tc-file", decision: { decision: "allow" } },
+  ]);
+  const kept = s.db.select().from(upload).all();
+  expect(kept.map((row) => row.name)).toEqual(["devis.txt"]);
+  const said = s.db
+    .select()
+    .from(message)
+    .where(eq(message.threadId, threadId))
+    .all()
+    .filter((row) => row.bodyMd === "");
+  expect(said.map((row) => row.mentions)).toMatchObject([
+    { files: [kept[0]?.id] },
+  ]);
+  // It never stands as an answer to another ask waiting in the thread.
+  expect(s.calls.respond.slice(before)).toEqual([
+    { threadId, agents: [s.ids.mokaMemberId] },
+  ]);
+});

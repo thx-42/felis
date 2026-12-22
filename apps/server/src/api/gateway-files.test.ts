@@ -21,7 +21,8 @@ afterEach(() => server?.cleanup());
 
 const bytes = (text: string) => new TextEncoder().encode(text);
 
-test("a file alone becomes a message with its upload; a too large one is left out", async () => {
+/** Josette, linked to a Telegram connection whose messages are recorded. */
+async function linkedJosette() {
   const built = await createGatewayApp();
   server = built.server;
   gateway = built.gateway;
@@ -55,6 +56,12 @@ test("a file alone becomes a message with its upload; a too large one is left ou
     externalMessageId: "m1",
     bodyText: added.code,
   });
+  const sent = built.fakes.get(telegram.id)?.sent ?? [];
+  return { telegram, added, base, sent };
+}
+
+test("a file alone becomes a message with its upload; a too large one is left out", async () => {
+  const { telegram, added, base, sent } = await linkedJosette();
   let fetched = 0;
   await gateway.handleInbound(telegram.id, {
     ...base,
@@ -93,4 +100,23 @@ test("a file alone becomes a message with its upload; a too large one is left ou
     .all();
   expect(kept.map((row) => row.name)).toEqual(["courrier.txt"]);
   expect(said[0]?.mentions).toMatchObject({ files: [kept[0]?.id] });
+  expect(sent.at(-1)?.bodyText).toContain("film.mp4");
+});
+
+test("a file that cannot be fetched, alone in its message, gets an answer", async () => {
+  const { telegram, base, sent } = await linkedJosette();
+  await gateway.handleInbound(telegram.id, {
+    ...base,
+    externalMessageId: "m2",
+    bodyText: "",
+    files: [
+      {
+        name: "photo.jpg",
+        download: async () => {
+          throw new Error("expired");
+        },
+      },
+    ],
+  });
+  expect(sent.at(-1)?.bodyText).toContain("photo.jpg");
 });

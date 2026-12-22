@@ -5337,3 +5337,17 @@ sauf si on le dit ou si l'agent demande et qu'on accepte.
   « non lisible »), pour qu'il sache ce que c'est. Le texte lu est gardé en mémoire (50 fichiers) : la
   conversation entière est relue à chaque tour, un PDF scanné ne repasse pas à l'OCR. Un fichier
   abîmé reste « non lisible » et n'empêche pas l'agent de répondre.
+
+## D-360 — Fichiers illisibles, fichiers perdus et connexions muettes (2026-12-22, revue de #109 à #121)
+
+- **Un fichier abîmé n'est lu qu'une fois** par démarrage : scanner, fichiers de salon et fichiers
+  envoyés dans une conversation. La clé suit le contenu (empreinte, ou taille et date sur le
+  disque) : un fichier corrigé est relu. Le scanner garde aussi l'empreinte de chaque fichier
+  déjà vu, pour ne pas relire tout le dossier chaque minute. Rien en base : un redémarrage retente.
+- **Un fichier de messagerie qui n'arrive pas est dit** à l'expéditeur (trop gros, plus de dix,
+  téléchargement raté), au lieu d'un silence. Un « oui » ou « non » envoyé avec un fichier décide,
+  puis le fichier entre dans la conversation comme un message à part.
+- **WhatsApp** : les messages enveloppés (document avec légende, message éphémère, vue unique)
+  sont ouverts avec `normalizeMessageContent` de Baileys ; une mention dans une légende compte.
+- **État** : une connexion jamais démarrée est un avertissement, une bêta en attente de Meta est
+  « éteinte », un compte WhatsApp délié depuis le téléphone est une erreur. Avant, tout était vert.

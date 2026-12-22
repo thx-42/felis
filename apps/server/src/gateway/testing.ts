@@ -1,3 +1,4 @@
+import { dirname } from "node:path";
 import {
   type CreateGatewayConnection,
   type GatewayConnection,
@@ -201,7 +202,7 @@ export async function createScene(
     db,
     vault,
     logger,
-    dataDir: database.filePath,
+    dataDir: dirname(database.filePath),
     origin: testOrigin,
     runs,
     factories,

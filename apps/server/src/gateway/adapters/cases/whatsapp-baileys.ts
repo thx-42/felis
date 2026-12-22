@@ -145,6 +145,51 @@ export async function baileysMessagesCase(): Promise<void> {
   expect(fake.stopped).toBe(true);
 }
 
+export async function baileysWrappedCase(): Promise<void> {
+  const made = await createTestContext({ network: "whatsapp", mode: "qr" });
+  const fake = fakeBaileys({ registered: true });
+  const adapter = createWhatsAppBaileysAdapter(made.context, {
+    createPort: () => ({
+      ...fake.port,
+      getBotJid: () => "336:4@s.whatsapp.net",
+    }),
+  });
+  await adapter.start();
+  const jid = "33612345678@s.whatsapp.net";
+  fake.emitMessages([
+    {
+      key: { id: "w-1", remoteJid: jid },
+      message: {
+        documentWithCaptionMessage: {
+          message: {
+            documentMessage: { caption: "Ma facture", fileName: "f.pdf" },
+          },
+        },
+      },
+    },
+    {
+      key: { id: "w-2", remoteJid: jid },
+      message: { ephemeralMessage: { message: { conversation: "Coucou" } } },
+    },
+    {
+      key: { id: "w-3", remoteJid: "120363@g.us", participant: jid },
+      message: {
+        imageMessage: {
+          caption: "@felis regarde",
+          contextInfo: { mentionedJid: ["336@s.whatsapp.net"] },
+        },
+      },
+    },
+  ]);
+  await tick();
+  expect(made.messages).toMatchObject([
+    { bodyText: "Ma facture", files: [{ name: "f.pdf" }] },
+    { bodyText: "Coucou" },
+    { bodyText: "@felis regarde", isGroup: true, mentionedBot: true },
+  ]);
+  await adapter.stop();
+}
+
 export async function baileysFileCase(): Promise<void> {
   const made = await createTestContext({
     network: "whatsapp",

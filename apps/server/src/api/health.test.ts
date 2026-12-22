@@ -89,6 +89,43 @@ test("an admin sees a gateway error with masked facts and a failed sensor", asyn
   });
 });
 
+test("a connection that never started is not shown as working", async () => {
+  server = await createSignedInApp();
+  const { ws, agentMemberId } = await workspaceWithAgent(server);
+  const add = (status: "disconnected" | "beta_pending" | "connected") => {
+    const id = newId();
+    const at = new Date();
+    server.db
+      .insert(gatewayConnection)
+      .values({
+        id,
+        workspaceId: ws,
+        network: "telegram",
+        name: status,
+        agentMemberId,
+        status,
+        createdAt: at,
+        updatedAt: at,
+      })
+      .run();
+  };
+  add("disconnected");
+  add("beta_pending");
+  add("connected");
+  const { report } = await adminReport(ws);
+  const states = report.items
+    .filter((item) => item.group === "gateway")
+    .map((item) => [item.name, item.status, item.code]);
+  expect(states).toHaveLength(3);
+  expect(states).toEqual(
+    expect.arrayContaining([
+      ["disconnected", "warn", "GATEWAY_NOT_STARTED"],
+      ["beta_pending", "off", "BETA_PENDING"],
+      ["connected", "ok", null],
+    ]),
+  );
+});
+
 test("a plain member is refused", async () => {
   server = await createSignedInApp();
   const { ws } = await workspaceWithAgent(server);

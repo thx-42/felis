@@ -97,6 +97,12 @@ function callbacksFor(
     },
     onAuth: (auth) => {
       state.authStates.set(connectionId, auth);
+      // The account was unlinked from the phone: nothing will arrive any more.
+      if (auth.phase === "error")
+        updateStatus(db, connectionId, {
+          status: "error",
+          lastError: auth.error ?? null,
+        });
     },
   };
 }
