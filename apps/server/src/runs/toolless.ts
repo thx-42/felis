@@ -13,6 +13,7 @@ import { claudeOptions } from "./claude-options.ts";
 import { followClaude } from "./claude-stream.ts";
 import { claudeServer } from "./claude-tools.ts";
 import { threadOpened, turnFailure } from "./codex-run.ts";
+import { codexSchema } from "./codex-schema.ts";
 import { runCodexTurn } from "./codex-turn.ts";
 import type { ExecuteDeps } from "./execute.ts";
 import { withApiKey } from "./toolless-api-key.ts";
@@ -208,7 +209,7 @@ async function withCodex(asker: Asker): Promise<unknown> {
         threadId: started.thread.id,
         text: asker.message,
         effort: undefined,
-        outputSchema: z.toJSONSchema(asker.schema),
+        outputSchema: codexSchema(asker.schema),
       },
       turnFailure(pool, source.id, asker.timeZone, asker.locale),
     );
