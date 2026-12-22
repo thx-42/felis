@@ -5364,3 +5364,11 @@ Un numéro annoncé par SIRET, SIREN, RCS ou TVA sur la même ligne, et de la bo
 clair au modèle et dans les fiches : il est public et c'est le meilleur indice pour reconnaître une
 entreprise. Un SIRET respecte la clé des cartes bancaires, il était donc masqué comme une carte. Le
 reste du masquage (IBAN, cartes, comptes) ne change pas.
+
+## D-368 — La lecture connaît la date du jour et sait quoi retenir (2026-12-22)
+
+La consigne de lecture donne la date du jour et fixe cinq règles : la date est celle d'émission
+(fin de période pour un bulletin ou un relevé) ; le premier montant relevé est celui qui engage ;
+les parties sont l'émetteur, le destinataire et les personnes concernées, pas les commerçants d'un
+relevé ni les noms d'une liste ; un relevé, un bulletin ou une liste ne crée pas d'évènement ; une
+échéance passée depuis plus d'un an ne propose pas de suivi.
