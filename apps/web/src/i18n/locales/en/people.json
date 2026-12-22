@@ -115,5 +115,10 @@
     "dismiss": "No need",
     "replyPlaceholder": "Or reply in your own words…",
     "send": "Send"
+  },
+  "connect": {
+    "button": "Connect to an agent",
+    "title": "Connect {{name}} to an agent",
+    "hint": "{{name}} joins the workspace with this role, without a felis account. You get a code they send the agent from their messaging app."
   }
 }

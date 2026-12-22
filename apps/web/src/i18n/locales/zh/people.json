@@ -115,5 +115,10 @@
     "dismiss": "不需要",
     "replyPlaceholder": "或用你自己的话回复…",
     "send": "发送"
+  },
+  "connect": {
+    "button": "连接到智能体",
+    "title": "将 {{name}} 连接到智能体",
+    "hint": "{{name}} 将以此角色加入工作区，无需 felis 账户。你会得到一个代码，由其通过即时通讯发给智能体。"
   }
 }

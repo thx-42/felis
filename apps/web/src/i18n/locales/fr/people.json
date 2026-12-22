@@ -116,5 +116,10 @@
     "dismiss": "Pas besoin",
     "replyPlaceholder": "Ou réponds avec tes mots…",
     "send": "Envoyer"
+  },
+  "connect": {
+    "button": "Connecter à un agent",
+    "title": "Connecter {{name}} à un agent",
+    "hint": "{{name}} devient membre du workspace avec ce rôle, sans compte felis. Tu reçois un code qu’elle envoie à l’agent depuis sa messagerie."
   }
 }
