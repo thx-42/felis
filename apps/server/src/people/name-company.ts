@@ -109,21 +109,28 @@ export function companyClues(
     generic: false,
   };
   if (!left.length || !right.length) return none;
-  // « Belle Vue » and « Bellevue »: the same letters once the spaces are gone.
-  const joined = (words: string[]) => [...words.join("")].sort().join("");
   // « S.G.E. » is the acronym written out in « Société Générale d'Entretien SGE ».
   const acronym = (short: string[], long: string[]) =>
     short.length > 1 &&
     short.every((word) => word.length === 1) &&
     long.length > 1 &&
     long.includes(short.join(""));
+  const shorter =
+    (shortens(left, right) && left) || (shortens(right, left) && right);
+  // « MMA » is also « Moto Monde Aquitaine »: three letters alone only ask.
+  if (shorter && shorter.length === 1 && shorter[0]?.length === 3)
+    return {
+      ...none,
+      clues: [clue("name", "person", Math.log2(Math.max(size, 4)) + 1)],
+      reasons: ["initial"],
+    };
+  // « Belle Vue » is « Bellevue » without its space; « FAC » is not « CAF ».
   if (
     normalizedPartyName(input) === normalizedPartyName(candidate) ||
-    joined(left) === joined(right) ||
+    left.join("") === right.join("") ||
     acronym(left, right) ||
     acronym(right, left) ||
-    shortens(left, right) ||
-    shortens(right, left)
+    shorter
   )
     return {
       ...none,
