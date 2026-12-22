@@ -11,6 +11,7 @@ import {
 } from "@felis/shared";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { useEffect, useRef, useState } from "react";
+import { leaveIfSignedOut } from "../auth/leave-if-signed-out.ts";
 import { api } from "../lib/api.ts";
 import type { SendOptions } from "./send-flow.tsx";
 import { threadQuery } from "./thread-query.ts";
@@ -74,7 +75,7 @@ function useWorkspaceEvents(
     source.onerror = () => {
       hadError = true;
       if (source.readyState === EventSource.CLOSED) {
-        void queryClient.invalidateQueries({ queryKey: ["me"] });
+        void leaveIfSignedOut();
       }
     };
     source.onmessage = (message) => {

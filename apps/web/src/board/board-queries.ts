@@ -12,7 +12,12 @@ import {
   type UpdateCard,
   type UpdateColumn,
 } from "@felis/shared";
-import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
+import {
+  useIsMutating,
+  useMutation,
+  useQuery,
+  useQueryClient,
+} from "@tanstack/react-query";
 import { api } from "../lib/api.ts";
 
 const root = (workspaceId: string) =>
@@ -31,6 +36,9 @@ export const cardKey = (workspaceId: string, cardId: string) => [
   cardId,
 ];
 
+/** Changes on their way to a board: it is not polled meanwhile. */
+const changeKey = (workspaceId: string) => ["board-change", workspaceId];
+
 /** The boards of the workspace, « Général » first (D-133). */
 export function useBoards(workspaceId: string) {
   return useQuery({
@@ -45,6 +53,8 @@ export function useBoard(
   boardId: string | undefined,
   archived = false,
 ) {
+  // A poll answered before a move is saved would put the card back.
+  const changing = useIsMutating({ mutationKey: changeKey(workspaceId) }) > 0;
   return useQuery({
     queryKey: boardKey(workspaceId, boardId ?? "", archived),
     queryFn: () =>
@@ -53,7 +63,7 @@ export function useBoard(
         boardSchema,
       ),
     enabled: boardId !== undefined,
-    refetchInterval: 3_000,
+    refetchInterval: changing ? false : 3_000,
   });
 }
 
@@ -126,6 +136,7 @@ function columnRequest(workspaceId: string, change: ColumnChange) {
 export function useChangeColumn(workspaceId: string) {
   const queryClient = useQueryClient();
   return useMutation({
+    mutationKey: changeKey(workspaceId),
     mutationFn: (change: ColumnChange) => columnRequest(workspaceId, change),
     onSuccess: (board: Board) =>
       queryClient.setQueryData(boardKey(workspaceId, board.id), board),
@@ -157,6 +168,7 @@ function cardRequest(workspaceId: string, change: CardChange) {
 export function useChangeCard(workspaceId: string) {
   const queryClient = useQueryClient();
   return useMutation({
+    mutationKey: changeKey(workspaceId),
     mutationFn: (change: CardChange) => cardRequest(workspaceId, change),
     onSuccess: (card) => {
       queryClient.setQueryData(cardKey(workspaceId, card.id), card);

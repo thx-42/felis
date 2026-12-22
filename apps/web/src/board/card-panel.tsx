@@ -14,6 +14,7 @@ import { CardGoal } from "../goals/card-goal.tsx";
 import { useOrg } from "../org/org-queries.ts";
 import { errorText } from "../settings/errors.ts";
 import { CloseIcon } from "../ui/close-icon.tsx";
+import { DialogFocus } from "../ui/dialog-focus.tsx";
 import { Select } from "../ui/select.tsx";
 import {
   useBoard,
@@ -219,19 +220,6 @@ function useKeptDescription(onClose: () => void) {
   return { report, dismiss, onEscape };
 }
 
-function usePanelFocus(panel: { current: HTMLElement | null }) {
-  useEffect(() => {
-    const previous =
-      document.activeElement instanceof HTMLElement
-        ? document.activeElement
-        : null;
-    panel.current?.focus();
-    return () => {
-      previous?.focus();
-    };
-  }, [panel]);
-}
-
 /** A card's detail, over the board, closing on the veil, × or Escape (D-132). */
 export function CardPanel({
   workspaceId,
@@ -253,9 +241,7 @@ export function CardPanel({
   const change = useChangeCard(workspaceId);
   const comment = useChangeCard(workspaceId);
   const remove = useDeleteCard(workspaceId);
-  const panel = useRef<HTMLElement>(null);
   const kept = useKeptDescription(onClose);
-  usePanelFocus(panel);
   const error = card.error ?? change.error ?? comment.error ?? remove.error;
   return (
     <>
@@ -266,50 +252,50 @@ export function CardPanel({
         onClick={kept.dismiss}
         className="absolute inset-0 z-10 cursor-default bg-bg/70"
       />
-      <aside
-        ref={panel}
-        tabIndex={-1}
-        role="dialog"
-        aria-modal="true"
-        aria-label={t("board.card.panel")}
-        onKeyDown={(event) => {
-          if (event.key !== "Escape") return;
-          event.stopPropagation();
-          kept.onEscape();
-        }}
-        className="pop absolute inset-y-0 right-0 z-20 flex w-[min(640px,100%)] flex-col rounded-l-lg rounded-r-none border-r-0 bg-panel focus-visible:outline-none"
-      >
-        {card.data ? (
-          <PanelContent
-            workspaceId={workspaceId}
-            card={card.data}
-            columns={board.data?.columns ?? []}
-            members={members}
-            groups={groups}
-            change={change}
-            comment={comment}
-            remove={remove}
-            error={error}
-            onClose={onClose}
-            onGoal={onGoal}
-            onDescriptionEdit={kept.report}
-          />
-        ) : (
-          <header className="flex items-center gap-2 px-6 py-4">
-            <p className="t3 min-w-0 flex-1 text-[13px]">
-              {card.error ? errorText(card.error) : t("board.card.loading")}
-            </p>
-            <button
-              type="button"
-              aria-label={t("board.card.close")}
-              onClick={onClose}
-              className="icon-btn"
-            >
-              <CloseIcon />
-            </button>
-          </header>
-        )}
-      </aside>
+      <DialogFocus>
+        <aside
+          role="dialog"
+          aria-modal="true"
+          aria-label={t("board.card.panel")}
+          onKeyDown={(event) => {
+            if (event.key !== "Escape") return;
+            event.stopPropagation();
+            kept.onEscape();
+          }}
+          className="pop absolute inset-y-0 right-0 z-20 flex w-[min(640px,100%)] flex-col rounded-l-lg rounded-r-none border-r-0 bg-panel focus-visible:outline-none"
+        >
+          {card.data ? (
+            <PanelContent
+              workspaceId={workspaceId}
+              card={card.data}
+              columns={board.data?.columns ?? []}
+              members={members}
+              groups={groups}
+              change={change}
+              comment={comment}
+              remove={remove}
+              error={error}
+              onClose={onClose}
+              onGoal={onGoal}
+              onDescriptionEdit={kept.report}
+            />
+          ) : (
+            <header className="flex items-center gap-2 px-6 py-4">
+              <p className="t3 min-w-0 flex-1 text-[13px]">
+                {card.error ? errorText(card.error) : t("board.card.loading")}
+              </p>
+              <button
+                type="button"
+                aria-label={t("board.card.close")}
+                onClick={onClose}
+                className="icon-btn"
+              >
+                <CloseIcon />
+              </button>
+            </header>
+          )}
+        </aside>
+      </DialogFocus>
     </>
   );
 }
