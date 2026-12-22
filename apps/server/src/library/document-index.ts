@@ -8,8 +8,15 @@ import { and, eq } from "drizzle-orm";
 import { z } from "zod";
 import type { Database } from "../db/database.ts";
 import { documentText } from "../db/schema.ts";
-import type { StoredDocument } from "./document-note.ts";
-import { type LibraryTarget, libraryKey } from "./note-file.ts";
+import { type StoredDocument, storedDocumentOf } from "./document-note.ts";
+import {
+  type LibraryTarget,
+  libraryKey,
+  libraryRoot,
+  type NoteContent,
+  serializeNoteContent,
+  writeNoteContent,
+} from "./note-file.ts";
 
 type DatabaseWithClient = Database & { $client: BetterSqlite3.Database };
 
@@ -139,6 +146,21 @@ export function indexDocument(
         doc.notes.length,
       );
   })();
+}
+
+/** Saves a new header; the notes and words under it stay as they are on disk. */
+export async function writeDocumentHeader(
+  deps: { db: Database; dataDir: string },
+  target: LibraryTarget,
+  path: string,
+  content: NoteContent,
+): Promise<void> {
+  await writeNoteContent(
+    libraryRoot(deps.dataDir, target),
+    path,
+    serializeNoteContent(content.header, content.body),
+  );
+  indexDocument(deps.db, target, storedDocumentOf(path, content));
 }
 
 function queryTerms(query: string): string[] {

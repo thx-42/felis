@@ -2,8 +2,8 @@ import { stat } from "node:fs/promises";
 import type { LibraryGraph, Note, NoteLink, NoteSummary } from "@felis/shared";
 import { z } from "zod";
 import { AppError } from "../errors.ts";
+import { assertNotDocuments } from "./documents-folder.ts";
 import { changingLibrary } from "./library-lock.ts";
-import { assertNotDocuments } from "./note-errors.ts";
 import {
   deleteNoteFile,
   invalid,
@@ -129,8 +129,8 @@ export function writeNote(
   target: LibraryTarget,
   input: Writing,
 ): Promise<NoteSummary> {
-  assertNotDocuments(input.path);
   return changingLibrary(dataDir, target, async () => {
+    await assertNotDocuments(libraryRoot(dataDir, target), input.path);
     const saved = await write(dataDir, target, input);
     if (!saved) throw invalid("noteWriteFailed", { path: input.path });
     return saved;
@@ -157,8 +157,8 @@ export function appendNote(
   input: { path: string; content: string; by: string },
 ): Promise<NoteSummary> {
   const { path, content, by } = input;
-  assertNotDocuments(path);
   return changingLibrary(dataDir, target, async () => {
+    await assertNotDocuments(libraryRoot(dataDir, target), path);
     // Again if it was edited outside felis (Obsidian, a sync) meanwhile.
     for (let attempt = 0; attempt < 3; attempt += 1) {
       const before = await contentOrNone(dataDir, target, path);
@@ -181,10 +181,11 @@ export function deleteNote(
   target: LibraryTarget,
   path: string,
 ): Promise<void> {
-  assertNotDocuments(path);
-  return changingLibrary(dataDir, target, () =>
-    deleteNoteFile(libraryRoot(dataDir, target), path),
-  );
+  return changingLibrary(dataDir, target, async () => {
+    const root = libraryRoot(dataDir, target);
+    await assertNotDocuments(root, path);
+    await deleteNoteFile(root, path);
+  });
 }
 
 export async function noteGraph(

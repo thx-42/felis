@@ -13,19 +13,17 @@ import {
   type ReadingFollowUp,
   recordFollowUpForReading,
 } from "../follow-ups/store.ts";
-import { ensureDocumentTables, indexDocument } from "./document-index.ts";
 import {
-  companionContent,
-  parseDocumentNotes,
-  storedDocumentOf,
-} from "./document-note.ts";
+  ensureDocumentTables,
+  indexDocument,
+  writeDocumentHeader,
+} from "./document-index.ts";
+import { storedDocumentOf } from "./document-note.ts";
 import { changingLibrary } from "./library-lock.ts";
 import {
   type LibraryTarget,
   libraryKey,
-  libraryRoot,
   readNoteContent,
-  writeNoteContent,
 } from "./note-file.ts";
 
 export type DocumentDeps = { db: Database; dataDir: string };
@@ -77,17 +75,7 @@ export function completeDocumentExtraction(
       .run();
     const content = await readNoteContent(deps.dataDir, target, path);
     const header = { ...content.header, read: extracted.method };
-    const notes = parseDocumentNotes(content.body);
-    await writeNoteContent(
-      libraryRoot(deps.dataDir, target),
-      path,
-      companionContent(header, notes),
-    );
-    indexDocument(
-      deps.db,
-      target,
-      storedDocumentOf(path, { ...content, header }),
-    );
+    await writeDocumentHeader(deps, target, path, { ...content, header });
   });
 }
 
@@ -192,16 +180,7 @@ export function applyDocumentReading(
       people: linked.people,
       classified_by: reading.readerMemberId,
     };
-    await writeNoteContent(
-      libraryRoot(deps.dataDir, target),
-      path,
-      companionContent(header, stored.notes),
-    );
-    indexDocument(
-      deps.db,
-      target,
-      storedDocumentOf(path, { ...content, header }),
-    );
+    await writeDocumentHeader(deps, target, path, { ...content, header });
     const addedBy = stored.addedBy;
     if (reading.followUp !== null && addedBy !== null) {
       recordFollowUpForReading(deps, target, path, {
@@ -211,4 +190,24 @@ export function applyDocumentReading(
       });
     }
   });
+}
+
+/** Inserts the initial pending row for a newly created document. */
+export function insertPendingDocument(
+  db: Database,
+  scope: string,
+  path: string,
+): void {
+  db.insert(documentText)
+    .values({
+      libraryKey: scope,
+      path,
+      status: "pending",
+      text: null,
+      method: null,
+      pages: 0,
+      addedAt: new Date(),
+      readAt: null,
+    })
+    .run();
 }

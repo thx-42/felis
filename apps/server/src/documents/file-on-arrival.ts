@@ -27,9 +27,9 @@ type Arrival = {
  * library. The workspace library is read by every member, so a file sent
  * anywhere else stays in its thread until someone adds it there by hand.
  */
-function arrivalTarget(db: Database, file: Arrival): LibraryTarget | null {
-  if (!isOwnPrivateThread(db, file.threadId)) return null;
-  const agentMemberId = threadPlace(db, file.threadId)?.channel
+function arrivalTarget(db: Database, threadId: string): LibraryTarget | null {
+  if (!isOwnPrivateThread(db, threadId)) return null;
+  const agentMemberId = threadPlace(db, threadId)?.channel
     .principalAgentMemberId;
   const seat = agentMemberId ? seatOf(db, agentMemberId) : undefined;
   return seat?.ownerUserId ? { kind: "agent", id: seat.agentId } : null;
@@ -79,26 +79,19 @@ type ArrivalDeps = {
   logger?: Logger | undefined;
 };
 
-async function fileOnArrival(deps: ArrivalDeps, file: Arrival): Promise<void> {
-  if (!readableMediaType(file.mediaType, file.name)) return;
-  try {
-    const target = arrivalTarget(deps.db, file);
-    if (target === null) return;
-    await addDocument({ db: deps.db, dataDir: deps.dataDir }, target, {
-      name: file.name,
-      mediaType: file.mediaType,
-      bytes: file.bytes,
-      source: "conversation",
-      addedBy: file.senderMemberId,
-      people: threadPeople(deps.db, file, deps.masker),
-    });
-  } catch (error) {
-    if (!deps.logger) throw error;
-    deps.logger.error(
-      { err: error, threadId: file.threadId, name: file.name },
-      "could not file a conversation upload in the library",
-    );
-  }
+async function fileOnArrival(
+  deps: ArrivalDeps,
+  target: LibraryTarget,
+  file: Arrival,
+): Promise<void> {
+  await addDocument({ db: deps.db, dataDir: deps.dataDir }, target, {
+    name: file.name,
+    mediaType: file.mediaType,
+    bytes: file.bytes,
+    source: "conversation",
+    addedBy: file.senderMemberId,
+    people: threadPeople(deps.db, file, deps.masker),
+  });
 }
 
 /** Named in an earlier message of the thread: filed then, if at all. */
@@ -132,30 +125,42 @@ export async function fileSentUploads(
   sent: { threadId: string; messageId: string; authorMemberId: string },
   uploadIds: readonly string[],
 ): Promise<void> {
-  const rows =
-    uploadIds.length === 0
-      ? []
-      : deps.db
-          .select()
-          .from(upload)
-          .where(
-            and(
-              inArray(upload.id, [...new Set(uploadIds)]),
-              eq(upload.threadId, sent.threadId),
-              eq(upload.memberId, sent.authorMemberId),
-            ),
-          )
-          .all();
+  if (uploadIds.length === 0) return;
+  const target = arrivalTarget(deps.db, sent.threadId);
+  if (target === null) return;
+  const rows = deps.db
+    .select()
+    .from(upload)
+    .where(
+      and(
+        inArray(upload.id, [...new Set(uploadIds)]),
+        eq(upload.threadId, sent.threadId),
+        eq(upload.memberId, sent.authorMemberId),
+      ),
+    )
+    .all();
   for (const row of rows) {
     if (row.memberId === null) continue;
+    if (!readableMediaType(row.mediaType, row.name)) continue;
     if (sentBefore(deps.db, sent.threadId, sent.messageId, row.id)) continue;
-    await fileOnArrival(deps, {
-      threadId: sent.threadId,
-      senderMemberId: row.memberId,
-      workspaceId: row.workspaceId,
-      name: row.name,
-      mediaType: row.mediaType,
-      bytes: new Uint8Array(await readFile(uploadPath(deps.dataDir, row))),
-    });
+    try {
+      const bytes = new Uint8Array(
+        await readFile(uploadPath(deps.dataDir, row)),
+      );
+      await fileOnArrival(deps, target, {
+        threadId: sent.threadId,
+        senderMemberId: row.memberId,
+        workspaceId: row.workspaceId,
+        name: row.name,
+        mediaType: row.mediaType,
+        bytes,
+      });
+    } catch (error) {
+      if (!deps.logger) throw error;
+      deps.logger.error(
+        { err: error, threadId: sent.threadId, name: row.name },
+        "could not file a conversation upload in the library",
+      );
+    }
   }
 }
