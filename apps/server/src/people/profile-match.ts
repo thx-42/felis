@@ -34,7 +34,7 @@ const months = new Map(
 );
 
 /** « 14/03/1981 », « 14 mars 1981 à Lyon » and « March 14, 1981 » are 1981-03-14. */
-function dateIn(folded: string): string | undefined {
+export function dateIn(folded: string): string | undefined {
   const day = (one = "") => one.padStart(2, "0");
   const iso = /(?<!\d)(\d{4}) (\d\d) (\d\d)(?!\d)/u.exec(folded);
   const numeric = /(?<!\d)(\d{1,2}) (\d{1,2}) (\d{4})(?!\d)/u.exec(folded);

@@ -15,6 +15,7 @@ import {
   type ToollessDeps,
 } from "../runs/toolless.ts";
 import { maskFinancial } from "./object-clues.ts";
+import { ownDate } from "./own-date.ts";
 import { omittedPeople, repairParties } from "./party-repair.ts";
 import { askAgainIfCut, whenProviderAnswers } from "./provider-pause.ts";
 import { readingContext } from "./reading-context.ts";
@@ -152,6 +153,7 @@ export function createReadingAgent(deps: ReaderDeps): ReadingAgent {
     return {
       reading: {
         ...parsed,
+        date: ownDate(parsed.date, parsed.data),
         parties,
         relations: namedRelations(parsed.relations, parties, ids),
         type: parsed.type.trim(),

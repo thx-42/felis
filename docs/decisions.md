@@ -5508,3 +5508,9 @@ l’identique est désormais choisie, sauf si le fichier prouve le contraire (na
 sécurité sociale, SIREN) ou donne un identifiant de l’autre. Un lien ne s’écrit plus sur une fiche
 qui n’est encore qu’une question : s’il n’est dit nulle part ailleurs, il manque jusqu’à une relecture
 du fichier. Une réponse coupée avant la fin est redemandée une fois.
+
+## D-382 — Un papier sans date prend celle où il commence à compter (2026-12-22)
+
+Le modèle relevait « Date d’ouverture des droits » d’une carte Vitale mais laissait le papier sans
+date ; trois formulations de la consigne n’y ont rien changé. Le code reprend la date d’émission, de
+délivrance, d’ouverture des droits ou de début de validité déjà lue, sans aucun token.
