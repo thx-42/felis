@@ -5416,3 +5416,14 @@ l’organisme qui délivre le papier.
 
 Un lien ne joint jamais une partie à sa propre fiche : la consigne dit quelle fiche viser (sur 300
 lectures rejouées, 117 paires distinctes au lieu de 100, 4 liens de famille faux au lieu de 9).
+
+
+
+Un mot de famille (« conjoint », « enfant »…) dit d’une entreprise est écarté ; quand les dates de
+naissance contredisent le sens du lien, il est écrit sur l’autre fiche.
+
+## D-376 — Une validité qui finit un jour appelle un rappel (2026-12-22)
+
+Sans réflexion, la lecture ne proposait plus de renouveler la carte d’identité (2034) ni l’assurance
+auto (2027). La consigne le demande pour toute fin de validité à venir ; sur les 15 papiers concernés,
+les deux rappels reviennent.
