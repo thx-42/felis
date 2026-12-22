@@ -38,6 +38,8 @@ export type ToollessAsk = {
   temperature?: number | undefined;
   /** With an API key, returns an answer that misses the schema instead of failing: the caller repairs it. */
   lenient?: boolean | undefined;
+  /** With an API key, asks the model to answer without reasoning first. */
+  quick?: boolean | undefined;
 };
 
 /** The tool Claude Code answers through when a turn has an output format. */

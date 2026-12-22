@@ -5351,3 +5351,12 @@ sauf si on le dit ou si l'agent demande et qu'on accepte.
   sont ouverts avec `normalizeMessageContent` de Baileys ; une mention dans une légende compte.
 - **État** : une connexion jamais démarrée est un avertissement, une bêta en attente de Meta est
   « éteinte », un compte WhatsApp délié depuis le téléphone est une erreur. Avant, tout était vert.
+
+## D-361 — Lecture des fichiers sans raisonnement (2026-12-22)
+
+Une lecture par clé d'API demande `reasoning_effort: "none"`, et se refait sans ce réglage si le
+modèle le refuse (erreur 400). Remplir une fiche à partir d'un texte n'a pas besoin de
+raisonnement : sur `deepseek-v4.1-flash`, il faisait passer un fichier de 5 s à 30 s en moyenne et
+multipliait les jetons de sortie par six, à contenu équivalent sur les champs comparés. Le chat et
+les autres appels ne changent pas. Une valeur hors format ne fait plus perdre la lecture : seuls le
+champ ou l'entrée fautifs sont vidés.

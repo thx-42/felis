@@ -100,6 +100,7 @@ export function createReadingAgent(
       schema: modelReadingSchema,
       temperature: 0,
       lenient: true,
+      quick: true,
       locale,
       signal: AbortSignal.timeout(120_000),
     });

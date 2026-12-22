@@ -16,28 +16,48 @@ function answerFormat({ schema, locale }: Asker): string {
   });
 }
 
-function refusesTemperature(error: unknown): boolean {
+function refuses(error: unknown, setting: RegExp): boolean {
   return (
     APICallError.isInstance(error) &&
     error.statusCode === 400 &&
-    /temperature/iu.test(`${error.message} ${error.responseBody ?? ""}`)
+    setting.test(`${error.message} ${error.responseBody ?? ""}`)
   );
 }
 
+/** What a request may ask of a model, each dropped when the model refuses it. */
+type Settings = { temperature?: number | undefined; quick: boolean };
+
 export async function withApiKey(asker: Asker): Promise<unknown> {
-  if (asker.temperature === undefined) return askApiKey(asker, undefined);
-  try {
-    return await askApiKey(asker, asker.temperature);
-  } catch (error) {
-    // Some models only run at their own temperature: ask once more without one.
-    if (!refusesTemperature(error)) throw error;
-    return askApiKey(asker, undefined);
+  const settings: Settings = {
+    temperature: asker.temperature,
+    quick: asker.quick ?? false,
+  };
+  for (;;) {
+    try {
+      return await askApiKey(asker, settings);
+    } catch (error) {
+      // Some models only run at their own temperature, or cannot stop reasoning.
+      if (
+        settings.temperature !== undefined &&
+        refuses(error, /temperature/iu)
+      ) {
+        settings.temperature = undefined;
+      } else if (settings.quick && refuses(error, /reasoning|effort/iu)) {
+        settings.quick = false;
+      } else throw error;
+    }
   }
 }
 
+/** Filling a form from a text needs no reasoning, which is slow and paid. */
+const noReasoning = {
+  openaiCompatible: { reasoningEffort: "none" },
+  openai: { reasoningEffort: "none" },
+};
+
 async function askApiKey(
   asker: Asker,
-  temperature: number | undefined,
+  { temperature, quick }: Settings,
 ): Promise<unknown> {
   const { deps, source } = asker;
   const preset = apiKeyPresetSchema.parse(source.preset);
@@ -57,6 +77,7 @@ async function askApiKey(
       output: Output.object({ schema: asker.schema }),
       abortSignal: asker.signal,
       ...(temperature === undefined ? {} : { temperature }),
+      ...(quick ? { providerOptions: noReasoning } : {}),
     });
     recordProviderUsage(deps.db, asker.named.id, result.totalUsage);
     return result.output;
