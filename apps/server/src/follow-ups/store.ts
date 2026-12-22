@@ -7,7 +7,11 @@ import { documentText, followUp, member } from "../db/schema.ts";
 import { workspaceOfLibrary } from "../library/document-people.ts";
 import { type LibraryTarget, libraryKey } from "../library/note-file.ts";
 import { documentNameOf } from "./events.ts";
-import { isGroundedFollowUp, isValidDueDate } from "./grounding.ts";
+import {
+  isGroundedFollowUp,
+  isStaleFollowUp,
+  isValidDueDate,
+} from "./grounding.ts";
 
 export type FollowUpRow = typeof followUp.$inferSelect;
 
@@ -164,6 +168,7 @@ export function recordFollowUpForReading(
     followUp: ReadingFollowUp;
     addedBy: string | null;
     readerMemberId: string;
+    documentDate?: string | null;
   },
 ): void {
   const addedBy = input.addedBy;
@@ -196,6 +201,10 @@ export function recordFollowUpForReading(
     return;
   }
   if (proposal.title === "" || !isGroundedFollowUp(proposal)) return;
+  if (isStaleFollowUp(proposal.dueDate, input.documentDate ?? null)) {
+    retireFollowUps(deps.db, open);
+    return;
+  }
   if (previous) {
     updateProposal(deps.db, previous, proposal);
     retireFollowUps(deps.db, open.slice(1));

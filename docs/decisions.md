@@ -5351,3 +5351,9 @@ sauf si on le dit ou si l'agent demande et qu'on accepte.
   sont ouverts avec `normalizeMessageContent` de Baileys ; une mention dans une légende compte.
 - **État** : une connexion jamais démarrée est un avertissement, une bêta en attente de Meta est
   « éteinte », un compte WhatsApp délié depuis le téléphone est une erreur. Avant, tout était vert.
+
+## D-365 — Pas de suite à faire pour un vieux papier (2026-12-22)
+
+Quand le document date de plus d'un an et n'annonce aucune échéance à venir, aucune suite n'est
+proposée, même avec une adresse de réponse ou une question. Importer quinze ans de papiers ne doit
+pas remplir « Aujourd'hui ». Sans date lue, rien ne change. Le document reste cherchable.
