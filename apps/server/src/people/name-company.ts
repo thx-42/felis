@@ -79,6 +79,20 @@ export function normalizedPartyName(value: string): string {
   return [...companyWords(value)].sort().join(" ");
 }
 
+/** « CPAM du Rhône » writes short what « Caisse primaire … du Rhône » spells. */
+function shortens(short: string[], long: string[]): boolean {
+  return short.some((word) => {
+    const span = word.length;
+    if (span < 3 || long.length < span) return false;
+    return long.some((_, start) => {
+      const run = long.slice(start, start + span);
+      if (run.map((one) => one[0]).join("") !== word) return false;
+      const rest = long.toSpliced(start, span, word);
+      return [...rest].sort().join(" ") === [...short].sort().join(" ");
+    });
+  });
+}
+
 export function companyClues(
   input: string,
   candidate: string,
@@ -107,7 +121,9 @@ export function companyClues(
     normalizedPartyName(input) === normalizedPartyName(candidate) ||
     joined(left) === joined(right) ||
     acronym(left, right) ||
-    acronym(right, left)
+    acronym(right, left) ||
+    shortens(left, right) ||
+    shortens(right, left)
   )
     return {
       ...none,
