@@ -328,5 +328,13 @@
     "discordOffline": "Discord に接続できません。ボットのトークンを確認し、Discord ポータルで Message Content Intent を有効にして再試行してください。",
     "imessageDiskAccess": "felis はこの Mac のメッセージを読み取れません",
     "imessageDiskAccessHint": "リンクした Mac で「システム設定」›「プライバシーとセキュリティ」›「フルディスクアクセス」を開き、felis をオンにしてからアプリを再起動してください。その間に届いたメッセージは後で届きます。"
+  },
+  "card": {
+    "title": "{{network}} から話しかける · {{agent}} が返事をします",
+    "connect": "接続",
+    "connecting": "接続中…",
+    "linked": "接続しました：「{{name}}」が返事をします。",
+    "failed": "接続を開始できませんでした：Gateway 設定または状態ページでトークンを確認してください。",
+    "gone": "この接続は削除されました。"
   }
 }

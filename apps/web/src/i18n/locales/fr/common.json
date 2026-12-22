@@ -18,5 +18,11 @@
     "home": "Retour à l’accueil"
   },
   "language": "Langue",
-  "choose": "Choisir…"
+  "choose": "Choisir…",
+  "showcase": {
+    "title": "Pas dans la démo",
+    "body": "Cette action n’est pas disponible dans la démo : ici, rien n’est enregistré. Installe Felis pour la faire pour de vrai.",
+    "install": "Installer Felis",
+    "close": "Continuer la démo"
+  }
 }

@@ -1,5 +1,6 @@
 import {
   addPersonSchema,
+  connectCardSchema,
   memberClaimedSchema,
   memberClaimPreviewSchema,
   memberClaimSchema,
@@ -8,6 +9,7 @@ import {
 import { type Context, Hono } from "hono";
 import type { Database } from "../db/database.ts";
 import { AppError } from "../errors.ts";
+import { connectCard } from "../people/card-connect.ts";
 import { claimMember, previewClaim } from "../people/claim.ts";
 import { addPerson, newPersonCode } from "../people/members.ts";
 import type { SessionEnv } from "./session.ts";
@@ -44,6 +46,20 @@ export function peopleMemberRoutes(db: Database) {
           newPersonCode(asker(context), param(context, "memberId")),
         ),
       ),
+    )
+    .post(
+      "/workspaces/:ws/people-cards/:cardId/connect",
+      jsonBody(connectCardSchema),
+      (context) =>
+        context.json(
+          personCodeSchema.parse(
+            connectCard(
+              asker(context),
+              param(context, "cardId"),
+              context.req.valid("json").roleId,
+            ),
+          ),
+        ),
     )
     .post("/member-claims/preview", jsonBody(memberClaimSchema), (context) =>
       context.json(

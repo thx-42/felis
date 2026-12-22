@@ -3,14 +3,19 @@ import { and, eq, isNull } from "drizzle-orm";
 import { z } from "zod";
 import type { Database } from "../db/database.ts";
 import { newId } from "../db/id.ts";
-import { cardFact, member, personQuestion } from "../db/schema.ts";
+import {
+  cardFact,
+  documentRelation,
+  member,
+  personQuestion,
+} from "../db/schema.ts";
 import { translate } from "../i18n/i18n.ts";
 import { workspaceLocale } from "../i18n/workspace-locale.ts";
 import { isPeopleAdmin } from "./card-access.ts";
 import { type CardActor, logCardChange } from "./card-log.ts";
 import type { CardRow, QuestionRow } from "./card-rows.ts";
 
-const factPayloadSchema = z.object({
+export const factPayloadSchema = z.object({
   key: z.string().min(1).max(100),
   value: z.string().min(1).max(2_000),
   source: z.string().min(1).max(300),
@@ -42,11 +47,15 @@ export function recipientsFor(
   return [...new Set([...person, ...admins])];
 }
 
-/** A doubtful fact writes no fact: it becomes a question for the person and admins. */
+/**
+ * A doubtful fact writes no fact: it becomes a question for the person and
+ * admins, and whoever else knows (the one who brought the document, D-306).
+ */
 export function askFact(
   actor: CardActor,
   cardRow: CardRow,
   input: AddPersonCardFact,
+  alsoAsk: readonly string[] = [],
 ): QuestionRow {
   const locale = workspaceLocale(actor.db, actor.workspaceId);
   const payload: FactPayload = {
@@ -71,7 +80,12 @@ export function askFact(
     kind: "fact",
     payload,
     question,
-    recipientIds: recipientsFor(actor.db, actor.workspaceId, cardRow),
+    recipientIds: [
+      ...new Set([
+        ...recipientsFor(actor.db, actor.workspaceId, cardRow),
+        ...alsoAsk,
+      ]),
+    ],
     answer: null,
     answeredByMemberId: null,
     askedByMemberId: actor.memberId,
@@ -97,10 +111,11 @@ export function writeFactFromAnswer(
   now: Date,
 ): void {
   const payload = factPayloadSchema.parse(row.payload);
+  const factId = newId();
   actor.db
     .insert(cardFact)
     .values({
-      id: newId(),
+      id: factId,
       cardId: cardRow.id,
       key: payload.key,
       value: payload.value,
@@ -111,6 +126,16 @@ export function writeFactFromAnswer(
       addedAt: now,
       confirmed: true,
     })
+    .run();
+  actor.db
+    .update(documentRelation)
+    .set({ factId, questionId: null })
+    .where(
+      and(
+        eq(documentRelation.questionId, row.id),
+        eq(documentRelation.libraryKey, actor.workspaceId),
+      ),
+    )
     .run();
   logCardChange(actor, {
     objectId: cardRow.id,

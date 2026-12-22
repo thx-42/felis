@@ -13,7 +13,8 @@
     "unsupportedNetwork": "felis no admite esta mensajería.",
     "bridgeAuthFailed": "El puente de iMessage rechazó la autenticación: comprueba el token del Mac en felis.",
     "webhookSignatureInvalid": "La firma del webhook no es válida: comprueba el secreto del webhook en Meta y en felis.",
-    "betaAdapterPending": "El adaptador de este Agente de WhatsApp está a la espera de la documentación de Meta: usa otro método de WhatsApp mientras tanto."
+    "betaAdapterPending": "El adaptador de este Agente de WhatsApp está a la espera de la documentación de Meta: usa otro método de WhatsApp mientras tanto.",
+    "cardApplied": "Esta mensajería ya se configuró desde esta tarjeta."
   },
   "pairing": {
     "confirmed": "✅ Hecho: {{name}} te reconoce en esta cuenta. Puedes hablarle aquí.",
@@ -138,5 +139,9 @@
   },
   "mentions": {
     "unlinked": "(persona no vinculada a felis)"
+  },
+  "card": {
+    "created": "La conexión {{network}} «{{name}}» está creada e iniciada. Falta enviar al bot, en privado, el código de emparejamiento que muestra la tarjeta.",
+    "failed": "La conexión {{network}} «{{name}}» está creada pero no pudo iniciarse (token rechazado o mensajería inaccesible). Ayuda al humano a comprobar el token en los ajustes de Gateway o en la página Estado."
   }
 }

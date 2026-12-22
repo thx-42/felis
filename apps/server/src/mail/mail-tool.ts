@@ -74,6 +74,9 @@ function sendingAccount(db: Database, workspaceId: string) {
   throw new AppError("MAIL_CANNOT_SEND", "runs:model.mail.noAccount");
 }
 
+/** All files of one mail: they grow by a third on the way, and Gmail stops at 25 MB. */
+const MAX_ATTACHMENTS_MB = 15;
+
 async function attachmentsOf(
   deps: ExecuteDeps,
   job: Job,
@@ -85,6 +88,7 @@ async function attachmentsOf(
   const target = libraryTargetOf({ ...job, db: deps.db });
   const scope = docScopeNow();
   const files: OutgoingMail["attachments"] = [];
+  let totalBytes = 0;
   for (const path of paths) {
     if (!(await mayOpenDocument({ ...where, target }, scope, path))) {
       throw new AppError("FORBIDDEN", "runs:model.mail.noFile", {
@@ -92,6 +96,12 @@ async function attachmentsOf(
       });
     }
     const file = await readDocumentFile(where, target, path);
+    totalBytes += file.bytes.byteLength;
+    if (totalBytes > MAX_ATTACHMENTS_MB * 1024 * 1024) {
+      throw new AppError("DOCUMENT_TOO_LARGE", "runs:model.mail.tooHeavy", {
+        params: { limit: MAX_ATTACHMENTS_MB },
+      });
+    }
     files.push({
       filename: file.name,
       content: file.bytes,

@@ -14,10 +14,20 @@ export const usage = {
   outputTokens: { total: 3, text: 3, reasoning: undefined },
 };
 
+type ReadingData = {
+  key: string;
+  value: string;
+  where: string;
+  group?: string | null;
+  highlight?: boolean;
+};
+
 export type ReadingParty = {
   name: string;
   kind: "person" | "company";
-  data: { key: string; value: string; where: string }[];
+  role?: string | null;
+  data: ReadingData[];
+  about?: { text: string; fromKnowledge: boolean; confidence: number } | null;
 };
 
 export type ReadingFollowUp = {
@@ -26,22 +36,45 @@ export type ReadingFollowUp = {
   dueConfidence: number;
   replyTo: string | null;
   replyConfidence: number;
+  question?: string | null;
+  draft?: "prepare" | "offer" | "none";
 };
 
 export type Reading = {
+  title?: string | null;
   type: string;
   date: string | null;
   summary: string;
-  data: { key: string; value: string; where: string }[];
+  data: ReadingData[];
   parties: ReadingParty[];
   followUp: ReadingFollowUp | null;
+  /** What the model answers when asked for a reply; without it, it fails. */
+  draftText?: string;
 };
 
+/** Only the draft request has a schema with that one field. */
+const asksDraft = (prompt: unknown) =>
+  JSON.stringify(prompt).includes(String.raw`\"required\":[\"draft\"]`);
+
 /** The model both chats (Moka's introduction) and reads library files. */
-export function readingModel(reply: Reading) {
+export function readingModel({ draftText, ...reply }: Reading) {
+  const reading = JSON.stringify({
+    ...reply,
+    parties: reply.parties.map((p) => ({
+      ...p,
+      data: p.data.map((f) => ({ confidence: 80, ...f })),
+    })),
+  });
   return new MockLanguageModelV4({
-    doGenerate: async () => ({
-      content: [{ type: "text", text: JSON.stringify(reply) }],
+    doGenerate: async ({ prompt }) => ({
+      content: [
+        {
+          type: "text",
+          text: asksDraft(prompt)
+            ? JSON.stringify({ draft: draftText })
+            : reading,
+        },
+      ],
       finishReason: { unified: "stop", raw: "stop" },
       usage,
       warnings: [],

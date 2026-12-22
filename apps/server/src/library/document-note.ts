@@ -8,14 +8,28 @@ import {
 import { z } from "zod";
 import { invalidDocument } from "./document-errors.ts";
 import type { NoteContent } from "./note-file.ts";
-import { serializeNoteContent } from "./note-header.ts";
 
 export type DocumentSource = "upload" | "conversation" | "messaging" | "email";
+
+const storedPartySchema = z.object({
+  name: z.string(),
+  kind: z.enum(["person", "company"]),
+  data: z.array(documentDataSchema).optional(),
+  role: z.string().nullable(),
+  about: z.string().nullable(),
+});
+/** A party as the file's header keeps it: its part here and what it is. */
+export type StoredParty = z.infer<typeof storedPartySchema>;
 
 /** The companion note's parsed reading, before it becomes API shapes. */
 export type StoredDocument = {
   path: string;
   name: string;
+  /** Its readable title; null before the agent read it. */
+  title: string | null;
+  /** True once a human renamed it: a new reading keeps their title. */
+  titleByHuman: boolean;
+  parties: StoredParty[];
   mediaType: string;
   type: string | null;
   date: string;
@@ -35,6 +49,9 @@ export type StoredDocument = {
 
 const headerSchema = z.object({
   file: z.string().optional(),
+  title: z.string().nullable().optional(),
+  title_by_human: z.boolean().optional(),
+  parties: z.array(storedPartySchema).optional(),
   media_type: z.string().optional(),
   type: z.string().nullable().optional(),
   date: z.string().optional(),
@@ -116,6 +133,9 @@ export function storedDocumentOf(
   return {
     path,
     name: header.file ?? path.slice("documents/".length),
+    title: header.title ?? null,
+    titleByHuman: header.title_by_human === true,
+    parties: header.parties ?? [],
     mediaType: header.media_type ?? "application/octet-stream",
     type: header.type ?? null,
     date: header.date ?? "",
@@ -129,13 +149,6 @@ export function storedDocumentOf(
     notes: parseDocumentNotes(content.body),
     header: content.header,
   };
-}
-
-export function companionContent(
-  header: Record<string, unknown>,
-  notes: readonly DocumentNote[],
-): string {
-  return serializeNoteContent(header, serializeDocumentNotes(notes));
 }
 
 export function today(): string {

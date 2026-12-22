@@ -1,3 +1,4 @@
+import { randomBytes } from "node:crypto";
 import { readFile, rename, writeFile } from "node:fs/promises";
 import { join } from "node:path";
 import {
@@ -36,14 +37,20 @@ async function readJson(path: string): Promise<unknown> {
 /** Beside the database: they must be read whatever version wrote them. */
 export function updateFiles(dataDir: string) {
   const settingsFile = join(dataDir, "updates.json");
+  let pending: Promise<void> = Promise.resolve();
   const settings = async (): Promise<UpdateSettings> =>
     settingsSchema.parse((await readJson(settingsFile)) ?? {});
   return {
     settings,
-    async change(changes: Partial<UpdateSettings>): Promise<void> {
-      const next = { ...(await settings()), ...changes };
-      await writeFile(`${settingsFile}.new`, JSON.stringify(next));
-      await rename(`${settingsFile}.new`, settingsFile);
+    change(changes: Partial<UpdateSettings>): Promise<void> {
+      const nextWrite = pending.then(async () => {
+        const next = { ...(await settings()), ...changes };
+        const temp = `${settingsFile}.${randomBytes(6).toString("hex")}.new`;
+        await writeFile(temp, JSON.stringify(next));
+        await rename(temp, settingsFile);
+      });
+      pending = nextWrite.catch(() => undefined);
+      return nextWrite;
     },
     /** Written by whoever replaced felis while it was stopped. */
     async outcome() {

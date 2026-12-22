@@ -13,7 +13,7 @@ import { type LibraryTarget, readNoteContent } from "./note-file.ts";
  * Whose documents an agent may open in this turn: every one, or only those
  * of the member it works for when their roles say "only theirs" (D-297).
  */
-export type DocScope = "all" | { memberId: string };
+export type DocScope = "all" | { memberId: string; uploaderOnly?: boolean };
 
 export function docScopeNow(): DocScope {
   const requester = currentRequester();
@@ -52,6 +52,7 @@ export function isTheirs(
   const parsed = ownershipSchema.safeParse(header);
   if (!parsed.success) return false;
   if (parsed.data.added_by === scope.memberId) return true;
+  if (scope.uploaderOnly) return false;
   const own = memberCardOf(db, scope.memberId);
   return own !== null && (parsed.data.people ?? []).includes(own);
 }

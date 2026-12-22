@@ -1,5 +1,5 @@
 // Files sent from a messaging app reach the conversation like files sent in
-// felis; a photo alone is a message too (D-304).
+// felis; a photo alone is a message too (D-359).
 import {
   gatewayConnectionSchema,
   personCodeSchema,

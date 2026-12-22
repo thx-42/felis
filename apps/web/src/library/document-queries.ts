@@ -2,8 +2,10 @@ import {
   type AddDocumentNote,
   addDocumentNoteSchema,
   type DocumentDetail,
+  type DocumentStage,
   documentDetailSchema,
   documentListSchema,
+  renameDocumentSchema,
   setDocumentPeopleSchema,
   z,
 } from "@felis/shared";
@@ -14,16 +16,34 @@ import {
   useQueryClient,
 } from "@tanstack/react-query";
 import { currentLocale, i18n } from "../i18n/i18n.ts";
-import { ApiError, api } from "../lib/api.ts";
+import { ApiError, api, apiVoid } from "../lib/api.ts";
 import { base, type LibraryScope, scopeKey } from "./queries.ts";
+
+const activeStages = new Set<DocumentStage>(["queued", "text", "analysis"]);
+
+export function isReading(stage: DocumentStage): boolean {
+  return activeStages.has(stage);
+}
 
 const errorSchema = z.object({ code: z.string(), message: z.string() });
 const documentsKey = (scope: LibraryScope) =>
   ["library", ...scopeKey(scope), "documents"] as const;
 
+type FileSource = (scope: LibraryScope, path: string) => string;
+
+const serverFile: FileSource = (scope, path) =>
+  `${base(scope)}/documents/file?path=${encodeURIComponent(path)}`;
+
+let fileSource = serverFile;
+
+/** For the demo: with no server, the browser needs the file from elsewhere. */
+export function replaceDocumentFileSource(source: FileSource): void {
+  fileSource = source;
+}
+
 /** The URL of a document's raw file, for the browser's preview. */
 export function documentFileUrl(scope: LibraryScope, path: string): string {
-  return `${base(scope)}/documents/file?path=${encodeURIComponent(path)}`;
+  return fileSource(scope, path);
 }
 
 function invalidateDocuments(queryClient: QueryClient, scope: LibraryScope) {
@@ -66,7 +86,7 @@ export function useDocuments(scope: LibraryScope, query: string) {
     queryKey: [...documentsKey(scope), "list", trimmed],
     queryFn: () => api(`${base(scope)}/documents${search}`, documentListSchema),
     refetchInterval: (state) =>
-      state.state.data?.documents.some((doc) => doc.status === "pending")
+      state.state.data?.documents.some((doc) => isReading(doc.stage))
         ? 3_000
         : false,
   });
@@ -83,7 +103,20 @@ export function useDocument(scope: LibraryScope, path: string | undefined) {
       ),
     enabled: path !== undefined && path !== "",
     refetchInterval: (state) =>
-      state.state.data?.status === "pending" ? 3_000 : false,
+      state.state.data && isReading(state.state.data.stage) ? 3_000 : false,
+  });
+}
+
+/** Asks the server to read a stopped file again, then refreshes its views. */
+export function useRetryDocument(scope: LibraryScope, path: string) {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: () =>
+      apiVoid(
+        `${base(scope)}/documents/retry?path=${encodeURIComponent(path)}`,
+        { method: "POST" },
+      ),
+    onSettled: () => invalidateDocuments(queryClient, scope),
   });
 }
 
@@ -133,5 +166,24 @@ export function useAddDocumentNote(scope: LibraryScope, path: string) {
         },
       ),
     onSettled: () => invalidateDocuments(queryClient, scope),
+  });
+}
+
+/** Gives the file's sheet a readable title; the file keeps its own name. */
+export function useRenameDocument(scope: LibraryScope, path: string) {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: (title: string) =>
+      api(`${base(scope)}/documents/title`, documentDetailSchema, {
+        method: "POST",
+        body: renameDocumentSchema.parse({ path, title }),
+      }),
+    onSuccess: async (detail) => {
+      queryClient.setQueryData(
+        [...documentsKey(scope), "detail", path],
+        detail,
+      );
+      await invalidateDocuments(queryClient, scope);
+    },
   });
 }

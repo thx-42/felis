@@ -9,7 +9,15 @@ export const workflowsSearchSchema = z.object({
 });
 export const librarySearchSchema = z.object({
   tab: z
-    .enum(["notes", "files", "memory", "skills", "sessions"])
+    .enum([
+      "notes",
+      "files",
+      "links",
+      "dossiers",
+      "memory",
+      "skills",
+      "sessions",
+    ])
     .optional()
     .catch(undefined),
   note: z.string().optional().catch(undefined),
@@ -61,6 +69,9 @@ export const SettingsScreen = lazy(() =>
   import("./settings/settings-screen.tsx").then((m) => ({
     default: m.SettingsScreen,
   })),
+);
+export const StatusPage = lazy(() =>
+  import("./status/status-page.tsx").then((m) => ({ default: m.StatusPage })),
 );
 export const WorkflowsPage = lazy(() =>
   import("./workflows/workflows-page.tsx").then((m) => ({

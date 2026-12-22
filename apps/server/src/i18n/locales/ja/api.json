@@ -98,7 +98,11 @@
     "cardMergeSame": "カードを自分自身と統合することはできません。別のカードを選んでください。",
     "cardMergeMembers": "2つのメンバーのカードは統合できません。メンバーごとに1枚のカードを残してください。",
     "cardMergeReaders": "この2枚のカードは閲覧できる人が異なります。統合すると、見られなかった人に情報が見えてしまいます。所有者が同じカード同士を統合してください。",
-    "cardQuestionAnswered": "この質問にはすでに回答があります。最初の回答が全員に適用されます。"
+    "cardQuestionAnswered": "この質問にはすでに回答があります。最初の回答が全員に適用されます。",
+    "cardHasAccount": "この人はすでに felis アカウントを持っています。コードではなくアカウントでログインします。",
+    "cardNotPerson": "エージェントにつなげられるのは人のカードだけで、会社のカードはつなげられません。",
+    "cardConnectPrivate": "このカードはあるメンバーの非公開カードです。つなげるとそのメモが本人に見えてしまいます。設定 › メンバーから追加してください。",
+    "ingestionAdminOnly": "ファイルの分類方法を変更できるのはワークスペースの管理者だけです。"
   },
   "board": {
     "defaultName": "一般",
@@ -122,10 +126,24 @@
     }
   },
   "people": {
+    "household": "世帯 · {{address}}",
     "defaultCircle": "その他",
     "factQuestion": "{{name}}についてこの事実を記録しますか？ {{key}}：{{value}}（出典：{{source}}、信頼度 {{confidence}} %）",
     "matchQuestion": "「{{name}}」は {{card}} ですか？（{{reasons}}）",
     "reasons": {
+      "birthDate": "生年月日が一致",
+      "birthPlace": "出生地が一致",
+      "city": "都市が一致",
+      "sex": "記載された性別が一致",
+      "school": "学校が一致",
+      "employer": "勤務先が一致",
+      "conflict": "本人情報に矛盾あり",
+      "aligned": "一致 · {{fields}}",
+      "divergent": "相違 · {{fields}}",
+      "partialName": "名前が部分的に一致",
+      "ambiguous": "複数のカードが一致",
+      "differentSiren": "SIREN が異なる",
+      "missingProof": "決め手となる識別子がない",
       "sameName": "同じ名前",
       "wordOrder": "同じ名前（語順が違う）",
       "initial": "イニシャル",
@@ -133,7 +151,13 @@
       "sameEmail": "同じメール",
       "samePhone": "同じ電話",
       "sameSiren": "同じ SIREN",
-      "sameAddress": "同じ住所"
+      "sameAddress": "同じ住所",
+      "differentWords": "異なる語（名または姓が違います）",
+      "differentSex": "性別が異なります"
+    },
+    "about": {
+      "key": "これは何か",
+      "fromKnowledge": "エージェント自身の知識"
     }
   }
 }

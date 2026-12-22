@@ -1,9 +1,12 @@
 // Read files link their parties to cards, and people can fix those links.
+import { appendFile, readdir, readFile } from "node:fs/promises";
+import { join } from "node:path";
 import { documentDetailSchema, z } from "@felis/shared";
-import { eq } from "drizzle-orm";
+import { eq, sql } from "drizzle-orm";
 import { afterEach, expect, test } from "vitest";
-import { activityEntry } from "../db/schema.ts";
+import { activityEntry, documentText } from "../db/schema.ts";
 import { idle } from "../documents/reading-queue.ts";
+import { ensureDocumentTables } from "../library/document-index.ts";
 import { detailOf, send } from "./people-testing.ts";
 import {
   allCards,
@@ -209,4 +212,70 @@ test("PUT people refuses a card the reader cannot see", async () => {
   expect(cleared.status).toBe(200);
   const after = await docDetail(server, base, added.path);
   expect(after.people.map((one) => one.cardId)).toEqual([hiddenCard.id]);
+});
+
+test("words written by hand in a companion note survive notes and links", async () => {
+  scene = await readerScene();
+  const { server, ws, base, setReply, upload } = scene;
+  setReply(invoice([party("Dupont Chauffage", "company")]));
+  const added = documentDetailSchema.parse(
+    await (await upload(server.browser, "facture.txt", "Facture.")).json(),
+  );
+  await idle();
+  const file = join(
+    server.dataDir,
+    "workspaces",
+    ws,
+    "library",
+    `${added.path}.md`,
+  );
+  await appendFile(file, "À la main.\n");
+  const noted = await send(
+    server.browser,
+    `${base}/documents/notes?path=${encodeURIComponent(added.path)}`,
+    "POST",
+    { body: "Payée." },
+  );
+  expect(noted.status).toBe(200);
+  const cleared = await send(
+    server.browser,
+    `${base}/documents/people`,
+    "PUT",
+    {
+      path: added.path,
+      people: [],
+    },
+  );
+  expect(cleared.status).toBe(200);
+  const detail = documentDetailSchema.parse(await cleared.json());
+  expect(detail.notes.map((note) => note.body)).toEqual(["Payée."]);
+  expect(await readFile(file, "utf8")).toContain("---\nÀ la main.\n\n## Note");
+});
+
+test("a Markdown file whose header looks like a companion's breaks no card", async () => {
+  scene = await readerScene();
+  const { server, cardsBase, upload } = scene;
+  const text = "---\npeople: Paul\n---\nRéunion.";
+  expect((await upload(server.browser, "reunion.md", text)).status).toBe(201);
+  await idle();
+  const created = await send(server.browser, cardsBase, "POST", {
+    kind: "person",
+    name: "Paul",
+  });
+  const { id } = z.object({ id: z.string() }).parse(await created.json());
+  const opened = await server.browser.get(`${cardsBase}/${id}`);
+  expect(opened.status).toBe(200);
+});
+
+test("a file that cannot be indexed leaves neither its bytes nor its rows", async () => {
+  scene = await readerScene();
+  const { server, ws, upload } = scene;
+  ensureDocumentTables(server.db);
+  server.db.run(sql`CREATE TRIGGER no_index BEFORE INSERT ON document_meta
+    BEGIN SELECT RAISE(ABORT, 'disk full'); END`);
+  const refused = await upload(server.browser, "a.txt", "Facture.");
+  expect(refused.status).toBe(500);
+  const folder = join(server.dataDir, "workspaces", ws, "library", "documents");
+  expect(await readdir(folder)).toEqual([]);
+  expect(server.db.select().from(documentText).all()).toEqual([]);
 });

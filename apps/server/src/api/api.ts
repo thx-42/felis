@@ -19,7 +19,7 @@ import type { GitAccess } from "../projects/git-access.ts";
 import type { ProjectAgents } from "../projects/project-agents.ts";
 import { type ClaudeAccess, claudeAccess } from "../providers/claude/access.ts";
 import type { CodexPool } from "../providers/codex/pool.ts";
-import { createPricing, type Pricing } from "../providers/pricing.ts";
+import type { Pricing } from "../providers/pricing.ts";
 import type { ModelFactory } from "../runs/model.ts";
 import type { RunService } from "../runs/service.ts";
 import type { Unlocks } from "../safe/unlocks.ts";
@@ -48,13 +48,16 @@ import { eventRoutes } from "./events.ts";
 import { fileRoutes } from "./files.ts";
 import { followUpRoutes } from "./follow-ups.ts";
 import { gatewayRoutes } from "./gateway.ts";
+import { gatewayCardRoutes } from "./gateway-card.ts";
 import { goalRoutes } from "./goals.ts";
 import { googleCalendarRoutes } from "./google-calendar.ts";
+import { healthRoutes } from "./health.ts";
 import { hierarchyRoutes } from "./hierarchy.ts";
 import { identityRoutes } from "./identity.ts";
 import { instanceResetRoutes } from "./instance-reset.ts";
 import { libraryRoutes } from "./library.ts";
 import { libraryDocumentRoutes } from "./library-documents.ts";
+import { libraryIngestionRoutes } from "./library-ingestion.ts";
 import { limitRoutes } from "./limits.ts";
 import { machinePairingRoutes } from "./machine-pairing-routes.ts";
 import { type MachineInstallDeps, machineRoutes } from "./machines.ts";
@@ -83,6 +86,7 @@ import { statsRoutes } from "./stats.ts";
 import { subscriptionRoutes } from "./subscriptions.ts";
 import { uiActionRoutes } from "./ui-action.ts";
 import { updateRoutes } from "./updates.ts";
+import { usagePricing } from "./usage-pricing.ts";
 import {
   vmAccountRoutes,
   vmMachineRoutes,
@@ -169,26 +173,37 @@ const taskRoutes = (deps: ApiDeps) =>
     .route("/", goalRoutes(deps));
 
 /** Where each agent stands, its teams, everyone's roles and what agents did (D-131, D-244, D-295). */
-const peopleRoutes = ({ db, runs, vault, dataDir }: ApiDeps) =>
-  new Hono<SessionEnv>()
+const peopleRoutes = (deps: ApiDeps & { logger?: Logger | undefined }) => {
+  const { db, runs, vault, dataDir } = deps;
+  return new Hono<SessionEnv>()
     .route("/", hierarchyRoutes(db))
     .route("/", orgRoutes(db))
     .route("/", roleRoutes(db, runs))
     .route("/", activityRoutes(db, vault))
     .route("/", peopleMemberRoutes(db))
     .route("/", peopleCardRoutes(db, vault, dataDir))
-    .route("/", followUpRoutes(db, runs, vault));
+    .route("/", followUpRoutes(deps));
+};
+
+/** The workspace health and figures (D-357, D-050). */
+const monitoringRoutes = ({ db, hostLinkFile }: ApiDeps) =>
+  new Hono<SessionEnv>()
+    .route("/", healthRoutes(db, hostLinkFile))
+    .route("/", statsRoutes(db));
 
 /** Pairing, updates, reset, devtools and Gateway: only for a server that can do them (D-174, D-237, D-285). */
 function mountOptional(
   routes: Hono<SessionEnv>,
-  { db, pairing, updates, reset, devtools, gateway }: ApiDeps,
+  { db, pairing, updates, reset, devtools, gateway, runs }: ApiDeps,
 ) {
   if (updates) routes.route("/", updateRoutes(db, updates));
   if (reset) routes.route("/", instanceResetRoutes(db, reset));
   if (devtools) routes.route("/", devtoolsRoutes(db, devtools));
   if (pairing) routes.route("/", machinePairingRoutes(db, pairing));
-  if (gateway) routes.route("/", gatewayRoutes(gateway));
+  if (gateway) {
+    routes.route("/", gatewayRoutes(gateway));
+    routes.route("/", gatewayCardRoutes({ db, gateway, runs }));
+  }
   return routes;
 }
 
@@ -199,18 +214,6 @@ const presenceOf = (deps: ApiDeps) =>
     deps.computers,
     deps.reviewing,
   );
-
-function usagePricing(
-  deps: Pick<ApiDeps, "pricing" | "dataDir"> & { logger?: Logger | undefined },
-): Pricing {
-  return (
-    deps.pricing ??
-    createPricing({
-      dataDir: deps.dataDir,
-      ...(deps.logger && { logger: deps.logger }),
-    })
-  );
-}
 
 /** Notes and files of each library, and the background reader of new files. */
 function libraryRoutesOf(deps: ApiDeps & { logger?: Logger | undefined }) {
@@ -224,7 +227,8 @@ function libraryRoutesOf(deps: ApiDeps & { logger?: Logger | undefined }) {
   });
   return new Hono<SessionEnv>()
     .route("/", libraryRoutes(deps.db, deps.dataDir))
-    .route("/", libraryDocumentRoutes(deps.db, deps.dataDir, deps.vault));
+    .route("/", libraryDocumentRoutes(deps.db, deps.dataDir, deps.vault))
+    .route("/", libraryIngestionRoutes(deps.db, deps.dataDir));
 }
 
 /** Everything under /api that needs a signed-in user. */
@@ -287,7 +291,7 @@ export function apiRoutes(
     .route("/", workspaceComputerRoutes(db, deps.vault, deps.computers))
     .route("/", computerRightRoutes(db, deps.vault, deps.computers))
     .route("/", runRoutes(db, runs))
-    .route("/", statsRoutes(db))
+    .route("/", monitoringRoutes(deps))
     .route("/", limitRoutes(db, usagePricing(deps)));
   mountProviders(routes, deps, deps.claude ?? claudeAccess);
   return mountOptional(routes, deps);

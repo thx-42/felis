@@ -3,7 +3,9 @@
     "alreadyDecided": "Diese Nachbereitung wurde bereits entschieden.",
     "noAccount": "Diese Person hat kein felis-Konto: felis kann ihr nicht schreiben. Gib ihr ein Konto oder antworte auf anderem Wege.",
     "noDueDate": "Diese Nachbereitung hat kein Fälligkeitsdatum.",
-    "noReplyTo": "Diese Nachbereitung hat keine Antwortadresse."
+    "noReplyTo": "Diese Nachbereitung hat keine Antwortadresse.",
+    "draftFailed": "Der Entwurf konnte nicht geschrieben werden. Prüfe, ob das Modell des Agenten antwortet, und versuche es erneut.",
+    "draftNoText": "Der Text dieses Dokuments ist nicht mehr da: Lies die Datei erneut und bitte dann noch einmal um einen Entwurf."
   },
   "event": {
     "dueDescription": "Fälligkeit des Dokuments „{{document}}“: {{title}}.",
@@ -12,6 +14,11 @@
   },
   "message": {
     "mail": "Entwirf eine Antwort an {{replyTo}} zum Dokument „{{path}}“ und sende sie mit mail_send (füge das Dokument bei, falls nützlich). Den Versand bestätige ich.",
-    "mailCheck": "Entwirf eine Antwort zum Dokument „{{path}}“, die mit mail_send gesendet werden soll (füge das Dokument bei, falls nützlich). Die Adresse {{replyTo}} ist nur zu {{confidence}} % sicher: Prüfe sie zuerst mit mir in dieser Unterhaltung. Den Versand bestätige ich."
+    "mailCheck": "Entwirf eine Antwort zum Dokument „{{path}}“, die mit mail_send gesendet werden soll (füge das Dokument bei, falls nützlich). Die Adresse {{replyTo}} ist nur zu {{confidence}} % sicher: Prüfe sie zuerst mit mir in dieser Unterhaltung. Den Versand bestätige ich.",
+    "mailDraft": "Sende die folgende Nachricht mit mail_send an {{replyTo}}, ohne den Text zu ändern, zum Dokument „{{path}}“ (füge es bei, falls nützlich). Den Versand bestätige ich.",
+    "mailDraftCheck": "Sende die folgende Nachricht mit mail_send, ohne den Text zu ändern, zum Dokument „{{path}}“ (füge es bei, falls nützlich). Die Adresse {{replyTo}} ist nur zu {{confidence}} % sicher: Prüfe sie zuerst mit mir in dieser Unterhaltung. Den Versand bestätige ich."
+  },
+  "model": {
+    "draft": "Schreibe den Entwurf der Antwort oder des Briefs, den dieses Dokument verlangt, im Namen der Person, die es erhalten hat, in der Sprache des Dokuments. Sei kurz, höflich und genau: Übernimm die nützlichen Aktenzeichen und Daten. Erfinde nichts: Lass in eckigen Klammern, was die Person ergänzen muss, zum Beispiel [deine Antwort]. Nimm nichts an und versprich nichts an ihrer Stelle. Gib in draft nur den Text zum Gegenlesen zurück, höchstens 4.000 Zeichen."
   }
 }

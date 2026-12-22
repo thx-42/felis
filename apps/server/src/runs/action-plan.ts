@@ -59,7 +59,7 @@ function planDelegate(
 
 /**
  * Keeping a file asks the requester's « create » line, like writing a note
- * (D-304); a mail always waits for a human yes (D-303).
+ * (D-359); a mail always waits for a human yes (D-303).
  */
 function planLibraryOrMail(
   deps: ExecuteDeps,

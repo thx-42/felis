@@ -40,3 +40,19 @@ export function useDecideFollowUp(workspaceId: string) {
     },
   });
 }
+
+/** The person said yes: the agent writes the draft, which the card then shows. */
+export function useDraftFollowUp(workspaceId: string) {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: (id: string) =>
+      api(`/api/follow-ups/${encodeURIComponent(id)}/draft`, followUpSchema, {
+        method: "POST",
+      }),
+    onSuccess: (updated) => {
+      queryClient.setQueryData<FollowUp[]>(key(workspaceId), (list) =>
+        list?.map((item) => (item.id === updated.id ? updated : item)),
+      );
+    },
+  });
+}

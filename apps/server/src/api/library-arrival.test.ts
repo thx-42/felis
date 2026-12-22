@@ -1,7 +1,9 @@
 // A file sent in a conversation is kept only when the agent judges it worth
 // it: in the sender's private library by default, in the workspace's when
-// they said so (D-304).
+// they said so (D-359).
 
+import { readFile, rm } from "node:fs/promises";
+import { join } from "node:path";
 import type { LanguageModelV4 } from "@ai-sdk/provider";
 import {
   createAgentResponseSchema,
@@ -9,22 +11,31 @@ import {
   documentListSchema,
   uploadSchema,
 } from "@felis/shared";
+import { eq } from "drizzle-orm";
 import { afterEach, expect, test } from "vitest";
+import { uploadPath } from "../chat/uploads.ts";
+import { message, upload } from "../db/schema.ts";
 import { workspaceWithMoka } from "../proactive/testing.ts";
 import { scriptedModel, sequenceModel } from "../runs/testing.ts";
 import { createSignedInApp } from "./testing.ts";
+import { fixtures } from "./testing-documents.ts";
 
 let server: Awaited<ReturnType<typeof createSignedInApp>>;
 afterEach(() => server.cleanup());
 
 let model: LanguageModelV4 = scriptedModel(["Salut."]);
 
-async function send(threadId: string, name: string, body: string) {
+async function send(
+  threadId: string,
+  name: string,
+  body: string | Uint8Array<ArrayBuffer>,
+  type = "text/plain",
+) {
   const sent = uploadSchema.parse(
     await (
       await server.browser.get(`/api/threads/${threadId}/files`, {
         method: "POST",
-        headers: { "content-type": "text/plain", "x-file-name": name },
+        headers: { "content-type": type, "x-file-name": name },
         body,
       })
     ).json(),
@@ -90,4 +101,34 @@ test("the agent keeps a paper privately, shares one when told, and leaves a ques
   });
   expect(await documentsOf(personal)).toEqual(["bail.txt"]);
   expect(await documentsOf(shared)).toEqual(["devis.txt"]);
+});
+
+test("a damaged PDF never silences the agent, and a sent PDF is read only once", async () => {
+  server = await createSignedInApp({ modelFactory: () => model });
+  const { agentId } = await workspaceWithMoka(server);
+  await server.runs.idle();
+  const { threadId } = dmResponseSchema.parse(
+    await (await server.browser.post(`/api/agents/${agentId}/dm`, {})).json(),
+  );
+  const answers = () =>
+    server.db
+      .select()
+      .from(message)
+      .where(eq(message.threadId, threadId))
+      .all()
+      .filter((row) => row.bodyMd === "C'est noté.").length;
+  const pdf = "application/pdf";
+  await postWith(threadId, await send(threadId, "bad.pdf", "%PDF-1.7 x", pdf));
+  expect(answers()).toBe(1);
+  const bytes = new Uint8Array(await readFile(join(fixtures, "two-pages.pdf")));
+  const good = await send(threadId, "good.pdf", bytes, pdf);
+  await postWith(threadId, good);
+  expect(answers()).toBe(2);
+  // Its text is known by now: the next turn no longer opens the file.
+  const row = server.db.select().from(upload).where(eq(upload.id, good)).get();
+  if (!row) throw new Error("missing upload");
+  await rm(uploadPath(server.dataDir, row));
+  const next = await send(threadId, "note.txt", "Merci");
+  await postWith(threadId, next);
+  expect(answers()).toBe(3);
 });

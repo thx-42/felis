@@ -14,7 +14,7 @@ export function wakeupInputFor(locale: Locale) {
     inMinutes: z
       .int()
       .min(1)
-      .max(43_200)
+      .max(525_600) // a year: an improvement is checked months later (D-321)
       .describe(translate(locale, "runs:tools.wakeupMinutes")),
     note: z
       .string()

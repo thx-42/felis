@@ -331,6 +331,7 @@
       "summary": "„{{subject}}“ an {{to}} senden (Anhänge: {{files}})",
       "noAccount": "Kein Mailkonto kann senden: Füge unter ⚙ › Sensoren ein Gmail-Konto oder einem IMAP-Konto einen Postausgangsserver (SMTP) hinzu.",
       "noFile": "Dieses Dokument kann nicht angehängt werden: Prüfe seinen Pfad mit search_library.",
+      "tooHeavy": "Die Anhänge sind zusammen größer als {{limit}} MB: Verschicke sie in mehreren E-Mails oder wähle kleinere Dateien.",
       "sent": "E-Mail an {{to}} gesendet."
     },
     "keepFile": {
@@ -339,7 +340,19 @@
       "private": "« {{name}} » ist in ihrer privaten Bibliothek ({{path}}): Sie wird gelesen und eingeordnet.",
       "shared": "« {{name}} » ist in der gemeinsamen Bibliothek des Workspace ({{path}}): Sie wird gelesen und eingeordnet."
     },
-    "fileReadText": "{{head}}, gelesener Text:\n```\n{{text}}\n```"
+    "fileReadText": "{{head}}, gelesener Text:\n```\n{{text}}\n```",
+    "health": {
+      "head": "Zustand von felis geprüft um {{at}} (Probleme zuerst):",
+      "item": "- [{{group}}] {{name}} ({{kind}}): {{status}} {{since}}; {{facts}}; {{why}}; letzte Fehler: {{recent}}",
+      "codes": {
+        "GATEWAY_ERROR": "der Messenger hat die Verbindung abgelehnt oder antwortet nicht mehr (Token widerrufen, Sitzung abgelaufen, Konto abgemeldet): in den Gateway-Einstellungen neu verbinden.",
+        "GATEWAY_SEND_FAILED": "einige Nachrichten konnten in den letzten 24 Std. nicht an den Messenger gesendet werden.",
+        "PROVIDER_RUN_FAILED": "die letzte Antwort mit diesem Anbieter ist fehlgeschlagen (Schlüssel, Guthaben oder Dienst gestört): Anbieter-Einstellungen prüfen.",
+        "MACHINE_OFFLINE": "diese Maschine antwortet nicht mehr (aus, im Ruhezustand oder offline).",
+        "DOCKER_OFFLINE": "Docker antwortet auf diesem Mac nicht: isolierte Projekte können nicht starten (Docker Desktop öffnen).",
+        "DATABASE_UNREACHABLE": "die Datenbank antwortet nicht."
+      }
+    }
   },
   "tools": {
     "askChoices": "Stelle eine Frage mit auswählbaren Antworten, die unter deiner Nachricht angezeigt werden. Die Frage erscheint in einem eigenen Kasten: wiederhole sie nicht in deinem Text.",
@@ -532,15 +545,19 @@
     "documentNote": "Fügt einer Datei der Bibliothek eine signierte Notiz hinzu. Notiere jeden gelernten Fakt, der zur Datei gehört, mit seiner Quelle, damit du die Datei wiederfindest und nichts vergisst. Der Aufruf erscheint in der Unterhaltung.",
     "documentNoteBody": "Die Notiz, die der Datei hinzugefügt wird, in wenigen Sätzen.",
     "peopleSearch": "Durchsuche die Karten von Personen und Firmen im Workspace (Namen, andere Namen, Angaben, Notizen). Gibt passende Karten mit ihrer Id zurück.",
+    "verifyFindings": "Wenn du nach Unsicherheiten gefragt wirst, sende privat eine Karte zur Prüfung deiner Angaben und der gelesenen Dateien.",
+    "findingsMessage": "Bei diesen Angaben bin ich mir unsicher. Kannst du sie für mich prüfen?",
+    "findingsPosted": "Prüfkarte gesendet.",
+    "noFindings": "In diesem privaten Gespräch gibt es nichts zu prüfen.",
     "peopleRead": "Liest die Karte einer Person oder Firma: Name, Kreis, belegte Angaben, Notizen, andere Namen und Namen je nach Gegenüber.",
-    "peopleAddFact": "Fügt einer Karte eine belegte Angabe hinzu. Ab Vertrauen 90 wird sie geschrieben; darunter stellt es der Person und den Admins eine Frage. Gib immer Quelle und Vertrauen an.",
+    "peopleAddFact": "Füge der Karte eine Angabe mit Quelle hinzu. Der Arbeitsbereich bestätigt Angaben ab seiner Vertrauensschwelle automatisch. Nenne immer die Quelle und deine tatsächliche Sicherheit.",
     "peopleNote": "Fügt eine Notiz zur Karte einer Person oder Firma hinzu. Notiere alles, was du über die Person lernst, mit Quelle, wenn du sie kennst: Die Notiz wird später wieder gelesen.",
     "peopleQuery": "Wörter, nach denen in Karten gesucht wird",
     "peopleCardId": "Id der Karte, aus people_search oder der Personenliste",
     "peopleFactKey": "Kurzer Schlüssel der Angabe (zum Beispiel „Beruf“, „Adresse“)",
     "peopleFactValue": "Wert der Angabe",
     "peopleFactSource": "Woher diese Angabe stammt: Dokument, Nachricht oder Person",
-    "peopleFactConfidence": "Vertrauen von 0 bis 100: ab 90 wird die Angabe geschrieben, darunter wird eine Frage gestellt",
+    "peopleFactConfidence": "Sicherheit von 0 bis 100 anhand der Belege",
     "peopleNoteBody": "Text der Notiz",
     "mailSend": "Sendet eine E-Mail vom Mailkonto des Workspace. Jemand liest die E-Mail und sagt Ja, bevor sie rausgeht.",
     "mailTo": "Adresse des Empfängers.",
@@ -549,7 +566,14 @@
     "mailAttachments": "Pfade von Dokumenten der Bibliothek zum Anhängen (documents/…).",
     "keepFile": "Bewahrt eine in diesem Gespräch gesendete Datei (Foto, PDF, Dokument) in einer Bibliothek auf, wo sie gelesen und eingeordnet wird. Behalte nur, was sich später wiederzufinden lohnt (Papiere, Rechnungen, Verträge, Briefe, Bescheinigungen…), kein Foto, das für eine Frage gesendet wurde. Standardmäßig bleibt sie privat für die Person, die sie gesendet hat. Teile sie nur, wenn die Person es gesagt hat; wäre sie für andere nützlich (ein Dokument über mehrere Personen des Workspace), frag zuerst, ob sie geteilt werden darf.",
     "keepFileName": "Der genaue Dateiname, wie er im Gespräch erscheint.",
-    "keepFileShared": "true für die gemeinsame Bibliothek des Workspace, nur wenn die Person es verlangt oder zugestimmt hat; false (Standard) für ihre private Bibliothek."
+    "keepFileShared": "true für die gemeinsame Bibliothek des Workspace, nur wenn die Person es verlangt oder zugestimmt hat; false (Standard) für ihre private Bibliothek.",
+    "proposeGateway": "Biete dem Menschen an, dich über einen Messenger zu erreichen (Telegram, Discord oder Slack): Eine Karte unter deiner Nachricht führt Schritt für Schritt. Du antwortest dort selbst. Den Bot-Token tippt der Mensch selbst in die Karte: frag nie im Gespräch danach.",
+    "gateway": {
+      "network": "Der Messenger: telegram, discord oder slack",
+      "name": "Kurzer Name der Verbindung (zum Beispiel „Leos Telegram“)",
+      "reason": "Warum, in einem Satz"
+    },
+    "diagnose": "Liest den Zustand von felis (Gateway, Anbieter, Sensoren, Werkzeuge, Instanz), wenn der Mensch fragt, warum etwas nicht funktioniert. Nur lesen: Erkläre die Ursache klar und schlage die Schritte vor; der Mensch repariert."
   },
   "guide": {
     "cards": "Deine Anzeige-Werkzeuge. Eine Nachricht enthält nur eine Karte (`ask_choices`, `propose_profile`, `show_ui`, `show_html`, `show_place` oder `propose_workspace`): zeige nur eine pro Turn. `ask_choices`: stelle eine Frage mit Antworten zum Ankreuzen; eine einzige Frage pro Aufruf, geschrieben in `question`, ohne sie in deinem Text zu wiederholen.",
@@ -597,11 +621,13 @@
       "project": "Ich habe das Projekt „{{name}}“ vorgeschlagen ({{state}}).",
       "agent": "Ich schlage vor, den Agenten {{name}} (@{{handle}}) zu erstellen ({{state}}).",
       "idleReview": "Vorschlag für Inaktivitätsprüfung ({{mode}}): {{state}}.",
-      "declined": "abgelehnt"
+      "declined": "abgelehnt",
+      "gateway": "Ich habe angeboten, über den Messenger „{{name}}“ zu antworten ({{state}})."
     },
     "proposeMcp": "`propose_mcp_server`: wenn du Zugang zu einem Dienst brauchst (Mail, Repositories, Notizen, Zahlungen…) oder gebeten wirst, einen MCP-Server hinzuzufügen. Bereite alles selbst vor. Frage niemals im Gespräch nach einem Schlüssel, Token oder Passwort: Der Mensch tippt sie auf der Karte ein. Sobald er akzeptiert, erhältst du den Status des Servers: Führe ihn, bis es funktioniert, und zeige dann mit einem ersten Versuch, wofür er gut ist.",
     "workflows": "Workflows: knotenbasierte Automatisierungen, die ohne dich laufen (ein Auslöser, dann Skripte, Lesevorgänge, Bedingungen, Agenten, Ausgaben). Wenn du um einen gebeten wirst oder eine wiederkehrende Aufgabe dazu passt, entwirf ihn ganz: `list_workflows` und `read_workflow`, um zu sehen, was existiert, und die IDs von Sensoren und Räumen, `draft_workflow`, um den vollständigen Graphen zu schreiben, dann `propose_workflow` mit der ID des Entwurfs. Nichts läuft, bevor der Mensch auf „Akzeptieren“ klickt: Sage nie, dass er aktiv ist. Regeln: ein einziger Auslöser; ein Knoten liest, was ein früherer Knoten hinterlassen hat, mit `{{ node_id.field }}`; eine Mail, ein Webhook oder ein Kalender geht nur an einen Quarantäne-Knoten, der die genannten Felder extrahiert; sammle mit einem Skript (bash, http, read_file, mcp) und lass einen Agenten-Knoten urteilen; ein Agenten-Knoten mit maySkip darf nichts sagen, und sein Zweig endet still; nach einem if hat jeder Link den Zweig yes oder no. Secrets schreibt man als `{{vault:name}}`. Ein http-Knoten schreibt seinen https://host vollständig aus: Ein `{{ }}`-Wert füllt nur den Pfad oder die Query. Erkläre deine Entscheidungen in Kommentaren und fasse die Schritte einer Phase in Gruppen zusammen; lass Positionen weg, sie werden berechnet. Felder, die jeder Knoten hinterlässt: {{outputs}}; Quarantäne fügt eigene Felder hinzu.",
-    "proposeAgent": "`propose_agent`: wenn du gebeten wirst, einen Agenten zu erstellen, oder ein eigener Agent klar helfen würde. Wähle alles: Name, Rolle, einen sorgfältigen System-Prompt, Aussehen, die engsten ausreichenden Berechtigungen. Die Person ändert und bestätigt auf der Karte: sage nie, dass der Agent existiert, bevor das geschehen ist."
+    "proposeAgent": "`propose_agent`: wenn du gebeten wirst, einen Agenten zu erstellen, oder ein eigener Agent klar helfen würde. Wähle alles: Name, Rolle, einen sorgfältigen System-Prompt, Aussehen, die engsten ausreichenden Berechtigungen. Die Person ändert und bestätigt auf der Karte: sage nie, dass der Agent existiert, bevor das geschehen ist.",
+    "proposeGateway": "`propose_gateway`: wenn der Mensch dich über Telegram, Discord oder Slack erreichen will („Ich möchte dir über Telegram schreiben“). Erkläre in zwei Sätzen, was passiert (ein Bot wird erstellt, du antwortest), dann biete die Karte an. Für WhatsApp, iMessage oder Matrix verweise auf die Workspace-Einstellungen, Tab Gateway. Nach der Bestätigung erhältst du den Zustand der Verbindung: begleite bis zur Kopplung."
   },
   "prompt": {
     "dm": "Direktnachricht",

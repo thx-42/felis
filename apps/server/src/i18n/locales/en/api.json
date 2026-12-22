@@ -98,7 +98,11 @@
     "cardMergeSame": "A card cannot be merged with itself. Choose another card.",
     "cardMergeMembers": "Two members' cards cannot be merged: keep one card per member.",
     "cardMergeReaders": "These two cards are not read by the same people: merging would show information to someone who could not see it. Merge cards that have the same owner.",
-    "cardQuestionAnswered": "This question already has an answer: the first answer settles it for everyone."
+    "cardQuestionAnswered": "This question already has an answer: the first answer settles it for everyone.",
+    "cardHasAccount": "This person already has a felis account: they sign in with it, not with a code.",
+    "cardNotPerson": "Only a person's card can be connected to an agent, not a company's.",
+    "cardConnectPrivate": "This card is private to a member: connecting would show their notes to the person. Add them as a member from Settings › Members.",
+    "ingestionAdminOnly": "Only workspace admins change how files are classified."
   },
   "board": {
     "defaultName": "General",
@@ -122,10 +126,24 @@
     }
   },
   "people": {
+    "household": "Household · {{address}}",
     "defaultCircle": "Others",
     "factQuestion": "Should this fact about {{name}} be kept? {{key}}: {{value}} (source: {{source}}, confidence {{confidence}}%)",
     "matchQuestion": "“{{name}}”, is that {{card}}? ({{reasons}})",
     "reasons": {
+      "birthDate": "same birth date",
+      "birthPlace": "same birthplace",
+      "city": "same city",
+      "sex": "same stated sex",
+      "school": "same school",
+      "employer": "same employer",
+      "conflict": "identity details conflict",
+      "aligned": "Matches · {{fields}}",
+      "divergent": "Differences · {{fields}}",
+      "partialName": "partial name match",
+      "ambiguous": "multiple matching cards",
+      "differentSiren": "different SIRENs",
+      "missingProof": "no decisive unique identifier",
       "sameName": "same name",
       "wordOrder": "same name, different word order",
       "initial": "initial",
@@ -133,7 +151,13 @@
       "sameEmail": "same email",
       "samePhone": "same phone",
       "sameSiren": "same SIREN",
-      "sameAddress": "same address"
+      "sameAddress": "same address",
+      "differentWords": "different words (another given or family name)",
+      "differentSex": "different sex"
+    },
+    "about": {
+      "key": "What it is",
+      "fromKnowledge": "The agent's own knowledge"
     }
   }
 }

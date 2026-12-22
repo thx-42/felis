@@ -529,55 +529,163 @@
     "tabs": {
       "notes": "Notas",
       "files": "Archivos",
+      "links": "Vínculos",
       "memory": "Memoria",
       "skills": "Habilidades",
       "sessions": "Sesiones",
-      "vault": "Bóveda"
+      "vault": "Bóveda",
+      "dossiers": "Expedientes"
     },
     "files": {
       "add": "Añadir archivos",
       "adding": "Añadiendo…",
-      "addNoteLabel": "Añadir una nota sobre este archivo",
-      "addNotePlaceholder": "Añadir una nota…",
-      "addNoteSubmit": "Añadir",
       "empty": "Aún no hay archivos. Añade un PDF, una foto o un documento: el agente lo lee y lo vuelve a encontrar por su contenido.",
-      "failed": "No se ha podido leer este archivo.",
-      "foundIn": "Encontrado en {{where}}:",
+      "layout": {
+        "label": "Disposición",
+        "list": "Lista",
+        "grid": "Cuadrícula"
+      },
       "noResults": "Ningún archivo habla de «{{query}}».",
-      "notesHint": "El agente relee estas notas cada vez que vuelve a encontrar este archivo, y añade otras cuando aprende algo sobre él.",
-      "pending": "Leyendo…",
-      "places": {
-        "name": "el nombre",
-        "data": "los datos",
-        "notes": "una nota",
-        "text": "el texto"
-      },
       "preview": "Vista previa de {{name}}",
-      "read": {
-        "docx": "Texto del documento",
-        "ocr": "Leído por reconocimiento de texto",
-        "pdfText_one": "Texto del PDF · {{count}} página",
-        "pdfText_many": "Texto del PDF · {{count}} páginas",
-        "pdfText_other": "Texto del PDF · {{count}} páginas",
-        "plain": "Texto"
+      "problem": {
+        "unreadableType": "Todavía no se puede leer este tipo de archivo. Añádelo en PDF, imagen o Word.",
+        "damaged": "El archivo parece dañado. Vuelve a intentar la lectura o añade otra copia.",
+        "missing": "El archivo ya no está en el disco. Añádelo de nuevo.",
+        "noText": "No se encontró texto en este archivo.",
+        "noReader": "Ningún agente pudo leerlo. Comprueba que haya un modelo configurado y vuelve a intentarlo.",
+        "agentFailed": "El agente no consiguió leerlo (¿modelo no disponible?). Vuelve a intentar la lectura."
       },
-      "relevant": "Lo que el agente ha destacado",
+      "retry": "Releer",
+      "retrying": "Releyendo…",
       "searchLabel": "Buscar en los archivos",
-      "searchPlaceholder": "Buscar en el contenido, las notas…",
-      "tabs": {
-        "notes": "Notas · {{count}}",
-        "summary": "Resumen",
-        "text": "Texto leído"
+      "searchPlaceholder": "Busca un dato: un importe, una fecha, un nombre…",
+      "stage": {
+        "queued": "En espera",
+        "queuedAt": "En espera · n.º {{position}}",
+        "text": "Leyendo el texto…",
+        "analysis": "Análisis del agente…",
+        "done": "Leído",
+        "textOnly": "Texto leído, falta el análisis",
+        "failed": "Ilegible"
       },
-      "tabsLabel": "Información del archivo",
-      "people": "Personas y empresas",
+      "steps": {
+        "queued": "En espera",
+        "text": "Lectura del texto",
+        "analysis": "Análisis del agente"
+      },
       "peopleNone": "Nadie vinculado por ahora.",
       "peopleEdit": "Editar",
-      "peopleEditTitle": "Personas y empresas de {{name}}",
       "peoplePick": "Fichas vinculadas a este documento",
       "peopleSave": "Guardar",
       "peopleDialogEmpty": "No hay fichas en este espacio de trabajo.",
-      "classifiedBy": "✦ Clasificado por {{name}}"
+      "title": "Archivos",
+      "results_one": "{{count}} resultado",
+      "results_other": "{{count}} resultados",
+      "all_one": "{{count}} archivo",
+      "all_other": "{{count}} archivos",
+      "filters": {
+        "label": "Filtros",
+        "person": "Persona",
+        "type": "Tipo",
+        "date": "Fecha",
+        "addedBy": "Añadido por",
+        "find": "Buscar…",
+        "none": "Nada que elegir.",
+        "clear": "Quitar todo",
+        "empty": "Ningún archivo con estos filtros.",
+        "dates": {
+          "month": "Este mes",
+          "quarter": "Últimos 3 meses",
+          "year": "Este año",
+          "older": "Hace más de un año"
+        }
+      },
+      "answer": {
+        "by": "{{name}} ha encontrado",
+        "found": "Encontrado",
+        "open": "Abrir «{{name}}»"
+      },
+      "attention": {
+        "question": "Una pregunta antes de ocuparse",
+        "reading_one": "{{count}} archivo en lectura",
+        "reading_other": "{{count}} archivos en lectura",
+        "reading_many": "{{count}} archivos en lectura"
+      },
+      "comments": {
+        "count_one": "{{count}} comentario",
+        "count_other": "{{count}} comentarios",
+        "title": "Comentarios",
+        "label": "Comentar este archivo",
+        "placeholder": "Comentar…",
+        "send": "Enviar",
+        "hint": "Los agentes releen estos comentarios cada vez que encuentran el archivo, y escriben cuando aprenden algo sobre él.",
+        "count_many": "{{count}} comentarios"
+      },
+      "sheet": {
+        "rename": "Renombrar la ficha",
+        "save": "Guardar",
+        "cancel": "Cancelar",
+        "readBy": "Lo que {{name}} leyó en el archivo",
+        "read": "Lo que se leyó en el archivo",
+        "other": "Otros",
+        "parties": "A quién concierne",
+        "due": "Antes del {{date}}",
+        "showText": "Ver el texto leído",
+        "method": {
+          "pdfText": "el texto del PDF",
+          "ocr": "reconocimiento de texto (escaneo o foto)",
+          "spreadsheet": "las celdas de la hoja de cálculo",
+          "email": "el correo electrónico",
+          "html": "el texto HTML",
+          "odt": "el texto de OpenDocument",
+          "pptx": "el texto de la presentación",
+          "docx": "el texto del documento Word",
+          "plain": "el texto del archivo"
+        },
+        "about": {
+          "title": "Sobre el archivo",
+          "file": "Nombre del archivo",
+          "pages": "Páginas",
+          "addedBy": "Añadido por",
+          "readBy": "Leído por",
+          "method": "Leído desde"
+        },
+        "readAgain": "Volver a leer el archivo",
+        "readAgainHint": "El agente vuelve a leer el archivo y reescribe lo que anotó.",
+        "tabs": {
+          "label": "Partes de la ficha",
+          "summary": "Resumen",
+          "read": "Lo leído",
+          "people_one": "Personas · {{count}}",
+          "people_many": "Personas · {{count}}",
+          "people_other": "Personas · {{count}}",
+          "comments_one": "Comentarios · {{count}}",
+          "comments_many": "Comentarios · {{count}}",
+          "comments_other": "Comentarios · {{count}}",
+          "file": "Archivo",
+          "links": "Enlaces"
+        },
+        "pdfLoading": "Abriendo el PDF…",
+        "pdfFailed": "El PDF no se puede mostrar aquí. Ábrelo con el enlace de abajo.",
+        "pdfMore": "Se muestran las primeras {{count}} de {{total}} páginas.",
+        "openFile": "Abrir el archivo original"
+      },
+      "peopleEditTitle": "Personas y empresas de {{name}}",
+      "results_many": "{{count}} resultados",
+      "all_many": "{{count}} archivos",
+      "waiting": "Por clasificar",
+      "unclassified": "Sin clasificar",
+      "ingestion": {
+        "label": "Clasificación",
+        "auto": "Automática",
+        "batch": "En lotes de 5",
+        "manual": "Manual",
+        "run": "Clasificar ahora ({{count}})"
+      },
+      "showMore": "Mostrar más ({{remaining}} restantes)",
+      "uncategorized": "Sin clasificar",
+      "otherTypes": "Otros tipos",
+      "otherPeople": "Otras fichas"
     },
     "skills": {
       "listLabel": "Lista de habilidades",
@@ -640,6 +748,157 @@
         "delete": "Eliminar",
         "invalid": "Revisa el nombre y la descripción antes de guardar.",
         "deleteConfirm": "¿Eliminar la skill «{{name}}»?"
+      }
+    },
+    "knowledge": {
+      "empty": "Sin enlaces",
+      "address": "Misma dirección",
+      "phone": "Mismo teléfono",
+      "email": "Mismo correo",
+      "identifier": "Mismo identificador",
+      "name": "Mismo nombre",
+      "company": "Misma empresa",
+      "reference": "Misma referencia",
+      "money": "Mismo importe",
+      "date": "Misma fecha",
+      "household": "Posible hogar común",
+      "party": "Parte citada",
+      "relation": "Relación propuesta"
+    },
+    "links": {
+      "guess": "¿{{text}}? {{confidence}} %",
+      "household": "Hogar · {{label}}",
+      "zoom": "Zoom",
+      "zoomIn": "Acercar",
+      "zoomOut": "Alejar",
+      "fit": "Ver todo",
+      "sure": "Seguro",
+      "toConfirm": "Por confirmar",
+      "factGuess": "Por confirmar · {{source}}",
+      "you": "Tú",
+      "close": "Cerrar",
+      "openFile": "Abrir el archivo",
+      "openCard": "Abrir la ficha",
+      "family": {
+        "person": "Persona",
+        "company": "Empresa",
+        "file": "Archivo",
+        "value": "Valor compartido"
+      },
+      "families": {
+        "person": "Personas",
+        "company": "Empresas",
+        "file": "Archivos",
+        "value": "Direcciones, teléfonos…"
+      },
+      "question": "{{party}}: ¿{{relation}} de {{name}}?",
+      "confidence": "Confianza {{confidence}} %",
+      "yes": "Sí",
+      "no": "No",
+      "deadline": "{{title}} · antes del {{date}}",
+      "conflict": {
+        "phone": "Dos teléfonos distintos para {{name}}",
+        "email": "Dos correos distintos para {{name}}",
+        "address": "Dos direcciones distintas para {{name}}"
+      },
+      "similarity": "Similitud ponderada del perfil · {{score}} %. Los valores comunes pesan menos.",
+      "modelEstimate": "Estimación de IA · {{score}} %. El indicio no prueba la relación.",
+      "currentThreshold": "Umbral actual · {{threshold}} %",
+      "previous": "Elementos anteriores",
+      "next": "Elementos siguientes",
+      "noticed": "Visto en tus archivos",
+      "search": "Buscar en el mapa",
+      "searchHint": "Una persona, una dirección, un archivo…",
+      "stats": "Archivos {{files}} · Fichas {{cards}} · Vínculos {{links}}",
+      "rebuild": "Recalcular",
+      "rebuildHint": "Recalcula todos los vínculos a partir de lo ya leído, sin llamar al modelo",
+      "views": {
+        "links": "Vínculos",
+        "circles": "Círculos"
+      },
+      "viewLabel": "Vista",
+      "linkCount_one": "{{count}} vínculo",
+      "linkCount_many": "{{count}} vínculos",
+      "linkCount_other": "{{count}} vínculos"
+    },
+    "dossiers": {
+      "filterLabel": "Filtrar expedientes",
+      "filterPlaceholder": "Buscar un emisor, una referencia, un extracto…",
+      "shown": "{{shown}} de {{total}} expedientes",
+      "listLabel": "Lista de expedientes",
+      "empty": "Todavía no hay expedientes. Los documentos analizados y sus eventos aparecerán aquí.",
+      "noMatch": "Ningún expediente coincide con este filtro.",
+      "detailLabel": "Expediente {{issuer}} · {{reference}}",
+      "timeline": "Cronología",
+      "noEvents": "Ningún evento.",
+      "confidence": "Confianza {{confidence}} %",
+      "confirmed": "Confirmado",
+      "unconfirmed": "Por revisar",
+      "openSource": "Abrir {{name}}",
+      "importedSource": "Fuente importada · {{name}}",
+      "kinds": {
+        "quote": "Presupuesto",
+        "contract": "Contrato",
+        "amendment": "Adenda",
+        "invoice": "Factura",
+        "credit": "Abono",
+        "payment": "Pago",
+        "received": "Recibido",
+        "complete": "Expediente completo",
+        "requested": "Validación solicitada",
+        "approved": "Validación obtenida",
+        "rework": "Devuelto",
+        "delivery": "Entrega"
+      },
+      "balances": {
+        "title": "Saldos",
+        "invoiced": "Facturado",
+        "credited": "Abonado",
+        "paid": "Pagado",
+        "balance": "Pendiente de pago"
+      },
+      "metrics": {
+        "title": "Métricas mensuales",
+        "empty": "Ningún ciclo facturado en el periodo.",
+        "month": "Mes",
+        "count": "Ciclos",
+        "open": "Abiertos",
+        "missing": "Incompletos",
+        "median": "Mediana",
+        "p90": "Percentil 90"
+      },
+      "daysUnit": "d",
+      "anomalyKinds": {
+        "missingCurrency": "Importe sin moneda",
+        "amountOverflow": "Total demasiado grande para calcularlo con exactitud",
+        "missingAmount": "Falta el importe",
+        "mixedCurrencies": "Monedas mezcladas",
+        "negativeBalance": "Saldo negativo",
+        "creditExceedsInvoiced": "Abono mayor que lo facturado",
+        "futureDate": "Fecha futura",
+        "missingReceipt": "Recepción sin prueba",
+        "paymentBeforeInvoice": "Pago antes de factura",
+        "circuitOutOfOrder": "Pasos desordenados",
+        "incompleteCircuit": "Circuito incompleto",
+        "duplicate": "Posible duplicado"
+      },
+      "anomalies": {
+        "title": "Anomalías",
+        "empty": "No se detectaron anomalías.",
+        "evidenceCount": "Pruebas: {{value}}"
+      },
+      "actions": {
+        "confirm": "Confirmar",
+        "reject": "Rechazar",
+        "correct": "Corregir",
+        "date": "Fecha",
+        "amount": "Importe",
+        "issuer": "Emisor",
+        "reference": "Referencia",
+        "currency": "Moneda",
+        "invalid": "Revisa la fecha, el importe y la moneda.",
+        "save": "Guardar",
+        "cancel": "Cancelar"
       }
     }
   },

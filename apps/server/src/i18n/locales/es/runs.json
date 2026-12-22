@@ -331,6 +331,7 @@
       "summary": "Enviar «{{subject}}» a {{to}} (adjuntos: {{files}})",
       "noAccount": "Ninguna cuenta de correo puede enviar: añade una cuenta de Gmail, o un servidor de salida (SMTP) a una cuenta IMAP, en ⚙ › Sensores.",
       "noFile": "Este documento no se puede adjuntar: comprueba su ruta con search_library.",
+      "tooHeavy": "Los adjuntos superan {{limit}} MB en total: envíalos en varios correos o elige archivos más pequeños.",
       "sent": "Correo enviado a {{to}}."
     },
     "keepFile": {
@@ -339,7 +340,19 @@
       "private": "« {{name}} » se guarda en su biblioteca privada ({{path}}): se leerá y clasificará.",
       "shared": "« {{name}} » se guarda en la biblioteca común del workspace ({{path}}): se leerá y clasificará."
     },
-    "fileReadText": "{{head}}, texto leído:\n```\n{{text}}\n```"
+    "fileReadText": "{{head}}, texto leído:\n```\n{{text}}\n```",
+    "health": {
+      "head": "Estado de felis comprobado a las {{at}} (problemas primero):",
+      "item": "- [{{group}}] {{name}} ({{kind}}): {{status}} {{since}}; {{facts}}; {{why}}; errores recientes: {{recent}}",
+      "codes": {
+        "GATEWAY_ERROR": "la mensajería rechazó la conexión o dejó de responder (token revocado, sesión caducada, cuenta desconectada): reconectar desde los ajustes de Gateway.",
+        "GATEWAY_SEND_FAILED": "algunos mensajes no pudieron enviarse a la mensajería en las últimas 24 h.",
+        "PROVIDER_RUN_FAILED": "la última respuesta con este proveedor falló (clave, créditos o servicio caído): revisar los ajustes de Proveedores.",
+        "MACHINE_OFFLINE": "esta máquina ya no responde (apagada, en reposo o sin red).",
+        "DOCKER_OFFLINE": "Docker no responde en este Mac: los proyectos aislados no pueden arrancar (abrir Docker Desktop).",
+        "DATABASE_UNREACHABLE": "la base de datos no responde."
+      }
+    }
   },
   "tools": {
     "askChoices": "Haz una pregunta con respuestas marcables, que se muestra bajo tu mensaje. La pregunta aparece en un recuadro aparte: no la repitas en tu texto.",
@@ -533,15 +546,19 @@
     "documentNote": "Añade una nota firmada a un archivo de la biblioteca. Anota todo dato aprendido que se relacione con el archivo, con su fuente, para encontrarlo de nuevo y no olvidarlo. La llamada aparece en la conversación.",
     "documentNoteBody": "La nota que añadir al archivo, en unas pocas frases.",
     "peopleSearch": "Busca en las fichas de personas y empresas del espacio de trabajo (nombres, otros nombres, datos, notas). Devuelve las fichas que coinciden, con su id.",
+    "verifyFindings": "Cuando te pregunten qué dudas tienes, publica en privado una tarjeta para verificar tus datos y los de los archivos que leíste.",
+    "findingsMessage": "Tengo dudas sobre estos datos. ¿Puedes verificarlos por mí?",
+    "findingsPosted": "Tarjeta de verificación publicada.",
+    "noFindings": "No hay nada que verificar en esta conversación privada.",
     "peopleRead": "Lee una ficha de persona o empresa: nombre, círculo, datos con fuente, notas, otros nombres y nombres según el interlocutor.",
-    "peopleAddFact": "Añade un dato con fuente a una ficha. Con confianza 90 o más se escribe; por debajo, hace una pregunta a la persona y a los administradores. Da siempre la fuente y la confianza.",
+    "peopleAddFact": "Añade un dato con fuente a una ficha. El espacio confirma automáticamente los datos que alcanzan su umbral de confianza. Indica siempre la fuente y tu confianza real.",
     "peopleNote": "Añade una nota a la ficha de una persona o empresa. Anota todo dato que aprendas sobre la persona, con su fuente si la conoces: la nota se releerá más tarde.",
     "peopleQuery": "Palabras que buscar en las fichas",
     "peopleCardId": "Id de la ficha, dado por people_search o la lista de personas",
     "peopleFactKey": "Clave corta del dato (por ejemplo «oficio», «dirección»)",
     "peopleFactValue": "Valor del dato",
     "peopleFactSource": "De dónde viene este dato: documento, mensaje o persona",
-    "peopleFactConfidence": "Confianza de 0 a 100: 90 o más escribe el dato, por debajo hace una pregunta",
+    "peopleFactConfidence": "Confianza de 0 a 100 según las pruebas disponibles",
     "peopleNoteBody": "Texto de la nota",
     "mailSend": "Envía un correo desde la cuenta de correo del workspace. Alguien lee el correo y dice que sí antes de que salga.",
     "mailTo": "Dirección del destinatario.",
@@ -550,7 +567,14 @@
     "mailAttachments": "Rutas de documentos de la biblioteca para adjuntar (documents/…).",
     "keepFile": "Guarda un archivo enviado en esta conversación (foto, PDF, documento) en una biblioteca, donde se lee y clasifica. Guarda solo lo que merece encontrarse más tarde (papeles, facturas, contratos, cartas, certificados…), no una foto enviada para hacer una pregunta. Por defecto queda privado para la persona que lo envió. Compártelo solo si lo dijo; si sería útil para otros (un documento sobre varias personas del workspace), pregúntale antes si puede compartirse.",
     "keepFileName": "El nombre exacto del archivo, tal como aparece en la conversación.",
-    "keepFileShared": "true para la biblioteca común del workspace, solo si la persona lo pidió o aceptó; false (por defecto) para su biblioteca privada."
+    "keepFileShared": "true para la biblioteca común del workspace, solo si la persona lo pidió o aceptó; false (por defecto) para su biblioteca privada.",
+    "proposeGateway": "Propón al humano hablarte desde una mensajería (Telegram, Discord o Slack): una tarjeta bajo tu mensaje lo guía paso a paso. Serás tú quien responda allí. Él escribe el token del bot en la tarjeta: nunca lo pidas en la conversación.",
+    "gateway": {
+      "network": "La mensajería: telegram, discord o slack",
+      "name": "Nombre corto de la conexión (por ejemplo «Telegram de Leo»)",
+      "reason": "Por qué, en una frase"
+    },
+    "diagnose": "Lee el estado de felis (Gateway, proveedores, sensores, herramientas, instancia) cuando el humano pregunta por qué algo no funciona. Solo lectura: explica la causa con claridad y propone los pasos; el humano repara."
   },
   "guide": {
     "cards": "Tus herramientas de visualización. Un mensaje solo lleva una tarjeta (`ask_choices`, `propose_profile`, `show_ui`, `show_html`, `show_place` o `propose_workspace`): muestra solo una por turno. `ask_choices`: haz una pregunta con respuestas para marcar; una sola pregunta por llamada, escrita en `question` sin repetirla en tu texto.",
@@ -599,11 +623,13 @@
       "agent": "Propongo crear el agente {{name}} (@{{handle}}) ({{state}}).",
       "htmlSent_many": "{{shown}} Envió {{count}} mensajes.",
       "idleReview": "Propuesta de revisión por inactividad ({{mode}}): {{state}}.",
-      "declined": "rechazada"
+      "declined": "rechazada",
+      "gateway": "Propuse responder desde la mensajería «{{name}}» ({{state}})."
     },
     "proposeMcp": "`propose_mcp_server`: cuando necesites acceso a un servicio (correo, repositorios, notas, pagos…) o te pidan añadir un servidor MCP. Prepara todo tú mismo. Nunca pidas una clave, un token ni una contraseña en la conversación: la persona los escribe en la tarjeta. Cuando acepte, recibirás el estado del servidor: guíala hasta que funcione y luego muéstrale para qué sirve con una primera prueba.",
     "workflows": "Flujos de trabajo: automatizaciones basadas en nodos que se ejecutan sin ti (un desencadenador y luego scripts, lecturas, condiciones, agentes y salidas). Cuando te pidan uno, o cuando una tarea repetitiva sea adecuada para uno, diséñalo por completo: `list_workflows` y `read_workflow` para ver qué existe y los ids de sensores y salas, `draft_workflow` para escribir el grafo completo y luego `propose_workflow` con el id del borrador. Nada se ejecuta hasta que la persona haga clic en «Aceptar»: nunca digas que está activo. Reglas: un solo desencadenador; un nodo lee lo que dejó un nodo anterior con `{{ node_id.field }}`; un correo, un webhook o un calendario solo van a un nodo de cuarentena, que extrae los campos indicados; recoge con un script (bash, http, read_file, mcp) y deja que un nodo agente juzgue; un nodo agente con maySkip puede no decir nada y su rama se detiene en silencio; tras un if, cada enlace tiene rama yes o no. Los secretos se escriben `{{vault:name}}`. Un nodo http escribe su https://host completo: un valor `{{ }}` solo rellena la ruta o la consulta. Explica tus elecciones en comentarios y agrupa los pasos de una fase en grupos; omite las posiciones, se calculan. Campos que deja cada nodo: {{outputs}}; la cuarentena añade los suyos.",
-    "proposeAgent": "`propose_agent`: cuando te pidan crear un agente o un agente dedicado ayudaría claramente. Elige todo: nombre, rol, un prompt del sistema cuidado, aspecto, los permisos más restringidos que basten. La persona edita y acepta en la tarjeta: nunca digas que el agente existe antes."
+    "proposeAgent": "`propose_agent`: cuando te pidan crear un agente o un agente dedicado ayudaría claramente. Elige todo: nombre, rol, un prompt del sistema cuidado, aspecto, los permisos más restringidos que basten. La persona edita y acepta en la tarjeta: nunca digas que el agente existe antes.",
+    "proposeGateway": "`propose_gateway`: cuando el humano quiere hablarte desde Telegram, Discord o Slack («quiero hablarte desde Telegram»). Explica en dos frases lo que va a pasar (un bot que crear, tú respondiendo) y propón la tarjeta. Para WhatsApp, iMessage o Matrix, remite a los ajustes del workspace, pestaña Gateway. Tras su validación, recibes el estado de la conexión: acompáñalo hasta el emparejamiento."
   },
   "prompt": {
     "dm": "mensaje directo",

@@ -529,55 +529,155 @@
     "tabs": {
       "notes": "笔记",
       "files": "文件",
+      "links": "关联",
       "memory": "记忆",
       "skills": "技能",
       "sessions": "会话",
-      "vault": "保险库"
+      "vault": "保险库",
+      "dossiers": "案卷"
     },
     "files": {
       "add": "添加文件",
       "adding": "添加中…",
-      "addNoteLabel": "为此文件添加备注",
-      "addNotePlaceholder": "添加备注…",
-      "addNoteSubmit": "添加",
       "empty": "还没有文件。添加一个 PDF、照片或文档：智能体会读取它，之后按内容就能找到。",
-      "failed": "无法读取此文件。",
-      "foundIn": "在{{where}}中找到：",
+      "layout": {
+        "label": "布局",
+        "list": "列表",
+        "grid": "网格"
+      },
       "noResults": "没有文件提到「{{query}}」。",
-      "notesHint": "智能体每次找到这个文件时都会重读这些备注，并在了解到相关内容时添加备注。",
-      "pending": "正在读取…",
-      "places": {
-        "name": "文件名",
-        "data": "数据",
-        "notes": "备注",
-        "text": "文本"
-      },
       "preview": "{{name}} 的预览",
-      "read": {
-        "docx": "文档文本",
-        "ocr": "通过文字识别读取",
-        "pdfText_one": "PDF 文本 · {{count}} 页",
-        "pdfText_many": "PDF 文本 · {{count}} 页",
-        "pdfText_other": "PDF 文本 · {{count}} 页",
-        "plain": "文本"
+      "problem": {
+        "unreadableType": "尚无法读取这种文件类型。请以 PDF、图片或 Word 文档添加。",
+        "damaged": "文件似乎已损坏。请重新读取，或再添加一份副本。",
+        "missing": "文件已不在磁盘上。请重新添加。",
+        "noText": "此文件中未找到文本。",
+        "noReader": "没有智能体能读取它。请检查是否已配置模型，然后重试。",
+        "agentFailed": "智能体未能读取它（模型不可用？）。请重新读取。"
       },
-      "relevant": "智能体注意到的事项",
+      "retry": "重新读取",
+      "retrying": "正在重新读取…",
       "searchLabel": "搜索文件",
-      "searchPlaceholder": "搜索内容、备注…",
-      "tabs": {
-        "notes": "备注 · {{count}}",
-        "summary": "摘要",
-        "text": "读取的文本"
+      "searchPlaceholder": "查找信息：金额、日期、名字…",
+      "stage": {
+        "queued": "等待中",
+        "queuedAt": "等待中 · 第 {{position}} 位",
+        "text": "正在读取文本…",
+        "analysis": "智能体正在分析…",
+        "done": "已读取",
+        "textOnly": "文本已读取，缺少分析",
+        "failed": "无法读取"
       },
-      "tabsLabel": "文件信息",
-      "people": "人员与公司",
+      "steps": {
+        "queued": "等待中",
+        "text": "读取文本",
+        "analysis": "智能体分析"
+      },
       "peopleNone": "尚未关联任何人。",
       "peopleEdit": "修改",
-      "peopleEditTitle": "{{name}} 的人员与公司",
       "peoplePick": "与此文档关联的卡片",
       "peopleSave": "保存",
       "peopleDialogEmpty": "此工作区没有卡片。",
-      "classifiedBy": "✦ 由 {{name}} 分类"
+      "title": "文件",
+      "results_one": "{{count}} 个结果",
+      "results_other": "{{count}} 个结果",
+      "all_one": "{{count}} 个文件",
+      "all_other": "{{count}} 个文件",
+      "filters": {
+        "label": "筛选",
+        "person": "人员",
+        "type": "类型",
+        "date": "日期",
+        "addedBy": "添加者",
+        "find": "搜索…",
+        "none": "没有可选项。",
+        "clear": "全部清除",
+        "empty": "没有符合这些筛选条件的文件。",
+        "dates": {
+          "month": "本月",
+          "quarter": "最近 3 个月",
+          "year": "今年",
+          "older": "一年以前"
+        }
+      },
+      "answer": {
+        "by": "{{name}} 找到了",
+        "found": "找到了",
+        "open": "打开“{{name}}”"
+      },
+      "attention": {
+        "question": "处理之前的一个问题",
+        "reading_one": "{{count}} 个文件正在读取",
+        "reading_other": "{{count}} 个文件正在读取"
+      },
+      "comments": {
+        "count_one": "{{count}} 条评论",
+        "count_other": "{{count}} 条评论",
+        "title": "评论",
+        "label": "评论此文件",
+        "placeholder": "评论…",
+        "send": "发送",
+        "hint": "智能体每次找到该文件时都会重读这些评论，了解到新情况时也会写下评论。"
+      },
+      "sheet": {
+        "rename": "重命名卡片",
+        "save": "保存",
+        "cancel": "取消",
+        "readBy": "{{name}} 从文件中读到的内容",
+        "read": "从文件中读到的内容",
+        "other": "其他",
+        "parties": "涉及谁",
+        "due": "{{date}} 之前",
+        "showText": "查看读取的文本",
+        "method": {
+          "pdfText": "PDF 文本",
+          "ocr": "文字识别（扫描件或照片）",
+          "spreadsheet": "电子表格内容",
+          "email": "电子邮件内容",
+          "html": "HTML 文本",
+          "odt": "OpenDocument 文本",
+          "pptx": "演示文稿文本",
+          "docx": "Word 文档文本",
+          "plain": "文件文本"
+        },
+        "about": {
+          "title": "关于此文件",
+          "file": "文件名",
+          "pages": "页数",
+          "addedBy": "添加者",
+          "readBy": "读取者",
+          "method": "读取自"
+        },
+        "readAgain": "重新读取文件",
+        "readAgainHint": "智能体重新读取文件，并重写记下的内容。",
+        "tabs": {
+          "label": "卡片各部分",
+          "summary": "概要",
+          "read": "读到的信息",
+          "people_other": "相关人员 · {{count}}",
+          "comments_other": "评论 · {{count}}",
+          "file": "文件",
+          "links": "关联"
+        },
+        "pdfLoading": "正在打开 PDF…",
+        "pdfFailed": "此处无法显示该 PDF。请用下面的链接打开。",
+        "pdfMore": "显示 {{total}} 页中的前 {{count}} 页。",
+        "openFile": "打开原始文件"
+      },
+      "peopleEditTitle": "{{name}} 的人员与公司",
+      "waiting": "待归类",
+      "unclassified": "未归类",
+      "ingestion": {
+        "label": "归类",
+        "auto": "自动",
+        "batch": "每 5 个一批",
+        "manual": "手动",
+        "run": "立即归类（{{count}}）"
+      },
+      "showMore": "显示更多（剩余 {{remaining}} 个）",
+      "uncategorized": "未分类",
+      "otherTypes": "其他类型",
+      "otherPeople": "其他卡片"
     },
     "skills": {
       "listLabel": "技能列表",
@@ -640,6 +740,157 @@
         "delete": "删除",
         "invalid": "保存前请检查名称和描述。",
         "deleteConfirm": "删除技能“{{name}}”？"
+      }
+    },
+    "knowledge": {
+      "empty": "未找到关联",
+      "address": "相同地址",
+      "phone": "相同电话",
+      "email": "相同邮箱",
+      "identifier": "相同编号",
+      "name": "同名",
+      "company": "同一公司",
+      "reference": "相同参考号",
+      "money": "相同金额",
+      "date": "相同日期",
+      "household": "可能同住",
+      "party": "所列当事人",
+      "relation": "推测关系"
+    },
+    "links": {
+      "guess": "{{text}}？{{confidence}}%",
+      "household": "家庭 · {{label}}",
+      "zoom": "缩放",
+      "zoomIn": "放大",
+      "zoomOut": "缩小",
+      "fit": "显示全部",
+      "sure": "确定",
+      "toConfirm": "待确认",
+      "factGuess": "待确认 · {{source}}",
+      "you": "你",
+      "close": "关闭",
+      "openFile": "打开文件",
+      "openCard": "打开卡片",
+      "family": {
+        "person": "人物",
+        "company": "公司",
+        "file": "文件",
+        "value": "共同值"
+      },
+      "families": {
+        "person": "人物",
+        "company": "公司",
+        "file": "文件",
+        "value": "地址、电话…"
+      },
+      "question": "{{party}}：{{name}}的{{relation}}？",
+      "confidence": "置信度 {{confidence}}%",
+      "yes": "是",
+      "no": "否",
+      "deadline": "{{title}} · {{date}}前",
+      "conflict": {
+        "phone": "{{name}}有两个不同的电话",
+        "email": "{{name}}有两个不同的邮箱",
+        "address": "{{name}}有两个不同的地址"
+      },
+      "similarity": "加权档案相似度 · {{score}}%。常见值的权重较低。",
+      "modelEstimate": "AI 估计 · {{score}}%。该线索不足以证明关系。",
+      "currentThreshold": "当前阈值 · {{threshold}}%",
+      "previous": "上一组",
+      "next": "下一组",
+      "noticed": "从你的文件中发现",
+      "search": "在地图中搜索",
+      "searchHint": "人物、地址、文件…",
+      "stats": "文件 {{files}} · 卡片 {{cards}} · 关联 {{links}}",
+      "rebuild": "重新计算",
+      "rebuildHint": "根据已读取的内容重新计算所有关联，不调用模型",
+      "views": {
+        "links": "关联",
+        "circles": "圈子"
+      },
+      "viewLabel": "视图",
+      "linkCount_one": "{{count}} 个关联",
+      "linkCount_many": "{{count}} 个关联",
+      "linkCount_other": "{{count}} 个关联"
+    },
+    "dossiers": {
+      "filterLabel": "筛选案卷",
+      "filterPlaceholder": "搜索开票方、编号、摘录…",
+      "shown": "共 {{total}} 个案卷，显示 {{shown}} 个",
+      "listLabel": "案卷列表",
+      "empty": "还没有案卷。已分析的文件及其事件会显示在这里。",
+      "noMatch": "没有案卷符合此筛选。",
+      "detailLabel": "案卷 {{issuer}} · {{reference}}",
+      "timeline": "时间线",
+      "noEvents": "没有事件。",
+      "confidence": "置信度 {{confidence}} %",
+      "confirmed": "已确认",
+      "unconfirmed": "待核对",
+      "openSource": "打开 {{name}}",
+      "importedSource": "导入来源 · {{name}}",
+      "kinds": {
+        "quote": "报价单",
+        "contract": "合同",
+        "amendment": "补充协议",
+        "invoice": "发票",
+        "credit": "贷项单",
+        "payment": "付款",
+        "received": "已收到",
+        "complete": "案卷完整",
+        "requested": "已申请审批",
+        "approved": "已获批准",
+        "rework": "退回",
+        "delivery": "交付"
+      },
+      "balances": {
+        "title": "余额",
+        "invoiced": "已开票",
+        "credited": "已抵扣",
+        "paid": "已付款",
+        "balance": "应付余额"
+      },
+      "metrics": {
+        "title": "月度指标",
+        "empty": "该期间没有开票周期。",
+        "month": "月份",
+        "count": "周期",
+        "open": "进行中",
+        "missing": "不完整",
+        "median": "中位数",
+        "p90": "第90百分位"
+      },
+      "daysUnit": "天",
+      "anomalyKinds": {
+        "missingCurrency": "金额缺少币种",
+        "amountOverflow": "总额超出精确计算范围",
+        "missingAmount": "缺少金额",
+        "mixedCurrencies": "币种混杂",
+        "negativeBalance": "负余额",
+        "creditExceedsInvoiced": "贷项超过已开票金额",
+        "futureDate": "未来日期",
+        "missingReceipt": "缺少接收证明",
+        "paymentBeforeInvoice": "付款早于开票",
+        "circuitOutOfOrder": "步骤顺序错误",
+        "incompleteCircuit": "流程不完整",
+        "duplicate": "疑似重复"
+      },
+      "anomalies": {
+        "title": "异常",
+        "empty": "未检测到异常。",
+        "evidenceCount": "证据：{{value}}"
+      },
+      "actions": {
+        "confirm": "确认",
+        "reject": "拒绝",
+        "correct": "更正",
+        "date": "日期",
+        "amount": "金额",
+        "issuer": "签发方",
+        "reference": "参考编号",
+        "currency": "币种",
+        "invalid": "请检查日期、金额和币种。",
+        "save": "保存",
+        "cancel": "取消"
       }
     }
   },

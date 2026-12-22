@@ -14,6 +14,7 @@ const tools: TextKey[] = [
   "runs:guide.proposeProfile",
   "runs:guide.proposeAgent",
   "runs:guide.proposeMcp",
+  "runs:guide.proposeGateway",
   "runs:guide.showUi.intro",
   "runs:guide.showUi.components",
   "runs:guide.showUi.markdown",
@@ -52,18 +53,7 @@ export function openingLine(file: AgentFile, locale: Locale): string {
 
 /** What a past card said, as the model should remember it. */
 export function cardAsText(card: Card, locale: Locale): string {
-  if (card.kind === "choices") {
-    const asked =
-      card.options.length === 0
-        ? card.question
-        : translate(locale, "runs:guide.card.choices", {
-            question: card.question,
-            options: card.options.join(", "),
-          });
-    return card.dismissed
-      ? translate(locale, "runs:guide.card.dismissed", { asked })
-      : asked;
-  }
+  if (card.kind === "choices") return choicesAsText(card, locale);
   if (card.kind === "ui") return uiAsText(card, locale);
   if (card.kind === "goal") {
     return translate(locale, "goals:model.card", {
@@ -88,23 +78,12 @@ export function cardAsText(card: Card, locale: Locale): string {
       reason: card.reason,
     });
   }
-  if (card.kind === "mcp") {
-    return translate(locale, "runs:guide.card.mcp", {
-      title: card.title,
-      state: translate(
-        locale,
-        card.applied ? "runs:guide.card.applied" : "runs:guide.card.pending",
-      ),
-    });
-  }
-  if (card.kind === "project") {
-    return translate(locale, "runs:guide.card.project", {
-      name: card.name,
-      state: translate(
-        locale,
-        card.applied ? "runs:guide.card.applied" : "runs:guide.card.pending",
-      ),
-    });
+  if (
+    card.kind === "mcp" ||
+    card.kind === "gateway" ||
+    card.kind === "project"
+  ) {
+    return proposalAsText(card, locale);
   }
   if (card.kind === "agent") {
     return translate(locale, "runs:guide.card.agent", {
@@ -118,6 +97,8 @@ export function cardAsText(card: Card, locale: Locale): string {
       ),
     });
   }
+  if (card.kind === "findings")
+    return translate(locale, "runs:tools.findingsPosted");
   if (card.kind === "idle_review") return idleReviewAsText(card, locale);
   return translate(locale, "runs:guide.card.profile", {
     name: card.name,
@@ -144,6 +125,34 @@ function idleReviewAsText(
   return translate(locale, "runs:guide.card.idleReview", {
     mode: card.mode,
     state,
+  });
+}
+
+/** The proposals that add something once applied: a server, an app, a project. */
+function proposalAsText(
+  card: Extract<Card, { kind: "mcp" | "gateway" | "project" }>,
+  locale: Locale,
+): string {
+  const state = (applied: unknown) =>
+    translate(
+      locale,
+      applied ? "runs:guide.card.applied" : "runs:guide.card.pending",
+    );
+  if (card.kind === "mcp") {
+    return translate(locale, "runs:guide.card.mcp", {
+      title: card.title,
+      state: state(card.applied),
+    });
+  }
+  if (card.kind === "gateway") {
+    return translate(locale, "runs:guide.card.gateway", {
+      name: card.name,
+      state: state(card.applied),
+    });
+  }
+  return translate(locale, "runs:guide.card.project", {
+    name: card.name,
+    state: state(card.applied),
   });
 }
 
@@ -239,4 +248,20 @@ function uiAsText(card: UiCard, locale: Locale): string {
         action: card.answer.action,
       })
     : shown;
+}
+
+function choicesAsText(
+  card: Extract<Card, { kind: "choices" }>,
+  locale: Locale,
+) {
+  const asked =
+    card.options.length === 0
+      ? card.question
+      : translate(locale, "runs:guide.card.choices", {
+          question: card.question,
+          options: card.options.join(", "),
+        });
+  return card.dismissed
+    ? translate(locale, "runs:guide.card.dismissed", { asked })
+    : asked;
 }

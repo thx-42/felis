@@ -1,6 +1,6 @@
 import { query, type SDKMessage } from "@anthropic-ai/claude-agent-sdk";
 import { apiKeyPresetSchema, type Locale, type RunUsage } from "@felis/shared";
-import { generateText, Output } from "ai";
+import { APICallError, generateText, Output } from "ai";
 import { and, eq } from "drizzle-orm";
 import { z } from "zod";
 import { homeOf, readSeatFile } from "../agents/seat.ts";
@@ -34,6 +34,8 @@ export type ToollessAsk = {
   schema: z.ZodType;
   locale: Locale;
   signal: AbortSignal;
+  /** 0 makes an API-key reading repeatable (Claude and Codex ignore it); a 400 about it is retried without. */
+  temperature?: number | undefined;
 };
 
 /** The tool Claude Code answers through when a turn has an output format. */
@@ -92,7 +94,29 @@ function answerFormat({ schema, locale }: Asker): string {
   });
 }
 
+function refusesTemperature(error: unknown): boolean {
+  return (
+    APICallError.isInstance(error) &&
+    error.statusCode === 400 &&
+    /temperature/iu.test(`${error.message} ${error.responseBody ?? ""}`)
+  );
+}
+
 async function withApiKey(asker: Asker): Promise<unknown> {
+  if (asker.temperature === undefined) return askApiKey(asker, undefined);
+  try {
+    return await askApiKey(asker, asker.temperature);
+  } catch (error) {
+    // Some models only run at their own temperature: ask once more without one.
+    if (!refusesTemperature(error)) throw error;
+    return askApiKey(asker, undefined);
+  }
+}
+
+async function askApiKey(
+  asker: Asker,
+  temperature: number | undefined,
+): Promise<unknown> {
   const { deps, source } = asker;
   const preset = apiKeyPresetSchema.parse(source.preset);
   const result = await generateText({
@@ -109,6 +133,7 @@ async function withApiKey(asker: Asker): Promise<unknown> {
     messages: [{ role: "user", content: asker.message }],
     output: Output.object({ schema: asker.schema }),
     abortSignal: asker.signal,
+    ...(temperature === undefined ? {} : { temperature }),
   });
   recordProviderUsage(deps.db, asker.named.id, result.totalUsage);
   return result.output;

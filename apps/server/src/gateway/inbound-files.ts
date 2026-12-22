@@ -53,7 +53,7 @@ async function keepOne(
 /**
  * Files sent from a messaging app become uploads of the conversation, like a
  * file sent in felis: the agent sees them, and keeps them in a library only
- * if it judges them worth it (D-304). A file that cannot be fetched is logged
+ * if it judges them worth it (D-359). A file that cannot be fetched is logged
  * and left out; the message still goes through.
  */
 export async function storeInboundFiles(

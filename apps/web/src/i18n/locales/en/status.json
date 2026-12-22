@@ -1,0 +1,220 @@
+{
+  "alert": {
+    "summary": {
+      "errors_one": "{{count}} thing is broken",
+      "errors_many": "{{count}} things are broken",
+      "errors_other": "{{count}} things are broken",
+      "warnings_one": "{{count}} thing to watch",
+      "warnings_many": "{{count}} things to watch",
+      "warnings_other": "{{count}} things to watch"
+    },
+    "popoverLabel": "Problems",
+    "close": "Close",
+    "viewAll": "See the whole status",
+    "see": "View",
+    "ask": "Ask {{name}}"
+  },
+  "page": {
+    "title": "Felis status",
+    "back": "Back",
+    "refresh": "Check everything",
+    "verifiedAt": "Checked at {{time}}",
+    "allGood": "Everything works",
+    "askWhy": "Ask {{name}} why",
+    "footnote": "This page works even when models are down. You see what you can fix: the instance if you administer it, the rest if you manage the workspace. Error messages never show a key or a password.",
+    "noAccess": "You cannot see the felis status: only administrators can.",
+    "loadFailed": "The status could not be loaded. Try again in a moment.",
+    "loading": "Loading…"
+  },
+  "groups": {
+    "instance": "Instance",
+    "providers": "Providers",
+    "gateway": "Gateway",
+    "sensors": "Sensors",
+    "tools": "Tools"
+  },
+  "status": {
+    "ok": "Working",
+    "warn": "Watch",
+    "err": "Down",
+    "off": "Asleep"
+  },
+  "counts": {
+    "down_one": "{{count}} down",
+    "down_many": "{{count}} down",
+    "down_other": "{{count}} down",
+    "watch_one": "{{count}} to watch",
+    "watch_many": "{{count}} to watch",
+    "watch_other": "{{count}} to watch",
+    "ok_one": "{{count}} working",
+    "ok_many": "{{count}} working",
+    "ok_other": "{{count}} working"
+  },
+  "time": {
+    "now": "just now",
+    "minutes": "{{count}} min",
+    "hours": "{{count}} h",
+    "days": "{{count}} d",
+    "ago": "{{time}} ago",
+    "since": "for {{time}}",
+    "onDate": "on {{date}}",
+    "sinceDate": "since {{date}}"
+  },
+  "detail": {
+    "problem": "The problem",
+    "watch": "To watch",
+    "recent": "Recent errors",
+    "ask": "Ask {{name}}",
+    "openSettings": "Open settings"
+  },
+  "facts": {
+    "network": "Messaging app",
+    "account": "Account",
+    "agent": "Who answers",
+    "linked": "Linked people"
+  },
+  "networks": {
+    "telegram": "Telegram",
+    "discord": "Discord",
+    "whatsapp": "WhatsApp",
+    "imessage": "iMessage",
+    "matrix": "Matrix",
+    "slack": "Slack"
+  },
+  "people": {
+    "count_one": "{{count}} person",
+    "count_many": "{{count}} people",
+    "count_other": "{{count}} people"
+  },
+  "ask": {
+    "all": "What is wrong with felis?",
+    "row": "Why is {{name}} not working?",
+    "failed": "The question could not be sent."
+  },
+  "codes": {
+    "none": {
+      "short": "Something is wrong.",
+      "text": "Felis has no details about this problem."
+    },
+    "unknown": {
+      "short": "A problem occurred ({{code}}).",
+      "text": "Felis does not recognise this error code: {{code}}. Ask your agent what it means."
+    },
+    "GATEWAY_ERROR": {
+      "short": "The connection could not start.",
+      "text": "The messaging app refused the connection or did not answer when it started. Check the token and the connection settings, then reconnect it."
+    },
+    "GATEWAY_SEND_FAILED": {
+      "short": "Some replies could not be sent.",
+      "text": "The connection works, but felis could not send some replies. Check the connection in the Gateway settings: it may have been cut off or blocked."
+    },
+    "PROVIDER_RUN_FAILED": {
+      "short": "The last attempt failed.",
+      "text": "An agent could not answer with this provider on its last attempt. Check the key or account in the provider settings."
+    },
+    "MACHINE_OFFLINE": {
+      "short": "The computer is not answering.",
+      "text": "Felis can no longer reach this computer. Check that it is on and that the felis app is open on it."
+    },
+    "DOCKER_OFFLINE": {
+      "short": "Docker does not answer.",
+      "text": "This Mac's isolated projects run in Docker Desktop, which no longer answers. Open Docker Desktop; your folders still work."
+    },
+    "DATABASE_UNREACHABLE": {
+      "short": "The database is not answering.",
+      "text": "Felis can no longer read its database. Check disk space and the permissions of the data folder, then restart felis."
+    },
+    "SENSOR_TIMEOUT": {
+      "short": "The sensor is taking too long to answer.",
+      "text": "Reading the sensor took more than 30 seconds. Check the server or network; it will try again at its next turn."
+    },
+    "INTERNAL": {
+      "short": "Unexpected server error.",
+      "text": "The server hit an unexpected error while reading this sensor. Check its log for details."
+    },
+    "IMAP_UNREACHABLE": {
+      "short": "The mailbox is not answering.",
+      "text": "Felis cannot reach the mailbox. Check the server, port and app password in the sensor settings."
+    },
+    "IMAP_NO_MAILBOX": {
+      "short": "The mailbox folder does not exist.",
+      "text": "The chosen folder could not be found in this mailbox. Check its name in the sensor settings."
+    },
+    "GMAIL_UNREACHABLE": {
+      "short": "Gmail is not answering.",
+      "text": "Felis can no longer read Gmail. Reconnect the Google account from the sensor settings, or try again in a moment."
+    },
+    "GOOGLE_REFUSED": {
+      "short": "Google refused access.",
+      "text": "Google did not grant access to the account. Check the OAuth client ID and secret in the sensor settings, then reconnect the account."
+    },
+    "OAUTH_EXPIRED": {
+      "short": "The Google connection expired.",
+      "text": "The Google connection expired or did not come from you. Start again from the sensor settings."
+    },
+    "CALDAV_UNREACHABLE": {
+      "short": "The calendar is not answering.",
+      "text": "Felis cannot reach the calendar. Check the address, user name and app password in the sensor settings."
+    },
+    "CALDAV_NO_CALENDAR": {
+      "short": "The calendar could not be found.",
+      "text": "No calendar matches the chosen name. Check its name or the CalDAV account in the sensor settings."
+    },
+    "MCP_UNAUTHORIZED": {
+      "short": "The tool server refuses access.",
+      "text": "The MCP server refuses authentication. Check the token or authorization header in the tool settings, then save the server again."
+    },
+    "MCP_UNREACHABLE": {
+      "short": "The tool server is not answering.",
+      "text": "Felis cannot reach the MCP server. Check its address or command and make sure it is running."
+    },
+    "MCP_OAUTH_FAILED": {
+      "short": "Connecting to the tool server failed.",
+      "text": "The MCP server's OAuth authorization failed or expired. Reconnect it from the tool settings."
+    },
+    "MCP_NO_OAUTH": {
+      "short": "This tool server does not use OAuth.",
+      "text": "The MCP server does not use OAuth: there is nothing to connect. Check its configuration in the tool settings."
+    },
+    "NO_COMPUTER": {
+      "short": "No computer for this tool.",
+      "text": "This local MCP server needs an agent computer to run. Give it to an agent that has a computer, or start one."
+    },
+    "SECRET_NOT_FOUND": {
+      "short": "The connection secret could not be found.",
+      "text": "The vault can no longer find the token or secret for this connection. Replace it in the connection settings."
+    },
+    "BETA_PENDING": {
+      "short": "This method is waiting for Meta.",
+      "text": "Meta's WhatsApp agent is not available yet. Use another WhatsApp method for now."
+    },
+    "BETA_ADAPTER_PENDING": {
+      "short": "This adapter is waiting for Meta.",
+      "text": "Meta's WhatsApp agent is not available yet. Use another WhatsApp method for now."
+    },
+    "UNSUPPORTED_NETWORK": {
+      "short": "This messaging app is not supported.",
+      "text": "Felis cannot talk to this messaging app. Delete the connection or create it again with a supported network."
+    },
+    "GATEWAY_NOT_STARTED": {
+      "short": "The connection has not started.",
+      "text": "The Gateway connection did not start. Reconnect it from the Gateway settings."
+    },
+    "INVALID_GATEWAY_CONFIG": {
+      "short": "The connection settings are incomplete.",
+      "text": "A setting or token is missing for this connection. Check it in the Gateway settings, then reconnect it."
+    },
+    "GATEWAY_CHANNEL_UNAVAILABLE": {
+      "short": "The channel or contact could not be found.",
+      "text": "Felis can no longer find the channel or contact on this messaging app. Check the bot's rights or reconnect the connection."
+    },
+    "MATRIX_CONNECTION_FAILED": {
+      "short": "The Matrix connection failed.",
+      "text": "Felis cannot connect to the Matrix server. Check the address, account and token in the Gateway settings."
+    },
+    "INVALID_REQUEST": {
+      "short": "The request is not valid.",
+      "text": "The messaging app refused the connection request. Check the connection settings in the Gateway settings."
+    }
+  }
+}

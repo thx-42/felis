@@ -1,0 +1,220 @@
+{
+  "alert": {
+    "summary": {
+      "errors_one": "{{count}} 项无法工作",
+      "errors_many": "{{count}} 项无法工作",
+      "errors_other": "{{count}} 项无法工作",
+      "warnings_one": "{{count}} 项需要留意",
+      "warnings_many": "{{count}} 项需要留意",
+      "warnings_other": "{{count}} 项需要留意"
+    },
+    "popoverLabel": "问题",
+    "close": "关闭",
+    "viewAll": "查看全部状态",
+    "see": "查看",
+    "ask": "询问 {{name}}"
+  },
+  "page": {
+    "title": "felis 状态",
+    "back": "返回",
+    "refresh": "重新检查全部",
+    "verifiedAt": "检查于 {{time}}",
+    "allGood": "一切正常",
+    "askWhy": "询问 {{name}} 原因",
+    "footnote": "即使模型不可用，此页面也能工作。你只会看到自己能修复的内容：实例由实例管理员查看，其余由工作区管理员查看。错误消息绝不会显示密钥或密码。",
+    "noAccess": "你无法查看 felis 的状态：只有管理员可以查看。",
+    "loadFailed": "无法加载状态。请稍后再试。",
+    "loading": "加载中…"
+  },
+  "groups": {
+    "instance": "实例",
+    "providers": "提供商",
+    "gateway": "Gateway",
+    "sensors": "传感器",
+    "tools": "工具"
+  },
+  "status": {
+    "ok": "正常",
+    "warn": "需要留意",
+    "err": "故障",
+    "off": "休眠"
+  },
+  "counts": {
+    "down_one": "{{count}} 项故障",
+    "down_many": "{{count}} 项故障",
+    "down_other": "{{count}} 项故障",
+    "watch_one": "{{count}} 项需要留意",
+    "watch_many": "{{count}} 项需要留意",
+    "watch_other": "{{count}} 项需要留意",
+    "ok_one": "{{count}} 项正常",
+    "ok_many": "{{count}} 项正常",
+    "ok_other": "{{count}} 项正常"
+  },
+  "time": {
+    "now": "刚刚",
+    "minutes": "{{count}} 分钟",
+    "hours": "{{count}} 小时",
+    "days": "{{count}} 天",
+    "ago": "{{time}}前",
+    "since": "已持续 {{time}}",
+    "onDate": "于 {{date}}",
+    "sinceDate": "自 {{date}} 起"
+  },
+  "detail": {
+    "problem": "问题",
+    "watch": "需要留意",
+    "recent": "最近错误",
+    "ask": "询问 {{name}}",
+    "openSettings": "打开设置"
+  },
+  "facts": {
+    "network": "消息应用",
+    "account": "账号",
+    "agent": "谁在回复",
+    "linked": "已关联的人"
+  },
+  "networks": {
+    "telegram": "Telegram",
+    "discord": "Discord",
+    "whatsapp": "WhatsApp",
+    "imessage": "iMessage",
+    "matrix": "Matrix",
+    "slack": "Slack"
+  },
+  "people": {
+    "count_one": "{{count}} 人",
+    "count_many": "{{count}} 人",
+    "count_other": "{{count}} 人"
+  },
+  "ask": {
+    "all": "felis 哪里出了问题？",
+    "row": "为什么 {{name}} 不工作了？",
+    "failed": "问题未能发送。"
+  },
+  "codes": {
+    "none": {
+      "short": "有些地方出了问题。",
+      "text": "felis 没有关于这个问题的更多细节。"
+    },
+    "unknown": {
+      "short": "发生了问题（{{code}}）。",
+      "text": "felis 无法识别这个错误代码：{{code}}。问问你的代理它是什么意思。"
+    },
+    "GATEWAY_ERROR": {
+      "short": "连接无法启动。",
+      "text": "消息应用拒绝了连接，或启动时没有响应。请检查令牌和连接设置，然后重新连接。"
+    },
+    "GATEWAY_SEND_FAILED": {
+      "short": "有些回复未能发出。",
+      "text": "连接正常，但 felis 未能发出部分回复。请在 Gateway 设置中检查连接：它可能被断开或限制了。"
+    },
+    "PROVIDER_RUN_FAILED": {
+      "short": "上次尝试失败了。",
+      "text": "某个代理上次使用此提供商时未能回复。请在提供商设置中检查密钥或账号。"
+    },
+    "MACHINE_OFFLINE": {
+      "short": "电脑没有响应。",
+      "text": "felis 无法再连接这台电脑。请检查它是否开机，以及上面的 felis 应用是否打开。"
+    },
+    "DOCKER_OFFLINE": {
+      "short": "Docker 没有响应。",
+      "text": "这台 Mac 的隔离项目运行在 Docker Desktop 中，但它已不再响应。请打开 Docker Desktop；你的文件夹仍可正常使用。"
+    },
+    "DATABASE_UNREACHABLE": {
+      "short": "数据库没有响应。",
+      "text": "felis 无法再读取数据库。请检查磁盘空间和数据文件夹的权限，然后重启 felis。"
+    },
+    "SENSOR_TIMEOUT": {
+      "short": "传感器响应太慢。",
+      "text": "读取传感器超过 30 秒。请检查服务器或网络，它会在下一轮重试。"
+    },
+    "INTERNAL": {
+      "short": "服务器意外错误。",
+      "text": "服务器在读取此传感器时遇到意外错误。请查看日志了解详情。"
+    },
+    "IMAP_UNREACHABLE": {
+      "short": "邮箱没有响应。",
+      "text": "felis 无法连接邮箱。请在传感器设置中检查服务器、端口和应用密码。"
+    },
+    "IMAP_NO_MAILBOX": {
+      "short": "邮箱文件夹不存在。",
+      "text": "在此邮箱中找不到所选文件夹。请在传感器设置中检查名称。"
+    },
+    "GMAIL_UNREACHABLE": {
+      "short": "Gmail 没有响应。",
+      "text": "felis 无法再读取 Gmail。请在传感器设置中重新连接 Google 账号，或稍后再试。"
+    },
+    "GOOGLE_REFUSED": {
+      "short": "Google 拒绝了访问。",
+      "text": "Google 未授予账号访问权限。请在传感器设置中检查 OAuth 客户端 ID 和密钥，然后重新连接账号。"
+    },
+    "OAUTH_EXPIRED": {
+      "short": "Google 连接已过期。",
+      "text": "Google 连接已过期，或不是由你发起的。请从传感器设置重新开始。"
+    },
+    "CALDAV_UNREACHABLE": {
+      "short": "日历没有响应。",
+      "text": "felis 无法连接日历。请在传感器设置中检查地址、用户名和应用密码。"
+    },
+    "CALDAV_NO_CALENDAR": {
+      "short": "找不到日历。",
+      "text": "没有日历与所选名称匹配。请在传感器设置中检查名称或 CalDAV 账号。"
+    },
+    "MCP_UNAUTHORIZED": {
+      "short": "工具服务器拒绝访问。",
+      "text": "MCP 服务器拒绝认证。请在工具设置中检查令牌或授权头，然后重新保存服务器。"
+    },
+    "MCP_UNREACHABLE": {
+      "short": "工具服务器没有响应。",
+      "text": "felis 无法连接 MCP 服务器。请检查地址或命令，并确认它已启动。"
+    },
+    "MCP_OAUTH_FAILED": {
+      "short": "连接工具服务器失败。",
+      "text": "MCP 服务器的 OAuth 授权失败或已过期。请在工具设置中重新连接。"
+    },
+    "MCP_NO_OAUTH": {
+      "short": "此工具服务器不使用 OAuth。",
+      "text": "MCP 服务器不使用 OAuth：没有可连接的内容。请在工具设置中检查配置。"
+    },
+    "NO_COMPUTER": {
+      "short": "此工具没有可用电脑。",
+      "text": "此本地 MCP 服务器需要代理电脑才能运行。请把它交给有电脑的代理，或启动一台电脑。"
+    },
+    "SECRET_NOT_FOUND": {
+      "short": "找不到连接的密钥。",
+      "text": "保险库中找不到此连接的令牌或密钥。请在连接设置中替换它。"
+    },
+    "BETA_PENDING": {
+      "short": "此方式仍在等待 Meta。",
+      "text": "Meta 的 WhatsApp 代理尚不可用。请暂时使用其他 WhatsApp 方式。"
+    },
+    "BETA_ADAPTER_PENDING": {
+      "short": "此适配器仍在等待 Meta。",
+      "text": "Meta 的 WhatsApp 代理尚不可用。请暂时使用其他 WhatsApp 方式。"
+    },
+    "UNSUPPORTED_NETWORK": {
+      "short": "不支持此消息应用。",
+      "text": "felis 无法与此消息应用通信。请删除连接，或用支持的网络重新创建。"
+    },
+    "GATEWAY_NOT_STARTED": {
+      "short": "连接未启动。",
+      "text": "Gateway 连接没有启动。请在 Gateway 设置中重新连接。"
+    },
+    "INVALID_GATEWAY_CONFIG": {
+      "short": "连接设置不完整。",
+      "text": "此连接缺少某项设置或令牌。请在 Gateway 设置中检查，然后重新连接。"
+    },
+    "GATEWAY_CHANNEL_UNAVAILABLE": {
+      "short": "找不到频道或联系人。",
+      "text": "felis 在此消息应用中找不到频道或联系人。请检查机器人的权限，或重新连接。"
+    },
+    "MATRIX_CONNECTION_FAILED": {
+      "short": "Matrix 连接失败。",
+      "text": "felis 无法连接到 Matrix 服务器。请在 Gateway 设置中检查地址、账号和令牌。"
+    },
+    "INVALID_REQUEST": {
+      "short": "请求无效。",
+      "text": "消息应用拒绝了连接请求。请在 Gateway 设置中检查连接设置。"
+    }
+  }
+}

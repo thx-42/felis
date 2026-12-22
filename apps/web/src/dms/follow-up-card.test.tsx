@@ -37,6 +37,9 @@ const proposed: FollowUp = {
   dueDate: "2027-01-15",
   dueConfidence: 95,
   replyTo: "caf@example.test",
+  question: null,
+  draft: null,
+  draftOffered: false,
   replyConfidence: 85,
   done: { calendar: null, reminder: false, mail: false },
 };
@@ -56,6 +59,9 @@ function stubFetch(calls: Call[]): void {
       const body: unknown =
         typeof init?.body === "string" ? JSON.parse(init.body) : null;
       calls.push({ url, method: init?.method ?? "GET", body });
+      if (url === "/api/follow-ups/f1/draft") {
+        return json({ ...proposed, draft: "Bonjour," });
+      }
       if (url === "/api/follow-ups/f1/decide") {
         return json({
           ...proposed,
@@ -68,7 +74,10 @@ function stubFetch(calls: Call[]): void {
   );
 }
 
-async function show(calls: Call[]): Promise<HTMLElement> {
+async function show(
+  calls: Call[],
+  followUp: FollowUp = proposed,
+): Promise<HTMLElement> {
   stubFetch(calls);
   const client = new QueryClient({
     defaultOptions: { queries: { retry: false } },
@@ -76,7 +85,7 @@ async function show(calls: Call[]): Promise<HTMLElement> {
   const rootRoute = createRootRoute({
     component: () => (
       <QueryClientProvider client={client}>
-        <FollowUpCard workspaceId="w1" followUp={proposed} />
+        <FollowUpCard workspaceId="w1" followUp={followUp} />
       </QueryClientProvider>
     ),
   });
@@ -127,4 +136,42 @@ test("the card sends the checked actions on C’est parti", async () => {
     method: "POST",
     body: { calendar: true, reminder: true, mail: true },
   });
+});
+
+const button = (root: HTMLElement, label: string) =>
+  [...root.querySelectorAll("button")].find((one) => one.textContent === label);
+
+test("a ready draft is shown to correct, and goes with the mail", async () => {
+  const calls: Call[] = [];
+  const root = await show(calls, { ...proposed, draft: "Bonjour,\nMerci." });
+  await waitFor(() => root.querySelector("textarea") !== null);
+  const area = root.querySelector("textarea");
+  if (!area) throw new Error("missing draft");
+  expect(area.value).toBe("Bonjour,\nMerci.");
+  const set = Object.getOwnPropertyDescriptor(
+    HTMLTextAreaElement.prototype,
+    "value",
+  )?.set;
+  await act(async () => {
+    set?.call(area, "Bonjour,\nÀ mardi.");
+    area.dispatchEvent(new Event("input", { bubbles: true }));
+  });
+  await act(async () => button(root, "C’est parti")?.click());
+  await waitFor(() => calls.length > 0);
+  expect(calls[0]?.body).toEqual({
+    calendar: true,
+    reminder: true,
+    mail: true,
+    draft: "Bonjour,\nÀ mardi.",
+  });
+});
+
+test("an offered draft is only written after a click", async () => {
+  const calls: Call[] = [];
+  const root = await show(calls, { ...proposed, draftOffered: true });
+  const label = "Prépare-moi un brouillon";
+  await waitFor(() => button(root, label) !== undefined);
+  expect(calls).toEqual([]);
+  await act(async () => button(root, label)?.click());
+  await waitFor(() => calls.some((call) => call.url.endsWith("/f1/draft")));
 });

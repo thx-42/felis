@@ -6,6 +6,8 @@ import {
 import { and, desc, eq, inArray, isNull } from "drizzle-orm";
 import type { Logger } from "pino";
 import { readAgentFile } from "../agents/agent-store.ts";
+import { ownerOfMember } from "../agents/personal-guard.ts";
+import { rightsOf } from "../chat/access.ts";
 import type { Database } from "../db/database.ts";
 import { agent, channel, gatewayChat, member, run } from "../db/schema.ts";
 import { translate } from "../i18n/i18n.ts";
@@ -157,6 +159,22 @@ async function switchAgent(
   const found = agentMemberOf(db, input.connection.workspaceId, handle);
   if (!found) {
     return translate(locale, "gateway:commands.agentNotFound", { handle });
+  }
+  const personalOwner = ownerOfMember(db, found);
+  if (personalOwner !== null && personalOwner !== input.userId) {
+    return translate(locale, "gateway:commands.agentNotFound", { handle });
+  }
+  const room = db
+    .select()
+    .from(channel)
+    .where(and(eq(channel.id, input.chat.channelId), eq(channel.kind, "room")))
+    .get();
+  if (
+    room &&
+    (!rightsOf(db, room, input.memberId).manage ||
+      !rightsOf(db, room, found).write)
+  ) {
+    return translate(locale, "gateway:commands.unavailable");
   }
   const now = new Date();
   db.transaction((tx) => {

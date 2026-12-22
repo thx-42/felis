@@ -93,7 +93,9 @@ export function DocumentPeopleDialog({
       : null;
   return (
     <FormDialog
-      title={t("library.files.peopleEditTitle", { name: doc.name })}
+      title={t("library.files.peopleEditTitle", {
+        name: doc.title ?? doc.name,
+      })}
       submitLabel={t("library.files.peopleSave")}
       state={{ isPending: update.isPending, error }}
       onSubmit={submit}

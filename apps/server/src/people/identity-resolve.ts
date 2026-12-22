@@ -1,0 +1,167 @@
+import type { DocumentParty } from "@felis/shared";
+import { clue } from "./identity-clue.ts";
+import { type Field, statsOf } from "./identity-stats.ts";
+import { type MatchCandidate, matchScore } from "./name-match.ts";
+import { parseName } from "./name-parse.ts";
+
+export type Resolvable = MatchCandidate & {
+  kind: "person" | "company";
+  /** Names the card is being asked about, not yet confirmed: they rank, never link. */
+  pending?: string[];
+};
+export type Ranked<T extends Resolvable> = ReturnType<typeof matchScore> & {
+  candidate: T;
+  provisional?: boolean;
+};
+
+/** A reading with only a family name is a man or a woman of that family. */
+const exclusive = clue("exclusive", "person", 3.5);
+
+/** Sharing these does not make two cards rivals for the same reading. */
+const weakShared = new Set(["address", "sex", "sexGuess"]);
+
+function rank<T extends Resolvable>(
+  name: string,
+  party: { kind: DocumentParty["kind"]; data: Field[] },
+  eligible: readonly T[],
+): Ranked<T>[] {
+  const stats = statsOf(eligible);
+  const input = { name, kind: party.kind, data: party.data };
+  const all: Ranked<T>[] = eligible.map((candidate) => {
+    const base = matchScore(input, candidate, stats);
+    if (!candidate.pending?.length) return { candidate, ...base };
+    const asked = matchScore(
+      input,
+      { ...candidate, names: [...candidate.names, ...candidate.pending] },
+      stats,
+    );
+    return asked.logit > base.logit
+      ? { candidate, ...asked, provisional: true }
+      : { candidate, ...base };
+  });
+  const [top] = [...all].sort((a, b) => b.logit - a.logit);
+  // The only card of that family that may be this man or woman: it joins them.
+  const rivals = all.filter(
+    (other) =>
+      other !== top &&
+      other.shared.some((k) => top?.shared.includes(k) && !weakShared.has(k)) &&
+      !other.different.includes("sex") &&
+      !other.different.includes("sexGuess") &&
+      // A child is not the adult « M. » or « Mme » of the household.
+      !other.different.includes("age"),
+  );
+  const sexKnown = (one: typeof top) =>
+    one?.shared.includes("sex") || one?.shared.includes("sexGuess");
+  if (
+    top?.generic &&
+    sexKnown(top) &&
+    !rivals.length &&
+    !top.different.includes("address") &&
+    (top.shared.includes("address") ||
+      party.data.some((item) => /adresse|address/iu.test(item.key))) &&
+    bareIsFamily(name, top.candidate.names)
+  )
+    all[all.indexOf(top)] = {
+      candidate: top.candidate,
+      ...matchScore(input, top.candidate, stats, [exclusive]),
+    };
+  return all;
+}
+
+/** « M. DELMAS » is a family name; « Mme Julie » facing « MARTIN Julie » is only a first name. */
+function bareIsFamily(name: string, cardNames: readonly string[]): boolean {
+  const word = parseName(name).people[0]?.words[0];
+  const families = cardNames.flatMap(
+    (one) => parseName(one).people[0]?.family ?? [],
+  );
+  return !families.length || (!!word && families.includes(word));
+}
+
+/** What settles who someone is, apart from how they are written. */
+const identifiers = ["email", "phone", "birthDate", "nir", "siren", "iban"];
+/** Clues that do not tell people of one name apart. */
+const weakClues = new Set(["sex", "sexGuess", "initial", "exclusive", "extra"]);
+
+/**
+ * A link needs a firm word of the name (not a mere initial, a sex or "the only
+ * man of the family"), and the same full name somewhere else needs an
+ * identifier: otherwise it is a question, never a silent merge.
+ */
+function mayLink(result: ReturnType<typeof matchScore>, name: string): boolean {
+  // « M. DELMAS » says no first name that could contradict the only man of the
+  // family; « M. DELMAS Hugo » might be his son.
+  const bare = (parseName(name).people[0]?.words.length ?? 0) <= 1;
+  const firm = result.clues.some(
+    (one) =>
+      one.outcome === "agree" &&
+      one.level === "person" &&
+      one.bits >= 2 &&
+      (!weakClues.has(one.field) || (bare && one.field === "exclusive")) &&
+      !identifiers.includes(one.field),
+  );
+  const moved =
+    (result.different.includes("address") ||
+      result.different.includes("city")) &&
+    !result.shared.some((field) => identifiers.includes(field));
+  // « Bob Martin » with Alice Martin's e-mail is her husband as well as a typo:
+  // "unknown" is a differing word not known to be a first or a family name.
+  const contradicted = ["given", "family", "unknown", "sex"].some((field) =>
+    result.different.includes(field),
+  );
+  return (
+    (firm || result.shared.some((f) => identifiers.includes(f))) &&
+    !moved &&
+    !contradicted
+  );
+}
+
+/**
+ * The card a party most likely is, if any is likely enough to be worth a link
+ * (`score >= linkAt`) or a question (score from 50).
+ */
+export function bestCandidate<T extends Resolvable>(
+  name: string,
+  party: { kind: DocumentParty["kind"]; data: Field[] },
+  candidates: readonly T[],
+  linkAt: number,
+): Ranked<T> | undefined {
+  const eligible = candidates.filter(
+    (c) => (c.kind === "company") === (party.kind === "company"),
+  );
+  const ranked = rank(name, party, eligible)
+    .map((result) =>
+      mayLink(result, name) && !result.provisional
+        ? result
+        : { ...result, score: Math.min(result.score, linkAt - 1) },
+    )
+    .filter((result) => result.score >= 50)
+    .sort(
+      (a, b) =>
+        b.logit - a.logit ||
+        (a.candidate.names[0] ?? "").localeCompare(b.candidate.names[0] ?? ""),
+    );
+  const [best, second] = ranked;
+  if (!best) return;
+  // Two cards almost as likely: a link would be a coin toss.
+  if (second && best.logit - second.logit < 3) {
+    best.score = Math.min(best.score, linkAt - 1);
+    best.reasons.push("ambiguous");
+  }
+  return best;
+}
+
+export type Decision = "link" | "ask" | "new";
+
+export function decide(
+  best: Ranked<Resolvable> | undefined,
+  linkAt: number,
+  kind: DocumentParty["kind"],
+): Decision {
+  if (!best) return "new";
+  if (best.score >= linkAt) return "link";
+  const askable =
+    kind === "person" ||
+    best.shared.length > 0 ||
+    best.reasons.includes("ambiguous");
+  return askable ? "ask" : "new";
+}

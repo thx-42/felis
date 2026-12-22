@@ -96,7 +96,7 @@ function senderCard(deps: ExecuteDeps, job: Job, memberId: string): string[] {
 
 /**
  * Keeps a file sent in the conversation (felis or a messaging app) in a
- * library, where it is read and classified (D-304): the sender's own,
+ * library, where it is read and classified (D-359): the sender's own,
  * private, by default; the workspace's only when they said so.
  */
 export async function performKeepFile(

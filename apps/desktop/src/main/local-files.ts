@@ -1,4 +1,5 @@
-import { chmod, mkdir, readFile, writeFile } from "node:fs/promises";
+import { randomBytes } from "node:crypto";
+import { chmod, mkdir, readFile, rename, writeFile } from "node:fs/promises";
 import { createServer } from "node:net";
 import { join } from "node:path";
 import { z } from "zod";
@@ -71,12 +72,20 @@ export function freePort(): Promise<number> {
 }
 
 export async function writePort(settings: string, port: number): Promise<void> {
-  await writeFile(settings, JSON.stringify({ port }), { mode: 0o600 });
+  const temp = `${settings}.${randomBytes(6).toString("hex")}.tmp`;
+  await writeFile(temp, JSON.stringify({ port }), { mode: 0o600 });
+  await rename(temp, settings);
 }
 
 export async function portOf(settings: string): Promise<number> {
   const stored = await readFile(settings, "utf8").then(
-    (text) => settingsSchema.safeParse(JSON.parse(text)),
+    (text) => {
+      try {
+        return settingsSchema.safeParse(JSON.parse(text));
+      } catch {
+        return undefined;
+      }
+    },
     () => undefined,
   );
   if (stored?.success) return stored.data.port;

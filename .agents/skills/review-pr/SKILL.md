@@ -23,6 +23,9 @@ en français.
 
 Sans numéro : demande-le. PR fermée ou fusionnée : arrête-toi et dis-le.
 
+Plusieurs PR à la fois : une revue et ses correctifs par PR, puis l'essai de leur fusion
+(étape 8). Regarde dès le départ les fichiers qu'elles ont en commun.
+
 ## 1. Préparer
 
 ```sh
@@ -153,17 +156,28 @@ Relis `git diff <headRefOid>..HEAD` avec la grille de l'étape 3 : un correctif 
 autre chose, dupliquer du code ou être plus gros que nécessaire. Vérifie aussi que chaque
 constat « Must fix » est vraiment réglé. Nouveau constat : retour à l'étape 5.
 
+Plusieurs PR : fusionne les branches corrigées dans un worktree détaché et lance `pnpm check`
+dessus. Deux PR qui passent seules peuvent casser ensemble (conflit, limites de taille,
+comportement). Corrige dans la PR concernée, puis donne l'ordre de fusion testé.
+
 Au plus **trois tours**. Au-delà, arrête-toi, ne pousse pas ce qui reste douteux et dis
 pourquoi dans le compte rendu.
 
 ## 9. Pousser, rendre compte, nettoyer
 
+- Pendant une poussée, ne lance rien d'autre de lourd : sous charge, des tests sensibles au
+  temps échouent. Plusieurs branches : pousse-les l'une après l'autre.
 - `git push origin HEAD:<head>` (le `pre-push` lance `pnpm check`). Jamais `--force` ni
   réécriture de ce qui est déjà poussé. Refus parce que la branche a avancé :
   `git pull --rebase origin <head>` (ne rebase que tes commits non poussés), puis repousse.
 - Ne pousse jamais sur `main` ni `dev`, ne fusionne pas la PR : c'est l'accord de Teo.
 - Un dernier commentaire sur la PR : tableau constat → commit (SHA court) ou raison de le
   laisser, et le résultat de la seconde revue.
+- Si la description de la PR ne correspond plus au code après tes correctifs, mets-la à jour
+  (`gh pr edit <n> --body-file <fichier>`) : ne change que les phrases devenues fausses.
+- Un échec de CI ou de test **étranger à la PR** (test instable) : ajoute un commentaire à
+  l'issue existante, ou crée-en une, avec le test, l'erreur et la cause probable.
+- Vérifie la CI après la poussée (`gh pr checks <n>`) avant d'écrire qu'elle est verte.
 - Nettoyage : `git worktree remove .worktrees/review-pr-<n>`, `git branch -D review/pr-<n>`,
   et les worktrees et branches des délégués.
 - Compte rendu à Teo, en français, court : lien de la PR, ce qui a été corrigé, délégué ou

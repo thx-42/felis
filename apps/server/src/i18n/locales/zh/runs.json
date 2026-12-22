@@ -331,6 +331,7 @@
       "summary": "将「{{subject}}」发送给 {{to}}（附件：{{files}}）",
       "noAccount": "没有可以发信的邮箱账户：请在 ⚙ › Sensors 中添加 Gmail 账户，或为 IMAP 账户添加发信服务器（SMTP）。",
       "noFile": "无法附加此文档：请用 search_library 检查其路径。",
+      "tooHeavy": "附件总大小超过 {{limit}} MB：请分多封邮件发送，或选择更小的文件。",
       "sent": "邮件已发送给 {{to}}。"
     },
     "keepFile": {
@@ -339,7 +340,19 @@
       "private": "« {{name}} » 已保存到其私人资料库（{{path}}）：将被读取并归类。",
       "shared": "« {{name}} » 已保存到工作区共享资料库（{{path}}）：将被读取并归类。"
     },
-    "fileReadText": "{{head}}，读取的文本：\n```\n{{text}}\n```"
+    "fileReadText": "{{head}}，读取的文本：\n```\n{{text}}\n```",
+    "health": {
+      "head": "{{at}} 检查的 felis 状态（问题优先）：",
+      "item": "- [{{group}}] {{name}}（{{kind}}）：{{status}} {{since}}；{{facts}}；{{why}}；最近错误：{{recent}}",
+      "codes": {
+        "GATEWAY_ERROR": "聊天应用拒绝了连接或不再响应（令牌被撤销、会话过期、账号已退出）：在 Gateway 设置中重新连接。",
+        "GATEWAY_SEND_FAILED": "过去 24 小时内有消息未能发送到聊天应用。",
+        "PROVIDER_RUN_FAILED": "使用此提供商的最近一次回复失败（密钥、额度或服务故障）：检查提供商设置。",
+        "MACHINE_OFFLINE": "这台机器不再响应（关机、休眠或离线）。",
+        "DOCKER_OFFLINE": "这台 Mac 上的 Docker 没有响应：隔离项目无法启动（打开 Docker Desktop）。",
+        "DATABASE_UNREACHABLE": "数据库没有响应。"
+      }
+    }
   },
   "tools": {
     "askChoices": "提出一个带有可勾选答案的问题，显示在你的消息下方。 问题会单独显示在一个框里：不要在正文里重复。",
@@ -532,15 +545,19 @@
     "documentNote": "给 library 的文件添加一条署名的笔记。把你学到的与该文件相关的任何事实连同出处记下来，以便再次找到并记住。该调用会显示在对话中。",
     "documentNoteBody": "要添加到文件的笔记，写几句话即可。",
     "peopleSearch": "在工作区的人物和公司卡片中搜索（姓名、别名、信息、笔记）。返回匹配的卡片及其 ID。",
+    "verifyFindings": "当对方询问你有哪些不确定的地方时，在私聊中发送核对卡片，列出你的发现和你读过的文件中的信息。",
+    "findingsMessage": "这些信息我不太确定。能帮我核对一下吗？",
+    "findingsPosted": "已发送核对卡片。",
+    "noFindings": "这段私聊中没有需要核对的信息。",
     "peopleRead": "读取人物或公司卡片：姓名、圈子、带来源的信息、笔记、别名以及按对象称呼的名字。",
-    "peopleAddFact": "向卡片添加带来源的信息。可信度 90 及以上会写入；低于则向本人和管理员提问。务必给出处和可信度。",
+    "peopleAddFact": "向卡片添加有来源的信息。达到工作区置信度阈值的信息会自动确认。务必提供来源和真实置信度。",
     "peopleNote": "向人物或公司卡片添加笔记。把了解到的关于此人的一切信息记下来，知道来源就写上：之后会重新查看笔记。",
     "peopleQuery": "要在卡片中搜索的词",
     "peopleCardId": "卡片 ID，来自 people_search 或人物列表",
     "peopleFactKey": "信息的简短键（例如“职业”“地址”）",
     "peopleFactValue": "信息的值",
     "peopleFactSource": "这条信息的来源：文档、消息或人物",
-    "peopleFactConfidence": "可信度 0 到 100：90 及以上写入信息，低于则提问",
+    "peopleFactConfidence": "根据现有证据评估置信度（0–100）",
     "peopleNoteBody": "笔记正文",
     "mailSend": "从 workspace 的邮箱账户发送邮件。发出前会有人阅读并同意。",
     "mailTo": "收件人地址。",
@@ -549,7 +566,14 @@
     "mailAttachments": "要附加的资料库文档路径 (documents/…)。",
     "keepFile": "将本对话中发送的文件（照片、PDF、文档）保存到资料库，在那里读取并归类。只保存日后值得查找的内容（证件、发票、合同、信件、证明等），不保存为提问而发的照片。默认仅对发送者本人私有。只有对方说了才共享；如果对他人有用（涉及工作区多人的文档），先问对方是否可以共享。",
     "keepFileName": "文件的确切名称，与对话中显示的一致。",
-    "keepFileShared": "true 表示工作区共享资料库，仅在对方要求或同意时使用；false（默认）表示其私人资料库。"
+    "keepFileShared": "true 表示工作区共享资料库，仅在对方要求或同意时使用；false（默认）表示其私人资料库。",
+    "proposeGateway": "提议人类通过聊天应用（Telegram、Discord 或 Slack）和你对话：你消息下方的卡片会一步步引导。在那里回复的是你自己。机器人令牌由人类自己在卡片上输入：绝不要在对话中索要。",
+    "gateway": {
+      "network": "聊天应用：telegram、discord 或 slack",
+      "name": "连接的简短名称（例如“Leo 的 Telegram”）",
+      "reason": "原因，一句话"
+    },
+    "diagnose": "当人类询问为什么某样东西不工作时，读取 felis 的状态（Gateway、提供商、传感器、工具、实例）。只读：用简单的话解释原因并提出步骤，由人类修复。"
   },
   "guide": {
     "cards": "你的展示工具。一条消息只能携带一张卡片（`ask_choices`、`propose_profile`、`show_ui`、`show_html`、`show_place` 或 `propose_workspace`）：每轮只展示一张。`ask_choices`：提出一个带有可勾选答案的问题；每次调用只问一个问题，写在 `question` 中，不要在正文中重复。",
@@ -597,11 +621,13 @@
       "project": "我提议了项目“{{name}}”（{{state}}）。",
       "agent": "我提议创建智能体 {{name}}（@{{handle}}）（{{state}}）。",
       "idleReview": "空闲复盘提议 ({{mode}})：{{state}}。",
-      "declined": "已拒绝"
+      "declined": "已拒绝",
+      "gateway": "我提议通过聊天应用“{{name}}”回复（{{state}}）。"
     },
     "proposeMcp": "`propose_mcp_server`：当你需要访问某项服务（邮件、代码仓库、笔记、支付……），或被要求添加 MCP 服务器时使用。请自行完成所有准备工作。切勿在对话中索要密钥、令牌或密码：用户会在卡片上填写。用户接受后，你会收到服务器状态：引导用户直至其正常工作，然后通过第一次试用展示它的用途。",
     "workflows": "工作流：无需你参与即可运行的基于节点的自动化（触发器，然后是脚本、读取、条件、智能体、输出）。当有人要求创建工作流，或重复性任务适合使用工作流时，请完整设计它：用 `list_workflows` 和 `read_workflow` 查看现有内容以及传感器和房间的 id，用 `draft_workflow` 编写完整图，然后用草稿的 id 调用 `propose_workflow`。在用户点击“接受”之前，什么都不会运行：绝不能说它已启用。规则：只能有一个触发器；节点通过 `{{ node_id.field }}` 读取先前节点留下的内容；邮件、Webhook 或日历只能进入隔离节点，由隔离节点提取指定字段；用脚本（bash、http、read_file、mcp）收集，并交由智能体节点判断；带有 maySkip 的智能体节点可能不输出任何内容，其分支会静默停止；if 节点之后，每条链接都带有分支 yes 或 no。机密信息写作 `{{vault:name}}`。http 节点必须完整写出其 https://host：`{{ }}` 值只能填充路径或查询参数。请在注释中解释你的选择，并将同一阶段的步骤归入组中；不要填写位置，它们会自动计算。每个节点留下的字段：{{outputs}}；隔离节点会添加自己的字段。",
-    "proposeAgent": "`propose_agent`：当被要求创建智能体，或专用智能体明显有帮助时。自己选好一切：名称、角色、精心写的系统提示词、外观、够用的最小权限。人在卡片上修改并接受：在此之前绝不要说智能体已存在。"
+    "proposeAgent": "`propose_agent`：当被要求创建智能体，或专用智能体明显有帮助时。自己选好一切：名称、角色、精心写的系统提示词、外观、够用的最小权限。人在卡片上修改并接受：在此之前绝不要说智能体已存在。",
+    "proposeGateway": "`propose_gateway`：当人类想通过 Telegram、Discord 或 Slack 和你对话时（“我想在 Telegram 上和你聊”）。先用两句话说明接下来会发生什么（创建一个机器人，由你回复），再提出卡片。WhatsApp、iMessage 或 Matrix 请引导到工作区设置的 Gateway 标签页。对方确认后你会收到连接状态：陪同完成配对。"
   },
   "prompt": {
     "dm": "私信",

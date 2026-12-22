@@ -98,7 +98,11 @@
     "cardMergeSame": "No se puede fusionar una ficha consigo misma. Elige otra ficha.",
     "cardMergeMembers": "Dos fichas de miembros no se fusionan: conserva una sola ficha por miembro.",
     "cardMergeReaders": "Estas dos fichas no las leen las mismas personas: fusionarlas mostraría información a alguien que no podía verla. Fusiona fichas que tengan el mismo propietario.",
-    "cardQuestionAnswered": "Esta pregunta ya tiene respuesta: la primera respuesta vale para todos."
+    "cardQuestionAnswered": "Esta pregunta ya tiene respuesta: la primera respuesta vale para todos.",
+    "cardHasAccount": "Esta persona ya tiene una cuenta de felis: entra con ella, no con un código.",
+    "cardNotPerson": "Solo la ficha de una persona puede conectarse a un agente, no la de una empresa.",
+    "cardConnectPrivate": "Esta ficha es privada de un miembro: conectarla mostraría sus notas a la persona. Añádela como miembro desde Ajustes › Miembros.",
+    "ingestionAdminOnly": "Solo los administradores del espacio cambian cómo se clasifican los archivos."
   },
   "board": {
     "defaultName": "General",
@@ -122,10 +126,24 @@
     }
   },
   "people": {
+    "household": "Hogar · {{address}}",
     "defaultCircle": "Otros",
     "factQuestion": "¿Hay que guardar este dato sobre {{name}}? {{key}}: {{value}} (fuente: {{source}}, confianza {{confidence}} %)",
     "matchQuestion": "«{{name}}», ¿es {{card}}? ({{reasons}})",
     "reasons": {
+      "birthDate": "misma fecha de nacimiento",
+      "birthPlace": "mismo lugar de nacimiento",
+      "city": "misma ciudad",
+      "sex": "mismo sexo indicado",
+      "school": "mismo centro educativo",
+      "employer": "mismo empleador",
+      "conflict": "datos de identidad contradictorios",
+      "aligned": "Coincidencias · {{fields}}",
+      "divergent": "Diferencias · {{fields}}",
+      "partialName": "nombre parcialmente coincidente",
+      "ambiguous": "varias fichas coinciden",
+      "differentSiren": "SIREN distintos",
+      "missingProof": "sin identificador único decisivo",
       "sameName": "mismo nombre",
       "wordOrder": "mismo nombre, distinto orden de palabras",
       "initial": "inicial",
@@ -133,7 +151,13 @@
       "sameEmail": "mismo correo",
       "samePhone": "mismo teléfono",
       "sameSiren": "mismo SIREN",
-      "sameAddress": "misma dirección"
+      "sameAddress": "misma dirección",
+      "differentWords": "palabras distintas (otro nombre o apellido)",
+      "differentSex": "sexo distinto"
+    },
+    "about": {
+      "key": "Qué es",
+      "fromKnowledge": "Conocimientos del agente"
     }
   }
 }

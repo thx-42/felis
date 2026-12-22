@@ -3,6 +3,8 @@ import { useTranslation } from "react-i18next";
 import { GoalCardView } from "../goals/goal-card.tsx";
 import { WorkflowCardView } from "../workflows/workflow-card.tsx";
 import { AgentCardView } from "./agent-card.tsx";
+import { FindingsCardView } from "./findings-card.tsx";
+import { GatewayCardView } from "./gateway-card.tsx";
 import { HandoverPanel } from "./handover-panel.tsx";
 import { HtmlCardView } from "./html-card.tsx";
 import { IdleReviewCardView } from "./idle-review-card.tsx";
@@ -71,6 +73,70 @@ function ProfileProposal({
   );
 }
 
+/** The cards that only mean something inside a workspace. */
+function WorkspaceScopedCard({
+  card,
+  context,
+}: {
+  card: Extract<
+    Card,
+    {
+      kind:
+        | "mcp"
+        | "gateway"
+        | "project"
+        | "agent"
+        | "goal"
+        | "workflow"
+        | "findings";
+    }
+  >;
+  context: CardContext;
+}) {
+  const { workspaceId, messageId } = context;
+  if (workspaceId === undefined) return null;
+  const shared = { workspaceId, messageId };
+  if (card.kind === "mcp") {
+    return (
+      <McpCardView
+        card={card}
+        {...shared}
+        agentMemberId={context.authorMemberId}
+      />
+    );
+  }
+  if (card.kind === "gateway") {
+    return (
+      <GatewayCardView card={card} {...shared} agentName={context.authorName} />
+    );
+  }
+  if (card.kind === "project") {
+    return <ProjectCardView card={card} {...shared} />;
+  }
+  if (card.kind === "agent") {
+    return (
+      <AgentCardView
+        card={card}
+        {...shared}
+        proposerAgentId={context.agentId}
+      />
+    );
+  }
+  if (card.kind === "findings") {
+    return (
+      <FindingsCardView
+        card={card}
+        workspaceId={workspaceId}
+        onApplied={context.onApplied}
+      />
+    );
+  }
+  if (card.kind === "goal") {
+    return <GoalCardView card={card} workspaceId={workspaceId} />;
+  }
+  return <WorkflowCardView card={card} workspaceId={workspaceId} />;
+}
+
 export function CardView({
   card,
   context,
@@ -91,45 +157,16 @@ export function CardView({
   if (card.kind === "html") {
     return <HtmlCardView card={card} messageId={context.messageId} />;
   }
-  if (card.kind === "mcp") {
-    if (context.workspaceId === undefined) return null;
-    return (
-      <McpCardView
-        card={card}
-        workspaceId={context.workspaceId}
-        messageId={context.messageId}
-        agentMemberId={context.authorMemberId}
-      />
-    );
-  }
-  if (card.kind === "project") {
-    if (context.workspaceId === undefined) return null;
-    return (
-      <ProjectCardView
-        card={card}
-        workspaceId={context.workspaceId}
-        messageId={context.messageId}
-      />
-    );
-  }
-  if (card.kind === "agent") {
-    if (context.workspaceId === undefined) return null;
-    return (
-      <AgentCardView
-        card={card}
-        workspaceId={context.workspaceId}
-        messageId={context.messageId}
-        proposerAgentId={context.agentId}
-      />
-    );
-  }
-  if (card.kind === "goal") {
-    if (context.workspaceId === undefined) return null;
-    return <GoalCardView card={card} workspaceId={context.workspaceId} />;
-  }
-  if (card.kind === "workflow") {
-    if (context.workspaceId === undefined) return null;
-    return <WorkflowCardView card={card} workspaceId={context.workspaceId} />;
+  if (
+    card.kind === "mcp" ||
+    card.kind === "gateway" ||
+    card.kind === "project" ||
+    card.kind === "agent" ||
+    card.kind === "goal" ||
+    card.kind === "workflow" ||
+    card.kind === "findings"
+  ) {
+    return <WorkspaceScopedCard card={card} context={context} />;
   }
   if (card.kind === "workspace") {
     return <WorkspaceCardView card={card} messageId={context.messageId} />;

@@ -4614,6 +4614,12 @@ Conception du plan `docs/tranches/32/03-permissions.md` ; choix pris en route :
   les données lues sur la nouvelle fiche. Reste à faire : prévenir aussi par message pour un
   document important (identité, impôts, banque, santé) ; aujourd'hui la question n'apparaît que
   dans Aujourd'hui.
+- **Affiné le 2026-12-22** : les formes juridiques ne sont ignorées que pour une entreprise ; deux
+  SIREN valides différents ne sont jamais la même entreprise. Un e-mail partagé ne relie seul que
+  si les noms concordent déjà (à une initiale ou une variante d'écriture près) : un couple peut
+  partager une adresse. Une entreprise pose la question seulement en cas d'égalité ou de noms
+  presque identiques, pas pour quelques mots communs. « Non » ne relie jamais la fiche refusée ni
+  une fiche que la personne ne peut pas lire.
 
 ## D-303 — Suites d'un document : envoyer des e-mails (2026-12-21, tranche 32, PR 8)
 
@@ -4632,7 +4638,685 @@ Conception du plan `docs/tranches/32/03-permissions.md` ; choix pris en route :
   par `mailparser`) ; en test seulement, `smtp-server` (MIT-0, même auteur) pour un vrai serveur
   SMTP local.
 
-## D-304 — Fichiers reçus : l'agent décide de les garder, privés par défaut (2026-12-21, tranche 32)
+## D-305 — Où en est la lecture d'un document (2026-12-21)
+
+- **Étapes** (`document_text.stage`, migration 0108) : `queued` (en attente, avec sa place dans la
+  file, calculée en mémoire et non stockée), `text` (lecture du texte ou OCR), `analysis`
+  (l'agent lit le document), `done`, `textOnly` (le texte est lu mais l'agent n'a pas fini) et
+  `failed`. L'ancien `status` reste pour la recherche et l'existant ; la migration remplit
+  l'étape à partir de lui.
+- **Raison d'un arrêt** (`problem`) : `unreadableType`, `damaged`, `missing` pour `failed` ;
+  `noText` (rien à lire), `noReader` (aucun agent pour lire) et `agentFailed` (le modèle a
+  échoué) pour `textOnly`. L'interface traduit chaque raison en une phrase qui dit quoi faire.
+- **Relire** : `POST …/documents/retry` relance un fichier `failed` ou `textOnly` (202) ; un
+  fichier en cours ou déjà lu est refusé (`documentBusy`). Le texte déjà extrait est gardé :
+  seule l'étape manquante repart.
+- **Affichage** : la liste et la page d'un fichier interrogent le serveur tant qu'un document
+  n'est pas fini (pas de canal temps réel dédié : la file est courte et lente, un rafraîchissement
+  de quelques secondes suffit).
+- **Dispositions de l'onglet Fichiers** : Colonnes (la vue d'avant), Liste (tableau) et Grille
+  (vignettes), choix gardé dans le navigateur. Les vignettes montrent la vraie image pour une
+  photo ; un PDF ou un Word n'a qu'une tuile avec son extension : rendre la première page
+  demanderait un moteur de rendu de PDF (canvas) côté serveur ou navigateur, trop lourd pour ce
+  gain.
+- **Qui lit** : un workspace sans agent à lui (cas courant depuis l'agent personnel, tranche 26)
+  fait lire ses fichiers par le plus ancien agent qui y travaille, souvent l'agent personnel d'un
+  membre ; avant, la lecture s'arrêtait sans rien dire. Au démarrage, les fichiers qu'aucun agent
+  n'a pu analyser (`textOnly`/`noReader`, ou marqués lus sans type) repartent dans la file.
+
+## D-306 — Ce qu'est une partie : le document, puis ce que sait le modèle (2026-12-21)
+
+- **Genre** (personne ou entreprise) : la consigne de lecture demande au modèle de le déduire de
+  tout indice (civilité, forme juridique, titre ou en-tête du fichier) et de ce qu'il sait d'un
+  organisme connu (MSA, CAF, URSSAF…).
+- **« Ce que c'est »** (`about` d'une partie) : une phrase, sa provenance (le texte, ou les
+  connaissances du modèle) et une confiance. C'est la seule réponse où le modèle peut s'appuyer
+  sur ce qu'il sait au lieu du seul texte.
+- **Sur la fiche** : lue dans le document, ou connue avec une confiance d'au moins 80, elle devient
+  un fait non confirmé (source : le fichier, ou « Connaissances de l'agent ») ; en dessous,
+  rien n'est écrit et la question part à celui qui a déposé le fichier, en plus des personnes
+  habituelles (la personne elle-même, les admins). Un fait déjà présent ou déjà demandé n'est
+  pas redemandé.
+- Le doute sur le genre lui-même ne fait pas encore l'objet d'une question (il faudrait une
+  nouvelle sorte de question) : à voir à l'usage.
+
+## D-307 — La fiche d'un fichier et la suite prise en charge par l'agent (2026-12-21)
+
+- **Titre lisible** : l'agent qui lit le fichier propose un titre court (« Devis salle de
+  bains ») ; la fiche l'affiche à la place du nom du fichier, qui reste en petit dans « À propos
+  du fichier ». Un humain peut le renommer (`POST …/documents/title`) ; une relecture garde alors
+  son titre (`title_by_human` dans l'en-tête de la note compagnon). La recherche trouve aussi le
+  titre.
+- **Infos rangées** : chaque donnée lue porte un thème (`group`) et l'agent marque les deux ou
+  trois chiffres qui comptent (`highlight`), montrés en grand en haut de la fiche. Chaque partie
+  a son rôle dans le fichier (`role` : émetteur, client…) et sa phrase « ce que c'est »
+  (D-306), gardés dans l'en-tête (`parties`).
+- **Commentaires** : les notes d'un fichier deviennent ses commentaires ; la fiche dit si un
+  agent les a écrits (son identifiant correspond à un agent du workspace). Les agents les lisent
+  déjà quand ils ouvrent le fichier (outil `document_read`) et en écrivent avec `document_note`.
+- **Suite d'un fichier** : quand l'agent est sûr de ce qu'il faut faire (pas de question à
+  poser, échéance absente ou connue avec une confiance d'au moins 80), il la prend en charge
+  seul : une carte à son nom dans la première colonne du premier tableau du workspace, et un
+  réveil trois jours avant l'échéance à 9 h (aucun réveil sans échéance). Sinon, il demande
+  d'abord dans Aujourd'hui, avec sa question (`question`, colonne ajoutée à `follow_up`) ;
+  l'ajout sûr à l'agenda (D-303) ne change pas.
+- **Écran Fichiers** : la disposition en colonnes disparaît ; il reste la liste et la grille, et
+  la fiche s'ouvre en pleine page. Les filtres (personne, type, date, ajouté par) se font dans le
+  navigateur sur la liste déjà chargée : pas de nouvelle route.
+
+## D-308 — Aperçu des PDF par pdf.js, onglets de la fiche, échéances calculées (2026-12-21)
+
+- **pdf.js** (`pdfjs-dist`, Apache-2.0, Mozilla) dessine les pages d'un PDF dans la fiche : l'app
+  Mac (Electron sans lecteur PDF) n'affichait qu'une page blanche dans l'`iframe`. Chargé à la
+  demande (le code n'entre pas dans le premier téléchargement), au plus 20 pages, avec un lien
+  vers le fichier d'origine.
+- **Onglets de la fiche** : Résumé (résumé, suite, chiffres clés), Infos lues, Personnes,
+  Commentaires, Fichier (aperçu, à propos, texte lu, relire).
+- **Échéances calculées** : la consigne de lecture demande au modèle de calculer une date
+  butoir à partir d'une date d'émission et d'un délai écrits dans le fichier, de dire dans
+  `where` comment il l'a obtenue (champ porté à 120 caractères) et de la prendre comme échéance
+  de la suite quand les deux sont clairs.
+
+## D-309 — Recouper les lectures de la bibliothèque (tranche 32)
+
+- La migration 0109 conserve les occurrences normalisées et leur provenance dans
+  `document_entities` (bibliothèque et chemin) et `card_entities` (fiche). La note garde
+  aussi les données de chaque partie. Les déclencheurs SQLite invalident le cache des
+  fiches quand le nom ou les faits changent. La suppression des sources est en cascade.
+- L’API du workspace `GET /library/knowledge` filtre les fiches par `viewerOf` avant tout
+  regroupement. Une valeur partagée devient un point et relie ses sources. Une égalité
+  de valeur vaut 100 pour le rapprochement, un nom seul 70. Une adresse se compare sous une forme canonique
+  (numéro, type de voie, mots du nom sans articles ni répétition, code postal), le code
+  postal pouvant suivre jusqu’à 120 caractères plus loin, comme sur une facture. Même nom de famille et
+  même adresse suggèrent un foyer à 85, sans établir de filiation ni de propriété.
+  Le paramètre `path` limite le résultat au voisinage d’un fichier. Le POST reconstruit
+  les occurrences depuis le texte et les notes, sans appel au modèle.
+- Pour les fichiers du workspace, le lecteur reçoit jusqu’à 4 Kio de contexte masqué,
+  en privilégiant la personne qui dépose le fichier, les fiches visibles et les fichiers
+  qui partagent un indice. Le lecteur personnel ne reçoit aucune fiche. Une relation
+  proposée vise une partie du document et une fiche accessible. À partir de 80 elle
+  devient un fait non confirmé, en dessous une question à la personne qui a déposé le
+  fichier et aux destinataires habituels. `document_relation` suit les propositions
+  pour les remplacer à la relecture sans supprimer les réponses ou faits confirmés.
+- Le navigateur charge **d3-force** (ISC, types via `@types/d3-force`) uniquement
+  à l’ouverture du graphe. Le calcul des positions reste local, les points sont des
+  boutons accessibles au clavier, les arêtes sont tracées en SVG.
+
+## D-310 — Lire les tableurs, présentations, courriels et pages HTML (tranche 32)
+
+- **officeparser** (MIT, types inclus) extrait les feuilles XLSX, ODS et CSV en
+  séparant les cellules par des tabulations et les rangées par des sauts de ligne.
+  Le même module lit le texte ODT, PPTX et HTML sans exécuter le contenu.
+- **mailparser** (MIT, déjà utilisé pour IMAP) décode les messages EML. On indexe
+  les en-têtes principaux, le corps texte et les noms des pièces jointes.
+  Le lecteur importe chaque module à la demande. Les méthodes de lecture utilisent
+  la colonne texte existante.
+
+## D-311 — La carte des liens en plein écran (tranche 32)
+
+- La bibliothèque gagne un onglet « Liens » : la carte occupe tout l'espace, recherche et
+  filtres par famille (personnes, entreprises, fichiers, valeurs partagées) en haut à gauche,
+  zoom en bas à droite, légende en bas à gauche, « Remarqué dans tes fichiers » à droite
+  (bas de l'écran sur téléphone). L'onglet « Liens » d'un fichier montre la même carte, limitée
+  à son voisinage. L'ancien nuage dans la liste des fichiers disparaît.
+- Chaque famille a sa forme (toi avec un anneau, personnes rondes, entreprises carrées,
+  fichiers en page, valeurs en pastille) et son nom toujours écrit. Trait plein : lien sûr ;
+  pointillé jaune : lien déduit, avec sa confiance. Une adresse partagée par une personne
+  devient un foyer, entouré d'un halo en dithering.
+- Les positions sont calculées une fois par **d3-force** ; le déplacement et le zoom (souris,
+  molette, pincement) passent par **d3-zoom** et **d3-selection** (ISC, même famille). Les
+  traits gardent leur épaisseur quel que soit le zoom.
+- Choisir un point grise le reste et ouvre sa fiche par-dessus : faits (clé à gauche, valeur à
+  droite, source dessous, en jaune s'ils sont à confirmer), liens voisins cliquables, ouverture
+  de la fiche ou du fichier. « Recalculer » reconstruit les liens sans modèle, « Tout relire »
+  repasse tous les fichiers au lecteur.
+- Le panneau ne porte pas le nom de l'agent lecteur (« Merlin » dans la maquette) : l'API ne
+  le donne pas, il s'intitule « Remarqué dans tes fichiers ».
+
+## D-312 — Vérifier les informations du lecteur et ranger les foyers (tranche 32)
+
+- Un membre qui peut compléter une fiche peut décider chacun de ses faits en attente.
+  La confirmation conserve la source. Le refus supprime le fait et sa relation par cascade.
+  La table `rejected_fact` mémorise, par fiche, la clé et la valeur normalisées (Unicode NFKC,
+  casse et espaces). Les refus de questions de fait suivent la même règle. La fusion des fiches
+  conserve ces refus. Une valeur différente peut encore être proposée.
+- Le lecteur regroupe les personnes citées ensemble à la même adresse. Pour un couple nommé
+  « M. et Mme X », il cherche aussi les personnes du même nom à cette adresse parmi les fiches
+  visibles du déposant. Seules les fiches du cercle par défaut peuvent bouger. Le lecteur signe
+  et journalise le classement. Un cercle peut révéler une adresse, donc le graphe ne renvoie
+  que les cercles des fiches affichées.
+- La carte `findings` est une carte de message ordinaire, envoyée par `postMessage` dans le
+  tête-à-tête avec le lecteur. Elle contient au plus vingt faits ou questions visibles et
+  décidables, avec leur source. Les décisions mettent à jour toutes les copies de la carte
+  dans la transaction du fait ou de la question. Pour tout accepter ou refuser, le client
+  applique la même opération à chaque entrée en attente. Chaque droit est revérifié.
+- La file en mémoire regroupe les lectures par bibliothèque, déposant et lecteur. Elle publie
+  une seule carte quand le déposant n'a plus de fichier en attente. Les bibliothèques
+  personnelles sont exclues. Après un redémarrage ou sur demande, `verify_findings` retrouve
+  les propositions encore ouvertes dans les fiches et les fichiers lus par cet agent.
+
+## D-313 — Vérifier une info d'un clic, et pouvoir se reprendre (tranche 32)
+
+- Vrai / Faux sont deux petites touches carrées dans le style du bouton d'envoi (✓ en touche
+  principale, ✕ en touche simple), partout où une info reste à vérifier : carte « À vérifier »
+  du chat, onglet Sources d'une fiche, mini-fiche de la carte des liens.
+- Un choix attend **5 secondes** avant d'être envoyé, avec « Annuler » à la place des touches.
+  Quitter l'écran envoie ce qui attendait. Pas d'annulation côté serveur à construire : un rejet
+  envoyé reste un rejet (le fait est retiré et ne revient pas à la relecture, D-312).
+- La fiche d'une personne perd la ligne « Ajoutée par … d'après « chemin » » : l'onglet
+  **Sources** regroupe chaque info sous le fichier (ou l'origine) qui l'a apportée.
+- La carte des liens propose deux vues : **Liens** (positions libres, valeurs partagées) et
+  **Cercles** (chaque fiche attirée vers son cercle, une zone nommée par cercle, sans les valeurs).
+  La mini-fiche se limite au nom, au cercle, au nombre de liens, à trois infos et à un lien vers
+  la fiche ou le fichier.
+
+## D-314 — Relancer l'ingestion depuis les paramètres de l'espace (tranche 32)
+
+- « Relancer l'ingestion » (relire tous les fichiers de la bibliothèque, puis recalculer les
+  liens) quitte l'en-tête de l'onglet Liens pour **Paramètres de l'espace → Général** : c'est une
+  opération rare, qui coûte des crédits de modèle. L'onglet Liens garde « Recalculer », qui ne
+  relit rien et n'appelle aucun modèle.
+- La route `POST /workspaces/:ws/library/documents/retry-all` demande le droit **espace**
+  (`requireRight(…, "workspace")`, comme la page Général) : un simple membre reçoit 403.
+- Aucun agent ne peut la déclencher : c'est une route de session HTTP, et aucun outil d'agent
+  n'appelle `retryReading` (seules les routes de `library-documents.ts` le font). Ne pas en
+  ajouter un.
+
+## D-315 — Une info sûre à 100 % est validée sans demander (tranche 32)
+
+Demande de Teo : quand l'agent est sûr à 100 %, il ne pose pas la question, il valide.
+
+- Un fait écrit par un agent avec une confiance de 100 (`writeCardFact`, outil
+  `people_fact`, liens déduits d'un document) est enregistré `confirmed: true` : il
+  n'apparaît plus dans la carte « À vérifier ». De 90 à 99, il reste écrit mais à vérifier ;
+  sous 90, c'est une question. La consigne de l'outil le dit au modèle.
+- Même règle pour « Ce que c'est » d'une partie (`notePartyAbout`).
+- Les données lues dans un document (adresse, SIREN…) gardent leur confiance fixe de 80 :
+  le doute porte sur la fiche à laquelle on les rattache, pas sur la lecture.
+- Les faits déjà en attente ne sont pas modifiés (pas de migration) : le changement vaut
+  pour les prochaines lectures.
+
+## D-316 — Seuil de validation des informations et des liens (tranche 32)
+
+Le réglage de l’espace remplace le seuil fixe de D-315. Les gestionnaires le règlent de 1 à
+100 % dans Général › Bibliothèque. La migration 0111 fixe 85 % par défaut. Enregistrer ne
+relance aucune lecture et ne tranche pas les anciennes demandes.
+
+- Le lecteur estime séparément la confiance de chaque donnée attribuée à une partie. À partir
+  du seuil inclus, les nouveaux faits, descriptions et relations du modèle sont confirmés.
+  Sous le seuil, ils restent à vérifier. Sans score de lecture, une coordonnée garde la valeur
+  historique de 80 et reste à vérifier. Un refus humain reste prioritaire.
+- Dès la première lecture, les noms et références du texte peuvent retrouver les fichiers
+  et fiches du contexte. Une date ou un montant commun ne suffit pas. Le modèle reçoit les
+  indices et doit justifier ses rapprochements. La confiance est son estimation.
+- Les règles de rapprochement d’identité, les indices de foyer calculés sans modèle et les
+  autorisations d’action restent indépendants de ce seuil.
+
+## D-317 — Dossiers, preuves et délais des factures fournisseurs
+
+- Une arrivée alimente SQLite. L’index inversé retrouve les pièces candidates sans rouvrir
+  toute la bibliothèque. Une lecture longue avance par blocs de 20 000 caractères avec 500
+  caractères communs. Une interruption conserve les blocs réussis tant que le texte reste
+  identique. Un nouveau dépôt passe avant les relectures en attente.
+- Le lecteur sans outils propose des événements. Le serveur vérifie la citation, le tiers,
+  la référence, la date et, pour les mouvements financiers, le montant et la devise. Le seuil
+  D-316 s’applique ensuite. La correction garde la preuve et l’auteur de la décision. Les
+  décisions survivent à la relecture de la même proposition.
+- Le dossier se calcule à la consultation par émetteur et référence, après filtrage des droits.
+  Les soldes en unités monétaires mineures restent séparés par devise. Les indicateurs partent
+  de la réception ou à défaut de la facture. Une date de coupure compare deux groupes sans
+  tronquer leur suivi. Une fin non observée ne permet pas de désigner un responsable.
+- Les sources sont volontaires et partagées dans l’espace. Le gestionnaire choisit un capteur
+  mail, un salon public et/ou le dossier scanner. La pause garde les données, la déconnexion
+  retire les contributions de la source. Un agent limité à ses propres pièces ne les reçoit
+  jamais. Le plafond quotidien compte les sources traitées en UTC, pas les appels du modèle.
+- Les connecteurs isolent le contenu externe par les balises de quarantaine à usage unique.
+  Deux sources automatiques de même empreinte et de texte identique réutilisent l’extraction
+  dans le même espace. La déconnexion de l’une n’efface pas l’autre. Seul un gestionnaire peut
+  remettre les lectures en échec dans la file. La date de consultation historique porte sur
+  les observations et corrections enregistrées en fin de journée UTC. Le retrait d’une source
+  efface aussi son historique. Plusieurs factures ou règlements sans affectation explicite
+  excluent le dossier des durées mesurées.
+
+## D-318 — Signaler une fois chaque anomalie de dossier (tranche 32, lot 5)
+
+- À la fin d'un lot de lectures, l'agent lecteur écrit à la personne qui a déposé les
+  fichiers, dans leur conversation privée, la liste des anomalies de dossiers qu'il ne lui a
+  jamais signalées (dix au plus, puis « et N autres »). Pas de message s'il n'y a rien de neuf.
+- Une anomalie est identifiée par son dossier, son type et les pièces en cause (empreinte
+  SHA-256). Les empreintes déjà envoyées sont gardées par membre dans `dossier_alert`
+  (migration 0113), supprimées avec le membre. Une pièce de plus qui change l'anomalie la
+  rend nouvelle : c'est voulu, la situation a changé.
+- L'agent doit avoir `card.read`, `library.read` et `message.post` (`authorize()`), comme pour
+  la carte « À vérifier ». Les bibliothèques d'agent ne sont pas concernées.
+- Les entrées automatiques (scanner, mail, salons) n'ont pas de déposant : leurs anomalies
+  nouvelles vont, après chaque relève, aux gestionnaires de l'espace (propriétaire et rôles
+  avec le droit « espace »), choix de Teo. Un simple membre n'en reçoit pas.
+
+## D-319 — Répartir les règlements entre les factures d'un dossier (tranche 32)
+
+- Un dossier à plusieurs factures (ou à plusieurs règlements) donne un cycle par facture au
+  lieu d'être exclu des délais. Un règlement va d'abord à la facture ouverte de même montant
+  et de même devise, sinon aux plus anciennes factures ouvertes, dans l'ordre. Une facture
+  est réglée à la date du règlement qui la solde ; partiellement payée, elle reste ouverte.
+- Les étapes (réception, dossier complet, demande, validation) ne sont réparties que s'il y
+  en a exactement une par facture, appariées par date ; sinon elles restent inconnues et le
+  cycle compte comme incomplet. Pas de devinette.
+- Un règlement sans montant, dans une autre devise ou supérieur à ce qui reste dû laisse le
+  dossier entier, exclu des délais comme avant (D-317). Les avoirs n'entrent pas dans la
+  répartition : ils restent dans le solde du dossier.
+
+## D-320 — Une référence ou un émetteur écrit autrement reste le même dossier (tranche 32)
+
+- Les dossiers se regroupent sur une clé normalisée : sans accents ni casse ni ponctuation.
+  La référence perd ses espaces et un « N° », « Réf. » ou « Numéro » en tête (« N° DEV 987 »,
+  « dev987 » et « DEV-987 » ne font qu'un). L'émetteur perd sa forme juridique (SARL, SAS,
+  EURL, GmbH…).
+- Les filtres des outils de l'agent (`query_events`…) utilisent la même clé.
+- Pas de rapprochement approximatif au-delà (« DEV-987 » et « DEV-988 » restent distincts,
+  un préfixe différent aussi) : une erreur de regroupement fausserait les soldes, alors
+  qu'un dossier coupé en deux se voit et se corrige.
+
+## D-321 — Suivre une amélioration avec les outils existants (tranche 32, lot 5)
+
+- Pas de table d'« expériences » : l'agent mesure avec `cycle_metrics` et `splitAt` (avant et
+  après la mise en place), puis programme son contrôle avec `schedule_wakeup`. Au réveil, il
+  refait la mesure et compare, en citant les dossiers.
+- `schedule_wakeup` accepte désormais jusqu'à un an (au lieu de 30 jours) : le planificateur
+  stocke la date en base et la relit, aucune minuterie longue. La consigne de `cycle_metrics`
+  explique ce parcours au modèle (six langues).
+- Si Teo veut voir les améliorations suivies à l'écran (liste, état, résultat), ce sera une
+  table et un écran dédiés : à décider sur maquette.
+
+## D-322 — Les pièces jointes du salon suivi sont lues aussi (tranche 32)
+
+- Quand un salon public est choisi comme entrée, les fichiers lisibles envoyés dedans
+  (depuis ce choix) deviennent des sources, comme le texte des messages. Taille et formats :
+  les mêmes limites que la bibliothèque. Un fichier illisible ou disparu est passé.
+- Clé de la source : `<id du message>#<id du fichier>`. La migration 0114 refait les
+  déclencheurs : modifier, masquer ou supprimer le message, masquer le fil ou supprimer le
+  fichier retire aussi la pièce et ce qui en a été déduit.
+- Lecture des plus récents d'abord (30 messages à fichiers par relève) : un vieux fichier
+  illisible ne bloque jamais les suivants.
+
+## D-323 — Reprendre les anciens mails depuis une date (tranche 32)
+
+- Réglage `mailSince` (jour, facultatif) dans les entrées de l'espace, visible seulement quand
+  les mails sont activés. Vide : comme avant, seuls les nouveaux mails entrent.
+- La reprise tourne avec la relève du capteur choisi, par lots de 10, du plus récent au plus
+  ancien : IMAP par `SEARCH SINCE` puis les UID sous le curseur ; Gmail par
+  `messages?labelIds=INBOX&q=after:` et son jeton de page. Le curseur, le nombre de mails
+  parcourus et la fin sont gardés dans `intake_backfill` (migration 0115).
+- Les mails repris passent par le même tri (« Important » ou « Tout ») et le même quota
+  quotidien de lecture ; ils ne lancent **jamais** de workflow : ils sont passés, personne
+  ne les attend. Un mail déjà gardé est reconnu par son Message-ID et pas repris deux fois.
+- Changer de date ou de capteur recommence la reprise ; un changement d'UIDVALIDITY repart
+  du plus récent sans doublon. Pause ou mails coupés : la reprise attend sans avancer.
+- Repêcher les mails ignorés avant revient à passer en « Tout » avec une date : pas de
+  bouton à part.
+
+## D-324 — Un lot scanné est découpé en documents, sans modèle (tranche 32)
+
+- Un PDF déposé dans le dossier du scanner est coupé page par page selon deux signes que les
+  scanners et les pièces portent déjà : une page blanche est une feuille de séparation (elle
+  est retirée), et une page numérotée 1 (« Page 1/3 », « page 1 of 2 », « Seite 1 von 4 »,
+  « 1/3 ページ », « 第1页 »…) commence un nouveau document. Toute autre page suit la
+  précédente. Sans aucun de ces signes, le fichier reste entier, comme avant.
+- Pas d'appel au modèle pour couper : ce serait un coût par lot et une erreur de plus à
+  rattraper. Une coupure ratée ne fausse pas les dossiers, qui sont déjà séparés par
+  référence (D-320) ; elle ne change que la fiche de la source.
+- Chaque morceau est une source à part (`<empreinte>#<première page>`), nommée
+  « lot.pdf · 2–3 » : il a sa propre lecture, ses propres preuves et compte une fois dans le
+  quota du jour. Le fichier entier reste reconnu par son empreinte et n'est pas relu.
+- Corriger une coupure à la main (aperçu des pages) demanderait un écran : à décider sur
+  maquette si Teo le veut.
+
+## D-325 — Rapprocher les profils et les pièces sans confondre objet et propriétaire (tranche 32)
+
+- La comparaison porte sur les fiches accessibles du même type, leurs alias et faits confirmés.
+  Le nom vaut un point pondéré par sa ressemblance. Chaque champ comparable apporte une voix,
+  pondérée en cas d’accord par `1 + log2((N + 1) / (nombre de fiches ayant la valeur + 1))`.
+  Un champ absent est neutre. Le pourcentage arrondi décrit la part des points obtenus.
+  Deux fiches très proches ou une contradiction d’état civil demandent une vérification.
+- Une valeur commune relie aussi les pièces sans nom. Les identifiants bancaires reconnus
+  sont comparés localement par empreinte temporaire typée, avec affichage des quatre derniers
+  caractères. Une carte ou une plaque partagée ne suffit pas pour attribuer un fichier.
+- Le lecteur vérifie les indices dans son appel habituel. Les estimations de relation du modèle
+  sont affichées séparément du calcul de similarité. La carte ne demande aucun appel au modèle.
+
+## D-326 — Comparer des informations sans catalogue de champs (tranche 32)
+
+Les formats connus conservent leurs contrôles. Tout autre champ de la pièce, d’une partie,
+du texte extrait ou d’une fiche visible confirmée peut servir d’indice. Une valeur courte ou
+purement numérique exige le même libellé. Une expression distinctive peut réapparaître sous
+un autre libellé, dans une note, un titre ou une phrase. SQLite FTS5 retrouve ces mentions.
+Dans la comparaison de profils, un accord entre deux libellés libres différents vaut un
+demi-point et ne constitue jamais une preuve unique.
+
+La carte rapproche aussi les codes inconnus et les passages communs en prose. Pour contenir
+la mémoire, elle retient jusqu’à 64 groupes de quatre mots longs par pièce, ignore les passages
+trop fréquents et ne montre qu’un extrait par ensemble de pièces. Une correspondance signifie
+que la même information apparaît dans les sources, sans conclure à une identité. Tout est
+recalculé à l’ouverture de la carte depuis les données locales disponibles, sans réingestion.
+
+## D-327 — Reconnaître une personne par son nom, son sexe et ses écarts (tranche 32)
+
+Teo a relevé des questions absurdes : deux locataires à la même adresse pris pour une seule
+personne, « BABOU CHRISTOPHE » comparé à « M. BABOU Christophe », un frère comparé à son père.
+
+- **Civilité = sexe.** M., Mr, Monsieur, Herr, Señor, 先生… donnent « homme » ; Mme, Mlle, Mrs,
+  Frau, Señora, 女士… donnent « femme » ; Dr, Me, Prof. sont retirés sans sexe. Elle ne compte
+  plus comme un mot du nom (c’est elle qui rendait « M. LAHDERI » et « M. TRABELSI » « de même
+  nom »). Le sexe est gardé comme fait de la fiche (confiance 100, source = la civilité).
+  On ne déduit pas le sexe d’un prénom.
+- **Couple.** « Mr et Mme X », « Herr und Frau X », « Jean et Marie Dupont » sont deux
+  personnes qui partagent le nom de famille ; chacune est rapprochée séparément.
+- **Écart de mots.** Quand chaque nom a un mot sans équivalent chez l’autre (autre prénom, autre
+  nom de famille), c’est un écart : « mots différents ». Écart total : score ≤ 20, écart
+  partiel (même nom de famille, prénom différent : un proche) : ≤ 40, sauf date de naissance
+  commune. Une adresse, un téléphone ou un nom de famille partagés ne rapprochent donc plus
+  deux personnes que leurs mots opposent.
+- **Sexe opposé** (civilité ou fait) : score ≤ 25, même avec le même nom et la même adresse.
+- Aucun appel au modèle : tout est déterministe et expliqué par les raisons de la question.
+
+## D-328 — Rapprochement des personnes : modèle de Fellegi–Sunter
+
+- **Modèle.** Le score d’un rapprochement est une probabilité : log₂-cote a priori (−log₂ du
+  nombre de fiches, plancher 4) plus les bits de chaque indice, `P = 1/(1+2^-L)`.
+- **Deux niveaux d’indices.** *Foyer* (adresse, nom de famille, fixe, IBAN, ville, employeur…)
+  partage une allocation plafonnée (4 bits) ; *personne* (prénom, sexe, naissance, e-mail,
+  mobile, SIREN, NIR…) compte pleinement. Un foyer seul ne lie ni ne questionne (score ≤ 49).
+- **Mots d’un nom.** Quatre degrés (identique, variante d’écriture, phonétique, faute de frappe)
+  pondérés par la rareté du mot dans l’instance ; sans majuscules, le dernier mot commun est le
+  nom de famille (« Prénom Nom »).
+- **Contradictions** sur un trait fixe (sexe, naissance, SIREN, NIR) : indice « dur ».
+- **Dépendance** : `talisman` (MIT, Jaro-Winkler et double métaphone, types écrits à la main dans
+  `src/talisman.d.ts`) ; `any-ascii` installée, pas encore utilisée.
+- **Vecteurs / embeddings** : écartés pour les noms (Jaro-Winkler + phonétique + fréquence est
+  meilleur et explicable) ; utiles plus tard pour reconnaître le type d’un champ inconnu.
+- **Corpus** : monde fictif de 16 fiches et 21 cas étiquetés (`identity-corpus.test.ts`).
+- **Prénom → sexe** (indice doux) : `gender-detection-from-name` (MIT, dictionnaire embarqué)
+  devine le sexe d’un prénom quand il n’y a pas de civilité : accord +0,4 bit, désaccord −4 bits,
+  jamais « dur » (« Camille » va aux deux). Une civilité l’emporte toujours.
+- **Référence générique** (« M. DELMAS » face à « DELMAS Pierre ») : symétrique ; le mot commun
+  est le nom de famille s’il est le dernier du nom le plus long ; seul(e) de son sexe dans la
+  famille, la fiche est rejointe (+3,5 bits). Une fiche connue sous un autre prénom est écartée.
+- **Mémoire du « non »** : une paire refusée (fiche, nom lu) n’est plus jamais proposée
+  (`rejected_fact`, clé `match`). **Une question par personne** : les autres documents qui la
+  nomment s’ajoutent à la même question (`others`), la réponse les règle tous.
+- **Arbitrage par modèle de la zone grise** : pas fait. Le lien se décide dans une transaction
+  synchrone, et un appel au modèle l’y rendrait asynchrone. Avec le modèle à bits, la zone grise
+  est devenue étroite (les cas évidents sont liés ou écartés) ; la question à l’humain tient lieu
+  d’arbitre. À reprendre seulement si l’essai de Teo montre trop de questions.
+- **Numéro de sécurité sociale** : 13 chiffres, champ nommé comme tel ; sert d’identifiant
+  (±20 bits) et donne le sexe (1 homme, 2 femme). **Noms en kanji** : un seul mot, avec ou sans
+  espace. **Initiale pointée** (« L. Giraud ») : jamais prise pour la particule « l ».
+- **Revue d’Opus (2026-12-21) et correctifs.** Un lien automatique exige maintenant un mot ferme
+  du nom (pas une initiale, un sexe ni « le seul homme de la famille » sauf lecture réduite au nom
+  de famille) et, si l’adresse diffère, un identifiant (date de naissance, e-mail, mobile, NIR,
+  SIREN) : le même nom complet ailleurs devient une question. Deux dates de naissance complètes
+  différentes se contredisent même la même année. Préfixes (ben, el, al, abou…) collés au nom,
+  prénoms composés gardés entiers, « M. et Mme Jean DURAND » donne Jean au mari. Conséquence :
+  « DELMAS Pierre » face à la fiche « M. DELMAS » pose une question (une par personne) au lieu de
+  fusionner en silence, car il pourrait s’agir du fils ; la réponse « oui » donne son prénom à la fiche.
+- **Relations entre fiches : seuil relevé à 60 %** (avant 50 %). Une relation que la lecture
+  elle-même juge « probable » (50–59 %), typiquement un « même foyer » déduit d’un nom et d’une
+  adresse communs, ne pose plus de question : elle était bavarde et l’adresse partagée suffit déjà
+  à regrouper les fiches dans un cercle.
+- **Nom d’épouse** : une partie « Julie MARCHAND épouse VIDAL, née MARCHAND » est connue sous le
+  nom d’usage (« Julie VIDAL »), le nom de naissance est gardé comme fait « Nom de naissance ».
+  Ainsi les courriers « Julie VIDAL » rejoignent la fiche sans question. Un document qui ne
+  donne que « Julie MARCHAND » reste une question (rien ne prouve le lien).
+- **Père et fils au même nom** : une mention « (fils) », « père », « Jr », « Sr » après au moins
+  deux mots est lue comme une génération (`generationOf`), retirée des mots du nom mais gardée dans
+  le nom de la fiche. Si un seul des deux côtés en porte une, c’est un indice « age » à −6 bits :
+  même nom et même adresse posent alors une question au lieu de fusionner en silence.
+  La consigne de lecture demande de garder cette mention dans le nom.
+- **Troisième revue Opus (scénarios adverses, tous rejoués dans le code)** : corrigés ici —
+  « le seul homme de la famille » (`exclusive`) exige que la lecture porte une adresse, qu’elle ne
+  contredise pas celle de la fiche, et que le mot seul soit un nom de famille (un prénom seul
+  « Mme Julie » pose une question) ; une contradiction de prénom, de nom ou de sexe plafonne à la
+  question même avec un identifiant commun ; « père/senior » face à une fiche sans mention n’est
+  plus un écart (seul « fils/Jr » l’est) ; adresses abrégées (pl., ch., imp., all., rte, crs, st)
+  et mots de liaison ignorés dans la comparaison ; un nom de famille seul en capitales (« M. LE
+  Minh ») n’est plus pris pour une particule. Non traités (reportés) : entreprises voisines ne
+  différant que d’un mot (« Cabinet Dentaire/Médical de la Gare »), ville différente pour une
+  entreprise homonyme, rareté du nom d’entreprise dans un grand espace, accord prénom + nom dans
+  un grand espace, « Ben/Al/El » prénoms, « Ets » et « Établissements ».
+- **Entreprises voisines** : les mots de liaison (de, du, la, et…) ne comptent plus dans la
+  comparaison des noms d’entreprise, et un mot distinct de chaque côté (« Dentaire » contre
+  « Médical ») retire 4 bits : « Atelier Indigo » n’est plus rattaché à « Maison Indigo SARL ».
+- **Même nom dans une autre ville** : une ville différente compte comme un déménagement : sans
+  identifiant commun, le nom identique ne suffit plus pour lier, il pose une question (personnes
+  comme entreprises).
+- **Abréviations d’entreprise** : « Ets », « Ste » et « Cie » sont lues comme « Établissements »,
+  « Société » et « Compagnie » dans la comparaison des noms.
+- **Nom d’entreprise dans un grand espace** : un nom entier vaut max(9 ; log2(fiches)+3) bits au
+  lieu de 9 fixes, pour rester plus fort que l’a priori quand l’espace compte plus de ~90
+  entreprises (avant, un nom exact y posait toujours une question).
+- **Prénom + nom identiques dans un grand espace** : quand le prénom et le nom de famille concordent
+  tous deux, à l’identique, le nom de famille compte au niveau de la personne (et non du foyer,
+  plafonné à 4 bits). Sans cela, « Marie MARTIN » face à « Mme MARTIN Marie » devenait une nouvelle
+  fiche dès ~1000 fiches dont 30 « Marie » (doublon). Test : identity-crowd.test.ts.
+- **Quatrième revue Opus (questions absurdes, ~140 paires exécutées)** : corrigés — une question en
+  cours n’efface plus les vrais noms de la fiche (sinon « Pierre DELMAS » se rattachait à la question
+  « P. DELMAS ? » alors qu’il n’est pas Paul) ; le « non » est mémorisé aussi pour les autres lectures
+  rattachées à la question et sans suffixe d’honorifique (様, さん…) ; un « +alias » d’e-mail est
+  ignoré ; « Société », « Compagnie », « Établissements » ne comptent pas dans un nom d’entreprise ;
+  variantes de prénoms (Mohamed/Muhammad, Youssef/Yusuf, Aleksandr/Alexandre, Luca/Luka…) comme une
+  même écriture. Aucune dépendance fiable de variantes de prénoms trouvée : petit tableau maintenu à
+  la main (`spellings` dans name-pairs.ts), à compléter avec les cas réels. Non traités : ville en
+  suffixe d’un nom d’entreprise, « Louis/Luis », portable différent (−1 bit seulement).
+- **« (fils) » face à une fiche sans mention : −10 bits** (avant −6). Depuis que prénom + nom
+  identiques comptent au niveau de la personne, −6 ne suffisait plus : « M. Jean DURAND (fils) » se
+  liait à 98 % au père. Détecté en rejouant le lot 4 sur l’instance ; test dans
+  identity-crowd.test.ts. Une mention explicite crée donc une nouvelle fiche.
+- **Allemand** (lot 5 fictif) : ä/ö/ü écrits ae/oe/ue (« Jürgen MÜLLER » / « Juergen Mueller ») sont
+  une même écriture, « ß » vaut « ss », « Hauptstr. » vaut « Hauptstraße » dans les adresses. Espagnol,
+  italien et portugais (noms à deux familles, Sig./Sig.ra, « C/ » pour calle) : fiches justes, rien à changer.
+- **Diminutifs courants** (lot 6 fictif : « Bernie Lefebvre » faisait un doublon de « Bernard ») :
+  Bernard/Bernie, Robert/Bob, William/Bill/Guillaume, Elisabeth/Liz, James/Jim, Thomas/Tom,
+  Christophe/Chris, Nicolas/Nico, Jonathan/Jon, Alexandre/Alex entrent dans le tableau `spellings`.
+  Le lien exige toujours le nom de famille et une adresse ou un identifiant : un diminutif seul ne lie pas.
+- **Listes (copropriétaires, participants…)** : une partie reliée à plus de deux fiches dans un même
+  document n'en garde que les deux relations les plus fortes. Une liste de lots donnait six questions
+  « copropriétaire · Monsieur André » (lot 7 fictif) : la partie décrit une liste, pas des liens réels.
+- **Titre professionnel contre civilité** : « Dr Karim Rossi » face à « M. Karim ROSSI » (un patient,
+  lot 4 fictif) retire 6 bits : même nom, même adresse posent une question au lieu de fusionner le
+  médecin et son patient. Sans autre indice que le nom, c’est une nouvelle fiche.
+- **Lot 8 fictif** : « Monsieur le Directeur » n’est pas une personne (liste de rôles : directeur,
+  responsable, client, titulaire…) et ne crée plus de fiche ; Théo/Théophile/Théodore sont un même
+  prénom ; « Garage Belle Vue » et « Garage Bellevue » sont le même nom d’entreprise (mêmes lettres
+  une fois les espaces retirés). Non traités : sigle contre nom complet (« S.G.E. » / « Société
+  Générale d’Entretien »), qui reste une question de fait.
+- **Sigle d’entreprise** : « S.G.E. » (lettres isolées) se lie au nom complet qui contient ce sigle
+  écrit d’un bloc (« … Entretien SGE »). Sans le sigle dans le nom complet, rien n’est deviné.
+- **Couple en arabe** : « السيد والسيدة العلوي » (« و » collé à la civilité qui suit) est lu comme deux
+  personnes, comme « M. et Mme ». Le « و » n’est séparateur que devant « الس… » pour ne pas couper
+  un mot arabe ordinaire.
+- **Points ouverts réglés (fin de nuit)** : (1) « Ben/Al/El » en prénom : un préfixe collé
+  (« benmartin ») est redécoupé quand l’autre côté écrit « ben » et « martin » à part (name-glue.ts) ;
+  (2) un enfant (date de naissance de mineur) face à une fiche sans date de naissance retire 5 bits :
+  la fiche peut être un parent, même sans civilité ; (3) translittération entre écritures : un mot
+  arabe, cyrillique, grec ou chinois est romanisé par `any-ascii` (déjà dans package.json, licence ISC)
+  et comparé à l’égalité ou aux consonnes (« محمد » = « Mohamed », « Александр » = « Aleksandr »),
+  jamais plus fort que le niveau « phonétique » ; le japonais et les noms de famille arabes restent
+  hors de portée (lecture chinoise des kanji, voyelles absentes). (4) Instabilité de la lecture IA :
+  non corrigée, une température à 0 n’étant pas acceptée par tous les fournisseurs ; les règles ci-dessus
+  rendent le résultat prudent (question plutôt que fusion silencieuse) quand la lecture varie.
+- **Lecture IA instable** : deux remèdes. (1) La lecture des documents tourne à température 0 quand le
+  fournisseur l'accepte (sinon une seconde demande sans température ; le chemin Claude Code n'a pas ce
+  réglage). (2) Surtout, ce que le document écrit à côté d'un nom (« M. », « Dr », « (fils) », « épouse
+  VIDAL ») est remis dans le nom depuis le texte (`repairParties`), quel que soit ce que le modèle a gardé :
+  l'identité ne dépend plus de la variabilité du modèle pour ces marques. Une partie absente du texte
+  (nom reformulé par le modèle) reste telle quelle.
+
+## D-336 · Lecture IA plus stable
+
+Les lectures par clé d'API demandent `temperature: 0` (nouvel essai sans elle seulement sur une erreur 400 qui la refuse ; Claude et Codex l'ignorent). Après la lecture, `repairParties` rétablit depuis le texte source ce que le modèle perd d'un tirage à l'autre : civilité, marque de génération (fils/Jr), nom d'épouse. Rien n'est ajouté si les occurrences du texte se contredisent. `association` et `asso` deviennent des mots de liaison des noms d'organisations.
+
+## D-337 · Marques vérifiées sur toutes les occurrences, départages stables
+
+Revue indépendante (Astra) de la lecture IA. `repairParties` n'ajoute plus une génération ou un nom d'épouse que si toutes les occurrences du nom qui en portent une disent la même chose (« père » ici, « fils » là : deux personnes, on s'abstient). Les égalités avant une limite (cartes du contexte, relations par partie) sont départagées par identifiant. Reste à faire, plus lourd : vérifier les marques produites par le modèle, relations par identifiant local, confiance explicite, parties omises.
+
+## D-338 · Confiance des faits
+
+Le modèle doit chiffrer chaque fait de partie. Les anciennes lectures restent valides, une confiance absente vaut le minimum (0) et ne confirme jamais le fait.
+
+## D-339 · Marques contradictoires
+
+Comparaison après normalisation NFC, civilités arabes comprises. Une marque univoque remplace celle du modèle. Après « épouse », seul le premier mot (éventuellement composé avec trait d’union) est repris pour ne pas annexer le verbe suivant.
+
+## D-340 · Parties absentes et catégorie
+
+Avant les fiches, journaliser uniquement le nombre de noms avec civilité et deux mots absents de la lecture. Ne pas inventer une partie. Une civilité ou forme juridique voisine permet de corriger la catégorie.
+
+## D-341 · Contrat de lecture
+
+Le modèle référence chaque partie par son rang à partir de 1. Résoudre ce rang dans la tranche, après correction du nom, avant stockage et classement des relations. Écarter les rangs sans partie. Les six consignes autorisent le calcul des échéances à partir du texte.
+
+## D-342 · Garde-fous après revue Opus
+
+Conserver la société quand le gérant porte le même nom. Limiter les civilités aux initiales majuscules ou sans casse. Accepter les préfixes de noms composés après épouse et protéger les patronymes courts comme Sen.
+
+## D-343 · Identité entre tranches
+
+Le rang de D-341 accompagne désormais la relation jusqu’au contrôle des fiches et au plafonnement par partie. Recalculer les rangs après regroupement des mentions communes aux 500 caractères de chevauchement, à nom normalisé, catégorie et rôle égaux. Les anciens points de reprise sans rang gardent la comparaison par nom.
+
+**Rejeu du 21 décembre 2026** sur 64683e7a avec Electron et Playwright par CDP. Trois espaces de test indépendants, chacun avec les mêmes trois textes fictifs (nom d’épouse, génération fils, Ben au milieu). À chaque tirage, les mêmes trois fiches de personnes provisoires et aucune question. Cette comparaison porte sur les noms, catégories et statuts, sans comparaison des faits individuels.
+
+## D-344 · Conservation des imports et attribution des corrections
+
+La migration 0116 invalide les imports au changement de boîte ou de compte, jamais pour la cadence. Chaque nouvelle décision de dossier conserve son auteur dans l’historique. Les anciens auteurs inconnus restent absents.
+
+## D-345 · Périmètre des actions documentaires
+
+Les alertes de collecte ne portent que sur la collecte, celles du déposant sur ses propres dépôts. Les outils de notes refusent les mutations en périmètre restreint. Seuls le déposant et les gestionnaires relancent une lecture partagée.
+
+## D-346 · Recherche et navigation
+
+La recherche lit le statut actuel et pagine par 50 jusqu’à obtenir les résultats autorisés. Une anomalie efface le filtre qui pourrait cacher sa cible. Une vue centrée sur un fichier montre aussi ses valeurs partagées.
+
+## D-347 · Preuves du graphe
+
+Les valeurs des fiches transmettent leur confiance et leur statut aux arêtes. Les faits en attente restent hors du contexte IA. Une réponse positive rattache la relation au fait validé dans la transaction de réponse. Le cache des fiches est reconstruit à la demande.
+
+## D-348 · Soldes et délais
+
+Identifiant fondé sur les clés normalisées, duplicatas financiers intersources signalés et comptés une fois, répétitions dans une même pièce conservées et signalées. La période limite les mouvements affichés, pas le solde. Une échéance de paiement ne mesure un délai que si la facture est réglée dans sa devise avec une attribution explicite. Une avance ou un trop-perçu reste à vérifier. Les reprises non attribuables restent au dossier.
+
+## D-349 · Reprise des imports et pages mixtes
+
+Ne valider le curseur mail qu’après succès du lot. Les pièces déjà enregistrées sont ignorées à la reprise. Un échec persistant retient le curseur. Scanner et salon isolent les erreurs par fichier. Le salon pagine jusqu’à 30 imports réussis ou épuisement. OCR et texte natif se complètent, les EML incluent les pièces lisibles sur deux niveaux.
+
+## D-350 · Sens et montant des preuves
+
+Une citation financière doit étayer le type d’opération. Les montants entiers et groupés et les dates courtes sont reconnus sans arrondi. Une devise ambiguë ou une formulation inconnue reste à confirmer. Les observations distinctes de même montant dans une pièce conservent chacune une identité.
+
+## D-351 · Rapprochement et coût du graphe
+
+Comparer simultanément les deux ordres du nom, préserver les préfixes des noms de naissance et distinguer les générations dans le signalement. Charger les alias et faits confirmés en deux requêtes par espace, filtrer sur les candidats admis et parcourir une seule fois les liens des pièces du centre.
+
+## D-352 · Retrait des observations obsolètes et révisions de lecture
+
+Suivre chaque observation de fiche par pièce dans `party_observation` (migration 0119) et marquer les validations humaines (`human_review`). À la relecture, retirer les faits automatiques non corroborés qui ont disparu et basculer la source vers une autre pièce corroborante si elle existe. Préserver le texte valide précédent en cas d’échec ultérieur et privilégier les copies décidées par un humain dans les événements de dossier.
+
+## D-353 · Documents longs, points de reprise et anciennes relations
+
+Versionner le contrat de lecture (`READING_CONTRACT_VERSION = 2`) dans l’empreinte des points de reprise pour invalider automatiquement les anciens caches. Laisser les tranches ultérieures compléter le résumé et remplacer le suivi (y compris l’annulation d’une échéance). Résoudre les anciennes relations sans `partyId` par nom normalisé uniquement quand la correspondance est unique.
+
+## D-354 · Garde-fous des suivis et réconciliation à la relecture
+
+Exiger une question concrète, une échéance valide à venir ou une adresse de réponse avant d’enregistrer ou de prendre en charge un suivi. À la relecture, mettre à jour la proposition ouverte si l’échéance change, la retirer si l’échéance disparaît, et ne jamais recréer ni modifier une décision déjà prise par un humain.
+
+## D-304 — Ingestion des fichiers : bornée, et au choix (2026-12-21)
+
+- **Ce que fait une lecture seule** : extraire le texte, classer, mettre à jour les liens, proposer une
+  suite. Elle n'écrit plus jamais dans l'agenda (remplace l'ajout automatique de D-303) : un
+  événement réveille un agent avec son titre, qui viendrait alors d'un fichier sans qu'un humain
+  l'ait vu (contraire à D-081).
+- **Modes**, par workspace (table `document_ingestion`) : automatique (défaut), par lot de 5,
+  manuel. L'extraction du texte reste immédiate (locale, gratuite) : le fichier est cherchable ;
+  seul l'appel au modèle attend (`waiting`).
+- **Lot** : compté par bibliothèque. Les fichiers sont classés l'un après l'autre, pas dans un même
+  appel : un document ne peut pas peser sur le classement d'un autre.
+- **Échec** : `unclassified`, repris au bouton seulement, jamais compté dans un lot (pas de boucle
+  d'appels). Avant, il passait « lu » en silence.
+- **Droits** : les admins changent le mode ; un membre lance le classement de la bibliothèque
+  partagée et de son agent personnel.
+
+## D-355 — Bibliothèque : tenir des milliers de fichiers (2026-12-22)
+
+- **Contexte** : banc d'essai avec 3 052 fichiers fictifs, puis au-delà. Lister les fichiers, ouvrir
+  une fiche ou son graphe relisait toutes les notes du disque.
+- **Lecture** : quatre fichiers à la fois, jamais deux fois le même ; l'OCR reste un par un (un seul
+  moteur, pour la mémoire). Les écritures et les liens restent l'un après l'autre par bibliothèque.
+- **Index** : listes, fiches et graphes se lisent dans SQLite (`document_meta`, `document_person`).
+  Le disque reste la source : une note modifiée ou supprimée à la main (date plus récente que
+  `indexed_at`) est relue avant de répondre. Un index d'une version antérieure n'a pas cette date : il
+  se refait seul, une fois.
+- **Recherche** : une ligne FTS5 se retire par son `rowid` (`fts_rowid`) ; par son chemin, chaque
+  fichier lu parcourait toute la table.
+- **Graphe d'une fiche** : au-delà de six fichiers, un nœud par type, six au plus, et les huit fiches
+  qui partagent le plus de fichiers ; le reste est compté dans « Autres ». La casse d'un type ne fait
+  pas deux catégories.
+- **Image abîmée** : Tesseract levait son erreur hors de toute promesse et arrêtait le serveur, puis
+  de nouveau à chaque reprise. Elle marque maintenant ce seul fichier en échec.
+- **Réponse du modèle trop longue** : elle est coupée à la limite au lieu de perdre toute la lecture.
+- **Noms** : après vingt fichiers du même nom, une marque aléatoire remplace le numéro (il y avait un
+  plafond de 500).
+
+## D-356 : le site public montre le vrai front, sur des données fictives
+
+- **Showcase** : `apps/web/showcase.html` lance le vrai routeur et les vraies pages, sans serveur.
+  `fetch` et `EventSource` sont remplacés par une fausse API (`src/showcase/`), avec des
+  fixtures par page et une horloge figée (samedi 14 mars 2026, 8 h 50). Aucune page n'est
+  recopiée : le site n'a plus de maquettes dessinées à la main à tenir à jour.
+- **Intégration** : le site (`felis-site`) charge le bundle (`pnpm build:showcase`) dans une
+  iframe ; la langue et le thème passent par l'adresse et par `postMessage`.
+- **Licence** : le bundle servi est du code de l'app, donc AGPL-3.0 (le site est déjà ouvert).
+
+## D-357 — État de felis et diagnostic par l'agent (2026-12-18, tranche 30)
+
+Maquette : `docs/maquettes/etat.html`.
+
+- **Pas de nouvelle table.** L'état se calcule à la demande depuis ce que les modules gardent
+  déjà : `gateway_connection.status`/`last_error` et l'outbox `failed`, `sensor.error`,
+  `mcp_server.error`, `machine.state`, le dernier `run` en erreur par fournisseur, la base (une
+  requête), Docker (par le `spawner`). Une table d'erreurs récentes serait construite en avance
+  (règle 2) ; on l'ajoutera si ces champs ne suffisent pas.
+- **Codes, pas de textes.** Le rapport (`HealthReport`, zod dans `@felis/shared`) porte des
+  statuts (`ok`, `warn`, `err`, `off`), des codes d'erreur et des faits ; le front traduit. Aucun
+  jeton ni valeur du coffre : les faits masquent les numéros et identifiants.
+- **Qui voit quoi.** Groupes du workspace : administrateurs du workspace. Groupe Instance :
+  administrateur de l'instance. Les autres membres ne voient ni l'alerte ni la page.
+- **Agent** : outil `diagnose` en lecture seule (`health.read`, autorisé sur soi seulement, pour
+  l'agent personnel d'un administrateur). Aucune réparation automatique (règle 5) : l'agent
+  explique et propose, l'humain agit.
+- **Configuration par le chat** : `propose_gateway` suit le modèle de `propose_mcp_server` (carte
+  relue par l'humain, champ secret envoyé au coffre par le navigateur, jamais au modèle). La
+  connexion est créée au nom de l'humain qui valide, par la même route que les paramètres.
+- **Branche** : la tranche part de `tranche-28` (Gateway non fusionnée) et la suit.
+
+## D-358 — Une échéance repérée : un brouillon, jamais une action (2026-12-22)
+
+Remplace la prise en charge automatique de D-307. Choix de Teo : si un écrit aide clairement,
+l'agent le rédige et le dit (« J'ai fait un brouillon pour ça ») ; s'il hésite, il propose de le
+faire et attend un clic. Rien ne part sans la personne.
+
+- Le lecteur note `draft` (`prepare`, `offer`, `none`) dans la suite d'un document
+  (`follow_up.draft_mode`) ; le texte va dans `follow_up.draft`.
+- Le brouillon vient d'un appel de modèle **sans outil**, le texte du fichier en quarantaine : un
+  document piégé ne peut produire qu'un texte. Seule la personne qui a ajouté le fichier le voit.
+- Un document n'ajoute plus rien seul à l'agenda, ne crée plus de carte sur le tableau commun et ne
+  réveille aucun agent : ces trois chemins contournaient l'accord et montraient aux autres membres
+  le titre d'un document privé.
+- L'envoi reste une demande à l'agent, avec le texte corrigé par la personne, puis l'accord habituel
+  de `mail_send`.
+- Une pièce jointe abîmée est passée au lieu de bloquer la boîte ; une page scannée vide ne reprend
+  plus la place des suivantes.
+
+## D-359 — Fichiers reçus : l'agent décide de les garder, privés par défaut (2026-12-21, tranche 32)
 
 Demande de Teo : envoyer des documents depuis une messagerie ; l'agent juge s'ils valent d'être
 gardés (pas une photo envoyée pour une question) ; un papier qui ne concerne que soi reste privé,
@@ -4650,4 +5334,6 @@ sauf si on le dit ou si l'agent demande et qu'on accepte.
   personnel (sans compte) n'a pas de bibliothèque privée : le fichier reste dans la conversation
   ou va en commun avec son accord.
 - **Lecture par l'agent** : le texte d'un PDF ou d'un Word envoyé lui est donné (avant, seulement
-  « non lisible »), pour qu'il sache ce que c'est.
+  « non lisible »), pour qu'il sache ce que c'est. Le texte lu est gardé en mémoire (50 fichiers) : la
+  conversation entière est relue à chaque tour, un PDF scanné ne repasse pas à l'OCR. Un fichier
+  abîmé reste « non lisible » et n'empêche pas l'agent de répondre.

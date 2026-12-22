@@ -1,5 +1,6 @@
 import type { Logger } from "pino";
 import type { Database } from "../db/database.ts";
+import { startIntake } from "../documents/intake-watch.ts";
 import type { CodexPool } from "../providers/codex/pool.ts";
 import type { ModelFactory } from "../runs/model.ts";
 import type { RunService } from "../runs/service.ts";
@@ -58,8 +59,12 @@ export function startProactive(deps: ProactiveStartDeps) {
     held: deps.held,
   });
   idleReviewer.start();
+  const stopIntake = startIntake(deps);
   return {
     reviewing: idleReviewer.reviewing,
-    stop: () => idleReviewer.stop(),
+    stop: () => {
+      stopIntake();
+      return idleReviewer.stop();
+    },
   };
 }

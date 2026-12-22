@@ -529,55 +529,155 @@
     "tabs": {
       "notes": "ノート",
       "files": "ファイル",
+      "links": "つながり",
       "memory": "メモリ",
       "skills": "スキル",
       "sessions": "セッション",
-      "vault": "保管庫"
+      "vault": "保管庫",
+      "dossiers": "案件"
     },
     "files": {
       "add": "ファイルを追加",
       "adding": "追加中…",
-      "addNoteLabel": "このファイルにメモを追加",
-      "addNotePlaceholder": "メモを追加…",
-      "addNoteSubmit": "追加",
       "empty": "まだファイルはありません。PDF、写真、文書を追加すると、エージェントが読み取り、内容から後で見つけられます。",
-      "failed": "このファイルを読み取れませんでした。",
-      "foundIn": "{{where}}で見つかりました：",
+      "layout": {
+        "label": "レイアウト",
+        "list": "リスト",
+        "grid": "グリッド"
+      },
       "noResults": "「{{query}}」について書かれたファイルはありません。",
-      "notesHint": "エージェントはこのファイルを見つけるたびにこれらのメモを読み直し、何か学んだことがあればメモを追加します。",
-      "pending": "読み取り中…",
-      "places": {
-        "name": "ファイル名",
-        "data": "データ",
-        "notes": "メモ",
-        "text": "本文"
-      },
       "preview": "{{name}}のプレビュー",
-      "read": {
-        "docx": "文書のテキスト",
-        "ocr": "文字認識で読み取り",
-        "pdfText_one": "PDFのテキスト · {{count}} ページ",
-        "pdfText_many": "PDFのテキスト · {{count}} ページ",
-        "pdfText_other": "PDFのテキスト · {{count}} ページ",
-        "plain": "テキスト"
+      "problem": {
+        "unreadableType": "この種類のファイルはまだ読み取れません。PDF、画像、または Word として追加してください。",
+        "damaged": "ファイルが破損しているようです。読み取りをやり直すか、別のコピーを追加してください。",
+        "missing": "ファイルがディスク上に見つかりません。もう一度追加してください。",
+        "noText": "このファイルにはテキストが見つかりませんでした。",
+        "noReader": "どのエージェントも読み取れませんでした。モデルが設定されているか確認してから、やり直してください。",
+        "agentFailed": "エージェントが読み取れませんでした（モデルが利用できない可能性があります）。読み取りをやり直してください。"
       },
-      "relevant": "エージェントが拾ったこと",
+      "retry": "読み直す",
+      "retrying": "読み直し中…",
       "searchLabel": "ファイルを検索",
-      "searchPlaceholder": "内容やメモを検索…",
-      "tabs": {
-        "notes": "メモ · {{count}}",
-        "summary": "要約",
-        "text": "読み取ったテキスト"
+      "searchPlaceholder": "金額、日付、名前などを探す…",
+      "stage": {
+        "queued": "待機中",
+        "queuedAt": "待機中 · {{position}} 番目",
+        "text": "テキストを読み取り中…",
+        "analysis": "エージェントが分析中…",
+        "done": "読み取り済み",
+        "textOnly": "テキストは読み取り済み、分析が未完了",
+        "failed": "読み取れません"
       },
-      "tabsLabel": "ファイル情報",
-      "people": "人と企業",
+      "steps": {
+        "queued": "待機中",
+        "text": "テキストの読み取り",
+        "analysis": "エージェントによる分析"
+      },
       "peopleNone": "まだ誰も登録されていません。",
       "peopleEdit": "編集",
-      "peopleEditTitle": "{{name}} の人と企業",
       "peoplePick": "この書類に結びつくカード",
       "peopleSave": "保存",
       "peopleDialogEmpty": "このワークスペースにカードはありません。",
-      "classifiedBy": "✦ {{name}} が分類"
+      "title": "ファイル",
+      "results_one": "{{count}} 件",
+      "results_other": "{{count}} 件",
+      "all_one": "{{count}} ファイル",
+      "all_other": "{{count}} ファイル",
+      "filters": {
+        "label": "絞り込み",
+        "person": "人",
+        "type": "種類",
+        "date": "日付",
+        "addedBy": "追加した人",
+        "find": "検索…",
+        "none": "選べる項目がありません。",
+        "clear": "すべて解除",
+        "empty": "この条件に合うファイルはありません。",
+        "dates": {
+          "month": "今月",
+          "quarter": "過去3か月",
+          "year": "今年",
+          "older": "1年以上前"
+        }
+      },
+      "answer": {
+        "by": "{{name}} が見つけました",
+        "found": "見つかりました",
+        "open": "「{{name}}」を開く"
+      },
+      "attention": {
+        "question": "対応する前の質問",
+        "reading_one": "{{count}} ファイルを読んでいます",
+        "reading_other": "{{count}} ファイルを読んでいます"
+      },
+      "comments": {
+        "count_one": "コメント {{count}} 件",
+        "count_other": "コメント {{count}} 件",
+        "title": "コメント",
+        "label": "このファイルにコメント",
+        "placeholder": "コメント…",
+        "send": "送信",
+        "hint": "エージェントはファイルを見つけるたびにこれらのコメントを読み直し、新しく分かったことがあれば書き込みます。"
+      },
+      "sheet": {
+        "rename": "シートの名前を変更",
+        "save": "保存",
+        "cancel": "キャンセル",
+        "readBy": "{{name}} がファイルから読み取ったこと",
+        "read": "ファイルから読み取ったこと",
+        "other": "その他",
+        "parties": "関係者",
+        "due": "{{date}} まで",
+        "showText": "読み取ったテキストを見る",
+        "method": {
+          "pdfText": "PDF のテキスト",
+          "ocr": "文字認識（スキャンや写真）",
+          "spreadsheet": "表計算シートの内容",
+          "email": "メールの内容",
+          "html": "HTML のテキスト",
+          "odt": "OpenDocument のテキスト",
+          "pptx": "プレゼンテーションのテキスト",
+          "docx": "Word 文書のテキスト",
+          "plain": "ファイルのテキスト"
+        },
+        "about": {
+          "title": "ファイルについて",
+          "file": "ファイル名",
+          "pages": "ページ",
+          "addedBy": "追加した人",
+          "readBy": "読んだエージェント",
+          "method": "読み取り元"
+        },
+        "readAgain": "ファイルを読み直す",
+        "readAgainHint": "エージェントがファイルを読み直し、記録した内容を書き直します。",
+        "tabs": {
+          "label": "シートの項目",
+          "summary": "概要",
+          "read": "読み取った情報",
+          "people_other": "関係者 · {{count}}",
+          "comments_other": "コメント · {{count}}",
+          "file": "ファイル",
+          "links": "リンク"
+        },
+        "pdfLoading": "PDF を開いています…",
+        "pdfFailed": "ここでは PDF を表示できません。下のリンクから開いてください。",
+        "pdfMore": "{{total}} ページ中、最初の {{count}} ページを表示しています。",
+        "openFile": "元のファイルを開く"
+      },
+      "peopleEditTitle": "{{name}} の人と企業",
+      "waiting": "分類待ち",
+      "unclassified": "未分類",
+      "ingestion": {
+        "label": "分類",
+        "auto": "自動",
+        "batch": "5件ずつ",
+        "manual": "手動",
+        "run": "今すぐ分類（{{count}}）"
+      },
+      "showMore": "さらに表示 (残り {{remaining}} 件)",
+      "uncategorized": "未分類",
+      "otherTypes": "その他の種類",
+      "otherPeople": "その他のカード"
     },
     "skills": {
       "listLabel": "スキル一覧",
@@ -640,6 +740,157 @@
         "delete": "削除",
         "invalid": "保存する前に名前と説明を確認してください。",
         "deleteConfirm": "スキル「{{name}}」を削除しますか？"
+      }
+    },
+    "knowledge": {
+      "empty": "リンクなし",
+      "address": "同じ住所",
+      "phone": "同じ電話番号",
+      "email": "同じメール",
+      "identifier": "同じ識別子",
+      "name": "同名",
+      "company": "同じ会社",
+      "reference": "同じ参照番号",
+      "money": "同額",
+      "date": "同日",
+      "household": "同一世帯の可能性",
+      "party": "記載された当事者",
+      "relation": "推定される関係"
+    },
+    "links": {
+      "guess": "{{text}}？ {{confidence}}%",
+      "household": "世帯 · {{label}}",
+      "zoom": "ズーム",
+      "zoomIn": "拡大",
+      "zoomOut": "縮小",
+      "fit": "全体を表示",
+      "sure": "確実",
+      "toConfirm": "要確認",
+      "factGuess": "要確認 · {{source}}",
+      "you": "あなた",
+      "close": "閉じる",
+      "openFile": "ファイルを開く",
+      "openCard": "カードを開く",
+      "family": {
+        "person": "人物",
+        "company": "会社",
+        "file": "ファイル",
+        "value": "共通の値"
+      },
+      "families": {
+        "person": "人物",
+        "company": "会社",
+        "file": "ファイル",
+        "value": "住所・電話…"
+      },
+      "question": "{{party}}：{{name}}の{{relation}}？",
+      "confidence": "確度 {{confidence}}%",
+      "yes": "はい",
+      "no": "いいえ",
+      "deadline": "{{title}} · {{date}}まで",
+      "conflict": {
+        "phone": "{{name}}に異なる電話番号が2つあります",
+        "email": "{{name}}に異なるメールが2つあります",
+        "address": "{{name}}に異なる住所が2つあります"
+      },
+      "similarity": "プロファイルの加重類似度 · {{score}}%。共通の値の重みは低くなります。",
+      "modelEstimate": "AI 推定 · {{score}}%。この手がかりだけでは関係を証明できません。",
+      "currentThreshold": "現在のしきい値 · {{threshold}}%",
+      "previous": "前の項目",
+      "next": "次の項目",
+      "noticed": "ファイルから気づいたこと",
+      "search": "マップを検索",
+      "searchHint": "人物、住所、ファイル…",
+      "stats": "ファイル {{files}} · カード {{cards}} · つながり {{links}}",
+      "rebuild": "再計算",
+      "rebuildHint": "読み取り済みの内容からすべてのつながりを再計算します（モデルは呼びません）",
+      "views": {
+        "links": "つながり",
+        "circles": "サークル"
+      },
+      "viewLabel": "表示",
+      "linkCount_one": "{{count}}件のつながり",
+      "linkCount_many": "{{count}}件のつながり",
+      "linkCount_other": "{{count}}件のつながり"
+    },
+    "dossiers": {
+      "filterLabel": "案件を絞り込む",
+      "filterPlaceholder": "発行元、参照番号、抜粋を検索…",
+      "shown": "{{total}}件中{{shown}}件の案件",
+      "listLabel": "案件一覧",
+      "empty": "案件はまだありません。分析された書類とその出来事がここに表示されます。",
+      "noMatch": "このフィルターに一致する案件はありません。",
+      "detailLabel": "案件 {{issuer}} · {{reference}}",
+      "timeline": "時系列",
+      "noEvents": "出来事はありません。",
+      "confidence": "信頼度 {{confidence}} %",
+      "confirmed": "確認済み",
+      "unconfirmed": "要確認",
+      "openSource": "{{name}}を開く",
+      "importedSource": "取り込んだソース · {{name}}",
+      "kinds": {
+        "quote": "見積書",
+        "contract": "契約書",
+        "amendment": "変更契約",
+        "invoice": "請求書",
+        "credit": "貸方票",
+        "payment": "支払い",
+        "received": "受領",
+        "complete": "案件完了",
+        "requested": "承認依頼",
+        "approved": "承認取得",
+        "rework": "差し戻し",
+        "delivery": "納品"
+      },
+      "balances": {
+        "title": "残高",
+        "invoiced": "請求額",
+        "credited": "貸方額",
+        "paid": "支払済",
+        "balance": "未払残高"
+      },
+      "metrics": {
+        "title": "月別指標",
+        "empty": "この期間に請求サイクルはありません。",
+        "month": "月",
+        "count": "サイクル",
+        "open": "進行中",
+        "missing": "不完全",
+        "median": "中央値",
+        "p90": "90パーセンタイル"
+      },
+      "daysUnit": "日",
+      "anomalyKinds": {
+        "missingCurrency": "通貨のない金額",
+        "amountOverflow": "合計が正確に計算できる範囲を超えています",
+        "missingAmount": "金額の欠落",
+        "mixedCurrencies": "通貨の混在",
+        "negativeBalance": "マイナスの残高",
+        "creditExceedsInvoiced": "貸方額が請求額を超過",
+        "futureDate": "未来の日付",
+        "missingReceipt": "受領の証拠なし",
+        "paymentBeforeInvoice": "請求前の支払い",
+        "circuitOutOfOrder": "手順の順序違い",
+        "incompleteCircuit": "不完全なフロー",
+        "duplicate": "重複の可能性"
+      },
+      "anomalies": {
+        "title": "異常",
+        "empty": "異常は検出されませんでした。",
+        "evidenceCount": "証拠: {{value}}"
+      },
+      "actions": {
+        "confirm": "確認",
+        "reject": "却下",
+        "correct": "修正",
+        "date": "日付",
+        "amount": "金額",
+        "issuer": "発行者",
+        "reference": "参照番号",
+        "currency": "通貨",
+        "invalid": "日付、金額、通貨を確認してください。",
+        "save": "保存",
+        "cancel": "キャンセル"
       }
     }
   },

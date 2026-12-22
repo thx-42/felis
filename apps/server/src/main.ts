@@ -11,6 +11,7 @@ import { seatCurrentAgents } from "./computers/agent-seats.ts";
 import { startComputers } from "./computers/start.ts";
 import { openDatabase } from "./db/database.ts";
 import { nightlyDevtools } from "./devtools/nightly.ts";
+import { closeOcr } from "./documents/ocr.ts";
 import { parseEnv } from "./env.ts";
 import { AppError } from "./errors.ts";
 import { createGatewayHooks, startGateway } from "./gateway/start.ts";
@@ -174,6 +175,7 @@ try {
     modelFactory: apiKeyModel,
     ...spawner?.forRuns,
     projects: projectAgents,
+    hostLinkFile: env.hostLinkFile,
   });
   const services = { db, vault, codex, logger, dataDir, runs };
   const started = startGateway({ ...services, origin });
@@ -212,9 +214,8 @@ try {
     startRegistrySync(db, { baseUrl: env.mcpRegistryUrl, logger });
   }
   watchAbandoned(db, runs, logger);
-  if (!setup.isInstalled()) {
+  if (!setup.isInstalled())
     await announceSetup(db, origin, env.setupTokenFile, logger);
-  }
   updates.start();
   void started.start().catch((error) => {
     logger.warn({ err: error }, "Gateway startup failed");
@@ -271,6 +272,7 @@ try {
       () => tunnels?.stop(),
       () => codex.stopAll(),
       () => mcp.close(),
+      () => closeOcr(),
       () => started.stop(),
     ],
     close,
