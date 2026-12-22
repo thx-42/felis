@@ -1,14 +1,17 @@
 // Routes of the library pages, registered with on() from ../fake-api.ts.
-import type {
-  DocumentDetail,
-  DocumentSummary,
-  LibraryGraph,
-  MemoryView,
-  Note,
-  NoteSummary,
-  SkillListItem,
+import {
+  type DocumentDetail,
+  type DocumentSummary,
+  type Ingestion,
+  type LibraryGraph,
+  type MemoryView,
+  type Note,
+  type NoteSummary,
+  type SkillListItem,
+  setIngestionSchema,
 } from "@felis/shared";
-import { showcaseCopy } from "../copy.ts";
+import { showcaseCopy, showcaseLocale } from "../copy.ts";
+import { documentPreview } from "../document-preview.ts";
 import { on } from "../fake-api.ts";
 
 const copy = showcaseCopy();
@@ -201,6 +204,24 @@ on(
   (url) =>
     documents.find((d) => d.path === url.searchParams.get("path")) ??
     documents[0],
+);
+on(/^\/api\/(workspaces|agents)\/[^/]+\/library\/documents\/file$/, (url) => {
+  const doc = documents.find((d) => d.path === url.searchParams.get("path"));
+  if (doc === undefined) return new Response(null, { status: 404 });
+  return documentPreview(doc, showcaseLocale());
+});
+
+let ingestion: Ingestion = { mode: "auto", waiting: 0, canChange: true };
+on(/^\/api\/(workspaces|agents)\/[^/]+\/library\/ingestion$/, (_url, init) => {
+  if (init?.method === "PUT") {
+    const body: unknown = JSON.parse(String(init.body ?? ""));
+    ingestion = { ...ingestion, mode: setIngestionSchema.parse(body).mode };
+  }
+  return ingestion;
+});
+on(
+  /^\/api\/(workspaces|agents)\/[^/]+\/library\/ingestion\/run$/,
+  () => ingestion,
 );
 
 const skill = (
