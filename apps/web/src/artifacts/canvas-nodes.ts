@@ -1,4 +1,5 @@
 import type { Canvas, CanvasNote } from "@felis/shared";
+import { v4 as uuid } from "uuid";
 import type { MenuEntry } from "../app-views/menu.tsx";
 import type { BoardData, BoardNode } from "./board-node.tsx";
 import { boardsOn, moveBoard, notesOn } from "./design-pages.ts";
@@ -103,7 +104,7 @@ export function useNotes(
   const change = (next: CanvasNote[]) => save({ notes: next });
   const add = (at: Point) => {
     if (!editable) return;
-    const id = crypto.randomUUID().slice(0, 12);
+    const id = uuid().slice(0, 12);
     change([...notes, { id, ...at, text: "", ...(page && { page }) }]);
   };
   const move = (id: string, at: Point) =>
