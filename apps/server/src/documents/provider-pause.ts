@@ -6,8 +6,33 @@ const LONGEST_WAIT_MS = 15 * 60_000;
 /** About six hours of waiting, past which the file is given up. */
 const MAX_TRIES = 30;
 
-/** Shared by every reading: one refusal makes them all wait. */
-let pausedUntil = 0;
+/**
+ * One refusal makes every reading of that library wait, and only those: another
+ * workspace pays another provider.
+ */
+const pausedUntil = new Map<string, number>();
+let changed: () => void = () => undefined;
+
+/** Called when a library's readings begin to wait, and when they may go on. */
+export function onPauseChange(listener: () => void): void {
+  changed = listener;
+}
+
+export function isPaused(library: string): boolean {
+  return (pausedUntil.get(library) ?? 0) > Date.now();
+}
+
+function pause(library: string, ms: number): void {
+  const until = Date.now() + ms;
+  if (ms <= 0 || until <= (pausedUntil.get(library) ?? 0)) return;
+  pausedUntil.set(library, until);
+  setTimeout(() => {
+    if (isPaused(library)) return;
+    pausedUntil.delete(library);
+    changed();
+  }, ms + 1).unref();
+  changed();
+}
 
 /** The provider's own failure (quota, rate, outage), not this file's. */
 function outage(error: unknown): APICallError | undefined {
@@ -35,20 +60,23 @@ function waitFor(error: APICallError, tries: number): number {
  * would otherwise leave every following file unclassified.
  */
 export async function whenProviderAnswers<T>(
+  library: string,
   ask: () => Promise<T>,
   onWait: (error: APICallError, ms: number) => void,
 ): Promise<T> {
   for (let tries = 0; ; tries += 1) {
-    const pause = pausedUntil - Date.now();
-    if (pause > 0) await sleep(pause, undefined, { ref: false });
+    while (isPaused(library))
+      await sleep((pausedUntil.get(library) ?? 0) - Date.now() + 1, undefined, {
+        ref: false,
+      });
     try {
       return await ask();
     } catch (error) {
       const failure = outage(error);
       if (!failure || tries >= MAX_TRIES) throw error;
       const ms = waitFor(failure, tries);
-      pausedUntil = Math.max(pausedUntil, Date.now() + ms);
       onWait(failure, ms);
+      pause(library, ms);
     }
   }
 }

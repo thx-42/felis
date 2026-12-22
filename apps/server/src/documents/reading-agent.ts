@@ -7,7 +7,7 @@ import { prepareDraft } from "../follow-ups/draft.ts";
 import { translate } from "../i18n/i18n.ts";
 import { workspaceLocale } from "../i18n/workspace-locale.ts";
 import { ensureDocumentTables } from "../library/document-index.ts";
-import type { LibraryTarget } from "../library/note-file.ts";
+import { type LibraryTarget, libraryKey } from "../library/note-file.ts";
 import { authorize } from "../permissions/authorize.ts";
 import {
   askWithoutTools,
@@ -109,14 +109,16 @@ async function questionAbout(
 /** One answer, waiting out a provider that refuses for now (D-363). */
 function ask(
   deps: ReaderDeps,
+  library: string,
   question: Omit<ToollessAsk, "signal">,
 ): Promise<unknown> {
   return whenProviderAnswers(
+    library,
     () =>
       askAgainIfCut(() =>
         askWithoutTools(deps, {
           ...question,
-          signal: AbortSignal.timeout(120_000),
+          signal: () => AbortSignal.timeout(120_000),
         }),
       ),
     (error, ms) =>
@@ -143,7 +145,7 @@ export function createReadingAgent(deps: ReaderDeps): ReadingAgent {
     )
       return null;
     const { question, ids } = await questionAbout(deps, input, seat);
-    const raw = await ask(deps, question);
+    const raw = await ask(deps, libraryKey(input.target), question);
     const parsed = modelReadingSchema.parse(salvageReading(raw));
     // What the document writes beside a name is put back, whatever the model kept.
     const parties = repairParties(parsed.parties, input.text);

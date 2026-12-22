@@ -1,8 +1,18 @@
-import { afterEach, expect, test } from "vitest";
+import { workspaceSchema } from "@felis/shared";
+import { APICallError } from "ai";
+import { afterEach, expect, test, vi } from "vitest";
 import { createSignedInApp } from "../api/testing.ts";
 import { upload } from "../api/testing-documents.ts";
+import { libraryKey } from "../library/note-file.ts";
 import { workspaceWithMoka } from "../proactive/testing.ts";
-import { configureReading, enqueueReading, idle } from "./reading-queue.ts";
+import { whenProviderAnswers } from "./provider-pause.ts";
+import {
+  configureReading,
+  enqueueReading,
+  idle,
+  quiet,
+} from "./reading-queue.ts";
+import { documentReadingSchema } from "./reading-types.ts";
 
 let cleanup: (() => Promise<void>) | undefined;
 
@@ -114,3 +124,60 @@ test("never reads the same file concurrently when re-enqueued mid-read", async (
   expect(maxForFile).toBe(1);
   expect(calls).toBe(2);
 });
+
+test("a provider that refuses one workspace never stops the files of another", async () => {
+  const server = await createSignedInApp();
+  cleanup = server.cleanup;
+  const refused = await workspaceWithMoka(server);
+  const created = await server.browser.post("/api/workspaces", {
+    name: "Bureau",
+    icon: "B",
+    locale: "fr",
+    timezone: "Europe/Paris",
+  });
+  const other = workspaceSchema.parse(await created.json()).id;
+  const read: string[] = [];
+  let answers = false;
+  const reading = documentReadingSchema.parse({
+    type: "Note",
+    date: null,
+    summary: "Une note.",
+    data: [],
+    parties: [],
+    followUp: null,
+  });
+  configureReading(server.db, ({ target }) =>
+    whenProviderAnswers(
+      libraryKey(target),
+      async () => {
+        if (target === refused.ws && !answers)
+          throw new APICallError({
+            message: "quota reached",
+            url: "http://model.test",
+            requestBodyValues: {},
+            statusCode: 402,
+            responseHeaders: { "retry-after": "2" },
+          });
+        read.push(libraryKey(target));
+        return { readerMemberId: refused.agentId, reading };
+      },
+      () => undefined,
+    ),
+  );
+  const add = (ws: string, name: string) =>
+    upload(
+      server.browser,
+      `/api/workspaces/${ws}/library`,
+      name,
+      "text/plain",
+      new TextEncoder().encode(name),
+    );
+  // More than there are places: they would all be taken by files that wait.
+  for (let i = 0; i < 12; i += 1) await add(refused.ws, `refused-${i}.txt`);
+  await add(other, "other.txt");
+  await vi.waitFor(() => expect(read).toEqual([other]), 1500);
+  await quiet();
+  answers = true;
+  await idle();
+  expect(read.filter((key) => key === refused.ws)).toHaveLength(12);
+}, 15_000);

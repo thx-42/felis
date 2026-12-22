@@ -2,6 +2,7 @@ import type { Masker } from "../activity/record.ts";
 import type { Database } from "../db/database.ts";
 import { type LibraryTarget, libraryKey } from "../library/note-file.ts";
 import { takeForReading } from "./ingestion.ts";
+import { isPaused, onPauseChange } from "./provider-pause.ts";
 import { finishBatch } from "./reading-findings.ts";
 import {
   processReadingJob,
@@ -67,6 +68,26 @@ export function idle(): Promise<void> {
   });
 }
 
+const quietWaiters: Array<() => void> = [];
+
+function isBusy(): boolean {
+  return (
+    hasEligibleJob() || [...active.values()].some((job) => !pausedJob(job))
+  );
+}
+
+/** True once nothing is read now: files waiting out a provider do not count. */
+export async function quiet(): Promise<void> {
+  while (isBusy())
+    await new Promise<void>((resolve) => {
+      quietWaiters.push(resolve);
+    });
+}
+
+function wakeQuiet(): void {
+  for (const resolve of quietWaiters.splice(0)) resolve();
+}
+
 export function readingRuntime(db: Database): ReadingRuntime | undefined {
   return configured !== undefined && configured.db === db
     ? configured
@@ -88,12 +109,25 @@ export function releaseDocuments(
   }
 }
 
+const pausedJob = (job: ReadingJob) => isPaused(libraryKey(job.target));
+
+function isEligible(job: ReadingJob): boolean {
+  return !active.has(jobKey(job)) && !pausedJob(job);
+}
+
+/** A file waiting out its provider leaves its place to another library's. */
+function hasFreePlace(): boolean {
+  let busy = 0;
+  for (const job of active.values()) if (!pausedJob(job)) busy += 1;
+  return busy < MAX_CONCURRENCY;
+}
+
 function hasEligibleJob(): boolean {
-  return queue.some((job) => !active.has(jobKey(job)));
+  return queue.some(isEligible);
 }
 
 function nextJob(): ReadingJob | undefined {
-  const index = queue.findIndex((job) => !active.has(jobKey(job)));
+  const index = hasFreePlace() ? queue.findIndex(isEligible) : -1;
   if (index === -1) return undefined;
   const [job] = queue.splice(index, 1);
   if (job) {
@@ -134,7 +168,7 @@ async function drain(): Promise<void> {
 }
 
 function ensureDrain(): void {
-  while (activeWorkers < MAX_CONCURRENCY && hasEligibleJob()) {
+  while (hasFreePlace() && hasEligibleJob()) {
     activeWorkers += 1;
     void drain()
       .catch((error: unknown) => {
@@ -147,9 +181,15 @@ function ensureDrain(): void {
         activeWorkers -= 1;
         if (activeWorkers === 0 && queue.length === 0) settleWaiters();
         else if (hasEligibleJob()) ensureDrain();
+        wakeQuiet();
       });
   }
 }
+
+onPauseChange(() => {
+  ensureDrain();
+  wakeQuiet();
+});
 
 /**
  * Adds one file to the process-wide queue: up to MAX_CONCURRENCY files are read
