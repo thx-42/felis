@@ -21,6 +21,10 @@ function plain(text: string): string {
     .join("");
 }
 
+/** « (fils) … (fille) » lists who is what to whom: a kinship, not a name's suffix. */
+const kinship =
+  /\(\s*(?:fille|conjoint|conjointe|veuf|veuve|époux|épouse)\s*\)/iu;
+
 type Sighting = { before: string; written: string; after: string };
 
 const generation =
@@ -63,11 +67,21 @@ function occurrences(words: string[], text: string) {
     : [...direct, ...sightings(reversed, text)];
 }
 
+/** « DR Déménagements Rhône » is a logo and its name, not « Dr ». */
+function spellsInitials(mark: string, name: string): boolean {
+  const initials = name
+    .split(/[\s'’-]+/u)
+    .map((word) => word[0] ?? "")
+    .join("");
+  return mark === mark.toUpperCase() && fold(mark) === fold(initials);
+}
+
 function civility(name: string, seen: Sighting[]): string {
   const marks = new Set(
     seen
       .map((one) => one.before)
       .filter((word) => /^[\p{Lu}\p{Lo}]\p{L}*\.?$/u.test(word))
+      .filter((word) => !spellsInitials(word, name))
       .filter((word) => civil(`${word} ${name}`))
       .map((word) => word),
   );
@@ -111,7 +125,7 @@ export function repairName(name: string, text: string): string {
   ) {
     repaired = civil(name) ? name.replace(/^\S+/u, mark) : `${mark} ${name}`;
   }
-  const tail = agreed(seen, generation);
+  const tail = kinship.test(text) ? "" : agreed(seen, generation);
   if (tail)
     repaired = `${generationOf(name) ? repaired.replace(/\s+\(?(?:fils|junior|jr|jun|père|pere|senior|sr|sen)\.?\)?$/iu, "") : repaired} ${tail}`;
   const wife = agreed(seen, married);
