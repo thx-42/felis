@@ -46,5 +46,8 @@ export const followUp = sqliteTable(
     createdAt: at("created_at").notNull(),
     decidedAt: at("decided_at"),
   },
-  (table) => [index("follow_up_for").on(table.forMemberId, table.status)],
+  (t) => [
+    index("follow_up_for").on(t.forMemberId, t.status),
+    index("follow_up_doc").on(t.libraryKey, t.docPath),
+  ],
 );

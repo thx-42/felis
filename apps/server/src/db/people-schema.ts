@@ -65,20 +65,24 @@ const cardRef = () =>
     .references(() => card.id, { onDelete: "cascade" });
 
 /** What is known of a card, always with where it comes from. */
-export const cardFact = sqliteTable("card_fact", {
-  id: text("id").primaryKey(),
-  cardId: cardRef(),
-  key: text("key").notNull(),
-  value: text("value").notNull(),
-  /** Who or what said it: a member, or an agent from a document. */
-  source: text("source").notNull(),
-  sourceDocPath: text("source_doc_path"),
-  /** From 0 to 100. */
-  confidence: integer("confidence").notNull(),
-  addedByMemberId: memberRef("added_by_member_id"),
-  addedAt: at("added_at").notNull(),
-  confirmed: integer("confirmed", { mode: "boolean" }).notNull(),
-});
+export const cardFact = sqliteTable(
+  "card_fact",
+  {
+    id: text("id").primaryKey(),
+    cardId: cardRef(),
+    key: text("key").notNull(),
+    value: text("value").notNull(),
+    /** Who or what said it: a member, or an agent from a document. */
+    source: text("source").notNull(),
+    sourceDocPath: text("source_doc_path"),
+    /** From 0 to 100. */
+    confidence: integer("confidence").notNull(),
+    addedByMemberId: memberRef("added_by_member_id"),
+    addedAt: at("added_at").notNull(),
+    confirmed: integer("confirmed", { mode: "boolean" }).notNull(),
+  },
+  (t) => [index("card_fact_card").on(t.cardId)],
+);
 
 /** The other names a card is known by ("Also called"). */
 export const cardAlias = sqliteTable(
@@ -134,7 +138,10 @@ export const personQuestion = sqliteTable(
     createdAt: at("created_at").notNull(),
     answeredAt: at("answered_at"),
   },
-  (t) => [index("person_question_workspace").on(t.workspaceId)],
+  (t) => [
+    index("person_question_workspace").on(t.workspaceId),
+    index("person_question_card").on(t.cardId),
+  ],
 );
 
 export const rejectedFact = sqliteTable(
