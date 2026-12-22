@@ -5508,3 +5508,5 @@ Le schéma demandait les liens avant la liste des parties : le modèle numérota
 n’avait pas encore écrites, et se trompait (« la banque, conjointe de Julien »). L’ordre est inversé,
 sans un token de plus. Un lien de famille n’est plus caché par « cliente sur la même facture », et ne
 compte plus dans la limite de deux liens par partie : une mère de trois enfants les garde tous.
+Les liens entre parties d’un même fichier vont jusqu’à cinq par partie : à deux, la crèche perdait
+l’enfant dès que les deux parents étaient ses clients.

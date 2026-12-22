@@ -93,14 +93,15 @@ function retireProposals(actor: CardActor, path: string) {
   }
 }
 
-const maxRelationsPerParty = 2;
+/** With cards the file does not name, and with its own parties: a school has its pupil, both parents and its head. */
+const maxRelationsPerParty = { card: 2, party: 5 };
 
 /**
  * A party tied to many cards at once comes from a list (co-owners, attendees),
  * not from real links. A mother of three is one: family ties do not count.
  */
 export function strongest(relations: readonly Relation[]): Relation[] {
-  const seen = new Map<string | number, number>();
+  const seen = new Map<string, number>();
   return [...relations]
     .sort(
       (a, b) =>
@@ -110,10 +111,11 @@ export function strongest(relations: readonly Relation[]): Relation[] {
     )
     .filter((item) => {
       if (isKinTie(item.relation)) return true;
-      const key = item.partyId ?? fold(item.party);
+      const side = item.toParty ? "party" : "card";
+      const key = `${side}:${item.partyId ?? fold(item.party)}`;
       const count = seen.get(key) ?? 0;
       seen.set(key, count + 1);
-      return count < maxRelationsPerParty;
+      return count < maxRelationsPerParty[side];
     });
 }
 
