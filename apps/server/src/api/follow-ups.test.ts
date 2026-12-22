@@ -1,7 +1,7 @@
 // Follow-ups after a read document: proposed in Today; agenda entries, reminders
 // and mail requests only once the person chooses them.
 import { followUpSchema, z } from "@felis/shared";
-import { and, eq } from "drizzle-orm";
+import { and, eq, sql } from "drizzle-orm";
 import { afterEach, expect, test } from "vitest";
 import { activityEntry, message, plannedEvent } from "../db/schema.ts";
 import { idle } from "../documents/reading-queue.ts";
@@ -186,4 +186,18 @@ test("a reminder already past is refused and the card stays to answer", async ()
   expect(refused.status).toBe(400);
   expect(await listFollowUps(server, ws)).toHaveLength(1);
   expect(eventsOf(server, ws)).toHaveLength(0);
+});
+
+test("a request that cannot be posted leaves the card to answer", async () => {
+  scene = await readScene(followUp());
+  const { server, ws } = scene;
+  const id = (await listFollowUps(server, ws))[0]?.id;
+  const before = eventsOf(server, ws).length;
+  server.db.run(sql`CREATE TRIGGER no_message BEFORE INSERT ON message
+    BEGIN SELECT RAISE(ABORT, 'disk full'); END`);
+  const body = { calendar: false, reminder: true, mail: true };
+  const path = `/api/follow-ups/${id}/decide`;
+  expect((await send(server.browser, path, "POST", body)).status).toBe(500);
+  expect(await listFollowUps(server, ws)).toHaveLength(1);
+  expect(eventsOf(server, ws)).toHaveLength(before);
 });
