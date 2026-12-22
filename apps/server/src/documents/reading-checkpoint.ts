@@ -5,7 +5,7 @@ import { libraryKey } from "../library/note-file.ts";
 import { documentReadingSchema, type ReadingAgent } from "./reading-types.ts";
 
 /** Bump whenever the reading contract or stored outcome schema changes. */
-export const READING_CONTRACT_VERSION = 2;
+export const READING_CONTRACT_VERSION = 3;
 
 const output = z.object({
   reading: documentReadingSchema,

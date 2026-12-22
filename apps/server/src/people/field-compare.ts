@@ -75,8 +75,13 @@ function addressWords(value: string): string[] {
     );
 }
 
-function sameAddress(a: string, b: string): boolean {
+export function sameAddress(a: string, b: string): boolean {
   if (a === b) return true;
+  // The same street name in two towns is two addresses.
+  const [here, there] = [a, b].map(
+    (one) => /(?<!\d)\d{5}(?!\d)/u.exec(one)?.[0],
+  );
+  if (here && there && here !== there) return false;
   const [short, long] =
     addressWords(a).length <= addressWords(b).length
       ? [addressWords(a), addressWords(b)]

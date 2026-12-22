@@ -55,13 +55,15 @@ test("the Martin household is linked, kinship is asked and private cards stay hi
     if (!leo) throw Error("missing student");
     await read("M. MARTIN Paul", "rent.txt");
     const couple = "M. et Mme MARTIN";
-    const relation = { partyId: 1, cardId: leo.id, evidence: address };
+    const relation = { partyId: 1, cardId: "c2", evidence: address };
     await read(couple, "quote.txt", [
       { ...relation, relation: "Parents", confidence: 79 },
       { ...relation, relation: "Foyer", confidence: 80 },
     ]);
     expect(prompt()).toContain("M. MARTIN Paul");
-    expect(prompt()).toContain(leo.id);
+    expect(prompt()).toContain("Léo Martin");
+    // Cards go by a short id: a long one costs tokens in both directions.
+    expect(prompt()).not.toContain(leo.id);
     const selfId = await memberAddress(scene);
     const url = `${base}/knowledge`;
     const graph = knowledgeSchema.parse(

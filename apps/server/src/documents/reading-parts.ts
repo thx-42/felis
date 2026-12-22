@@ -78,11 +78,15 @@ export function mergeParties(
         continue;
       }
       const party = local[link.partyId - 1];
+      const other = local[(link.toPartyId ?? 0) - 1];
       if (party)
         relations.push({
           ...link,
           party: party.name,
           partyId: result.indexOf(party) + 1,
+          ...(other
+            ? { toParty: other.name, toPartyId: result.indexOf(other) + 1 }
+            : {}),
         });
     }
     previous = current;
@@ -99,6 +103,8 @@ export function mergeReading(
   const parts = [first, ...rest];
   return {
     ...first,
+    // A contract is often dated where it is signed, on its last page.
+    date: parts.find((part) => part.date !== null)?.date ?? null,
     summary: mergedSummary(parts),
     data: unique(parts.flatMap((part) => part.data)),
     ...mergeParties(parts, text),
@@ -106,6 +112,12 @@ export function mergeReading(
     followUp: latestFollowUp(parts),
   };
 }
+
+/**
+ * About sixty pages. A huge export must not ask the model hundreds of times; its
+ * whole text stays searchable.
+ */
+const MAX_PARTS = 8;
 
 /** Read with overlap so that a line at the boundary retains its context. */
 export async function readParts(
@@ -117,7 +129,8 @@ export async function readParts(
   const read = checkpoint(reader, input);
   const parts: DocumentReading[] = [];
   let readerMemberId = "";
-  for (let offset = 0; offset < input.text.length; offset += 19500) {
+  const end = Math.min(input.text.length, MAX_PARTS * 19500);
+  for (let offset = 0; offset < end; offset += 19500) {
     const part = await read(offset);
     if (!part) return null;
     readerMemberId = part.readerMemberId;

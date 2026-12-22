@@ -1,5 +1,6 @@
 import { createHash } from "node:crypto";
 import type { DocumentProblem } from "@felis/shared";
+import pLimit from "p-limit";
 import type { Logger } from "pino";
 import type { Masker } from "../activity/record.ts";
 import type { Database } from "../db/database.ts";
@@ -15,12 +16,16 @@ import {
   setDocumentStage,
   storedExtraction,
 } from "../library/document-reading-store.ts";
-import type { LibraryTarget } from "../library/note-file.ts";
+import { type LibraryTarget, libraryKey } from "../library/note-file.ts";
+import { oneAtATime, reuseReading } from "./duplicate-reading.ts";
 import { type Extracted, extractText } from "./extract.ts";
 import { batchIsFull, holdsForLater } from "./ingestion.ts";
 import type { ReadingJob } from "./reading-line.ts";
 import { readParts } from "./reading-parts.ts";
 import type { ReadingAgent } from "./reading-types.ts";
+
+/** Text extraction and OCR are the machine's own work: a few files at a time. */
+const extractions = pLimit(3);
 
 export type ReadingLogger = Pick<Logger, "warn" | "error">;
 
@@ -120,7 +125,7 @@ async function extractOrFail(
 ): Promise<Extracted | null> {
   let extracted: Extracted | null;
   try {
-    extracted = await extractText(file);
+    extracted = await extractions(() => extractText(file));
   } catch (error) {
     logger.warn({ err: error, path: job.path }, "document extraction failed");
     await markDocumentFailed(job.deps, job.target, job.path, "damaged");
@@ -149,8 +154,24 @@ export async function processReadingJob(
     await markDocumentFailed(job.deps, job.target, job.path, "missing");
     return;
   }
-  // A stored text is a restart or a release: only the agent's step runs.
   const fingerprint = createHash("sha256").update(file.bytes).digest("hex");
+  await oneAtATime(`${libraryKey(job.target)}:${fingerprint}`, async () => {
+    if (await reuseReading(job, fingerprint)) return;
+    await readNewContent(job, file, fingerprint, {
+      runtime,
+      logger,
+      releaseWaiting,
+    });
+  });
+}
+
+async function readNewContent(
+  job: ReadingJob,
+  file: DocumentFile,
+  fingerprint: string,
+  { runtime, logger, releaseWaiting }: ProcessJobDeps,
+): Promise<void> {
+  // A stored text is a restart or a release: only the agent's step runs.
   const stored = storedExtraction(job.deps, job.target, job.path, fingerprint);
   if (!stored) setDocumentStage(job.deps, job.target, job.path, "text");
   const extracted = stored ?? (await extractOrFail(job, logger, file));

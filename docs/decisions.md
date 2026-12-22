@@ -325,7 +325,6 @@ Une entrée par décision importante : contexte, décision, raison. La plus réc
   fichiers, `ask_user`) par MCP, qui agissent dans le computer. Plus strict qu'OpenBot.
 - **À vérifier en tranche 3** : couper le shell de `codex app-server` (OpenBot ne le fait pas).
 
-
 ## D-038 · Noms de modèles lisibles et logos des fournisseurs (2026-12-04)
 
 - **Choix** : `prettyModel()` écrit l'identifiant comme on le lit (`deepseek-v4.1-flash` →
@@ -1055,7 +1054,6 @@ Une entrée par décision importante : contexte, décision, raison. La plus réc
 > **Remplacée en partie par D-096** : sur la demande de Teo, le garde n'intervient plus que
 > lorsqu'un agent demande un identifiant. Restent de D-094 : le modèle sans outils
 > (`runs/toolless.ts`), les balises de l'entrée d'un nœud Agent, la colonne `guard_reason`.
-
 
 - **Besoin** (Teo, après relecture de la tranche 5) : « un système d'agent caché qui vérifie
   chaque chose qui rentre dans l'agent dans le cas de demande importante, pour éviter la
@@ -2100,8 +2098,6 @@ projet archivé, agent ou groupe du même workspace) ; le PUT ouvre le salon si 
 (l'agent, ou le chef du groupe) n'a aucun droit sur le projet, il reçoit « modifier » : un chef
 doit pouvoir travailler. L'agent qui propose une carte projet (D-167) devient chef du projet créé
 à l'acceptation. Réglage dans la section Agents des réglages du projet, enregistré tout de suite.
-
-
 
 ## D-169 · Un projet vide est un dépôt Git dès son premier allumage (2026-12-08, tranche 14)
 
@@ -4544,7 +4540,6 @@ Conception du plan `docs/tranches/32/03-permissions.md` ; choix pris en route :
   Limite connue : en mode « tous », si un décideur perd son droit après que les autres ont dit oui,
   la demande attend le vote suivant ou son expiration.
 
-
 ## D-299 — Fiches de personnes et cercles (2026-12-20, tranche 32, PR 5)
 
 - **Tables** (migration `0105_people_cards`) : `circle`, `card` (membre, personne, entreprise ;
@@ -5351,3 +5346,183 @@ sauf si on le dit ou si l'agent demande et qu'on accepte.
   sont ouverts avec `normalizeMessageContent` de Baileys ; une mention dans une légende compte.
 - **État** : une connexion jamais démarrée est un avertissement, une bêta en attente de Meta est
   « éteinte », un compte WhatsApp délié depuis le téléphone est une erreur. Avant, tout était vert.
+
+## D-361 — Lecture des fichiers sans raisonnement (2026-12-22)
+
+Une lecture par clé d'API demande `reasoning_effort: "none"`, et se refait sans ce réglage si le
+modèle le refuse (erreur 400). Remplir une fiche à partir d'un texte n'a pas besoin de
+raisonnement : sur `deepseek-v4.1-flash`, il faisait passer un fichier de 5 s à 30 s en moyenne et
+multipliait les jetons de sortie par six, à contenu équivalent sur les champs comparés. Le chat et
+les autres appels ne changent pas. Une valeur hors format ne fait plus perdre la lecture : seuls le
+champ ou l'entrée fautifs sont vidés.
+
+## D-362 — Un fichier identique reprend la lecture déjà faite (2026-12-22)
+
+Un fichier neuf dont le contenu est exactement celui d'un fichier déjà lu dans la même bibliothèque
+reprend son texte et sa fiche : aucun appel au modèle, aucune seconde suite à faire. Deux copies
+arrivées ensemble sont lues l'une après l'autre, et une copie garde les personnes avec lesquelles
+elle est arrivée. La recherche ne sort jamais de la bibliothèque, pour ne rien révéler d'une
+bibliothèque personnelle.
+
+## D-363 — Fournisseur indisponible : la lecture attend (2026-12-22)
+
+Quota atteint (402), trop de demandes (429), panne (5xx) ou réseau coupé ne font plus échouer les
+fichiers : les lectures de cette bibliothèque attendent ensemble, sans occuper la place de celles
+des autres espaces, qui paient un autre fournisseur (30 s, doublées jusqu'à 15 minutes, ou le délai
+`retry-after` demandé) puis reprennent. Au bout d'environ six heures, le fichier est abandonné comme
+avant. Une clé refusée (401, 403) échoue tout de suite : il faut la corriger.
+
+## D-364 — Lire dix fichiers à la fois, avec deux moteurs OCR (2026-12-22)
+
+La file de lecture passe de 4 à 10 places : avec une clé d'API, elles attendent surtout le modèle.
+L'extraction et l'OCR, qui occupent la machine, sont limités à 3 fichiers à la fois, et l'OCR tourne
+sur deux moteurs quand la machine a au moins 4 cœurs. Les abonnements Claude et ChatGPT lancent un
+processus par lecture : 3 à la fois, et le délai d'une lecture ne court qu'une fois son tour venu.
+`p-limit` (MIT) sert de limiteur.
+
+## D-367 — Ce qu'un seul fichier peut coûter est borné (2026-12-22)
+
+Un texte très long est lu en 8 tranches au plus (environ 60 pages ; tout reste cherchable), une
+image de plus de 50 millions de pixels dans un PDF n'est pas décodée (la page est signalée comme non
+lue), et une image que l'OCR ne finit pas en 90 secondes est abandonnée avec son moteur, sans
+toucher à l'autre. Un texte qui n'est pas en UTF-8 est lu en Windows-1252. La date d'un long
+document est la première trouvée dans l'une de ses tranches.
+
+## D-372 — Un petit scan est agrandi avant l'OCR (2026-12-22)
+
+Sur 33 pages scannées à environ 115 points par pouce comparées à leur original, l'OCR retrouvait
+70 % des informations ; l'image doublée en donne 96 % (montants de 66 % à 93 %), pour 0,3 s de plus par
+page. L'agrandissement s'arrête à 2 700 pixels de côté ; une grande photo reste telle quelle.
+`@napi-rs/canvas` (MIT, déjà tiré par `unpdf`) devient une dépendance directe. `image-size` (MIT)
+lit d'abord la taille annoncée : une image de quelques kilo-octets peut en déclarer des gigaoctets.
+Le modèle OCR « best » a été essayé : aucun gain.
+
+## D-365 — Pas de suite à faire pour un vieux papier (2026-12-22)
+
+Quand le document date de plus d'un an et n'annonce aucune échéance à venir, aucune suite n'est
+proposée, même avec une adresse de réponse ou une question. Importer quinze ans de papiers ne doit
+pas remplir « Aujourd'hui ». Sans date lue, rien ne change. Le document reste cherchable.
+
+## D-366 — Les numéros d'entreprise ne sont plus masqués (2026-12-22)
+
+Un numéro annoncé par SIRET, SIREN, RCS ou TVA sur la même ligne, et de la bonne longueur, part en
+clair au modèle et dans les fiches : il est public et c'est le meilleur indice pour reconnaître une
+entreprise. Un SIRET respecte la clé des cartes bancaires, il était donc masqué comme une carte. Le
+reste du masquage (IBAN, cartes, comptes) ne change pas.
+
+## D-368 — La lecture connaît la date du jour et sait quoi retenir (2026-12-22)
+
+La consigne de lecture donne la date du jour et fixe cinq règles : la date est celle d'émission
+(fin de période pour un bulletin ou un relevé) ; le premier montant relevé est celui qui engage ;
+les parties sont l'émetteur, le destinataire et les personnes concernées, pas les commerçants d'un
+relevé ni les noms d'une liste ; un relevé, un bulletin ou une liste ne crée pas d'évènement ; une
+échéance passée depuis plus d'un an ne propose pas de suivi.
+
+## D-369 — Une personne, une fiche ; une paire, une question (2026-12-22)
+
+Une même personne est reconnue malgré un déménagement quand un proche de son foyer est nommé avec
+elle à la nouvelle adresse. Un prénom seul ne crée plus de fiche : deux indices le rattachent à un
+proche, un seul pose une question. Âge et civilité empêchent de confondre un enfant et un parent
+homonymes. Un lien entre deux fiches n'est demandé qu'une fois, quelle que soit sa formulation. La
+fiche d'un membre est créée dès qu'un document donne son nom complet. Limite connue : deux couples
+de mêmes prénoms et nom sont confondus. Détail : `docs/ingestion-nuit/OPUS-identites.md`.
+
+## D-370 — Une faute d'un chiffre sur une naissance pose une question ; « Mlle » ne dit pas l'âge (2026-12-22)
+
+Deux dates de naissance qui ne diffèrent que d'un chiffre, sur le même nom complet, peuvent être une
+faute de frappe ou d'OCR : felis demande au lieu de créer une seconde fiche sans rien dire. « Mlle »,
+« Miss » et leurs équivalents ne font plus passer une personne pour un adulte. La consigne de lecture
+précise la date d'un papier sans date d'émission, et qu'un rôle sans nom n'est pas une partie.
+
+## D-371 — La lecture relève tout, et nomme le papier comme son titre (2026-12-22)
+
+Sans raisonnement, la lecture ne gardait qu'une partie des informations (78 % de celles du texte,
+contre 87 % avec raisonnement). La consigne demande désormais d'être exhaustif (montants, lignes,
+dates, références, personnes, conditions) et de relire avant de répondre, et de nommer le type d'après
+le titre du papier. Rejoué sur 200 fichiers : 99 % des informations, type juste à 98 %, pour environ
+2 s de plus par fichier. Le raisonnement « low » a été essayé : quatre à cinq fois plus lent.
+
+## D-373 — Jusqu'à 200 données par fichier, et un service client n'est pas une autre entreprise (2026-12-22)
+
+Un mois d'opérations bancaires dépasse 50 lignes : la fiche en garde désormais jusqu'à 200. « X —
+Service client » est rattaché à X.
+
+## D-374 — La lecture nomme toujours l’organisme émetteur et cherche les vrais liens (2026-12-22)
+
+Sans réflexion, le modèle renvoyait surtout « même personne », que felis écarte : 12 liens distincts
+entre fiches sur 600 fichiers contre 100 sur `dev`. La consigne demande maintenant les autres liens
+(famille, bail, emploi, école, soin, clientèle). En rejeu sur 300 lectures, les liens passent de
+moins de 100 à 555, sans perte de complétude ni de vitesse. Elle demande aussi de toujours nommer
+l’organisme qui délivre le papier.
+
+Un lien ne joint jamais une partie à sa propre fiche : la consigne dit quelle fiche viser (sur 300
+lectures rejouées, 117 paires distinctes au lieu de 100, 4 liens de famille faux au lieu de 9).
+
+Un mot de famille (« conjoint », « enfant »…) dit d’une entreprise est écarté ; quand les dates de
+naissance contredisent le sens du lien, il est écrit sur l’autre fiche.
+
+## D-376 — Une validité qui finit un jour appelle un rappel (2026-12-22)
+
+Sans réflexion, la lecture ne proposait plus de renouveler la carte d’identité (2034) ni l’assurance
+auto (2027). La consigne le demande pour toute fin de validité à venir ; sur les 15 papiers concernés,
+les deux rappels reviennent.
+
+« Miss » et leurs équivalents ne font plus passer une personne pour un adulte. 
+
+## D-375 — Un lien de famille relie des personnes, dans le bon sens (2026-12-22)
+
+Un mot de famille (« conjoint », « enfant »…) dit seul d’une entreprise est écarté ; quand les dates
+de naissance contredisent le sens du lien, il est écrit sur l’autre fiche.
+
+## D-377 — Une lecture coûte moins sans lire moins (2026-12-22)
+
+La réponse du modèle fait environ 80 % du coût d’une lecture. Il l’écrit désormais sur une ligne et
+sans les `highlight` à false (réglage d’affichage, aucune donnée retirée) ; le contexte n’envoie plus
+deux fois la même valeur, ce qui laisse la place à plus de fiches ; la date du jour, jusque-là envoyée
+vide, est remplie.
+
+## D-378 — Un lien nomme deux parties du fichier, pas une fiche (2026-12-22)
+
+Neuf liens utiles sur dix joignent deux parties du même fichier. Le modèle les désigne par leur
+position ; le code trouve leurs fiches une fois créées. Avant, un lien se perdait si la fiche de
+l’autre n’existait pas encore, et chaque lien coûtait un long identifiant. Une fiche que le fichier ne
+nomme pas reste désignée par un identifiant court (« c3 »).
+
+## D-379 — Un lien dit à l’envers est remis à l’endroit par le code (2026-12-22)
+
+Quand le mot du lien est le rôle de l’autre partie dans le fichier (« Amazon, client de Julien » alors
+que Julien est le client), les deux bouts sont échangés. Un « conjoint » attribué à une entreprise
+revient à la seule autre personne que l’indice nomme, sinon il est écarté. « Léa, Tom, Inès Roy » donne
+trois fiches, sans les données du groupe. Le contexte n’envoie plus les fiches que rien ne rattache au
+fichier (ni valeur commune, ni mot du nom) : sur 593 lectures rejouées, aucune ne portait de lien.
+
+## D-380 — Les parties s’écrivent avant leurs liens (2026-12-22)
+
+Le schéma demandait les liens avant la liste des parties : le modèle numérotait des parties qu’il
+n’avait pas encore écrites, et se trompait (« la banque, conjointe de Julien »). L’ordre est inversé,
+sans un token de plus. Un lien de famille n’est plus caché par « cliente sur la même facture », et ne
+compte plus dans la limite de deux liens par partie : une mère de trois enfants les garde tous.
+Les liens entre parties d’un même fichier vont jusqu’à cinq par partie : à deux, la crèche perdait
+l’enfant dès que les deux parents étaient ses clients.
+
+## D-381 — Le nom écrit à l’identique l’emporte sur le diminutif (2026-12-22)
+
+« Tom Azur » pouvait être la fiche « Tom Azur » ou un diminutif de « Thomas Azur » : felis posait la
+question et, en attendant, écrivait les liens de Tom chez son cousin. La seule fiche écrite à
+l’identique est désormais choisie, sauf si le fichier prouve le contraire (naissance, numéro de
+sécurité sociale, SIREN) ou donne un identifiant de l’autre. Un lien ne s’écrit plus sur une fiche
+qui n’est encore qu’une question : s’il n’est dit nulle part ailleurs, il manque jusqu’à une relecture
+du fichier. Une réponse coupée avant la fin est redemandée une fois.
+
+## D-382 — Un papier sans date prend celle où il commence à compter (2026-12-22)
+
+Le modèle relevait « Date d’ouverture des droits » d’une carte Vitale mais laissait le papier sans
+date ; trois formulations de la consigne n’y ont rien changé. Le code reprend la date d’émission, de
+délivrance, d’ouverture des droits ou de début de validité déjà lue, sans aucun token.
+
+## D-383 — Un sigle de trois lettres ne suffit pas à fusionner deux entreprises (2026-12-22)
+
+« MAE » est le sigle de plusieurs entreprises : sans autre indice commun, felis pose la question au
+lieu de réunir les fiches. « (fils) » après un nom, dans un papier de succession, est un lien de
+parenté et ne crée plus une seconde personne. Un lien écarté par quelqu’un ne revient pas à la lecture
+suivante, et le nom d’une fiche privée n’est jamais écrit sur une fiche que d’autres voient.

@@ -160,3 +160,48 @@ test("compares both name orders and detects missing generations", () => {
     ),
   ).toBe(1);
 });
+
+test("a logo's initials are no civility", () => {
+  const [party] = repairParties(
+    [
+      {
+        name: "Déménagements Rhône",
+        kind: "company",
+        role: null,
+        about: null,
+        data: [],
+      },
+    ],
+    "DR Déménagements Rhône\n35 rue de l'Industrie",
+  );
+  expect(party).toMatchObject({ name: "Déménagements Rhône", kind: "company" });
+});
+
+test("a son listed beside a daughter is a kinship, not part of the name", () => {
+  expect(
+    repairName(
+      "Paul Martin",
+      "Héritiers : M. Paul Martin (fils) — Mme Anne Martin (fille)",
+    ),
+  ).toBe("M. Paul Martin");
+});
+
+test("a customer service desk is its company", () => {
+  const [party] = repairParties(
+    [
+      {
+        name: "Netflix — Service client",
+        kind: "company",
+        role: "émetteur",
+        about: null,
+        data: [],
+      },
+    ],
+    "Netflix — Service client\nVotre facture",
+  );
+  expect(party).toMatchObject({ name: "Netflix", kind: "company" });
+});
+
+test("« M. MARTIN » keeps his civility: one letter is no logo", () => {
+  expect(repairName("MARTIN", "Facture pour M. MARTIN")).toBe("M. MARTIN");
+});

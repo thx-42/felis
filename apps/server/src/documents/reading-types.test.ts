@@ -19,7 +19,7 @@ test("a reading that is too long is cut, not refused", () => {
     type: "Relevé",
     date: null,
     summary: "s".repeat(1200),
-    data: Array.from({ length: 60 }, () => item),
+    data: Array.from({ length: 260 }, () => item),
     parties: Array.from({ length: 12 }, (_, index) => ({
       name: `Partie ${index}`,
       kind: "company",
@@ -28,7 +28,7 @@ test("a reading that is too long is cut, not refused", () => {
     followUp: null,
   });
   expect(reading.summary).toHaveLength(1000);
-  expect(reading.data).toHaveLength(50);
+  expect(reading.data).toHaveLength(200);
   expect(reading.data[0]?.where).toHaveLength(80);
   expect(reading.parties).toHaveLength(10);
   expect(reading.parties[0]?.data[0]?.where).toHaveLength(80);

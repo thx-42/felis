@@ -1,6 +1,7 @@
 import { documentPartySchema } from "@felis/shared";
 import { expect, test } from "vitest";
-import { mergeParties, mergeReading } from "./reading-parts.ts";
+import { createTestDatabase } from "../db/testing.ts";
+import { mergeParties, mergeReading, readParts } from "./reading-parts.ts";
 import { documentReadingSchema } from "./reading-types.ts";
 import { resolvedRelations } from "./relations.ts";
 
@@ -122,4 +123,36 @@ test("an old relation without partyId abstains when the normalized name is ambig
   expect(
     resolvedRelations(merged.relations, merged.parties, [new Set(), new Set()]),
   ).toEqual([]);
+});
+
+test("a huge file is read in a bounded number of slices", async () => {
+  let asked = 0;
+  const { db, cleanup } = await createTestDatabase();
+  const parts = await readParts(
+    async () => {
+      asked += 1;
+      return {
+        readerMemberId: "reader",
+        reading: documentReadingSchema.parse({
+          type: "Export",
+          date: asked === 3 ? "2024-05-06" : null,
+          summary: "Un export.",
+          data: [],
+          parties: [],
+          followUp: null,
+        }),
+      };
+    },
+    {
+      db,
+      dataDir: "",
+      target: "0f9b2f8e-6c2a-4a57-9a2e-2a4f8a1f0c11",
+      path: "documents/export.txt",
+      name: "export.txt",
+      text: "ligne ".repeat(200_000),
+    },
+  );
+  await cleanup();
+  expect(asked).toBe(8);
+  expect(parts?.reading.date).toBe("2024-05-06");
 });

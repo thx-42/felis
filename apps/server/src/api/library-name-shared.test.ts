@@ -28,7 +28,11 @@ test("the same doubtful name in two documents asks once and settles both", async
   const paths: string[] = [];
   for (const file of ["contrat-4.txt", "contrat-5.txt"]) {
     setReply(invoice([party("Theo BADOU", "person")]));
-    const response = await upload(server.browser, file, "Contrat Theo BADOU.");
+    const response = await upload(
+      server.browser,
+      file,
+      `Contrat Theo BADOU, ${file}.`,
+    );
     paths.push(documentDetailSchema.parse(await response.json()).path);
     await idle();
   }

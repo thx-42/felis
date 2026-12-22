@@ -108,6 +108,8 @@ export const documentRelation = sqliteTable(
       columns: [t.libraryKey, t.path],
       foreignColumns: [documentText.libraryKey, documentText.path],
     }).onDelete("cascade"),
+    index("document_relation_path").on(t.libraryKey, t.path),
+    index("document_relation_fact").on(t.factId),
   ],
 );
 

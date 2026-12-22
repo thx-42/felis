@@ -8,7 +8,7 @@ import { settings } from "../library/intake-settings.ts";
 import { collectRoom } from "./intake.ts";
 import { alertManagers } from "./intake-alerts.ts";
 import { readParts } from "./reading-parts.ts";
-import { idle, readingRuntime } from "./reading-queue.ts";
+import { quiet, readingRuntime } from "./reading-queue.ts";
 import { collectRoomFiles } from "./room-files.ts";
 import { collectScanner } from "./scanner.ts";
 
@@ -92,7 +92,7 @@ async function readRows(
   if (!runtime) return;
   const key = `feed:${id}`;
   for (const row of rows) {
-    await idle();
+    await quiet();
     if (!row.text || settings(db, id)?.config.paused !== false) return;
     const source = and(
       eq(documentText.libraryKey, key),
@@ -152,38 +152,37 @@ async function readRows(
 export function startIntake(
   deps: DocumentDeps & { logger: Logger; held: () => boolean },
 ) {
-  let running = false;
-  const tick = async () => {
-    if (running || deps.held()) return;
-    running = true;
+  // One workspace waiting out its provider never holds the others.
+  const running = new Set<string>();
+  const run = async (workspaceId: string) => {
+    if (running.has(workspaceId)) return;
+    running.add(workspaceId);
     try {
-      for (const { workspaceId } of deps.db.select().from(intake).all()) {
-        try {
-          await intakeTick(deps, workspaceId);
-        } catch (error) {
-          deps.logger.warn(
-            {
-              workspaceId,
-              error: error instanceof Error ? error.name : "unknown",
-            },
-            "intake failed",
-          );
-        }
-      }
+      await intakeTick(deps, workspaceId);
+    } catch (error) {
+      deps.logger.warn(
+        { workspaceId, error: error instanceof Error ? error.name : "unknown" },
+        "intake failed",
+      );
     } finally {
-      running = false;
+      running.delete(workspaceId);
     }
   };
-  const timer = setInterval(
-    () =>
-      void tick().catch((error: unknown) =>
-        deps.logger.error(
-          { error: error instanceof Error ? error.name : "unknown" },
-          "intake tick failed",
-        ),
-      ),
-    60000,
-  );
+  const tick = () => {
+    if (deps.held()) return;
+    for (const { workspaceId } of deps.db.select().from(intake).all())
+      void run(workspaceId);
+  };
+  const timer = setInterval(() => {
+    try {
+      tick();
+    } catch (error) {
+      deps.logger.error(
+        { error: error instanceof Error ? error.name : "unknown" },
+        "intake tick failed",
+      );
+    }
+  }, 60000);
   timer.unref();
   return () => clearInterval(timer);
 }

@@ -22,3 +22,15 @@ test("a party tied to many cards keeps only its two strongest relations", () => 
     "Monsieur André:c",
   ]);
 });
+
+test("a school keeps the pupil, the parents and the head its own paper names", () => {
+  const cards = ["pupil", "mother", "father", "head", "teacher", "town"];
+  const kept = strongest(
+    cards.map((card, index) => ({
+      ...relation("École des Lilas", card, 95 - index),
+      toPartyId: index + 2,
+      toParty: card,
+    })),
+  );
+  expect(kept.map((item) => item.cardId)).toEqual(cards.slice(0, 5));
+});

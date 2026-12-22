@@ -113,7 +113,7 @@ test("a damaged file is listed as failed, files waiting show their place", async
     "application/pdf",
     text("%PDF-1.7\nnot really a pdf"),
   );
-  for (const name of ["a", "c", "d", "e", "b"])
+  for (const name of ["a", "c", "d", "e", "f", "g", "h", "i", "j", "k", "b"])
     await send(`${name}.txt`, "text/plain", text(`Texte ${name}`));
   const waiting = documentListSchema.parse(
     await (await server.browser.get(`${base}/documents`)).json(),

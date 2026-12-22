@@ -208,3 +208,36 @@ test("companies match across legal forms and punctuation, never on the form alon
   });
   expect(run("Atelier Orion SARL").decision).toBe("new");
 });
+
+test("a name written like one card joins it, not the cousin it is a nickname of", () => {
+  const cousins: Resolvable[] = [
+    {
+      kind: "person",
+      names: ["M. Thomas Azur"],
+      facts: [f("Date de naissance", "04/11/1992")],
+    },
+    {
+      kind: "person",
+      names: ["Tom Azur"],
+      facts: [
+        f("Date de naissance", "23/03/2014"),
+        f("Téléphone", "06 12 34 56 78"),
+      ],
+    },
+  ];
+  const run = (data: ReturnType<typeof f>[]) => {
+    const best = bestCandidate(
+      "Tom Azur",
+      { kind: "person", data },
+      cousins,
+      85,
+    );
+    return `${decide(best, 85, "person")} ${best?.candidate.names[0]}`;
+  };
+  expect(run([])).toBe("link Tom Azur");
+  expect(run([f("Téléphone", "06 12 34 56 81")])).toBe("link Tom Azur");
+  expect(run([f("Date et heure de naissance", "23/03/2014 à 16 h 45")])).toBe(
+    "link Tom Azur",
+  );
+  expect(run([f("Date de naissance", "04/11/1992")])).not.toBe("link Tom Azur");
+});
