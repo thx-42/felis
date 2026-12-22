@@ -1,4 +1,5 @@
 import type { DocumentParty } from "@felis/shared";
+import { fold } from "../documents/fold.ts";
 import { birthNames } from "./birth-name.ts";
 import { clue } from "./identity-clue.ts";
 import { type Field, statsOf } from "./identity-stats.ts";
@@ -6,6 +7,7 @@ import { oneDigitApart } from "./life-stage.ts";
 import { type MatchCandidate, matchScore } from "./name-match.ts";
 import { parseName } from "./name-parse.ts";
 import { profileOf } from "./profile-match.ts";
+import { sameFullName } from "./same-name.ts";
 
 export type Resolvable = MatchCandidate & {
   kind: "person" | "company";
@@ -187,6 +189,35 @@ function deservesQuestion(
   );
 }
 
+/** Clues that say « another one », even under the very same name. */
+const proves = (field: string) =>
+  ["birthDate", "nir", "siren"].includes(field) || registration.test(field);
+
+/**
+ * « Tom Azur » is the card of that name before being a nickname of « Thomas
+ * Azur »: the one card written alike wins, unless the file proves otherwise.
+ */
+function writtenAlike<T extends Resolvable>(
+  name: string,
+  close: readonly Ranked<T>[],
+  linkAt: number,
+): Ranked<T> | undefined {
+  const alike = close.filter((one) =>
+    one.candidate.names.some((other) =>
+      one.candidate.kind === "company"
+        ? fold(other) === fold(name)
+        : sameFullName(other, name),
+    ),
+  );
+  const [only] = alike;
+  if (!only || alike.length > 1 || only.score < linkAt) return;
+  if (only.different.some(proves)) return;
+  const rivalKnown = close.some(
+    (one) => one !== only && one.shared.some(identifies),
+  );
+  return rivalKnown ? undefined : only;
+}
+
 /**
  * The card a party most likely is, if any is likely enough to be worth a link
  * (`score >= linkAt`) or a question (score from 50).
@@ -225,6 +256,9 @@ export function bestCandidate<T extends Resolvable>(
   if (!best) return;
   // Two cards almost as likely: a link would be a coin toss.
   if (second && best.logit - second.logit < 3) {
+    const close = ranked.filter((one) => best.logit - one.logit < 3);
+    const named = writtenAlike(name, close, linkAt);
+    if (named) return named;
     best.score = Math.min(best.score, linkAt - 1);
     best.reasons.push("ambiguous");
   }

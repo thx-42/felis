@@ -5510,3 +5510,12 @@ sans un token de plus. Un lien de famille n’est plus caché par « cliente sur
 compte plus dans la limite de deux liens par partie : une mère de trois enfants les garde tous.
 Les liens entre parties d’un même fichier vont jusqu’à cinq par partie : à deux, la crèche perdait
 l’enfant dès que les deux parents étaient ses clients.
+
+## D-381 — Le nom écrit à l’identique l’emporte sur le diminutif (2026-12-22)
+
+« Tom Azur » pouvait être la fiche « Tom Azur » ou un diminutif de « Thomas Azur » : felis posait la
+question et, en attendant, écrivait les liens de Tom chez son cousin. La seule fiche écrite à
+l’identique est désormais choisie, sauf si le fichier prouve le contraire (naissance, numéro de
+sécurité sociale, SIREN) ou donne un identifiant de l’autre. Un lien ne s’écrit plus sur une fiche
+qui n’est encore qu’une question : s’il n’est dit nulle part ailleurs, il manque jusqu’à une relecture
+du fichier. Une réponse coupée avant la fin est redemandée une fois.

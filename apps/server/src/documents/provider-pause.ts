@@ -1,5 +1,5 @@
 import { setTimeout as sleep } from "node:timers/promises";
-import { APICallError, RetryError } from "ai";
+import { APICallError, NoObjectGeneratedError, RetryError } from "ai";
 
 const FIRST_WAIT_MS = 30_000;
 const LONGEST_WAIT_MS = 15 * 60_000;
@@ -50,5 +50,15 @@ export async function whenProviderAnswers<T>(
       pausedUntil = Math.max(pausedUntil, Date.now() + ms);
       onWait(failure, ms);
     }
+  }
+}
+
+/** A stream cut before its end is no JSON: the same question usually passes. */
+export async function askAgainIfCut<T>(ask: () => Promise<T>): Promise<T> {
+  try {
+    return await ask();
+  } catch (error) {
+    if (!NoObjectGeneratedError.isInstance(error)) throw error;
+    return await ask();
   }
 }

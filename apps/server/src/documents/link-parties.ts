@@ -111,7 +111,7 @@ function linkCards(
   actor: CardActor,
   state: LinkState,
   parties: readonly DocumentParty[],
-): Set<string>[] {
+): { cards: Set<string>[]; sure: Set<string>[] } {
   const people = withoutKinship(parties).map((one) =>
     expandParties([one]).map(withCivility),
   );
@@ -119,15 +119,20 @@ function linkCards(
   state.firstNames = all.filter(isFirstNameOnly).map((one) => one.name);
   state.companions = companions(all, state.candidates.map(eligible));
   const cards = people.map(() => new Set<string>());
+  const asked = people.map(() => new Set<string>());
   for (const alone of [false, true]) {
     state.inFull = new Set(cards.flatMap((ids) => [...ids]));
     for (const [index, group] of people.entries()) {
       state.currentCards = cards[index] ?? new Set();
+      state.asked = asked[index] ?? new Set();
       for (const party of group)
         if (isFirstNameOnly(party) === alone) linkParty(actor, state, party);
     }
   }
-  return cards;
+  return {
+    cards,
+    sure: cards.map((ids, at) => ids.difference(asked[at] ?? ids)),
+  };
 }
 
 function newState(
@@ -143,6 +148,7 @@ function newState(
     readerMemberId,
     linked: [],
     currentCards: new Set(),
+    asked: new Set(),
     inFull: new Set(),
     companions: new Map(),
     firstNames: [],
@@ -188,7 +194,7 @@ export function linkDocumentParties(input: {
     db.run(
       sql`UPDATE party_observation SET active = 0 WHERE library_key = ${state.library} AND path = ${path}`,
     );
-    const cards = linkCards(actor, state, parties);
+    const { cards, sure } = linkCards(actor, state, parties);
     db.run(
       sql`DELETE FROM party_observation WHERE library_key = ${state.library} AND path = ${path} AND active = 0`,
     );
@@ -198,7 +204,10 @@ export function linkDocumentParties(input: {
       state.candidates.map((c) => c.row),
       state.said,
     );
-    noteRelations(actor, document, input.relations ?? [], parties, cards);
+    noteRelations(actor, document, input.relations ?? [], parties, {
+      cards,
+      sure,
+    });
     const people = [
       ...new Set([...document.people, ...state.linked.map((one) => one.id)]),
     ];

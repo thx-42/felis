@@ -16,7 +16,7 @@ import {
 } from "../runs/toolless.ts";
 import { maskFinancial } from "./object-clues.ts";
 import { omittedPeople, repairParties } from "./party-repair.ts";
-import { whenProviderAnswers } from "./provider-pause.ts";
+import { askAgainIfCut, whenProviderAnswers } from "./provider-pause.ts";
 import { readingContext } from "./reading-context.ts";
 import { configureReading, type ReadingAgent } from "./reading-queue.ts";
 import { resumePendingReadings } from "./reading-resume.ts";
@@ -112,10 +112,12 @@ function ask(
 ): Promise<unknown> {
   return whenProviderAnswers(
     () =>
-      askWithoutTools(deps, {
-        ...question,
-        signal: AbortSignal.timeout(120_000),
-      }),
+      askAgainIfCut(() =>
+        askWithoutTools(deps, {
+          ...question,
+          signal: AbortSignal.timeout(120_000),
+        }),
+      ),
     (error, ms) =>
       deps.logger?.warn(
         { status: error.statusCode, ms },

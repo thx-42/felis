@@ -124,10 +124,10 @@ export function noteRelations(
   doc: StoredDocument,
   relations: Relation[],
   parties: readonly Pick<DocumentParty, "name" | "kind" | "data">[],
-  cards: Set<string>[],
+  { cards, sure }: Record<"cards" | "sure", Set<string>[]>,
 ) {
   // Another party's evidence, or « the same one »: that is no tie.
-  relations = betweenParties(relations, parties, cards).filter(
+  relations = betweenParties(relations, parties, sure).filter(
     (item) => !claimsIdentity(item.relation) && !aboutAnother(item, parties),
   );
   retireProposals(actor, doc.path);

@@ -40,6 +40,8 @@ export type LinkState = {
   refused: (cardId: string, name: string) => boolean;
   linked: CardMatch[];
   currentCards: Set<string>;
+  /** Those of them that are only a question so far: no tie is written there. */
+  asked: Set<string>;
   /** The cards this document names in full, linked or asked about. */
   inFull: Set<string>;
   /** Couples and families recognised by being named together. */
@@ -77,6 +79,7 @@ function noteLinked(
   data: readonly Field[],
 ) {
   state.currentCards.add(row.id);
+  state.asked.delete(row.id);
   state.said.set(row.id, [...(state.said.get(row.id) ?? []), ...data]);
   if (!state.linked.some((one) => one.id === row.id)) {
     state.linked.push({ id: row.id, name: row.name });
@@ -118,6 +121,7 @@ export function askAbout(
 ) {
   // Probably this card: a relation « same person » to it is no news.
   state.currentCards.add(candidate.row.id);
+  state.asked.add(candidate.row.id);
   askMatch(actor, candidate.row, {
     name,
     libraryKey: state.library,

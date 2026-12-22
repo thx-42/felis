@@ -6,7 +6,7 @@ import { openField } from "../documents/open-clues.ts";
 type Field = { key: string; value: string };
 const labels = {
   birthDate:
-    /^(?:date(?: et lieu)? de naissance|ne le|nee le|date and place of birth|birth date|date of birth|dob|fecha de nacimiento|geburtsdatum|生年月日|出生日期)$/,
+    /^(?:date(?:(?: heure)? et (?:lieu|heure))? de naissance|ne le|nee le|date and place of birth|birth date|date of birth|dob|fecha de nacimiento|geburtsdatum|生年月日|出生日期)$/,
   birthPlace:
     /^(?:(?:lieu|ville|commune) de naissance|ne a|nee a|place of birth|birthplace|birth city|lugar de nacimiento|geburtsort|出生地)$/,
   city: /^(?:ville|commune|ville de residence|city|town|ciudad|stadt|市区町村|城市)$/,
