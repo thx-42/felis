@@ -104,7 +104,8 @@ export function Top({
       />
       {channelId === undefined || temporary ? null : (
         <SessionBar
-          {...{ workspaceId, threadId, channelId, name, sessions, unread }}
+          {...{ workspaceId, threadId, channelId, name, title }}
+          {...{ sessions, unread }}
           writes={writes}
         />
       )}

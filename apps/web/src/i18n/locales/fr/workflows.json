@@ -25,7 +25,7 @@
     "calendar_event": "Ajouter à l’agenda"
   },
   "summary": {
-    "sensor": "capteur {{sensor}}",
+    "sensor": "source {{sensor}}",
     "manual": "À la main",
     "bash": "{{computer}} · {{script}}",
     "http": "{{method}} {{url}}",
@@ -100,14 +100,14 @@
     },
     "hints": {
       "schedule": "Toutes les heures, chaque lundi à 8:00…",
-      "mail": "Une boîte IMAP de ⚙ › Capteurs",
+      "mail": "Une boîte IMAP de Réglages › E-mails et agendas",
       "webhook": "Une adresse à appeler, avec secret",
       "calendar": "CalDAV · avant ou au début",
       "manual": "Bouton ▶, ou demandé à un agent",
-      "bash": "Dans un computer ; sortie et code",
+      "bash": "Dans un ordinateur ; sortie et code",
       "http": "Secrets du coffre en en-têtes",
       "mcp": "Un outil d’un serveur connecté",
-      "read_file": "Dans un computer",
+      "read_file": "Dans un ordinateur",
       "if": "Une règle, ou une question à un modèle",
       "wait": "Un délai ou une heure",
       "agent": "Un agent, une entrée, une consigne",
@@ -118,7 +118,7 @@
     }
   },
   "issues": {
-    "noTrigger": "Un workflow commence par un déclencheur.",
+    "noTrigger": "Un automatisme commence par un déclencheur.",
     "loop": "Les liens ne peuvent pas revenir à un bloc précédent.",
     "duplicateNodeId": "Chaque bloc doit avoir son propre identifiant.",
     "annotationIds": "Les commentaires, groupes et dessins doivent avoir des identifiants distincts.",
@@ -144,8 +144,8 @@
     "label": "Nom affiché",
     "incoming": "Ce qui arrive · cliquer pour insérer",
     "choose": "Choisir…",
-    "sensor": "Identifiant du capteur",
-    "computer": "Computer",
+    "sensor": "Identifiant de la source",
+    "computer": "Ordinateur",
     "script": "Script",
     "timeout": "Délai maximal (secondes)",
     "method": "Méthode",
@@ -182,7 +182,7 @@
       "maySkip": "Peut ne rien envoyer",
       "maySkipHint": "S’il juge que tout va bien, l’agent se tait et la branche s’arrête.",
       "withTools": "Avec ses outils",
-      "withToolsHint": "Ceux de sa fiche (computer, MCP), avec ses permissions."
+      "withToolsHint": "Ceux de sa fiche (ordinateur, MCP), avec ses permissions."
     },
     "quarantine": {
       "agent": "Modèle",
@@ -310,7 +310,7 @@
       "none": "Aucun déclencheur"
     },
     "question": {
-      "sensor": "Quel capteur ?",
+      "sensor": "Quelle source ?",
       "lead": "Combien de temps avant ?"
     },
     "lead": {

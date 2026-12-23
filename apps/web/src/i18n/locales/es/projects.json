@@ -510,8 +510,7 @@
         "archived": "Archivado",
         "error": "Error"
       }
-    },
-    "atelier": "Taller"
+    }
   },
   "newHint": "Repositorio Git o carpeta vacía",
   "search": "Buscar un proyecto",

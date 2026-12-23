@@ -746,3 +746,14 @@
     cursor: pointer;
   }
 }
+/* As drawn, yet as wide as a finger. */
+@layer components {
+  .m-send {
+    position: relative;
+  }
+  .m-send::after {
+    content: "";
+    position: absolute;
+    inset: -4px;
+  }
+}

@@ -18,9 +18,12 @@ export function ChatgptConnect({
         type="button"
         className="m-bt m-go"
         onClick={() =>
-          connect.mutate(undefined, {
-            onSuccess: (connection) => onConnected(connection.providerId),
-          })
+          // The new account may take this button away before the answer: a
+          // promise still tells, a mutate callback would not.
+          connect.mutateAsync().then(
+            (connection) => onConnected(connection.providerId),
+            () => undefined,
+          )
         }
         disabled={connect.isPending}
       >

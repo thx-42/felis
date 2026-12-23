@@ -9,7 +9,7 @@ import type { Page } from "playwright";
 import { expect, test } from "vitest";
 import { initRepository, sh } from "../../api/project-git-testing.ts";
 import { waitFor } from "../harness.ts";
-import { button, openWorkspace, sees, shot } from "./actions.ts";
+import { button, gone, openWorkspace, sees, shot } from "./actions.ts";
 import { startTestSpawner, type TestSpawner } from "./test-spawner.ts";
 import type { World } from "./world.ts";
 
@@ -46,6 +46,16 @@ async function startsTheMachine(world: World): Promise<TestSpawner> {
   return spawner;
 }
 
+/** Its line on the code page: it opens the project. */
+const projectLine = (page: Page) =>
+  page.getByRole("button", { name: /^kumo-web/ });
+
+/** From a project, which takes the whole screen, to the list of them all. */
+async function backToCode(page: Page): Promise<void> {
+  await page.getByLabel("Retour", { exact: true }).click();
+  await projectLine(page).waitFor();
+}
+
 /** « kumo-web », empty, created from the Projects space and turned on. */
 async function createsTheProject(world: World): Promise<void> {
   const { page } = world;
@@ -57,15 +67,16 @@ async function createsTheProject(world: World): Promise<void> {
   await button(page, "Nouveau projet").click();
   const dialog = page.getByRole("dialog", { name: "Nouveau projet" });
   await dialog.getByRole("textbox", { name: "Nom" }).fill("kumo-web");
-  await button(dialog, "Créer").click();
+  await button(dialog, "Créer le projet").click();
   await dialog.waitFor({ state: "detached" });
-  await page.getByRole("link", { name: "Ouvrir", exact: true }).click();
+  await shot(page, "80-code-projects");
+  await projectLine(page).click();
   await page.getByRole("heading", { name: "Le projet dort" }).waitFor();
   await shot(page, "code-asleep");
-  await page.goBack();
   await button(page, "Allumer").click();
-  await sees(page, "Allumé");
-  await shot(page, "80-code-projects");
+  await gone(page.getByRole("heading", { name: "Le projet dort" }));
+  await backToCode(page);
+  await projectLine(page).getByText("En ligne").waitFor();
 }
 
 /** What a human would have typed in the terminal, which needs a container: files, then a first commit. */
@@ -96,12 +107,10 @@ async function setsTheProject(world: World): Promise<void> {
   const { page } = world;
   await button(page, "Actions du projet").click();
   await page.getByRole("menuitem", { name: "Réglages", exact: true }).click();
-  const dialog = page.getByRole("dialog", { name: "Réglages du projet" });
+  const dialog = page.getByRole("dialog", { name: "kumo-web" });
   await dialog
     .getByRole("textbox", { name: "Commande de lancement" })
     .fill("npm run dev -- --port 4000");
-  // The rights are in their own tab; the typed command stays in the draft.
-  await dialog.getByRole("tab", { name: "Agents" }).click();
   const pixel = dialog.getByRole("group", { name: "Pixel" });
   await button(pixel, "Modification").click();
   await pixel
@@ -123,7 +132,7 @@ async function setsTheProject(world: World): Promise<void> {
 /** A project opens on its figures, and its conversation is one click away. */
 async function opensTheCodeSpace(world: World): Promise<void> {
   const { page } = world;
-  await page.getByRole("link", { name: "Ouvrir", exact: true }).click();
+  await projectLine(page).click();
   await page.waitForURL(/\/w\/[^/]+\/code\?project=/);
   await sees(page, "apparaîtra ici après la première session");
   await shot(page, "80b-code-overview");
@@ -132,7 +141,8 @@ async function opensTheCodeSpace(world: World): Promise<void> {
   await draft.waitFor();
   expect(await draft.inputValue()).toContain("Explorer le code");
   await page.goBack();
-  await button(page, "Conversation du projet").first().click();
+  await sees(page, "apparaîtra ici après la première session");
+  await button(page, "Conversation du projet").click();
   await page.waitForURL(/view=chat/);
   await shot(page, "81-code-space");
 }
@@ -192,7 +202,7 @@ async function cutsThePanes(world: World): Promise<void> {
   const tools = button(page, "Ouvrir");
   const pick = async (name: string) => {
     await tools.click();
-    await page.getByRole("menuitem", { name }).click();
+    await page.getByRole("menuitemcheckbox", { name }).click();
   };
   await pick("Terminal");
   await pick("Navigateur");

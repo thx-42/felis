@@ -112,7 +112,7 @@
   },
   "safes": {
     "personal": "Personnel",
-    "workspace": "Partagé du workspace",
+    "workspace": "Partagé de l’espace",
     "title": "Coffres partagés",
     "roleOf": "Accès de {{name}}",
     "roles": {

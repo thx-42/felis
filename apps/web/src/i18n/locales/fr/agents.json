@@ -56,7 +56,7 @@
     },
     "available": "Disponible",
     "busy": "Occupé",
-    "personal": "Personnel · tous tes workspaces",
+    "personal": "Personnel · tous tes espaces",
     "count_one": "{{count}} agent",
     "count_other": "{{count}} agents",
     "online_one": "{{count}} agent en ligne",
@@ -65,8 +65,8 @@
   },
   "tabs": {
     "label": "Onglets",
-    "settingsLabel": "Paramètres de l’agent",
-    "settings": "Paramètres",
+    "settingsLabel": "Réglages de l’agent",
+    "settings": "Réglages",
     "agentFallback": "Agent",
     "profile": {
       "label": "Profil"

@@ -95,7 +95,9 @@ function Strip({ data }: { data: BoardData }) {
         type="button"
         className="m-bdname nodrag"
         title={t("design.fullscreenHint")}
-        onClick={() => data.onFull(data.file)}
+        // One click only chooses; Enter, which has no second click, opens too.
+        onClick={(event) => event.detail === 0 && data.onFull(data.file)}
+        onDoubleClick={() => data.onFull(data.file)}
       >
         {data.title}
       </button>

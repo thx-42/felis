@@ -507,8 +507,7 @@
         "archived": "已归档",
         "error": "错误"
       }
-    },
-    "atelier": "工作台"
+    }
   },
   "newHint": "Git 仓库或空文件夹",
   "search": "搜索项目",

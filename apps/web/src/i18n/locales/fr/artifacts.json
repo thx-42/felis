@@ -10,7 +10,7 @@
   },
   "panel": {
     "closeLabel": "Fermer",
-    "label": "Artefact « {{title}} »",
+    "label": "Création « {{title}} »",
     "preview": "Aperçu",
     "code": "Code",
     "share": "Partager",
@@ -24,16 +24,16 @@
     "download": "Télécharger les fichiers",
     "delete": "Supprimer",
     "deleteConfirm": "Supprimer « {{title}} » et toutes ses versions ? Le lien public cessera de marcher.",
-    "loading": "Chargement de l'artefact…",
-    "notFound": "Cet artefact est introuvable.",
-    "tabs": "Onglets de l'artefact",
+    "loading": "Chargement de la création…",
+    "notFound": "Cette création est introuvable.",
+    "tabs": "Onglets de la création",
     "access": "Accès"
   },
   "share": {
     "title": "Qui peut l'ouvrir ?",
     "private": "Moi seul",
     "room": "Ceux qui voient le salon",
-    "workspace": "Les membres du workspace",
+    "workspace": "Les membres de l’espace",
     "public": "Tout le monde, avec le lien",
     "copied": "Copié",
     "copyLink": "Copier le lien"
@@ -58,7 +58,7 @@
     },
     "agentLabel": "Créé par",
     "send": "Créer",
-    "noAgent": "Il faut un agent pour créer un artefact.",
+    "noAgent": "Il faut un agent pour créer.",
     "newAgent": "Créer un agent",
     "ask": {
       "app": "Crée une application :\n\n{{text}}",
@@ -107,7 +107,7 @@
     "designs": "Designs",
     "private": "message privé",
     "search": "Rechercher une création",
-    "noMatch": "Aucun artefact ne correspond.",
+    "noMatch": "Aucune création ne correspond.",
     "subtitle": "Apps et designs",
     "closeSearch": "Fermer la recherche",
     "empty": "Aucune création pour l'instant. Décris en une phrase ce que tu veux créer.",
@@ -117,9 +117,9 @@
     "templatesDesigns": "Designs"
   },
   "public": {
-    "signIn": "Cet artefact est réservé aux membres de son workspace.",
+    "signIn": "Cette création est réservée aux membres de son espace.",
     "signInAction": "Se connecter",
-    "notFound": "Cet artefact est introuvable, ou il n'est pas partagé avec toi."
+    "notFound": "Cette création est introuvable, ou elle n'est pas partagée avec toi."
   },
   "bridge": {
     "failed": "L'enregistrement a échoué."
@@ -132,7 +132,7 @@
     "fit": "Ajuster",
     "broken": "Le canevas de ce design est illisible : demande à l'agent de corriger « canvas.json ».",
     "on": "Sur « {{board}} »",
-    "sentTo": "Envoyé à l'agent dans la conversation de l'artefact.",
+    "sentTo": "Envoyé à l'agent dans la conversation de la création.",
     "cancel": "Annuler",
     "send": "Envoyer",
     "boards": "Plans",
@@ -252,8 +252,8 @@
     "correct": "Corriger"
   },
   "window": {
-    "noConversation": "La conversation de cet artefact ne t'est pas ouverte.",
-    "close": "Fermer l'artefact",
+    "noConversation": "La conversation de cette création ne t'est pas ouverte.",
+    "close": "Fermer la création",
     "showChat": "Afficher la conversation",
     "hideChat": "Masquer la conversation",
     "full": "Agrandir la fenêtre",
@@ -294,14 +294,14 @@
     "onElement": "un élément"
   },
   "making": {
-    "back": "Retour aux artefacts",
-    "label": "Artefact en cours",
+    "back": "Retour aux créations",
+    "label": "Création en cours",
     "tabs": {
       "conversation": "Conversation",
-      "preview": "Artefact"
+      "preview": "Création"
     },
     "running": {
-      "title": "{{name}} prépare ton artefact…",
+      "title": "{{name}} prépare ta création…",
       "hint": "Il s'affichera ici dès sa première version."
     },
     "waiting": {

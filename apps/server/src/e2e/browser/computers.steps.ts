@@ -20,7 +20,7 @@ export async function managesAComputer(world: World): Promise<void> {
   await button(dialog, "Ajouter").click();
   await dialog.waitFor({ state: "detached" });
 
-  const card = cardOf(page.getByRole("listitem"), "Atelier");
+  const card = cardOf(page.locator(".m-pcc"), "Atelier");
   await button(card, "Réveiller").click();
   await card.getByText("Allumé", { exact: true }).waitFor();
   await card.getByText("Réveillé", { exact: true }).waitFor();
@@ -32,7 +32,7 @@ export async function managesAComputer(world: World): Promise<void> {
   await dialog.getByRole("textbox", { name: "Nom" }).fill("Bureau");
   await button(dialog, "Enregistrer").click();
   await dialog.waitFor({ state: "detached" });
-  const renamed = cardOf(page.getByRole("listitem"), "Bureau");
+  const renamed = cardOf(page.locator(".m-pcc"), "Bureau");
   await button(renamed, "Configurer").click();
   await button(dialog, "Supprimer").click();
   await dialog.getByText("Supprimer Bureau ?").waitFor();
@@ -41,6 +41,5 @@ export async function managesAComputer(world: World): Promise<void> {
 }
 
 function cardOf(items: Locator, name: string): Locator {
-  const title = items.page().getByRole("heading", { name, exact: true });
-  return items.filter({ has: title });
+  return items.filter({ hasText: name });
 }

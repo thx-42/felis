@@ -51,7 +51,7 @@
     "projectThread": "Projet du fil",
     "computer": "Ordinateur de l’agent",
     "mcpUnreachable": "Serveurs MCP injoignables",
-    "skills": "Skills disponibles"
+    "skills": "Savoir-faire disponibles"
   },
   "titles": {
     "system": "Prompt système · {{agent}}",

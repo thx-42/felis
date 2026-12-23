@@ -123,7 +123,7 @@
     "lead": "Chef de projet",
     "leadNone": "Personne",
     "leadHelp": "Il répond dans la conversation du projet sans qu’on le mentionne.",
-    "noAgents": "Aucun agent dans ce workspace.",
+    "noAgents": "Aucun agent dans cet espace.",
     "vaultValue": "coffre · {{name}}"
   },
   "open": "Ouvrir",
@@ -509,8 +509,7 @@
         "archived": "Archivé",
         "error": "Erreur"
       }
-    },
-    "atelier": "Atelier"
+    }
   },
   "newHint": "Dépôt Git ou dossier vide",
   "search": "Chercher un projet",

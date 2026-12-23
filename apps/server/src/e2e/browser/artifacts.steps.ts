@@ -1,4 +1,4 @@
-import type { Page } from "playwright";
+import type { Locator, Page } from "playwright";
 import { expect } from "vitest";
 import {
   answered,
@@ -32,7 +32,14 @@ document.getElementById("add").onclick = async () => {
 
 /** An artifact open in its window over the app (D-126). */
 export const artifactWindow = (page: Page, name: string) =>
-  page.getByRole("dialog", { name: `Artefact « ${name} »` });
+  page.getByRole("dialog", { name: `Création « ${name} »` });
+
+/** The strip of versions, at the foot, marks the one shown. */
+export const showsVersion = (scope: Page | Locator, number: number) =>
+  scope
+    .getByRole("group", { name: "Versions" })
+    .locator(`[aria-current="true"][aria-label^="Version ${number},"]`)
+    .waitFor();
 
 const frameOf = (page: Page) => page.frameLocator(`iframe[title="${title}"]`);
 
@@ -94,10 +101,10 @@ export async function makesAndSharesAnApp(world: World): Promise<void> {
   const shared = page.waitForResponse(
     (response) => response.request().method() === "PATCH" && response.ok(),
   );
-  await panel
-    .getByRole("radio", { name: /Tout le monde, avec le lien/ })
-    .check();
+  const sharing = page.getByRole("dialog", { name: "Qui peut l'ouvrir ?" });
+  await button(sharing, "Tout le monde, avec le lien").click();
   await shared;
+  await button(sharing, "Fermer").click();
   await button(panel, "Plus").click();
   const [alone] = await Promise.all([
     page.waitForEvent("popup"),
@@ -113,10 +120,9 @@ export async function makesAndSharesAnApp(world: World): Promise<void> {
   await page.keyboard.press("Escape");
   await panel.waitFor({ state: "detached" });
   await openWorkspace(page);
-  await page.getByRole("link", { name: "Artefacts", exact: true }).click();
+  await page.getByRole("link", { name: "Créations", exact: true }).click();
   await sees(page, title);
-  await button(page, "Tout voir").click();
-  await sees(page, "● Public");
+  await sees(page, "Public");
   await shot(page, "t10-artifacts-page");
 }
 
@@ -158,7 +164,7 @@ export async function handsBackABrokenPage(world: World): Promise<void> {
   const panel = artifactWindow(page, "Visas");
   await panel.getByText("La page a rencontré 1 erreur.").waitFor();
   fake.queue({ chunks: ["Je corrige drawGlobe."] });
-  await button(panel, "Demander à l'agent de corriger").click();
+  await button(panel, "Corriger").click();
   await answered(page, "Je corrige drawGlobe.");
   await sees(page, brokenProbe);
   await shot(page, "t10-fix-request");
@@ -169,31 +175,33 @@ export async function createsFromThePage(world: World): Promise<void> {
   const { page, fake } = world;
   const toPage = async () => {
     await openWorkspace(page);
-    await page.getByRole("link", { name: "Artefacts", exact: true }).click();
+    await page.getByRole("link", { name: "Créations", exact: true }).click();
     await sees(page, "Que veux-tu créer ?");
   };
   // The step before leaves its window open over the app.
   await button(artifactWindow(page, "Visas"), "Fermer").click();
   await toPage();
-  await shot(page, "artifacts-create-app");
-  await button(page, "Design").click();
-  await shot(page, "artifacts-create-design");
+  await button(page, "Modèles").click();
+  await shot(page, "artifacts-templates");
   await page.getByRole("button", { name: /^Téléphone Vierge/ }).click();
   await page.waitForURL(/\/artifacts\/[^/]+$/);
   const editor = page;
   // The editor changes it like any other design: a text makes version 2.
   await editor.getByRole("button", { name: "Texte", exact: true }).click();
-  await editor.getByRole("button", { name: "Plan 1", exact: true }).click();
-  await editor
-    .getByRole("button", { name: "Version affichée : Version 2" })
-    .waitFor();
+  await editor.locator('button[aria-label="Plan 1"]').click();
+  await showsVersion(editor, 2);
   await shot(page, "artifacts-blank-design");
 
-  await toPage();
+  // A studio takes the whole screen: its own way back leads to the page.
+  await button(page, "Retour aux créations").click();
+  await sees(page, "Que veux-tu créer ?");
   fake.queue({ chunks: ["Combien de questions ?"] });
-  await picks(page, "Créé par", /Pixel/);
-  await page.getByRole("button", { name: /^Quiz / }).click();
-  await page
+  await button(page, "Modèles").click();
+  await page.getByRole("button", { name: /^Quiz/ }).click();
+  const asking = page.getByRole("dialog", { name: "Que veux-tu créer ?" });
+  await picks(asking, "Créé par", /Pixel/);
+  await shot(page, "artifacts-create-app");
+  await asking
     .getByRole("textbox", { name: "Décris ce que tu veux créer" })
     .press("Enter");
   // Its own page, where the agent may ask before there is anything to show.
@@ -207,10 +215,10 @@ export async function createsFromThePage(world: World): Promise<void> {
 
 /** Left unfinished, it waits among the artifacts, then shows on its page. */
 async function comesBackToIt({ page, fake }: World): Promise<void> {
-  await page.getByRole("link", { name: "Retour aux artefacts" }).click();
+  await page.getByRole("link", { name: "Retour aux créations" }).click();
   await sees(page, "À continuer");
   await shot(page, "artifacts-to-continue");
-  await page.getByRole("link", { name: /^Un quiz de dix questions/ }).click();
+  await page.getByRole("link", { name: /Un quiz de dix questions/ }).click();
   const quiz = `<!doctype html><title>Quiz</title><body><h1>Dix questions</h1></body>`;
   fake.queue(
     {

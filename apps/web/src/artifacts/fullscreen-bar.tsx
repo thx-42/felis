@@ -102,7 +102,11 @@ export function FullscreenBar({
         onClick={() => onStep(1)}
       />
       <Transport key={file} frame={frame} />
-      <button type="button" className="m-bt m-sm" onClick={onLeave}>
+      <button
+        type="button"
+        className="m-bt m-sm inline-flex items-center gap-2 whitespace-nowrap"
+        onClick={onLeave}
+      >
         <Icon name="shrink" size={15} />
         {t("design.leaveFullscreen")}
       </button>

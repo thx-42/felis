@@ -67,6 +67,32 @@ export function SessionRow({
   );
 }
 
+/** The conversation the whole project shares, outside any session. */
+export function ProjectChatRow({
+  active,
+  onOpen,
+}: {
+  active: boolean;
+  onOpen: () => void;
+}) {
+  const { t } = useTranslation("projects");
+  return (
+    <button
+      type="button"
+      onClick={onOpen}
+      aria-current={active ? "true" : undefined}
+      className={cn("m-ctr m-ctr-chat", active && "m-on")}
+    >
+      <span className="m-ic m-code-ic">
+        <Icon name="msg" />
+      </span>
+      <span className="m-gr">
+        <b>{t("code.projectChat")}</b>
+      </span>
+    </button>
+  );
+}
+
 function ProjectGroup({
   workspaceId,
   project,
@@ -121,19 +147,10 @@ function ProjectGroup({
       </div>
       {open ? (
         <>
-          <button
-            type="button"
-            onClick={() => onChat(project)}
-            aria-current={active === "chat" ? "true" : undefined}
-            className={cn("m-ctr m-ctr-chat", active === "chat" && "m-on")}
-          >
-            <span className="m-ic m-code-ic">
-              <Icon name="msg" />
-            </span>
-            <span className="m-gr">
-              <b>{t("code.projectChat")}</b>
-            </span>
-          </button>
+          <ProjectChatRow
+            active={active === "chat"}
+            onOpen={() => onChat(project)}
+          />
           {sessions.map((session) => (
             <SessionRow
               key={session.id}

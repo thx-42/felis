@@ -507,8 +507,7 @@
         "archived": "Archiviert",
         "error": "Fehler"
       }
-    },
-    "atelier": "Atelier"
+    }
   },
   "newHint": "Git-Repository oder leerer Ordner",
   "search": "Projekte suchen",

@@ -1,6 +1,13 @@
-import type { Page } from "playwright";
+import type { Locator, Page } from "playwright";
 import { expect } from "vitest";
-import { button, closeSettings, gone, saveChanges, shot } from "./actions.ts";
+import {
+  button,
+  closeSettings,
+  gone,
+  openWorkspace,
+  saveChanges,
+  shot,
+} from "./actions.ts";
 import type { World } from "./world.ts";
 
 const link = (page: Page, name: string) =>
@@ -16,6 +23,17 @@ async function name(page: Page, field: string, value: string, submit: string) {
   await button(page, submit).click();
 }
 
+/** Who is in the room, from the top of its conversation. */
+export async function openRoomSheet(page: Page): Promise<Locator> {
+  await page
+    .getByTitle(/^Voir la fiche de #/)
+    .first()
+    .click();
+  const sheet = page.getByRole("dialog", { name: /^#/ });
+  await sheet.waitFor();
+  return sheet;
+}
+
 async function opensRightClickMenus(page: Page): Promise<void> {
   // A right click under the list creates; on an agent, it reaches them.
   const list = page.getByRole("navigation", { name: "Salons et fils" });
@@ -27,23 +45,23 @@ async function opensRightClickMenus(page: Page): Promise<void> {
   await page.getByRole("menuitem", { name: "Nouveau salon" }).waitFor();
   await shot(page, "20-bis-empty-menu");
   await page.keyboard.press("Escape");
-  await button(page, "Agents").click();
-  await page
-    .getByRole("button", { name: /Minou.*AGENT/ })
-    .click({ button: "right" });
+  const sheet = await openRoomSheet(page);
+  await sheet.getByRole("button", { name: /^Minou Chef/ }).click({
+    button: "right",
+  });
   await page.getByRole("menuitem", { name: "Message privé" }).waitFor();
   await shot(page, "20-ter-agent-menu");
   await page.keyboard.press("Escape");
-  await button(page, "Agents").click();
+  await button(sheet, "Fermer").click();
 }
 
 /** D-244: a room's settings, each tab, saved at once. */
 async function changesTheRoom(page: Page): Promise<void> {
   const tab = (name: RegExp) =>
     page
-      .getByRole("navigation", { name: "Paramètres du salon" })
+      .getByRole("navigation", { name: "Réglages du salon" })
       .getByRole("link", { name });
-  await choose(page, "Actions du salon japon", "Paramètres du salon");
+  await choose(page, "Actions du salon japon", "Réglages du salon");
   await page.getByLabel("Description").fill("Préparer le voyage d’avril.");
   await shot(page, "19b-room-general");
   await tab(/^Agent principal/).click();
@@ -63,12 +81,16 @@ async function changesTheRoom(page: Page): Promise<void> {
 export async function managesRooms(world: World): Promise<void> {
   const { page } = world;
   await page.goto(world.server.origin);
+  await openWorkspace(page);
   await link(page, "général").waitFor();
   const voyages = page.getByRole("region", { name: "Voyages", exact: true });
   const inside = (room: string) =>
     voyages.getByRole("link", { name: room, exact: true });
 
-  await choose(page, "Créer", "Nouvelle catégorie de salon");
+  // The « + » of the rooms makes a room, or the category to put it in.
+  await button(page, "Nouveau salon").click();
+  await shot(page, "22-create-menu");
+  await button(page, "Nouvelle catégorie de salon").click();
   await name(page, "Nom de la catégorie", "Voyages", "Créer la catégorie");
   await choose(page, "Actions de la catégorie Voyages", "Nouveau salon ici");
   await page.getByLabel("Salon privé : choisir qui y a accès").check();
@@ -78,7 +100,9 @@ export async function managesRooms(world: World): Promise<void> {
   await page.waitForURL(/\/t\//);
 
   await changesTheRoom(page);
-  await page.getByText("Préparer le voyage d’avril.").waitFor();
+  const sheet = await openRoomSheet(page);
+  await sheet.getByText("Préparer le voyage d’avril.").waitFor();
+  await button(sheet, "Fermer").click();
 
   await opensRightClickMenus(page);
 
@@ -93,15 +117,9 @@ export async function managesRooms(world: World): Promise<void> {
   await gone(inside("kyoto"));
   await link(page, "kyoto").waitFor();
 
-  await link(page, "kyoto").dragTo(
-    page.getByRole("heading", { name: "Voyages" }),
-  );
+  await link(page, "kyoto").dragTo(button(page, "Voyages"));
   await inside("kyoto").waitFor();
   await shot(page, "21-category");
-  await button(page, "Créer").click();
-  await shot(page, "22-create-menu");
-  await page.keyboard.press("Escape");
-
   await choose(page, "Actions de la catégorie Voyages", "Supprimer");
   await button(page, "Supprimer").click();
   await gone(voyages);

@@ -22,7 +22,7 @@ const proposal = {
 };
 
 const offer =
-  "Je suis ton agent personnel : je ne travaille que pour toi, où que tu sois. Pour organiser ton travail avec plusieurs agents, et avec d'autres personnes si tu veux, on peut ouvrir un workspace. Tu veux le créer maintenant ?";
+  "Je suis ton agent personnel : je ne travaille que pour toi, où que tu sois. Pour organiser ton travail avec plusieurs agents, et avec d'autres personnes si tu veux, on peut ouvrir un espace. Tu veux le créer maintenant ?";
 
 let server: Awaited<ReturnType<typeof createSignedInApp>>;
 

@@ -110,12 +110,15 @@ function ClaudeForm({ workspaceId, onConnected }: ClaudeProps) {
 
   function submit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
-    connect.mutate(token, {
-      onSuccess: (provider) => {
+    // The new account may take this form away before the answer: a promise
+    // still tells, a mutate callback would not. The error shows below.
+    connect.mutateAsync(token).then(
+      (provider) => {
         setToken("");
         onConnected?.(provider.id);
       },
-    });
+      () => undefined,
+    );
   }
 
   return (

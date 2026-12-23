@@ -5606,3 +5606,16 @@ de suite et envoie les changements l’un après l’autre.
 - Un groupe d’agents, ou un salon à plusieurs agents, a toujours un chef. Le serveur l’applique, et un
   chef est nommé dans les groupes existants qui n’en ont pas.
 - L’intégration se fait par lots dans la tranche 35, chaque lot utilisable seul.
+
+## D-399 — Choix faits en portant la maquette dans l’app (2026-12-23)
+
+- **Réglages** : une seule liste, sur une page dans la coque. Elle ne s’empile pas dans l’historique.
+- **Studios plein écran** (création, code, objectif, automatisme, agent) : sans colonne ; on en sort
+  par leur bouton de retour.
+- **Agent principal** : une préférence de l’appareil, pas une donnée du compte.
+- **Espaces** : ouverts depuis une feuille, et leur ordre se règle en glissant.
+- **Code** : envoyer un message allume le projet. Sa conversation commune s’ouvre depuis sa page.
+- **Vocabulaire français** : « espace » (plus « workspace »), « savoir-faire » (plus « skill »),
+  « Réglages › … » pour tous les chemins. Les noms techniques lus par les modèles ne changent pas.
+- Ce que la maquette montre et que le serveur ne sait pas faire n’est pas affiché : la liste est
+  dans `docs/tranches/35.md`.

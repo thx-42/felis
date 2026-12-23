@@ -29,9 +29,9 @@ export function WorkspaceSettingsButton({
     <Link
       to="/w/$workspaceId/settings"
       params={{ workspaceId }}
-      aria-label={t("workspaceTitle")}
+      aria-label={children === undefined ? t("workspaceTitle") : undefined}
       {...(onOpen && { onClick: onOpen })}
-      title={t("workspaceTitle")}
+      title={children === undefined ? t("workspaceTitle") : undefined}
       className={className ?? "icon-btn"}
     >
       {children ?? <LineIcon d={icons.settings} className="size-[18px]" />}

@@ -17,9 +17,9 @@ async function shownKey(page: Page): Promise<string> {
 export async function opensTheVault(world: World): Promise<string> {
   const { page } = world;
   await page.goto(world.server.origin);
-  await page.getByRole("link", { name: "Bibliothèque", exact: true }).click();
-  await page.getByRole("link", { name: "Coffre", exact: true }).click();
-  await sees(page, "Coffre-fort verrouillé");
+  await page.getByRole("link", { name: "Mots de passe", exact: true }).click();
+  await sees(page, "Coffre verrouillé");
+  await button(page, "Ouvrir").click();
   await page.locator("#safe-password").fill(PASSWORD);
   await button(page, "Continuer").click();
   await sees(page, "Active l’A2F pour ouvrir le coffre");
@@ -31,11 +31,10 @@ export async function opensTheVault(world: World): Promise<string> {
     totpNow(key).code,
   );
   await button(page, "Activer").click();
-  await sees(page, "Code de l’application d’authentification");
-  await field(
-    page,
-    "Étape 2 sur 2. Le code à 6 chiffres affiché par ton application.",
-  ).fill(totpNow(key).code);
+  await sees(page, "Étape 2 sur 2");
+  await field(page, "Code de l’application d’authentification").fill(
+    totpNow(key).code,
+  );
   await button(page, "Ouvrir le coffre").click();
   await sees(page, /se verrouille dans/);
   return key;
@@ -55,14 +54,14 @@ export async function keepsALogin(world: World): Promise<void> {
   await field(page, "Mot de passe").fill("pa55-tdac");
   await field(page, "Clé A2F du site").fill("JBSWY3DPEHPK3PXP");
   await field(page, "Sites").fill("tdac.immigration.go.th");
-  await page.getByLabel("Tous les agents").check();
+  await page.getByRole("checkbox", { name: "Tous les agents" }).check();
   await button(page, "Enregistrer").click();
-  await sees(page, "Utilisations par les agents");
+  await sees(page, "Qui s’en est servi");
   await sees(page, /Code A2F du site/);
   if ((await page.locator("article").textContent())?.includes("pa55-tdac")) {
     throw new Error("the password shows before « Afficher »");
   }
   await shot(page, "72-vault-item");
   await button(page, "Verrouiller").click();
-  await sees(page, "Coffre-fort verrouillé");
+  await sees(page, "Coffre verrouillé");
 }

@@ -72,12 +72,12 @@ export async function reachesAGoal(world: World): Promise<void> {
   const card = page
     .getByRole("region", { name: "Objectif", exact: true })
     .last();
-  await card.getByText("Attend ton accord").waitFor();
+  await card.getByText("Attend ton accord", { exact: true }).waitFor();
   await card.getByText("Un prix pour chacun").waitFor();
   await givesTenTurns(card);
   await shot(page, "59-goal-card");
   await button(card, "Lancer").click();
-  await card.getByText("Besoin de toi").waitFor();
+  await card.getByText("Besoin de toi", { exact: true }).waitFor();
   await shot(page, "60-goal-card-asks");
   await card.getByRole("link", { name: "Ouvrir" }).waitFor();
 
@@ -92,7 +92,6 @@ export async function reachesAGoal(world: World): Promise<void> {
   await needs.getByRole("link", { name: title }).click();
   const ask = page.getByRole("region", { name: "Pixel a besoin de toi" });
   await ask.getByText("Quel quartier ?").waitFor();
-  await page.getByRole("tab", { name: new RegExp(title) }).waitFor();
   await shot(page, "62-goal-page-asks");
   await button(ask, "Hongdae").click();
   await sees(page, "Objectif atteint en 2 tours");
@@ -141,7 +140,7 @@ export async function makesACardAGoal(world: World): Promise<void> {
   await page.getByRole("tab", { name: "À faire", exact: true }).click();
   const tile = button(page, "Ouvrir la carte « Préparer le TDAC »");
   await tile.click();
-  await button(page, "En faire un objectif").click();
+  await page.getByRole("button", { name: /^En faire un objectif/ }).click();
   const dialog = page.getByRole("dialog", { name: "En faire un objectif" });
   await dialog.getByLabel("Critère 1", { exact: true }).fill("Le vol est pris");
   await shot(page, "65-card-to-goal");

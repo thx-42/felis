@@ -92,7 +92,7 @@
     "deleteSubmit": "Supprimer"
   },
   "errors": {
-    "forbidden": "Seuls les administrateurs du workspace peuvent faire cela."
+    "forbidden": "Seuls les administrateurs de l’espace peuvent faire cela."
   },
   "questions": {
     "title": "Je note ça ?",
@@ -139,7 +139,7 @@
   "verify": "À vérifier",
   "connect": {
     "title": "Connecter {{name}} à un agent",
-    "hint": "{{name}} devient membre du workspace avec ce rôle, sans compte felis. Tu reçois un code qu’elle envoie à l’agent depuis sa messagerie.",
+    "hint": "{{name}} devient membre de l’espace avec ce rôle, sans compte felis. Tu reçois un code qu’elle envoie à l’agent depuis sa messagerie.",
     "row": "Relier à une messagerie",
     "rowHint": "Un code à lui envoyer, et il peut écrire à tes agents."
   }

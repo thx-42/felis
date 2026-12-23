@@ -419,6 +419,10 @@
     border-radius: 10px;
     min-height: 54px;
   }
+  .m-ctr > .m-gr {
+    min-width: 0;
+    overflow: hidden;
+  }
   .m-ctr:hover {
     background: var(--hover);
   }

@@ -143,7 +143,7 @@
     margin-left: auto;
   }
   .m-mk-problems {
-    margin: 8px 16px 10px;
+    margin: 8px auto 10px;
   }
   .m-mk-problems summary {
     cursor: pointer;
@@ -695,9 +695,6 @@
     width: min(720px, 100%);
     margin: 0 auto;
     padding: 0;
-  }
-  .m-apw > .m-gst {
-    flex: 1;
   }
   .m-p .m-appframe {
     width: 100% !important;

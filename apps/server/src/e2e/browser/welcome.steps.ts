@@ -20,11 +20,11 @@ const privateTalk = /\/w\/[^/]+\/t\//;
 /** It offers a workspace in the chat; « Maison » is made from the card. */
 export async function acceptsAWorkspace(world: World): Promise<void> {
   const { page } = world;
-  await sees(page, /on peut ouvrir un workspace/);
+  await sees(page, /on peut ouvrir un espace/);
   await shot(page, "t26-01-offer");
-  await button(page, "Créer un workspace").click();
+  await button(page, "Créer un espace").click();
   expect(await page.locator("#workspace-name").inputValue()).toBe("Maison");
-  await button(page, "Icône du workspace").click();
+  await button(page, "Icône de l’espace").click();
   await page.getByRole("tab", { name: "Emoji" }).click();
   await shot(page, "02b-face-emoji");
   await page.getByRole("tab", { name: "Chat" }).click();
@@ -48,7 +48,7 @@ const tourTexts = [
   /Les salons/,
   /Donne un objectif/,
   /L’équipe/,
-  /Les paramètres :/,
+  /Les réglages :/,
   /je connais Felis par cœur/,
 ];
 
@@ -94,7 +94,7 @@ export async function opensAPlaceCard(world: World): Promise<void> {
   await answered(page, "Je te montre.");
   await shot(page, "t26-04-place-card");
   await page
-    .getByRole("link", { name: "Ouvrir Fournisseurs · Maison" })
+    .getByRole("link", { name: "Ouvrir Fournisseurs d’IA · Maison" })
     .click();
   await page.waitForURL(/\/settings\?section=providers/);
   await page.locator('[data-glow="providers"].glow').waitFor();

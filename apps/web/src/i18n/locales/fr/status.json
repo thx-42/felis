@@ -17,7 +17,7 @@
     "verifiedAt": "Vérifié à {{time}}",
     "allGood": "Tout va bien",
     "askWhy": "Demander à {{name}} pourquoi",
-    "footnote": "Cette page marche même quand les modèles sont en panne. Tu vois ce que tu peux réparer : l’instance si tu l’administres, le reste si tu gères le workspace. Les messages d’erreur ne montrent jamais une clé ni un mot de passe.",
+    "footnote": "Cette page marche même quand les modèles sont en panne. Tu vois ce que tu peux réparer : l’instance si tu l’administres, le reste si tu gères l’espace. Les messages d’erreur ne montrent jamais une clé ni un mot de passe.",
     "noAccess": "Tu ne peux pas voir l’état de felis : seuls les administrateurs y ont accès.",
     "loadFailed": "L’état n’a pas pu être chargé. Réessaie dans un instant.",
     "loading": "Chargement…"
@@ -26,7 +26,7 @@
     "instance": "Instance",
     "providers": "Fournisseurs",
     "gateway": "Gateway",
-    "sensors": "Capteurs",
+    "sensors": "Sources",
     "tools": "Outils"
   },
   "status": {
@@ -124,40 +124,40 @@
       "text": "Felis n’arrive plus à lire sa base de données. Vérifie l’espace disque et les droits du dossier de données, puis redémarre felis."
     },
     "SENSOR_TIMEOUT": {
-      "short": "Le capteur met trop de temps à répondre.",
-      "text": "La lecture du capteur a dépassé 30 secondes. Vérifie le serveur ou le réseau, puis elle reprendra à son prochain tour."
+      "short": "La source met trop de temps à répondre.",
+      "text": "La lecture de la source a dépassé 30 secondes. Vérifie le serveur ou le réseau, puis elle reprendra à son prochain tour."
     },
     "INTERNAL": {
       "short": "Erreur inattendue du serveur.",
-      "text": "Le serveur a rencontré une erreur inattendue en lisant ce capteur. Regarde son journal pour en savoir plus."
+      "text": "Le serveur a rencontré une erreur inattendue en lisant cette source. Regarde son journal pour en savoir plus."
     },
     "IMAP_UNREACHABLE": {
       "short": "La boîte mail ne répond pas.",
-      "text": "Felis n’arrive pas à joindre la boîte mail. Vérifie le serveur, le port et le mot de passe d’application dans les réglages des capteurs."
+      "text": "Felis n’arrive pas à joindre la boîte mail. Vérifie le serveur, le port et le mot de passe d’application dans Réglages › E-mails et agendas."
     },
     "IMAP_NO_MAILBOX": {
       "short": "Le dossier de la boîte n’existe pas.",
-      "text": "Le dossier choisi est introuvable dans cette boîte mail. Vérifie son nom dans les réglages des capteurs."
+      "text": "Le dossier choisi est introuvable dans cette boîte mail. Vérifie son nom dans Réglages › E-mails et agendas."
     },
     "GMAIL_UNREACHABLE": {
       "short": "Gmail ne répond pas.",
-      "text": "Felis n’arrive plus à lire Gmail. Reconnecte le compte Google depuis les réglages des capteurs, ou réessaie dans un instant."
+      "text": "Felis n’arrive plus à lire Gmail. Reconnecte le compte Google depuis Réglages › E-mails et agendas, ou réessaie dans un instant."
     },
     "GOOGLE_REFUSED": {
       "short": "Google a refusé l’accès.",
-      "text": "Google n’a pas donné l’accès au compte. Vérifie l’identifiant et le secret du client OAuth dans les réglages des capteurs, puis reconnecte le compte."
+      "text": "Google n’a pas donné l’accès au compte. Vérifie l’identifiant et le secret du client OAuth dans Réglages › E-mails et agendas, puis reconnecte le compte."
     },
     "OAUTH_EXPIRED": {
       "short": "La connexion Google a expiré.",
-      "text": "La connexion à Google a expiré ou ne vient pas de toi. Recommence depuis les réglages des capteurs."
+      "text": "La connexion à Google a expiré ou ne vient pas de toi. Recommence depuis Réglages › E-mails et agendas."
     },
     "CALDAV_UNREACHABLE": {
       "short": "L’agenda ne répond pas.",
-      "text": "Felis n’arrive pas à joindre l’agenda. Vérifie l’adresse, le nom d’utilisateur et le mot de passe d’application dans les réglages des capteurs."
+      "text": "Felis n’arrive pas à joindre l’agenda. Vérifie l’adresse, le nom d’utilisateur et le mot de passe d’application dans Réglages › E-mails et agendas."
     },
     "CALDAV_NO_CALENDAR": {
       "short": "Le calendrier est introuvable.",
-      "text": "Aucun calendrier ne correspond au nom choisi. Vérifie son nom ou le compte CalDAV dans les réglages des capteurs."
+      "text": "Aucun calendrier ne correspond au nom choisi. Vérifie son nom ou le compte CalDAV dans Réglages › E-mails et agendas."
     },
     "MCP_UNAUTHORIZED": {
       "short": "Le serveur d’outils refuse l’accès.",

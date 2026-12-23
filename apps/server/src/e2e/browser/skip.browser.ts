@@ -38,7 +38,7 @@ describe("first run, workspace skipped", () => {
     await button(tour, "Plus tard").click();
     await gone(tour);
     await sees(page, "Profil appliqué : Minou (@minou).");
-    await page.getByTitle("Modifier mon profil").waitFor();
+    await page.getByTitle("Réglages", { exact: true }).waitFor();
     await shot(page, "skip-messages");
     await page.goto(new URL("/", page.url()).href);
     await page.waitForURL(/\/messages/);

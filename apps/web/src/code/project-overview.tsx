@@ -8,7 +8,7 @@ import { ProjectStateCard } from "../projects/overview/project-state.tsx";
 import { useProjectActivity } from "../projects/queries.ts";
 import { errorText } from "../settings/errors.ts";
 import { DitherDefs } from "../ui/dither.tsx";
-import { SessionRow } from "./session-inbox.tsx";
+import { ProjectChatRow, SessionRow } from "./session-inbox.tsx";
 import { SessionStarters } from "./session-starters.tsx";
 import { useProjectSessions } from "./sessions-queries.ts";
 import { SetupBanner } from "./setup-banner.tsx";
@@ -42,12 +42,21 @@ function SessionsSection({
 }) {
   const { t } = useTranslation("projects");
   const members = useSidebar(workspaceId).data?.members ?? [];
+  const chat = (
+    <ProjectChatRow active={false} onOpen={() => nav.onChat(project)} />
+  );
   if (sessions.length === 0) {
-    return <SessionStarters project={project} nav={nav} />;
+    return (
+      <>
+        <SessionStarters project={project} nav={nav} />
+        <div className="m-lst">{chat}</div>
+      </>
+    );
   }
   return (
     <Section title={t("code.sessions.title")}>
       <div className="m-lst">
+        {chat}
         {sessions.map((session) => (
           <SessionRow
             key={session.id}

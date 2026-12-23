@@ -26,6 +26,7 @@ function Origin({ session }: { session: Session }) {
  * The open one and « All » lead to the whole list.
  */
 export function SessionBar({
+  title,
   sessions,
   unread,
   writes,
@@ -36,6 +37,8 @@ export function SessionBar({
   channelId: string;
   /** With whom, or in which room. */
   name: string;
+  /** Of the open one: still unlisted while nothing was said in it. */
+  title: string;
   sessions: readonly Session[];
   /** What waits to be read, by conversation. */
   unread: ReadonlyMap<string, number>;
@@ -74,7 +77,7 @@ export function SessionBar({
             onClick={() => openFinder()}
           >
             {current ? <Origin session={current} /> : null}
-            <span>{current?.title ?? place.name}</span>
+            <span>{current?.title ?? title}</span>
           </button>
           {others.map((session) => (
             <Link

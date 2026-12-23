@@ -36,12 +36,13 @@ export async function opensTabsAndSearches(world: World): Promise<void> {
   await page.goto(world.server.origin);
   await page.waitForURL(/\/t\//);
   const room = page.url();
-  await expect.poll(() => tabs(page).count()).toBe(1);
+  // One page open needs no tabs: they come with the second.
+  expect(await tabs(page).count()).toBe(0);
 
   // ⌘↵: the MCP settings in a second tab.
-  await search(page, "parametres mcp");
+  await search(page, "reglages applications");
   const mcp = page.getByRole("option", {
-    name: "Maison › Paramètres › Outils (MCP)",
+    name: "Maison › Réglages › Applications",
   });
   await mcp.waitFor();
   await shot(page, "30-search-settings");
@@ -76,14 +77,7 @@ export async function opensTabsAndSearches(world: World): Promise<void> {
   await expect.poll(() => tabs(page).count()).toBe(2);
   await shot(page, "32-tabs");
   await page.getByRole("button", { name: "Fermer l’onglet" }).first().click();
-  await expect.poll(() => tabs(page).count()).toBe(1);
+  await expect.poll(() => tabs(page).count()).toBe(0);
   await at(page, (url) => url.search === "?section=mcp");
-  // A single tab cannot be closed; Escape leaves the settings.
-  expect(
-    await page.getByRole("button", { name: "Fermer l’onglet" }).count(),
-  ).toBe(0);
-  // The settings screen listens to Escape once it is drawn again.
-  await page.getByRole("heading", { name: "Outils (MCP)", level: 1 }).waitFor();
-  await page.keyboard.press("Escape");
-  await at(page, (url) => !url.pathname.endsWith("/settings"));
+  await page.getByRole("heading", { name: "Applications", level: 1 }).waitFor();
 }

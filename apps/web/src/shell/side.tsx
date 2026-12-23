@@ -74,7 +74,10 @@ export function Side({
         <kbd>⌘K</kbd>
       </button>
       <ToolNav workspaceId={workspaceId} />
-      <nav className="m-lst" aria-label={t("rooms:navLabel")}>
+      <nav
+        className="m-lst flex flex-col *:shrink-0"
+        aria-label={t("rooms:navLabel")}
+      >
         <AllSessions workspaceId={workspaceId} />
         {own ? (
           <OwnList workspaceId={workspaceId} threadId={threadId} />

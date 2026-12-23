@@ -1,5 +1,5 @@
 import { useTranslation } from "react-i18next";
-import { cn } from "../lib/cn.ts";
+import { Switch } from "../kit/controls.tsx";
 import { Icon } from "./design-icons.tsx";
 import { clock, type Timeline } from "./use-timeline.ts";
 
@@ -65,20 +65,14 @@ export function TimelineBar({ timeline }: { timeline: Timeline }) {
       >
         {clock(at)} / {clock(duration)}
       </span>
-      <button
-        type="button"
-        className="m-bt m-sm"
-        aria-pressed={loop}
-        onClick={() => timeline.setLoop(!loop)}
-      >
+      <span className="mx-2 inline-flex items-center gap-2 text-sm">
         {t("design.loop")}
-        <span
-          className={cn("m-sw")}
-          aria-hidden="true"
-          style={{ marginLeft: 6 }}
-          {...(loop ? { "aria-checked": "true" } : { "aria-checked": "false" })}
+        <Switch
+          label={t("design.loop")}
+          checked={loop}
+          onChange={timeline.setLoop}
         />
-      </button>
+      </span>
     </div>
   );
 }

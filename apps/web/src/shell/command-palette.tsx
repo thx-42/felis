@@ -146,9 +146,11 @@ function PaletteSearch({ onClose }: { onClose: () => void }) {
         <kbd className="kbd">{t("search.escape")}</kbd>
       </div>
       <Command.List className="max-h-[400px] overflow-y-auto p-2">
-        <Command.Empty className="p-6 text-center text-ink-3">
-          {t("search.empty", { query })}
-        </Command.Empty>
+        {query === "" ? null : (
+          <Command.Empty className="p-6 text-center text-ink-3">
+            {t("search.empty", { query })}
+          </Command.Empty>
+        )}
         {groups.map(([group, found]) => (
           <Command.Group
             key={group}

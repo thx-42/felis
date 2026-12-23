@@ -45,7 +45,7 @@
     "artifactDesign": "Maquette",
     "cardHint": "Carte · {{board}} › {{column}}",
     "projectHint": "Projet",
-    "noteHint": "Note de la bibliothèque"
+    "noteHint": "Note de l’espace"
   },
   "attachments": {
     "label": "Fichiers joints",
@@ -123,7 +123,7 @@
     "bash": "est en train de lancer une commande",
     "readFile": "est en train de lire un fichier",
     "writeFile": "est en train d’écrire un fichier",
-    "skill": "est en train de consulter une skill",
+    "skill": "est en train de consulter un savoir-faire",
     "findTools": "est en train de chercher un outil",
     "proposeMcp": "est en train de préparer un accès",
     "editFile": "est en train de modifier un fichier",
@@ -162,7 +162,7 @@
     "serverAsks": "Le service demande aussi ta confirmation :",
     "parameters": "Voir les paramètres",
     "guardDoubts": "Le garde a un doute :",
-    "roleAsked": "J’ai demandé l’accord de ceux qui gèrent le workspace.",
+    "roleAsked": "J’ai demandé l’accord de ceux qui gèrent l’espace.",
     "roleYes": "{{yes}} sur {{total}} ont accepté",
     "roleNoted": "Ta réponse est notée."
   },
@@ -211,8 +211,8 @@
     "terminal": "Terminal",
     "readFile": "Lecture de fichier",
     "writeFile": "Écriture de fichier",
-    "skill": "la skill {{name}}",
-    "listSkills": "Liste des skills",
+    "skill": "le savoir-faire {{name}}",
+    "listSkills": "Liste des savoir-faire",
     "findTools": "Recherche d’outils",
     "result": "Résultat",
     "exitCode": "code {{code}}",
@@ -244,13 +244,13 @@
       "searched": "Cherche dans la mémoire : {{text}}"
     },
     "library": {
-      "searched": "Cherche dans la bibliothèque : {{text}}",
+      "searched": "Cherche dans les fichiers : {{text}}",
       "read": "Lit la note : {{text}}",
       "written": "Note écrite : {{text}}",
       "deleted": "Note mise à la corbeille : {{text}}"
     },
     "listSecrets": "Consulte le coffre des agents",
-    "skillWritten": "Skill écrite : {{text}}",
+    "skillWritten": "Savoir-faire écrit : {{text}}",
     "selfEdited": "Modifie son propre profil",
     "talkingWith": "En discussion avec",
     "openTalk": "Ouvrir la discussion",
@@ -323,13 +323,13 @@
     "rename": "Renommer cette session : le nom suit"
   },
   "workflowCard": {
-    "label": "Workflow proposé",
+    "label": "Automatisme proposé",
     "steps_one": "{{count}} étape",
     "steps_other": "{{count}} étapes",
     "preview": "Prévisualiser",
     "accept": "Accepter",
     "accepting": "Activation…",
-    "acceptedBy": "Validé par {{name}} le {{when}} : le workflow est actif.",
+    "acceptedBy": "Validé par {{name}} le {{when}} : l’automatisme est actif.",
     "declinedBy": "Refusé par {{name}} le {{when}}.",
     "someone": "quelqu’un",
     "close": "Fermer",
@@ -357,10 +357,10 @@
     "open": "Ouvrir le projet"
   },
   "workspaceCard": {
-    "title": "Créer un workspace ?",
-    "pitch": "Un workspace, c’est un lieu à plusieurs : des salons, des tâches, d’autres agents et, si tu veux, des proches. Ton agent personnel reste à toi où que tu sois.",
+    "title": "Créer un espace ?",
+    "pitch": "Un espace, c’est un lieu à plusieurs : des salons, des tâches, d’autres agents et, si tu veux, des proches. Ton agent personnel reste à toi où que tu sois.",
     "tour": {
-      "label": "Ce que contient un workspace",
+      "label": "Ce que contient un espace",
       "agents": {
         "tab": "Agents",
         "title": "Des agents, chacun son métier",
@@ -429,9 +429,9 @@
         }
       }
     },
-    "create": "Créer un workspace",
+    "create": "Créer un espace",
     "decline": "Pas maintenant",
-    "formTitle": "Ton workspace",
+    "formTitle": "Ton espace",
     "purpose": "Pour quoi faire ?",
     "purposes": {
       "home": "Maison",
@@ -441,8 +441,8 @@
     },
     "submit": "Créer {{name}}",
     "creating": "Création…",
-    "created": "Workspace « {{name}} » créé",
-    "declined": "Pas de workspace pour l’instant",
+    "created": "Espace « {{name}} » créé",
+    "declined": "Pas d’espace pour l’instant",
     "open": "Ouvrir"
   },
   "chips": {
@@ -495,7 +495,7 @@
     "handleTaken": "Ce handle est déjà pris.",
     "description": "Description",
     "instructions": "Prompt système",
-    "computer": "Son propre computer",
+    "computer": "Son propre ordinateur",
     "access": "Accès",
     "accessAsk": "Demande avant d’agir",
     "accessFull": "Accès libre",
@@ -506,33 +506,33 @@
   },
   "place": {
     "names": {
-      "account-profile": "Profil",
+      "account-profile": "Profil et chat",
       "account-security": "Sécurité",
-      "account-preferences": "Préférences",
-      "account-providers": "Fournisseurs",
-      "account-sensors": "Capteurs",
-      "account-machines": "Serveur et machines",
+      "account-preferences": "Apparence",
+      "account-providers": "Fournisseurs d’IA",
+      "account-sensors": "E-mails et agendas",
+      "account-machines": "Machines",
       "account-mac": "Cet ordinateur",
       "account-voice": "Voix",
       "account-updates": "Mises à jour",
       "workspace-general": "Général",
       "workspace-members": "Membres",
       "workspace-roles": "Rôles",
-      "workspace-providers": "Fournisseurs",
+      "workspace-providers": "Fournisseurs d’IA",
       "workspace-computers": "Ordinateurs",
-      "workspace-mcp": "Outils (MCP)",
-      "workspace-sensors": "Capteurs",
+      "workspace-mcp": "Applications",
+      "workspace-sensors": "E-mails et agendas",
       "workspace-resources": "Ressources",
-      "workspace-workflows": "Workflows",
-      "workspace-library": "Bibliothèque",
-      "workspace-artifacts": "Artefacts",
+      "workspace-workflows": "Automatismes",
+      "workspace-library": "Fichiers",
+      "workspace-artifacts": "Créations",
       "workspace-projects": "Projets",
       "workspace-agent-talks": "Échanges entre agents"
     },
-    "account": "Paramètres du compte",
-    "workspaceSettings": "Paramètres de {{workspace}}",
+    "account": "Réglages du compte",
+    "workspaceSettings": "Réglages de {{workspace}}",
     "in": "dans :",
-    "noWorkspace": "Crée d’abord un workspace.",
+    "noWorkspace": "Crée d’abord un espace.",
     "open": "Ouvrir {{name}}"
   },
   "idleReviewCard": {

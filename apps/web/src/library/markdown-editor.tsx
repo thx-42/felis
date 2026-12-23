@@ -35,7 +35,7 @@ function Toolbar({ target }: { target: string }) {
           aria-label={t(`notes.editor.tools.${key}`)}
           title={t(`notes.editor.tools.${key}`)}
           className={cn(
-            "m-bt m-sm cursor-pointer select-none",
+            "m-bt m-sm flex cursor-pointer select-none items-center justify-center",
             "look" in rest && rest.look,
           )}
         >

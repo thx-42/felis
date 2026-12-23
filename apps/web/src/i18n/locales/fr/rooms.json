@@ -62,7 +62,7 @@
     "dm": "Message privé",
     "screen": "Voir son écran",
     "profile": "Voir le profil",
-    "settings": "Paramètres de l’agent"
+    "settings": "Réglages de l’agent"
   },
   "membersList": {
     "title": "Membres",
@@ -99,13 +99,13 @@
     "projects": "Projets",
     "tasks": "Tâches",
     "label": "Espaces",
-    "workflows": "Workflows",
+    "workflows": "Automatismes",
     "agentTalks": "Entre agents",
     "org": "Équipe",
     "agenda": "Agenda",
-    "library": "Bibliothèque",
+    "library": "Fichiers",
     "safe": "Coffre-fort",
-    "artifacts": "Artefacts",
+    "artifacts": "Créations",
     "workspace": "Espace de travail",
     "mine": "Mon espace",
     "pins": "Afficher ou masquer des espaces",
@@ -214,7 +214,7 @@
     "down": "Descendre",
     "rename": "Renommer",
     "remove": "Supprimer",
-    "temporaryThread": "Fil temporaire",
+    "temporaryThread": "Conversation temporaire",
     "moveTo": "Déplacer vers",
     "newRoomHere": "Nouveau salon ici"
   },
@@ -489,7 +489,7 @@
   },
   "library": {
     "title": "Fichiers",
-    "tabsLabel": "Contenu de la bibliothèque",
+    "tabsLabel": "Parties de la page",
     "tabs": {
       "notes": "Notes",
       "files": "Fichiers",
@@ -836,7 +836,7 @@
     "private": "Visibles par toi seul"
   },
   "face": {
-    "title": "Icône du workspace",
+    "title": "Icône de l’espace",
     "use": "Choisir",
     "initials": "Initiales",
     "image": "Image",

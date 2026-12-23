@@ -150,7 +150,7 @@
     "fromNetwork": "Depuis {{network}}",
     "yesTools": "Tous ses outils, sa mémoire et son ordinateur",
     "yesToolsHint": "Les mêmes permissions que dans felis",
-    "yesArtifacts": "Artefacts",
+    "yesArtifacts": "Créations",
     "yesArtifactsHint": "Il les crée et t’envoie le lien pour les ouvrir dans felis",
     "noInteractive": "Interfaces interactives",
     "noInteractiveHint": "Formulaires et choix deviennent des questions en texte",
@@ -334,7 +334,7 @@
     "connect": "Connecter",
     "connecting": "Connexion…",
     "linked": "C’est relié : « {{name}} » te répond maintenant.",
-    "failed": "La connexion n’a pas pu démarrer : vérifie le jeton dans les paramètres Gateway ou sur la page État.",
+    "failed": "La connexion n’a pas pu démarrer : vérifie le jeton dans Réglages › Messageries ou sur la page État.",
     "gone": "Cette connexion a été supprimée."
   }
 }

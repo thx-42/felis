@@ -114,7 +114,6 @@ function DesktopBody({
   nav,
   layout,
   grid,
-  onGrid,
   inbox,
 }: {
   workspaceId: string;
@@ -122,7 +121,6 @@ function DesktopBody({
   nav: CodeNav;
   layout: PaneLayout;
   grid: boolean;
-  onGrid: (on: boolean) => void;
   inbox: ReturnType<typeof createComposerInbox>;
 }) {
   const { t } = useTranslation("projects");
@@ -145,20 +143,6 @@ function DesktopBody({
       />
       {grid ? (
         <div className="m-code-gridpane">
-          <div className="m-flx m-code-gridbar">
-            <ToolButtons
-              tree={layout.tree}
-              onTool={(kind) => layout.tool(kind)}
-            />
-            <span className="m-gr" />
-            <button
-              type="button"
-              className="m-bt m-sm"
-              onClick={() => onGrid(false)}
-            >
-              {t("code.atelier")}
-            </button>
-          </div>
           <div className="m-code-gridwrap">
             <PaneGrid
               layout={layout}
@@ -228,7 +212,6 @@ function DesktopFrame({
           nav={nav}
           layout={layout}
           grid={grid}
-          onGrid={setGrid}
           inbox={inbox}
         />
       </Studio>

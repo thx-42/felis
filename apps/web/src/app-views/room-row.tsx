@@ -97,7 +97,9 @@ function RoomLink({
     >
       {desktop ? (
         <>
-          <span className="m-h">#</span>
+          <span className="m-h" aria-hidden="true">
+            #
+          </span>
           <span className="min-w-0 flex-1 truncate">
             {room.name ?? t("unnamed")}
           </span>

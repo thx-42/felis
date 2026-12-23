@@ -11,7 +11,7 @@
     "me": "Moi"
   },
   "user": {
-    "settings": "Paramètres"
+    "settings": "Réglages"
   },
   "tabStrip": {
     "label": "Onglets ouverts",
@@ -41,14 +41,14 @@
       "projects": "Projets",
       "tasks": "Tâches",
       "agenda": "Agenda",
-      "artifacts": "Artefacts",
+      "artifacts": "Créations",
       "notes": "Notes"
     },
     "crumbs": {
       "dms": "Messages privés",
       "agents": "Agents",
       "messages": "Messages",
-      "settings": "Paramètres"
+      "settings": "Réglages"
     },
     "keywords": {
       "projects": "dépôts code environnements",
@@ -79,7 +79,7 @@
     },
     "reviewing": "Fait le point"
   },
-  "dockerMissing": "Docker est absent ou arrêté sur cette machine : les computers des agents et certains projets ne marcheront pas tant qu’il n’est pas lancé.",
+  "dockerMissing": "Docker est absent ou arrêté sur cette machine : les ordinateurs des agents et certains projets ne marcheront pas tant qu’il n’est pas lancé.",
   "desktopIntegration": {
     "text": "Felis n’est pas installé sur cet ordinateur : il n’apparaît pas dans le menu des applications et n’a pas son icône dans la barre des tâches.",
     "install": "Installer",

@@ -11,8 +11,8 @@
   "workspace": {
     "localeLabel": "Langue",
     "timezoneLabel": "Fuseau horaire",
-    "nameLabel": "Nom du workspace",
-    "photo": "Photo du workspace"
+    "nameLabel": "Nom de l’espace",
+    "photo": "Photo de l’espace"
   },
   "agent": {
     "title": "Un nouvel agent",
@@ -22,7 +22,7 @@
     "kind": {
       "label": "Quel genre d’agent ?",
       "workspace": {
-        "title": "Du workspace",
+        "title": "De l’espace",
         "text": "Au service de toute l’équipe"
       },
       "personal": {
@@ -47,10 +47,10 @@
     "workspace": "Voici {{workspace}}, ton espace de travail. Tu y entres d’un clic.",
     "add-workspace": "Quand tu voudras travailler à plusieurs, crée un espace de travail ici. Ou demande-le-moi.",
     "rooms": "Les salons : on y parle à plusieurs, humains et agents. Mentionne un agent avec @ pour qu’il s’en charge.",
-    "tools": "Donne un objectif : les agents le découpent en tâches et avancent seuls. L’agenda et la bibliothèque gardent le reste.",
+    "tools": "Donne un objectif : les agents le découpent en tâches et avancent seuls. L’agenda et les fichiers gardent le reste.",
     "team": "L’équipe : crée d’autres agents, donne-leur des rôles et un chef.",
-    "workspace-settings": "Les paramètres : fournisseurs d’IA, ordinateurs pour tes agents, outils, capteurs.",
-    "account": "Tes paramètres : fournisseurs d’IA, ordinateurs pour tes agents, outils.",
+    "workspace-settings": "Les réglages : fournisseurs d’IA, ordinateurs pour tes agents, outils, sources.",
+    "account": "Tes réglages : fournisseurs d’IA, ordinateurs pour tes agents, outils.",
     "composer": "Et pour tout le reste, demande-moi : je connais Felis par cœur, et je t’emmène au bon endroit."
   },
   "providers": {
@@ -86,7 +86,7 @@
     "testFailed": "Le test de la clé a échoué. Vérifie-la puis réessaie.",
     "testing": "Test en cours…",
     "submit": "Tester et enregistrer",
-    "missingWorkspace": "Workspace introuvable. Reviens à l’étape précédente.",
+    "missingWorkspace": "Espace introuvable. Reviens à l’étape précédente.",
     "back": "Retour aux fournisseurs",
     "existing": "Tes fournisseurs",
     "loadFailed": "La liste des fournisseurs n’a pas pu être chargée.",

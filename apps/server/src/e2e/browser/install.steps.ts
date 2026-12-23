@@ -91,7 +91,7 @@ export async function createFirstAgent(
     chunks: ["Voici ce que je propose."],
     tool: { name: "propose_profile", input: identityOf(who) },
   });
-  await page.getByLabel("Voyages et démarches").check();
+  await page.getByRole("checkbox", { name: /Voyages et démarches/ }).click();
   await shot(page, "03-birth-question");
   await write(page, "Et mes factures.");
   const card = page.getByRole("form", { name: "Profil proposé" });
