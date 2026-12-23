@@ -159,6 +159,7 @@ async function summarizeOne(
       instructions: translate(locale, "runs:model.idleReview.summarize"),
       message: transcriptOf(deps.db, workspaceId, input.msgs),
       schema: idleSummarySchema,
+      small: true,
       locale,
       signal: AbortSignal.timeout(90_000),
     }),

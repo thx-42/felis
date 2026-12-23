@@ -8,6 +8,7 @@ export * from "./agent.ts";
 export * from "./agent-change.ts";
 export * from "./agent-hierarchy.ts";
 export * from "./agent-talk.ts";
+export * from "./ai-settings.ts";
 export * from "./appearance.ts";
 export * from "./artifact.ts";
 export * from "./board.ts";

@@ -1,6 +1,6 @@
 import { and, eq } from "drizzle-orm";
 import { homeOf } from "../agents/seat.ts";
-import { provider } from "../db/schema.ts";
+import { provider, run } from "../db/schema.ts";
 import { AppError } from "../errors.ts";
 import { forRequester, mayTalk } from "../permissions/requester.ts";
 import { requesterOf } from "../roles/requester-of.ts";
@@ -8,6 +8,7 @@ import { runClaude } from "./claude-run.ts";
 import { runCodex } from "./codex-run.ts";
 import type { ExecuteDeps, Job } from "./execute.ts";
 import { type LoopEnd, runLoop } from "./loop.ts";
+import { markFull, saysFull, untouched } from "./relay.ts";
 import { runFileOf } from "./responder.ts";
 
 /** The provider preset the agent answers with, if its provider still exists. */
@@ -45,7 +46,7 @@ export async function runAgent(
   return forRequester(requester, () => runWith(deps, job, signal, answer));
 }
 
-async function runWith(
+async function answerWith(
   deps: ExecuteDeps,
   job: Job,
   signal: AbortSignal,
@@ -55,4 +56,36 @@ async function runWith(
   if (preset === "chatgpt") return runCodex(deps, job, signal, answer);
   if (preset === "claude") return runClaude(deps, job, signal, answer);
   return runLoop(deps, job, signal, answer);
+}
+
+/** Answers, and starts over with the next account when one says it is full. */
+async function runWith(
+  deps: ExecuteDeps,
+  job: Job,
+  signal: AbortSignal,
+  answer: string | undefined,
+  tried: readonly string[] = [],
+): Promise<LoopEnd> {
+  try {
+    return await answerWith(deps, job, signal, answer);
+  } catch (error) {
+    if (signal.aborted || !saysFull(error)) throw error;
+    const full = deps.db
+      .select({ id: provider.id, name: provider.name })
+      .from(run)
+      .innerJoin(provider, eq(provider.id, run.providerId))
+      .where(eq(run.id, job.runId))
+      .get();
+    if (!full) throw error;
+    markFull(full.id);
+    if (!untouched(deps.db, job.runId)) throw error;
+    const next = (await runFileOf(deps.db, job)).header.provider;
+    const past = [...tried, full.name];
+    if (past.includes(next)) throw error;
+    deps.logger?.info(
+      { runId: job.runId, from: full.name, to: next },
+      "account full: another one answers",
+    );
+    return runWith(deps, job, signal, answer, past);
+  }
 }

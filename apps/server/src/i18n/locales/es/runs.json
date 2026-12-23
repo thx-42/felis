@@ -72,7 +72,8 @@
     "talkRefused": "Tu rol no te permite hablar con este agente. Pide al propietario del workspace que cambie tu rol.",
     "roleDecidesOwner": "Esta solicitud espera el visto bueno de quienes gestionan el workspace: solo ellos pueden decidirla.",
     "alreadyVoted": "Ya respondiste a esta solicitud.",
-    "askExpired": "Esta solicitud ha caducado: nadie respondió en 7 días, queda rechazada."
+    "askExpired": "Esta solicitud ha caducado: nadie respondió en 7 días, queda rechazada.",
+    "agentCap": "El agente ha alcanzado su límite del mes ({{cap}} tokens). Auméntalo en Ajustes › Proveedores de IA › Modelos o espera al mes que viene."
   },
   "model": {
     "skippedAnswer": "La persona omitió tu pregunta sin responder. Continúa sin su respuesta o hazlo de otra forma.",

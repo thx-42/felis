@@ -5,6 +5,7 @@ import { useTranslation } from "react-i18next";
 import { ModelPicker } from "../agents/model-picker.tsx";
 import { i18n } from "../i18n/i18n.ts";
 import { ApiError, api } from "../lib/api.ts";
+import { useAiSettings } from "../settings/ai-queries.ts";
 import { KindChoice } from "./kind-choice.tsx";
 
 function failureText(failure: Error | null): string | undefined {
@@ -44,11 +45,12 @@ export function AgentSetup({
   onCancel?: (() => void) | undefined;
 }) {
   const { t } = useTranslation("onboarding");
-  const [choice, setChoice] = useState({
-    provider: "",
-    model: "",
-    personal: personalOnly,
-  });
+  const preferred = useAiSettings(workspaceId).data?.settings.defaultModel;
+  const [picked, setPicked] = useState<{ provider: string; model: string }>();
+  const [personal, setPersonal] = useState(personalOnly);
+  // The space's own choice, until someone picks another.
+  const model = picked ?? preferred ?? { provider: "", model: "" };
+  const choice = { ...model, personal };
   const birth = useBirth(workspaceId, onBorn);
   const body = birthSchema.safeParse(choice);
   const error = failureText(birth.error);
@@ -56,17 +58,14 @@ export function AgentSetup({
     <div className="m-form">
       <p className="t3 text-sm">{t("agent.next")}</p>
       {personalOnly ? null : (
-        <KindChoice
-          personal={choice.personal}
-          onChange={(personal) => setChoice((now) => ({ ...now, personal }))}
-        />
+        <KindChoice personal={choice.personal} onChange={setPersonal} />
       )}
       <div className="grid gap-3 sm:grid-cols-2">
         <ModelPicker
           workspaceId={workspaceId}
           provider={choice.provider}
           model={choice.model}
-          onChange={(patch) => setChoice((now) => ({ ...now, ...patch }))}
+          onChange={(patch) => setPicked({ ...model, ...patch })}
         />
       </div>
       {error === undefined ? null : (

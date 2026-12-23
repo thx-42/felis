@@ -72,7 +72,8 @@
     "talkRefused": "Your role does not let you talk to this agent. Ask the workspace owner to change your role.",
     "roleDecidesOwner": "This request waits for a yes from those who manage the workspace: only they can decide it.",
     "alreadyVoted": "You already answered this request.",
-    "askExpired": "This request has expired: nobody answered it within 7 days, so it is refused."
+    "askExpired": "This request has expired: nobody answered it within 7 days, so it is refused.",
+    "agentCap": "The agent reached its monthly limit ({{cap}} tokens). Raise it in Settings › AI providers › Models, or wait until next month."
   },
   "model": {
     "skippedAnswer": "The human skipped your question without answering. Continue without their answer, or do it another way.",

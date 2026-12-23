@@ -6,6 +6,7 @@ import { ModelIcon } from "../models/model-label.tsx";
 import { prettyModel } from "../models/model-name.ts";
 import { providerBrand } from "../models/provider-brand.ts";
 import { useModels, useProviders } from "../onboarding/queries.ts";
+import { useAiSettings } from "../settings/ai-queries.ts";
 import { Select, type SelectOption } from "../ui/select.tsx";
 
 /** Readable names; the exact id when two would read the same. */
@@ -37,13 +38,17 @@ type PickerProps = {
 };
 
 /** What can be picked in a workspace: its providers, then the models of the chosen one. */
-function useChoices(workspaceId: string, provider: string) {
+function useChoices(workspaceId: string, provider: string, model: string) {
   const { t } = useTranslation("agents");
   const providers = useProviders(workspaceId);
   const list = providers.data ?? [];
   // The agent file names its provider; the models route takes its id.
   const chosen = list.find((entry) => entry.name === provider);
   const models = useModels(chosen?.id);
+  const hidden = useAiSettings(workspaceId).data?.settings.hiddenModels ?? [];
+  const isHidden = (id: string) =>
+    id !== model &&
+    hidden.some((one) => one.provider === provider && one.model === id);
   const isPlan = (entry: Provider) => providerBrand(entry.preset).subscription;
   return {
     providers: [
@@ -54,7 +59,9 @@ function useChoices(workspaceId: string, provider: string) {
         .filter(isPlan)
         .map((entry) => providerOption(entry, t("model.subscriptions"))),
     ],
-    models: optionLabels(models.data?.models ?? []).map(([id, label]) => ({
+    models: optionLabels(
+      (models.data?.models ?? []).filter((id) => !isHidden(id)),
+    ).map(([id, label]) => ({
       id,
       label,
       icon: <ModelIcon model={id} />,
@@ -122,7 +129,7 @@ function Trouble({ text }: { text: string }) {
 /** The provider and model an agent file names, as two fields. */
 export function ModelPicker({ workspaceId, ...props }: PickerProps) {
   const { t } = useTranslation("agents");
-  const choices = useChoices(workspaceId, props.provider);
+  const choices = useChoices(workspaceId, props.provider, props.model);
   return (
     <>
       <ProviderSelect choices={choices} {...props} />
@@ -139,7 +146,7 @@ export function ModelPicker({ workspaceId, ...props }: PickerProps) {
 /** The same two choices, as lines of a settings page. */
 export function ModelRows({ workspaceId, ...props }: PickerProps) {
   const { t } = useTranslation("agents");
-  const choices = useChoices(workspaceId, props.provider);
+  const choices = useChoices(workspaceId, props.provider, props.model);
   return (
     <>
       <Row

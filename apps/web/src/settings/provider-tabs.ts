@@ -4,6 +4,7 @@ import { z } from "zod";
 export const providerTabs = [
   "usage",
   "accounts",
+  "models",
   "machines",
   "search",
 ] as const;

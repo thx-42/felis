@@ -72,7 +72,8 @@
     "talkRefused": "Deine Rolle erlaubt dir nicht, mit diesem Agenten zu sprechen. Bitte den Eigentümer des Workspace, deine Rolle zu ändern.",
     "roleDecidesOwner": "Diese Anfrage wartet auf die Zustimmung derer, die den Workspace verwalten: Nur sie können sie entscheiden.",
     "alreadyVoted": "Du hast diese Anfrage bereits beantwortet.",
-    "askExpired": "Diese Anfrage ist abgelaufen: Niemand hat innerhalb von 7 Tagen geantwortet, sie ist abgelehnt."
+    "askExpired": "Diese Anfrage ist abgelaufen: Niemand hat innerhalb von 7 Tagen geantwortet, sie ist abgelehnt.",
+    "agentCap": "Der Agent hat sein Monatslimit erreicht ({{cap}} Token). Erhöhe es unter Einstellungen › KI-Anbieter › Modelle oder warte bis zum nächsten Monat."
   },
   "model": {
     "skippedAnswer": "Der Mensch hat deine Frage übersprungen, ohne zu antworten. Mach ohne die Antwort weiter oder mach es auf andere Weise.",

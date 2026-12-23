@@ -713,7 +713,8 @@
     "usage": "Consommation",
     "accounts": "Comptes",
     "machines": "Machines louées",
-    "search": "Recherche web"
+    "search": "Recherche web",
+    "models": "Modèles"
   },
   "usage": {
     "total": "Total",
@@ -887,5 +888,38 @@
     "machines": "Machines",
     "mac": "Cet ordinateur",
     "computers": "Ordinateurs des agents"
+  },
+  "relay": {
+    "title": "Si un compte est plein",
+    "choice": "Felis passe",
+    "next": "Au compte suivant",
+    "wait": "En attente",
+    "hint": "Les agents répondent avec le premier compte libre, dans cet ordre. La conversation lui est alors envoyée.",
+    "up": "Monter {{name}}",
+    "down": "Descendre {{name}}",
+    "model": "Modèle de {{name}}",
+    "remove": "Retirer {{name}}",
+    "add": "Ajouter un relais",
+    "none": "Ajoute un second compte pour pouvoir passer de l’un à l’autre."
+  },
+  "models": {
+    "defaults": "Par défaut",
+    "newAgents": "Conversation",
+    "newAgentsHint": "Le modèle de tout nouvel agent.",
+    "effort": "Réflexion",
+    "effortAuto": "Celle du modèle",
+    "small": "Petites tâches",
+    "smallHint": "Titres et résumés.",
+    "same": "Le même",
+    "other": "Un autre modèle",
+    "visible": "Visibles dans les menus",
+    "visibleHint": "Un modèle caché reste utilisé par les agents qui l’ont déjà.",
+    "limits": "Par agent, ce mois-ci",
+    "free": "Libre",
+    "medium": "Moyen, 20 M",
+    "light": "Petit, 5 M",
+    "custom": "{{tokens}}",
+    "used": "{{tokens}} jetons utilisés",
+    "limitsHint": "Une fois sa limite atteinte, l’agent finit sa réponse puis attend le mois suivant."
   }
 }

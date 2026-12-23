@@ -1,6 +1,7 @@
 import { useTranslation } from "react-i18next";
 import { SettingsPane } from "../manage/frame.tsx";
 import { AccountsPage } from "./accounts-page.tsx";
+import { ModelsPage } from "./models-page.tsx";
 import { ProviderTabs } from "./page-tabs.tsx";
 import type { ProviderTab } from "./provider-tabs.ts";
 import { UsagePage } from "./usage/usage-page.tsx";
@@ -39,6 +40,8 @@ export function ProvidersPage({
     >
       {tab === "accounts" ? (
         <AccountsPage workspaceId={workspaceId} />
+      ) : tab === "models" ? (
+        <ModelsPage workspaceId={workspaceId} />
       ) : tab === "machines" ? (
         <VmAccountsSection workspaceId={workspaceId} />
       ) : (

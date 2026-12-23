@@ -8,6 +8,7 @@ import { provider, workspace } from "../db/schema.ts";
 import { AppError } from "../errors.ts";
 import { translate } from "../i18n/i18n.ts";
 import { accountFor } from "../providers/account.ts";
+import { aiSettingsOf } from "../providers/ai-settings.ts";
 import { recordProviderUsage } from "../providers/token-cap.ts";
 import { claudeOptions } from "./claude-options.ts";
 import { followClaude } from "./claude-stream.ts";
@@ -40,6 +41,8 @@ export type ToollessAsk = {
   temperature?: number | undefined;
   /** With an API key, returns an answer that misses the schema instead of failing: the caller repairs it. */
   lenient?: boolean | undefined;
+  /** A title or a summary: the model the space chose for small tasks, if any. */
+  small?: boolean | undefined;
   /** With an API key, asks the model to answer without reasoning first. */
   quick?: boolean | undefined;
 };
@@ -63,21 +66,21 @@ async function askerOf(
   ask: ToollessAsk,
 ): Promise<Omit<Asker, "signal">> {
   const { header } = await readSeatFile(deps.db, ask.agentMemberId);
+  const home = homeOf(deps.db, ask.agentMemberId);
+  const small = ask.small ? aiSettingsOf(deps.db, home).smallTasks : null;
+  const { provider: name, model } = small ?? header;
   const source = deps.db
     .select()
     .from(provider)
-    .where(
-      and(
-        eq(provider.workspaceId, homeOf(deps.db, ask.agentMemberId)),
-        eq(provider.name, header.provider),
-      ),
-    )
+    .where(and(eq(provider.workspaceId, home), eq(provider.name, name)))
     .get();
   const place = deps.db
     .select({ timezone: workspace.timezone })
     .from(workspace)
     .where(eq(workspace.id, ask.workspaceId))
     .get();
+  // The account chosen for small tasks is gone: the agent's own does them.
+  if (!source && small) return askerOf(deps, { ...ask, small: false });
   if (!source || !place) {
     throw new AppError("UNKNOWN_PROVIDER", "runs:errors.providerGone", {
       params: { name: header.provider },
@@ -89,7 +92,7 @@ async function askerOf(
     // When nobody asked, a lent account is its owner's call.
     named: source,
     source: accountFor(deps.db, source, ask.userId),
-    model: header.model,
+    model,
     timeZone: place.timezone,
   };
 }

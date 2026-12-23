@@ -711,7 +711,8 @@
     "usage": "Verbrauch",
     "accounts": "Konten",
     "machines": "Gemietete Maschinen",
-    "search": "Websuche"
+    "search": "Websuche",
+    "models": "Modelle"
   },
   "usage": {
     "total": "Gesamt",
@@ -881,5 +882,38 @@
     "machines": "Maschinen",
     "mac": "Dieser Computer",
     "computers": "Computer der Agenten"
+  },
+  "relay": {
+    "title": "Wenn ein Konto voll ist",
+    "choice": "Felis wechselt",
+    "next": "Zum nächsten Konto",
+    "wait": "Wartet",
+    "hint": "Agenten antworten mit dem ersten freien Konto, in dieser Reihenfolge. Das Gespräch wird dann dorthin gesendet.",
+    "up": "{{name}} nach oben",
+    "down": "{{name}} nach unten",
+    "model": "Modell von {{name}}",
+    "remove": "{{name}} entfernen",
+    "add": "Ersatzkonto hinzufügen",
+    "none": "Füge ein zweites Konto hinzu, um wechseln zu können."
+  },
+  "models": {
+    "defaults": "Standard",
+    "newAgents": "Gespräch",
+    "newAgentsHint": "Das Modell jedes neuen Agenten.",
+    "effort": "Nachdenken",
+    "effortAuto": "Wie im Modell",
+    "small": "Kleine Aufgaben",
+    "smallHint": "Titel und Zusammenfassungen.",
+    "same": "Dasselbe",
+    "other": "Ein anderes Modell",
+    "visible": "In den Menüs sichtbar",
+    "visibleHint": "Ein ausgeblendetes Modell bleibt bei Agenten, die es schon haben.",
+    "limits": "Pro Agent, diesen Monat",
+    "free": "Frei",
+    "medium": "Mittel, 20 Mio.",
+    "light": "Klein, 5 Mio.",
+    "custom": "{{tokens}}",
+    "used": "{{tokens}} Token verbraucht",
+    "limitsHint": "Am Limit beendet der Agent seine Antwort und wartet dann auf den nächsten Monat."
   }
 }

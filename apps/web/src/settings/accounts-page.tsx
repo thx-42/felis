@@ -27,6 +27,7 @@ import { LentAccounts } from "./lent-accounts.tsx";
 import { monthTokens } from "./limits-model.ts";
 import { useProviderUsage } from "./limits-queries.ts";
 import { providerRows } from "./provider-rows.ts";
+import { RelaySection } from "./relay-section.tsx";
 import { useUsageReport } from "./usage/queries.ts";
 
 const keyIcon =
@@ -137,6 +138,10 @@ export function AccountsPage({ workspaceId }: { workspaceId: string }) {
           </div>
         )}
       </section>
+      <RelaySection
+        workspaceId={workspaceId}
+        providers={providers.data ?? []}
+      />
       <AddAccounts workspaceId={workspaceId} list={list} />
       <LentAccounts workspaceId={workspaceId} />
       {open === null ? null : (

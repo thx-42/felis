@@ -15,6 +15,7 @@ import { agent, channel, handle, member, provider } from "../db/schema.ts";
 import { AppError } from "../errors.ts";
 import { workspaceLocale } from "../i18n/workspace-locale.ts";
 import { followHeartbeat } from "../proactive/follow-heartbeat.ts";
+import { aiSettingsOf } from "../providers/ai-settings.ts";
 import { assertMayChangeAgent } from "../roles/role-guard.ts";
 import { agentFilePath, writeAgentFile } from "./agent-store.ts";
 import { changeAgentFile } from "./change-agent-file.ts";
@@ -135,6 +136,7 @@ async function writeAndInsert(
 
   const id = newId();
   const filePath = agentFilePath(dataDir, workspaceId, input.handle);
+  const effort = input.nascent && aiSettingsOf(db, workspaceId).defaultEffort;
   const file: AgentFile = {
     header: {
       handle: input.handle,
@@ -145,6 +147,7 @@ async function writeAndInsert(
       description: input.description,
       appearance: input.appearance,
       ...(input.nascent && { nascent: true }),
+      ...(effort && { effort }),
     },
     body: input.body,
   };

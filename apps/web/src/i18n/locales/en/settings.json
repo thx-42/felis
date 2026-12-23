@@ -711,7 +711,8 @@
     "usage": "Usage",
     "accounts": "Accounts",
     "machines": "Rented machines",
-    "search": "Web search"
+    "search": "Web search",
+    "models": "Models"
   },
   "usage": {
     "total": "Total",
@@ -881,5 +882,38 @@
     "machines": "Machines",
     "mac": "This computer",
     "computers": "Agents’ computers"
+  },
+  "relay": {
+    "title": "When an account is full",
+    "choice": "Felis moves",
+    "next": "To the next account",
+    "wait": "Waits",
+    "hint": "Agents answer with the first free account, in this order. The conversation is then sent to it.",
+    "up": "Move {{name}} up",
+    "down": "Move {{name}} down",
+    "model": "Model of {{name}}",
+    "remove": "Remove {{name}}",
+    "add": "Add a relay",
+    "none": "Add a second account to move from one to the other."
+  },
+  "models": {
+    "defaults": "By default",
+    "newAgents": "Conversation",
+    "newAgentsHint": "The model of every new agent.",
+    "effort": "Thinking",
+    "effortAuto": "The model’s own",
+    "small": "Small tasks",
+    "smallHint": "Titles and summaries.",
+    "same": "The same",
+    "other": "Another model",
+    "visible": "Shown in menus",
+    "visibleHint": "A hidden model stays in use by the agents that already have it.",
+    "limits": "By agent, this month",
+    "free": "Free",
+    "medium": "Medium, 20M",
+    "light": "Small, 5M",
+    "custom": "{{tokens}}",
+    "used": "{{tokens}} tokens used",
+    "limitsHint": "Once at its limit, an agent finishes its answer, then waits for the next month."
   }
 }

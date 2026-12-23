@@ -71,5 +71,18 @@ on(/^\/api\/agents\/[^/]+\/hierarchy$/, () => ({
   directLine: null,
   heartbeat: null,
   launchGoals: false,
+  lastWakeAt: null,
 }));
 on(/^\/api\/workspaces\/[^/]+\/agent-changes$/, () => ({ changes: [] }));
+on(/^\/api\/workspaces\/[^/]+\/ai-settings$/, () => ({
+  settings: {
+    relay: [],
+    defaultModel: null,
+    defaultEffort: null,
+    smallTasks: null,
+    hiddenModels: [],
+    agentCaps: {},
+  },
+  usedByAgent: {},
+  canEdit: false,
+}));

@@ -20,6 +20,7 @@ import type { GoalEngine } from "../goals/goal-engine.ts";
 import type { MacScreen } from "../mac/mac-screen.ts";
 import type { McpAccess, McpUnreachable } from "../mcp/agent-access.ts";
 import { accountFor, payerIn } from "../providers/account.ts";
+import { requireAgentAllowed } from "../providers/agent-cap.ts";
 import type { CodexPool } from "../providers/codex/pool.ts";
 import { apiKeyRefOf, conversationHeaders } from "../providers/presets.ts";
 import type { Pricing } from "../providers/pricing.ts";
@@ -110,6 +111,7 @@ export async function startRun(
     });
   }
   const source = accountFor(db, named, payerIn(db, job.threadId));
+  requireAgentAllowed(db, job.runId, job.agentMemberId);
   requireTurnAllowed(db, job.runId, named);
   db.update(run)
     .set({ providerId: named.id, model: modelId })

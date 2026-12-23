@@ -711,7 +711,8 @@
     "usage": "用量",
     "accounts": "账户",
     "machines": "租用机器",
-    "search": "网页搜索"
+    "search": "网页搜索",
+    "models": "模型"
   },
   "usage": {
     "total": "合计",
@@ -878,5 +879,38 @@
     "machines": "机器",
     "mac": "这台电脑",
     "computers": "代理的电脑"
+  },
+  "relay": {
+    "title": "当账户用满时",
+    "choice": "Felis 会",
+    "next": "换到下一个账户",
+    "wait": "等待",
+    "hint": "智能体按此顺序使用第一个可用账户回复，对话随之发送给它。",
+    "up": "上移 {{name}}",
+    "down": "下移 {{name}}",
+    "model": "{{name}} 的模型",
+    "remove": "移除 {{name}}",
+    "add": "添加接替账户",
+    "none": "再添加一个账户，才能在它们之间切换。"
+  },
+  "models": {
+    "defaults": "默认",
+    "newAgents": "对话",
+    "newAgentsHint": "每个新智能体使用的模型。",
+    "effort": "思考",
+    "effortAuto": "由模型决定",
+    "small": "小任务",
+    "smallHint": "标题和摘要。",
+    "same": "相同模型",
+    "other": "另一个模型",
+    "visible": "在菜单中显示",
+    "visibleHint": "隐藏的模型仍会被已在使用它的智能体使用。",
+    "limits": "按智能体，本月",
+    "free": "不限",
+    "medium": "中等，2000 万",
+    "light": "较少，500 万",
+    "custom": "{{tokens}}",
+    "used": "已用 {{tokens}} 个令牌",
+    "limitsHint": "达到上限后，智能体会完成当前回复，然后等到下个月。"
   }
 }

@@ -72,7 +72,8 @@
     "talkRefused": "Ton rôle ne te permet pas de parler à cet agent. Demande au propriétaire de l’espace de changer ton rôle.",
     "roleDecidesOwner": "Cette demande attend l’accord de ceux qui gèrent l’espace : seuls eux peuvent la trancher.",
     "alreadyVoted": "Tu as déjà donné ta réponse à cette demande.",
-    "askExpired": "Cette demande a expiré : personne n’y a répondu en 7 jours, elle est refusée."
+    "askExpired": "Cette demande a expiré : personne n’y a répondu en 7 jours, elle est refusée.",
+    "agentCap": "L’agent a atteint sa limite du mois ({{cap}} jetons). Augmente-la dans Réglages › Fournisseurs d’IA › Modèles, ou attends le mois prochain."
   },
   "model": {
     "skippedAnswer": "L’humain a passé ta question sans répondre. Continue sans sa réponse, ou fais autrement.",

@@ -715,7 +715,8 @@
     "usage": "Consumo",
     "accounts": "Cuentas",
     "machines": "Máquinas alquiladas",
-    "search": "Búsqueda web"
+    "search": "Búsqueda web",
+    "models": "Modelos"
   },
   "usage": {
     "total": "Total",
@@ -889,5 +890,38 @@
     "machines": "Máquinas",
     "mac": "Este ordenador",
     "computers": "Ordenadores de los agentes"
+  },
+  "relay": {
+    "title": "Si una cuenta está llena",
+    "choice": "Felis pasa",
+    "next": "A la cuenta siguiente",
+    "wait": "En espera",
+    "hint": "Los agentes responden con la primera cuenta libre, en este orden. La conversación se le envía entonces.",
+    "up": "Subir {{name}}",
+    "down": "Bajar {{name}}",
+    "model": "Modelo de {{name}}",
+    "remove": "Quitar {{name}}",
+    "add": "Añadir un relevo",
+    "none": "Añade una segunda cuenta para poder pasar de una a otra."
+  },
+  "models": {
+    "defaults": "Por defecto",
+    "newAgents": "Conversación",
+    "newAgentsHint": "El modelo de todo agente nuevo.",
+    "effort": "Reflexión",
+    "effortAuto": "La del modelo",
+    "small": "Tareas pequeñas",
+    "smallHint": "Títulos y resúmenes.",
+    "same": "El mismo",
+    "other": "Otro modelo",
+    "visible": "Visibles en los menús",
+    "visibleHint": "Un modelo oculto lo siguen usando los agentes que ya lo tienen.",
+    "limits": "Por agente, este mes",
+    "free": "Libre",
+    "medium": "Medio, 20 M",
+    "light": "Pequeño, 5 M",
+    "custom": "{{tokens}}",
+    "used": "{{tokens}} tokens usados",
+    "limitsHint": "Al llegar a su límite, el agente termina su respuesta y espera al mes siguiente."
   }
 }

@@ -711,7 +711,8 @@
     "usage": "使用量",
     "accounts": "アカウント",
     "machines": "レンタルマシン",
-    "search": "ウェブ検索"
+    "search": "ウェブ検索",
+    "models": "モデル"
   },
   "usage": {
     "total": "合計",
@@ -878,5 +879,38 @@
     "machines": "マシン",
     "mac": "このコンピューター",
     "computers": "エージェントの PC"
+  },
+  "relay": {
+    "title": "アカウントが上限に達したら",
+    "choice": "Felisの動き",
+    "next": "次のアカウントへ",
+    "wait": "待つ",
+    "hint": "エージェントは、この順番で最初に空いているアカウントを使って返事をします。会話はそのアカウントに送られます。",
+    "up": "{{name}}を上へ",
+    "down": "{{name}}を下へ",
+    "model": "{{name}}のモデル",
+    "remove": "{{name}}を外す",
+    "add": "引き継ぎ先を追加",
+    "none": "切り替えるには、2つ目のアカウントを追加してください。"
+  },
+  "models": {
+    "defaults": "既定",
+    "newAgents": "会話",
+    "newAgentsHint": "新しいエージェントのモデルです。",
+    "effort": "思考",
+    "effortAuto": "モデルに任せる",
+    "small": "小さな作業",
+    "smallHint": "タイトルと要約。",
+    "same": "同じモデル",
+    "other": "別のモデル",
+    "visible": "メニューに表示",
+    "visibleHint": "非表示のモデルも、すでに使っているエージェントでは引き続き使われます。",
+    "limits": "エージェント別（今月）",
+    "free": "制限なし",
+    "medium": "中：2,000万",
+    "light": "小：500万",
+    "custom": "{{tokens}}",
+    "used": "{{tokens}}トークン使用",
+    "limitsHint": "上限に達すると、返事を終えてから翌月まで待ちます。"
   }
 }
