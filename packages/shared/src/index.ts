@@ -11,6 +11,7 @@ export * from "./agent-talk.ts";
 export * from "./ai-settings.ts";
 export * from "./appearance.ts";
 export * from "./artifact.ts";
+export * from "./backup.ts";
 export * from "./board.ts";
 export * from "./card.ts";
 export * from "./chat.ts";

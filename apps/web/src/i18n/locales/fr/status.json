@@ -215,5 +215,26 @@
       "short": "La demande n’est pas valide.",
       "text": "La messagerie a refusé la demande de connexion. Vérifie les réglages de la connexion dans les réglages Gateway."
     }
+  },
+  "backups": {
+    "title": "Sauvegardes",
+    "last": "Dernière",
+    "none": "Aucune",
+    "checked": "Copiée et vérifiée",
+    "soon": "La première se fait dans l’heure.",
+    "failed": "La dernière tentative a échoué : vérifie la place libre. Felis réessaie chaque heure.",
+    "keep": "En garder",
+    "days_one": "{{count}} jour",
+    "days_many": "{{count}} jours",
+    "days_other": "{{count}} jours",
+    "export": "Exporter toutes mes données",
+    "open": "Exporter",
+    "what": "Un seul fichier chiffré : conversations, fichiers, réglages et mots de passe. Il n’emporte pas ce qui est sur les ordinateurs de tes agents. Pour le remettre ailleurs : pnpm admin:restore.",
+    "passphrase": "Phrase secrète du fichier",
+    "passphraseHint": "12 caractères au moins. Garde-la bien : sans elle, personne ne peut rouvrir ce fichier, felis non plus.",
+    "password": "Ton mot de passe felis",
+    "code": "Code de ton application",
+    "preparing": "Préparation…",
+    "go": "Télécharger"
   }
 }

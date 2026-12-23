@@ -217,9 +217,14 @@ function testStack(options: AppOptions, db: Database, dataDir: string) {
   };
 }
 
+const instanceServices = (
+  { reset, backups }: AppOptions,
+  deps: { db: Database; dataDir: string },
+) => ({ reset: reset?.(deps), backups: backups?.(deps) });
+
 /** A real server on a temporary database, with the first account signed in. */
 export async function createSignedInApp(options: AppOptions = {}) {
-  const { logger, mount, preview, reset, ...stackOptions } = options;
+  const { logger, mount, preview, ...stackOptions } = options;
   const database = await createTestDatabase();
   const dataDir = await mkdtemp(join(tmpdir(), "felis-data-"));
   const { db } = database;
@@ -260,7 +265,7 @@ export async function createSignedInApp(options: AppOptions = {}) {
       googleFetch: options.googleFetch,
       webSearchKeyCheck: options.webSearchKeyCheck,
       preview,
-      reset: reset?.({ db, dataDir }),
+      ...instanceServices(options, { db, dataDir }),
     },
   });
   const browsers = await signedInBrowsers(app, db, { setup, auth });

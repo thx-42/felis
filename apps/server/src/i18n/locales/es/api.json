@@ -105,7 +105,14 @@
     "cardHasAccount": "Esta persona ya tiene una cuenta de felis: entra con ella, no con un código.",
     "cardNotPerson": "Solo la ficha de una persona puede conectarse a un agente, no la de una empresa.",
     "cardConnectPrivate": "Esta ficha es privada de un miembro: conectarla mostraría sus notas a la persona. Añádela como miembro desde Ajustes › Miembros.",
-    "ingestionAdminOnly": "Solo los administradores del espacio cambian cómo se clasifican los archivos."
+    "ingestionAdminOnly": "Solo los administradores del espacio cambian cómo se clasifican los archivos.",
+    "backupDamaged": "Una copia de tus datos está dañada: felis no la ha guardado. Inténtalo de nuevo; si continúa, revisa el disco de esta máquina.",
+    "backupNoRoom": "No hay espacio en el disco para una copia de seguridad: libera espacio e inténtalo de nuevo.",
+    "backupLinkUsed": "Este enlace de exportación ya se usó o ha caducado: vuelve a elegir «Exportar».",
+    "backupUnknownFile": "Este archivo no es una exportación de felis.",
+    "backupNotOpened": "Este archivo no se abre: la frase secreta no es correcta o el archivo está dañado.",
+    "backupDataNotEmpty": "La carpeta {{path}} ya contiene datos: solo se restaura en una carpeta vacía.",
+    "backupOtherKey": "FELIS_VAULT_KEY no es la clave de esta copia: quita esa variable o vuelve a poner la clave anterior."
   },
   "board": {
     "defaultName": "General",
@@ -162,5 +169,10 @@
       "key": "Qué es",
       "fromKnowledge": "Conocimientos del agente"
     }
+  },
+  "restore": {
+    "passphrase": "Frase secreta de la exportación: ",
+    "noFile": "Indica el archivo: pnpm admin:restore <archivo.felis>",
+    "done": "Tus datos han vuelto. Inicia felis como siempre.\n"
   }
 }

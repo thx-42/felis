@@ -4,6 +4,7 @@ import { useEffect, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { setupStatus } from "./actions.ts";
 import { AuthLayout } from "./auth-layout.tsx";
+import { LoginHelp } from "./login-help.tsx";
 import type { SecondFactorMethod } from "./password-actions.ts";
 import { PasswordSignIn, SecondFactorStep } from "./password-sign-in.tsx";
 
@@ -12,6 +13,7 @@ export function LoginPage({ redirect }: { redirect: string | undefined }) {
   const [installed, setInstalled] = useState<boolean>();
   const [checkFailed, setCheckFailed] = useState(false);
   const [methods, setMethods] = useState<SecondFactorMethod[]>();
+  const [helping, setHelping] = useState(false);
 
   useEffect(() => {
     let active = true;
@@ -26,6 +28,8 @@ export function LoginPage({ redirect }: { redirect: string | undefined }) {
       active = false;
     };
   }, []);
+
+  if (helping) return <LoginHelp onBack={() => setHelping(false)} />;
 
   if (methods !== undefined) {
     return (
@@ -67,7 +71,16 @@ export function LoginPage({ redirect }: { redirect: string | undefined }) {
         </p>
       ) : null}
       {installed === false ? null : (
-        <PasswordSignIn onSecondFactor={setMethods} redirect={redirect} />
+        <>
+          <PasswordSignIn onSecondFactor={setMethods} redirect={redirect} />
+          <button
+            type="button"
+            className="m-lk2 self-center"
+            onClick={() => setHelping(true)}
+          >
+            {t("help.open")}
+          </button>
+        </>
       )}
     </AuthLayout>
   );

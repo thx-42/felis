@@ -5619,3 +5619,45 @@ de suite et envoie les changements l’un après l’autre.
   « Réglages › … » pour tous les chemins. Les noms techniques lus par les modèles ne changent pas.
 - Ce que la maquette montre et que le serveur ne sait pas faire n’est pas affiché : la liste est
   dans `docs/tranches/35.md`.
+
+## D-400 — Limites, relais et garde-fous des modèles (2026-12-23)
+
+- **Plafond de dépense** : par espace et par mois, calculé avec les prix publics. Atteint, les appels
+  payés au jeton sont refusés ; les abonnements continuent. Un seuil prévient avant.
+- **Garde-fous** : le même appel d’outil répété est refusé à 6, et le tour s’arrête à 10. Le nombre
+  de tours entre agents et de sous-agents en même temps se règle par espace.
+- **Compte plein** : un message en attente passe au compte suivant choisi dans l’espace. Chaque compte
+  n’est essayé qu’une fois par tour, donc aucune boucle quand tous sont pleins.
+
+## D-401 — Essai à blanc d’un automatisme (2026-12-23)
+
+- Un essai à blanc n’a que les outils d’une **liste blanche** qui lisent. Un outil nouveau n’y entre
+  donc jamais tout seul.
+- Heures de calme : un automatisme prévu pendant ces heures glisse à leur fin.
+- La corbeille des notes se vide après 30 jours, comptés à partir du premier passage qui la voit.
+
+## D-402 — Import de mots de passe (2026-12-23)
+
+- L’export CSV d’un autre gestionnaire est lu **dans le navigateur** (`papaparse`, MIT) : le fichier
+  n’est jamais envoyé, seulement les éléments choisis, par la route habituelle du coffre-fort.
+
+## D-403 — Sauvegardes de l’instance (2026-12-23)
+
+- Chaque nuit, felis copie sa base (copie en ligne de SQLite, vérifiée par `quick_check`) et ses
+  fichiers dans `backups/`, à côté des données. Un même contenu n’y est qu’une fois. On garde 7 ou
+  30 jours, jamais moins que la dernière. Une nuit manquée est rattrapée dans la journée.
+- Ces copies protègent d’une erreur, pas de la perte de la machine : pour cela, il y a **l’export**.
+  L’administrateur redonne son mot de passe (et son code s’il en a un), puis choisit une phrase
+  secrète. Le fichier est chiffré (scrypt, AES-256-GCM) et contient la clé du coffre-fort. felis ne
+  garde pas la phrase ; le lien ne sert qu’une fois.
+- **Restaurer** se fait sur la machine, felis arrêté : `pnpm admin:restore <fichier>`. Tout est
+  déchiffré et vérifié à part avant d’être mis en place, et seulement dans un dossier vide. Pas de
+  restauration par le web : une instance non installée n’a pas à accepter un gros fichier.
+- Les volumes Docker (ordinateurs des agents, projets) ne sont pas inclus : l’écran le dit.
+- Dépendance ajoutée : `tar-stream` (MIT).
+
+## D-404 — La passkey reste un second facteur (2026-12-23)
+
+- La maquette montrait « Entrer avec mon visage ». **D-205 est maintenue** : le mot de passe reste
+  obligatoire et la passkey vient ensuite. « Je n’y arrive pas » explique les codes de secours et la
+  commande de récupération ; pas de lien par e-mail, car felis n’en envoie pas.

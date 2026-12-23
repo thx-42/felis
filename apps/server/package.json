@@ -70,6 +70,7 @@
     "ssh2": "^1.17.0",
     "tailwindcss": "4.3.5",
     "talisman": "^1.1.6",
+    "tar-stream": "^3.3.0",
     "tesseract.js": "^7.0.0",
     "tsdav": "2.5.2",
     "turndown": "^7.2.5",
@@ -81,6 +82,7 @@
   },
   "scripts": {
     "dev": "FELIS_ORIGIN=${FELIS_ORIGIN:-http://localhost:5173} FELIS_PREVIEW_PORT=${FELIS_PREVIEW_PORT:-8787} node --watch src/main.ts",
+    "admin:restore": "node src/admin/restore.ts",
     "admin:recovery-link": "node src/admin/recovery-link.ts",
     "db:generate": "drizzle-kit generate",
     "typecheck": "tsc -p tsconfig.json"
@@ -96,6 +98,7 @@
     "@types/nodemailer": "^8.0.2",
     "@types/smtp-server": "^3.5.13",
     "@types/ssh2": "^1.15.6",
+    "@types/tar-stream": "^3.1.5",
     "@types/turndown": "^5.0.6",
     "@types/ws": "^8.18.2",
     "drizzle-kit": "^0.31.11",

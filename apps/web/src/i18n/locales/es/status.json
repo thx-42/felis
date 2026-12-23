@@ -215,5 +215,26 @@
       "short": "La solicitud no es válida.",
       "text": "La mensajería rechazó la solicitud de conexión. Revisa los ajustes de la conexión en los ajustes de Gateway."
     }
+  },
+  "backups": {
+    "title": "Copias de seguridad",
+    "last": "Última",
+    "none": "Ninguna",
+    "checked": "Copiada y comprobada",
+    "soon": "La primera se hará en la próxima hora.",
+    "failed": "El último intento falló: comprueba el espacio libre. Felis lo reintenta cada hora.",
+    "keep": "Conservar",
+    "days_one": "{{count}} día",
+    "days_many": "{{count}} días",
+    "days_other": "{{count}} días",
+    "export": "Exportar todos mis datos",
+    "open": "Exportar",
+    "what": "Un solo archivo cifrado: conversaciones, archivos, ajustes y contraseñas. No incluye lo que hay en los ordenadores de tus agentes. Para restaurarlo en otro sitio: pnpm admin:restore.",
+    "passphrase": "Frase secreta del archivo",
+    "passphraseHint": "Al menos 12 caracteres. Guárdala bien: sin ella nadie puede abrir este archivo, tampoco felis.",
+    "password": "Tu contraseña de felis",
+    "code": "Código de tu aplicación",
+    "preparing": "Preparando…",
+    "go": "Descargar"
   }
 }

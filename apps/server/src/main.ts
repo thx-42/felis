@@ -17,6 +17,7 @@ import { AppError } from "./errors.ts";
 import { createGatewayHooks, startGateway } from "./gateway/start.ts";
 import { translate } from "./i18n/i18n.ts";
 import { assertAddressFree } from "./instance/address.ts";
+import { instanceBackups } from "./instance/backup/instance-backups.ts";
 import { startHousekeeping } from "./instance/housekeeping.ts";
 import { nightlyReset, resetIfAsked } from "./instance/reset.ts";
 import { serverShutdown, stopOnSignals } from "./instance/stop-signals.ts";
@@ -68,9 +69,11 @@ try {
   let shutdown = async () => close();
   stopOnSignals(() => shutdown(), { logger });
   ensureLocalMachine(db, translate(defaultLocale, "machines:local.name"));
+  const key = await loadVaultKey({ vaultKey, dataDir });
+  const backups = instanceBackups({ dataDir, vaultKey: key, logger });
   const vault = createVault({
     db,
-    key: await loadVaultKey({ vaultKey, dataDir }),
+    key,
     registry,
   });
   importAgentSecrets(db, vault);
@@ -209,7 +212,7 @@ try {
   await sweepTemporary(db, runs);
   runs.recover();
   workflows.recover();
-  startHousekeeping({ runs, dataDir, logger });
+  startHousekeeping({ runs, dataDir, ...backups, logger });
   if (env.mcpRegistryUrl) {
     startRegistrySync(db, { baseUrl: env.mcpRegistryUrl, logger });
   }
@@ -246,6 +249,7 @@ try {
           vapid,
           modelFactory: apiKeyModel,
           artifactKey,
+          backups,
           preview: spawner?.preview,
           updates,
           gateway: started.gateway,

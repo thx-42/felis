@@ -215,5 +215,24 @@
       "short": "请求无效。",
       "text": "消息应用拒绝了连接请求。请在 Gateway 设置中检查连接设置。"
     }
+  },
+  "backups": {
+    "title": "备份",
+    "last": "最近一次",
+    "none": "无",
+    "checked": "已复制并检查",
+    "soon": "首次备份将在一小时内完成。",
+    "failed": "上次尝试失败：请检查可用空间。felis 每小时重试一次。",
+    "keep": "保留",
+    "days_other": "{{count}} 天",
+    "export": "导出我的全部数据",
+    "open": "导出",
+    "what": "一个加密文件：对话、文件、设置和密码。不包含智能体电脑上的内容。要在别处恢复：pnpm admin:restore。",
+    "passphrase": "文件密语",
+    "passphraseHint": "至少 12 个字符。请妥善保管：没有它，任何人（包括 felis）都无法再打开此文件。",
+    "password": "你的 felis 密码",
+    "code": "应用中的验证码",
+    "preparing": "准备中…",
+    "go": "下载"
   }
 }

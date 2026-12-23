@@ -7,6 +7,7 @@ import { Page, PageHead } from "../kit/page.tsx";
 import { ApiError } from "../lib/api.ts";
 import { SpacePage } from "../shell/space-page.tsx";
 import { LineIcon } from "../ui/line-icon.tsx";
+import { Backups } from "./backups.tsx";
 import { toneOf } from "./format.ts";
 import { useAskPersonal, useHealth, usePersonalAgent } from "./queries.ts";
 import { StatusGroups } from "./status-groups.tsx";
@@ -120,6 +121,7 @@ function StatusReport({
           asking={asking}
           onAsk={onAskItem}
         />
+        <Backups />
         <p className="m-hint2 m-sts-foot">{t("page.footnote")}</p>
       </div>
     </SpacePage>

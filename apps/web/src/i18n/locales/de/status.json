@@ -215,5 +215,25 @@
       "short": "Die Anfrage ist ungültig.",
       "text": "Der Messenger hat die Verbindungsanfrage abgelehnt. Prüfe die Einstellungen der Verbindung in den Gateway-Einstellungen."
     }
+  },
+  "backups": {
+    "title": "Sicherungen",
+    "last": "Letzte",
+    "none": "Keine",
+    "checked": "Kopiert und geprüft",
+    "soon": "Die erste entsteht innerhalb der nächsten Stunde.",
+    "failed": "Der letzte Versuch ist fehlgeschlagen: Prüfe den freien Speicherplatz. Felis versucht es jede Stunde erneut.",
+    "keep": "Behalten",
+    "days_one": "{{count}} Tag",
+    "days_other": "{{count}} Tage",
+    "export": "Alle meine Daten exportieren",
+    "open": "Exportieren",
+    "what": "Eine einzige verschlüsselte Datei: Unterhaltungen, Dateien, Einstellungen und Passwörter. Nicht enthalten ist, was auf den Computern deiner Agenten liegt. Anderswo zurückspielen: pnpm admin:restore.",
+    "passphrase": "Passphrase der Datei",
+    "passphraseHint": "Mindestens 12 Zeichen. Bewahre sie gut auf: Ohne sie öffnet niemand diese Datei, auch felis nicht.",
+    "password": "Dein felis-Passwort",
+    "code": "Code aus deiner App",
+    "preparing": "Wird vorbereitet…",
+    "go": "Herunterladen"
   }
 }

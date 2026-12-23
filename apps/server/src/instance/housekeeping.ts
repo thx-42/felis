@@ -7,10 +7,12 @@ const everyMs = 3_600_000;
 export function startHousekeeping({
   runs,
   dataDir,
+  backups,
   logger,
 }: {
   runs: { expireAsks(): void };
   dataDir: string;
+  backups: { runIfDue(): Promise<void> };
   logger: Pick<Logger, "warn">;
 }): void {
   const tidy = () => {
@@ -21,5 +23,11 @@ export function startHousekeeping({
     });
   };
   tidy();
-  setInterval(tidy, everyMs).unref();
+  setInterval(() => {
+    tidy();
+    // Never at start-up: the machine has enough to do.
+    backups.runIfDue().catch((err: unknown) => {
+      logger.warn({ err }, "Instance not backed up: next try in an hour");
+    });
+  }, everyMs).unref();
 }

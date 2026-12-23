@@ -8,6 +8,7 @@ import type { Database } from "../db/database.ts";
 import type { LiveHub } from "../devtools/live.ts";
 import { startDocumentReading } from "../documents/reading-agent.ts";
 import type { GatewayService } from "../gateway/types.ts";
+import type { InstanceBackups } from "../instance/backup/instance-backups.ts";
 import type { InstanceReset } from "../instance/reset.ts";
 import type { DevicePairing } from "../machines/device-pairing.ts";
 import type { MachineLinks } from "../machines/machine-links.ts";
@@ -143,6 +144,7 @@ export type ApiDeps = {
   gateway?: GatewayService | undefined;
   /** Erasing the whole instance: nightlies only. */
   reset?: InstanceReset | undefined;
+  backups?: InstanceBackups | undefined;
   /** A nightly's version: it alone serves the devtools (D-276). */
   devtools?: { version: string; live: LiveHub } | undefined;
   /** Public model prices for the usage report; tests pass one without network. */
