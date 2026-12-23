@@ -4,6 +4,11 @@ import { z } from "zod";
 export const agentTalksSearchSchema = z.object({
   thread: z.string().optional().catch(undefined),
 });
+/** `role`: the one open in the roles' tab. */
+export const teamSearchSchema = z.object({
+  tab: z.enum(["roles"]).optional().catch(undefined),
+  role: z.string().optional().catch(undefined),
+});
 export const workflowsSearchSchema = z.object({
   id: z.string().optional().catch(undefined),
 });
@@ -56,11 +61,8 @@ export const PeoplePage = lazy(() =>
     default: m.PeoplePage,
   })),
 );
-export const TeamFrame = lazy(() =>
-  import("./org/team-tabs.tsx").then((m) => ({ default: m.TeamFrame })),
-);
-export const TeamOrgPage = lazy(() =>
-  import("./org/team-tabs.tsx").then((m) => ({ default: m.TeamOrgPage })),
+export const TeamPage = lazy(() =>
+  import("./org/team-page.tsx").then((m) => ({ default: m.TeamPage })),
 );
 export const SafePage = lazy(() =>
   import("./safe/safe-page.tsx").then((m) => ({ default: m.SafePage })),

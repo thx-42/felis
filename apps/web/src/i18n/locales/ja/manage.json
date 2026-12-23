@@ -126,7 +126,7 @@
     "help": "ロールをドラッグすると順位が変わります。自分より上の相手は誰も変更できません。",
     "owner": "オーナー",
     "ownerHint": "{{name}}、全員の上",
-    "everyone": "全員",
+    "everyone": "ロールなし",
     "everyoneHint": "ロールのない人",
     "none": "ロールなし",
     "count_one": "{{count}}人",
@@ -134,7 +134,9 @@
     "led": "チーフは{{name}}",
     "up": "順位を1つ上げる",
     "down": "順位を1つ下げる",
-    "empty": "まだロールがありません。ロールは人間とエージェントに権限を与えたり、チームにしたりします。"
+    "empty": "まだロールがありません。ロールは人間とエージェントに権限を与えたり、チームにしたりします。",
+    "stairs": "権限の大きい順",
+    "who": "このロールの人"
   },
   "rights": {
     "title": "ワークスペースでの権限",
@@ -157,23 +159,14 @@
     }
   },
   "forThem": {
-    "title": "エージェントが彼らのためにできること",
-    "askHint": "「尋ねる」：エージェントはまずワークスペースの所有者に確認します。",
     "answer": {
-      "yes": "はい",
-      "ask": "尋ねる",
-      "no": "いいえ"
+      "y": "自由に",
+      "a": "許可を得て",
+      "n": "不可"
     },
     "scope": {
-      "all": "共有されているすべて",
-      "mine": "自分のもののみ"
-    },
-    "group": {
-      "talk": "会話",
-      "documents": "ドキュメント",
-      "organisation": "カレンダー、メール、リマインダー",
-      "actions": "操作",
-      "workspace": "ワークスペース"
+      "all": "共有文書すべて",
+      "mine": "自分の文書のみ"
     },
     "talk": "エージェントと話す",
     "others": "他の人の会話を見る",
@@ -192,7 +185,7 @@
     "vault": "金庫のパスワードを使う",
     "manage": "人、ロール、エージェントを管理する",
     "decide": {
-      "label": "確認が必要なとき：",
+      "label": "許可が必要なとき",
       "first": "最初に回答した人が決めます",
       "all": "全員が同意する必要があります（1人が拒否すれば十分です）"
     }
@@ -200,8 +193,9 @@
   "team": {
     "title": "チーム",
     "is": "このロールはチームです",
-    "hint": "チーフと、組織図の枠",
-    "busy": "{{name}}はすでにチーム「{{team}}」にいます"
+    "hint": "リーダーとエージェントがグループとして表示されます",
+    "busy": "{{name}}はすでにチーム「{{team}}」にいます",
+    "none": "先にエージェントへ付けてください。リーダーになります。"
   },
   "chief": {
     "label": "チーフ",
@@ -211,8 +205,8 @@
     "update": "チームのエージェントを変更",
     "delete": "チームのエージェントを削除",
     "power": {
-      "alone": "単独で",
-      "ask": "私の承認が必要",
+      "alone": "自由に",
+      "ask": "私の許可を得て",
       "no": "不可"
     },
     "others": "ほかのメンバーはエージェントの作成、変更、削除ができません。"
@@ -258,7 +252,8 @@
       "partner": "パートナー",
       "collaborator": "共同作業者",
       "client": "クライアント"
-    }
+    },
+    "from": "テンプレートから作る"
   },
   "deleteRole": {
     "title": "ロール「{{name}}」を削除しますか？",
@@ -413,5 +408,28 @@
       "documentKeptPrivate": "« {{name}} » を非公開で保存しました",
       "documentKeptShared": "« {{name}} » を共有ライブラリに入れました"
     }
+  },
+  "phrase": {
+    "main": "エージェントと話す：<talk>{{talk}}</talk>、読めるもの：<docScope>{{docScope}}</docScope>、予定表：<calendar>{{calendar}}</calendar>、メール送信：<mailsend>{{mailsend}}</mailsend>、支払い：<pay>{{pay}}</pay>、エージェントのパソコン：<computer>{{computer}}</computer>。",
+    "more": "文書：作成 <create>{{create}}</create>、メッセージアプリで受信 <receive>{{receive}}</receive>、外部へ送信 <send>{{send}}</send>、削除 <delete>{{delete}}</delete>。そのほか：他の人の会話を見る <others>{{others}}</others>、自分のメールを読ませる <mailread>{{mailread}}</mailread>、リマインダー <remind>{{remind}}</remind>、ネット検索 <web>{{web}}</web>、保管庫 <vault>{{vault}}</vault>、人とエージェントの管理 <manage>{{manage}}</manage>。",
+    "decide": "許可が必要なとき：<decide>{{decide}}</decide>。",
+    "chief": "<b>{{name}}</b> がチームを率います。エージェントの作成 <create>{{create}}</create>、変更 <update>{{update}}</update>、削除 <delete>{{delete}}</delete>。",
+    "owner": "何でもでき、このロールは変わりません。",
+    "everyone": "まだロールがありません。顔を押して付けられます。",
+    "hint": "言葉を押すと変更、顔を押すとできることが見られます。",
+    "all": "残りを見る",
+    "less": "閉じる"
+  },
+  "seen": {
+    "agent": "エージェント（全ロールの合計）",
+    "person": "メンバー（全ロールの合計）",
+    "you": "あなた（全ロールの合計）",
+    "close": "閉じる",
+    "y": "自由に",
+    "a": "先に確認",
+    "n": "できない",
+    "nothing": "なし",
+    "owner": "オーナーのロールは変わりません。",
+    "roles": "ロールは複数可。最もゆるい設定が優先されます。"
   }
 }

@@ -14,7 +14,7 @@ export function Sheet({
   onClose,
   children,
 }: {
-  /** Nothing to show when the content brings its own heading: then give a `label`. */
+  /** Nothing, or a field, when the content brings its own heading: then give a `label`. */
   title?: ReactNode;
   label?: string;
   wide?: boolean;

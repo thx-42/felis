@@ -251,14 +251,13 @@
     "empty": "Noch kein Thread. Erstelle einen in der linken Spalte."
   },
   "talks": {
-    "title": "Zwischen Agenten",
     "list": "Austausch zwischen Agenten",
     "empty": "Noch kein Austausch zwischen Agenten. Er erscheint hier, wenn ein Agent einen anderen fragt.",
-    "info": "Dieser Austausch",
-    "exchanges": "Austausche in Folge:",
+    "exchanges": "Nachrichten in Folge",
     "count": "{{count}}/{{max}}",
-    "between": "Zwischen {{first}} und {{second}}.",
-    "stop": "Austausch beenden"
+    "stop": "Austausch beenden",
+    "back": "Alle Gespräche",
+    "limit": "Nach {{max}} Nachrichten ohne dich hören sie auf. Schreib ihnen, damit sie weitermachen."
   },
   "org": {
     "title": "Organigramm",
@@ -304,13 +303,7 @@
     "sole": "schreibt dir als Einzige/r",
     "group": {
       "title": "Gruppe",
-      "name": "Name",
-      "color": "Farbe",
-      "chief": "Chef",
-      "empty": "Zieh Agenten hierher. Der erste wird Chef.",
       "delete": "Gruppe löschen",
-      "makeChief": "♛ Chef",
-      "all": "Alle Einstellungen",
       "deleteConfirm": "Gruppe „{{name}}“ löschen?"
     },
     "colors": {
@@ -857,5 +850,62 @@
     "pickImage": "Klicke, um ein Bild von deinem Computer zu wählen.",
     "otherEmoji": "Ein anderes Emoji",
     "background": "Hintergrundfarbe"
+  },
+  "team": {
+    "tabs": {
+      "agents": "Agenten",
+      "roles": "Rollen",
+      "talks": "Zwischen Agenten"
+    },
+    "agent": "Agent",
+    "firstLeads": "Wer zuerst gewählt wird, führt die Gruppe.",
+    "leads": "<b>{{chief}}</b> führt {{others}}.",
+    "alone": "<b>{{chief}}</b> führt die Gruppe, noch allein.",
+    "leadsShort": "<b>{{chief}}</b> führt {{others}}",
+    "aloneShort": "<b>{{chief}}</b>, Leitung",
+    "empty": "Niemand. Füge einen Agenten hinzu, er führt dann.",
+    "under": "Unter {{name}}",
+    "whoNext": "Wer übernimmt von {{name}}?",
+    "keep": "{{name}} behalten",
+    "makeChief": "Zur Leitung machen",
+    "open": "Sein Platz",
+    "remove": "Entfernen",
+    "needsChief": "Eine Gruppe behält immer eine Leitung: Füge einen Agenten hinzu oder lösche die Gruppe.",
+    "chiefName": "{{name}}, Leitung",
+    "pressFace": "Tippe auf ein Gesicht, um es zur Leitung zu machen oder zu entfernen.",
+    "add": "Hinzufügen",
+    "addName": "{{name}} hinzufügen",
+    "create": "Gruppe erstellen",
+    "groupName": "Name der Gruppe",
+    "noGroup": "Ohne Gruppe",
+    "answersTo": "Berichtet an",
+    "groupAnswersTo": "Die Gruppe berichtet an",
+    "chiefDecides": "Die Leitung von {{group}} führt ihn.",
+    "hours": "Zwischen",
+    "directHint": "Wen er im Notfall benachrichtigt.",
+    "looks": "Schaut von selbst nach",
+    "looksHint": "Regelmäßig prüft er, ob etwas zu tun ist.",
+    "profile": "Sein ganzes Profil",
+    "giveGoal": "Ein Ziel übergeben",
+    "goalHint": "{{name}} verteilt die Arbeit und berichtet.",
+    "rights": "Ihre Rechte",
+    "rightsHint": "Was Leitung und Mitglieder dürfen.",
+    "agentsStay": "Die Agenten bleiben.",
+    "top": "leitet den Bereich",
+    "personal": "{{name}}, dein persönlicher Agent, gehört zu keiner Gruppe.",
+    "search": "Einen Agenten suchen",
+    "searchHint": "Frei, beschäftigt, nach Aufgabe",
+    "together": "Zusammenarbeiten",
+    "togetherHint": "Direkte Leitungen, Änderungen der Leitungen",
+    "directLines": "Direkte Leitungen",
+    "callsIn": "Benachrichtigt im Notfall {{name}}",
+    "callsNobody": "Benachrichtigt niemand Bestimmten",
+    "noChange": "Noch keine Leitung hat etwas geändert.",
+    "proposes": {
+      "create": "{{chief}} möchte {{name}} erstellen.",
+      "update": "{{chief}} möchte {{name}} ändern.",
+      "retire": "{{chief}} möchte {{name}} entfernen."
+    },
+    "text": "Agenten, Gruppen und Rollen"
   }
 }

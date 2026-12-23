@@ -75,11 +75,14 @@ function firstInCharge(
 export function NewGoalDialog({
   workspaceId,
   card,
+  inCharge,
   onLaunched,
   onClose,
 }: {
   workspaceId: string;
   card?: CardDetail;
+  /** Who takes it, as the list of the form names them. */
+  inCharge?: string;
   onLaunched?: () => void;
   onClose: () => void;
 }) {
@@ -92,7 +95,7 @@ export function NewGoalDialog({
     objective: card?.description || (card?.title ?? ""),
     criteria: [criterion()],
     maxTurns: defaultGoalTurns,
-    inCharge: firstInCharge(card, options),
+    inCharge: inCharge ?? firstInCharge(card, options),
   }));
   const body = goalBody(form);
   const assignee = assigneeOf(form.inCharge);

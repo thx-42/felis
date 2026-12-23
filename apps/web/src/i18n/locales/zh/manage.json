@@ -126,7 +126,7 @@
     "help": "拖动角色可更改其等级。任何人都不能更改位于自己之上的成员。",
     "owner": "所有者",
     "ownerHint": "{{name}}，位于所有人之上",
-    "everyone": "所有人",
+    "everyone": "无角色",
     "everyoneHint": "没有角色的成员",
     "none": "无角色",
     "count_one": "{{count}} 名成员",
@@ -134,7 +134,9 @@
     "led": "由{{name}}负责",
     "up": "上移一级",
     "down": "下移一级",
-    "empty": "还没有角色。角色可以为人类和智能体授予权限，或让他们组成团队。"
+    "empty": "还没有角色。角色可以为人类和智能体授予权限，或让他们组成团队。",
+    "stairs": "按权限从大到小",
+    "who": "谁拥有此角色"
   },
   "rights": {
     "title": "在工作区中的权限",
@@ -157,23 +159,14 @@
     }
   },
   "forThem": {
-    "title": "智能体能为他们做什么",
-    "askHint": "“询问”：智能体会先询问工作区所有者。",
     "answer": {
-      "yes": "是",
-      "ask": "询问",
-      "no": "否"
+      "y": "自由",
+      "a": "经同意",
+      "n": "不可"
     },
     "scope": {
       "all": "所有共享文档",
-      "mine": "仅自己的"
-    },
-    "group": {
-      "talk": "交流",
-      "documents": "文档",
-      "organisation": "日历、邮件和提醒",
-      "actions": "操作",
-      "workspace": "工作区"
+      "mine": "仅自己的文档"
     },
     "talk": "与智能体交谈",
     "others": "查看他人的对话",
@@ -192,7 +185,7 @@
     "vault": "使用保险库中的密码",
     "manage": "管理人员、角色和智能体",
     "decide": {
-      "label": "需要征得同意时：",
+      "label": "需要询问时",
       "first": "第一个回答的人决定",
       "all": "所有人都必须同意（一人拒绝即可）"
     }
@@ -200,8 +193,9 @@
   "team": {
     "title": "团队",
     "is": "此角色是一个团队",
-    "hint": "有一名负责人，并在组织架构图中有一个框",
-    "busy": "{{name}}已在团队“{{team}}”中"
+    "hint": "组长和代理，显示为一个小组",
+    "busy": "{{name}}已在团队“{{team}}”中",
+    "none": "请先将此角色赋予一个代理：它将成为组长。"
   },
   "chief": {
     "label": "负责人",
@@ -211,9 +205,9 @@
     "update": "更改团队的智能体",
     "delete": "删除团队的智能体",
     "power": {
-      "alone": "自行决定",
-      "ask": "需我同意",
-      "no": "不可以"
+      "alone": "自由",
+      "ask": "经我同意",
+      "no": "不可"
     },
     "others": "其他成员不能创建、更改或删除任何智能体。"
   },
@@ -258,7 +252,8 @@
       "partner": "合作伙伴",
       "collaborator": "协作者",
       "client": "客户"
-    }
+    },
+    "from": "从模板开始"
   },
   "deleteRole": {
     "title": "删除角色“{{name}}”？",
@@ -413,5 +408,28 @@
       "documentKeptPrivate": "已私下保存 « {{name}} »",
       "documentKeptShared": "已将 « {{name}} » 放入共享资料库"
     }
+  },
+  "phrase": {
+    "main": "与代理交谈：<talk>{{talk}}</talk>，阅读：<docScope>{{docScope}}</docScope>，使用日程：<calendar>{{calendar}}</calendar>，发送邮件：<mailsend>{{mailsend}}</mailsend>，付款：<pay>{{pay}}</pay>，使用代理的电脑：<computer>{{computer}}</computer>。",
+    "more": "文档：创建 <create>{{create}}</create>，在聊天应用中接收 <receive>{{receive}}</receive>，发送到外部 <send>{{send}}</send>，删除 <delete>{{delete}}</delete>。此外：查看他人对话 <others>{{others}}</others>，读取自己的邮件 <mailread>{{mailread}}</mailread>，接收提醒 <remind>{{remind}}</remind>，上网搜索 <web>{{web}}</web>，使用保险库 <vault>{{vault}}</vault>，管理人员和代理 <manage>{{manage}}</manage>。",
+    "decide": "需要询问时，<decide>{{decide}}</decide>。",
+    "chief": "<b>{{name}}</b> 带领团队：创建代理 <create>{{create}}</create>，修改代理 <update>{{update}}</update>，删除代理 <delete>{{delete}}</delete>。",
+    "owner": "可以做任何事，并始终保留此角色。",
+    "everyone": "还没有角色。点按头像即可赋予。",
+    "hint": "点按词语可更改，点按头像可查看其权限。",
+    "all": "查看其余",
+    "less": "收起"
+  },
+  "seen": {
+    "agent": "代理，含其全部角色",
+    "person": "成员，含其全部角色",
+    "you": "你，含全部角色",
+    "close": "关闭",
+    "y": "可自行",
+    "a": "先询问",
+    "n": "不可以",
+    "nothing": "无",
+    "owner": "所有者始终保留其角色。",
+    "roles": "一个或多个角色，以最宽松的为准。"
   }
 }

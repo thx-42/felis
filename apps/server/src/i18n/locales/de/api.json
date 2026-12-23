@@ -62,6 +62,8 @@
     "orgLoop": "Dieser Agent steht bereits über diesem Vorgesetzten: Wähle einen anderen, um eine Schleife zu vermeiden.",
     "orgGroupUnknown": "Diese Gruppe existiert nicht mehr. Lade das Organigramm neu.",
     "orgGroupNameTaken": "Eine Rolle oder ein Team heißt bereits {{name}}: Wähle einen anderen Namen.",
+    "teamNeedsChief": "{{team}} hätte keinen Vorgesetzten mehr: Füge zuerst einen anderen Agenten hinzu oder lösche die Gruppe.",
+    "teamNeedsAgent": "Gib diese Rolle zuerst einem Agenten: Er wird der Vorgesetzte.",
     "orgChiefNotInGroup": "Der Vorgesetzte muss zur Gruppe gehören: Ziehe diesen Agenten zuerst in die Gruppe.",
     "boardAssigneeUnknown": "Diese zugewiesene Person gehört nicht zu diesem Workspace: Wähle stattdessen ein Mitglied oder eine Gruppe aus diesem Workspace.",
     "boardColumnNotEmpty": "Diese Spalte enthält noch Karten: Wähle eine andere Zielspalte oder verschiebe sie zuerst.",

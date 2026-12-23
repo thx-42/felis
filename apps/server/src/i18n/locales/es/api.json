@@ -62,6 +62,8 @@
     "orgLoop": "Este agente ya está por encima de ese jefe: elige otro para evitar un bucle.",
     "orgGroupUnknown": "Este grupo ya no existe. Recarga el organigrama.",
     "orgGroupNameTaken": "Ya existe un rol o un equipo llamado {{name}}: elige otro nombre.",
+    "teamNeedsChief": "{{team}} se quedaría sin jefe: añade antes otro agente o elimina el grupo.",
+    "teamNeedsAgent": "Da antes este rol a un agente: será el jefe.",
     "orgChiefNotInGroup": "El jefe debe pertenecer al grupo: primero arrastra este agente dentro.",
     "boardAssigneeUnknown": "Este responsable no pertenece a este espacio de trabajo: elige un miembro o un grupo que sí pertenezca.",
     "boardColumnNotEmpty": "Esta columna todavía tiene tarjetas: elige otra columna a la que moverlas o muévelas primero.",

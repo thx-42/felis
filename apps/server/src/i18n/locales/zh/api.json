@@ -62,6 +62,8 @@
     "orgLoop": "此代理已位于该主管之上：请选择其他代理以避免循环。",
     "orgGroupUnknown": "此组已不存在。请重新加载组织架构图。",
     "orgGroupNameTaken": "已存在名为 {{name}} 的角色或团队：请选择其他名称。",
+    "teamNeedsChief": "{{team}} 将没有主管：请先添加另一个代理，或删除该组。",
+    "teamNeedsAgent": "请先将此角色赋予一个代理：它将成为主管。",
     "orgChiefNotInGroup": "主管必须属于该组：请先将此代理拖入其中。",
     "boardAssigneeUnknown": "此负责人不属于该 workspace：请选择属于该 workspace 的成员或组。",
     "boardColumnNotEmpty": "此列仍有卡片：请选择其他列来移动它们，或先移动它们。",

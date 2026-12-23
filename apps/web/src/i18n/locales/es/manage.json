@@ -130,7 +130,7 @@
     "help": "Arrastra un rol para cambiar su rango. Nadie modifica a quien está por encima.",
     "owner": "Propietario",
     "ownerHint": "{{name}}, por encima de todos",
-    "everyone": "Todo el mundo",
+    "everyone": "Sin rol",
     "everyoneHint": "Quienes no tienen rol",
     "none": "Sin rol",
     "count_one": "{{count}} miembro",
@@ -139,7 +139,9 @@
     "up": "Subir un rango",
     "down": "Bajar un rango",
     "empty": "Aún no hay roles. Un rol da derechos a humanos y agentes, o los convierte en un equipo.",
-    "count_many": "{{count}} miembros"
+    "count_many": "{{count}} miembros",
+    "stairs": "De más a menos poder",
+    "who": "Quién lo tiene"
   },
   "rights": {
     "title": "Derechos en el espacio de trabajo",
@@ -162,23 +164,14 @@
     }
   },
   "forThem": {
-    "title": "Lo que los agentes pueden hacer por ellos",
-    "askHint": "«Preguntar»: el agente primero pregunta al propietario del espacio de trabajo.",
     "answer": {
-      "yes": "Sí",
-      "ask": "Preguntar",
-      "no": "No"
+      "y": "libremente",
+      "a": "con permiso",
+      "n": "nunca"
     },
     "scope": {
-      "all": "Todos los compartidos",
-      "mine": "Solo los suyos"
-    },
-    "group": {
-      "talk": "Hablar",
-      "documents": "Documentos",
-      "organisation": "Agenda, correos y recordatorios",
-      "actions": "Acciones",
-      "workspace": "Espacio de trabajo"
+      "all": "todos los documentos compartidos",
+      "mine": "solo sus documentos"
     },
     "talk": "Hablar con los agentes",
     "others": "Ver las conversaciones de los demás",
@@ -197,7 +190,7 @@
     "vault": "Usar las contraseñas de la caja fuerte",
     "manage": "Gestionar las personas, los roles y los agentes",
     "decide": {
-      "label": "Cuándo hay que pedir:",
+      "label": "Cuando hay que preguntar",
       "first": "la primera persona que responde decide",
       "all": "todos deben estar de acuerdo (basta con un solo rechazo)"
     }
@@ -205,8 +198,9 @@
   "team": {
     "title": "Equipo",
     "is": "Este rol es un equipo",
-    "hint": "Un jefe y un marco en el organigrama",
-    "busy": "{{name}} ya está en el equipo {{team}}"
+    "hint": "Un jefe y agentes, mostrados como un grupo",
+    "busy": "{{name}} ya está en el equipo {{team}}",
+    "none": "Da antes este rol a un agente: será el jefe."
   },
   "chief": {
     "label": "Jefe",
@@ -216,9 +210,9 @@
     "update": "Modificar sus agentes",
     "delete": "Eliminar sus agentes",
     "power": {
-      "alone": "Solo",
-      "ask": "Con mi permiso",
-      "no": "No"
+      "alone": "libremente",
+      "ask": "con mi permiso",
+      "no": "nunca"
     },
     "others": "Los demás miembros no pueden crear, modificar ni eliminar ningún agente."
   },
@@ -263,7 +257,8 @@
       "partner": "Socio",
       "collaborator": "Colaborador",
       "client": "Cliente"
-    }
+    },
+    "from": "Partir de un modelo"
   },
   "deleteRole": {
     "title": "¿Eliminar el rol «{{name}}»?",
@@ -419,5 +414,28 @@
       "documentKeptPrivate": "guardó « {{name}} » en privado",
       "documentKeptShared": "puso « {{name}} » en la biblioteca común"
     }
+  },
+  "phrase": {
+    "main": "puede hablar con los agentes <talk>{{talk}}</talk>, leer <docScope>{{docScope}}</docScope>, usar la agenda <calendar>{{calendar}}</calendar>, enviar un correo <mailsend>{{mailsend}}</mailsend>, pagar <pay>{{pay}}</pay> y usar el ordenador de los agentes <computer>{{computer}}</computer>.",
+    "more": "Con los documentos: crearlos <create>{{create}}</create>, recibirlos en su mensajería <receive>{{receive}}</receive>, enviarlos fuera <send>{{send}}</send>, eliminarlos <delete>{{delete}}</delete>. Y también: ver las conversaciones de los demás <others>{{others}}</others>, hacer leer sus correos <mailread>{{mailread}}</mailread>, recibir recordatorios <remind>{{remind}}</remind>, buscar en internet <web>{{web}}</web>, usar la caja fuerte <vault>{{vault}}</vault>, gestionar personas y agentes <manage>{{manage}}</manage>.",
+    "decide": "Cuando hay que preguntar, <decide>{{decide}}</decide>.",
+    "chief": "<b>{{name}}</b> dirige el equipo: crear un agente <create>{{create}}</create>, modificar los suyos <update>{{update}}</update>, eliminar uno <delete>{{delete}}</delete>.",
+    "owner": "puede hacerlo todo y conserva siempre este rol.",
+    "everyone": "aún no tiene ningún rol. Toca una cara para darle uno.",
+    "hint": "Toca una palabra para cambiarla, una cara para ver lo que puede hacer.",
+    "all": "Ver el resto",
+    "less": "Ver menos"
+  },
+  "seen": {
+    "agent": "Agente, con todos sus roles",
+    "person": "Miembro, con todos sus roles",
+    "you": "Tú, con todos tus roles",
+    "close": "Cerrar",
+    "y": "Por su cuenta",
+    "a": "Pregunta antes",
+    "n": "No puede",
+    "nothing": "nada",
+    "owner": "El propietario conserva siempre su rol.",
+    "roles": "Sus roles, uno o varios. Gana el más permisivo."
   }
 }

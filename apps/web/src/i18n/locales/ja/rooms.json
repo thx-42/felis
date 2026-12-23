@@ -251,14 +251,13 @@
     "empty": "スレッドはまだありません。左の列で作成してください。"
   },
   "talks": {
-    "title": "エージェント同士",
     "list": "エージェント間のやり取り",
     "empty": "エージェント間のやり取りはまだありません。あるエージェントが別のエージェントに尋ねると、ここに表示されます。",
-    "info": "このやり取り",
-    "exchanges": "連続するやり取り：",
+    "exchanges": "連続メッセージ",
     "count": "{{count}}/{{max}}",
-    "between": "{{first}} と {{second}} の間です。",
-    "stop": "やり取りを停止"
+    "stop": "やり取りを停止",
+    "back": "すべてのやり取り",
+    "limit": "あなたの発言なしで {{max}} 件に達すると止まります。続けさせるには何か書いてください。"
   },
   "org": {
     "title": "組織図",
@@ -304,13 +303,7 @@
     "sole": "あなたに書き込んでいるのは1人だけです",
     "group": {
       "title": "グループ",
-      "name": "名前",
-      "color": "色",
-      "chief": "チーフ",
-      "empty": "エージェントをここにドラッグします。最初の1人がチーフになります。",
       "delete": "グループを削除",
-      "makeChief": "♛ チーフ",
-      "all": "すべての設定",
       "deleteConfirm": "グループ「{{name}}」を削除しますか？"
     },
     "colors": {
@@ -856,5 +849,62 @@
     "pickImage": "クリックしてコンピュータの画像を選びます。",
     "otherEmoji": "ほかの絵文字",
     "background": "背景色"
+  },
+  "team": {
+    "tabs": {
+      "agents": "エージェント",
+      "roles": "ロール",
+      "talks": "エージェント同士"
+    },
+    "agent": "エージェント",
+    "firstLeads": "最初に選んだエージェントがリーダーになります。",
+    "leads": "<b>{{chief}}</b> が {{others}} を率いています。",
+    "alone": "<b>{{chief}}</b> がリーダーです。今は一人です。",
+    "leadsShort": "<b>{{chief}}</b> が {{others}} を統括",
+    "aloneShort": "<b>{{chief}}</b>、リーダー",
+    "empty": "まだ誰もいません。追加したエージェントがリーダーになります。",
+    "under": "{{name}} の下",
+    "whoNext": "{{name}} の後を継ぐのは？",
+    "keep": "{{name}} のままにする",
+    "makeChief": "リーダーにする",
+    "open": "配置を見る",
+    "remove": "外す",
+    "needsChief": "グループには必ずリーダーが必要です。別のエージェントを追加するか、グループを削除してください。",
+    "chiefName": "{{name}}、リーダー",
+    "pressFace": "顔を押すと、リーダーにしたり外したりできます。",
+    "add": "追加",
+    "addName": "{{name}} を追加",
+    "create": "グループを作成",
+    "groupName": "グループ名",
+    "noGroup": "グループなし",
+    "answersTo": "報告先",
+    "groupAnswersTo": "グループの報告先",
+    "chiefDecides": "{{group}} のリーダーが統括しています。",
+    "hours": "時間帯",
+    "directHint": "緊急時に知らせる相手です。",
+    "looks": "自分から様子を見る",
+    "looksHint": "定期的に、やることがないか確認します。",
+    "profile": "詳しいプロフィール",
+    "giveGoal": "目標を任せる",
+    "goalHint": "{{name}} が仕事を分担し、報告します。",
+    "rights": "権限",
+    "rightsHint": "リーダーとメンバーができること。",
+    "agentsStay": "エージェントは残ります。",
+    "top": "スペースのリーダー",
+    "personal": "あなたの個人エージェント {{name}} は、どのグループにも属していません。",
+    "search": "エージェントを探す",
+    "searchHint": "空き、作業中、役割別",
+    "together": "一緒に働く",
+    "togetherHint": "緊急連絡先、リーダーによる変更",
+    "directLines": "緊急連絡先",
+    "callsIn": "緊急時は {{name}} に知らせます",
+    "callsNobody": "特定の連絡先はありません",
+    "noChange": "リーダーによる変更はまだありません。",
+    "proposes": {
+      "create": "{{chief}} が {{name}} の作成を提案しています。",
+      "update": "{{chief}} が {{name}} の変更を提案しています。",
+      "retire": "{{chief}} が {{name}} の削除を提案しています。"
+    },
+    "text": "エージェント、グループ、ロール"
   }
 }

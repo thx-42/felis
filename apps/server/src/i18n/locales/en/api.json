@@ -62,6 +62,8 @@
     "orgLoop": "This agent is already above that chief: pick another one to avoid a loop.",
     "orgGroupUnknown": "This group no longer exists. Reload the org chart.",
     "orgGroupNameTaken": "A role or team is already called {{name}}: pick another name.",
+    "teamNeedsChief": "{{team}} would have no chief left: add another agent first, or delete the group.",
+    "teamNeedsAgent": "Give this role to an agent first: it will be the chief.",
     "orgChiefNotInGroup": "The chief must belong to the group: drag this agent into it first.",
     "boardAssigneeUnknown": "This assignee does not belong to this workspace: pick a member or a group that does.",
     "boardColumnNotEmpty": "This column still has cards: pick another column to move them to, or move them first.",

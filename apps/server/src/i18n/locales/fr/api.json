@@ -62,6 +62,8 @@
     "orgLoop": "Cet agent est déjà au-dessus de ce responsable : choisis-en un autre pour éviter une boucle.",
     "orgGroupUnknown": "Ce groupe n'existe plus. Recharge l'organigramme.",
     "orgGroupNameTaken": "Un rôle ou une équipe s’appelle déjà {{name}} : choisis un autre nom.",
+    "teamNeedsChief": "{{team}} n’aurait plus de chef : ajoute d’abord un autre agent, ou supprime le groupe.",
+    "teamNeedsAgent": "Donne d’abord ce rôle à un agent : il en sera le chef.",
     "orgChiefNotInGroup": "Le chef doit faire partie du groupe : glisses-y d'abord cet agent.",
     "boardAssigneeUnknown": "Cet assigné n'appartient pas à ce workspace : choisis un membre ou un groupe qui en fait partie.",
     "boardColumnNotEmpty": "Cette colonne contient encore des cartes : choisis une autre colonne où les déplacer, ou déplace-les d'abord.",

@@ -38,8 +38,8 @@ import {
   SafePage,
   SettingsScreen,
   TasksPage,
-  TeamFrame,
-  TeamOrgPage,
+  TeamPage,
+  teamSearchSchema,
   WorkflowsPage,
   workflowsSearchSchema,
 } from "./lazy-pages.ts";
@@ -74,17 +74,6 @@ function ThreadRoute() {
   const { workspaceId, threadId } = useParams({ strict: false });
   if (workspaceId === undefined || threadId === undefined) return null;
   return <ThreadView workspaceId={workspaceId} threadId={threadId} />;
-}
-
-function AgentTalksRoute() {
-  const { workspaceId } = useParams({ strict: false });
-  const { thread } = agentTalksRoute.useSearch();
-  if (workspaceId === undefined) return null;
-  return (
-    <TeamFrame workspaceId={workspaceId}>
-      <AgentTalksPage workspaceId={workspaceId} thread={thread} />
-    </TeamFrame>
-  );
 }
 
 function LibraryRoute() {
@@ -203,12 +192,11 @@ const goalRoute = createRoute({
   component: GoalRoute,
 });
 
-const agentTalksRoute = createRoute({
-  getParentRoute: () => appRoute,
-  path: "/w/$workspaceId/agent-talks",
-  validateSearch: (search) => agentTalksSearchSchema.parse(search),
-  component: AgentTalksRoute,
-});
+const agentTalksRoute = workspacePage(
+  "/w/$workspaceId/agent-talks",
+  AgentTalksPage,
+  agentTalksSearchSchema,
+);
 
 const libraryRoute = createRoute({
   getParentRoute: () => appRoute,
@@ -224,7 +212,11 @@ const boardRoute = workspacePage(
 );
 const safeRoute = workspacePage("/w/$workspaceId/safe", SafePage);
 const agendaRoute = workspacePage("/w/$workspaceId/agenda", AgendaPage);
-const orgRoute = workspacePage("/w/$workspaceId/org", TeamOrgPage);
+const orgRoute = workspacePage(
+  "/w/$workspaceId/org",
+  TeamPage,
+  teamSearchSchema,
+);
 
 const agentDetailRoute = createRoute({
   getParentRoute: () => appRoute,

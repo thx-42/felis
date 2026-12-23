@@ -251,14 +251,13 @@
     "empty": "还没有线程。在左栏创建一个。"
   },
   "talks": {
-    "title": "智能体之间",
     "list": "智能体之间的交流",
     "empty": "还没有智能体之间的交流。当某个智能体询问另一个智能体时，会显示在这里。",
-    "info": "此交流",
-    "exchanges": "连续交流：",
+    "exchanges": "连续消息",
     "count": "{{count}}/{{max}}",
-    "between": "在 {{first}} 与 {{second}} 之间。",
-    "stop": "停止交流"
+    "stop": "停止交流",
+    "back": "所有交流",
+    "limit": "没有你参与达 {{max}} 条消息后，它们会停止。给它们写信即可继续。"
   },
   "org": {
     "title": "组织架构图",
@@ -304,13 +303,7 @@
     "sole": "唯一与你交流的",
     "group": {
       "title": "分组",
-      "name": "名称",
-      "color": "颜色",
-      "chief": "负责人",
-      "empty": "将智能体拖到这里。第一个将成为负责人。",
       "delete": "删除分组",
-      "makeChief": "♛ 负责人",
-      "all": "全部设置",
       "deleteConfirm": "删除分组“{{name}}”？"
     },
     "colors": {
@@ -856,5 +849,62 @@
     "pickImage": "点击从电脑中选择图片。",
     "otherEmoji": "其他表情",
     "background": "背景颜色"
+  },
+  "team": {
+    "tabs": {
+      "agents": "代理",
+      "roles": "角色",
+      "talks": "代理之间"
+    },
+    "agent": "代理",
+    "firstLeads": "第一个选中的将成为组长。",
+    "leads": "<b>{{chief}}</b> 带领 {{others}}。",
+    "alone": "<b>{{chief}}</b> 是组长，目前只有自己。",
+    "leadsShort": "<b>{{chief}}</b> 带领 {{others}}",
+    "aloneShort": "<b>{{chief}}</b>，组长",
+    "empty": "还没有代理。添加一个，它将成为组长。",
+    "under": "隶属 {{name}}",
+    "whoNext": "谁来接替 {{name}}？",
+    "keep": "保留 {{name}}",
+    "makeChief": "设为组长",
+    "open": "查看位置",
+    "remove": "移出",
+    "needsChief": "小组必须有组长：请添加另一个代理，或删除小组。",
+    "chiefName": "{{name}}，组长",
+    "pressFace": "点按头像可设为组长或移出。",
+    "add": "添加",
+    "addName": "添加 {{name}}",
+    "create": "创建小组",
+    "groupName": "小组名称",
+    "noGroup": "未分组",
+    "answersTo": "汇报给",
+    "groupAnswersTo": "小组汇报给",
+    "chiefDecides": "由 {{group}} 的组长带领。",
+    "hours": "时段",
+    "directHint": "紧急情况下通知的人。",
+    "looks": "主动查看",
+    "looksHint": "定期检查是否有事可做。",
+    "profile": "完整资料",
+    "giveGoal": "交付一个目标",
+    "goalHint": "{{name}} 分配工作并汇报。",
+    "rights": "权限",
+    "rightsHint": "组长和成员可以做什么。",
+    "agentsStay": "代理会保留。",
+    "top": "空间负责人",
+    "personal": "你的个人代理 {{name}} 不属于任何小组。",
+    "search": "查找代理",
+    "searchHint": "空闲、工作中、按职能",
+    "together": "协同工作",
+    "togetherHint": "直线联系、组长的更改",
+    "directLines": "直线联系",
+    "callsIn": "紧急时通知 {{name}}",
+    "callsNobody": "没有指定联系人",
+    "noChange": "组长尚未做任何更改。",
+    "proposes": {
+      "create": "{{chief}} 想创建 {{name}}。",
+      "update": "{{chief}} 想修改 {{name}}。",
+      "retire": "{{chief}} 想移除 {{name}}。"
+    },
+    "text": "代理、小组和角色"
   }
 }

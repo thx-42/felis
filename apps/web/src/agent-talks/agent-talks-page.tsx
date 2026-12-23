@@ -1,133 +1,102 @@
-import { type AgentTalk, type SidebarMember, z } from "@felis/shared";
-import { useMutation } from "@tanstack/react-query";
-import { Link } from "@tanstack/react-router";
+import type { AgentTalk, SidebarMember } from "@felis/shared";
+import { Link, useSearch } from "@tanstack/react-router";
 import { useTranslation } from "react-i18next";
 import { useSidebar } from "../app-views/queries.ts";
-import { MemberAvatar } from "../avatar/member-avatar.tsx";
-import { Conversation } from "../chat/conversation.tsx";
-import { api } from "../lib/api.ts";
-import { cn } from "../lib/cn.ts";
+import { dayOf, dayText } from "../chat/day-mark.tsx";
+import { currentLocale } from "../i18n/i18n.ts";
+import { agentTalksSearchSchema } from "../lazy-pages.ts";
+import { TeamFrame } from "../org/team-frame.tsx";
 import { errorText } from "../settings/errors.ts";
+import { plainText } from "../voice/read-aloud.ts";
 import { useAgentTalks } from "./queries.ts";
-import { TalkInfo } from "./talk-info.tsx";
+import { TalkFaces, talkNames } from "./talk-faces.tsx";
+import { TalkView } from "./talk-view.tsx";
 
-/** `thread`: the exchange open; the newest when absent. */
-export const agentTalksSearchSchema = z.object({
-  thread: z.string().optional().catch(undefined),
-});
+/** « 08:40 » today, « yesterday » or a date before. */
+function when(iso: string) {
+  const locale = currentLocale();
+  const day = dayOf(iso);
+  if (day === undefined) return "";
+  return day === dayOf(new Date().toISOString())
+    ? new Date(iso).toLocaleTimeString(locale, {
+        hour: "2-digit",
+        minute: "2-digit",
+      })
+    : dayText(day, locale);
+}
 
-function TalkLink({
+function TalkCard({
   workspaceId,
   talk,
   members,
-  current,
 }: {
   workspaceId: string;
   talk: AgentTalk;
   members: readonly SidebarMember[];
-  current: boolean;
 }) {
-  const people = talk.agents.map((agent) =>
-    members.find((member) => member.id === agent.memberId),
-  );
+  const last = talk.lastMessage;
   return (
     <Link
       to="/w/$workspaceId/agent-talks"
       params={{ workspaceId }}
       search={{ thread: talk.threadId }}
-      aria-current={current ? "page" : undefined}
-      className={cn("row h-[60px] no-underline", current && "on")}
+      className="m-pan block text-inherit no-underline"
     >
-      <span className="flex flex-none -space-x-2.5">
-        {people.map((member, index) => (
-          <MemberAvatar
-            key={talk.agents[index]?.memberId}
-            member={member}
-            size={30}
-          />
-        ))}
-      </span>
-      <span className="min-w-0 flex-1">
-        <strong className="block truncate font-medium">
-          {people
-            .map(
-              (member, index) =>
-                member?.displayName ?? talk.agents[index]?.handle,
-            )
-            .join(" · ")}
-        </strong>
-        <small className="t3 block truncate text-xs">
-          {talk.lastMessage?.bodyMd ?? ""}
-        </small>
+      <span className="m-flx">
+        <TalkFaces talk={talk} members={members} size={36} />
+        <span className="m-gr min-w-0">
+          <b className="block truncate font-medium">
+            {talkNames(talk, members)}
+          </b>
+          <span className="m-talk">{last ? plainText(last.bodyMd) : ""}</span>
+        </span>
+        <span className="m-tag">{last ? when(last.createdAt) : ""}</span>
       </span>
     </Link>
   );
 }
 
 /** Every conversation two agents hold: read it, step in, or stop it (D-082). */
-export function AgentTalksPage({
-  workspaceId,
-  thread,
-}: {
-  workspaceId: string;
-  thread: string | undefined;
-}) {
+export function AgentTalksPage({ workspaceId }: { workspaceId: string }) {
   const { t } = useTranslation(["rooms", "common"]);
+  const { thread } = agentTalksSearchSchema.parse(useSearch({ strict: false }));
   const talks = useAgentTalks(workspaceId);
-  const stop = useMutation({
-    mutationFn: (runId: string) =>
-      api(`/api/runs/${encodeURIComponent(runId)}/cancel`, z.unknown(), {
-        body: {},
-      }),
-  });
-  const sidebar = useSidebar(workspaceId);
-  const members = sidebar.data?.members ?? [];
+  const members = useSidebar(workspaceId).data?.members ?? [];
   const list = talks.data?.talks ?? [];
-  const open = list.find((talk) => talk.threadId === thread) ?? list[0];
-  if (talks.error) {
+  const open = list.find((talk) => talk.threadId === thread);
+  if (open) {
     return (
-      <p role="alert" className="p-6 text-sm text-danger">
-        {errorText(talks.error)}
-      </p>
-    );
-  }
-  if (!talks.data)
-    return <p className="t3 p-6 text-sm">{t("common:loading")}</p>;
-  if (!open)
-    return <p className="t3 p-6 text-center text-sm">{t("talks.empty")}</p>;
-
-  return (
-    <div className="flex min-h-0 flex-1 flex-col md:flex-row">
-      <nav
-        aria-label={t("talks.list")}
-        className="flex max-h-[38vh] w-full flex-none flex-col gap-0.5 overflow-y-auto border-b border-line px-2.5 py-3.5 md:max-h-none md:w-[340px] md:border-r md:border-b-0"
-      >
-        {list.map((talk) => (
-          <TalkLink
-            key={talk.threadId}
-            workspaceId={workspaceId}
-            talk={talk}
-            members={members}
-            current={talk.threadId === open.threadId}
-          />
-        ))}
-      </nav>
-      <Conversation
+      <TalkView
         key={open.threadId}
         workspaceId={workspaceId}
-        threadId={open.threadId}
-        title={t("talks.title")}
+        talk={open}
         members={members}
-        aside={(state) => (
-          <TalkInfo
-            talk={open}
-            members={members}
-            state={state}
-            onStop={stop.mutate}
-            error={stop.error}
-          />
-        )}
       />
-    </div>
+    );
+  }
+  return (
+    <TeamFrame workspaceId={workspaceId} tab="talks">
+      {talks.error ? (
+        <p role="alert" className="m-formerr">
+          {errorText(talks.error)}
+        </p>
+      ) : talks.data ? (
+        <section aria-label={t("talks.list")}>
+          {list.map((talk) => (
+            <TalkCard
+              key={talk.threadId}
+              workspaceId={workspaceId}
+              talk={talk}
+              members={members}
+            />
+          ))}
+          {list.length === 0 ? (
+            <p className="m-hint2 m-solo">{t("talks.empty")}</p>
+          ) : null}
+        </section>
+      ) : (
+        <p className="m-hint2">{t("common:loading")}</p>
+      )}
+    </TeamFrame>
   );
 }

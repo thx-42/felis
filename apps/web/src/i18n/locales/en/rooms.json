@@ -251,14 +251,13 @@
     "empty": "No thread yet. Create one in the left column."
   },
   "talks": {
-    "title": "Between agents",
     "list": "Exchanges between agents",
     "empty": "No exchange between agents yet. They show here when an agent asks another one.",
-    "info": "This exchange",
-    "exchanges": "Exchanges in a row:",
+    "exchanges": "Messages in a row",
     "count": "{{count}}/{{max}}",
-    "between": "Between {{first}} and {{second}}.",
-    "stop": "Stop the exchange"
+    "stop": "Stop the exchange",
+    "back": "All exchanges",
+    "limit": "After {{max}} messages without you, they stop. Write to them to let them go on."
   },
   "org": {
     "title": "Org chart",
@@ -304,13 +303,7 @@
     "sole": "only one writing to you",
     "group": {
       "title": "Group",
-      "name": "Name",
-      "color": "Colour",
-      "chief": "Chief",
-      "empty": "Drag agents here. The first one becomes the chief.",
       "delete": "Delete the group",
-      "makeChief": "♛ Chief",
-      "all": "All settings",
       "deleteConfirm": "Delete the group “{{name}}”?"
     },
     "colors": {
@@ -857,5 +850,62 @@
     "pickImage": "Click to choose an image on your computer.",
     "otherEmoji": "Another emoji",
     "background": "Background colour"
+  },
+  "team": {
+    "tabs": {
+      "agents": "Agents",
+      "roles": "Roles",
+      "talks": "Between agents"
+    },
+    "agent": "Agent",
+    "firstLeads": "The first one you pick will lead.",
+    "leads": "<b>{{chief}}</b> leads {{others}}.",
+    "alone": "<b>{{chief}}</b> leads, alone for now.",
+    "leadsShort": "<b>{{chief}}</b> leads {{others}}",
+    "aloneShort": "<b>{{chief}}</b>, lead",
+    "empty": "Nobody. Add an agent, it will lead.",
+    "under": "Under {{name}}",
+    "whoNext": "Who takes over from {{name}}?",
+    "keep": "Keep {{name}}",
+    "makeChief": "Make lead",
+    "open": "Its place",
+    "remove": "Take out",
+    "needsChief": "A group always keeps a lead: add another agent, or delete the group.",
+    "chiefName": "{{name}}, lead",
+    "pressFace": "Press a face to make it the lead or take it out.",
+    "add": "Add",
+    "addName": "Add {{name}}",
+    "create": "Create the group",
+    "groupName": "Group name",
+    "noGroup": "No group",
+    "answersTo": "Answers to",
+    "groupAnswersTo": "The group answers to",
+    "chiefDecides": "The lead of {{group}} is above it.",
+    "hours": "Between",
+    "directHint": "Whom it tells when something is urgent.",
+    "looks": "Looks in on its own",
+    "looksHint": "Regularly, it checks whether something needs doing.",
+    "profile": "Its full profile",
+    "giveGoal": "Give it a goal",
+    "goalHint": "{{name}} shares out the work and reports back.",
+    "rights": "Its rights",
+    "rightsHint": "What the lead and the members may do.",
+    "agentsStay": "The agents stay.",
+    "top": "leads the space",
+    "personal": "{{name}}, your personal agent, belongs to no group.",
+    "search": "Find an agent",
+    "searchHint": "Free, at work, by trade",
+    "together": "Working together",
+    "togetherHint": "Direct lines, what the leads changed",
+    "directLines": "Direct lines",
+    "callsIn": "In an emergency, tells {{name}}",
+    "callsNobody": "Tells nobody in particular",
+    "noChange": "No lead has changed anything yet.",
+    "proposes": {
+      "create": "{{chief}} would like to create {{name}}.",
+      "update": "{{chief}} would like to change {{name}}.",
+      "retire": "{{chief}} would like to retire {{name}}."
+    },
+    "text": "Agents, groups and roles"
   }
 }

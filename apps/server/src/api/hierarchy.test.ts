@@ -78,7 +78,11 @@ test("a human places agents and groups them; loops and twin names are refused", 
   });
   const created = orgSchema.parse(
     await (
-      await send(`${org}/groups`, "POST", { name: "Design", color: "pink" })
+      await send(`${org}/groups`, "POST", {
+        name: "Design",
+        color: "pink",
+        memberIds: [pixelSeat],
+      })
     ).json(),
   );
   const design = created.groups[0]?.id ?? "";
@@ -104,6 +108,7 @@ test("a human places agents and groups them; loops and twin names are refused", 
   const twin = await send(`${org}/groups`, "POST", {
     name: "design",
     color: "blue",
+    memberIds: [mokaSeat],
   });
   expect(twin.status).toBe(409);
 });

@@ -251,14 +251,13 @@
     "empty": "Aún no hay ningún hilo. Crea uno en la columna de la izquierda."
   },
   "talks": {
-    "title": "Entre agentes",
     "list": "Intercambios entre agentes",
     "empty": "Aún no hay intercambios entre agentes. Aparecen aquí cuando un agente pregunta a otro.",
-    "info": "Este intercambio",
-    "exchanges": "Intercambios consecutivos:",
+    "exchanges": "Mensajes seguidos",
     "count": "{{count}}/{{max}}",
-    "between": "Entre {{first}} y {{second}}.",
-    "stop": "Detener el intercambio"
+    "stop": "Detener el intercambio",
+    "back": "Todos los intercambios",
+    "limit": "Tras {{max}} mensajes sin ti, se detienen. Escríbeles para que sigan."
   },
   "org": {
     "title": "Organigrama",
@@ -304,13 +303,7 @@
     "sole": "el único que te escribe",
     "group": {
       "title": "Grupo",
-      "name": "Nombre",
-      "color": "Color",
-      "chief": "Jefe",
-      "empty": "Arrastra agentes aquí. El primero se convierte en jefe.",
       "delete": "Eliminar el grupo",
-      "makeChief": "♛ Jefe",
-      "all": "Todos los ajustes",
       "deleteConfirm": "¿Eliminar el grupo «{{name}}»?"
     },
     "colors": {
@@ -865,5 +858,62 @@
     "pickImage": "Haz clic para elegir una imagen de tu ordenador.",
     "otherEmoji": "Otro emoji",
     "background": "Color de fondo"
+  },
+  "team": {
+    "tabs": {
+      "agents": "Agentes",
+      "roles": "Roles",
+      "talks": "Entre agentes"
+    },
+    "agent": "Agente",
+    "firstLeads": "El primero que elijas será el jefe.",
+    "leads": "<b>{{chief}}</b> dirige a {{others}}.",
+    "alone": "<b>{{chief}}</b> es jefe, de momento en solitario.",
+    "leadsShort": "<b>{{chief}}</b> dirige a {{others}}",
+    "aloneShort": "<b>{{chief}}</b>, jefe",
+    "empty": "Nadie. Añade un agente: será el jefe.",
+    "under": "Bajo {{name}}",
+    "whoNext": "¿Quién sustituye a {{name}}?",
+    "keep": "Mantener a {{name}}",
+    "makeChief": "Nombrar jefe",
+    "open": "Su lugar",
+    "remove": "Quitar",
+    "needsChief": "Un grupo siempre tiene jefe: añade otro agente o elimina el grupo.",
+    "chiefName": "{{name}}, jefe",
+    "pressFace": "Toca una cara para nombrarla jefe o quitarla.",
+    "add": "Añadir",
+    "addName": "Añadir a {{name}}",
+    "create": "Crear el grupo",
+    "groupName": "Nombre del grupo",
+    "noGroup": "Sin grupo",
+    "answersTo": "Responde a",
+    "groupAnswersTo": "El grupo responde a",
+    "chiefDecides": "Lo dirige el jefe de {{group}}.",
+    "hours": "Entre",
+    "directHint": "A quién avisa en caso de urgencia.",
+    "looks": "Se pasa por su cuenta",
+    "looksHint": "De vez en cuando mira si hay algo que hacer.",
+    "profile": "Su ficha completa",
+    "giveGoal": "Confiar un objetivo",
+    "goalHint": "{{name}} reparte el trabajo y rinde cuentas.",
+    "rights": "Sus derechos",
+    "rightsHint": "Lo que pueden hacer el jefe y los miembros.",
+    "agentsStay": "Los agentes se quedan.",
+    "top": "jefe del espacio",
+    "personal": "{{name}}, tu agente personal, no pertenece a ningún grupo.",
+    "search": "Buscar un agente",
+    "searchHint": "Libres, ocupados, por oficio",
+    "together": "Trabajar juntos",
+    "togetherHint": "Líneas directas, cambios de los jefes",
+    "directLines": "Líneas directas",
+    "callsIn": "En caso de urgencia, avisa a {{name}}",
+    "callsNobody": "No avisa a nadie en particular",
+    "noChange": "Ningún jefe ha cambiado nada todavía.",
+    "proposes": {
+      "create": "A {{chief}} le gustaría crear a {{name}}.",
+      "update": "A {{chief}} le gustaría modificar a {{name}}.",
+      "retire": "A {{chief}} le gustaría retirar a {{name}}."
+    },
+    "text": "Agentes, grupos y roles"
   }
 }

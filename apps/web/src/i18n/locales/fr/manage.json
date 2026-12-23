@@ -130,7 +130,7 @@
     "help": "Glisse un rôle pour changer son rang. Personne ne modifie plus haut que soi.",
     "owner": "Propriétaire",
     "ownerHint": "{{name}}, au-dessus de tous",
-    "everyone": "Tout le monde",
+    "everyone": "Sans rôle",
     "everyoneHint": "Ceux sans rôle",
     "none": "Sans rôle",
     "count_one": "{{count}} membre",
@@ -138,7 +138,9 @@
     "led": "{{name}} dirige",
     "up": "Monter d’un rang",
     "down": "Descendre d’un rang",
-    "empty": "Aucun rôle pour l’instant. Un rôle donne des droits à des humains et à des agents, ou en fait une équipe."
+    "empty": "Aucun rôle pour l’instant. Un rôle donne des droits à des humains et à des agents, ou en fait une équipe.",
+    "stairs": "Du plus au moins de pouvoir",
+    "who": "Qui a ce rôle"
   },
   "rights": {
     "title": "Droits dans le workspace",
@@ -161,23 +163,14 @@
     }
   },
   "forThem": {
-    "title": "Ce que les agents peuvent faire pour eux",
-    "askHint": "« Demander » : l’agent pose d’abord la question au propriétaire du workspace.",
     "answer": {
-      "yes": "Oui",
-      "ask": "Demander",
-      "no": "Non"
+      "y": "librement",
+      "a": "avec un accord",
+      "n": "jamais"
     },
     "scope": {
-      "all": "Tous les partagés",
-      "mine": "Seulement les siens"
-    },
-    "group": {
-      "talk": "Parler",
-      "documents": "Documents",
-      "organisation": "Agenda, e-mails et rappels",
-      "actions": "Actions",
-      "workspace": "Workspace"
+      "all": "tous les documents partagés",
+      "mine": "seulement ses documents"
     },
     "talk": "Discuter avec les agents",
     "others": "Voir les conversations des autres",
@@ -196,7 +189,7 @@
     "vault": "Utiliser les mots de passe du coffre",
     "manage": "Gérer les personnes, les rôles et les agents",
     "decide": {
-      "label": "Quand il faut demander :",
+      "label": "Quand il faut demander",
       "first": "la première personne qui répond décide",
       "all": "tout le monde doit être d’accord (un seul refus suffit)"
     }
@@ -204,8 +197,9 @@
   "team": {
     "title": "Équipe",
     "is": "Ce rôle est une équipe",
-    "hint": "Un chef, et un cadre dans l’organigramme",
-    "busy": "{{name}} est déjà dans l’équipe {{team}}"
+    "hint": "Un chef et des agents, affichés comme un groupe",
+    "busy": "{{name}} est déjà dans l’équipe {{team}}",
+    "none": "Donne d’abord ce rôle à un agent : il en sera le chef."
   },
   "chief": {
     "label": "Chef",
@@ -215,9 +209,9 @@
     "update": "Modifier ses agents",
     "delete": "Supprimer ses agents",
     "power": {
-      "alone": "Seul",
-      "ask": "Avec mon accord",
-      "no": "Non"
+      "alone": "librement",
+      "ask": "avec mon accord",
+      "no": "jamais"
     },
     "others": "Les autres membres ne peuvent ni créer, ni modifier, ni supprimer un agent."
   },
@@ -262,7 +256,8 @@
       "partner": "Associé",
       "collaborator": "Collaborateur",
       "client": "Client"
-    }
+    },
+    "from": "Partir d’un modèle"
   },
   "deleteRole": {
     "title": "Supprimer le rôle « {{name}} » ?",
@@ -417,5 +412,28 @@
       "documentKeptPrivate": "a gardé « {{name}} » en privé",
       "documentKeptShared": "a mis « {{name}} » dans la bibliothèque commune"
     }
+  },
+  "phrase": {
+    "main": "peut parler aux agents <talk>{{talk}}</talk>, lire <docScope>{{docScope}}</docScope>, toucher à l’agenda <calendar>{{calendar}}</calendar>, envoyer un e-mail <mailsend>{{mailsend}}</mailsend>, payer <pay>{{pay}}</pay> et utiliser l’ordinateur des agents <computer>{{computer}}</computer>.",
+    "more": "Pour les documents : en créer <create>{{create}}</create>, en recevoir sur sa messagerie <receive>{{receive}}</receive>, en envoyer à l’extérieur <send>{{send}}</send>, en supprimer <delete>{{delete}}</delete>. Et aussi : voir les conversations des autres <others>{{others}}</others>, faire lire ses e-mails <mailread>{{mailread}}</mailread>, recevoir des rappels <remind>{{remind}}</remind>, chercher sur internet <web>{{web}}</web>, se servir du coffre <vault>{{vault}}</vault>, gérer les personnes et les agents <manage>{{manage}}</manage>.",
+    "decide": "Quand il faut demander, <decide>{{decide}}</decide>.",
+    "chief": "<b>{{name}}</b> dirige l’équipe : créer un agent <create>{{create}}</create>, modifier ses agents <update>{{update}}</update>, en supprimer <delete>{{delete}}</delete>.",
+    "owner": "peut tout faire, et garde toujours ce rôle.",
+    "everyone": "n’a encore aucun rôle. Touche un visage pour lui en donner un.",
+    "hint": "Touche un mot pour le changer, un visage pour voir ce qu’il peut faire.",
+    "all": "Voir le reste",
+    "less": "Voir moins"
+  },
+  "seen": {
+    "agent": "Agent, avec tous ses rôles",
+    "person": "Membre, avec tous ses rôles",
+    "you": "Toi, avec tous tes rôles",
+    "close": "Fermer",
+    "y": "Fait seul",
+    "a": "Demande d’abord",
+    "n": "Ne peut pas",
+    "nothing": "rien",
+    "owner": "Le propriétaire garde toujours son rôle.",
+    "roles": "Ses rôles, un ou plusieurs. Le plus permissif l’emporte."
   }
 }
