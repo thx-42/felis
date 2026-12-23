@@ -213,6 +213,25 @@ export type FelisDesktop = {
   dismissDesktopIntegration?: () => Promise<DesktopIntegration>;
 };
 
+/**
+ * `window.felisMobile.voice`, in the phone app only: the same models as the
+ * Mac's, run by the phone, which plays what it reads itself.
+ */
+export type PhoneVoice = {
+  /** The models this phone can run: a small one is not offered them all. */
+  voice(): Promise<Partial<VoiceModels>>;
+  installVoice(model: LocalVoiceModel): Promise<Partial<VoiceModels>>;
+  removeVoice(model: LocalVoiceModel): Promise<Partial<VoiceModels>>;
+  onVoice(listener: (models: Partial<VoiceModels>) => void): () => void;
+  transcribe: FelisDesktop["transcribe"];
+  /** Resolves once heard, or stopped; a null speaker is the phone's own voice. */
+  read(
+    text: string,
+    options: { speaker: number | null; speed: number; language: string },
+  ): Promise<void>;
+  stopReading(): void;
+};
+
 /** What the Mac knows that the instance does not, for the menu-bar panel. */
 export const panelMacSchema = z.object({
   host: z.string(),

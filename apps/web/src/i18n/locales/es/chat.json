@@ -35,7 +35,10 @@
     "transcribing": "Transcribiendo…",
     "micDenied": "No se pudo abrir el micrófono. Permite Felis en los ajustes de tu Mac.",
     "notInstalled": "El modelo de dictado no está instalado. Instálalo en Ajustes › Voz.",
-    "failed": "El dictado falló. Inténtalo de nuevo."
+    "failed": "El dictado falló. Inténtalo de nuevo.",
+    "finish": "Terminar el dictado",
+    "hintPhone": "Toca el micrófono para terminar",
+    "micDeniedPhone": "No se pudo abrir el micrófono. Permite Felis en los ajustes de tu teléfono."
   },
   "mention": {
     "suggestions": "Sugerencias",

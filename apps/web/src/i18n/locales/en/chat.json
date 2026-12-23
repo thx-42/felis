@@ -35,7 +35,10 @@
     "transcribing": "Transcribing…",
     "micDenied": "The microphone could not open. Allow Felis in your Mac settings.",
     "notInstalled": "Dictation’s model is not installed. Install it in Settings › Voice.",
-    "failed": "Dictation failed. Try again."
+    "failed": "Dictation failed. Try again.",
+    "finish": "Finish dictating",
+    "hintPhone": "Tap the mic to finish",
+    "micDeniedPhone": "The microphone could not open. Allow Felis in your phone settings."
   },
   "mention": {
     "suggestions": "Suggestions",

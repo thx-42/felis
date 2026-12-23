@@ -5559,3 +5559,23 @@ valoir null ; les autres fournisseurs gardent le format court. Vérifié avec un
 - **Le droit `aps-environment` est retiré** tant que le compte Apple est gratuit, sinon la signature
   échoue. Le relais de notifications (l'éditeur de l'app est le seul expéditeur admis par Apple et
   Google) attend le compte payant.
+
+## D-391 — La voix sur le téléphone : le moteur de l'app Mac, dans un module natif (2026-12-23)
+
+- **sherpa-onnx 2.0.3**, le moteur et la version de l'app Mac (D-197), appelé par un petit module
+  Expo (Swift et Kotlin) de `felis-mobile`. `react-native-sherpa-onnx` est écarté : resté au moteur
+  1.12, il ajoute FFmpeg et libarchive. FluidAudio (puce neuronale) n'existe que chez Apple : à revoir
+  si Parakeet se montre lent sur iPhone.
+- **Moteur récupéré au `prebuild`**, empreinte vérifiée : le framework iOS sur pub.dev et l'archive
+  Android sur GitHub, publiés par les auteurs. Trop lourd pour git.
+- **Modèles téléchargés fichier par fichier** depuis les dépôts Hugging Face des auteurs, à une
+  révision fixe, chaque fichier vérifié : rien à décompresser sur le téléphone, et une installation
+  coupée reprend aux fichiers déjà bons. Ils restent hors des sauvegardes du téléphone.
+- **Parakeet caché sous 5 Go de mémoire**, Whisper turbo absent (1 Go) : le système tuerait l'app.
+- **`window.felisMobile.voice`** donne à la page les mêmes fonctions que l'app Mac ; Réglages › Voix
+  et la dictée servent donc aux deux. Le micro s'ouvre dans la page, le son est joué par l'app :
+  quatre minutes de voix ne passent pas par la vue web, et la lecture continue écran verrouillé.
+- **Lecture phrase par phrase** : le moteur rend un texte d'un seul bloc, la première phrase
+  n'attend donc plus les autres.
+- **La dictée attend une relecture** sur téléphone (choix de Teo), avec un réglage pour l'envoyer
+  aussitôt. L'app Mac garde l'envoi direct.

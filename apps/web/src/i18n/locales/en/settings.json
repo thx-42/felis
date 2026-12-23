@@ -572,7 +572,9 @@
       },
       "shortcut": "Shortcut, even with the app in the background",
       "shortcutKey": "⌥ Space",
-      "sendHint": "A second {{key}} sends"
+      "sendHint": "A second {{key}} sends",
+      "sendAtOnce": "Send as soon as I finish dictating",
+      "sendAtOnceHint": "Otherwise, the text waits for you to read it again"
     },
     "listen": {
       "title": "Listen",
@@ -587,10 +589,12 @@
       "sampleText": "Hello, this is a sample of reading aloud.",
       "auto": "Read each reply aloud",
       "speed": "Speed",
-      "voicesHelp": "More voices: System Settings › Accessibility › Spoken Content"
+      "voicesHelp": "More voices: System Settings › Accessibility › Spoken Content",
+      "phoneLine": "Your phone’s voice, nothing to install"
     },
     "privacy": "Your voice and the texts read stay on this computer.",
-    "privacySent": "What you dictate or have read aloud is sent to {{names}}."
+    "privacySent": "What you dictate or have read aloud is sent to {{names}}.",
+    "privacyPhone": "Your voice and the texts read stay on this phone."
   },
   "about": {
     "install": {

@@ -572,7 +572,9 @@
       },
       "shortcut": "快捷键，应用在后台时也可使用",
       "shortcutKey": "⌥ 空格",
-      "sendHint": "再次按 {{key}} 即可发送"
+      "sendHint": "再次按 {{key}} 即可发送",
+      "sendAtOnce": "听写结束后立即发送",
+      "sendAtOnceHint": "否则，文本会留在输入框中等你检查"
     },
     "listen": {
       "title": "朗读",
@@ -587,10 +589,12 @@
       "sampleText": "你好，这是一段朗读示例。",
       "auto": "朗读每条回复",
       "speed": "速度",
-      "voicesHelp": "更多语音：系统设置 › 辅助功能 › 朗读内容"
+      "voicesHelp": "更多语音：系统设置 › 辅助功能 › 朗读内容",
+      "phoneLine": "手机自带的语音，无需安装"
     },
     "privacy": "你的语音和朗读的文本都保留在这台设备上。",
-    "privacySent": "你听写或朗读的内容会发送至 {{names}}。"
+    "privacySent": "你听写或朗读的内容会发送至 {{names}}。",
+    "privacyPhone": "你的语音和朗读的文本都保留在这部手机上。"
   },
   "about": {
     "install": {

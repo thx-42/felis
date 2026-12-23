@@ -577,7 +577,9 @@
       },
       "shortcut": "Atajo, incluso con la app en segundo plano",
       "shortcutKey": "⌥ Espacio",
-      "sendHint": "Un segundo {{key}} envía"
+      "sendHint": "Un segundo {{key}} envía",
+      "sendAtOnce": "Enviar en cuanto termine de dictar",
+      "sendAtOnceHint": "Si no, el texto espera a que lo revises"
     },
     "listen": {
       "title": "Escuchar",
@@ -592,10 +594,12 @@
       "sampleText": "Hola, esto es una muestra de lectura en voz alta.",
       "auto": "Leer cada respuesta en voz alta",
       "speed": "Velocidad",
-      "voicesHelp": "Más voces: Ajustes del Sistema › Accesibilidad › Contenido hablado"
+      "voicesHelp": "Más voces: Ajustes del Sistema › Accesibilidad › Contenido hablado",
+      "phoneLine": "La voz de tu teléfono, nada que instalar"
     },
     "privacy": "Tu voz y los textos leídos se quedan en este equipo.",
-    "privacySent": "Lo que dictas o lo que mandas leer en voz alta se envía a {{names}}."
+    "privacySent": "Lo que dictas o lo que mandas leer en voz alta se envía a {{names}}.",
+    "privacyPhone": "Tu voz y los textos leídos se quedan en este teléfono."
   },
   "about": {
     "install": {

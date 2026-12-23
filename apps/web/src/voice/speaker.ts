@@ -3,6 +3,7 @@ import { desktopBridge } from "../desktop/bridge.ts";
 import { currentLocale } from "../i18n/i18n.ts";
 import { speakWithMac, stopMacVoice } from "./read-aloud.ts";
 import { speechByApi } from "./voice-api.ts";
+import { phoneVoice, voiceBridge } from "./voice-bridge.ts";
 import type { VoiceSettings } from "./voice-settings.ts";
 
 /** What is being read now: one at a time, the next replaces it. */
@@ -10,9 +11,9 @@ let current: { stop: () => void } | undefined;
 /** Counts the readings, to tell the one that is on from an older one. */
 let turn = 0;
 
-/** Whether the chosen reader can work here: the Mac's own need the Mac app. */
+/** Whether the chosen reader can work here: a device's own need its app. */
 export function canReadAloud(settings: VoiceSettings): boolean {
-  return settings.reading.kind === "api" || desktopBridge() !== undefined;
+  return settings.reading.kind === "api" || voiceBridge() !== undefined;
 }
 
 function play(audio: HTMLAudioElement, rate: number, onEnd: () => void): void {
@@ -72,6 +73,26 @@ export function speak(
   };
   const reading = settings.reading;
   const cut = text.slice(0, maxSpokenChars);
+  const phone = phoneVoice();
+  if (phone !== undefined && reading.kind !== "api") {
+    current = {
+      stop: () => {
+        phone.stopReading();
+        finish(false);
+      },
+    };
+    phone
+      .read(cut, {
+        speaker: reading.kind === "local" ? reading.speaker : null,
+        speed: settings.rate,
+        language: currentLocale(),
+      })
+      .then(
+        () => finish(false),
+        () => finish(true),
+      );
+    return stop;
+  }
   if (reading.kind === "mac") {
     current = {
       stop: () => {

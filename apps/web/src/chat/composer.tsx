@@ -8,6 +8,8 @@ import type { KeyboardEvent, ReactNode, RefObject } from "react";
 import { useTranslation } from "react-i18next";
 import { i18n } from "../i18n/i18n.ts";
 import { useDictation } from "../voice/use-dictation.ts";
+import { phoneVoice } from "../voice/voice-bridge.ts";
+import { loadVoiceSettings } from "../voice/voice-settings.ts";
 import { ComposerAbove } from "./composer-above.tsx";
 import { ComposerActions, DictationError } from "./composer-actions.tsx";
 import { ComposerField } from "./composer-field.tsx";
@@ -18,7 +20,7 @@ import type { LocalCommand, SessionCommand } from "./mention-trigger.ts";
 import { QuestionPanel } from "./question-panel.tsx";
 import { RefusalToggle } from "./refusal-toggle.tsx";
 import { type Reply, type SendWith, useSendFlow } from "./send-flow.tsx";
-import { useDraft } from "./use-draft.ts";
+import { useDraft, withDictation } from "./use-draft.ts";
 
 function placeholder(
   label: string,
@@ -201,6 +203,11 @@ function useVoiceAndInbox(
 ) {
   useComposerInbox(draft.setText, field, draft.addChip);
   return useDictation((spoken) => {
+    if (phoneVoice() !== undefined && !loadVoiceSettings().sendDictation) {
+      // Left in the box, to read again before sending.
+      draft.setText((typed) => withDictation(typed, spoken));
+      return;
+    }
     void draft.submitDictation(spoken);
   });
 }

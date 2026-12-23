@@ -11,6 +11,7 @@ import { act, type ReactNode } from "react";
 import { createRoot } from "react-dom/client";
 import { afterEach, expect, test, vi } from "vitest";
 import { quietBridge, voiceModelsIn } from "../desktop/testing.ts";
+import { setPhone } from "../push/testing.ts";
 import { loadVoiceSettings } from "../voice/voice-settings.ts";
 import { VoicePage } from "./voice-page.tsx";
 
@@ -24,6 +25,7 @@ afterEach(() => {
   });
   document.body.replaceChildren();
   delete window.felisDesktop;
+  setPhone(undefined);
   localStorage.clear();
   vi.unstubAllGlobals();
 });
@@ -164,6 +166,35 @@ test("the Mac app lists the three models and installs Canary", async () => {
     modelRow(dictation, "Canary 180M")?.querySelector("button")?.click();
   });
   expect(installVoice).toHaveBeenCalledWith("canary-180m");
+});
+
+test("a phone names only what it can run, and uses what it installs", async () => {
+  const models: Partial<VoiceModels> = {
+    "canary-180m": { state: "absent", bytes: 207_000_000 },
+    "supertonic-3": { state: "absent", bytes: 145_000_000 },
+  };
+  const installVoice = vi.fn(async () => models);
+  setPhone({ voice: async () => models, installVoice });
+  stubFetch([]);
+  const root = await show(<VoicePage />);
+  const dictation = card(root, "Dicter");
+  await waitFor(
+    () => modelRow(dictation, "Canary 180M")?.querySelector("button") != null,
+  );
+  expect(dictation.textContent).not.toContain("Parakeet");
+  expect(dictation.textContent).not.toContain("⌥");
+  expect(root.textContent).toContain("restent sur ce téléphone");
+  await act(async () => {
+    modelRow(dictation, "Canary 180M")?.querySelector("button")?.click();
+  });
+  expect(installVoice).toHaveBeenCalledWith("canary-180m");
+  await act(async () => {
+    dictation.querySelector<HTMLInputElement>("[role=switch]")?.click();
+  });
+  expect(loadVoiceSettings()).toMatchObject({
+    dictation: { kind: "local", model: "canary-180m" },
+    sendDictation: true,
+  });
 });
 
 test("Canary installed and chosen is remembered", async () => {

@@ -572,7 +572,9 @@
       },
       "shortcut": "Tastenkürzel, auch wenn die App im Hintergrund ist",
       "shortcutKey": "⌥ Leertaste",
-      "sendHint": "Ein zweites {{key}} sendet"
+      "sendHint": "Ein zweites {{key}} sendet",
+      "sendAtOnce": "Senden, sobald ich fertig diktiert habe",
+      "sendAtOnceHint": "Sonst wartet der Text, bis du ihn geprüft hast"
     },
     "listen": {
       "title": "Vorlesen",
@@ -587,10 +589,12 @@
       "sampleText": "Hallo, das ist ein Beispiel fürs Vorlesen.",
       "auto": "Jede Antwort vorlesen",
       "speed": "Geschwindigkeit",
-      "voicesHelp": "Weitere Stimmen: Systemeinstellungen › Bedienungshilfen › Gesprochene Inhalte"
+      "voicesHelp": "Weitere Stimmen: Systemeinstellungen › Bedienungshilfen › Gesprochene Inhalte",
+      "phoneLine": "Die Stimme deines Telefons, nichts zu installieren"
     },
     "privacy": "Deine Stimme und die vorgelesenen Texte bleiben auf diesem Computer.",
-    "privacySent": "Was du diktierst oder vorlesen lässt, wird an {{names}} gesendet."
+    "privacySent": "Was du diktierst oder vorlesen lässt, wird an {{names}} gesendet.",
+    "privacyPhone": "Deine Stimme und die vorgelesenen Texte bleiben auf diesem Telefon."
   },
   "about": {
     "install": {

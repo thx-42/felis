@@ -6,7 +6,10 @@ import {
 import { useTranslation } from "react-i18next";
 import { ProvidersLink } from "../manage/settings-link.tsx";
 import type { VoiceSource } from "../voice/voice-api.ts";
+import { phoneVoice } from "../voice/voice-bridge.ts";
+import { useVoiceSettings } from "../voice/voice-settings.ts";
 import { GroupHead } from "./kit.tsx";
+import { SwitchLine } from "./switch-line.tsx";
 import type { VoiceModelsControl } from "./use-voice-models.ts";
 import {
   EngineRow,
@@ -48,7 +51,16 @@ function LocalRow({
         <ModelControls
           state={state}
           busy={control.busy}
-          onInstall={() => control.install(model)}
+          onInstall={() => {
+            control.install(model);
+            // Installed to be used: it takes the place of one that is not there.
+            if (
+              engine.kind === "local" &&
+              control.models?.[engine.model]?.state !== "installed"
+            ) {
+              choose({ kind: "local", model });
+            }
+          }}
           onRemove={() => control.remove(model)}
         />
       }
@@ -114,6 +126,22 @@ function ShortcutRow() {
   );
 }
 
+/** On a phone: whether what is dictated waits to be read again. */
+function SendAtOnce() {
+  const { t } = useTranslation("settings");
+  const [settings, update] = useVoiceSettings();
+  return (
+    <div className="card p-4">
+      <SwitchLine
+        label={t("voice.dictate.sendAtOnce")}
+        hint={t("voice.dictate.sendAtOnceHint")}
+        on={settings.sendDictation}
+        onChange={(sendDictation) => update({ sendDictation })}
+      />
+    </div>
+  );
+}
+
 /** A link to Réglages › Fournisseurs, where ElevenLabs and OpenAI are added. */
 export function AddProviderHint() {
   const { t } = useTranslation("settings");
@@ -139,6 +167,11 @@ export function DictationCard({
   choose: Choose;
 }) {
   const { t } = useTranslation("settings");
+  const onPhone = phoneVoice() !== undefined;
+  // A phone names only the models it can run.
+  const offered = localDictationModelSchema.options.filter(
+    (model) => !onPhone || control?.models?.[model] !== undefined,
+  );
   return (
     <section className="flex flex-col">
       <GroupHead title={t("voice.dictate.title")} />
@@ -146,7 +179,7 @@ export function DictationCard({
         <div className="flex flex-col overflow-hidden rounded-lg border border-line bg-surface">
           {control === undefined
             ? null
-            : localDictationModelSchema.options.map((model) => (
+            : offered.map((model) => (
                 <LocalRow
                   key={model}
                   model={model}
@@ -174,7 +207,8 @@ export function DictationCard({
             {control.error}
           </p>
         ) : null}
-        {control === undefined ? null : <ShortcutRow />}
+        {control === undefined || onPhone ? null : <ShortcutRow />}
+        {onPhone ? <SendAtOnce /> : null}
       </div>
     </section>
   );

@@ -575,7 +575,9 @@
       },
       "shortcut": "Raccourci, même app en arrière-plan",
       "shortcutKey": "⌥ Espace",
-      "sendHint": "Un second {{key}} envoie"
+      "sendHint": "Un second {{key}} envoie",
+      "sendAtOnce": "Envoyer dès que j’ai fini de dicter",
+      "sendAtOnceHint": "Sinon, le texte attend ta relecture"
     },
     "listen": {
       "title": "Écouter",
@@ -590,10 +592,12 @@
       "sampleText": "Bonjour, voici un exemple de lecture à voix haute.",
       "auto": "Lire chaque réponse à voix haute",
       "speed": "Vitesse",
-      "voicesHelp": "D’autres voix : Réglages Système › Accessibilité › Contenu énoncé"
+      "voicesHelp": "D’autres voix : Réglages Système › Accessibilité › Contenu énoncé",
+      "phoneLine": "La voix de ton téléphone, rien à installer"
     },
     "privacy": "Ta voix et les textes lus restent sur cet ordinateur.",
-    "privacySent": "Ce que tu dictes ou fais lire est envoyé à {{names}}."
+    "privacySent": "Ce que tu dictes ou fais lire est envoyé à {{names}}.",
+    "privacyPhone": "Ta voix et les textes lus restent sur ce téléphone."
   },
   "about": {
     "install": {

@@ -1,6 +1,5 @@
 import type { DictationEngine, ReadingEngine } from "@felis/shared";
 import { useTranslation } from "react-i18next";
-import { desktopBridge } from "../desktop/bridge.ts";
 import { currentLocale } from "../i18n/i18n.ts";
 import { cn } from "../lib/cn.ts";
 import { columnsClass } from "../manage/frame.tsx";
@@ -8,12 +7,14 @@ import { useMe } from "../onboarding/queries.ts";
 import { Button } from "../ui/button.tsx";
 import { speak } from "../voice/speaker.ts";
 import { useVoiceSources, type VoiceSource } from "../voice/voice-api.ts";
+import { phoneVoice, voiceBridge } from "../voice/voice-bridge.ts";
 import {
   readAloudRates,
   useVoiceSettings,
   type VoiceSettings,
 } from "../voice/voice-settings.ts";
 import { GroupHead } from "./kit.tsx";
+import { SwitchLine } from "./switch-line.tsx";
 import { useVoiceModels, type VoiceModelsControl } from "./use-voice-models.ts";
 import { DictationCard } from "./voice-dictation.tsx";
 import { ReadingEngines } from "./voice-reading.tsx";
@@ -36,25 +37,11 @@ function ReadingOptions({
   const { t } = useTranslation("settings");
   return (
     <div className="flex flex-col gap-3 text-sm">
-      <label className="flex items-center gap-3">
-        <span className="flex-1">{t("voice.listen.auto")}</span>
-        <input
-          type="checkbox"
-          role="switch"
-          aria-label={t("voice.listen.auto")}
-          aria-checked={settings.auto}
-          className="peer sr-only"
-          checked={settings.auto}
-          onChange={(event) => update({ auto: event.target.checked })}
-        />
-        <span
-          aria-hidden="true"
-          className={cn(
-            "switch peer-focus-visible:ring-2 peer-focus-visible:ring-accent",
-            settings.auto && "on",
-          )}
-        />
-      </label>
+      <SwitchLine
+        label={t("voice.listen.auto")}
+        on={settings.auto}
+        onChange={(auto) => update({ auto })}
+      />
       <div className="flex flex-wrap items-center gap-3">
         <span className="flex-1">{t("voice.listen.speed")}</span>
         <fieldset className="seg" aria-label={t("voice.listen.speed")}>
@@ -115,7 +102,9 @@ function ListenCard({
             <ReadingOptions settings={settings} update={update} />
           </div>
         ) : null}
-        {control !== undefined && settings.reading.kind === "mac" ? (
+        {control !== undefined &&
+        phoneVoice() === undefined &&
+        settings.reading.kind === "mac" ? (
           <p className="t3 text-sm">{t("voice.listen.voicesHelp")}</p>
         ) : null}
       </div>
@@ -123,15 +112,15 @@ function ListenCard({
   );
 }
 
-/** Where what is said goes: this Mac, or the providers chosen. */
+/** Where what is said goes: this device, or the providers chosen. */
 function Privacy({
   settings,
   sources,
-  onMac,
+  onDevice,
 }: {
   settings: VoiceSettings;
   sources: VoiceSource[];
-  onMac: boolean;
+  onDevice: boolean;
 }) {
   const { t } = useTranslation("settings");
   const used = [settings.dictation, settings.reading].flatMap((engine) =>
@@ -141,7 +130,9 @@ function Privacy({
       : [],
   );
   const names = [...new Set(used)].join(", ");
-  if (names === "" && !onMac) return null;
+  const stays =
+    phoneVoice() === undefined ? t("voice.privacy") : t("voice.privacyPhone");
+  if (names === "" && !onDevice) return null;
   return (
     <p className="t3 flex items-center gap-2 text-xs">
       <svg
@@ -156,14 +147,14 @@ function Privacy({
       >
         <path d="M6 11h12v9H6zM8 11V8a4 4 0 0 1 8 0v3" />
       </svg>
-      {names === "" ? t("voice.privacy") : t("voice.privacySent", { names })}
+      {names === "" ? stays : t("voice.privacySent", { names })}
     </p>
   );
 }
 
 /** Settings › Voice: who listens and who reads aloud (D-197, D-200). */
 export function VoicePage() {
-  const bridge = desktopBridge();
+  const bridge = voiceBridge();
   const models = useVoiceModels(bridge);
   const control = bridge === undefined ? undefined : models;
   const me = useMe();
@@ -189,7 +180,7 @@ export function VoicePage() {
       <Privacy
         settings={settings}
         sources={sources}
-        onMac={control !== undefined}
+        onDevice={control !== undefined}
       />
     </div>
   );
