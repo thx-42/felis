@@ -6,6 +6,8 @@ La maquette est `index.html`. Une fonction absente de ce tableau est un oubli : 
 | Domaine | Fonctions | Place |
 |---|---|---|
 | Entrée | Installation, connexion par passkey, mot de passe, code de secours, lien, autoriser un appareil | Écrans « Installation » et « Connexion » |
+| App téléphone | Présentation, Felis déjà installé ou non, où trouver le code, scanner, adresse à la main, confirmation, code à comparer, notifications, réglages du téléphone, hors ligne, code expiré, appareil photo refusé | Écran « App téléphone », puis ses moments |
+| App Mac | Lancement, choix de l'instance, installation locale, adresse, code à approuver, instances connues, hors ligne, autorisations de macOS, accès à l'écran, bandeau pendant qu'un agent agit | Écran « App Mac », puis ses moments |
 | Accueil | Adoption du chat, premier échange, visite guidée, clé d'IA | Accueil, puis conversation d'accueil |
 | Colonne | Espaces, recherche globale (pages, réglages, agents, messages, fichiers), catégories, salons, alerte | Colonne ; sur téléphone, barre du bas et Messages |
 | Conversation | Commandes `/`, temporaire, plan d'abord, objectif, modèle, citation, écoute, modifier, refaire, repartir d'ici, message en attente, chiffres | Champ de message, « + », toucher un message |
