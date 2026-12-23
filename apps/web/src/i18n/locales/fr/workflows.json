@@ -214,6 +214,8 @@
   "bar": {
     "launch": "Lancer",
     "launching": "Lancement…",
+    "try": "Essayer",
+    "trying": "Essai…",
     "active": "Actif",
     "passages": "Passages"
   },
@@ -280,7 +282,25 @@
     "hint": "Glisse pour remonter le temps",
     "now": "Revenir à maintenant",
     "selected": "{{time}} · {{status}}",
-    "empty": "Aucun passage pour l’instant"
+    "empty": "Aucun passage pour l’instant",
+    "timeLabel": "Heure de déclenchement",
+    "next": "Prochaine fois : {{time}}",
+    "timeHint": "Glisse le repère pour changer l’heure"
+  },
+  "trial": {
+    "running": "Essai en cours…",
+    "nothingSent": "Essai à blanc : rien n’est envoyé.",
+    "would": "Serait fait",
+    "wouldWith": "Serait fait : {{value}}",
+    "done": "Trouvé",
+    "failed": "Ça a raté",
+    "skipped": "Ignoré",
+    "http": "{{status}} · {{body}}"
+  },
+  "ask": {
+    "label": "Dis ce qui doit changer…",
+    "send": "Envoyer",
+    "message": "Au sujet de l’automatisme « {{name}} » ({{id}}) : {{request}}"
   },
   "phrase": {
     "or": "ou",

@@ -213,6 +213,8 @@
   "bar": {
     "launch": "Starten",
     "launching": "Startet…",
+    "try": "Ausprobieren",
+    "trying": "Versuch läuft…",
     "active": "Aktiv",
     "passages": "Läufe"
   },
@@ -278,7 +280,25 @@
     "hint": "Ziehen, um zurückzugehen",
     "now": "Zurück zu jetzt",
     "selected": "{{time}} · {{status}}",
-    "empty": "Noch keine Läufe"
+    "empty": "Noch keine Läufe",
+    "timeLabel": "Auslösezeit",
+    "next": "Nächstes Mal: {{time}}",
+    "timeHint": "Ziehe die Markierung, um die Stunde zu ändern"
+  },
+  "trial": {
+    "running": "Versuch läuft…",
+    "nothingSent": "Probelauf: nichts wird gesendet.",
+    "would": "Würde gemacht",
+    "wouldWith": "Würde gemacht: {{value}}",
+    "done": "Gefunden",
+    "failed": "Fehlgeschlagen",
+    "skipped": "Übersprungen",
+    "http": "{{status}} · {{body}}"
+  },
+  "ask": {
+    "label": "Sag, was sich ändern soll…",
+    "send": "Senden",
+    "message": "Zur Automatisierung „{{name}}“ ({{id}}): {{request}}"
   },
   "phrase": {
     "or": "oder",

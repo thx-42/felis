@@ -10,10 +10,12 @@ import {
   useLaunchWorkflow,
   useSaveWorkflow,
   useSavingWorkflow,
+  useTrialWorkflow,
   useWorkflow,
   useWorkflowRuns,
 } from "./queries.ts";
 import { statesOf } from "./run-cells.ts";
+import { useTrialWalk } from "./use-trial-walk.ts";
 import { useWorkflowDraft } from "./workflow-editor-state.ts";
 
 export type View = "phrase" | "canvas";
@@ -46,6 +48,8 @@ export function useEditor(workspaceId: string, id: string) {
   const me = useMe();
   const draft = useWorkflowDraft(workspaceId, id, detail.data);
   const launch = useLaunchWorkflow(workspaceId, id);
+  const trial = useTrialWorkflow(workspaceId, id);
+  const walk = useTrialWalk();
   const save = useSaveWorkflow(workspaceId, id);
   const saving = useSavingWorkflow(workspaceId, id);
   const [view, setView] = useState<View>("phrase");
@@ -59,6 +63,11 @@ export function useEditor(workspaceId: string, id: string) {
     () => (shownRun === undefined ? undefined : statesOf(shownRun)),
     [shownRun],
   );
+  const runTrial = () => {
+    setPickedRunId(undefined);
+    walk.clear();
+    trial.mutate(undefined, { onSuccess: walk.start });
+  };
   return {
     detail,
     runs,
@@ -66,6 +75,9 @@ export function useEditor(workspaceId: string, id: string) {
     me,
     draft,
     launch,
+    trial,
+    walk,
+    runTrial,
     save,
     saving,
     view,

@@ -5,6 +5,7 @@ import {
   workflowProposalSchema,
   workflowRunsSchema,
   workflowsSchema,
+  workflowTrialSchema,
 } from "@felis/shared";
 import { and, desc, eq } from "drizzle-orm";
 import { type Context, Hono } from "hono";
@@ -116,6 +117,23 @@ function launch(
   return context.json({}, 202);
 }
 
+function trial(
+  db: Database,
+  workflows: WorkflowService,
+  context: WorkflowContext,
+) {
+  const { workspaceId } = memberWorkspace(db, context);
+  const id = requiredParam(context, "id");
+  workflowIn(db, workspaceId, id);
+  return workflows
+    .trial({
+      workspaceId,
+      workflowId: id,
+      handle: handleOf(db, context.var.userId),
+    })
+    .then((result) => context.json(workflowTrialSchema.parse(result)));
+}
+
 function runs(db: Database, context: WorkflowContext) {
   const { workspaceId } = memberWorkspace(db, context);
   const id = requiredParam(context, "id");
@@ -197,6 +215,9 @@ export function workflowRoutes(db: Database, workflows: WorkflowService) {
     )
     .post("/workspaces/:ws/workflows/:id/launch", (context) =>
       launch(db, workflows, context),
+    )
+    .post("/workspaces/:ws/workflows/:id/trial", (context) =>
+      trial(db, workflows, context),
     )
     .get("/workspaces/:ws/workflows/:id/runs", (context) => runs(db, context))
     .get("/workspaces/:ws/workflow-proposals/:id", (context) =>

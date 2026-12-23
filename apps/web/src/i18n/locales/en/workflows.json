@@ -213,6 +213,8 @@
   "bar": {
     "launch": "Run",
     "launching": "Running…",
+    "try": "Try",
+    "trying": "Trying…",
     "active": "Active",
     "passages": "Runs"
   },
@@ -278,7 +280,25 @@
     "hint": "Drag to travel back",
     "now": "Back to now",
     "selected": "{{time}} · {{status}}",
-    "empty": "No run yet"
+    "empty": "No run yet",
+    "timeLabel": "Trigger time",
+    "next": "Next time: {{time}}",
+    "timeHint": "Drag the marker to change the hour"
+  },
+  "trial": {
+    "running": "Trying…",
+    "nothingSent": "Dry run: nothing is sent.",
+    "would": "Would happen",
+    "wouldWith": "Would happen: {{value}}",
+    "done": "Found",
+    "failed": "It failed",
+    "skipped": "Skipped",
+    "http": "{{status}} · {{body}}"
+  },
+  "ask": {
+    "label": "Say what should change…",
+    "send": "Send",
+    "message": "About the automation “{{name}}” ({{id}}): {{request}}"
   },
   "phrase": {
     "or": "or",

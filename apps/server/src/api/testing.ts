@@ -203,6 +203,7 @@ function testStack(options: AppOptions, db: Database, dataDir: string) {
     ...(options.mac && { mac: options.mac }),
     nightly: options.nightly,
     updateSource: options.updateSource,
+    ...(options.workflowHttp ? { workflowHttp: options.workflowHttp } : {}),
   });
   return {
     vault,

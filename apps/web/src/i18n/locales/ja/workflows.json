@@ -213,6 +213,8 @@
   "bar": {
     "launch": "実行",
     "launching": "実行中…",
+    "try": "試す",
+    "trying": "試しています…",
     "active": "有効",
     "passages": "実行記録"
   },
@@ -278,7 +280,25 @@
     "hint": "ドラッグで時間を戻る",
     "now": "現在に戻る",
     "selected": "{{time}} · {{status}}",
-    "empty": "まだ実行記録はありません"
+    "empty": "まだ実行記録はありません",
+    "timeLabel": "トリガー時刻",
+    "next": "次回：{{time}}",
+    "timeHint": "マーカーをドラッグして時刻を変更"
+  },
+  "trial": {
+    "running": "試しています…",
+    "nothingSent": "テスト実行：何も送信されません。",
+    "would": "実行される予定",
+    "wouldWith": "実行される予定：{{value}}",
+    "done": "見つかりました",
+    "failed": "失敗しました",
+    "skipped": "スキップ",
+    "http": "{{status}} · {{body}}"
+  },
+  "ask": {
+    "label": "変えたいことを教えて…",
+    "send": "送信",
+    "message": "自動化「{{name}}」（{{id}}）について：{{request}}"
   },
   "phrase": {
     "or": "または",

@@ -1,4 +1,3 @@
-import type { SidebarMember, WorkflowGraph } from "@felis/shared";
 import { Link } from "@tanstack/react-router";
 import { useTranslation } from "react-i18next";
 import { Segmented, Switch } from "../kit/controls.tsx";
@@ -7,15 +6,11 @@ import { Studio } from "../kit/studio.tsx";
 import { useOnce } from "../lib/use-once.ts";
 import { errorText } from "../settings/errors.ts";
 import { UnsavedBar } from "../ui/unsaved-bar.tsx";
-import type { StepState } from "./flow-model.ts";
-import { IssueBanner } from "./issue-banner.tsx";
-import type { RoomOption } from "./node-forms.tsx";
 import { NodeSheet } from "./node-sheet.tsx";
 import { PassagesSheet } from "./passages-sheet.tsx";
-import { TimeRail } from "./time-rail.tsx";
-import { WorkflowCanvas } from "./workflow-canvas.tsx";
+import { EditorFoot } from "./workflow-editor-foot.tsx";
 import type { Editor, Look, View } from "./workflow-editor-model.ts";
-import { WorkflowPhrase } from "./workflow-phrase.tsx";
+import { Surface } from "./workflow-editor-surface.tsx";
 
 function EditorBack({ workspaceId }: { workspaceId: string }) {
   const { t } = useTranslation("workflows");
@@ -38,12 +33,41 @@ function LaunchButton({ editor }: { editor: Editor }) {
   return (
     <button
       type="button"
-      className="m-bt m-go"
+      className="m-bt"
       disabled={detail.data === undefined || launch.isPending}
       onClick={() => once(() => launch.mutate())}
     >
       {t(launch.isPending ? "bar.launching" : "bar.launch")}
     </button>
+  );
+}
+
+function TryButton({ editor }: { editor: Editor }) {
+  const { t } = useTranslation("workflows");
+  const { detail, draft, trial, runTrial } = editor;
+  return (
+    <button
+      type="button"
+      className="m-bt m-go"
+      disabled={
+        detail.data === undefined ||
+        trial.isPending ||
+        draft.dirty ||
+        draft.saving
+      }
+      onClick={runTrial}
+    >
+      {t(trial.isPending ? "bar.trying" : "bar.try")}
+    </button>
+  );
+}
+
+function HeaderActions({ editor }: { editor: Editor }) {
+  return (
+    <span className="m-flx">
+      <TryButton editor={editor} />
+      <LaunchButton editor={editor} />
+    </span>
   );
 }
 
@@ -101,124 +125,6 @@ function ToolsBar({
         </p>
       )}
     </div>
-  );
-}
-
-function PhraseSurface({
-  graph,
-  members,
-  states,
-  onChange,
-  onEditNode,
-  selectedNodeId,
-  say,
-}: {
-  graph: WorkflowGraph;
-  members: readonly SidebarMember[];
-  states: Record<string, StepState> | undefined;
-  onChange: (graph: WorkflowGraph) => void;
-  onEditNode: (id: string) => void;
-  selectedNodeId: string | undefined;
-  say: string | undefined;
-}) {
-  return (
-    <div className="m-sce m-cw wf-phrase-sce">
-      <WorkflowPhrase
-        graph={graph}
-        members={members}
-        states={states}
-        onChange={onChange}
-        onEditNode={onEditNode}
-        selectedNodeId={selectedNodeId}
-        say={say}
-      />
-    </div>
-  );
-}
-
-function CanvasSurface({
-  graph,
-  states,
-  onChange,
-  agents,
-  human,
-  humans,
-  rooms,
-}: {
-  graph: WorkflowGraph;
-  states: Record<string, StepState> | undefined;
-  onChange: (graph: WorkflowGraph) => void;
-  agents: readonly string[];
-  human: string;
-  humans: readonly string[];
-  rooms: readonly RoomOption[];
-}) {
-  return (
-    <div className="m-sce wf-canvas-sce">
-      <div className="relative flex min-h-0 flex-1 flex-col">
-        <WorkflowCanvas
-          graph={graph}
-          {...(states === undefined ? {} : { states })}
-          onChange={onChange}
-          agents={agents}
-          human={human}
-          humans={humans}
-          rooms={rooms}
-          className="min-h-0 flex-1"
-        />
-      </div>
-    </div>
-  );
-}
-
-function Surface({ editor, look }: { editor: Editor; look: Look }) {
-  const { t } = useTranslation(["workflows", "common"]);
-  const { detail, draft, view, states } = editor;
-  if (detail.isPending || draft.graph === undefined) {
-    return (
-      <div className="m-sce">
-        <p
-          role={detail.isError ? "alert" : undefined}
-          className="m-emp wf-editor-msg"
-        >
-          {detail.isError ? errorText(detail.error) : t("common:loading")}
-        </p>
-      </div>
-    );
-  }
-  return (
-    <>
-      <IssueBanner issues={draft.issues} />
-      {view === "phrase" ? (
-        <PhraseSurface
-          graph={draft.graph}
-          members={look.members}
-          // Lit only while looking at a past run: the words stay plain to write.
-          states={editor.pickedRunId === undefined ? undefined : states}
-          onChange={draft.changeGraph}
-          onEditNode={(nodeId) => {
-            editor.setSelected(nodeId);
-            editor.setEditing(nodeId);
-          }}
-          selectedNodeId={editor.selected}
-          say={
-            editor.pickedRunId !== undefined && editor.shownRun !== undefined
-              ? t(`phrase.run.${editor.shownRun.status}`)
-              : undefined
-          }
-        />
-      ) : (
-        <CanvasSurface
-          graph={draft.graph}
-          states={states}
-          onChange={draft.changeGraph}
-          agents={look.agents}
-          human={look.human}
-          humans={look.humans}
-          rooms={look.rooms}
-        />
-      )}
-    </>
   );
 }
 
@@ -285,15 +191,8 @@ export function EditorChrome({
       hue={look.hue}
       back={<EditorBack workspaceId={workspaceId} />}
       title={detail.data?.name ?? t("common:loading")}
-      actions={<LaunchButton editor={editor} />}
-      foot={
-        <TimeRail
-          runs={editor.runList}
-          selectedRunId={editor.shownRun?.id}
-          onSelect={editor.setPickedRunId}
-          onLatest={() => editor.setPickedRunId(undefined)}
-        />
-      }
+      actions={<HeaderActions editor={editor} />}
+      foot={<EditorFoot id={id} editor={editor} look={look} />}
     >
       <ToolsBar
         view={editor.view}

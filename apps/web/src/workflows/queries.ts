@@ -4,6 +4,7 @@ import {
   workflowProposalSchema,
   workflowRunsSchema,
   workflowsSchema,
+  workflowTrialSchema,
 } from "@felis/shared";
 import {
   useIsMutating,
@@ -67,6 +68,18 @@ export function useLaunchWorkflow(workspaceId: string, id: string) {
         queryKey: ["workflows", workspaceId],
       });
     },
+  });
+}
+
+/** A dry run: what each step finds or would do, without running anything outside. */
+export function useTrialWorkflow(workspaceId: string, id: string) {
+  return useMutation({
+    mutationFn: () =>
+      api(
+        `${base(workspaceId)}/workflows/${encodeURIComponent(id)}/trial`,
+        workflowTrialSchema,
+        { body: {} },
+      ),
   });
 }
 

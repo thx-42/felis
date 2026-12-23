@@ -213,6 +213,8 @@
   "bar": {
     "launch": "运行",
     "launching": "运行中…",
+    "try": "试运行",
+    "trying": "试运行中…",
     "active": "启用",
     "passages": "运行记录"
   },
@@ -278,7 +280,25 @@
     "hint": "拖动以回溯时间",
     "now": "回到现在",
     "selected": "{{time}} · {{status}}",
-    "empty": "还没有运行记录"
+    "empty": "还没有运行记录",
+    "timeLabel": "触发时间",
+    "next": "下次：{{time}}",
+    "timeHint": "拖动标记以更改时间"
+  },
+  "trial": {
+    "running": "试运行中…",
+    "nothingSent": "试运行：不会发送任何内容。",
+    "would": "将会完成",
+    "wouldWith": "将会完成：{{value}}",
+    "done": "已找到",
+    "failed": "失败了",
+    "skipped": "已跳过",
+    "http": "{{status}} · {{body}}"
+  },
+  "ask": {
+    "label": "说说需要改什么…",
+    "send": "发送",
+    "message": "关于自动化「{{name}}」（{{id}}）：{{request}}"
   },
   "phrase": {
     "or": "或",

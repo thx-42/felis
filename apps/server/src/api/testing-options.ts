@@ -53,6 +53,8 @@ export type AppOptions = {
     provider: WebSearchProvider,
     key: string,
   ) => Promise<void>;
+  /** Test seams of the workflow HTTP node, for local mock servers. */
+  workflowHttp?: { fetch?: typeof fetch; allowPrivateHosts?: boolean };
   /** Git credentials asked by containers, built on the server's database and vault. */
   gitAccess?: (deps: {
     db: Database;
