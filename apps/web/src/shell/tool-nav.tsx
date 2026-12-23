@@ -5,7 +5,7 @@ import { Icon } from "../kit/icon.tsx";
 import { cn } from "../lib/cn.ts";
 import { useNeedsBySpace } from "../panel/needs-badge.tsx";
 import { useSpace } from "../space/queries.ts";
-import { useHiddenSpaces } from "../workflows/hidden-spaces.ts";
+import { usePinnedTools } from "./pinned-tools.ts";
 import { toolAt, toolsOf } from "./tools.ts";
 
 function Today({ workspaceId, here }: { workspaceId: string; here: boolean }) {
@@ -28,15 +28,20 @@ function Today({ workspaceId, here }: { workspaceId: string; here: boolean }) {
 /** The day, then the tools of the space in two columns. */
 export function ToolNav({ workspaceId }: { workspaceId: string }) {
   const { t } = useTranslation("shell");
-  const hidden = useHiddenSpaces();
+  const pinned = usePinnedTools();
   const own = useSpace()?.id === workspaceId;
   const pathname = useRouterState({ select: (s) => s.location.pathname });
   const here = toolAt(pathname);
+  const offered = toolsOf(own);
+  const shown = offered.filter(({ key }) => pinned.includes(key));
+  const onAll =
+    pathname.endsWith("/tools") ||
+    (here !== undefined && !pinned.includes(here));
   return (
     <nav aria-label={t("tools.title")} data-tour="tools">
       <Today workspaceId={workspaceId} here={pathname.endsWith("/today")} />
       <div className="m-grid">
-        {toolsOf(own, hidden).map(({ key, icon, to }) => (
+        {shown.map(({ key, icon, to }) => (
           <Link
             key={key}
             to={to}
@@ -52,6 +57,15 @@ export function ToolNav({ workspaceId }: { workspaceId: string }) {
             ) : null}
           </Link>
         ))}
+        <Link
+          to="/w/$workspaceId/tools"
+          params={{ workspaceId }}
+          className={cn("m-nav", onAll && "m-on")}
+          aria-current={onAll ? "page" : undefined}
+        >
+          <Icon name="all" />
+          <span className="min-w-0 truncate">{t("tools.all")}</span>
+        </Link>
       </div>
     </nav>
   );

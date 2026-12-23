@@ -57,24 +57,16 @@ async function opensRightClickMenus(page: Page): Promise<void> {
 
 /** D-244: a room's settings, each tab, saved at once. */
 async function changesTheRoom(page: Page): Promise<void> {
-  const tab = (name: RegExp) =>
-    page
-      .getByRole("navigation", { name: "Réglages du salon" })
-      .getByRole("link", { name });
   await choose(page, "Actions du salon japon", "Réglages du salon");
-  await page.getByLabel("Description").fill("Préparer le voyage d’avril.");
+  const sheet = page.getByRole("dialog", { name: "# japon" });
+  await sheet.getByLabel("Description").fill("Préparer le voyage d’avril.");
   await shot(page, "19b-room-general");
-  await tab(/^Agent principal/).click();
-  await page.getByRole("radio", { name: /^Minou/ }).waitFor();
-  await shot(page, "19c-room-principal");
-  await tab(/^Accès/).click();
-  await page.getByRole("heading", { name: /voi(t|ent) ce salon$/ }).waitFor();
-  await shot(page, "19d-room-access");
-  await tab(/^Permissions/).click();
-  await page.getByRole("switch", { name: "Fichiers : Tout le monde" }).click();
+  await sheet.getByRole("radio", { name: /^Minou/ }).waitFor();
+  await sheet.getByRole("heading", { name: /voi(t|ent) ce salon$/ }).waitFor();
+  await sheet.getByRole("switch", { name: "Fichiers : Tout le monde" }).click();
   await shot(page, "19e-room-permissions");
   await saveChanges(page);
-  await closeSettings(page);
+  await button(sheet, "Fermer").click();
 }
 
 /** Rooms and categories: create, rename, move, drag, delete. */

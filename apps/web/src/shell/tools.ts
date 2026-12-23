@@ -28,15 +28,11 @@ export const tools = [
 export type Tool = (typeof tools)[number];
 export type ToolKey = Tool["key"];
 
-/** What one's own space offers, and what this device hides, taken out. */
-export function toolsOf(
-  own: boolean,
-  hidden: readonly string[] = [],
-): readonly Tool[] {
+/** What one's own space offers: the other tools need a team. */
+export function toolsOf(own: boolean): readonly Tool[] {
   const offered: readonly string[] | undefined = own ? ownSpaces : undefined;
   return tools.filter(
-    ({ key }) =>
-      (offered === undefined || offered.includes(key)) && !hidden.includes(key),
+    ({ key }) => offered === undefined || offered.includes(key),
   );
 }
 

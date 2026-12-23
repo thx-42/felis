@@ -176,3 +176,11 @@ export async function openPrivateTalk(page: Page, name: string): Promise<void> {
     .click();
   await page.waitForURL(/\/t\//);
 }
+
+/** The column pins a few tools; the others are on the « Tous les outils » screen. */
+export async function openTool(page: Page, name: string): Promise<void> {
+  await page
+    .getByRole("link", { name: "Tous les outils", exact: true })
+    .click();
+  await page.getByRole("link", { name, exact: true }).click();
+}

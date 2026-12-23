@@ -27,7 +27,6 @@
     "label": "Suche nach einem Raum, einem Agenten oder einer Funktion",
     "placeholder": "Alles durchsuchen: Sitzungen, Projekte, Aufgaben, Kalender…",
     "empty": "Nichts passt zu „{{query}}“.",
-    "escape": "Esc",
     "choose": "auswählen",
     "openHere": "öffnen",
     "openNew": "neuer Tab",
@@ -60,7 +59,8 @@
       "agentTalks": "Unterhaltungen zwischen Agenten",
       "org": "Hierarchie Team"
     },
-    "inMessages": "„{{query}}“ in Nachrichten suchen"
+    "inMessages": "„{{query}}“ in Nachrichten suchen",
+    "title": "Gehe zu"
   },
   "status": {
     "change": "Status ändern",
@@ -132,7 +132,7 @@
   "tools": {
     "title": "Werkzeuge",
     "search": "Werkzeug suchen",
-    "shown": "Werkzeuge in der Spalte",
+    "shown": "In der Spalte angeheftete Werkzeuge",
     "agenda": {
       "name": "Kalender",
       "text": "Deine Termine",
@@ -182,6 +182,9 @@
     "computers": {
       "name": "Computer",
       "text": "Ihre Bildschirme sehen"
-    }
+    },
+    "all": "Alle Werkzeuge",
+    "pin": "{{name}} anheften",
+    "unpin": "{{name}} lösen"
   }
 }

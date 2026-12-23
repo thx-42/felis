@@ -1,4 +1,4 @@
-import type { CSSProperties, ReactNode } from "react";
+import { type CSSProperties, type ReactNode, useState } from "react";
 import { cn } from "../lib/cn.ts";
 import { Icon, type IconName } from "./icon.tsx";
 
@@ -19,14 +19,24 @@ export function Dither({
   );
 }
 
-const cells = Array.from({ length: 12 }, (_, index) => `cell-${index}`);
+/** Each pixel breathes at its own pace and phase, so the grid never visibly repeats. */
+function randomCells() {
+  return Array.from({ length: 16 }, (_, index) => ({
+    key: `cell-${index}`,
+    style: {
+      animationDuration: `${(0.7 + Math.random() * 1.3).toFixed(2)}s`,
+      animationDelay: `-${(Math.random() * 2).toFixed(2)}s`,
+    },
+  }));
+}
 
-/** At work: a small grid of pixels, lighting up in turn. */
+/** At work: a 4×4 grid of pixels lighting up at random (D-147). */
 export function Pix() {
+  const [cells] = useState(randomCells);
   return (
     <span className="m-pix" aria-hidden="true">
       {cells.map((cell) => (
-        <s key={cell} />
+        <s key={cell.key} style={cell.style} />
       ))}
     </span>
   );

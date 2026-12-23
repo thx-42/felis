@@ -158,3 +158,31 @@
     }
   }
 }
+
+@layer skin {
+  .m-spcard input {
+    position: relative;
+    min-width: 0;
+    flex: 1;
+    border: 1px solid transparent;
+    border-radius: 8px;
+    background: none;
+    color: var(--ink);
+    font-size: 16px;
+    padding: 4px 8px;
+    margin-left: -9px;
+    outline: 0;
+  }
+  .m-spcard input:hover {
+    border-color: var(--line-2);
+  }
+  .m-spcard input:focus {
+    border-color: var(--accent);
+  }
+  .m-spcard input.m-spname {
+    display: block;
+    width: 100%;
+    font-size: 20px;
+    font-weight: 700;
+  }
+}

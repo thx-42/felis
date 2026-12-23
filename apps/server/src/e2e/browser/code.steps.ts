@@ -9,7 +9,14 @@ import type { Page } from "playwright";
 import { expect, test } from "vitest";
 import { initRepository, sh } from "../../api/project-git-testing.ts";
 import { waitFor } from "../harness.ts";
-import { button, gone, openWorkspace, sees, shot } from "./actions.ts";
+import {
+  button,
+  gone,
+  openTool,
+  openWorkspace,
+  sees,
+  shot,
+} from "./actions.ts";
 import { startTestSpawner, type TestSpawner } from "./test-spawner.ts";
 import type { World } from "./world.ts";
 
@@ -63,7 +70,7 @@ async function createsTheProject(world: World): Promise<void> {
   // Maison, where Pixel lives: the last steps left the page in another workspace.
   await openWorkspace(page);
   // The code space opens on the list of the projects (D-218).
-  await page.getByRole("link", { name: "Code", exact: true }).click();
+  await openTool(page, "Code");
   await button(page, "Nouveau projet").click();
   const dialog = page.getByRole("dialog", { name: "Nouveau projet" });
   await dialog.getByRole("textbox", { name: "Nom" }).fill("kumo-web");

@@ -52,6 +52,15 @@ function Item({
   );
 }
 
+/** The name a provider is listed under. */
+export function useChoiceLabel() {
+  const { t } = useTranslation("onboarding");
+  return (preset: Choice) =>
+    preset === "chatgpt" || preset === "claude" || preset === "opencode-free"
+      ? t(`providers.subscription.${preset}`)
+      : t(`providers.preset.${preset}.label`);
+}
+
 export function ProviderPicker({
   value,
   configured,
@@ -63,10 +72,7 @@ export function ProviderPicker({
   onChange: (choice: Choice) => void;
 }) {
   const { t } = useTranslation("onboarding");
-  const label = (preset: Choice) =>
-    preset === "chatgpt" || preset === "claude" || preset === "opencode-free"
-      ? t(`providers.subscription.${preset}`)
-      : t(`providers.preset.${preset}.label`);
+  const label = useChoiceLabel();
   const group = (heading: string, presets: readonly Choice[]) => (
     <Command.Group heading={heading}>
       {presets.map((preset) => (

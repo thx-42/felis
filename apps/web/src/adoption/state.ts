@@ -40,6 +40,8 @@ const adoptionSchema = z.object({
   /** The conversation with the agent, once adopted. */
   threadId: z.string().optional(),
   space: z.enum(["family", "team"]).optional(),
+  /** The proposed space as the human renamed it: its name, its own rooms. */
+  draft: z.object({ name: z.string(), rooms: z.array(z.string()) }).optional(),
   created: workspaceSchema.pick({ id: true, name: true }).optional(),
 });
 export type Adoption = z.infer<typeof adoptionSchema>;

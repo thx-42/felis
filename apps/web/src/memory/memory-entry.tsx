@@ -188,7 +188,7 @@ export function MemoryEntry({
       <RowButton
         expanded={open}
         chevron={false}
-        lead={entry.pinned ? <IconTile name="pin" /> : undefined}
+        lead={entry.pinned ? <IconTile name="tack" /> : undefined}
         title={entry.text}
         text={facts.filter(Boolean).join(", ")}
         aside={<Certainty entry={entry} />}

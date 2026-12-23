@@ -26,7 +26,10 @@
       "first": "プロジェクト",
       "second": "顧客"
     },
-    "follows": "{{name}}も一緒です"
+    "follows": "{{name}}も一緒です",
+    "name": "スペース名",
+    "room": "ルーム{{number}}",
+    "editHint": "名前とルームは自由に変えられます。"
   },
   "talk": {
     "today": "今日",

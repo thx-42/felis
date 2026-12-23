@@ -5,6 +5,7 @@ import { useTranslation } from "react-i18next";
 import { errorText } from "../settings/errors.ts";
 import {
   canProtect,
+  type NewSpace,
   type SpaceKind,
   useAdopt,
   useCreateSpace,
@@ -55,7 +56,7 @@ function useExchange({ state, change }: Talk) {
 type Answer = ReturnType<typeof useExchange>["answer"];
 
 /** The last question: whether to share a space with others. */
-function useSpaceTalk(answer: Answer) {
+function useSpaceTalk(answer: Answer, change: Talk["change"]) {
   const { t } = useTranslation("adoption");
   const queryClient = useQueryClient();
   const createSpace = useCreateSpace();
@@ -69,9 +70,17 @@ function useSpaceTalk(answer: Answer) {
     together: (space: SpaceKind) =>
       void answer(t(`talk.who.${space}`), () => ({
         says: [t("talk.spaceOffer")],
-        patch: { step: "space", space },
+        patch: {
+          step: "space",
+          space,
+          draft: {
+            name: t(`spaces.${space}.name`),
+            rooms: [t(`spaces.${space}.first`), t(`spaces.${space}.second`)],
+          },
+        },
       })),
-    createSpace: (space: SpaceKind) =>
+    editSpace: (draft: NewSpace["draft"]) => change({ draft }),
+    createSpace: (space: NewSpace) =>
       void answer(t("talk.createSpace"), async () => {
         const created = await createSpace.mutateAsync(space);
         await queryClient.invalidateQueries({ queryKey: ["me"] });
@@ -134,6 +143,6 @@ export function useTalk(talk: Talk) {
           patch: { step: "who", threadId },
         };
       }),
-    ...useSpaceTalk(answer),
+    ...useSpaceTalk(answer, talk.change),
   };
 }

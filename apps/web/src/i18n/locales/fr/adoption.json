@@ -26,7 +26,10 @@
       "first": "projets",
       "second": "clients"
     },
-    "follows": "{{name}} t’y suit"
+    "follows": "{{name}} t’y suit",
+    "name": "Nom de l’espace",
+    "room": "Salon {{number}}",
+    "editHint": "Change le nom et les salons si tu veux."
   },
   "talk": {
     "today": "Aujourd’hui",

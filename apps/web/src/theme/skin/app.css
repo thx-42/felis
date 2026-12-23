@@ -232,6 +232,117 @@
   .m-d .m-toolcards {
     grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
   }
+  /* ⌘K */
+  dialog.m-pal[open] {
+    display: flex;
+    flex-direction: column;
+    padding: 14px 16px 12px;
+  }
+  .m-pal [cmdk-root] {
+    display: flex;
+    flex-direction: column;
+    min-height: 0;
+  }
+  .m-pal-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 10px;
+  }
+  .m-pal-head h2 {
+    font-size: 17px;
+    font-weight: 700;
+  }
+  .m-pal-list {
+    max-height: min(430px, 56dvh);
+    overflow-y: auto;
+    scrollbar-width: none;
+    margin-top: 6px;
+  }
+  .m-pal-group [cmdk-group-heading] {
+    padding: 10px 4px 6px;
+    font-size: 14px;
+    font-weight: 500;
+    color: var(--ink-2);
+  }
+  .m-pal-group [cmdk-group-items],
+  .m-pal-list [cmdk-list-sizer] > .m-row {
+    border: 1px solid var(--line);
+    border-radius: 16px;
+    background: var(--card);
+    padding: 4px;
+  }
+  .m-pal-list [cmdk-list-sizer] > .m-row {
+    margin-top: 10px;
+    padding: 4px 14px;
+  }
+  .m-pal-list .m-row {
+    min-height: 44px;
+    padding: 5px 10px;
+    border-radius: 12px;
+    cursor: pointer;
+    font-size: 15px;
+  }
+  .m-pal-list .m-row::before {
+    display: none;
+  }
+  .m-pal-list .m-row[data-selected="true"] {
+    background: var(--hover);
+  }
+  .m-pal-ic {
+    display: grid;
+    place-items: center;
+    width: 28px;
+    flex: none;
+    color: var(--ink-2);
+  }
+  .m-pal-ic svg {
+    width: 18px;
+    height: 18px;
+  }
+  .m-pal-empty {
+    padding: 24px;
+    text-align: center;
+    color: var(--ink-3);
+  }
+  .m-pal-help {
+    display: flex;
+    gap: 16px;
+    padding: 10px 4px 0;
+    font-size: 12px;
+    color: var(--ink-3);
+  }
+  .m-pal-help kbd {
+    font-family: var(--font-code);
+  }
+  .m-tcard {
+    display: grid;
+    position: relative;
+  }
+  .m-fold button.m-tpin {
+    position: absolute;
+    top: 10px;
+    right: 10px;
+    min-height: 0;
+    width: 32px;
+    height: 32px;
+    padding: 0;
+    display: grid;
+    place-items: center;
+    border-radius: 10px;
+  }
+  .m-fold button.m-tpin svg {
+    width: 17px;
+    height: 17px;
+    color: var(--ink-3);
+  }
+  .m-fold button.m-tpin[aria-pressed="true"] {
+    background: var(--accent-soft);
+    border-color: transparent;
+  }
+  .m-fold button.m-tpin[aria-pressed="true"] svg {
+    color: var(--accent);
+  }
   .m-al8[data-tone="warn"] i {
     background: var(--warn);
   }

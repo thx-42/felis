@@ -51,16 +51,16 @@ export async function managesACard(world: World): Promise<void> {
   await shot(page, "56-task-board");
 }
 
-/** The tools of the sidebar: one hidden from the settings, then pinned back. */
+/** The tools of the sidebar: one pinned from the settings, then taken off. */
 export async function hidesASpace(world: World): Promise<void> {
   const { page } = world;
   await openWorkspaceSettings(world, "Apparence");
   const team = page.getByRole("link", { name: "Équipe", exact: true });
   const shown = page.getByRole("switch", { name: "Équipe" });
   await shown.click();
-  await team.waitFor({ state: "detached" });
-  await shown.click();
   await team.waitFor();
+  await shown.click();
+  await team.waitFor({ state: "detached" });
   await closeSettings(page);
 }
 

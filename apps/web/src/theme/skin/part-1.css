@@ -1352,21 +1352,6 @@
       opacity: 1;
     }
   }
-  .m-pix s:nth-child(4n + 2) {
-    animation-delay: 0.1s;
-  }
-  .m-pix s:nth-child(4n + 3) {
-    animation-delay: 0.2s;
-  }
-  .m-pix s:nth-child(4n + 4) {
-    animation-delay: 0.3s;
-  }
-  .m-pix s:nth-child(n + 5) {
-    animation-delay: 0.15s;
-  }
-  .m-pix s:nth-child(n + 9) {
-    animation-delay: 0.3s;
-  }
   .m-day,
   .m-read,
   .m-row .m-tx b span,

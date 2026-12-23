@@ -27,7 +27,6 @@
     "label": "搜索房间、智能体或功能",
     "placeholder": "搜索全部：会话、项目、任务、日程…",
     "empty": "没有与“{{query}}”匹配的结果。",
-    "escape": "Esc",
     "choose": "选择",
     "openHere": "打开",
     "openNew": "新标签页",
@@ -60,7 +59,8 @@
       "agentTalks": "智能体之间的对话",
       "org": "层级 团队"
     },
-    "inMessages": "在消息中搜索“{{query}}”"
+    "inMessages": "在消息中搜索“{{query}}”",
+    "title": "前往"
   },
   "status": {
     "change": "更改我的状态",
@@ -132,7 +132,7 @@
   "tools": {
     "title": "工具",
     "search": "搜索工具",
-    "shown": "侧栏中的工具",
+    "shown": "固定在侧栏的工具",
     "agenda": {
       "name": "日历",
       "text": "你的日程",
@@ -182,6 +182,9 @@
     "computers": {
       "name": "电脑",
       "text": "查看它们的屏幕"
-    }
+    },
+    "all": "全部工具",
+    "pin": "固定{{name}}",
+    "unpin": "取消固定{{name}}"
   }
 }

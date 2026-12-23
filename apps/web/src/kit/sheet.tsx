@@ -12,6 +12,7 @@ export function Sheet({
   label,
   wide = false,
   onClose,
+  mayClose = () => true,
   children,
 }: {
   /** Nothing, or a field, when the content brings its own heading: then give a `label`. */
@@ -19,6 +20,8 @@ export function Sheet({
   label?: string;
   wide?: boolean;
   onClose: () => void;
+  /** False keeps it open: something would be lost. */
+  mayClose?: () => boolean;
   children: ReactNode;
 }) {
   const { t } = useTranslation("common");
@@ -39,10 +42,14 @@ export function Sheet({
       aria-labelledby={label === undefined ? titleId : undefined}
       aria-label={label}
       className={cn("m-sheet", wide && "m-wide")}
+      onCancel={(event) => {
+        if (event.target === event.currentTarget && !mayClose())
+          event.preventDefault();
+      }}
       // A dialog opened inside this one closes without closing this one.
       onClose={(event) => event.target === event.currentTarget && onClose()}
       onClick={(event) => {
-        if (event.target === event.currentTarget) onClose();
+        if (event.target === event.currentTarget && mayClose()) onClose();
       }}
     >
       <div className="m-sh">
@@ -51,7 +58,7 @@ export function Sheet({
           type="button"
           className="m-round"
           aria-label={t("close")}
-          onClick={onClose}
+          onClick={() => mayClose() && onClose()}
         >
           <Icon name="x" />
         </button>

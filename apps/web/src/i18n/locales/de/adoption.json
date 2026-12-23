@@ -26,7 +26,10 @@
       "first": "projekte",
       "second": "kunden"
     },
-    "follows": "{{name}} kommt mit"
+    "follows": "{{name}} kommt mit",
+    "name": "Name des Bereichs",
+    "room": "Raum {{number}}",
+    "editHint": "Ändere den Namen und die Räume, wenn du magst."
   },
   "talk": {
     "today": "Heute",

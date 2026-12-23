@@ -6,7 +6,7 @@ import { Dither } from "../kit/bits.tsx";
 import { skin } from "../kit/hue.ts";
 import { Icon } from "../kit/icon.tsx";
 import { cn } from "../lib/cn.ts";
-import { type SpaceKind, spaceHues } from "./actions.ts";
+import { type NewSpace, type SpaceKind, spaceHues } from "./actions.ts";
 import type { Mind } from "./link-step.tsx";
 import type { Adoption } from "./state.ts";
 import type { useTalk } from "./use-talk.ts";
@@ -39,30 +39,62 @@ export function Options({
   );
 }
 
-/** The space proposed, with its rooms, before it exists. */
-function SpaceCard({ kind, cat }: { kind: SpaceKind; cat: Adoption }) {
+type Draft = NewSpace["draft"];
+
+/** The space proposed, its name and rooms one's to change before it exists. */
+function SpaceCard({
+  kind,
+  cat,
+  draft,
+  onChange,
+}: {
+  kind: SpaceKind;
+  cat: Adoption;
+  draft: Draft;
+  onChange: (draft: Draft) => void;
+}) {
   const { t } = useTranslation("adoption");
-  const rooms = [
-    t("spaces.general"),
-    t(`spaces.${kind}.first`),
-    t(`spaces.${kind}.second`),
-  ];
+  const rename = (at: number, name: string) =>
+    onChange({
+      ...draft,
+      rooms: draft.rooms.map((room, index) => (index === at ? name : room)),
+    });
+  const hash = (
+    <span className="m-tag m-hash" aria-hidden="true">
+      #
+    </span>
+  );
   return (
-    <div className="m-crd m-new" style={skin({ h: spaceHues[kind] })}>
+    <div className="m-crd m-new m-spcard" style={skin({ h: spaceHues[kind] })}>
       <Dither />
-      <h3>{t(`spaces.${kind}.name`)}</h3>
-      {rooms.map((room) => (
-        <div key={room} className="m-ln">
-          <span className="m-tag m-hash" aria-hidden="true">
-            #
-          </span>
-          {room}
-        </div>
+      <input
+        className="m-spname"
+        aria-label={t("spaces.name")}
+        value={draft.name}
+        maxLength={64}
+        onChange={(event) => onChange({ ...draft, name: event.target.value })}
+      />
+      <div className="m-ln">
+        {hash}
+        {t("spaces.general")}
+      </div>
+      {draft.rooms.map((room, at) => (
+        // biome-ignore lint/suspicious/noArrayIndexKey: two rooms, never reordered
+        <label key={at} className="m-ln">
+          {hash}
+          <input
+            aria-label={t("spaces.room", { number: at + 2 })}
+            value={room}
+            maxLength={64}
+            onChange={(event) => rename(at, event.target.value)}
+          />
+        </label>
       ))}
       <div className="m-ln">
         <StoryCat hue={cat.hue} size={28} />
         <span>{t("spaces.follows", { name: cat.name.trim() })}</span>
       </div>
+      <p className="m-hint2">{t("spaces.editHint")}</p>
     </div>
   );
 }
@@ -110,13 +142,19 @@ export function Answers({
       ]);
     case "space": {
       const kind = state.space ?? "family";
+      const draft = state.draft ?? { name: "", rooms: [] };
       return (
         <>
-          <SpaceCard kind={kind} cat={state} />
+          <SpaceCard
+            kind={kind}
+            cat={state}
+            draft={draft}
+            onChange={talk.editSpace}
+          />
           {show([
             {
               label: t("talk.createSpace"),
-              run: () => talk.createSpace(kind),
+              run: () => talk.createSpace({ kind, draft }),
             },
             { label: t("talk.notNow"), run: talk.notNow },
           ])}

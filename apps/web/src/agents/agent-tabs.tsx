@@ -39,7 +39,7 @@ const icons: Record<AgentTab, IconName> = {
   appearance: "art",
   model: "bolt",
   instructions: "pen",
-  memory: "pin",
+  memory: "tack",
   library: "note",
   tools: "all",
   answers: "msg",

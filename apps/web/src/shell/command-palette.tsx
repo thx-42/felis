@@ -3,6 +3,7 @@ import { Command } from "cmdk";
 import { useEffect, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { useAgents } from "../agents/queries.ts";
+import { Icon } from "../kit/icon.tsx";
 import { useMe } from "../onboarding/queries.ts";
 import { contentKinds } from "./content-entries.ts";
 import { Glyph } from "./glyphs.tsx";
@@ -23,9 +24,6 @@ const kinds: readonly SearchKind[] = [
 /** Always offered: what the lists do not hold is looked for in what was said. */
 const inMessages = "in-messages";
 
-const groupClass =
-  "[&_[cmdk-group-heading]]:px-2.5 [&_[cmdk-group-heading]]:pt-2.5 [&_[cmdk-group-heading]]:pb-1 [&_[cmdk-group-heading]]:text-xs [&_[cmdk-group-heading]]:font-medium [&_[cmdk-group-heading]]:text-ink-3";
-
 /** One entry per open tab, in the tabs' order. */
 function openEntries(
   entries: readonly SearchEntry[],
@@ -40,16 +38,15 @@ function openEntries(
 function PaletteHelp() {
   const { t } = useTranslation("shell");
   return (
-    <footer className="flex gap-4 border-t border-line px-4 py-2.5 text-xs text-ink-3">
+    <footer className="m-pal-help">
       <span>
-        <kbd className="kbd">↑</kbd> <kbd className="kbd">↓</kbd>{" "}
-        {t("search.choose")}
+        <kbd>↑</kbd> <kbd>↓</kbd> {t("search.choose")}
       </span>
       <span>
-        <kbd className="kbd">↵</kbd> {t("search.openHere")}
+        <kbd>↵</kbd> {t("search.openHere")}
       </span>
       <span>
-        <kbd className="kbd">{shortcutLabel("↵")}</kbd> {t("search.openNew")}
+        <kbd>{shortcutLabel("↵")}</kbd> {t("search.openNew")}
       </span>
     </footer>
   );
@@ -77,11 +74,30 @@ function SearchMessages({
           `/w/${workspaceId}/library?tab=sessions&q=${encodeURIComponent(query)}`,
         )
       }
-      className="row cursor-pointer text-sm text-ink-2 data-[selected=true]:bg-hover"
+      className="m-row"
     >
-      <Glyph name="search" className="size-5" />
-      {t("search.inMessages", { query })}
+      <span className="m-pal-ic">
+        <Glyph name="search" />
+      </span>
+      <span className="m-tx">{t("search.inMessages", { query })}</span>
     </Command.Item>
+  );
+}
+
+function PaletteHead({ onClose }: { onClose: () => void }) {
+  const { t } = useTranslation(["shell", "common"]);
+  return (
+    <div className="m-pal-head">
+      <h2>{t("shell:search.title")}</h2>
+      <button
+        type="button"
+        className="m-round"
+        aria-label={t("common:close")}
+        onClick={onClose}
+      >
+        <Icon name="x" />
+      </button>
+    </div>
   );
 }
 
@@ -135,19 +151,18 @@ function PaletteSearch({ onClose }: { onClose: () => void }) {
         commandKey.current = commandHeld(event);
       }}
     >
-      <div className="flex h-14 items-center gap-3 border-b border-line px-[18px] text-ink-2">
+      <PaletteHead onClose={onClose} />
+      <div className="m-search">
         <Glyph name="search" />
         <Command.Input
           value={query}
           onValueChange={setQuery}
           placeholder={t("search.placeholder")}
-          className="min-w-0 flex-1 border-0 bg-transparent py-1 text-base text-ink outline-none"
         />
-        <kbd className="kbd">{t("search.escape")}</kbd>
       </div>
-      <Command.List className="max-h-[400px] overflow-y-auto p-2">
+      <Command.List className="m-pal-list">
         {query === "" ? null : (
-          <Command.Empty className="p-6 text-center text-ink-3">
+          <Command.Empty className="m-pal-empty">
             {t("search.empty", { query })}
           </Command.Empty>
         )}
@@ -155,7 +170,7 @@ function PaletteSearch({ onClose }: { onClose: () => void }) {
           <Command.Group
             key={group}
             heading={t(`search.groups.${group}`)}
-            className={groupClass}
+            className="m-pal-group"
           >
             {found.map(item)}
           </Command.Group>
@@ -201,7 +216,7 @@ export function CommandPalette({
       onClick={(event) => {
         if (event.target === event.currentTarget) onClose();
       }}
-      className="m-dbox mx-auto mt-[12vh] w-[min(640px,calc(100vw-2rem))] overflow-hidden p-0"
+      className="m-dbox m-pal mx-auto mt-[12vh] w-[min(640px,calc(100vw-2rem))] overflow-hidden"
     >
       {open ? <PaletteSearch onClose={onClose} /> : null}
     </dialog>

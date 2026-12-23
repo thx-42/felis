@@ -116,7 +116,7 @@ const tabTexts = ["shell", "settings", "agents", "rooms", "manage"] as const;
 
 type SettingsPlace = Extract<
   TabPlace,
-  { type: "settings" | "workspaceSettings" | "roomSettings" }
+  { type: "settings" | "workspaceSettings" }
 >;
 
 /** A page of settings, then whose they are. */
@@ -125,7 +125,6 @@ function settingsName(
   place: SettingsPlace,
   workspace = "",
 ): [name: string, context: string] {
-  if (place.type === "roomSettings") return [t("manage:roomTitle"), workspace];
   if (place.type === "workspaceSettings") {
     const { section } = place;
     const name = section
@@ -190,7 +189,6 @@ export function useTabFace(href: string): TabFace {
       );
     }
     case "workspaceSettings":
-    case "roomSettings":
     case "settings":
       return plain(
         <Glyph name="settings" />,

@@ -33,7 +33,6 @@ export type TabPlace =
       workspaceId: string;
       section: WorkspaceSection | undefined;
     }
-  | { type: "roomSettings"; workspaceId: string; roomId: string }
   | { type: "other" };
 
 export function tabPlace(href: string): TabPlace {
@@ -55,9 +54,6 @@ export function tabPlace(href: string): TabPlace {
         url.searchParams.get("section"),
       ).data;
       return { type: "workspaceSettings", workspaceId: second, section };
-    }
-    if (third === "rooms" && fourth !== undefined) {
-      return { type: "roomSettings", workspaceId: second, roomId: fourth };
     }
     const space: TabSpace | undefined =
       third === "artifacts" || third === "code"
@@ -101,7 +97,6 @@ export function newTabHref(href: string): string {
     case "making":
     case "space":
     case "workspaceSettings":
-    case "roomSettings":
       return `/w/${encodeURIComponent(place.workspaceId)}`;
     case "agent":
     case "agents":

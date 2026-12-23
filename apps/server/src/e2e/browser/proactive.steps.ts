@@ -3,6 +3,7 @@ import {
   answered,
   button,
   openPrivateTalk,
+  openTool,
   openWorkspaceSettings,
   picks,
   sees,
@@ -126,7 +127,7 @@ export async function acceptsAWorkflow(world: World): Promise<void> {
 export async function launchesTheWorkflow(world: World): Promise<void> {
   const { page, fake } = world;
   await page.goto(world.server.origin);
-  await page.getByRole("link", { name: "Automatismes", exact: true }).click();
+  await openTool(page, "Automatismes");
   await page.getByRole("switch", { name: "Surveillance du disque" }).waitFor();
   await shot(page, "51-workflows-page");
   await page.getByRole("link", { name: "Modifier", exact: true }).click();
@@ -173,7 +174,7 @@ async function makesAGroup(page: Page): Promise<void> {
 export async function organizesTheAgents(world: World): Promise<void> {
   const { page } = world;
   await page.goto(world.server.origin);
-  await page.getByRole("link", { name: "Équipe", exact: true }).click();
+  await openTool(page, "Équipe");
   await makesAGroup(page);
   const agent = page.getByRole("dialog", { name: "Pixel" });
   const rounds = agent.getByRole("switch", { name: "Passe voir de lui-même" });

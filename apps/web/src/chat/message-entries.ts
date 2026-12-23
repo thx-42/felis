@@ -94,7 +94,7 @@ export function useEntries(
     redoable && entry("redo", "back", on.redo),
     writes && entry("fork", "art", on.fork),
     text !== "" && entry("task", "list", on.task),
-    text !== "" && entry("remember", "pin", on.remember),
+    text !== "" && entry("remember", "tack", on.remember),
     (own || place.rights.moderate) && {
       ...entry("delete", "trash", on.remove),
       danger: true,

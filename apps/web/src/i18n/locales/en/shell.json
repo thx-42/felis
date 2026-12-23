@@ -27,7 +27,6 @@
     "label": "Search for a room, an agent or a feature",
     "placeholder": "Search everything: sessions, projects, tasks, agenda…",
     "empty": "Nothing matches “{{query}}”.",
-    "escape": "Esc",
     "choose": "choose",
     "openHere": "open",
     "openNew": "new tab",
@@ -60,7 +59,8 @@
       "agentTalks": "conversations between agents",
       "org": "hierarchy team"
     },
-    "inMessages": "Search “{{query}}” in messages"
+    "inMessages": "Search “{{query}}” in messages",
+    "title": "Go to"
   },
   "status": {
     "change": "Change my status",
@@ -132,7 +132,7 @@
   "tools": {
     "title": "Tools",
     "search": "Search a tool",
-    "shown": "Tools in the column",
+    "shown": "Tools pinned to the column",
     "agenda": {
       "name": "Calendar",
       "text": "Your appointments",
@@ -182,6 +182,9 @@
     "computers": {
       "name": "Computers",
       "text": "See their screens"
-    }
+    },
+    "all": "All tools",
+    "pin": "Pin {{name}}",
+    "unpin": "Unpin {{name}}"
   }
 }

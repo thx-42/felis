@@ -5726,3 +5726,13 @@ de suite et envoie les changements l’un après l’autre.
   `hy4-flash-free`, sans conservation selon OpenCode ; l’écran prévient pour les autres.
 - **Accueil** : la liste de tous les fournisseurs s’ouvre directement dans la conversation, le
   gratuit en premier, et la conversation reste calée en bas.
+
+## D-411 · Retours sur la refonte : outils épinglés et réglages d’un salon en fiche
+
+- **Colonne** : Aujourd’hui, les outils épinglés (Agenda, Fichiers, Tâches par défaut) et « Tous les
+  outils », qui ouvre l’écran en cartes. On y épingle ou détache à la punaise ; les mêmes choix
+  sont dans Apparence. Le choix reste par appareil (D-132). La barre du téléphone ne change pas.
+- **Réglages d’un salon** : une fiche lue de haut en bas, par-dessus la conversation, à la place
+  de la page à onglets (D-244). Elle refuse de se fermer tant qu’un changement n’est pas
+  enregistré. L’ancienne adresse renvoie à l’espace.
+- **Accueil** : le nom et les salons de l’espace proposé se modifient avant sa création.

@@ -17,6 +17,8 @@ import { api } from "../lib/api.ts";
 import { detectedTimeZone } from "../onboarding/form.ts";
 
 /** What a cat adopted in this colour looks like, on screen and for good. */
+import type { Adoption } from "./state.ts";
+
 export const adoptedLook = (hue: number) =>
   agentAppearanceSchema.parse({ hue, pattern: "stripes" });
 
@@ -80,14 +82,19 @@ export type SpaceKind = "family" | "team";
 export const spaceHues = { family: 140, team: 200 } as const;
 const spaceColors = { family: "#34d399", team: "#22d3ee" } as const;
 
+export type NewSpace = {
+  kind: SpaceKind;
+  draft: NonNullable<Adoption["draft"]>;
+};
+
 /** The proposed space with its rooms: #general comes with every workspace. */
 export function useCreateSpace() {
   const { t } = useTranslation("adoption");
   return useMutation({
-    mutationFn: async (kind: SpaceKind) => {
+    mutationFn: async ({ kind, draft }: NewSpace) => {
       const created = await api("/api/workspaces", workspaceSchema, {
         body: {
-          name: t(`spaces.${kind}.name`),
+          name: draft.name.trim() || t(`spaces.${kind}.name`),
           icon: "",
           color: spaceColors[kind],
           locale: currentLocale(),
@@ -95,13 +102,13 @@ export function useCreateSpace() {
           takeSpaceProviders: true,
         },
       });
-      for (const room of ["first", "second"] as const) {
+      for (const room of draft.rooms.map((one) => one.trim()).filter(Boolean)) {
         await api(
           `/api/workspaces/${encodeURIComponent(created.id)}/rooms`,
           createdRoomSchema,
           {
             body: {
-              name: t(`spaces.${kind}.${room}`),
+              name: room,
               categoryId: null,
               principalAgentMemberId: null,
             },

@@ -26,7 +26,10 @@
       "first": "项目",
       "second": "客户"
     },
-    "follows": "{{name}}会跟着你"
+    "follows": "{{name}}会跟着你",
+    "name": "空间名称",
+    "room": "频道 {{number}}",
+    "editHint": "名称和频道都可以改。"
   },
   "talk": {
     "today": "今天",

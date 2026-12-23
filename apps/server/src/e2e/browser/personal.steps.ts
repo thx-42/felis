@@ -124,6 +124,9 @@ async function keepsASpaceOfOnesOwn(world: World): Promise<void> {
   await gone(page.getByRole("link", { name: "Équipe", exact: true }));
   await shot(page, "t9-space-agenda");
   await openWorkspace(page);
+  await page
+    .getByRole("link", { name: "Tous les outils", exact: true })
+    .click();
   await page.getByRole("link", { name: "Équipe", exact: true }).waitFor();
 }
 

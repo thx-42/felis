@@ -7,6 +7,7 @@ import type {
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { Link, useNavigate } from "@tanstack/react-router";
 import type { ReactNode } from "react";
+import { useState } from "react";
 import { useTranslation } from "react-i18next";
 import { type AgentTab, visibleAgentTabs } from "../agents/agent-tabs.tsx";
 import { DiscardButton } from "../birth/discard-button.tsx";
@@ -17,6 +18,7 @@ import { skin } from "../kit/hue.ts";
 import { Icon, type IconName } from "../kit/icon.tsx";
 import { RowButton } from "../kit/row.tsx";
 import { Sheet } from "../kit/sheet.tsx";
+import { RoomSettingsSheet } from "../manage/room-sheet.tsx";
 import { ModelLabel } from "../models/model-label.tsx";
 import { useAgentStatuses } from "../presence/queries.ts";
 import { useStatusLabel } from "../presence/status-dot.tsx";
@@ -306,7 +308,7 @@ export function RoomInfo({
   members: readonly SidebarMember[];
 }) {
   const { t } = useTranslation("chat");
-  const navigate = useNavigate();
+  const [settings, setSettings] = useState(false);
   const { workspaceId, onClose, onCall } = place;
   return (
     <Sheet label={name} onClose={onClose}>
@@ -331,18 +333,20 @@ export function RoomInfo({
           <RowButton
             title={t("info.room")}
             text={t("info.roomHint")}
-            onClick={() =>
-              void navigate({
-                to: "/w/$workspaceId/rooms/$roomId/settings",
-                params: { workspaceId, roomId: room.id },
-              })
-            }
+            onClick={() => setSettings(true)}
           />
         </div>
       ) : null}
       <Conversations {...place} />
       <MembersList members={members} workspaceId={workspaceId} />
       <Actions {...place} />
+      {settings ? (
+        <RoomSettingsSheet
+          workspaceId={workspaceId}
+          roomId={room.id}
+          onClose={() => setSettings(false)}
+        />
+      ) : null}
     </Sheet>
   );
 }

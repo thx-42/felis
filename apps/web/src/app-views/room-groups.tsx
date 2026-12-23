@@ -1,9 +1,9 @@
 import type { Sidebar } from "@felis/shared";
 import { useMutation } from "@tanstack/react-query";
-import { useNavigate } from "@tanstack/react-router";
 import { useState } from "react";
 import { useTranslation } from "react-i18next";
 import { useNewAgent } from "../birth/new-agent.tsx";
+import { RoomSettingsSheet } from "../manage/room-sheet.tsx";
 import { temporaryThread, useEnterThread } from "./branch-api.ts";
 import { type MenuEntry, RightClickMenu } from "./menu.tsx";
 import { moveRoom, useSidebarMutation } from "./room-api.ts";
@@ -15,7 +15,7 @@ import type { Actions } from "./room-entries.ts";
 /** What the menus of the rooms do, and the dialog one of them asked for. */
 function useRoomActions(workspaceId: string) {
   const [request, setRequest] = useState<RoomDialogRequest>();
-  const navigate = useNavigate();
+  const [settingsOf, setSettingsOf] = useState<string>();
   const mutation = useSidebarMutation<void>(workspaceId);
   const enter = useEnterThread(workspaceId);
   const temporary = useMutation({
@@ -26,14 +26,10 @@ function useRoomActions(workspaceId: string) {
     ask: setRequest,
     change: mutation.mutate,
     temporary: temporary.mutate,
-    settings: (roomId) =>
-      void navigate({
-        to: "/w/$workspaceId/rooms/$roomId/settings",
-        params: { workspaceId, roomId },
-      }),
+    settings: setSettingsOf,
   };
   const error = mutation.error ?? temporary.error;
-  return { actions, error, request, setRequest };
+  return { actions, error, request, setRequest, settingsOf, setSettingsOf };
 }
 
 /** Rooms out of any category first, then one group per category. */
@@ -45,7 +41,8 @@ export function RoomGroups({
   sidebar: Sidebar | undefined;
 }) {
   const { t } = useTranslation(["rooms", "common"]);
-  const { actions, error, request, setRequest } = useRoomActions(workspaceId);
+  const room = useRoomActions(workspaceId);
+  const { actions, error, request, setRequest } = room;
   const top = dropTarget({
     room: (id) =>
       actions.change(() => moveRoom(id, { categoryId: null, beforeId: null })),
@@ -114,6 +111,13 @@ export function RoomGroups({
           request={request}
           onClose={() => setRequest(undefined)}
         />
+        {room.settingsOf === undefined ? null : (
+          <RoomSettingsSheet
+            workspaceId={workspaceId}
+            roomId={room.settingsOf}
+            onClose={() => room.setSettingsOf(undefined)}
+          />
+        )}
       </div>
     </RightClickMenu>
   );

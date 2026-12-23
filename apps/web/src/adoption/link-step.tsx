@@ -2,11 +2,15 @@ import type { Provider } from "@felis/shared";
 import { useState } from "react";
 import { useTranslation } from "react-i18next";
 import { ModelPicker } from "../agents/model-picker.tsx";
+import { BrandLogo } from "../models/brand-logo.tsx";
 import { providerBrand } from "../models/provider-brand.ts";
 import { ChatgptConnect } from "../onboarding/chatgpt-connect.tsx";
 import { ConfiguredProviders } from "../onboarding/configured-providers.tsx";
 import { ProviderForm } from "../onboarding/provider-form.tsx";
-import { ProviderPicker } from "../onboarding/provider-picker.tsx";
+import {
+  ProviderPicker,
+  useChoiceLabel,
+} from "../onboarding/provider-picker.tsx";
 import { useModels, useProviders } from "../onboarding/queries.ts";
 import { useAiSettings } from "../settings/ai-queries.ts";
 import { FreeSetup } from "../settings/free-models.tsx";
@@ -52,6 +56,18 @@ export function useLinked(workspaceId: string, link: Link | undefined) {
   );
 }
 
+/** The chosen provider, under its logo. */
+function Chosen({ link }: { link: Link }) {
+  const label = useChoiceLabel();
+  const { brand } = providerBrand(link);
+  return (
+    <h3 className="flex items-center gap-2">
+      {brand === null ? null : <BrandLogo brand={brand} />}
+      {label(link)}
+    </h3>
+  );
+}
+
 /** What the chosen provider needs before it answers. */
 function Setup({ workspaceId, link }: { workspaceId: string; link: Link }) {
   const { t } = useTranslation("adoption");
@@ -70,7 +86,6 @@ function Setup({ workspaceId, link }: { workspaceId: string; link: Link }) {
     default:
       return (
         <>
-          <h3>{providerBrand(link).label}</h3>
           <ProviderForm
             workspaceId={workspaceId}
             preset={link}
@@ -105,6 +120,7 @@ export function LinkStep({
     );
   return (
     <div className="m-crd m-link">
+      <Chosen link={link} />
       {provider === undefined ? (
         <Setup key={link} workspaceId={workspaceId} link={link} />
       ) : (

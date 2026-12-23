@@ -33,11 +33,6 @@ test("a tab's address tells what it shows", () => {
     workspaceId: "a",
     section: "mcp",
   });
-  expect(tabPlace("/w/a/rooms/r1/settings?section=access")).toEqual({
-    type: "roomSettings",
-    workspaceId: "a",
-    roomId: "r1",
-  });
   expect(tabPlace("/settings")).toEqual({
     type: "settings",
     section: "profile",

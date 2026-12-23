@@ -1,6 +1,6 @@
 import { totpNow } from "@felis/shared";
 import type { Page } from "playwright";
-import { button, sees, shot } from "./actions.ts";
+import { button, openTool, sees, shot } from "./actions.ts";
 import { PASSWORD, type World } from "./world.ts";
 
 const field = (page: Page, label: string) =>
@@ -17,7 +17,7 @@ async function shownKey(page: Page): Promise<string> {
 export async function opensTheVault(world: World): Promise<string> {
   const { page } = world;
   await page.goto(world.server.origin);
-  await page.getByRole("link", { name: "Mots de passe", exact: true }).click();
+  await openTool(page, "Mots de passe");
   await sees(page, "Coffre verrouillé");
   await button(page, "Ouvrir").click();
   await page.locator("#safe-password").fill(PASSWORD);

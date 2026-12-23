@@ -4,6 +4,7 @@ import {
   answered,
   button,
   conversation,
+  openTool,
   openWorkspace,
   picks,
   pressInFrame,
@@ -120,7 +121,7 @@ export async function makesAndSharesAnApp(world: World): Promise<void> {
   await page.keyboard.press("Escape");
   await panel.waitFor({ state: "detached" });
   await openWorkspace(page);
-  await page.getByRole("link", { name: "Créations", exact: true }).click();
+  await openTool(page, "Créations");
   await sees(page, title);
   await sees(page, "Public");
   await shot(page, "t10-artifacts-page");
@@ -175,7 +176,7 @@ export async function createsFromThePage(world: World): Promise<void> {
   const { page, fake } = world;
   const toPage = async () => {
     await openWorkspace(page);
-    await page.getByRole("link", { name: "Créations", exact: true }).click();
+    await openTool(page, "Créations");
     await sees(page, "Que veux-tu créer ?");
   };
   // The step before leaves its window open over the app.
