@@ -139,7 +139,9 @@
     "kept": "Its messages in rooms stay readable. Your private conversations with it leave the list.",
     "rooms_one": "It leads {{rooms}}: choose another agent in the room’s settings, or nobody will answer there.",
     "rooms_other": "It leads {{rooms}}: choose another agent in each room’s settings, or nobody will answer there.",
-    "undo": "You can go back: “Team” page, “Change history”, “Undo”."
+    "undo": "You can change your mind: Agents page, “Trash”, “Bring back”.",
+    "workflows": "Its automations go to",
+    "nobody": "Nobody"
   },
   "idleReview": {
     "label": "Idle review",
@@ -170,5 +172,14 @@
     "never": "Never",
     "lastWake": "Last woke up",
     "notYet": "Not yet"
+  },
+  "trash": {
+    "title": "Trash",
+    "count_one": "{{count}} deleted agent",
+    "count_other": "{{count}} deleted agents",
+    "hint": "An agent you bring back keeps its memory and its instructions.",
+    "empty": "The trash is empty.",
+    "deletedOn": "Deleted on {{date}}",
+    "restore": "Bring back"
   }
 }

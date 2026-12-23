@@ -140,7 +140,9 @@
     "rooms_one": "Il anime {{rooms}} : choisis-y un autre agent dans les réglages du salon, sinon personne n’y répondra.",
     "rooms_many": "Il anime {{rooms}} : choisis-y un autre agent dans les réglages de chaque salon, sinon personne n’y répondra.",
     "rooms_other": "Il anime {{rooms}} : choisis-y un autre agent dans les réglages de chaque salon, sinon personne n’y répondra.",
-    "undo": "Tu peux revenir en arrière : page Équipe, « Historique des changements », « Annuler »."
+    "undo": "Tu peux revenir en arrière : page Agents, « Corbeille », « Reprendre ».",
+    "workflows": "Ses automatismes vont à",
+    "nobody": "Personne"
   },
   "idleReview": {
     "label": "Revue d’inactivité",
@@ -171,5 +173,15 @@
     "never": "Jamais",
     "lastWake": "Dernier réveil",
     "notYet": "Pas encore"
+  },
+  "trash": {
+    "title": "Corbeille",
+    "count_one": "{{count}} agent supprimé",
+    "count_many": "{{count}} agents supprimés",
+    "count_other": "{{count}} agents supprimés",
+    "hint": "Un agent repris revient avec sa mémoire et ses consignes.",
+    "empty": "Rien dans la corbeille.",
+    "deletedOn": "Supprimé le {{date}}",
+    "restore": "Reprendre"
   }
 }

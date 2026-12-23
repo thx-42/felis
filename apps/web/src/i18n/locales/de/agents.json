@@ -139,7 +139,9 @@
     "kept": "Seine Nachrichten in den Räumen bleiben lesbar. Deine privaten Unterhaltungen mit ihm verschwinden aus der Liste.",
     "rooms_one": "Er leitet {{rooms}}: Wähle in den Einstellungen des Raums einen anderen Agenten, sonst antwortet dort niemand.",
     "rooms_other": "Er leitet {{rooms}}: Wähle in den Einstellungen jedes Raums einen anderen Agenten, sonst antwortet dort niemand.",
-    "undo": "Du kannst es rückgängig machen: Seite „Team“, „Änderungsverlauf“, „Rückgängig“."
+    "undo": "Du kannst es rückgängig machen: Seite Agenten, „Papierkorb“, „Zurückholen“.",
+    "workflows": "Seine Automatisierungen gehen an",
+    "nobody": "Niemanden"
   },
   "idleReview": {
     "label": "Inaktivitätsprüfung",
@@ -170,5 +172,14 @@
     "never": "Nie",
     "lastWake": "Zuletzt aufgewacht",
     "notYet": "Noch nicht"
+  },
+  "trash": {
+    "title": "Papierkorb",
+    "count_one": "{{count}} gelöschter Agent",
+    "count_other": "{{count}} gelöschte Agenten",
+    "hint": "Ein zurückgeholter Agent behält sein Gedächtnis und seine Anweisungen.",
+    "empty": "Der Papierkorb ist leer.",
+    "deletedOn": "Gelöscht am {{date}}",
+    "restore": "Zurückholen"
   }
 }

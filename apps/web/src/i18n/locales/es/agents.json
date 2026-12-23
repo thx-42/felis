@@ -142,7 +142,9 @@
     "rooms_one": "Dirige {{rooms}}: elige otro agente en los ajustes de la sala o nadie responderá allí.",
     "rooms_many": "Dirige {{rooms}}: elige otro agente en los ajustes de cada sala o nadie responderá allí.",
     "rooms_other": "Dirige {{rooms}}: elige otro agente en los ajustes de cada sala o nadie responderá allí.",
-    "undo": "Puedes dar marcha atrás: página «Equipo», «Historial de cambios», «Deshacer»."
+    "undo": "Puedes volver atrás: página Agentes, «Papelera», «Recuperar».",
+    "workflows": "Sus automatizaciones pasan a",
+    "nobody": "Nadie"
   },
   "idleReview": {
     "label": "Revisión por inactividad",
@@ -173,5 +175,15 @@
     "never": "Nunca",
     "lastWake": "Último despertar",
     "notYet": "Todavía no"
+  },
+  "trash": {
+    "title": "Papelera",
+    "count_one": "{{count}} agente eliminado",
+    "count_many": "{{count}} agentes eliminados",
+    "count_other": "{{count}} agentes eliminados",
+    "hint": "Un agente recuperado conserva su memoria y sus instrucciones.",
+    "empty": "La papelera está vacía.",
+    "deletedOn": "Eliminado el {{date}}",
+    "restore": "Recuperar"
   }
 }

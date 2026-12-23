@@ -13,6 +13,7 @@ import { useMe } from "../onboarding/queries.ts";
 import { Face } from "../shell/faces.tsx";
 import { SpacePage } from "../shell/space-page.tsx";
 import { useWhere } from "../shell/where.ts";
+import { AgentsTrash } from "./agents-trash.tsx";
 import { type Availability, filterAgents } from "./filter.ts";
 import { NewAgentButton } from "./new-agent-button.tsx";
 import { useAgents } from "./queries.ts";
@@ -178,6 +179,7 @@ export function AgentsPage() {
         ) : (
           <AgentList shown={filterAgents(inside, query, state)} />
         )}
+        {workspaceId ? <AgentsTrash workspaceId={workspaceId} /> : null}
       </div>
     </SpacePage>
   );
