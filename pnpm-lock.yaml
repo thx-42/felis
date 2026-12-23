@@ -653,6 +653,9 @@ importers:
       i18next-browser-languagedetector:
         specifier: ^8.3.1
         version: 8.3.1
+      papaparse:
+        specifier: ^5.7.2
+        version: 5.7.2
       pdfjs-dist:
         specifier: ^6.5.438
         version: 6.5.438
@@ -702,6 +705,9 @@ importers:
       '@types/novnc__novnc':
         specifier: ^1.7.0
         version: 1.7.0
+      '@types/papaparse':
+        specifier: ^5.5.3
+        version: 5.5.3
       '@types/react':
         specifier: ^19.3.3
         version: 19.3.3
@@ -3229,6 +3235,9 @@ packages:
   '@types/novnc__novnc@1.7.0':
     resolution: {integrity: sha512-AvKDMuBFo+yBRIWIjSnTvrSPdTn6VeGuq1QEAepF9BqbQkLE+y/ltgRTiB/Gk2RRm3T+xikh0OKqhvYQIUh84A==}
 
+  '@types/papaparse@5.5.3':
+    resolution: {integrity: sha512-sIPjMQNgLRk4ZaZHRDv89N9h3017DEVqSLqwjbkvh5Jdv+hgotdaT2U/wRSDbNCqWKOFm8pPWYPBJe3UaxV2mQ==}
+
   '@types/react-dom@19.3.0':
     resolution: {integrity: sha512-ZI7bU42mZXXKHn/qNLEw2IrbiINU7X5+vfgdixBHkCNpYWXjKgfQ/P+uyGb5CjOLB9UcnTeg3rylQtV2hym44Q==}
     peerDependencies:
@@ -5671,6 +5680,9 @@ packages:
 
   pandemonium@2.4.1:
     resolution: {integrity: sha512-wRqjisUyiUfXowgm7MFH2rwJzKIr20rca5FsHXCMNm1W5YPP1hCtrZfgmQ62kP7OZ7Xt+cR858aB28lu5NX55g==}
+
+  papaparse@5.7.2:
+    resolution: {integrity: sha512-yRPSoKeuvndaxIyK7YYBQ0ZA9OvF7DkDIH4PYB5Ro7lUi3nB8hQhqELHlJ1DwyrTa25jORyhyiG0OsN1RbBdhA==}
 
   parent-module@1.0.1:
     resolution: {integrity: sha512-GQ2EWRpQV8/o+Aw8YqtfZZPfNRWZYkbidE9k5rpl/hC3vtHHBfGm2Ifi6qWV+coDGkrUKZAxE3Lot5kcsRlh+g==}
@@ -9174,6 +9186,10 @@ snapshots:
 
   '@types/novnc__novnc@1.7.0': {}
 
+  '@types/papaparse@5.5.3':
+    dependencies:
+      '@types/node': 26.6.11
+
   '@types/react-dom@19.3.0(@types/react@19.3.3)':
     dependencies:
       '@types/react': 19.3.3
@@ -11799,6 +11815,8 @@ snapshots:
   pandemonium@2.4.1:
     dependencies:
       mnemonist: 0.39.8
+
+  papaparse@5.7.2: {}
 
   parent-module@1.0.1:
     dependencies:

@@ -141,5 +141,30 @@
     "list": "Elegir de la bóveda"
   },
   "title": "Contraseñas",
-  "text": "Se usan, nunca se leen"
+  "text": "Se usan, nunca se leen",
+  "import": {
+    "title": "Importar",
+    "how": "Exporta tus contraseñas en CSV desde tu gestor y elige el archivo. Se lee en tu navegador y se guarda cifrado.",
+    "formats": "1Password, Bitwarden, Chrome",
+    "file": "Archivo exportado",
+    "choose": "Elegir",
+    "nothing": "No hay ninguna contraseña en este archivo.",
+    "after": "Ningún agente tiene acceso hasta que lo permitas. Acuérdate de borrar el archivo exportado.",
+    "found_one": "{{count}} contraseña para importar.",
+    "found_many": "{{count}} contraseñas para importar.",
+    "found_other": "{{count}} contraseñas para importar.",
+    "already_one": "{{count}} ya estaba o es ilegible.",
+    "already_many": "{{count}} ya estaban o son ilegibles.",
+    "already_other": "{{count}} ya estaban o son ilegibles.",
+    "go_one": "Importar {{count}} contraseña",
+    "go_many": "Importar {{count}} contraseñas",
+    "go_other": "Importar {{count}} contraseñas"
+  },
+  "uses": {
+    "title": "Quién las ha usado",
+    "none": "Ningún agente ha usado ninguna este mes.",
+    "count_one": "{{count}} uso este mes",
+    "count_many": "{{count}} usos este mes",
+    "count_other": "{{count}} usos este mes"
+  }
 }

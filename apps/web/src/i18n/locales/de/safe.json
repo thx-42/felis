@@ -136,5 +136,26 @@
     "list": "Aus dem Tresor wählen"
   },
   "title": "Passwörter",
-  "text": "Benutzt, nie gelesen"
+  "text": "Benutzt, nie gelesen",
+  "import": {
+    "title": "Importieren",
+    "how": "Exportiere deine Passwörter als CSV aus deinem Manager und wähle die Datei. Sie wird im Browser gelesen und verschlüsselt abgelegt.",
+    "formats": "1Password, Bitwarden, Chrome",
+    "file": "Exportierte Datei",
+    "choose": "Wählen",
+    "nothing": "Kein Passwort in dieser Datei gefunden.",
+    "after": "Kein Agent hat Zugriff, bis du es erlaubst. Lösche danach die exportierte Datei.",
+    "found_one": "{{count}} Passwort zum Importieren.",
+    "found_other": "{{count}} Passwörter zum Importieren.",
+    "already_one": "{{count}} schon vorhanden oder unlesbar.",
+    "already_other": "{{count}} schon vorhanden oder unlesbar.",
+    "go_one": "{{count}} Passwort importieren",
+    "go_other": "{{count}} Passwörter importieren"
+  },
+  "uses": {
+    "title": "Wer sie benutzt hat",
+    "none": "Kein Agent hat diesen Monat eines benutzt.",
+    "count_one": "{{count}} Nutzung diesen Monat",
+    "count_other": "{{count}} Nutzungen diesen Monat"
+  }
 }

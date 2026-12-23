@@ -132,5 +132,22 @@
     "list": "从保管库中选择"
   },
   "title": "密码",
-  "text": "只被使用，从不被读取"
+  "text": "只被使用，从不被读取",
+  "import": {
+    "title": "导入",
+    "how": "从你的密码管理器导出 CSV，然后选择文件。文件在浏览器中读取，并加密保存。",
+    "formats": "1Password、Bitwarden、Chrome",
+    "file": "导出的文件",
+    "choose": "选择",
+    "nothing": "此文件中没有找到密码。",
+    "after": "在你允许之前，任何智能体都无法使用。记得删除导出的文件。",
+    "found_other": "将导入 {{count}} 个密码。",
+    "already_other": "{{count}} 个已存在或无法读取。",
+    "go_other": "导入 {{count}} 个密码"
+  },
+  "uses": {
+    "title": "谁使用过",
+    "none": "本月没有智能体使用过。",
+    "count_other": "本月使用 {{count}} 次"
+  }
 }

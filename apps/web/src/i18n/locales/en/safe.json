@@ -136,5 +136,26 @@
     "list": "Choose from the vault"
   },
   "title": "Passwords",
-  "text": "Used, never read"
+  "text": "Used, never read",
+  "import": {
+    "title": "Import",
+    "how": "Export your passwords as CSV from your manager, then choose the file. It is read in your browser and stored encrypted.",
+    "formats": "1Password, Bitwarden, Chrome",
+    "file": "Exported file",
+    "choose": "Choose",
+    "nothing": "No password found in this file.",
+    "after": "No agent can use them until you allow it. Remember to delete the exported file.",
+    "found_one": "{{count}} password to import.",
+    "found_other": "{{count}} passwords to import.",
+    "already_one": "{{count}} already there or unreadable.",
+    "already_other": "{{count}} already there or unreadable.",
+    "go_one": "Import {{count}} password",
+    "go_other": "Import {{count}} passwords"
+  },
+  "uses": {
+    "title": "Who used them",
+    "none": "No agent used one this month.",
+    "count_one": "{{count}} use this month",
+    "count_other": "{{count}} uses this month"
+  }
 }

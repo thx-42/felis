@@ -120,9 +120,16 @@ export const safeItemDetailSchema = safeItemSummarySchema.extend({
 });
 export type SafeItemDetail = z.infer<typeof safeItemDetailSchema>;
 
+/** A use of one of the listed items, whoever's conversation it was in. */
+export const safeUseLineSchema = safeUseSchema.extend({ itemId: z.string() });
+export type SafeUseLine = z.infer<typeof safeUseLineSchema>;
+
 export const safeContentsSchema = z.object({
   safes: z.array(safeViewSchema),
   items: z.array(safeItemSummarySchema),
+  /** This month's uses of them, newest first; the count goes past the list. */
+  uses: z.array(safeUseLineSchema),
+  usesCount: z.int().nonnegative(),
 });
 export type SafeContents = z.infer<typeof safeContentsSchema>;
 

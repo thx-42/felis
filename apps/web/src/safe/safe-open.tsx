@@ -140,11 +140,13 @@ export function SafeOpen({
   const members = useSidebar(workspaceId).data?.members ?? [];
   const [opened, setOpened] = useState<string>();
   if (!contents.data) return null;
-  const { safes, items } = contents.data;
+  const { safes, items, uses, usesCount } = contents.data;
   return (
     <>
       <List {...{ workspaceId, safes, items, members, opened, setOpened }} />
-      <SharedSafes {...{ workspaceId, safes, members }} />
+      <SharedSafes
+        {...{ workspaceId, safes, members, items, uses, usesCount }}
+      />
       {creating ? (
         <ItemForm
           {...{ workspaceId, safes, members }}

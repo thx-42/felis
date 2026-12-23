@@ -1,12 +1,20 @@
-import type { SafeMember, SafeView, SidebarMember } from "@felis/shared";
+import type {
+  SafeItemSummary,
+  SafeMember,
+  SafeUseLine,
+  SafeView,
+  SidebarMember,
+} from "@felis/shared";
 import { useState } from "react";
 import { useTranslation } from "react-i18next";
 import { FormDialog, NameField } from "../app-views/form-dialog.tsx";
 import { Box, IconTile, Pill } from "../kit/bits.tsx";
 import { Icon } from "../kit/icon.tsx";
+import { RowButton } from "../kit/row.tsx";
 import { Sheet } from "../kit/sheet.tsx";
 import { Face } from "../shell/faces.tsx";
 import { Select } from "../ui/select.tsx";
+import { ImportSheet } from "./import-sheet.tsx";
 import {
   useCreateSharedSafe,
   useDeleteSharedSafe,
@@ -14,6 +22,7 @@ import {
   useSetSafeMembers,
 } from "./queries.ts";
 import { useSafeName } from "./safe-labels.tsx";
+import { UsesSheet } from "./uses-sheet.tsx";
 
 type Role = SafeMember["role"] | "none";
 
@@ -129,11 +138,46 @@ function NewSafe(props: { workspaceId: string; onClose: () => void }) {
   );
 }
 
+/** Bringing in what another manager kept, and who used what. */
+function MoreRows(props: {
+  workspaceId: string;
+  safes: SafeView[];
+  members: SidebarMember[];
+  items: SafeItemSummary[];
+  uses: SafeUseLine[];
+  usesCount: number;
+}) {
+  const { t } = useTranslation("safe");
+  const [shown, setShown] = useState<"import" | "uses">();
+  const close = () => setShown(undefined);
+  return (
+    <>
+      <Box>
+        <RowButton
+          title={t("import.title")}
+          text={t("import.formats")}
+          onClick={() => setShown("import")}
+        />
+        <RowButton
+          title={t("uses.title")}
+          text={t("uses.count", { count: props.usesCount })}
+          onClick={() => setShown("uses")}
+        />
+      </Box>
+      {shown === "import" ? <ImportSheet {...props} onClose={close} /> : null}
+      {shown === "uses" ? <UsesSheet {...props} onClose={close} /> : null}
+    </>
+  );
+}
+
 /** The vaults several people open, and the way to make another. */
 export function SharedSafes(props: {
   workspaceId: string;
   safes: SafeView[];
   members: SidebarMember[];
+  items: SafeItemSummary[];
+  uses: SafeUseLine[];
+  usesCount: number;
 }) {
   const { t } = useTranslation("safe");
   const safeName = useSafeName();
@@ -170,6 +214,7 @@ export function SharedSafes(props: {
           <span className="m-tx">{t("safes.newName")}</span>
         </button>
       </Box>
+      <MoreRows {...props} />
       {safe ? (
         <SafeSheet
           {...{ workspaceId, safe, humans }}

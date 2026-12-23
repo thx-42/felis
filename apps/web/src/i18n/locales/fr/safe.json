@@ -140,5 +140,30 @@
     "list": "Choisir dans le coffre"
   },
   "title": "Mots de passe",
-  "text": "Utilisés, jamais lus"
+  "text": "Utilisés, jamais lus",
+  "import": {
+    "title": "Importer",
+    "how": "Exporte tes mots de passe en CSV depuis ton gestionnaire, puis choisis le fichier. Il est lu dans ton navigateur et rangé chiffré.",
+    "formats": "1Password, Bitwarden, Chrome",
+    "file": "Fichier exporté",
+    "choose": "Choisir",
+    "nothing": "Aucun mot de passe trouvé dans ce fichier.",
+    "after": "Aucun agent n’y a accès tant que tu ne l’autorises pas. Pense à supprimer le fichier exporté.",
+    "found_one": "{{count}} mot de passe à importer.",
+    "found_many": "{{count}} mots de passe à importer.",
+    "found_other": "{{count}} mots de passe à importer.",
+    "already_one": "{{count}} déjà là ou illisible.",
+    "already_many": "{{count}} déjà là ou illisibles.",
+    "already_other": "{{count}} déjà là ou illisibles.",
+    "go_one": "Importer {{count}} mot de passe",
+    "go_many": "Importer {{count}} mots de passe",
+    "go_other": "Importer {{count}} mots de passe"
+  },
+  "uses": {
+    "title": "Qui s’en est servi",
+    "none": "Aucun agent ne s’en est servi ce mois-ci.",
+    "count_one": "{{count}} utilisation ce mois",
+    "count_many": "{{count}} utilisations ce mois",
+    "count_other": "{{count}} utilisations ce mois"
+  }
 }
