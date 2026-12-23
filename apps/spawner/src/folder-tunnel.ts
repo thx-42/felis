@@ -1,5 +1,6 @@
 import { connect, type Socket } from "node:net";
 import { DriverError } from "./docker-runtime.ts";
+import { editorSocket } from "./folder-editor.ts";
 import { relayBytes } from "./process.ts";
 import { serverSocket } from "./server-socket.ts";
 
@@ -13,7 +14,8 @@ export type FolderTunnelInput = {
 
 function connected(port: number): Promise<Socket> {
   return new Promise((resolve, reject) => {
-    const socket = connect({ host: "127.0.0.1", port });
+    const path = editorSocket(port);
+    const socket = connect(path ? { path } : { host: "127.0.0.1", port });
     socket.once("connect", () => resolve(socket));
     socket.once("error", (error) =>
       reject(

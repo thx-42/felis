@@ -8,6 +8,7 @@ import { trackCommand } from "./running-commands.ts";
 
 const WORKSPACE = "/workspace";
 const KILL_DELAY_MS = 2000;
+const GROUP_CHECK_MS = 2000;
 
 /** What a project.exec asks, without the protocol envelope. */
 export type ExecInput = {
@@ -94,6 +95,38 @@ function waitForExit(child: ChildProcess, timeoutMs: number): Promise<Exit> {
   });
 }
 
+/** Whether something the command started is still there, such as a server. */
+export function groupAlive(child: ChildProcess): boolean {
+  if (child.pid === undefined) return false;
+  try {
+    process.kill(-child.pid, 0);
+    return true;
+  } catch {
+    return false;
+  }
+}
+
+/**
+ * A server left in the background belongs to the project: it stays known until
+ * it ends, so that stopping the project stops it. Looked at often, since its
+ * number may be given to another program once it is gone.
+ */
+function forgetWhenDone(
+  children: Set<ChildProcess>,
+  child: ChildProcess,
+): void {
+  if (!groupAlive(child)) {
+    children.delete(child);
+    return;
+  }
+  const timer = setInterval(() => {
+    if (children.has(child) && groupAlive(child)) return;
+    clearInterval(timer);
+    children.delete(child);
+  }, GROUP_CHECK_MS);
+  timer.unref();
+}
+
 /** Runs bash as a process group from the translated cwd, output bounded per stream. */
 export async function runCommand(
   input: ExecInput & {
@@ -132,7 +165,7 @@ export async function runCommand(
       durationMs: Math.round(performance.now() - startedAt),
     };
   } finally {
-    input.children.delete(child);
+    forgetWhenDone(input.children, child);
     forget?.();
   }
 }
