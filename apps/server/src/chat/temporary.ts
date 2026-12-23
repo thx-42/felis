@@ -4,6 +4,7 @@ import type { Database } from "../db/database.ts";
 import { channel, event, thread, upload } from "../db/schema.ts";
 import type { createLogger } from "../logger.ts";
 import type { RunService } from "../runs/service.ts";
+import { handDownFile, handDownStart } from "./hand-down.ts";
 import { uploadPath } from "./uploads.ts";
 
 /** Without news from its reader for this long, the thread was left. */
@@ -25,7 +26,7 @@ function privateFiles(db: Database, threadId: string) {
 
 /**
  * Removes a thread, its replies, what the event journal kept of it and, when
- * it is private, the files sent in it. `stillGone`, checked before stopping
+ * it is private, the files sent in it that no other conversation shows. `stillGone`, checked before stopping
  * its runs and again in the transaction, may keep it: false when it is not
  * removed after all.
  */
@@ -37,7 +38,7 @@ export async function eraseThread(
 ): Promise<boolean> {
   if (!stillGone()) return false;
   await runs.stopThread(threadId);
-  const files = privateFiles(db, threadId);
+  let files = privateFiles(db, threadId);
   const erased = db.transaction((tx) => {
     if (!stillGone()) return false;
     // Events hold the streamed text and are not tied to the thread by a key.
@@ -46,6 +47,8 @@ export async function eraseThread(
         sql`json_extract(${event.payloadJson}, '$.threadId') = ${threadId}`,
       )
       .run();
+    handDownStart(tx, threadId);
+    files = files.filter((file) => !handDownFile(tx, file.id, threadId));
     for (const { id } of files) {
       tx.delete(upload).where(eq(upload.id, id)).run();
     }
