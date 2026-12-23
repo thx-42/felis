@@ -10,23 +10,27 @@ export function dayOf(iso: string | undefined): number | undefined {
   return Number.isNaN(date.valueOf()) ? undefined : start(date);
 }
 
-/** « Today », « Yesterday », then « Monday 3 March ». */
-export function dayName(day: number, language: string, now = new Date()) {
+/** « today », « yesterday », then « Monday 3 March », to put inside a sentence. */
+export function dayText(day: number, language: string, now = new Date()) {
   const away = Math.round((day - start(now)) / dayMs);
-  const name =
-    away === 0 || away === -1
-      ? new Intl.RelativeTimeFormat(language, { numeric: "auto" }).format(
-          away,
-          "day",
-        )
-      : new Intl.DateTimeFormat(language, {
-          weekday: "long",
-          day: "numeric",
-          month: "long",
-          ...(new Date(day).getFullYear() === now.getFullYear()
-            ? {}
-            : { year: "numeric" }),
-        }).format(day);
+  return away === 0 || away === -1
+    ? new Intl.RelativeTimeFormat(language, { numeric: "auto" }).format(
+        away,
+        "day",
+      )
+    : new Intl.DateTimeFormat(language, {
+        weekday: "long",
+        day: "numeric",
+        month: "long",
+        ...(new Date(day).getFullYear() === now.getFullYear()
+          ? {}
+          : { year: "numeric" }),
+      }).format(day);
+}
+
+/** The same day on its own. */
+export function dayName(day: number, language: string, now = new Date()) {
+  const name = dayText(day, language, now);
   return name.charAt(0).toLocaleUpperCase(language) + name.slice(1);
 }
 

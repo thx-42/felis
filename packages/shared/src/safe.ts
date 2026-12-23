@@ -96,6 +96,10 @@ export const safeItemSummarySchema = z.object({
   /** The agent that created a passkey; null for the others. */
   createdByAgentId: z.string().nullable(),
   blocked: z.number().int(),
+  /** The last time an agent used it, and which one; a refused use does not count. */
+  lastUse: z
+    .object({ agentMemberId: z.string(), at: z.iso.datetime() })
+    .nullable(),
   updatedAt: z.iso.datetime(),
 });
 export type SafeItemSummary = z.infer<typeof safeItemSummarySchema>;

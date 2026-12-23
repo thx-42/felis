@@ -11,7 +11,7 @@
     "note": "安全备注"
   },
   "unlock": {
-    "title": "保管库已锁定",
+    "title": "保险库已锁定",
     "password": "密码",
     "next": "继续",
     "codeTitle": "身份验证器应用验证码",
@@ -22,7 +22,9 @@
     "useBackup": "使用备份码",
     "useCode": "使用应用验证码",
     "back": "返回第 1 步",
-    "invalidPassword": "密码不正确，请重试。"
+    "invalidPassword": "密码不正确，请重试。",
+    "start": "打开",
+    "sheetTitle": "打开保险库"
   },
   "enroll": {
     "title": "开启 2FA 以打开保管库",
@@ -35,21 +37,21 @@
     "lock": "锁定",
     "search": "搜索",
     "filters": "保管库筛选",
-    "all": "所有条目",
-    "safes": "保管库",
-    "manage": "管理共享保管库",
-    "kinds": "类型",
+    "all": "全部",
     "guard": "守卫",
     "blocked": "最近拦截",
     "blockedBadge_one": "{{count}} 次拦截",
     "blockedBadge_other": "{{count}} 次拦截",
-    "allAgents": "所有智能体",
-    "agents_zero": "无智能体",
-    "agents_one": "{{count}} 个智能体",
-    "agents_other": "{{count}} 个智能体",
     "add": "添加",
     "empty": "这里没有条目。",
-    "pick": "选择或新建一个条目。"
+    "locksIn_other": "已打开，{{count}} 分钟后锁定",
+    "locksSoon_other": "已打开，{{count}} 秒后锁定",
+    "none": "这里还没有内容。添加一个密码，并选择哪些智能体可以使用它。",
+    "guard_other": "本周守卫拦截了 {{count}} 次使用。",
+    "showBlocked": "查看",
+    "showAll": "显示全部",
+    "lastUse": "{{when}}由 {{agent}} 使用",
+    "cardAsks": "每笔付款都要等你同意"
   },
   "fields": {
     "username": "用户名",
@@ -65,25 +67,26 @@
     "cvc": "CVC",
     "site": "网站",
     "account": "账户",
-    "expiryPlaceholder": "MM/YY"
+    "expiryPlaceholder": "MM/YY",
+    "kind": "类型"
   },
   "item": {
     "edit": "编辑",
     "delete": "删除",
-    "confirmDelete": "删除“{{name}}”？智能体将无法再使用它。",
     "show": "显示",
     "hide": "隐藏",
     "copy": "复制",
     "copied": "已复制",
     "badTotp": "无法读取此条目的 2FA 密钥：请编辑它。",
-    "agents": "可使用它的智能体",
+    "agents": "智能体",
     "allAgents": "所有智能体",
     "noAgent": "无",
-    "uses": "智能体使用记录",
+    "uses": "谁用过",
     "noUse": "尚无记录。",
-    "used": "{{agent}} · {{at}}",
-    "blocked": "{{agent}} · {{at}} · 被守卫拦截：{{reason}}",
-    "see": "查看"
+    "blocked": "{{at}}，被守卫拦截：{{reason}}",
+    "onlyAgents": "仅 {{names}}",
+    "deleteTitle": "删除“{{name}}”？",
+    "deleteText": "智能体将无法再使用它。"
   },
   "form": {
     "newTitle": "新建条目：{{kind}}",
@@ -113,10 +116,13 @@
       "edit": "读取和编辑"
     },
     "delete": "删除",
-    "confirmDelete": "删除保管库“{{name}}”及其所有条目？",
     "newName": "新建共享保管库",
-    "newPlaceholder": "工作",
-    "create": "创建"
+    "create": "创建",
+    "name": "保险库名称",
+    "who": "除空间所有者外，谁可以打开它。",
+    "items_other": "{{count}} 项",
+    "deleteTitle": "删除保险库“{{name}}”？",
+    "deleteText": "其中的所有内容会一并删除。"
   },
   "picker": {
     "choose": "选择保管库密钥",
@@ -125,5 +131,7 @@
     "none": "无密钥",
     "type": "输入引用",
     "list": "从保管库中选择"
-  }
+  },
+  "title": "密码",
+  "text": "只被使用，从不被读取"
 }

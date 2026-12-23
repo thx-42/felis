@@ -38,6 +38,19 @@ function blockedRecently(db: Database, itemId: string): number {
   return row?.n ?? 0;
 }
 
+function lastUse(db: Database, itemId: string): SafeItemSummary["lastUse"] {
+  const row = db
+    .select({ agentMemberId: safeUse.agentMemberId, at: safeUse.createdAt })
+    .from(safeUse)
+    .where(and(eq(safeUse.itemId, itemId), eq(safeUse.verdict, "allow")))
+    .orderBy(desc(safeUse.createdAt))
+    .limit(1)
+    .get();
+  return row
+    ? { agentMemberId: row.agentMemberId, at: row.at.toISOString() }
+    : null;
+}
+
 export function itemSummary(db: Database, row: ItemRow): SafeItemSummary {
   return {
     id: row.id,
@@ -51,6 +64,7 @@ export function itemSummary(db: Database, row: ItemRow): SafeItemSummary {
     agentIds: row.agentIds,
     createdByAgentId: row.createdByAgentId,
     blocked: blockedRecently(db, row.id),
+    lastUse: lastUse(db, row.id),
     updatedAt: row.updatedAt.toISOString(),
   };
 }

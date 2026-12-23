@@ -11,7 +11,7 @@
     "note": "Nota segura"
   },
   "unlock": {
-    "title": "Bóveda bloqueada",
+    "title": "Caja fuerte bloqueada",
     "password": "Contraseña",
     "next": "Continuar",
     "codeTitle": "Código de la app de autenticación",
@@ -22,7 +22,9 @@
     "useBackup": "Usar un código de respaldo",
     "useCode": "Usar el código de la app",
     "back": "Volver al paso 1",
-    "invalidPassword": "Contraseña incorrecta. Inténtalo de nuevo."
+    "invalidPassword": "Contraseña incorrecta. Inténtalo de nuevo.",
+    "start": "Abrir",
+    "sheetTitle": "Abrir la caja fuerte"
   },
   "enroll": {
     "title": "Activa el 2FA para abrir la bóveda",
@@ -35,23 +37,28 @@
     "lock": "Bloquear",
     "search": "Buscar",
     "filters": "Filtros de la bóveda",
-    "all": "Todos los elementos",
-    "safes": "Bóvedas",
-    "manage": "Gestionar bóvedas compartidas",
-    "kinds": "Tipos",
+    "all": "Todo",
     "guard": "Guardián",
     "blocked": "Bloqueados recientemente",
     "blockedBadge_one": "{{count}} bloqueo",
     "blockedBadge_other": "{{count}} bloqueos",
-    "allAgents": "todos los agentes",
-    "agents_zero": "ningún agente",
-    "agents_one": "{{count}} agente",
-    "agents_other": "{{count}} agentes",
     "add": "Añadir",
     "empty": "Aquí no hay ningún elemento.",
-    "pick": "Elige un elemento o crea uno.",
     "blockedBadge_many": "{{count}} bloqueos",
-    "agents_many": "{{count}} agentes"
+    "locksIn_one": "Abierta, se bloquea en {{count}} min",
+    "locksIn_many": "Abierta, se bloquea en {{count}} min",
+    "locksIn_other": "Abierta, se bloquea en {{count}} min",
+    "locksSoon_one": "Abierta, se bloquea en {{count}} s",
+    "locksSoon_many": "Abierta, se bloquea en {{count}} s",
+    "locksSoon_other": "Abierta, se bloquea en {{count}} s",
+    "none": "Aún no hay nada. Añade una contraseña y elige qué agentes pueden usarla.",
+    "guard_one": "El guardián bloqueó {{count}} uso esta semana.",
+    "guard_many": "El guardián bloqueó {{count}} usos esta semana.",
+    "guard_other": "El guardián bloqueó {{count}} usos esta semana.",
+    "showBlocked": "Ver cuáles",
+    "showAll": "Ver todo",
+    "lastUse": "Usada {{when}} por {{agent}}",
+    "cardAsks": "Cada pago espera tu visto bueno"
   },
   "fields": {
     "username": "Nombre de usuario",
@@ -67,25 +74,26 @@
     "cvc": "CVC",
     "site": "Sitio",
     "account": "Cuenta",
-    "expiryPlaceholder": "MM/AA"
+    "expiryPlaceholder": "MM/AA",
+    "kind": "Tipo"
   },
   "item": {
     "edit": "Editar",
     "delete": "Eliminar",
-    "confirmDelete": "¿Eliminar “{{name}}”? Los agentes ya no podrán usarlo.",
     "show": "Mostrar",
     "hide": "Ocultar",
     "copy": "Copiar",
     "copied": "Copiado",
     "badTotp": "No se puede leer la clave 2FA de este elemento: edítalo.",
-    "agents": "Agentes que pueden usarlo",
+    "agents": "Agentes",
     "allAgents": "Todos los agentes",
     "noAgent": "Ninguno",
-    "uses": "Usos por agentes",
+    "uses": "Quién la usó",
     "noUse": "Aún no hay ninguno.",
-    "used": "{{agent}} · {{at}}",
-    "blocked": "{{agent}} · {{at}} · bloqueado por el guardián: {{reason}}",
-    "see": "Ver"
+    "blocked": "{{at}}, bloqueado por el guardián: {{reason}}",
+    "onlyAgents": "Solo {{names}}",
+    "deleteTitle": "¿Eliminar «{{name}}»?",
+    "deleteText": "Los agentes ya no podrán usarla."
   },
   "form": {
     "newTitle": "Nuevo elemento: {{kind}}",
@@ -115,10 +123,15 @@
       "edit": "Lectura y edición"
     },
     "delete": "Eliminar",
-    "confirmDelete": "¿Eliminar la bóveda “{{name}}” y todos sus elementos?",
     "newName": "Nueva bóveda compartida",
-    "newPlaceholder": "Trabajo",
-    "create": "Crear"
+    "create": "Crear",
+    "name": "Nombre de la caja",
+    "who": "Quién puede abrirla, además de los propietarios del espacio.",
+    "items_one": "{{count}} secreto",
+    "items_many": "{{count}} secretos",
+    "items_other": "{{count}} secretos",
+    "deleteTitle": "¿Eliminar la caja «{{name}}»?",
+    "deleteText": "Todo lo que contiene se elimina con ella."
   },
   "picker": {
     "choose": "Elige una clave de la bóveda",
@@ -127,5 +140,7 @@
     "none": "Sin clave",
     "type": "Escribe una referencia",
     "list": "Elegir de la bóveda"
-  }
+  },
+  "title": "Contraseñas",
+  "text": "Se usan, nunca se leen"
 }

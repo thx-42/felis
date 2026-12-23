@@ -166,4 +166,47 @@
   .m-tdp > .m-box:has(> .m-row > .m-ic) {
     margin: 16px 0 0;
   }
+
+  /* Passwords. */
+  .m-guard {
+    margin: 0;
+    color: var(--ink-2);
+    font-size: 15px;
+  }
+  .m-guard button {
+    color: var(--accent);
+    font-weight: 500;
+  }
+  .m-safe-item {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    margin-top: 12px;
+  }
+  .m-safe-item .m-two {
+    margin: 0;
+  }
+  .m-safe-fact {
+    flex-wrap: wrap;
+  }
+  .m-safe-fact b {
+    min-width: 0;
+    overflow-wrap: anywhere;
+  }
+  .m-safe-fact b.m-hid {
+    overflow: hidden;
+    white-space: nowrap;
+  }
+  .m-guard + .m-sub {
+    margin-top: 18px;
+  }
+  .m-safe-fact b.m-mono {
+    font-family: var(--font-code);
+  }
+  .m-safe-fact > [role="alert"] {
+    flex-basis: 100%;
+  }
+  .m-row p.m-refused {
+    color: var(--warn);
+  }
 }

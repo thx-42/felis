@@ -11,7 +11,7 @@
     "note": "Note sécurisée"
   },
   "unlock": {
-    "title": "Coffre-fort verrouillé",
+    "title": "Coffre verrouillé",
     "password": "Mot de passe",
     "next": "Continuer",
     "codeTitle": "Code de l’application d’authentification",
@@ -22,7 +22,9 @@
     "useBackup": "Utiliser un code de secours",
     "useCode": "Utiliser le code de l’application",
     "back": "Revenir à l’étape 1",
-    "invalidPassword": "Mot de passe incorrect. Réessaie."
+    "invalidPassword": "Mot de passe incorrect. Réessaie.",
+    "start": "Ouvrir",
+    "sheetTitle": "Ouvrir le coffre"
   },
   "enroll": {
     "title": "Active l’A2F pour ouvrir le coffre",
@@ -35,21 +37,27 @@
     "lock": "Verrouiller",
     "search": "Rechercher",
     "filters": "Filtres du coffre",
-    "all": "Tous les éléments",
-    "safes": "Coffres",
-    "manage": "Gérer les coffres partagés",
-    "kinds": "Types",
+    "all": "Tout",
     "guard": "Garde",
     "blocked": "Bloqués récemment",
     "blockedBadge_one": "{{count}} blocage",
     "blockedBadge_other": "{{count}} blocages",
-    "allAgents": "tous les agents",
-    "agents_zero": "aucun agent",
-    "agents_one": "{{count}} agent",
-    "agents_other": "{{count}} agents",
     "add": "Ajouter",
     "empty": "Aucun élément ici.",
-    "pick": "Choisis un élément, ou crées-en un."
+    "locksIn_one": "Ouvert, se verrouille dans {{count}} min",
+    "locksIn_many": "Ouvert, se verrouille dans {{count}} min",
+    "locksIn_other": "Ouvert, se verrouille dans {{count}} min",
+    "locksSoon_one": "Ouvert, se verrouille dans {{count}} s",
+    "locksSoon_many": "Ouvert, se verrouille dans {{count}} s",
+    "locksSoon_other": "Ouvert, se verrouille dans {{count}} s",
+    "none": "Rien ici pour l’instant. Ajoute un mot de passe, et choisis quels agents peuvent s’en servir.",
+    "guard_one": "Le garde a bloqué {{count}} utilisation cette semaine.",
+    "guard_many": "Le garde a bloqué {{count}} utilisations cette semaine.",
+    "guard_other": "Le garde a bloqué {{count}} utilisations cette semaine.",
+    "showBlocked": "Voir lesquelles",
+    "showAll": "Tout revoir",
+    "lastUse": "Utilisé {{when}} par {{agent}}",
+    "cardAsks": "Chaque paiement attend ton accord"
   },
   "fields": {
     "username": "Nom d’utilisateur",
@@ -65,25 +73,26 @@
     "cvc": "CVC",
     "site": "Site",
     "account": "Compte",
-    "expiryPlaceholder": "MM/AA"
+    "expiryPlaceholder": "MM/AA",
+    "kind": "Type"
   },
   "item": {
     "edit": "Modifier",
     "delete": "Supprimer",
-    "confirmDelete": "Supprimer « {{name}} » ? Les agents ne pourront plus s’en servir.",
     "show": "Afficher",
     "hide": "Masquer",
     "copy": "Copier",
     "copied": "Copié",
     "badTotp": "La clé A2F de cet élément est illisible : modifie-la.",
-    "agents": "Agents qui peuvent s’en servir",
+    "agents": "Agents",
     "allAgents": "Tous les agents",
     "noAgent": "Aucun",
-    "uses": "Utilisations par les agents",
+    "uses": "Qui s’en est servi",
     "noUse": "Aucune pour l’instant.",
-    "used": "{{agent}} · {{at}}",
-    "blocked": "{{agent}} · {{at}} · bloqué par le garde : {{reason}}",
-    "see": "Voir"
+    "blocked": "{{at}}, bloqué par le garde : {{reason}}",
+    "onlyAgents": "{{names}} seulement",
+    "deleteTitle": "Supprimer « {{name}} » ?",
+    "deleteText": "Les agents ne pourront plus s’en servir."
   },
   "form": {
     "newTitle": "Nouvel élément : {{kind}}",
@@ -113,10 +122,15 @@
       "edit": "Lecture et modification"
     },
     "delete": "Supprimer",
-    "confirmDelete": "Supprimer le coffre « {{name}} » et tous ses éléments ?",
     "newName": "Nouveau coffre partagé",
-    "newPlaceholder": "Travail",
-    "create": "Créer"
+    "create": "Créer",
+    "name": "Nom du coffre",
+    "who": "Qui peut l’ouvrir, en plus des propriétaires de l’espace.",
+    "items_one": "{{count}} secret",
+    "items_many": "{{count}} secrets",
+    "items_other": "{{count}} secrets",
+    "deleteTitle": "Supprimer le coffre « {{name}} » ?",
+    "deleteText": "Tout ce qu’il contient est supprimé avec lui."
   },
   "picker": {
     "choose": "Choisir une clé du coffre",
@@ -125,5 +139,7 @@
     "none": "Aucune clé",
     "type": "Saisir une référence",
     "list": "Choisir dans le coffre"
-  }
+  },
+  "title": "Mots de passe",
+  "text": "Utilisés, jamais lus"
 }

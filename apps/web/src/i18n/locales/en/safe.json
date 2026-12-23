@@ -22,7 +22,9 @@
     "useBackup": "Use a backup code",
     "useCode": "Use the app's code",
     "back": "Back to step 1",
-    "invalidPassword": "Incorrect password. Try again."
+    "invalidPassword": "Incorrect password. Try again.",
+    "start": "Open",
+    "sheetTitle": "Open the vault"
   },
   "enroll": {
     "title": "Turn on 2FA to open the vault",
@@ -35,21 +37,24 @@
     "lock": "Lock",
     "search": "Search",
     "filters": "Vault filters",
-    "all": "All items",
-    "safes": "Vaults",
-    "manage": "Manage shared vaults",
-    "kinds": "Types",
+    "all": "All",
     "guard": "Guard",
     "blocked": "Recently blocked",
     "blockedBadge_one": "{{count}} block",
     "blockedBadge_other": "{{count}} blocks",
-    "allAgents": "all agents",
-    "agents_zero": "no agent",
-    "agents_one": "{{count}} agent",
-    "agents_other": "{{count}} agents",
     "add": "Add",
     "empty": "No item here.",
-    "pick": "Pick an item, or create one."
+    "locksIn_one": "Open, locks in {{count}} min",
+    "locksIn_other": "Open, locks in {{count}} min",
+    "locksSoon_one": "Open, locks in {{count}} s",
+    "locksSoon_other": "Open, locks in {{count}} s",
+    "none": "Nothing here yet. Add a password, and choose which agents may use it.",
+    "guard_one": "The guard blocked {{count}} use this week.",
+    "guard_other": "The guard blocked {{count}} uses this week.",
+    "showBlocked": "See which",
+    "showAll": "Show all",
+    "lastUse": "Used {{when}} by {{agent}}",
+    "cardAsks": "Every payment waits for your go-ahead"
   },
   "fields": {
     "username": "Username",
@@ -65,25 +70,26 @@
     "cvc": "CVC",
     "site": "Site",
     "account": "Account",
-    "expiryPlaceholder": "MM/YY"
+    "expiryPlaceholder": "MM/YY",
+    "kind": "Type"
   },
   "item": {
     "edit": "Edit",
     "delete": "Delete",
-    "confirmDelete": "Delete “{{name}}”? Agents will no longer be able to use it.",
     "show": "Show",
     "hide": "Hide",
     "copy": "Copy",
     "copied": "Copied",
     "badTotp": "This item's 2FA key cannot be read: edit it.",
-    "agents": "Agents that may use it",
+    "agents": "Agents",
     "allAgents": "All agents",
     "noAgent": "None",
-    "uses": "Uses by agents",
+    "uses": "Who used it",
     "noUse": "None yet.",
-    "used": "{{agent}} · {{at}}",
-    "blocked": "{{agent}} · {{at}} · blocked by the guard: {{reason}}",
-    "see": "See"
+    "blocked": "{{at}}, blocked by the guard: {{reason}}",
+    "onlyAgents": "{{names}} only",
+    "deleteTitle": "Delete “{{name}}”?",
+    "deleteText": "Agents will no longer be able to use it."
   },
   "form": {
     "newTitle": "New item: {{kind}}",
@@ -113,10 +119,14 @@
       "edit": "Read and edit"
     },
     "delete": "Delete",
-    "confirmDelete": "Delete the vault “{{name}}” and all its items?",
     "newName": "New shared vault",
-    "newPlaceholder": "Work",
-    "create": "Create"
+    "create": "Create",
+    "name": "Vault name",
+    "who": "Who may open it, besides the space’s owners.",
+    "items_one": "{{count}} secret",
+    "items_other": "{{count}} secrets",
+    "deleteTitle": "Delete the vault “{{name}}”?",
+    "deleteText": "Everything in it is deleted with it."
   },
   "picker": {
     "choose": "Choose a vault key",
@@ -125,5 +135,7 @@
     "none": "No key",
     "type": "Type a reference",
     "list": "Choose from the vault"
-  }
+  },
+  "title": "Passwords",
+  "text": "Used, never read"
 }
