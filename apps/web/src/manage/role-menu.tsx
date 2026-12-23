@@ -41,11 +41,11 @@ export function roleEntries(
 export function useRoleMenu(
   workspaceId: string | undefined,
   member: Pick<SidebarMember, "id" | "displayName">,
-): MenuEntry[] {
+): { entries: MenuEntry[]; error: unknown } {
   const { t } = useTranslation("manage");
   const people = usePeople(workspaceId);
   const change = useChangeRoles(workspaceId ?? "");
-  if (!people) return [];
+  if (!people) return { entries: [], error: change.error };
   const entries = roleEntries(t, people, member, (roleId, held) =>
     change.mutate({
       kind: held ? "give" : "take",
@@ -53,5 +53,9 @@ export function useRoleMenu(
       memberId: member.id,
     }),
   );
-  return entries.length > 0 ? [{ label: t("sections.roles"), entries }] : [];
+  return {
+    entries:
+      entries.length > 0 ? [{ label: t("sections.roles"), entries }] : [],
+    error: change.error,
+  };
 }

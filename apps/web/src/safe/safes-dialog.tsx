@@ -1,6 +1,7 @@
 import type { SafeView, SidebarMember } from "@felis/shared";
 import { useEffect, useRef } from "react";
 import { useTranslation } from "react-i18next";
+import { isComposing } from "../lib/composing.ts";
 import { CloseIcon } from "../ui/close-icon.tsx";
 import { SafesManager } from "./safes-manager.tsx";
 
@@ -20,7 +21,7 @@ export function SafesDialog(props: {
         : null;
     panelRef.current?.focus();
     function onKey(event: KeyboardEvent) {
-      if (event.key === "Escape") onClose();
+      if (event.key === "Escape" && !isComposing(event)) onClose();
     }
     window.addEventListener("keydown", onKey);
     return () => {

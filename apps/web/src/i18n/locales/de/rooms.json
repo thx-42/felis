@@ -328,7 +328,8 @@
       "empty": "Zieh Agenten hierher. Der erste wird Chef.",
       "delete": "Gruppe löschen",
       "makeChief": "♛ Chef",
-      "all": "Alle Einstellungen"
+      "all": "Alle Einstellungen",
+      "deleteConfirm": "Gruppe „{{name}}“ löschen?"
     },
     "colors": {
       "blue": "Blau",
@@ -456,7 +457,8 @@
       "sure": "Sicherheit: sicher",
       "likely": "Sicherheit: wahrscheinlich",
       "guess": "Sicherheit: geschätzt"
-    }
+    },
+    "forgetConfirm": "Diese Erinnerung vergessen?"
   },
   "notes": {
     "searchLabel": "Volltextsuche",

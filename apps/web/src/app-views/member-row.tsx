@@ -6,6 +6,7 @@ import { useComputer } from "../computer/queries.ts";
 import { useDmSender } from "../dms/use-dm-sender.ts";
 import { useRoleMenu } from "../manage/role-menu.tsx";
 import { useStatusLabel, WithStatus } from "../presence/status-dot.tsx";
+import { errorText } from "../settings/errors.ts";
 import { Badge } from "../ui/badge.tsx";
 import { ButtonMenu, type MenuEntry, RightClickMenu } from "./menu.tsx";
 
@@ -89,7 +90,8 @@ function AgentRow(props: Props & { agentId: string }) {
   const here = member.toolsOff
     ? all.filter((entry) => entry.label !== t("memberRow.screen"))
     : all;
-  const entries = [...(member.theirs ? card : here), ...roles];
+  const entries = [...(member.theirs ? card : here), ...roles.entries];
+  const failure = error ?? (roles.error ? errorText(roles.error) : undefined);
   return (
     <li>
       <RightClickMenu entries={entries}>
@@ -111,9 +113,9 @@ function AgentRow(props: Props & { agentId: string }) {
           ) : null}
         </div>
       </RightClickMenu>
-      {error === undefined ? null : (
+      {failure === undefined ? null : (
         <p role="alert" className="px-2 text-xs text-danger">
-          {error}
+          {failure}
         </p>
       )}
     </li>
@@ -127,7 +129,7 @@ function HumanRow(props: Props) {
   const roles = useRoleMenu(workspaceId, member);
   const entries: MenuEntry[] = [
     { label: t("memberRow.profile"), onSelect: () => onSelect(member) },
-    ...roles,
+    ...roles.entries,
   ];
   return (
     <li>
@@ -145,6 +147,11 @@ function HumanRow(props: Props) {
           ) : null}
         </div>
       </RightClickMenu>
+      {roles.error ? (
+        <p role="alert" className="px-2 text-xs text-danger">
+          {errorText(roles.error)}
+        </p>
+      ) : null}
     </li>
   );
 }

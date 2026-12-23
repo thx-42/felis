@@ -317,7 +317,8 @@
       "host": "Servidor SMTP",
       "port": "Puerto",
       "secure": "Conexión cifrada"
-    }
+    },
+    "removeConfirm": "¿Eliminar el sensor «{{name}}»?"
   },
   "messages": {
     "title": "Mensajes",
@@ -713,7 +714,8 @@
       "tinyfish": "TinyFish"
     },
     "obtain": "Obtener una clave",
-    "deleteNamed": "Eliminar {{name}}"
+    "deleteNamed": "Eliminar {{name}}",
+    "deleteConfirm": "¿Eliminar la clave de {{name}}?"
   },
   "providerTabs": {
     "usage": "Consumo",
