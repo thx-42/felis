@@ -2,11 +2,11 @@ import type { Provider } from "@felis/shared";
 import { useNavigate, useParams } from "@tanstack/react-router";
 import { useState } from "react";
 import { useTranslation } from "react-i18next";
+import { Icon } from "../kit/icon.tsx";
 import { LentAccounts } from "../settings/lent-accounts.tsx";
 import { ClaudeSetup } from "../settings/subscription-connection.tsx";
 import { useSubscriptionStatus } from "../settings/subscription-queries.ts";
 import { useSpace } from "../space/queries.ts";
-import { Button } from "../ui/button.tsx";
 import { ChatgptConnect } from "./chatgpt-connect.tsx";
 import { ConfiguredProviders } from "./configured-providers.tsx";
 import { OnboardingLayout } from "./onboarding-layout.tsx";
@@ -79,10 +79,9 @@ function useReady(providers: Provider[]): boolean {
 function BackToProviders({ onClick }: { onClick: () => void }) {
   const { t } = useTranslation("onboarding");
   return (
-    <Button variant="ghost" size="sm" className="self-start" onClick={onClick}>
-      <span aria-hidden="true">←</span>
+    <button type="button" className="m-lk2 self-start" onClick={onClick}>
       {t("providers.back")}
-    </Button>
+    </button>
   );
 }
 
@@ -111,26 +110,10 @@ function ProviderList({
 function AddAnother({ onClick }: { onClick: () => void }) {
   const { t } = useTranslation("onboarding");
   return (
-    <Button
-      variant="ghost"
-      size="sm"
-      className="-mt-1 self-start"
-      onClick={onClick}
-    >
-      <svg
-        width="16"
-        height="16"
-        viewBox="0 0 24 24"
-        fill="none"
-        stroke="currentColor"
-        strokeWidth="1.7"
-        strokeLinecap="round"
-        aria-hidden="true"
-      >
-        <path d="M12 5v14M5 12h14" />
-      </svg>
+    <button type="button" className="m-lk2 self-start" onClick={onClick}>
+      <Icon name="plus" className="size-4" />
       {t("providers.addAnother")}
-    </Button>
+    </button>
   );
 }
 
@@ -189,21 +172,20 @@ function ProviderSetup({
         </>
       )}
       {providers.isError ? (
-        <p role="alert" className="text-sm text-danger">
+        <p role="alert" className="m-error">
           {t("providers.loadFailed")}
         </p>
       ) : null}
       {open === undefined ? <LentAccounts workspaceId={workspaceId} /> : null}
       {showingList ? <AddAnother onClick={() => setAdding(true)} /> : null}
-      <Button
-        variant="accent"
-        size="lg"
-        className="w-full"
+      <button
+        type="button"
+        className="m-bt m-go"
         disabled={!ready}
         onClick={onContinue}
       >
         {t("providers.continue")}
-      </Button>
+      </button>
     </OnboardingLayout>
   );
 }
@@ -236,7 +218,7 @@ export function ProvidersPage() {
   if (workspaceId === "") {
     return (
       <OnboardingLayout step={undefined} title={t("providers.title")}>
-        <p className="text-sm text-danger">{t("providers.missingWorkspace")}</p>
+        <p className="m-error text-sm">{t("providers.missingWorkspace")}</p>
       </OnboardingLayout>
     );
   }

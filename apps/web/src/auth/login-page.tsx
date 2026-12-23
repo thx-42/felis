@@ -40,14 +40,20 @@ export function LoginPage({ redirect }: { redirect: string | undefined }) {
   }
 
   return (
-    <AuthLayout title={t("login.title")}>
+    <AuthLayout
+      title={t("login.greeting")}
+      subtitle={
+        installed === false
+          ? t("login.noAccount")
+          : installed === undefined
+            ? undefined
+            : t("login.passwordSubtitle")
+      }
+    >
       {installed === false ? (
         <aside role="alert" className="flex flex-col gap-2 text-sm">
-          <p className="text-warn">{t("login.noAccount")}</p>
           <p className="t3">{t("login.installLinkHint")}</p>
-          <code className="mono overflow-x-auto rounded-sm border border-line bg-raised p-2 text-xs">
-            docker compose logs felis
-          </code>
+          <code className="m-pre">docker compose logs felis</code>
         </aside>
       ) : null}
       {installed === undefined && !checkFailed ? (
@@ -56,7 +62,7 @@ export function LoginPage({ redirect }: { redirect: string | undefined }) {
         </p>
       ) : null}
       {installed === undefined && checkFailed ? (
-        <p role="alert" className="text-sm text-danger">
+        <p role="alert" className="m-error">
           {t("login.checkFailed")}
         </p>
       ) : null}

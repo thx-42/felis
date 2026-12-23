@@ -5,7 +5,6 @@ import { useTranslation } from "react-i18next";
 import { ModelPicker } from "../agents/model-picker.tsx";
 import { i18n } from "../i18n/i18n.ts";
 import { ApiError, api } from "../lib/api.ts";
-import { Button } from "../ui/button.tsx";
 import { KindChoice } from "./kind-choice.tsx";
 
 function failureText(failure: Error | null): string | undefined {
@@ -54,8 +53,8 @@ export function AgentSetup({
   const body = birthSchema.safeParse(choice);
   const error = failureText(birth.error);
   return (
-    <div className="flex flex-col gap-4 sm:gap-5">
-      <p className="t3 text-[13px]">{t("agent.next")}</p>
+    <div className="m-form">
+      <p className="t3 text-sm">{t("agent.next")}</p>
       {personalOnly ? null : (
         <KindChoice
           personal={choice.personal}
@@ -71,30 +70,24 @@ export function AgentSetup({
         />
       </div>
       {error === undefined ? null : (
-        <p role="alert" className="text-sm text-danger">
+        <p role="alert" className="m-error">
           {error}
         </p>
       )}
       <div className="flex flex-col-reverse gap-2 sm:flex-row sm:justify-end">
         {onCancel === undefined ? null : (
-          <Button
-            variant="ghost"
-            size="lg"
-            className="w-full sm:mr-auto sm:w-auto"
-            onClick={onCancel}
-          >
+          <button type="button" className="m-bt sm:mr-auto" onClick={onCancel}>
             {t("agent.cancel")}
-          </Button>
+          </button>
         )}
-        <Button
-          variant="accent"
-          size="lg"
-          className="w-full sm:w-auto"
+        <button
+          type="button"
+          className="m-bt m-go"
           disabled={!body.success || birth.isPending}
           onClick={() => body.success && birth.mutate(body.data)}
         >
           {birth.isPending ? t("agent.creating") : t("agent.submit")}
-        </Button>
+        </button>
       </div>
     </div>
   );

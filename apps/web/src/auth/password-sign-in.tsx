@@ -2,8 +2,6 @@ import { type FormEvent, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { i18n } from "../i18n/i18n.ts";
 import { ApiError } from "../lib/api.ts";
-import { Button } from "../ui/button.tsx";
-import { Input } from "../ui/input.tsx";
 import { signInWithPasskey } from "./actions.ts";
 import {
   type SecondFactor,
@@ -22,7 +20,7 @@ function errorText(error: unknown): string {
 function Alert({ text }: { text: string | undefined }) {
   if (text === undefined) return null;
   return (
-    <p role="alert" className="text-sm text-danger">
+    <p role="alert" className="m-error">
       {text}
     </p>
   );
@@ -68,16 +66,17 @@ export function PasswordSignIn({
   }
 
   return (
-    <form onSubmit={submit} className="flex flex-col gap-3">
-      <label htmlFor="login-handle" className="field label">
-        {t("fields.handle")}
-        <Input
+    <form onSubmit={submit} className="m-form">
+      <label htmlFor="login-handle" className="m-field">
+        <span className="m-lb">{t("fields.handle")}</span>
+        <input
           id="login-handle"
           value={handle}
           onChange={(event) => setHandle(event.target.value)}
           autoComplete="username"
           autoCapitalize="none"
           spellCheck={false}
+          className="m-fld"
         />
       </label>
       <PasswordInput
@@ -88,15 +87,13 @@ export function PasswordSignIn({
         autoComplete="current-password"
       />
       <Alert text={error} />
-      <Button
+      <button
         type="submit"
-        variant="accent"
-        size="lg"
-        className="w-full"
+        className="m-bt m-go"
         disabled={busy || handle.trim() === "" || password === ""}
       >
         {busy ? t("login.signingIn") : t("login.passwordButton")}
-      </Button>
+      </button>
     </form>
   );
 }
@@ -132,17 +129,18 @@ function CodeForm({
   }
 
   return (
-    <form onSubmit={submit} className="flex flex-col gap-4">
-      <label htmlFor="login-code" className="field label">
-        {field}
-        <Input
+    <form onSubmit={submit} className="m-form">
+      <label htmlFor="login-code" className="m-field">
+        <span className="m-lb">{field}</span>
+        <input
           id="login-code"
           value={code}
           onChange={(event) => setCode(event.target.value)}
           autoComplete="one-time-code"
           inputMode={kind === "totp" ? "numeric" : "text"}
+          // biome-ignore lint/a11y/noAutofocus: the code step opens because it was asked for.
           autoFocus
-          className="mono h-[52px] text-center text-xl tracking-widest"
+          className="m-fld m-cd9"
         />
       </label>
       <label className="flex cursor-pointer items-center gap-2.5 text-sm text-ink-2">
@@ -155,30 +153,27 @@ function CodeForm({
         {t("secondFactor.trustDevice")}
       </label>
       <Alert text={error} />
-      <Button
+      <button
         type="submit"
-        variant="accent"
-        size="lg"
-        className="w-full"
+        className="m-bt m-go"
         disabled={busy || code.trim() === ""}
       >
         {busy ? t("secondFactor.verifying") : t("secondFactor.submit")}
-      </Button>
-      <div className="flex justify-between gap-2">
-        <Button type="button" variant="ghost" size="sm" onClick={onBack}>
+      </button>
+      <div className="m-two">
+        <button type="button" className="m-bt" onClick={onBack}>
           {t("secondFactor.back")}
-        </Button>
-        <Button
+        </button>
+        <button
           type="button"
-          variant="ghost"
-          size="sm"
+          className="m-bt"
           onClick={() => {
             setCode("");
             setKind(kind === "totp" ? "backup" : "totp");
           }}
         >
           {switchTo}
-        </Button>
+        </button>
       </div>
     </form>
   );
@@ -218,14 +213,13 @@ export function SecondFactorStep({
   const passkey = methods.includes("passkey");
   const code = methods.includes("totp");
   return (
-    <div className="flex flex-col gap-4">
+    <div className="m-form">
       {passkey ? (
         <>
           <p className="t3 text-sm">{t("secondFactor.passkeyHint")}</p>
-          <Button
-            size="lg"
-            variant="accent"
-            className="w-full"
+          <button
+            type="button"
+            className="m-bt m-go"
             disabled={busy}
             onClick={() =>
               void run(async () => {
@@ -236,12 +230,12 @@ export function SecondFactorStep({
           >
             <PasskeyIcon />
             {busy ? t("secondFactor.verifying") : t("secondFactor.passkey")}
-          </Button>
+          </button>
           <Alert text={error} />
         </>
       ) : null}
       {passkey && code ? (
-        <div className="t3 flex items-center gap-3 text-xs">
+        <div className="m-or">
           <hr className="divider flex-1" />
           <span>{t("login.or")}</span>
           <hr className="divider flex-1" />
@@ -249,9 +243,9 @@ export function SecondFactorStep({
       ) : null}
       {code ? <CodeForm onBack={onBack} redirect={redirect} /> : null}
       {code ? null : (
-        <Button type="button" variant="ghost" size="sm" onClick={onBack}>
+        <button type="button" className="m-lk2 self-center" onClick={onBack}>
           {t("secondFactor.back")}
-        </Button>
+        </button>
       )}
     </div>
   );

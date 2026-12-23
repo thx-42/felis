@@ -2,7 +2,6 @@ import { type FormEvent, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { i18n } from "../i18n/i18n.ts";
 import { ApiError } from "../lib/api.ts";
-import { Button } from "../ui/button.tsx";
 import { startRecovery } from "./actions.ts";
 import { AuthLayout } from "./auth-layout.tsx";
 import { InvalidLink } from "./invalid-link.tsx";
@@ -38,7 +37,7 @@ function RecoveryForm({ token }: { token: string }) {
   }
 
   return (
-    <form onSubmit={submit} className="flex flex-col gap-5">
+    <form onSubmit={submit} className="m-form">
       <NewPasswordFields
         idPrefix="recovery"
         password={password}
@@ -48,19 +47,13 @@ function RecoveryForm({ token }: { token: string }) {
       />
       <p className="t3 text-xs">{t("recovery.passwordHint")}</p>
       {error === undefined ? null : (
-        <p role="alert" className="text-sm text-danger">
+        <p role="alert" className="m-error">
           {error}
         </p>
       )}
-      <Button
-        type="submit"
-        variant="accent"
-        size="lg"
-        className="w-full"
-        disabled={busy}
-      >
+      <button type="submit" className="m-bt m-go" disabled={busy}>
         {busy ? t("recovery.busy") : t("recovery.savePassword")}
-      </Button>
+      </button>
     </form>
   );
 }
@@ -69,8 +62,11 @@ export function RecoveryPage({ token }: { token: string | null }) {
   const { t } = useTranslation("auth");
   if (token === null) return <InvalidLink purpose="recovery" />;
   return (
-    <AuthLayout title={t("recovery.title")}>
-      <p className="t3 text-sm">{t("recovery.intro")}</p>
+    <AuthLayout
+      hue={20}
+      title={t("recovery.title")}
+      subtitle={t("recovery.intro")}
+    >
       <RecoveryForm token={token} />
     </AuthLayout>
   );

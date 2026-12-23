@@ -8,6 +8,7 @@ import { Face } from "../shell/faces.tsx";
 import { DevtoolsLiveSide } from "./devtools-live-side.tsx";
 import { elapsedSeconds } from "./live-model.ts";
 import { useAgentFace } from "./use-agent-face.ts";
+import { useSpeed } from "./use-live.ts";
 
 /** What an agent is doing has its colour, whoever it is. */
 const phaseHues: Record<LiveRun["phase"], number> = {
@@ -17,8 +18,6 @@ const phaseHues: Record<LiveRun["phase"], number> = {
   calling: 200,
   tool: 200,
 };
-
-import { useSpeed } from "./use-live.ts";
 
 function Caret() {
   return <b className="m-car" aria-hidden="true" />;
