@@ -104,7 +104,8 @@
       "requests_one": "{{requests}} requête",
       "requests_many": "{{requests}} requêtes",
       "requests_other": "{{requests}} requêtes",
-      "tokensSent": "{{tokens}} jetons envoyés au total"
+      "tokensSent": "{{tokens}} jetons envoyés au total",
+      "cost": "{{cost}}"
     },
     "now": "Maintenant",
     "step": "Étape {{index}}, {{time}}",
@@ -155,14 +156,18 @@
     "windowFill": "Fenêtre remplie à {{percent}} %",
     "ofWindow": "{{used}} sur {{window}}",
     "atStep": ", à l’étape {{index}}",
-    "cellHint": "Un carré vaut environ {{tokens}} jetons. Touche-le pour ouvrir le morceau."
+    "cellHint": "Un carré vaut environ {{tokens}} jetons. Touche-le pour ouvrir le morceau.",
+    "cost": "Coût",
+    "askWhy": "Demander pourquoi",
+    "askQuestion": "Pourquoi cette étape a-t-elle posé problème : {{title}} — {{problem}} ?",
+    "askFailed": "La question n’est pas partie : réessaie."
   },
   "export": {
     "title": "Exporter",
     "text": "Texte",
     "json": "JSON",
     "all": "Tout",
-    "upTo": "Jusqu’à #{{index}}",
+    "upTo": "Jusqu’à cette étape",
     "hint": "Les secrets n’y sont jamais, seulement leur nom.",
     "copy": "Copier",
     "download": "Télécharger .{{format}}",
@@ -183,7 +188,9 @@
     "contextInSystem": "sous-bloc inclus dans SYSTEM, non envoyé deux fois",
     "contextInMessages": "sous-bloc inclus dans <felis-context>, compté une fois",
     "content": "Contenu",
-    "format": "Format"
+    "format": "Format",
+    "problems": "Problèmes",
+    "entriesProblems": "Entrées : {{count}} (problèmes seulement)"
   },
   "back": "Retour",
   "entryTypes": {
@@ -200,5 +207,21 @@
     "RESULT": "Résultat",
     "IMAGE": "Image",
     "ERROR": "Erreur"
+  },
+  "replay": {
+    "title": "Rejouer cette requête",
+    "subtitle": "Même contexte, un seul changement. Rien n’est exécuté.",
+    "with": "Avec",
+    "without": "Sans",
+    "run": "Rejouer",
+    "running": "En cours…",
+    "before": "Avant",
+    "after": "Rejouée",
+    "sameTool": "Même appel d’outil.",
+    "differentTool": "Appel d’outil différent.",
+    "noTool": "Aucun appel d’outil.",
+    "noModels": "Aucun compte à clé API connecté dans cet espace.",
+    "modelLoadFailed": "Impossible de lire les modèles de {{name}}.",
+    "failed": "Le rejeu n’a pas abouti : réessaie."
   }
 }

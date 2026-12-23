@@ -6,6 +6,7 @@ import { AppError } from "../errors.ts";
 import { aiSettingsOf } from "./ai-settings.ts";
 import type { Pricing } from "./pricing.ts";
 import { monthStart } from "./token-cap.ts";
+import { turnStarted } from "./turn-started.ts";
 import {
   costFor,
   isSubscription,
@@ -122,12 +123,7 @@ export function requireSpendAllowed(
     deps.onNear?.(row.workspaceId, spent, spendCap);
   }
   if (spent < spendCap) return;
-  const started = db
-    .select({ providerId: run.providerId })
-    .from(run)
-    .where(eq(run.id, runId))
-    .get();
-  if (started?.providerId !== "") return;
+  if (turnStarted(db, runId)) return;
   throw new AppError("SPEND_CAP", "runs:errors.spendCap", {
     params: { cap: String(spendCap) },
   });

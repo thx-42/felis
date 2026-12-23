@@ -111,12 +111,14 @@ type DialogState = ReturnType<typeof useDevtoolsState>;
 function DialogMain({
   state,
   threadId,
+  workspaceId,
   detailOpen,
   onOpenDetail,
   desktop,
 }: {
   state: DialogState;
   threadId: string;
+  workspaceId: string;
   detailOpen: boolean;
   onOpenDetail: () => void;
   desktop: boolean;
@@ -143,6 +145,8 @@ function DialogMain({
         />
       ) : (
         <DevtoolsHistoryBody
+          threadId={threadId}
+          workspaceId={workspaceId}
           query={traceQuery}
           trace={trace}
           model={model}
@@ -187,9 +191,11 @@ function ExportLayer({
 
 function DialogContent({
   threadId,
+  workspaceId,
   onClose,
 }: {
   threadId: string;
+  workspaceId: string;
   onClose: () => void;
 }) {
   const { t } = useTranslation("devtools");
@@ -254,6 +260,7 @@ function DialogContent({
       <DialogMain
         state={state}
         threadId={threadId}
+        workspaceId={workspaceId}
         detailOpen={detailOpen}
         onOpenDetail={() => setDetailOpen(true)}
         desktop={desktop}
@@ -265,15 +272,21 @@ function DialogContent({
 
 export function DevtoolsDialog({
   threadId,
+  workspaceId,
   onClose,
 }: {
   threadId: string;
+  workspaceId: string;
   onClose: () => void;
 }) {
   return (
     <Dialog.Root open onOpenChange={(open) => !open && onClose()}>
       <Dialog.Portal>
-        <DialogContent threadId={threadId} onClose={onClose} />
+        <DialogContent
+          threadId={threadId}
+          workspaceId={workspaceId}
+          onClose={onClose}
+        />
       </Dialog.Portal>
     </Dialog.Root>
   );

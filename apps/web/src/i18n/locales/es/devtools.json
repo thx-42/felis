@@ -104,7 +104,8 @@
       "requests_one": "{{requests}} petición",
       "requests_many": "{{requests}} peticiones",
       "requests_other": "{{requests}} peticiones",
-      "tokensSent": "{{tokens}} tokens enviados en total"
+      "tokensSent": "{{tokens}} tokens enviados en total",
+      "cost": "{{cost}}"
     },
     "now": "Ahora",
     "step": "Paso {{index}}, {{time}}",
@@ -155,14 +156,18 @@
     "windowFill": "Ventana llena al {{percent}} %",
     "ofWindow": "{{used}} de {{window}}",
     "atStep": ", en el paso {{index}}",
-    "cellHint": "Un cuadrado vale unos {{tokens}} tokens. Tócalo para abrir la pieza."
+    "cellHint": "Un cuadrado vale unos {{tokens}} tokens. Tócalo para abrir la pieza.",
+    "cost": "Coste",
+    "askWhy": "Preguntar por qué",
+    "askQuestion": "¿Por qué falló este paso: {{title}} — {{problem}}?",
+    "askFailed": "La pregunta no se envió: inténtalo de nuevo."
   },
   "export": {
     "title": "Exportar",
     "text": "Texto",
     "json": "JSON",
     "all": "Todo",
-    "upTo": "Hasta #{{index}}",
+    "upTo": "Hasta este paso",
     "hint": "Los secretos nunca están dentro, solo su nombre.",
     "copy": "Copiar",
     "download": "Descargar .{{format}}",
@@ -183,7 +188,9 @@
     "contextInSystem": "subbloque incluido en SYSTEM, no enviado dos veces",
     "contextInMessages": "subbloque incluido en <felis-context>, contado una vez",
     "content": "Contenido",
-    "format": "Formato"
+    "format": "Formato",
+    "problems": "Problemas",
+    "entriesProblems": "Entradas: {{count}} (solo problemas)"
   },
   "back": "Volver",
   "entryTypes": {
@@ -200,5 +207,21 @@
     "RESULT": "Resultado",
     "IMAGE": "Imagen",
     "ERROR": "Error"
+  },
+  "replay": {
+    "title": "Reproducir esta solicitud",
+    "subtitle": "Mismo contexto, un solo cambio. No se ejecuta nada.",
+    "with": "Con",
+    "without": "Sin",
+    "run": "Reproducir",
+    "running": "En curso…",
+    "before": "Antes",
+    "after": "Reproducida",
+    "sameTool": "Misma llamada de herramienta.",
+    "differentTool": "Llamada de herramienta distinta.",
+    "noTool": "Ninguna llamada de herramienta.",
+    "noModels": "No hay ninguna cuenta con clave de API conectada en este espacio.",
+    "modelLoadFailed": "No se pudieron leer los modelos de {{name}}.",
+    "failed": "La reproducción no se completó: inténtalo de nuevo."
   }
 }

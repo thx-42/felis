@@ -4,6 +4,7 @@ import { useTranslation } from "react-i18next";
 import { currentLocale } from "../i18n/i18n.ts";
 import { skin } from "../kit/hue.ts";
 import { cn } from "../lib/cn.ts";
+import { moneyText } from "../settings/usage/format.ts";
 import { entryTitle } from "./trace-export.ts";
 import {
   categoryHues,
@@ -34,6 +35,9 @@ function Totals({ model }: { model: TraceModel }) {
     t("timeline.totals.tokensSent", {
       tokens: formatCompact(model.tokensSent, locale),
     }),
+    ...(model.costUsd === null
+      ? []
+      : [t("timeline.totals.cost", { cost: moneyText(model.costUsd) })]),
   ];
   return <span>{parts.join(", ")}</span>;
 }

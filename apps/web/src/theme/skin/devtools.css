@@ -260,6 +260,46 @@
     margin-top: 16px;
     text-align: left;
   }
+  .m-rpl {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    margin-top: 16px;
+  }
+  .m-rpl p {
+    margin: 0;
+    font-size: 14px;
+  }
+  .m-rpl .m-bt.m-go {
+    width: 100%;
+    margin-top: 6px;
+  }
+  .m-rpr {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 8px;
+    margin-top: 4px;
+  }
+  .m-rpr > div {
+    padding: 10px 12px;
+    border-radius: var(--r);
+    background: var(--hover);
+  }
+  .m-rpr > .m-on {
+    background: var(--soft);
+  }
+  .m-rpr small,
+  .m-rpr span {
+    font-size: 13px;
+    color: var(--ink-2);
+  }
+  .m-rpr b {
+    display: block;
+    font-size: 22px;
+  }
+  .m-rpr p {
+    grid-column: 1 / -1;
+  }
   .m-sts-refresh {
     display: inline-flex;
     align-items: center;

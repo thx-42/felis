@@ -101,7 +101,8 @@
       "entries_other": "{{entries}} 条记录",
       "requests_one": "{{requests}} 次请求",
       "requests_other": "{{requests}} 次请求",
-      "tokensSent": "共发送 {{tokens}} 个 token"
+      "tokensSent": "共发送 {{tokens}} 个 token",
+      "cost": "{{cost}}"
     },
     "now": "现在",
     "step": "第 {{index}} 步，{{time}}",
@@ -151,14 +152,18 @@
     "windowFill": "窗口已填充 {{percent}}%",
     "ofWindow": "{{used}} / {{window}}",
     "atStep": "，第 {{index}} 步",
-    "cellHint": "每个方块约 {{tokens}} 个 token。点击打开该片段。"
+    "cellHint": "每个方块约 {{tokens}} 个 token。点击打开该片段。",
+    "cost": "费用",
+    "askWhy": "询问原因",
+    "askQuestion": "为什么这一步出了问题：{{title}} — {{problem}}？",
+    "askFailed": "问题未能发送：请重试。"
   },
   "export": {
     "title": "导出",
     "text": "文本",
     "json": "JSON",
     "all": "全部",
-    "upTo": "到 #{{index}}",
+    "upTo": "到此步骤",
     "hint": "其中绝不会包含密钥，只有它们的名称。",
     "copy": "复制",
     "download": "下载 .{{format}}",
@@ -179,7 +184,9 @@
     "contextInSystem": "包含在 SYSTEM 中的子块，不会重复发送",
     "contextInMessages": "包含在 <felis-context> 中的子块，只计算一次",
     "content": "内容",
-    "format": "格式"
+    "format": "格式",
+    "problems": "问题",
+    "entriesProblems": "条目：{{count}}（仅问题）"
   },
   "back": "返回",
   "entryTypes": {
@@ -196,5 +203,21 @@
     "RESULT": "结果",
     "IMAGE": "图像",
     "ERROR": "错误"
+  },
+  "replay": {
+    "title": "重放此请求",
+    "subtitle": "相同上下文，仅一处改动。不会执行任何操作。",
+    "with": "使用",
+    "without": "去掉",
+    "run": "重放",
+    "running": "进行中…",
+    "before": "之前",
+    "after": "重放后",
+    "sameTool": "相同的工具调用。",
+    "differentTool": "不同的工具调用。",
+    "noTool": "没有工具调用。",
+    "noModels": "此空间没有连接使用 API 密钥的账户。",
+    "modelLoadFailed": "无法读取 {{name}} 的模型。",
+    "failed": "重放未完成：请重试。"
   }
 }

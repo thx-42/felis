@@ -78,7 +78,7 @@ export function testServices(
     updates,
     codex: deps.codex,
     devtools: nightly.api,
-    pricing: pricingFrom({}),
+    pricing: deps.pricing ?? pricingFrom({}),
   };
 }
 

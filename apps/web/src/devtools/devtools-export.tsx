@@ -8,42 +8,41 @@ import { type ExportFormat, exportJson, exportText } from "./trace-export.ts";
 import { exportFileName } from "./trace-file-name.ts";
 
 type Feedback = { error: boolean; text: string };
+type ExportContent = "all" | "upTo" | "problems";
 
 function Options({
   kind,
   setKind,
-  upToLast,
-  setUpToLast,
-  selected,
+  content,
+  setContent,
 }: {
   kind: ExportFormat;
   setKind: (kind: ExportFormat) => void;
-  upToLast: boolean;
-  setUpToLast: (value: boolean) => void;
-  selected: number;
+  content: ExportContent;
+  setContent: (content: ExportContent) => void;
 }) {
   const { t } = useTranslation("devtools");
+  const contents: ExportContent[] = ["all", "upTo", "problems"];
   return (
     <div className="m-box">
       <div className="m-row m-wr">
         <span className="m-tx">{t("export.content")}</span>
         <fieldset className="m-set0 m-sgm" aria-label={t("export.content")}>
-          <button
-            type="button"
-            className={cn(!upToLast && "m-on")}
-            aria-pressed={!upToLast}
-            onClick={() => setUpToLast(false)}
-          >
-            {t("export.all")}
-          </button>
-          <button
-            type="button"
-            className={cn(upToLast && "m-on")}
-            aria-pressed={upToLast}
-            onClick={() => setUpToLast(true)}
-          >
-            {t("export.upTo", { index: selected })}
-          </button>
+          {contents.map((value) => (
+            <button
+              key={value}
+              type="button"
+              className={cn(content === value && "m-on")}
+              aria-pressed={content === value}
+              onClick={() => setContent(value)}
+            >
+              {value === "upTo"
+                ? t("export.upTo")
+                : value === "problems"
+                  ? t("export.problems")
+                  : t("export.all")}
+            </button>
+          ))}
         </fieldset>
       </div>
       <div className="m-row">
@@ -79,15 +78,18 @@ export function DevtoolsExport({
 }) {
   const { t } = useTranslation("devtools");
   const [kind, setKind] = useState<ExportFormat>("txt");
-  const [upToLast, setUpToLast] = useState(false);
+  const [content, setContent] = useState<ExportContent>("all");
   const [feedback, setFeedback] = useState<Feedback | undefined>(undefined);
   const preview = useMemo(() => {
-    const upTo = upToLast ? selected : undefined;
-    const options = { windowTokens, upTo };
+    const options = {
+      windowTokens,
+      ...(content === "upTo" ? { upTo: selected } : {}),
+      ...(content === "problems" ? { problemsOnly: true } : {}),
+    };
     return kind === "json"
       ? exportJson(trace, options)
       : exportText(trace, options);
-  }, [kind, upToLast, selected, trace, windowTokens]);
+  }, [content, kind, selected, trace, windowTokens]);
   async function copy(): Promise<void> {
     const result = await copyText(preview);
     setFeedback(
@@ -134,9 +136,8 @@ export function DevtoolsExport({
         <Options
           kind={kind}
           setKind={setKind}
-          upToLast={upToLast}
-          setUpToLast={setUpToLast}
-          selected={selected}
+          content={content}
+          setContent={setContent}
         />
         <p className="m-hint2 m-exp-note">{t("export.hint")}</p>
         {feedback === undefined ? null : (

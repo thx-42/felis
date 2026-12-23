@@ -307,6 +307,7 @@ function ConversationBody({
       <WritingArea
         {...shared}
         title={to}
+        workspaceId={workspaceId}
         onAttach={skippable && !temporary ? upload : undefined}
         suggest={source}
         tools={composerTools}

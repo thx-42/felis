@@ -113,6 +113,8 @@ export type TraceModel = {
   endedAt: number;
   durationMs: number;
   problemCount: number;
+  /** Dollars the priced requests cost, null when no request has a known price. */
+  costUsd: number | null;
 };
 
 const resetCategories: ContextCategory[] = [
@@ -234,6 +236,14 @@ export function buildTrace(
     if (!types.includes(point.entry.type)) types.push(point.entry.type);
   }
   const { startedAt, endedAt } = traceSpan(trace.entries);
+  let costUsd: number | null = null;
+  for (const point of requests) {
+    if (point.entry.type !== "REQUEST") continue;
+    const cost = point.entry.costUsd;
+    if (cost !== null && cost !== undefined) {
+      costUsd = (costUsd ?? 0) + cost;
+    }
+  }
   return {
     points,
     types,
@@ -244,6 +254,7 @@ export function buildTrace(
     endedAt,
     durationMs: Math.max(0, endedAt - startedAt),
     problemCount: points.filter((point) => point.issues.length > 0).length,
+    costUsd,
   };
 }
 

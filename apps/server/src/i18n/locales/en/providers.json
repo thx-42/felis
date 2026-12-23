@@ -19,7 +19,8 @@
     "loginRefused": "Connection refused",
     "private": "{{owner}} keeps this {{provider}} account to themselves. Connect yours in My space, Providers.",
     "codexTimeout": "Codex did not answer in time. Check that it is running, then retry the operation.",
-    "codexAborted": "The Codex operation was interrupted. Retry it if needed."
+    "codexAborted": "The Codex operation was interrupted. Retry it if needed.",
+    "replaySubscription": "This account goes through a subscription: replay needs an API-key account."
   },
   "prompts": {
     "replyOk": "Reply only: ok",

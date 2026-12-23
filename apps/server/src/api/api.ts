@@ -44,28 +44,24 @@ import { chatRoutes, questionRoutes, threadProjectRoutes } from "./chat.ts";
 import { chatgptRoutes } from "./chatgpt.ts";
 import { computerRoutes } from "./computer.ts";
 import { computerRightRoutes } from "./computer-rights.ts";
-import { devtoolsRoutes } from "./devtools.ts";
 import { eventRoutes } from "./events.ts";
 import { fileRoutes } from "./files.ts";
 import { followUpRoutes } from "./follow-ups.ts";
-import { gatewayRoutes } from "./gateway.ts";
-import { gatewayCardRoutes } from "./gateway-card.ts";
 import { goalRoutes } from "./goals.ts";
 import { googleCalendarRoutes } from "./google-calendar.ts";
 import { healthRoutes } from "./health.ts";
 import { hierarchyRoutes } from "./hierarchy.ts";
 import { identityRoutes } from "./identity.ts";
-import { instanceResetRoutes } from "./instance-reset.ts";
 import { libraryRoutes } from "./library.ts";
 import { libraryDocumentRoutes } from "./library-documents.ts";
 import { libraryIngestionRoutes } from "./library-ingestion.ts";
 import { limitRoutes } from "./limits.ts";
-import { machinePairingRoutes } from "./machine-pairing-routes.ts";
 import { type MachineInstallDeps, machineRoutes } from "./machines.ts";
 import { mcpRoutes } from "./mcp.ts";
 import { mcpCardRoutes } from "./mcp-card.ts";
 import { memoryRoutes } from "./memory.ts";
 import { muteRoutes } from "./mute.ts";
+import { mountOptional } from "./optional-routes.ts";
 import { orgRoutes } from "./org.ts";
 import { panelRoutes } from "./panel.ts";
 import { peopleMemberRoutes } from "./people.ts";
@@ -86,7 +82,6 @@ import { skillRoutes } from "./skills.ts";
 import { statsRoutes } from "./stats.ts";
 import { subscriptionRoutes } from "./subscriptions.ts";
 import { uiActionRoutes } from "./ui-action.ts";
-import { updateRoutes } from "./updates.ts";
 import { usagePricing } from "./usage-pricing.ts";
 import {
   vmAccountRoutes,
@@ -192,22 +187,6 @@ const monitoringRoutes = ({ db, hostLinkFile }: ApiDeps) =>
   new Hono<SessionEnv>()
     .route("/", healthRoutes(db, hostLinkFile))
     .route("/", statsRoutes(db));
-
-/** Pairing, updates, reset, devtools and Gateway: only for a server that can do them (D-174, D-237, D-285). */
-function mountOptional(
-  routes: Hono<SessionEnv>,
-  { db, pairing, updates, reset, devtools, gateway, runs }: ApiDeps,
-) {
-  if (updates) routes.route("/", updateRoutes(db, updates));
-  if (reset) routes.route("/", instanceResetRoutes(db, reset));
-  if (devtools) routes.route("/", devtoolsRoutes(db, devtools));
-  if (pairing) routes.route("/", machinePairingRoutes(db, pairing));
-  if (gateway) {
-    routes.route("/", gatewayRoutes(gateway));
-    routes.route("/", gatewayCardRoutes({ db, gateway, runs }));
-  }
-  return routes;
-}
 
 const presenceOf = (deps: ApiDeps) =>
   presenceRoutes(

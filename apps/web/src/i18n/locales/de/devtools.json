@@ -101,7 +101,8 @@
       "entries_other": "{{entries}} Einträge",
       "requests_one": "{{requests}} Anfrage",
       "requests_other": "{{requests}} Anfragen",
-      "tokensSent": "{{tokens}} Tokens insgesamt gesendet"
+      "tokensSent": "{{tokens}} Tokens insgesamt gesendet",
+      "cost": "{{cost}}"
     },
     "now": "Jetzt",
     "step": "Schritt {{index}}, {{time}}",
@@ -151,14 +152,18 @@
     "windowFill": "Fenster zu {{percent}} % gefüllt",
     "ofWindow": "{{used}} von {{window}}",
     "atStep": ", bei Schritt {{index}}",
-    "cellHint": "Ein Quadrat entspricht etwa {{tokens}} Tokens. Tippe darauf, um das Teil zu öffnen."
+    "cellHint": "Ein Quadrat entspricht etwa {{tokens}} Tokens. Tippe darauf, um das Teil zu öffnen.",
+    "cost": "Kosten",
+    "askWhy": "Warum fragen",
+    "askQuestion": "Warum ist dieser Schritt schiefgegangen: {{title}} — {{problem}}?",
+    "askFailed": "Die Frage konnte nicht gesendet werden: versuche es erneut."
   },
   "export": {
     "title": "Exportieren",
     "text": "Text",
     "json": "JSON",
     "all": "Alles",
-    "upTo": "Bis #{{index}}",
+    "upTo": "Bis zu diesem Schritt",
     "hint": "Geheimnisse stehen nie darin, nur ihr Name.",
     "copy": "Kopieren",
     "download": ".{{format}} herunterladen",
@@ -179,7 +184,9 @@
     "contextInSystem": "Teilblock in SYSTEM enthalten, nicht doppelt gesendet",
     "contextInMessages": "Teilblock in <felis-context> enthalten, einmal gezählt",
     "content": "Inhalt",
-    "format": "Format"
+    "format": "Format",
+    "problems": "Probleme",
+    "entriesProblems": "Einträge: {{count}} (nur Probleme)"
   },
   "back": "Zurück",
   "entryTypes": {
@@ -196,5 +203,21 @@
     "RESULT": "Ergebnis",
     "IMAGE": "Bild",
     "ERROR": "Fehler"
+  },
+  "replay": {
+    "title": "Diese Anfrage wiederholen",
+    "subtitle": "Gleicher Kontext, eine Änderung. Nichts wird ausgeführt.",
+    "with": "Mit",
+    "without": "Ohne",
+    "run": "Wiederholen",
+    "running": "Läuft…",
+    "before": "Vorher",
+    "after": "Wiederholt",
+    "sameTool": "Gleicher Werkzeugaufruf.",
+    "differentTool": "Anderer Werkzeugaufruf.",
+    "noTool": "Kein Werkzeugaufruf.",
+    "noModels": "In diesem Bereich ist kein Konto mit API-Schlüssel verbunden.",
+    "modelLoadFailed": "Die Modelle von {{name}} konnten nicht gelesen werden.",
+    "failed": "Die Wiederholung ist fehlgeschlagen: versuche es erneut."
   }
 }

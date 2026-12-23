@@ -6,7 +6,10 @@ import { skin } from "../kit/hue.ts";
 import { Icon } from "../kit/icon.tsx";
 import { copyText } from "../lib/clipboard.ts";
 import { cn } from "../lib/cn.ts";
+import { moneyText } from "../settings/usage/format.ts";
+import { AskWhy } from "./devtools-ask.tsx";
 import { Composition } from "./devtools-composition.tsx";
+import { DevtoolsReplay } from "./devtools-replay.tsx";
 import { entryTitle, problemText } from "./trace-export.ts";
 import { entryHue, type TracePoint } from "./trace-model.ts";
 import { formatClock, formatCompact, formatPercent } from "./use-trace.ts";
@@ -43,6 +46,12 @@ function RequestNumbers({ point }: { point: TracePoint }) {
         <b>{formatCompact(entry.outputTokens ?? 0, locale)}</b>
         {t("detail.written")}
       </span>
+      {entry.costUsd === null || entry.costUsd === undefined ? null : (
+        <span>
+          <b>{moneyText(entry.costUsd)}</b>
+          {t("detail.cost")}
+        </span>
+      )}
     </div>
   );
 }
@@ -209,10 +218,14 @@ export function DevtoolsDetail({
   points,
   selected,
   onSelect,
+  threadId,
+  workspaceId,
 }: {
   points: readonly TracePoint[];
   selected: number;
   onSelect: (index: number) => void;
+  threadId: string;
+  workspaceId: string;
 }) {
   const { t } = useTranslation("devtools");
   const [tab, setTab] = useState<Tab>("content");
@@ -232,15 +245,23 @@ export function DevtoolsDetail({
   return (
     <div className="m-ddt">
       <Header points={points} selected={selected} onSelect={onSelect} />
-      {point.issues.map((issue) => (
+      {point.issues.length === 0 ? null : (
         <div
-          key={`${issue.code}-${issue.value ?? issue.detail ?? ""}`}
-          role={issue.severity === "error" ? "alert" : "note"}
+          role={
+            point.issues.some((issue) => issue.severity === "error")
+              ? "alert"
+              : "note"
+          }
           className="m-pan m-rfs"
         >
-          <b>{problemText(issue)}</b>
+          {point.issues.map((issue) => (
+            <b key={`${issue.code}-${issue.value ?? issue.detail ?? ""}`}>
+              {problemText(issue)}
+            </b>
+          ))}
+          <AskWhy point={point} />
         </div>
-      ))}
+      )}
       <div className="m-flx m-dtabs">
         <span
           className="m-sgm"
@@ -268,6 +289,13 @@ export function DevtoolsDetail({
       </div>
       <div className="m-dbd">
         <Body tab={tab} point={point} points={points} onSelect={onSelect} />
+        {entry.type === "REQUEST" ? (
+          <DevtoolsReplay
+            threadId={threadId}
+            workspaceId={workspaceId}
+            entry={entry}
+          />
+        ) : null}
       </div>
     </div>
   );

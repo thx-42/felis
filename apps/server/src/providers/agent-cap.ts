@@ -5,6 +5,7 @@ import { AppError } from "../errors.ts";
 import { totals } from "../runs/stats.ts";
 import { aiSettingsOf } from "./ai-settings.ts";
 import { monthStart } from "./token-cap.ts";
+import { turnStarted } from "./turn-started.ts";
 
 /** The tokens an agent used since the month began, wherever it sat. */
 export function agentMonthTokens(
@@ -42,12 +43,7 @@ export function requireAgentAllowed(
     .get();
   const cap = row && aiSettingsOf(db, row.home).agentCaps[row.agentId];
   if (!row || cap === undefined) return;
-  const started = db
-    .select({ providerId: run.providerId })
-    .from(run)
-    .where(eq(run.id, runId))
-    .get();
-  if (started?.providerId !== "") return;
+  if (turnStarted(db, runId)) return;
   if (agentMonthTokens(db, row.agentId, now) < cap) return;
   throw new AppError("AGENT_TOKEN_CAP", "runs:errors.agentCap", {
     params: { cap: String(cap) },

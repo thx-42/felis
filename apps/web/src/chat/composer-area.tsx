@@ -42,6 +42,63 @@ function SteerHint({ state }: { state: ThreadState }) {
   );
 }
 
+type ComposerAreaProps = {
+  replying: ReturnType<typeof useReplying>;
+  onTemporary: (() => Promise<void>) | undefined;
+  onSession: ((command: SessionCommand) => Promise<void>) | undefined;
+  onNewThread: ((title: string | undefined) => Promise<void>) | undefined;
+  state: ThreadState;
+  threadId: string;
+  workspaceId: string;
+  members: readonly SidebarMember[];
+  title: string;
+  thread: ReturnType<typeof useThread>;
+  runAction: (action: () => Promise<void>) => Promise<void>;
+  onAttach: ((file: File) => Promise<Upload>) | undefined;
+  suggest: SuggestSource;
+  tools: ReactNode;
+};
+
+function Overlays({
+  insight,
+  onInsightClose,
+  devtoolsOpen,
+  onDevtoolsClose,
+  state,
+  threadId,
+  workspaceId,
+  members,
+}: {
+  insight: Insight | undefined;
+  onInsightClose: () => void;
+  devtoolsOpen: boolean;
+  onDevtoolsClose: () => void;
+  state: ThreadState;
+  threadId: string;
+  workspaceId: string;
+  members: readonly SidebarMember[];
+}) {
+  return (
+    <>
+      {insight === undefined ? null : (
+        <InsightsPanel
+          insight={insight}
+          threadId={threadId}
+          agents={threadAgents(state, members)}
+          onClose={onInsightClose}
+        />
+      )}
+      {devtoolsOpen ? (
+        <DevtoolsDialog
+          threadId={threadId}
+          workspaceId={workspaceId}
+          onClose={onDevtoolsClose}
+        />
+      ) : null}
+    </>
+  );
+}
+
 /** The input, with its activity strip, with what the agent waits for docked on it. */
 export function ComposerArea({
   state,
@@ -52,26 +109,13 @@ export function ComposerArea({
   onAttach,
   suggest,
   threadId,
+  workspaceId,
   onNewThread,
   onTemporary,
   onSession,
   tools,
   replying,
-}: {
-  replying: ReturnType<typeof useReplying>;
-  onTemporary: (() => Promise<void>) | undefined;
-  onSession: ((command: SessionCommand) => Promise<void>) | undefined;
-  onNewThread: ((title: string | undefined) => Promise<void>) | undefined;
-  state: ThreadState;
-  threadId: string;
-  members: readonly SidebarMember[];
-  title: string;
-  thread: ReturnType<typeof useThread>;
-  runAction: (action: () => Promise<void>) => Promise<void>;
-  onAttach: ((file: File) => Promise<Upload>) | undefined;
-  suggest: SuggestSource;
-  tools: ReactNode;
-}) {
+}: ComposerAreaProps) {
   const { t } = useTranslation("chat");
   const [insight, setInsight] = useState<Insight | undefined>(undefined);
   const cancel = (runId: string) => runAction(() => thread.cancel(runId));
@@ -90,20 +134,16 @@ export function ComposerArea({
   const agent = members.find((member) => member.id === run?.agentMemberId);
   return (
     <>
-      {insight === undefined ? null : (
-        <InsightsPanel
-          insight={insight}
-          threadId={threadId}
-          agents={threadAgents(state, members)}
-          onClose={() => setInsight(undefined)}
-        />
-      )}
-      {devtoolsOpen ? (
-        <DevtoolsDialog
-          threadId={threadId}
-          onClose={() => setDevtoolsOpen(false)}
-        />
-      ) : null}
+      <Overlays
+        insight={insight}
+        onInsightClose={() => setInsight(undefined)}
+        devtoolsOpen={devtoolsOpen}
+        onDevtoolsClose={() => setDevtoolsOpen(false)}
+        state={state}
+        threadId={threadId}
+        workspaceId={workspaceId}
+        members={members}
+      />
       <Composer
         // One composer per thread: a draft never follows to another one.
         key={threadId}

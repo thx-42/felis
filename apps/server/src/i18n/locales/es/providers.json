@@ -19,7 +19,8 @@
     "loginRefused": "Conexión rechazada",
     "private": "{{owner}} reserva esta cuenta de {{provider}} para sí. Conecta la tuya en Mi espacio, Proveedores.",
     "codexTimeout": "Codex no respondió a tiempo. Comprueba que funciona y vuelve a intentar la operación.",
-    "codexAborted": "La operación de Codex se interrumpió. Vuelve a intentarla si es necesario."
+    "codexAborted": "La operación de Codex se interrumpió. Vuelve a intentarla si es necesario.",
+    "replaySubscription": "Esta cuenta usa una suscripción: para reproducir hace falta una cuenta con clave de API."
   },
   "prompts": {
     "replyOk": "Responde solo: ok",

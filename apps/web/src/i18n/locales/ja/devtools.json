@@ -101,7 +101,8 @@
       "entries_other": "{{entries}} 件のエントリ",
       "requests_one": "{{requests}} 件のリクエスト",
       "requests_other": "{{requests}} 件のリクエスト",
-      "tokensSent": "合計 {{tokens}} トークンを送信"
+      "tokensSent": "合計 {{tokens}} トークンを送信",
+      "cost": "{{cost}}"
     },
     "now": "現在",
     "step": "ステップ {{index}}、{{time}}",
@@ -151,14 +152,18 @@
     "windowFill": "ウィンドウの {{percent}} % が使用中",
     "ofWindow": "{{window}} のうち {{used}}",
     "atStep": "、ステップ {{index}}",
-    "cellHint": "1 マスは約 {{tokens}} トークンです。タップすると断片を開きます。"
+    "cellHint": "1 マスは約 {{tokens}} トークンです。タップすると断片を開きます。",
+    "cost": "コスト",
+    "askWhy": "理由を聞く",
+    "askQuestion": "このステップで問題が起きたのはなぜですか：{{title}} — {{problem}}？",
+    "askFailed": "質問を送信できませんでした。もう一度試してください。"
   },
   "export": {
     "title": "エクスポート",
     "text": "テキスト",
     "json": "JSON",
     "all": "すべて",
-    "upTo": "#{{index}} まで",
+    "upTo": "このステップまで",
     "hint": "秘密は決して含まれず、名前だけが入ります。",
     "copy": "コピー",
     "download": ".{{format}} をダウンロード",
@@ -179,7 +184,9 @@
     "contextInSystem": "SYSTEM に含まれるサブブロック（二重送信なし）",
     "contextInMessages": "<felis-context> に含まれるサブブロック（一度だけ計上）",
     "content": "内容",
-    "format": "形式"
+    "format": "形式",
+    "problems": "問題",
+    "entriesProblems": "エントリー：{{count}}（問題のみ）"
   },
   "back": "戻る",
   "entryTypes": {
@@ -196,5 +203,21 @@
     "RESULT": "結果",
     "IMAGE": "画像",
     "ERROR": "エラー"
+  },
+  "replay": {
+    "title": "このリクエストを再生",
+    "subtitle": "同じコンテキスト、変更は一つだけ。何も実行されません。",
+    "with": "モデル",
+    "without": "除外",
+    "run": "再生",
+    "running": "実行中…",
+    "before": "変更前",
+    "after": "再生後",
+    "sameTool": "同じツール呼び出しです。",
+    "differentTool": "別のツール呼び出しです。",
+    "noTool": "ツール呼び出しはありません。",
+    "noModels": "このスペースに API キーのアカウントが接続されていません。",
+    "modelLoadFailed": "{{name}} のモデルを読み取れませんでした。",
+    "failed": "再生を完了できませんでした。もう一度試してください。"
   }
 }
