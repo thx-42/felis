@@ -131,6 +131,7 @@ export function Composer({
   const onKeyDown = keyHandler({
     menu: mention.onKeyDown,
     submit,
+    hasApproval: approval !== undefined,
     ...(reply && { dropReply: () => onReply(undefined) }),
   });
   const handlers = formHandlers(submit, attach, onAttach);
@@ -242,6 +243,7 @@ function attacher(
 function keyHandler(input: {
   menu: (event: KeyboardEvent<HTMLTextAreaElement>) => boolean;
   submit: () => void;
+  hasApproval: boolean;
   dropReply?: () => void;
 }) {
   return (event: KeyboardEvent<HTMLTextAreaElement>): void => {
@@ -253,6 +255,8 @@ function keyHandler(input: {
       return;
     }
     if (event.key === "Enter" && !event.shiftKey) {
+      // ⌘↵ authorizes a pending call: the field does not send its text then.
+      if (input.hasApproval && (event.metaKey || event.ctrlKey)) return;
       event.preventDefault();
       input.submit();
     }

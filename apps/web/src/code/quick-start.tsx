@@ -8,6 +8,7 @@ import { skin } from "../kit/hue.ts";
 import { errorText } from "../settings/errors.ts";
 import { MenuSelect } from "../ui/menu-select.tsx";
 import { DraftBox, type DraftBoxProps } from "./draft-box.tsx";
+import { useRaceSubmit, useStartRace } from "./race-start.ts";
 import {
   buildStartBody,
   readyToStart,
@@ -133,7 +134,9 @@ export function QuickStart({
     project,
     onCreated,
   );
+  const race = useStartRace(workspaceId, project, onCreated);
   const text = typed ?? "";
+  const onRace = useRaceSubmit(race, { text, files, agentMemberId, clear });
   const ready = readyToStart(agentMemberId, responder, text);
   const send = () => {
     if (!ready || agentMemberId === undefined) return;
@@ -183,6 +186,7 @@ export function QuickStart({
         failure={failure}
         busy={busy}
         ready={ready}
+        onRace={onRace}
       />
       <QuickHint project={project} projects={projects} onProject={onProject} />
     </section>

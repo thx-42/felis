@@ -1203,4 +1203,171 @@
   .m-cts > .m-cnw {
     margin-bottom: 10px;
   }
+  /* Timeline of turns under the changes, and the restore button. */
+  .m-code-turns {
+    flex: none;
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    padding: 10px 14px 12px;
+    border-top: 1px solid var(--line);
+    background: var(--bg);
+    position: relative;
+    z-index: 1;
+  }
+  .m-code-turns-timeline .m-grn {
+    height: 40px;
+  }
+  .m-cts .m-ctr small.m-a {
+    color: var(--accent);
+  }
+
+  /* Files panel: tree with changed marks, reading beside it. */
+  .m-code-files {
+    display: flex;
+    flex: 1;
+    min-height: 0;
+    flex-direction: column;
+  }
+  .m-code-files .m-cfl {
+    max-height: 36%;
+    overflow-y: auto;
+  }
+  .m-code-filelist {
+    display: flex;
+    flex-direction: column;
+    gap: 1px;
+    padding: 6px 4px;
+  }
+  .m-code-filelist > button,
+  .m-code-folder {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    width: 100%;
+    min-height: 34px;
+    padding: 0 8px;
+    border-radius: 8px;
+    font: 13px var(--font-code);
+    text-align: left;
+    color: var(--ink-2);
+  }
+  .m-code-filelist > button:hover {
+    background: var(--hover);
+    color: var(--ink);
+  }
+  .m-code-filelist > button.m-on {
+    background: var(--accent-soft);
+    color: var(--ink);
+  }
+  .m-code-folder {
+    min-height: 28px;
+    color: var(--ink-3);
+  }
+  .m-code-mdt {
+    flex: none;
+    font: 600 11px var(--font-code);
+    font-style: normal;
+    color: var(--warn);
+  }
+  .m-code-filebody {
+    display: flex;
+    flex: 1;
+    min-height: 0;
+    flex-direction: column;
+  }
+  .m-code-filelines {
+    flex: 1;
+    min-height: 0;
+    margin: 0;
+    padding-bottom: 20px;
+    overflow: auto;
+    font: 13px / 1.6 var(--font-code);
+    white-space: pre-wrap;
+    overflow-wrap: anywhere;
+  }
+  .m-code-filelines .m-dl > span:last-child {
+    min-width: 0;
+    flex: 1;
+  }
+
+  /* La course: one card per competitor. */
+  .m-code-race {
+    display: flex;
+    flex: 1;
+    min-height: 0;
+    flex-direction: column;
+    gap: 12px;
+    padding: 12px 14px;
+    overflow-y: auto;
+    scrollbar-width: none;
+  }
+  .m-code-racehead {
+    align-items: flex-start;
+    gap: 10px;
+  }
+  .m-code-racehead .m-gr p {
+    margin: 2px 0 0;
+    font-size: 13px;
+    color: var(--ink-2);
+  }
+  .m-code-racelist {
+    display: grid;
+    gap: 10px;
+  }
+  .m-code-racerow {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    padding: 12px;
+  }
+  .m-code-racerowhead {
+    align-items: center;
+    gap: 8px;
+  }
+  .m-code-racestats {
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 4px 10px;
+    font-size: 13px;
+    color: var(--ink-2);
+  }
+  .m-code-racepick {
+    width: 100%;
+    justify-content: space-between;
+  }
+  .m-code-racepick .m-pc2 svg {
+    width: 16px;
+    height: 16px;
+  }
+  .m-code-racehint {
+    text-align: left;
+  }
+  .m-code-racenames {
+    display: grid;
+    gap: 4px;
+    margin: 0;
+    padding-left: 18px;
+    font-size: 13px;
+    color: var(--ink-2);
+  }
+  .m-code-runbtn {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+  }
+  .m-code-runbtn svg {
+    width: 14px;
+    height: 14px;
+  }
+  .m-code-termbar {
+    align-items: center;
+  }
+  .m-code-fieldset {
+    margin: 0;
+    padding: 0;
+    border: 0;
+    min-width: 0;
+  }
 }

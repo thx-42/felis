@@ -1,15 +1,14 @@
 import type { ProjectSession, SessionDiffScope } from "@felis/shared";
 import { useState } from "react";
 import { useTranslation } from "react-i18next";
-import { FormDialog } from "../app-views/form-dialog.tsx";
 import { useInbox } from "../chat/composer-inbox.ts";
 import { cn } from "../lib/cn.ts";
 import {
   useCheckpoints,
-  useRestoreCheckpoint,
   useSessionDiff,
   useSessionDiffLines,
 } from "./review-queries.ts";
+import { RestoreTurn, TurnTimeline } from "./session-turns.tsx";
 
 const scopes: readonly SessionDiffScope[] = [
   "turn",
@@ -26,6 +25,33 @@ const lineClass = {
 } as const;
 
 const mark = { add: "+", del: "−", hunk: " ", context: " " } as const;
+
+function DiffScopes({
+  scope,
+  onChange,
+}: {
+  scope: SessionDiffScope;
+  onChange: (scope: SessionDiffScope) => void;
+}) {
+  const { t } = useTranslation("projects");
+  return (
+    <div className="m-code-diffbar">
+      <fieldset className="m-sgm" aria-label={t("code.diff.scopes")}>
+        {scopes.map((name) => (
+          <button
+            key={name}
+            type="button"
+            aria-pressed={scope === name}
+            className={cn(scope === name && "m-on")}
+            onClick={() => onChange(name)}
+          >
+            {t(`code.diff.scope.${name}`)}
+          </button>
+        ))}
+      </fieldset>
+    </div>
+  );
+}
 
 /** A comment being written under a line of the diff (D-187). */
 function LineComment({
@@ -150,45 +176,61 @@ function Lines({
   );
 }
 
-/** Goes back to the end of a turn, once told what that deletes. */
-function RestoreTurn({
+type DiffFile = {
+  path: string;
+  added: number;
+  removed: number;
+};
+
+function DiffPanes({
   workspaceId,
   session,
+  scope,
   turn,
+  files,
+  current,
+  onOpen,
 }: {
   workspaceId: string;
   session: ProjectSession;
+  scope: SessionDiffScope;
   turn: number;
+  files: readonly DiffFile[];
+  current: DiffFile;
+  onOpen: (path: string) => void;
 }) {
-  const { t } = useTranslation("projects");
-  const restore = useRestoreCheckpoint(workspaceId, session);
-  // The turn asked for: it must not move while the dialog is read.
-  const [asked, setAsked] = useState<number | undefined>(undefined);
   return (
-    <>
-      <button
-        type="button"
-        className="m-bt m-sm"
-        disabled={restore.isPending}
-        onClick={() => setAsked(turn)}
-      >
-        {t("code.diff.restore", { n: turn })}
-      </button>
-      {asked === undefined ? null : (
-        <FormDialog
-          title={t("code.diff.restoreTitle", { n: asked })}
-          submitLabel={t("code.diff.restoreConfirm")}
-          canSubmit
-          state={restore}
-          onClose={() => setAsked(undefined)}
-          onSubmit={() =>
-            restore.mutate(asked, { onSuccess: () => setAsked(undefined) })
-          }
-        >
-          <p className="text-sm">{t("code.diff.restoreBody", { n: asked })}</p>
-        </FormDialog>
-      )}
-    </>
+    <div className="m-cdf">
+      <div className="m-cfl">
+        {files.map((file) => (
+          <button
+            key={file.path}
+            type="button"
+            aria-pressed={current.path === file.path}
+            className={cn(current.path === file.path && "m-on")}
+            onClick={() => onOpen(file.path)}
+          >
+            <span>{file.path}</span>
+            <span className="m-ad">
+              <b className="m-plus">+{file.added}</b>
+              <b className="m-mns">−{file.removed}</b>
+            </span>
+          </button>
+        ))}
+      </div>
+      <div className="m-cdl">
+        <div className="m-flx m-cdh">
+          <b className="m-mono m-gr">{current.path}</b>
+        </div>
+        <Lines
+          workspaceId={workspaceId}
+          session={session}
+          scope={scope}
+          turn={turn}
+          path={current.path}
+        />
+      </div>
+    </div>
   );
 }
 
@@ -210,14 +252,18 @@ export function SessionDiff({
   const { t } = useTranslation("projects");
   const [scope, setScope] = useState<SessionDiffScope>("uncommitted");
   const [open, setOpen] = useState<string | undefined>(undefined);
+  const [chosenTurn, setChosenTurn] = useState<number | undefined>(undefined);
   const live = session.state === "active";
   const checkpoints = useCheckpoints(workspaceId, session, active && live);
-  const last = checkpoints.data?.at(-1)?.n ?? 1;
+  const list = checkpoints.data ?? [];
+  const last = list.at(-1)?.n ?? 1;
+  const turn =
+    chosenTurn !== undefined && chosenTurn <= last ? chosenTurn : last;
   const diff = useSessionDiff(
     workspaceId,
     session,
     scope,
-    last,
+    turn,
     active && live,
   );
   const files = diff.data?.files ?? [];
@@ -227,64 +273,44 @@ export function SessionDiff({
   }
   return (
     <div className="m-code-diff">
-      <div className="m-code-diffbar">
-        <fieldset className="m-sgm" aria-label={t("code.diff.scopes")}>
-          {scopes.map((name) => (
-            <button
-              key={name}
-              type="button"
-              aria-pressed={scope === name}
-              className={cn(scope === name && "m-on")}
-              onClick={() => {
-                setScope(name);
-                setOpen(undefined);
-              }}
-            >
-              {t(`code.diff.scope.${name}`)}
-            </button>
-          ))}
-        </fieldset>
-        {scope === "turn" && last > 1 ? (
-          <RestoreTurn
-            workspaceId={workspaceId}
-            session={session}
-            turn={last - 1}
-          />
-        ) : null}
-      </div>
+      <DiffScopes
+        scope={scope}
+        onChange={(next) => {
+          setScope(next);
+          setOpen(undefined);
+        }}
+      />
       {current === undefined ? (
         <p className="m-emp m-code-diff-msg">{t("code.diff.empty")}</p>
       ) : (
-        <div className="m-cdf">
-          <div className="m-cfl">
-            {files.map((file) => (
-              <button
-                key={file.path}
-                type="button"
-                aria-pressed={current.path === file.path}
-                className={cn(current.path === file.path && "m-on")}
-                onClick={() => setOpen(file.path)}
-              >
-                <span>{file.path}</span>
-                <span className="m-ad">
-                  <b className="m-plus">+{file.added}</b>
-                  <b className="m-mns">−{file.removed}</b>
-                </span>
-              </button>
-            ))}
-          </div>
-          <div className="m-cdl">
-            <div className="m-flx m-cdh">
-              <b className="m-mono m-gr">{current.path}</b>
-            </div>
-            <Lines
+        <DiffPanes
+          workspaceId={workspaceId}
+          session={session}
+          scope={scope}
+          turn={turn}
+          files={files}
+          current={current}
+          onOpen={setOpen}
+        />
+      )}
+      {list.length === 0 ? null : (
+        <div className="m-code-turns">
+          <TurnTimeline
+            checkpoints={list}
+            selected={turn}
+            onSelect={(n) => {
+              setChosenTurn(n);
+              setScope("turn");
+              setOpen(undefined);
+            }}
+          />
+          {scope === "turn" ? (
+            <RestoreTurn
               workspaceId={workspaceId}
               session={session}
-              scope={scope}
-              turn={last}
-              path={current.path}
+              turn={turn}
             />
-          </div>
+          ) : null}
         </div>
       )}
     </div>

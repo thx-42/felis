@@ -310,7 +310,8 @@
       "closed": "Geschlossen",
       "waiting": "Wartet",
       "working": "Arbeitet",
-      "idle": "Bereit"
+      "idle": "Bereit",
+      "pullRequest": "Pull Request {{n}}"
     },
     "panels": {
       "diff": "Änderungen",
@@ -319,13 +320,14 @@
       "editor": "VS Code",
       "label": "Bereiche",
       "file": "Verlauf",
-      "git": "Git"
+      "git": "Git",
+      "files": "Dateien"
     },
     "diff": {
       "binary": "Binärdatei: keine Zeilen anzuzeigen.",
       "over": "Die Sitzung ist beendet: Ihr Ordner ist weg.",
       "empty": "Hier gibt es nichts zu prüfen.",
-      "restore": "Zurück zu Runde {{n}}",
+      "restore": "Code so zurücksetzen",
       "scope": {
         "turn": "Letzte Runde",
         "uncommitted": "Nicht committet",
@@ -339,7 +341,12 @@
       "restoreBody": "Der Ordner der Sitzung erhält wieder den Stand vom Ende von Zug {{n}}. Alles seither Geänderte wird gelöscht, auch deine eigenen Änderungen. Commits bleiben erhalten.",
       "restoreConfirm": "Zurück",
       "scopes": "Umfang",
-      "commentPlaceholder": "Sag, was sich hier ändern soll"
+      "commentPlaceholder": "Sag, was sich hier ändern soll",
+      "turn": "Runde {{n}}",
+      "turnAt": "Runde {{n}}, {{time}}",
+      "backNow": "Zurück zur Gegenwart",
+      "dragHint": "Ziehen, um eine Runde erneut zu lesen",
+      "turns": "Runden der Unterhaltung"
     },
     "who": {
       "title": "Wer antwortet",
@@ -507,6 +514,48 @@
         "archived": "Archiviert",
         "error": "Fehler"
       }
+    },
+    "files": {
+      "modified": "Geändert",
+      "mark": "M",
+      "loading": "Datei wird geladen…",
+      "truncated": "Gekürzte Datei: nur ein Teil wird angezeigt.",
+      "empty": "Noch keine Dateien."
+    },
+    "terminal": {
+      "tabs": "Terminals",
+      "tab": "Terminal {{n}}",
+      "newTab": "Neuer Terminal-Tab",
+      "outputLabel": "Terminalausgabe",
+      "attach": "Ausgabe anhängen"
+    },
+    "run": {
+      "none": "Dieses Projekt hat keinen Startbefehl: Lege ihn in seinen Einstellungen fest."
+    },
+    "race": {
+      "start": "Mehrere Agenten antreten lassen",
+      "pickTitle": "Mehrere Agenten antreten lassen",
+      "pickHint": "Wähle zwei oder drei Antwortende: jeder öffnet seine eigene Unterhaltung und seinen Zweig.",
+      "go": "Rennen starten",
+      "chosen": "Gewählt",
+      "panelTitle": "Das Rennen",
+      "panelHint": "Dieselbe Anfrage, jeder in seinem Ordner. Du behältst die beste Version.",
+      "close": "Schließen",
+      "working": "Arbeitet",
+      "done": "Fertig",
+      "view": "Ansehen",
+      "keep": "Behalten",
+      "files": "{{count}} Dateien",
+      "durationMinutes": "{{minutes}} Min. {{seconds}} s",
+      "durationSeconds": "{{seconds}} s",
+      "keepTitle": "Version von {{label}} behalten?",
+      "keepBody": "Die anderen Unterhaltungen des Rennens werden archiviert oder gelöscht. Ohne deine Bestätigung passiert nichts.",
+      "keepAlone": "Noch keine andere Unterhaltung des Rennens offen.",
+      "keepMode": "Was mit den anderen geschieht",
+      "modeArchive": "Andere archivieren",
+      "modeDelete": "Andere löschen",
+      "modeArchiveHint": "Ihre Unterhaltung endet, ihr Zweig bleibt.",
+      "modeDeleteHint": "Ihre Unterhaltung und ihr Zweig werden gelöscht."
     }
   },
   "newHint": "Git-Repository oder leerer Ordner",

@@ -4,10 +4,11 @@ import {
   type ToolCall,
   type ToolDecision,
 } from "@felis/shared";
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { Dither, IconTile } from "../kit/bits.tsx";
 import { skin } from "../kit/hue.ts";
+import { shortcutLabel } from "../shell/shortcut.ts";
 import { ToolArguments } from "./tool-arguments.tsx";
 import { toolView } from "./tool-view.ts";
 
@@ -70,6 +71,7 @@ function DecisionButtons({
           onClick={() => void decide("allow")}
         >
           {t(doubted ? "approval.anyway" : "approval.allow")}
+          {doubted ? null : <kbd className="kbd">{shortcutLabel("↵")}</kbd>}
         </button>
       </div>
       {/* A doubt of the guard is judged each time: "always" is not offered. */}
@@ -136,6 +138,11 @@ export function Approval({
 }) {
   const { t } = useTranslation("chat");
   const [busy, setBusy] = useState(false);
+  const role = call.role;
+  const allowed =
+    role === undefined ||
+    (role.deciders.includes(selfMemberId) &&
+      !role.voted.includes(selfMemberId));
   async function decide(decision: ToolDecision["decision"]) {
     setBusy(true);
     try {
@@ -144,6 +151,28 @@ export function Approval({
       setBusy(false);
     }
   }
+  // One the guard doubts is read first: only its button allows it.
+  const quick = allowed && call.guard === undefined;
+  useEffect(() => {
+    if (!quick) return;
+    const onKey = (event: KeyboardEvent) => {
+      if (
+        (!event.metaKey && !event.ctrlKey) ||
+        event.altKey ||
+        event.key !== "Enter" ||
+        event.defaultPrevented ||
+        document.querySelector("dialog[open]") !== null ||
+        busy
+      ) {
+        return;
+      }
+      event.preventDefault();
+      setBusy(true);
+      void onDecide("allow").finally(() => setBusy(false));
+    };
+    window.addEventListener("keydown", onKey);
+    return () => window.removeEventListener("keydown", onKey);
+  }, [quick, busy, onDecide]);
   return (
     <section
       aria-label={t("approval.label")}

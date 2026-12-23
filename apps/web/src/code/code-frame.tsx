@@ -1,4 +1,5 @@
-import { useState } from "react";
+import type { Project } from "@felis/shared";
+import { useEffect, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { useCardIndex } from "../board/board-queries.ts";
 import {
@@ -21,24 +22,35 @@ import type { PaneLayout } from "./layout/use-pane-layout.ts";
 import { usePaneLayout } from "./layout/use-pane-layout.ts";
 import { PhoneFrame } from "./phone-code.tsx";
 import { ProjectOverview } from "./project-overview.tsx";
+import { clearRace } from "./race-store.ts";
 import { SessionActions } from "./session-actions.tsx";
 import { SessionInbox } from "./session-inbox.tsx";
 import { SessionMiddle, sessionOf } from "./session-middle.tsx";
-import { SessionPanels } from "./session-panels.tsx";
+import { type Panel, SessionPanels } from "./session-panels.tsx";
+import { SessionRunButton } from "./session-run.tsx";
 import type { CodeNav, Target } from "./target.ts";
 
 function SessionBlock({
   workspaceId,
+  project,
   session,
+  onTerminal,
 }: {
   workspaceId: string;
+  project: Project;
   session: NonNullable<ReturnType<typeof sessionOf>>;
+  onTerminal: () => void;
 }) {
   const card = useCardIndex(workspaceId).data?.cards.find(
     (entry) => entry.id === session.cardId,
   );
   return (
     <>
+      <SessionRunButton
+        workspaceId={workspaceId}
+        project={project}
+        onTerminal={onTerminal}
+      />
       <SessionLinks
         workspaceId={workspaceId}
         session={session}
@@ -56,6 +68,7 @@ function Actions({
   layout,
   grid,
   onGrid,
+  onPanel,
 }: {
   workspaceId: string;
   target: Target;
@@ -63,6 +76,7 @@ function Actions({
   layout: PaneLayout;
   grid: boolean;
   onGrid: (on: boolean) => void;
+  onPanel: (panel: Panel | undefined) => void;
 }) {
   const { t } = useTranslation("projects");
   const session = sessionOf(target);
@@ -102,7 +116,15 @@ function Actions({
           nav={nav}
         />
       ) : (
-        <SessionBlock workspaceId={workspaceId} session={session} />
+        <SessionBlock
+          workspaceId={workspaceId}
+          project={target.project}
+          session={session}
+          onTerminal={() => {
+            onGrid(false);
+            onPanel("terminal");
+          }}
+        />
       )}
     </div>
   );
@@ -115,6 +137,8 @@ function DesktopBody({
   layout,
   grid,
   inbox,
+  panel,
+  onPanel,
 }: {
   workspaceId: string;
   target: Target;
@@ -122,6 +146,8 @@ function DesktopBody({
   layout: PaneLayout;
   grid: boolean;
   inbox: ReturnType<typeof createComposerInbox>;
+  panel: Panel | undefined;
+  onPanel: (panel: Panel | undefined) => void;
 }) {
   const project = target.project;
   const session = sessionOf(target);
@@ -167,6 +193,9 @@ function DesktopBody({
             projectId={project.id}
             session={session}
             running={project.state === "running"}
+            panel={panel}
+            onPanel={onPanel}
+            onOpen={nav.onOpen}
             onElement={(text, label) => inbox.attach({ text, label })}
           />
         </>
@@ -187,7 +216,26 @@ function DesktopFrame({
   const layout = usePaneLayout(target.project.id);
   const [grid, setGrid] = useState(false);
   const [inbox] = useState(createComposerInbox);
+  const [panel, setPanel] = useState<Panel | undefined>(undefined);
   const { title, sub } = useFrameText(target);
+  useEffect(() => {
+    if (target.view === "overview") return;
+    const onKey = (event: KeyboardEvent) => {
+      if (!(event.metaKey || event.ctrlKey) || event.altKey || event.shiftKey) {
+        return;
+      }
+      if (document.querySelector("dialog[open]") !== null) return;
+      const key = event.key.toLowerCase();
+      const next = key === "j" ? "terminal" : key === "d" ? "diff" : null;
+      if (next === null) return;
+      event.preventDefault();
+      clearRace(workspaceId, target.project.id);
+      setGrid(false);
+      setPanel(next);
+    };
+    window.addEventListener("keydown", onKey);
+    return () => window.removeEventListener("keydown", onKey);
+  }, [target, workspaceId]);
   return (
     <ComposerInboxContext.Provider value={inbox}>
       <Studio
@@ -202,6 +250,7 @@ function DesktopFrame({
             layout={layout}
             grid={grid}
             onGrid={setGrid}
+            onPanel={setPanel}
           />
         }
       >
@@ -212,6 +261,8 @@ function DesktopFrame({
           layout={layout}
           grid={grid}
           inbox={inbox}
+          panel={panel}
+          onPanel={setPanel}
         />
       </Studio>
     </ComposerInboxContext.Provider>

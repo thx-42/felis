@@ -4,15 +4,25 @@ import { useTranslation } from "react-i18next";
 import { cn } from "../lib/cn.ts";
 import { BrowserView } from "../projects/ide/browser-panel.tsx";
 import { ProjectOff } from "./project-off.tsx";
+import { RacePanel } from "./race-panel.tsx";
+import { clearRace, useRace } from "./race-store.ts";
 import { SessionDiff } from "./session-diff.tsx";
 import { SessionEditor } from "./session-editor.tsx";
+import { SessionFiles } from "./session-files.tsx";
 import { SessionGit } from "./session-git.tsx";
 import { SessionTerminal } from "./session-terminal.tsx";
 
-export type Panel = "diff" | "preview" | "editor" | "terminal" | "git";
+export type Panel =
+  | "diff"
+  | "preview"
+  | "files"
+  | "editor"
+  | "terminal"
+  | "git";
 const panels: readonly Panel[] = [
   "diff",
   "preview",
+  "files",
   "editor",
   "terminal",
   "git",
@@ -134,6 +144,20 @@ function PaneBody({
       )}
       {shown === "diff" || shown === "git" ? null : running ? (
         <div className="relative min-h-0 flex-1">
+          {seen.has("files") ? (
+            <div
+              className={cn(
+                "m-code-pane absolute inset-0 flex min-h-0 flex-col",
+                shown !== "files" && "hidden",
+              )}
+            >
+              <SessionFiles
+                workspaceId={workspaceId}
+                projectId={projectId}
+                session={session}
+              />
+            </div>
+          ) : null}
           {seen.has("preview") ? (
             <div
               className={cn(
@@ -197,6 +221,7 @@ export function SessionPanels({
   panel,
   onPanel,
   tabs = true,
+  onOpen,
   onElement,
 }: {
   workspaceId: string;
@@ -208,6 +233,8 @@ export function SessionPanels({
   panel?: Panel | undefined;
   onPanel?: ((panel: Panel) => void) | undefined;
   tabs?: boolean;
+  /** Opens a conversation of the race shown in this panel. */
+  onOpen?: ((session: ProjectSession) => void) | undefined;
   onElement: (text: string, label: string) => void;
 }) {
   const review = session !== undefined;
@@ -219,7 +246,9 @@ export function SessionPanels({
   useEffect(() => {
     setSeen((now) => (now.has(shown) ? now : new Set([...now, shown])));
   }, [shown]);
+  const race = useRace(workspaceId, projectId);
   const show = (next: Panel) => {
+    clearRace(workspaceId, projectId);
     if (onPanel !== undefined) onPanel(next);
     else setInner(next);
     setSeen((now) => (now.has(next) ? now : new Set([...now, next])));
@@ -227,15 +256,23 @@ export function SessionPanels({
   return (
     <div className="m-cpa m-code-panels">
       <PanelTabs shown={shown} review={review} tabs={tabs} onShow={show} />
-      <PaneBody
-        workspaceId={workspaceId}
-        projectId={projectId}
-        session={session}
-        running={running}
-        shown={shown}
-        seen={seen}
-        onElement={onElement}
-      />
+      {race === undefined ? (
+        <PaneBody
+          workspaceId={workspaceId}
+          projectId={projectId}
+          session={session}
+          running={running}
+          shown={shown}
+          seen={seen}
+          onElement={onElement}
+        />
+      ) : (
+        <RacePanel
+          workspaceId={workspaceId}
+          projectId={projectId}
+          onOpen={onOpen}
+        />
+      )}
     </div>
   );
 }

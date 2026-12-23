@@ -50,10 +50,11 @@ function tabs(withSession = true): string[] {
   );
 }
 
-test("the side panel offers the changes, the page, VS Code and the terminal", () => {
+test("the side panel offers the changes, the page, files, VS Code, the terminal and Git", () => {
   expect(tabs()).toEqual([
     "Changements",
     "Aperçu",
+    "Fichiers",
     "VS Code",
     "Terminal",
     "Git",
@@ -61,5 +62,5 @@ test("the side panel offers the changes, the page, VS Code and the terminal", ()
 });
 
 test("the project's own conversation has nothing to review: no changes or Git tab", () => {
-  expect(tabs(false)).toEqual(["Aperçu", "VS Code", "Terminal"]);
+  expect(tabs(false)).toEqual(["Aperçu", "Fichiers", "VS Code", "Terminal"]);
 });

@@ -12,7 +12,7 @@ import {
   useQuery,
   useQueryClient,
 } from "@tanstack/react-query";
-import { api } from "../lib/api.ts";
+import { api, apiVoid } from "../lib/api.ts";
 
 const listSchema = z.object({ sessions: z.array(projectSessionSchema) });
 
@@ -130,5 +130,25 @@ export function useSetMode(workspaceId: string, session: ProjectSession) {
         body: { mode },
       }),
     onSuccess: refresh,
+  });
+}
+
+/** Ends a conversation, dropping its branch when asked (existing close route). */
+export function useCloseSessions(workspaceId: string) {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: (input: { session: ProjectSession; dropBranch: boolean }) =>
+      apiVoid(
+        `${base(workspaceId, input.session.projectId)}/${encodeURIComponent(input.session.id)}/close`,
+        { method: "POST", body: { dropBranch: input.dropBranch } },
+      ),
+    onSuccess: async (_data, input) => {
+      await queryClient.invalidateQueries({
+        queryKey: key(workspaceId, input.session.projectId),
+      });
+      await queryClient.invalidateQueries({
+        queryKey: ["session-changes", workspaceId, input.session.projectId],
+      });
+    },
   });
 }

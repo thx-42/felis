@@ -312,7 +312,8 @@
       "closed": "Close",
       "waiting": "T’attend",
       "working": "Travaille",
-      "idle": "Prêt"
+      "idle": "Prêt",
+      "pullRequest": "Pull request {{n}}"
     },
     "panels": {
       "diff": "Changements",
@@ -321,13 +322,14 @@
       "editor": "VS Code",
       "label": "Panneaux",
       "file": "Fil",
-      "git": "Git"
+      "git": "Git",
+      "files": "Fichiers"
     },
     "diff": {
       "binary": "Fichier binaire : pas de lignes à montrer.",
       "over": "La session est finie : son dossier n’existe plus.",
       "empty": "Rien à relire ici.",
-      "restore": "Revenir au tour {{n}}",
+      "restore": "Remettre le code ainsi",
       "scope": {
         "turn": "Dernier tour",
         "uncommitted": "Non validé",
@@ -341,7 +343,12 @@
       "restoreBody": "Le dossier de la session reprend l'état de la fin du tour {{n}}. Tout ce qui a changé depuis est supprimé, tes propres modifications comprises. Les commits restent.",
       "restoreConfirm": "Revenir",
       "scopes": "Périmètre",
-      "commentPlaceholder": "Dis ce qui doit changer ici"
+      "commentPlaceholder": "Dis ce qui doit changer ici",
+      "turn": "Tour {{n}}",
+      "turnAt": "Tour {{n}}, {{time}}",
+      "backNow": "Revenir à maintenant",
+      "dragHint": "Glisse pour relire un tour",
+      "turns": "Tours de la conversation"
     },
     "who": {
       "title": "Qui répond",
@@ -509,6 +516,48 @@
         "archived": "Archivé",
         "error": "Erreur"
       }
+    },
+    "files": {
+      "modified": "Modifié",
+      "mark": "M",
+      "loading": "Chargement du fichier…",
+      "truncated": "Fichier tronqué : seule une partie est montrée.",
+      "empty": "Aucun fichier pour l’instant."
+    },
+    "terminal": {
+      "tabs": "Terminaux",
+      "tab": "Terminal {{n}}",
+      "newTab": "Nouvel onglet terminal",
+      "outputLabel": "Sortie du terminal",
+      "attach": "Joindre la sortie"
+    },
+    "run": {
+      "none": "Ce projet n’a pas de commande de lancement : indique-la dans ses réglages."
+    },
+    "race": {
+      "start": "Faire courir plusieurs agents",
+      "pickTitle": "Faire courir plusieurs agents",
+      "pickHint": "Choisis deux ou trois répondants : chacun ouvre sa conversation et sa branche.",
+      "go": "Lancer la course",
+      "chosen": "Choisi",
+      "panelTitle": "La course",
+      "panelHint": "Même demande, chacun dans son dossier. Tu gardes la meilleure version.",
+      "close": "Fermer",
+      "working": "Travaille",
+      "done": "Terminé",
+      "view": "Voir",
+      "keep": "Garder",
+      "files": "{{count}} fichiers",
+      "durationMinutes": "{{minutes}} min {{seconds}} s",
+      "durationSeconds": "{{seconds}} s",
+      "keepTitle": "Garder la version de {{label}} ?",
+      "keepBody": "Les autres conversations de la course seront archivées ou supprimées. Rien n’est fait sans ton accord.",
+      "keepAlone": "Aucune autre conversation de la course n’est encore ouverte.",
+      "keepMode": "Sort des autres",
+      "modeArchive": "Archiver les autres",
+      "modeDelete": "Supprimer les autres",
+      "modeArchiveHint": "Leur conversation se termine, leur branche reste.",
+      "modeDeleteHint": "Leur conversation et leur branche sont supprimées."
     }
   },
   "newHint": "Dépôt Git ou dossier vide",

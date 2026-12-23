@@ -310,7 +310,8 @@
       "closed": "Closed",
       "waiting": "Waiting",
       "working": "Working",
-      "idle": "Ready"
+      "idle": "Ready",
+      "pullRequest": "Pull request {{n}}"
     },
     "panels": {
       "diff": "Changes",
@@ -319,13 +320,14 @@
       "editor": "VS Code",
       "label": "Panels",
       "file": "Thread",
-      "git": "Git"
+      "git": "Git",
+      "files": "Files"
     },
     "diff": {
       "binary": "Binary file: no lines to show.",
       "over": "The session is over: its folder is gone.",
       "empty": "Nothing to review here.",
-      "restore": "Go back to turn {{n}}",
+      "restore": "Put the code back this way",
       "scope": {
         "turn": "Last turn",
         "uncommitted": "Uncommitted",
@@ -339,7 +341,12 @@
       "restoreBody": "The session's folder returns to how it was at the end of turn {{n}}. Everything changed since then is deleted, your own edits included. Commits stay.",
       "restoreConfirm": "Go back",
       "scopes": "Scope",
-      "commentPlaceholder": "Say what should change here"
+      "commentPlaceholder": "Say what should change here",
+      "turn": "Turn {{n}}",
+      "turnAt": "Turn {{n}}, {{time}}",
+      "backNow": "Back to now",
+      "dragHint": "Drag to reread a turn",
+      "turns": "Conversation turns"
     },
     "who": {
       "title": "Who answers",
@@ -507,6 +514,48 @@
         "archived": "Archived",
         "error": "Error"
       }
+    },
+    "files": {
+      "modified": "Modified",
+      "mark": "M",
+      "loading": "Loading the file…",
+      "truncated": "Truncated file: only part of it is shown.",
+      "empty": "No files yet."
+    },
+    "terminal": {
+      "tabs": "Terminals",
+      "tab": "Terminal {{n}}",
+      "newTab": "New terminal tab",
+      "outputLabel": "Terminal output",
+      "attach": "Attach the output"
+    },
+    "run": {
+      "none": "This project has no run command: set it in its settings."
+    },
+    "race": {
+      "start": "Race several agents",
+      "pickTitle": "Race several agents",
+      "pickHint": "Pick two or three responders: each opens its own conversation and branch.",
+      "go": "Start the race",
+      "chosen": "Chosen",
+      "panelTitle": "The race",
+      "panelHint": "Same request, each in its own folder. Keep the best version.",
+      "close": "Close",
+      "working": "Working",
+      "done": "Done",
+      "view": "View",
+      "keep": "Keep",
+      "files": "{{count}} files",
+      "durationMinutes": "{{minutes}} min {{seconds}} s",
+      "durationSeconds": "{{seconds}} s",
+      "keepTitle": "Keep {{label}}'s version?",
+      "keepBody": "The other conversations of the race will be archived or deleted. Nothing happens without your confirmation.",
+      "keepAlone": "No other conversation of the race is open yet.",
+      "keepMode": "What happens to the others",
+      "modeArchive": "Archive the others",
+      "modeDelete": "Delete the others",
+      "modeArchiveHint": "Their conversation ends, their branch stays.",
+      "modeDeleteHint": "Their conversation and branch are deleted."
     }
   },
   "newHint": "A Git repository or an empty folder",

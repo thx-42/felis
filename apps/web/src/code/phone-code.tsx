@@ -14,12 +14,17 @@ import { CodeBack, SessionLinks, StudioTitle } from "./frame-parts.tsx";
 import { ProjectOverview } from "./project-overview.tsx";
 import { SessionActions } from "./session-actions.tsx";
 import { SessionMiddle, sessionOf } from "./session-middle.tsx";
-import { offeredPanels, type Panel, SessionPanels } from "./session-panels.tsx";
+import { type Panel, SessionPanels } from "./session-panels.tsx";
+import { SessionRunButton } from "./session-run.tsx";
 import type { CodeNav, Target } from "./target.ts";
 
-type Tab = "file" | Panel;
+type Tab = "file" | "diff" | "preview" | "terminal";
 
-/** The tabs above the phone's atelier: the thread, then the side panels. */
+/** The phone keeps the thread and the three panels people open on the go. */
+function phonePanels(review: boolean): Tab[] {
+  return review ? ["diff", "preview", "terminal"] : ["preview", "terminal"];
+}
+
 function PhoneTabs({
   tab,
   review,
@@ -30,7 +35,7 @@ function PhoneTabs({
   onTab: (tab: Tab) => void;
 }) {
   const { t } = useTranslation("projects");
-  const tabs: Tab[] = ["file", ...offeredPanels(review)];
+  const tabs: Tab[] = ["file", ...phonePanels(review)];
   return (
     <div className="m-dps m-code-phone-tabs">
       <div className="m-sgm" role="tablist" aria-label={t("code.panels.label")}>
@@ -55,10 +60,12 @@ function PhoneActions({
   workspaceId,
   target,
   nav,
+  onTerminal,
 }: {
   workspaceId: string;
   target: Target;
   nav: CodeNav;
+  onTerminal: () => void;
 }) {
   const { t } = useTranslation("projects");
   const [open, setOpen] = useState(false);
@@ -77,6 +84,11 @@ function PhoneActions({
   }
   return (
     <>
+      <SessionRunButton
+        workspaceId={workspaceId}
+        project={target.project}
+        onTerminal={onTerminal}
+      />
       <button
         type="button"
         className="m-bt m-go m-sm m-code-gitbtn"
@@ -107,30 +119,26 @@ function PhoneBody({
   workspaceId,
   target,
   nav,
+  tab,
+  panel,
+  seenPanel,
+  onPick,
 }: {
   workspaceId: string;
   target: Target;
   nav: CodeNav;
+  tab: Tab;
+  panel: Panel;
+  seenPanel: boolean;
+  onPick: (tab: Tab) => void;
 }) {
-  const [tab, setTab] = useState<Tab>("file");
-  const [panel, setPanel] = useState<Panel>(
-    target.view === "session" ? "diff" : "preview",
-  );
-  const [seenPanel, setSeenPanel] = useState(false);
   const [inbox] = useState(createComposerInbox);
   const session = sessionOf(target);
   const project = target.project;
-  const pick = (next: Tab) => {
-    setTab(next);
-    if (next !== "file") {
-      setPanel(next);
-      setSeenPanel(true);
-    }
-  };
   return (
     <ComposerInboxContext.Provider value={inbox}>
       <div className="m-code-phone">
-        <PhoneTabs tab={tab} review={session !== undefined} onTab={pick} />
+        <PhoneTabs tab={tab} review={session !== undefined} onTab={onPick} />
         <div className="m-code-phone-body">
           <div className={cn("m-code-phone-fil", tab !== "file" && "hidden")}>
             <SessionMiddle
@@ -149,7 +157,14 @@ function PhoneBody({
                 session={session}
                 running={project.state === "running"}
                 panel={panel}
-                onPanel={pick}
+                onPanel={(next) =>
+                  onPick(
+                    next === "diff" || next === "preview" || next === "terminal"
+                      ? next
+                      : "preview",
+                  )
+                }
+                onOpen={nav.onOpen}
                 tabs={false}
                 onElement={(text, label) => inbox.attach({ text, label })}
               />
@@ -161,7 +176,7 @@ function PhoneBody({
   );
 }
 
-/** The studio on a phone: the thread and every panel, one tab at a time. */
+/** The studio on a phone: the thread and its panels, one tab at a time. */
 export function PhoneFrame({
   workspaceId,
   target,
@@ -175,13 +190,30 @@ export function PhoneFrame({
   title: string;
   sub: string;
 }) {
+  const [tab, setTab] = useState<Tab>("file");
+  const [panel, setPanel] = useState<Panel>(
+    target.view === "session" ? "diff" : "preview",
+  );
+  const [seenPanel, setSeenPanel] = useState(false);
+  const pick = (next: Tab) => {
+    setTab(next);
+    if (next !== "file") {
+      setPanel(next);
+      setSeenPanel(true);
+    }
+  };
   return (
     <Studio
       hue={200}
       back={<CodeBack workspaceId={workspaceId} />}
       title={<StudioTitle title={title} sub={sub} />}
       actions={
-        <PhoneActions workspaceId={workspaceId} target={target} nav={nav} />
+        <PhoneActions
+          workspaceId={workspaceId}
+          target={target}
+          nav={nav}
+          onTerminal={() => pick("terminal")}
+        />
       }
     >
       {target.view === "overview" ? (
@@ -191,7 +223,15 @@ export function PhoneFrame({
           nav={nav}
         />
       ) : (
-        <PhoneBody workspaceId={workspaceId} target={target} nav={nav} />
+        <PhoneBody
+          workspaceId={workspaceId}
+          target={target}
+          nav={nav}
+          tab={tab}
+          panel={panel}
+          seenPanel={seenPanel}
+          onPick={pick}
+        />
       )}
     </Studio>
   );

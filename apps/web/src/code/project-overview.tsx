@@ -1,4 +1,4 @@
-import type { Project, ProjectSession } from "@felis/shared";
+import type { Project, ProjectSession, SessionChange } from "@felis/shared";
 import { useTranslation } from "react-i18next";
 import { useSidebar } from "../app-views/queries.ts";
 import { CrewCard, FortnightCards } from "../projects/overview/bars-cards.tsx";
@@ -8,6 +8,7 @@ import { ProjectStateCard } from "../projects/overview/project-state.tsx";
 import { useProjectActivity } from "../projects/queries.ts";
 import { errorText } from "../settings/errors.ts";
 import { DitherDefs } from "../ui/dither.tsx";
+import { useWorkspaceChanges } from "./changes-queries.ts";
 import { ProjectChatRow, SessionRow } from "./session-inbox.tsx";
 import { SessionStarters } from "./session-starters.tsx";
 import { useProjectSessions } from "./sessions-queries.ts";
@@ -34,11 +35,13 @@ function SessionsSection({
   project,
   nav,
   sessions,
+  changes,
 }: {
   workspaceId: string;
   project: Project;
   nav: CodeNav;
   sessions: readonly ProjectSession[];
+  changes: ReadonlyMap<string, SessionChange>;
 }) {
   const { t } = useTranslation("projects");
   const members = useSidebar(workspaceId).data?.members ?? [];
@@ -65,6 +68,7 @@ function SessionsSection({
             member={members.find(
               (member) => member.id === session.agentMemberId,
             )}
+            change={changes.get(session.id)}
             onOpen={() => nav.onOpen(session)}
           />
         ))}
@@ -124,6 +128,7 @@ export function ProjectOverview({
   nav: CodeNav;
 }) {
   const sessions = useProjectSessions(workspaceId, project.id).data ?? [];
+  const changes = useWorkspaceChanges(workspaceId, [project.id]);
   const members = useSidebar(workspaceId).data?.members ?? [];
   const names = (memberId: string) =>
     members.find((member) => member.id === memberId)?.displayName ?? "?";
@@ -142,6 +147,7 @@ export function ProjectOverview({
           project={project}
           nav={nav}
           sessions={sessions}
+          changes={changes}
         />
         <ActivitySection
           workspaceId={workspaceId}

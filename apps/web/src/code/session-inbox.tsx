@@ -1,4 +1,4 @@
-import type { Project, ProjectSession } from "@felis/shared";
+import type { Project, ProjectSession, SessionChange } from "@felis/shared";
 import type { TFunction } from "i18next";
 import { useState } from "react";
 import { useTranslation } from "react-i18next";
@@ -8,6 +8,12 @@ import { Icon } from "../kit/icon.tsx";
 import { cn } from "../lib/cn.ts";
 import { NewProjectCard } from "../projects/new-project-card.tsx";
 import { useProjects } from "../projects/queries.ts";
+import { useWorkspaceChanges } from "./changes-queries.ts";
+import {
+  SessionStats,
+  stateWithPullRequest,
+  statsFor,
+} from "./session-stats.tsx";
 import { useProjectSessions } from "./sessions-queries.ts";
 import type { Target } from "./target.ts";
 
@@ -36,15 +42,18 @@ export function SessionRow({
   session,
   active,
   member,
+  change,
   onOpen,
 }: {
   session: ProjectSession;
   active: boolean;
   member: Parameters<typeof MemberAvatar>[0]["member"];
+  change?: SessionChange | undefined;
   onOpen: () => void;
 }) {
   const { t } = useTranslation("projects");
   const state = sessionState(session, t);
+  const pullRequest = stateWithPullRequest(session, change, t);
   return (
     <button
       type="button"
@@ -59,10 +68,19 @@ export function SessionRow({
       />
       <span className="m-gr">
         <b>{session.title}</b>
-        <small className={state.mark ? `m-${state.mark}` : undefined}>
-          {state.label}
+        <small
+          className={
+            pullRequest !== undefined
+              ? "m-a"
+              : state.mark
+                ? `m-${state.mark}`
+                : undefined
+          }
+        >
+          {pullRequest ?? state.label}
         </small>
       </span>
+      <SessionStats change={statsFor(session, change)} />
     </button>
   );
 }
@@ -98,6 +116,7 @@ function ProjectGroup({
   project,
   activeId,
   active,
+  changes,
   onOpen,
   onProject,
   onChat,
@@ -107,6 +126,7 @@ function ProjectGroup({
   project: Project;
   activeId: string | undefined;
   active: "overview" | "chat" | undefined;
+  changes: ReadonlyMap<string, SessionChange>;
   onOpen: (session: ProjectSession) => void;
   onProject: (project: Project) => void;
   onChat: (project: Project) => void;
@@ -157,6 +177,7 @@ function ProjectGroup({
               session={session}
               active={session.id === activeId}
               member={members.find((one) => one.id === session.agentMemberId)}
+              change={changes.get(session.id)}
               onOpen={() => onOpen(session)}
             />
           ))}
@@ -187,6 +208,10 @@ export function SessionInbox({
     (project) => project.state !== "archived",
   );
   const fresh = target?.project ?? projects[0];
+  const changes = useWorkspaceChanges(
+    workspaceId,
+    projects.map((project) => project.id),
+  );
   return (
     <nav aria-label={t("code.inbox")} className="m-cts">
       {fresh === undefined ? null : (
@@ -214,6 +239,7 @@ export function SessionInbox({
                 ? target.view
                 : undefined
             }
+            changes={changes}
             onOpen={onOpen}
             onProject={onProject}
             onChat={onChat}

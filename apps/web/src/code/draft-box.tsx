@@ -7,6 +7,8 @@ import { CloseIcon } from "../ui/close-icon.tsx";
 import { MenuSelect } from "../ui/menu-select.tsx";
 import { useBranches } from "./draft-queries.ts";
 import { PlusMenu } from "./plus-menu.tsx";
+import { RaceDialog } from "./race-dialog.tsx";
+import type { RaceChoice } from "./race-run.ts";
 import { type ResponderDraft, ResponderPicker } from "./responder-picker.tsx";
 
 /** Where a conversation works: a new branch, the current one, or one that exists. */
@@ -161,12 +163,18 @@ export type DraftBoxProps = {
   onRemoveFile: (file: File) => void;
   /** The <form> is outside, on the page or in the panel. */
   className?: string;
+  /** Runs the same request on several responders at once, when offered. */
+  onRace?: ((choices: readonly RaceChoice[]) => Promise<void>) | undefined;
 };
 
 /** Under the field: attach, who works and answers, where, send. */
-function DraftBar(props: DraftBoxProps) {
+function DraftBar(props: DraftBoxProps & { onOpenRace: () => void }) {
   const { t } = useTranslation("projects");
   const { text, onText, editors, agentMemberId } = props;
+  const raceReady =
+    props.onRace !== undefined &&
+    text.trim() !== "" &&
+    agentMemberId !== undefined;
   return (
     <div className="m-flx m-cbr2">
       <PlusMenu
@@ -210,6 +218,18 @@ function DraftBar(props: DraftBoxProps) {
         value={props.branch}
         onChange={props.onBranch}
       />
+      {props.onRace === undefined ? null : (
+        <button
+          type="button"
+          className="m-ig"
+          aria-label={t("code.race.start")}
+          title={t("code.race.start")}
+          disabled={!raceReady}
+          onClick={props.onOpenRace}
+        >
+          <Icon name="race" />
+        </button>
+      )}
       <button
         type="submit"
         className="m-send2 m-on2"
@@ -228,6 +248,11 @@ export function DraftBox(props: DraftBoxProps) {
   const { t } = useTranslation("projects");
   const example = useExample();
   const { text, onText, onSend } = props;
+  const [raceOpen, setRaceOpen] = useState(false);
+  const onRace = props.onRace;
+  const agentName =
+    props.editors.find((member) => member.id === props.agentMemberId)
+      ?.displayName ?? "";
   return (
     <div className={cn("m-ccp m-code-ccp", props.className)}>
       <FilePills files={props.files} onRemove={props.onRemoveFile} />
@@ -249,7 +274,16 @@ export function DraftBox(props: DraftBoxProps) {
           onSend();
         }}
       />
-      <DraftBar {...props} />
+      <DraftBar {...props} onOpenRace={() => setRaceOpen(true)} />
+      {raceOpen && onRace !== undefined ? (
+        <RaceDialog
+          workspaceId={props.workspaceId}
+          agentMemberId={props.agentMemberId}
+          agentName={agentName}
+          onSubmit={onRace}
+          onClose={() => setRaceOpen(false)}
+        />
+      ) : null}
     </div>
   );
 }

@@ -310,7 +310,8 @@
       "closed": "已关闭",
       "waiting": "等待中",
       "working": "工作中",
-      "idle": "就绪"
+      "idle": "就绪",
+      "pullRequest": "拉取请求 {{n}}"
     },
     "panels": {
       "diff": "更改",
@@ -319,13 +320,14 @@
       "editor": "VS Code",
       "label": "面板",
       "file": "对话",
-      "git": "Git"
+      "git": "Git",
+      "files": "文件"
     },
     "diff": {
       "binary": "二进制文件：没有可显示的行。",
       "over": "会话已结束：其文件夹已不存在。",
       "empty": "这里没有可查看的内容。",
-      "restore": "回到第 {{n}} 轮",
+      "restore": "把代码恢复成这样",
       "scope": {
         "turn": "上一轮",
         "uncommitted": "未提交",
@@ -339,7 +341,12 @@
       "restoreBody": "会话文件夹将恢复到第 {{n}} 回合结束时的状态。此后更改的所有内容都会被删除，包括你自己的修改。提交会保留。",
       "restoreConfirm": "返回",
       "scopes": "范围",
-      "commentPlaceholder": "说说这里要改什么"
+      "commentPlaceholder": "说说这里要改什么",
+      "turn": "第 {{n}} 轮",
+      "turnAt": "第 {{n}} 轮，{{time}}",
+      "backNow": "回到现在",
+      "dragHint": "拖动以重新查看一轮",
+      "turns": "对话的轮次"
     },
     "who": {
       "title": "谁来回答",
@@ -507,6 +514,48 @@
         "archived": "已归档",
         "error": "错误"
       }
+    },
+    "files": {
+      "modified": "已修改",
+      "mark": "M",
+      "loading": "正在加载文件…",
+      "truncated": "文件已截断：仅显示一部分。",
+      "empty": "还没有文件。"
+    },
+    "terminal": {
+      "tabs": "终端",
+      "tab": "终端 {{n}}",
+      "newTab": "新建终端标签页",
+      "outputLabel": "终端输出",
+      "attach": "附加输出"
+    },
+    "run": {
+      "none": "此项目没有启动命令：请在其设置中填写。"
+    },
+    "race": {
+      "start": "让多个代理同时跑",
+      "pickTitle": "让多个代理同时跑",
+      "pickHint": "选择两到三个回答者：各自打开自己的对话和分支。",
+      "go": "开始比赛",
+      "chosen": "已选择",
+      "panelTitle": "比赛",
+      "panelHint": "同一个请求，各自在自己的文件夹里。留下最好的一版。",
+      "close": "关闭",
+      "working": "工作中",
+      "done": "已完成",
+      "view": "查看",
+      "keep": "保留",
+      "files": "{{count}} 个文件",
+      "durationMinutes": "{{minutes}} 分 {{seconds}} 秒",
+      "durationSeconds": "{{seconds}} 秒",
+      "keepTitle": "保留 {{label}} 的版本？",
+      "keepBody": "比赛中的其他对话将被归档或删除。未经你确认不会做任何事。",
+      "keepAlone": "比赛中还没有其他对话。",
+      "modeArchive": "归档其他对话",
+      "modeDelete": "删除其他对话",
+      "modeArchiveHint": "它们的对话结束，分支保留。",
+      "modeDeleteHint": "它们的对话和分支都会被删除。",
+      "keepMode": "其他对话的处理"
     }
   },
   "newHint": "Git 仓库或空文件夹",

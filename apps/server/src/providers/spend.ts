@@ -1,7 +1,7 @@
 import type { AiSettingsView } from "@felis/shared";
-import { eq } from "drizzle-orm";
+import { eq, inArray } from "drizzle-orm";
 import type { Database } from "../db/database.ts";
-import { run } from "../db/schema.ts";
+import { provider, run } from "../db/schema.ts";
 import { AppError } from "../errors.ts";
 import { aiSettingsOf } from "./ai-settings.ts";
 import type { Pricing } from "./pricing.ts";
@@ -52,6 +52,31 @@ export function monthSpend(
       costFor(manualPrice(source), row.inputTokens, row.outputTokens) ?? 0;
   }
   return spent;
+}
+
+/** What each conversation cost, in dollars; one on a subscription is left out. */
+export function threadCosts(
+  db: Database,
+  threadIds: string[],
+  pricing: Pricing | undefined,
+): Map<string, number> {
+  const costs = new Map<string, number>();
+  const rows = db
+    .select({ run, provider })
+    .from(run)
+    .innerJoin(provider, eq(provider.id, run.providerId))
+    .where(inArray(run.threadId, threadIds))
+    .all();
+  for (const row of rows) {
+    if (isSubscription(row.provider)) continue;
+    const { input, output } = usageTokens(row.run.usageJson);
+    const price =
+      manualPrice(row.provider) ?? pricing?.priceOf(row.run.model) ?? null;
+    const cost = costFor(price, input, output);
+    if (cost === null) continue;
+    costs.set(row.run.threadId, (costs.get(row.run.threadId) ?? 0) + cost);
+  }
+  return costs;
 }
 
 /** What the limits' page shows of it. */

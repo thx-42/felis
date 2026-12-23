@@ -1,4 +1,4 @@
-import type { Project, ProjectSession } from "@felis/shared";
+import type { Project, ProjectSession, SessionChange } from "@felis/shared";
 import { useState } from "react";
 import { useTranslation } from "react-i18next";
 import { useSidebar } from "../app-views/queries.ts";
@@ -14,8 +14,14 @@ import { filterProjects, projectFilters } from "../projects/project-form.ts";
 import { useMachines, useProjects } from "../projects/queries.ts";
 import { errorText } from "../settings/errors.ts";
 import { ToolPage } from "../shell/tool-page.tsx";
+import { useWorkspaceChanges } from "./changes-queries.ts";
 import { QuickStart } from "./quick-start.tsx";
 import { sessionState } from "./session-inbox.tsx";
+import {
+  SessionStats,
+  stateWithPullRequest,
+  statsFor,
+} from "./session-stats.tsx";
 import { useWorkspaceSessions } from "./sessions-queries.ts";
 import type { CodeNav } from "./target.ts";
 
@@ -34,16 +40,19 @@ function ConversationLine({
   member,
   agentName,
   projectName,
+  change,
   onOpen,
 }: {
   session: ProjectSession;
   member: Member;
   agentName: string;
   projectName: string;
+  change: SessionChange | undefined;
   onOpen: () => void;
 }) {
   const { t } = useTranslation("projects");
   const state = sessionState(session, t);
+  const label = stateWithPullRequest(session, change, t) ?? state.label;
   return (
     <button type="button" className="m-row" onClick={onOpen}>
       <MemberAvatar
@@ -57,7 +66,8 @@ function ConversationLine({
           {agentName}, {projectName}
         </p>
       </span>
-      <Pill tone={tone[state.tone]}>{state.label}</Pill>
+      <SessionStats change={statsFor(session, change)} />
+      <Pill tone={tone[state.tone]}>{label}</Pill>
     </button>
   );
 }
@@ -74,6 +84,10 @@ function ConversationsSection({
   const { t } = useTranslation("projects");
   const members = useSidebar(workspaceId).data?.members ?? [];
   const sessions = useWorkspaceSessions(
+    workspaceId,
+    projects.map((project) => project.id),
+  );
+  const changes = useWorkspaceChanges(
     workspaceId,
     projects.map((project) => project.id),
   );
@@ -97,6 +111,7 @@ function ConversationsSection({
                 member={member}
                 agentName={member?.displayName ?? t("code.who.agent")}
                 projectName={projectName(session.projectId)}
+                change={changes.get(session.id)}
                 onOpen={() => nav.onOpen(session)}
               />
             );

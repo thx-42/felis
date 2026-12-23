@@ -310,7 +310,8 @@
       "closed": "クローズ済み",
       "waiting": "待機中",
       "working": "作業中",
-      "idle": "待機中"
+      "idle": "待機中",
+      "pullRequest": "プルリクエスト {{n}}"
     },
     "panels": {
       "diff": "変更",
@@ -319,13 +320,14 @@
       "editor": "VS Code",
       "label": "パネル",
       "file": "スレッド",
-      "git": "Git"
+      "git": "Git",
+      "files": "ファイル"
     },
     "diff": {
       "binary": "バイナリファイル：表示できる行はありません。",
       "over": "セッションは終了しました。フォルダーは削除されています。",
       "empty": "ここにレビューするものはありません。",
-      "restore": "ターン {{n}} に戻る",
+      "restore": "コードをこの状態に戻す",
       "scope": {
         "turn": "最後のターン",
         "uncommitted": "未コミット",
@@ -339,7 +341,12 @@
       "restoreBody": "セッションのフォルダーはターン {{n}} 終了時の状態に戻ります。それ以降の変更は、ご自身の編集も含めてすべて削除されます。コミットは残ります。",
       "restoreConfirm": "戻す",
       "scopes": "範囲",
-      "commentPlaceholder": "ここで何を変えるか書いてください"
+      "commentPlaceholder": "ここで何を変えるか書いてください",
+      "turn": "ターン {{n}}",
+      "turnAt": "ターン {{n}}、{{time}}",
+      "backNow": "現在に戻る",
+      "dragHint": "ドラッグしてターンを読み直す",
+      "turns": "会話のターン"
     },
     "who": {
       "title": "応答する相手",
@@ -507,6 +514,48 @@
         "archived": "アーカイブ済み",
         "error": "エラー"
       }
+    },
+    "files": {
+      "modified": "変更",
+      "mark": "M",
+      "loading": "ファイルを読み込み中…",
+      "truncated": "切り詰められたファイル：一部のみ表示しています。",
+      "empty": "まだファイルがありません。"
+    },
+    "terminal": {
+      "tabs": "ターミナル",
+      "tab": "ターミナル {{n}}",
+      "newTab": "新しいターミナルタブ",
+      "outputLabel": "ターミナルの出力",
+      "attach": "出力を添付"
+    },
+    "run": {
+      "none": "このプロジェクトには起動コマンドがありません。設定で指定してください。"
+    },
+    "race": {
+      "start": "複数のエージェントを競走させる",
+      "pickTitle": "複数のエージェントを競走させる",
+      "pickHint": "回答者を2〜3人選びます：それぞれが自分の会話とブランチを開きます。",
+      "go": "レースを開始",
+      "chosen": "選択済み",
+      "panelTitle": "レース",
+      "panelHint": "同じ依頼を、それぞれのフォルダで。いちばん良い版を残せます。",
+      "close": "閉じる",
+      "working": "作業中",
+      "done": "完了",
+      "view": "見る",
+      "keep": "残す",
+      "files": "{{count}} ファイル",
+      "durationMinutes": "{{minutes}} 分 {{seconds}} 秒",
+      "durationSeconds": "{{seconds}} 秒",
+      "keepTitle": "{{label}} の版を残しますか？",
+      "keepBody": "レースの他の会話はアーカイブまたは削除されます。確認なしには何も起こりません。",
+      "keepAlone": "レースの他の会話はまだありません。",
+      "keepMode": "他の会話の扱い",
+      "modeArchive": "他をアーカイブ",
+      "modeDelete": "他を削除",
+      "modeArchiveHint": "会話は終わり、ブランチは残ります。",
+      "modeDeleteHint": "会話とブランチが削除されます。"
     }
   },
   "newHint": "Git リポジトリまたは空のフォルダー",

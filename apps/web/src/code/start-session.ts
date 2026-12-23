@@ -72,6 +72,31 @@ export type Draft = {
   cardId: string | undefined;
 };
 
+/** Uploads the files, then says the first message in the session's thread. */
+export async function sendFirstMessage(
+  threadId: string,
+  text: string,
+  files: readonly File[],
+): Promise<void> {
+  const uploads = await Promise.all(
+    files.map((file) => sendFile(threadId, file)),
+  );
+  await api(
+    `/api/threads/${encodeURIComponent(threadId)}/messages`,
+    messageSchema,
+    {
+      method: "POST",
+      body: {
+        bodyMd: text,
+        mentions: {
+          members: [],
+          files: uploads.map((upload) => upload.id),
+        },
+      },
+    },
+  );
+}
+
 /** Opens the session, then says the first message in it. */
 export function useStartSession(workspaceId: string, projectId: string) {
   const create = useCreateSession(workspaceId, projectId);
@@ -84,25 +109,9 @@ export function useStartSession(workspaceId: string, projectId: string) {
         title: draftTitle(text),
         ...(cardId === undefined ? {} : { cardId }),
       });
-      const { threadId } = opened.current;
-      const uploads = await Promise.all(
-        files.map((file) => sendFile(threadId, file)),
-      );
-      await api(
-        `/api/threads/${encodeURIComponent(threadId)}/messages`,
-        messageSchema,
-        {
-          method: "POST",
-          body: {
-            bodyMd: text,
-            mentions: {
-              members: [],
-              files: uploads.map((upload) => upload.id),
-            },
-          },
-        },
-      );
-      return opened.current;
+      const session = opened.current;
+      await sendFirstMessage(session.threadId, text, files);
+      return session;
     },
   });
 }
