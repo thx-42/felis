@@ -5,8 +5,8 @@ import { recognize } from "./ocr.ts";
 import { unreadNote } from "./unread-note.ts";
 
 const MIN_PAGE_TEXT_CHARS = 20;
-/** Reading images is slow: a file never holds the queue for more pages. */
-const MAX_OCR_PAGES = 20;
+/** Every scanned page is read; only a file made to never end stops here. */
+const MAX_OCR_PAGES = 1000;
 /** A few kilobytes can declare an image of gigabytes: it is not decoded. */
 const MAX_IMAGE_PIXELS = 50_000_000;
 
@@ -17,6 +17,8 @@ async function ocrPage(
   pageNumber: number,
 ): Promise<PageOcr> {
   const images = await extractImages(doc, pageNumber, { format: "png" });
+  // The parser keeps each page's decoded images: a long scan would fill memory.
+  (await doc.getPage(pageNumber)).cleanup();
   const texts: string[] = [];
   let failed = 0;
   for (const image of images) {
@@ -87,7 +89,14 @@ function readingOrder(texts: readonly string[]): number[] {
   return [...all.filter(scanned), ...all.filter((index) => !scanned(index))];
 }
 
-export async function extractPdf(bytes: Uint8Array): Promise<Extracted> {
+/**
+ * `enoughChars`: a reader that keeps only the start of the text does not wait
+ * for the images of the pages after it.
+ */
+export async function extractPdf(
+  bytes: Uint8Array,
+  enoughChars = Number.POSITIVE_INFINITY,
+): Promise<Extracted> {
   const doc = await getDocumentProxy(bytes, {
     maxImageSize: MAX_IMAGE_PIXELS,
   });
@@ -99,10 +108,11 @@ export async function extractPdf(bytes: Uint8Array): Promise<Extracted> {
     const unread = new Map<number, string>();
     let usedOcr = false;
     let ocrPages = 0;
+    let ocrChars = 0;
     const empty: number[] = [];
     for (const index of readingOrder(text)) {
       const native = text[index] ?? "";
-      if (ocrPages >= MAX_OCR_PAGES) {
+      if (ocrPages >= MAX_OCR_PAGES || ocrChars >= enoughChars) {
         if (nonBlankLength(native) < MIN_PAGE_TEXT_CHARS)
           unread.set(index, `page ${index + 1}`);
         continue;
@@ -113,6 +123,7 @@ export async function extractPdf(bytes: Uint8Array): Promise<Extracted> {
         continue;
       }
       ocrPages += 1;
+      ocrChars += ocr.text.length;
       const page = mergePage(native, ocr);
       if (page.usedOcr) usedOcr = true;
       if (page.incomplete) unread.set(index, `page ${index + 1} image`);

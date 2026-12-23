@@ -17,6 +17,14 @@ export type Extracted = {
   unread?: string[];
 };
 
+type ExtractInput = {
+  bytes: Uint8Array;
+  mediaType: string;
+  name: string;
+  /** The scanned pages past this much text are left unread. */
+  enoughChars?: number;
+};
+
 const DOCX_MEDIA_TYPE =
   "application/vnd.openxmlformats-officedocument.wordprocessingml.document";
 const IMAGE_MEDIA_TYPES = new Set(["image/jpeg", "image/png", "image/webp"]);
@@ -198,13 +206,13 @@ async function extractDocx(bytes: Uint8Array): Promise<Extracted> {
 }
 
 async function extractTextAt(
-  input: { bytes: Uint8Array; mediaType: string; name: string },
+  input: ExtractInput,
   depth: number,
 ): Promise<Extracted | null> {
   const type = normalizeMediaType(input.mediaType);
   const lowerName = input.name.toLowerCase();
   if (type === "application/pdf") {
-    return unreadable(extractPdf(input.bytes));
+    return unreadable(extractPdf(input.bytes, input.enoughChars));
   }
   if (IMAGE_MEDIA_TYPES.has(type)) {
     return unreadable(
@@ -230,10 +238,8 @@ async function extractTextAt(
   return null;
 }
 
-export async function extractText(input: {
-  bytes: Uint8Array;
-  mediaType: string;
-  name: string;
-}): Promise<Extracted | null> {
+export async function extractText(
+  input: ExtractInput,
+): Promise<Extracted | null> {
   return extractTextAt(input, 0);
 }
