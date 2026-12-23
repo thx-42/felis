@@ -98,6 +98,8 @@
     "background": "背景",
     "ink": "文字色",
     "accent": "アクセント",
-    "font": "フォント"
+    "font": "フォント",
+    "space": "余白",
+    "motion": "動き"
   }
 }

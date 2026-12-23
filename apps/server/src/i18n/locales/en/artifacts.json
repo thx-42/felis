@@ -98,6 +98,8 @@
     "background": "Background",
     "ink": "Ink",
     "accent": "Accent",
-    "font": "Font"
+    "font": "Font",
+    "space": "Space",
+    "motion": "Motion"
   }
 }

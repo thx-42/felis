@@ -27,7 +27,8 @@
     "loading": "成果物を読み込み中…",
     "notFound": "この成果物は見つかりません。",
     "tabs": "作品のタブ",
-    "access": "アクセス"
+    "access": "アクセス",
+    "data": "データ"
   },
   "share": {
     "title": "閲覧できるユーザー",
@@ -114,7 +115,38 @@
     "templates": "テンプレート",
     "templatesTitle": "テンプレートから始める",
     "templatesApps": "アプリ",
-    "templatesDesigns": "デザイン"
+    "templatesDesigns": "デザイン",
+    "documents": "ドキュメント",
+    "noDocuments": "まだドキュメントはありません。上のフォームから頼んでください。",
+    "templatesBlank": "白紙",
+    "versions": "以前のバージョン",
+    "versionsHint": "作品ごとに残ります",
+    "models": {
+      "poster": {
+        "title": "ポスター",
+        "hint": "A3、印刷用"
+      },
+      "slides": {
+        "title": "プレゼン",
+        "hint": "16:9、10枚"
+      },
+      "web": {
+        "title": "Web ページ",
+        "hint": "スマホに合わせる"
+      },
+      "card": {
+        "title": "カード",
+        "hint": "誕生日、季節の挨拶"
+      },
+      "dashboard": {
+        "title": "ダッシュボード",
+        "hint": "リアルタイムの数字"
+      },
+      "document": {
+        "title": "ドキュメント",
+        "hint": "A4、送付用"
+      }
+    }
   },
   "public": {
     "signIn": "この成果物はワークスペースのメンバー向けです。",
@@ -238,7 +270,21 @@
       "allPngHint": "HTML と PNG を zip で"
     },
     "zoom": "ズーム",
-    "note": "メモ"
+    "note": "メモ",
+    "mood": {
+      "title": "雰囲気",
+      "pad": "雰囲気",
+      "calm": "落ち着き",
+      "joyful": "楽しい",
+      "wild": "大胆",
+      "day": "昼",
+      "night": "夜",
+      "space": "余白",
+      "lessSpace": "余白を減らす",
+      "moreSpace": "余白を増やす",
+      "animated": "動き",
+      "hint": "要素をタッチすると、そちらを調整できます。"
+    }
   },
   "problems": {
     "title_one": "ページで{{count}}件のエラーが発生しました。",
@@ -324,7 +370,13 @@
   },
   "versions": {
     "latest": "現在に戻る",
-    "label": "バージョン"
+    "label": "バージョン",
+    "title": "バージョン",
+    "item": "バージョン {{version}}",
+    "current": "現在",
+    "loading": "バージョンを読み込み中…",
+    "unavailable": "バージョンを表示できません。",
+    "empty": "まだ作品はありません。"
   },
   "app": {
     "width": "アプリの幅",
@@ -333,5 +385,18 @@
     "panel": "パネル",
     "desktop": "コンピューター",
     "widthValue": "{{width}} px"
+  },
+  "data": {
+    "title": "作品が保存しているデータ",
+    "rows": "{{total}} 行",
+    "scope": "範囲",
+    "key": "キー",
+    "value": "値",
+    "loading": "データを読み込み中…",
+    "empty": "この作品はまだデータを保存していません。",
+    "scopes": {
+      "shared": "共有",
+      "me": "自分"
+    }
   }
 }

@@ -11,7 +11,7 @@ import { downloadFiles } from "./artifact-dialogs.tsx";
 import type { ArtifactView } from "./queries.ts";
 
 export type Dialog = "rename" | "delete" | null;
-export type PanelTab = "preview" | "code" | "access";
+export type PanelTab = "preview" | "code" | "data" | "access";
 
 /** The conversation beside the artifact, folded away or not. */
 export type ChatToggle = { open: boolean; onToggle: () => void };
@@ -51,7 +51,7 @@ function Tabs({
   onTab: (tab: PanelTab) => void;
 }) {
   const { t } = useTranslation("artifacts");
-  const names: PanelTab[] = ["preview", "code", "access"];
+  const names: PanelTab[] = ["preview", "code", "data", "access"];
   return (
     <span className="m-sgm" role="tablist" aria-label={t("panel.tabs")}>
       {names.map((name) => (

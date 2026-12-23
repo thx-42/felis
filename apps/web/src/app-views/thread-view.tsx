@@ -36,6 +36,8 @@ export const threadSearchSchema = z.object({
   artifact: z.string().optional().catch(undefined),
   /** The artifact over the whole screen, at an address of its own. */
   full: z.boolean().optional().catch(undefined),
+  /** A version of it opened from a version link, the latest otherwise. */
+  version: z.number().int().positive().optional().catch(undefined),
 });
 
 /** In a private thread, its agent; in a room, every agent of the workspace. */
@@ -57,12 +59,14 @@ function AgentConversation({
   screen,
   artifact,
   full,
+  version,
   ...props
 }: {
   agents: ScreenAgent[];
   screen: string | undefined;
   artifact: string | undefined;
   full: boolean;
+  version: number | undefined;
   workspaceId: string;
   threadId: string;
   title: string;
@@ -101,6 +105,7 @@ function AgentConversation({
         <ArtifactPanel
           key={artifact}
           artifactId={artifact}
+          initialVersion={version}
           workspaceId={props.workspaceId}
           full={full}
           onFull={() =>
@@ -110,7 +115,11 @@ function AgentConversation({
                 workspaceId: props.workspaceId,
                 threadId: props.threadId,
               },
-              search: { artifact, ...(full ? {} : { full: true }) },
+              search: {
+                artifact,
+                ...(version === undefined ? {} : { version }),
+                ...(full ? {} : { full: true }),
+              },
             })
           }
           onClose={close}
@@ -211,7 +220,7 @@ export function ThreadView({
 }) {
   const found = useThreadPlace(workspaceId, threadId);
   const { data, loaded, room, thread, dm, dmAgent, dmThread } = found;
-  const { screen, artifact, full } = useSearch({ strict: false });
+  const { screen, artifact, full, version } = useSearch({ strict: false });
   const temporary = Boolean(thread?.temporary ?? dmThread?.temporary);
   useTemporaryThread(workspaceId, threadId, temporary);
   const present = presentIn(room, data?.members ?? []);
@@ -239,6 +248,7 @@ export function ThreadView({
       screen={screen}
       artifact={artifact}
       full={full === true}
+      version={version}
       agents={screenAgents(dmAgent, present)}
       {...people}
       rights={roomRights(room)}

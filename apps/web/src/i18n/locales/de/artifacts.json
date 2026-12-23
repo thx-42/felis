@@ -27,7 +27,8 @@
     "loading": "Artefakt wird geladen…",
     "notFound": "Dieses Artefakt wurde nicht gefunden.",
     "tabs": "Registerkarten des Artefakts",
-    "access": "Zugriff"
+    "access": "Zugriff",
+    "data": "Daten"
   },
   "share": {
     "title": "Wer kann es öffnen?",
@@ -114,7 +115,38 @@
     "templates": "Vorlagen",
     "templatesTitle": "Mit einer Vorlage beginnen",
     "templatesApps": "Apps",
-    "templatesDesigns": "Designs"
+    "templatesDesigns": "Designs",
+    "documents": "Dokumente",
+    "noDocuments": "Noch keine Dokumente. Bitte oben eines anfragen.",
+    "templatesBlank": "Leer",
+    "versions": "Frühere Versionen",
+    "versionsHint": "Jede Kreation behält ihre eigenen",
+    "models": {
+      "poster": {
+        "title": "Plakat",
+        "hint": "A3, zum Drucken"
+      },
+      "slides": {
+        "title": "Präsentation",
+        "hint": "16:9, zehn Folien"
+      },
+      "web": {
+        "title": "Webseite",
+        "hint": "Passt sich dem Telefon an"
+      },
+      "card": {
+        "title": "Karte",
+        "hint": "Geburtstag, Grüße"
+      },
+      "dashboard": {
+        "title": "Dashboard",
+        "hint": "Live-Zahlen"
+      },
+      "document": {
+        "title": "Dokument",
+        "hint": "A4, zum Senden"
+      }
+    }
   },
   "public": {
     "signIn": "Dieses Artefakt ist für die Mitglieder seines Workspace.",
@@ -238,7 +270,21 @@
       "allPngHint": "HTML und PNG, als ZIP"
     },
     "zoom": "Zoom",
-    "note": "Notiz"
+    "note": "Notiz",
+    "mood": {
+      "title": "Stimmung",
+      "pad": "Stimmung",
+      "calm": "Ruhig",
+      "joyful": "Fröhlich",
+      "wild": "Wild",
+      "day": "Tag",
+      "night": "Nacht",
+      "space": "Abstand",
+      "lessSpace": "Weniger Abstand",
+      "moreSpace": "Mehr Abstand",
+      "animated": "Animiert",
+      "hint": "Tippe ein Element an, um es stattdessen einzurichten."
+    }
   },
   "problems": {
     "title_one": "Die Seite hat {{count}} Fehler.",
@@ -324,7 +370,13 @@
   },
   "versions": {
     "latest": "Zurück zur Gegenwart",
-    "label": "Versionen"
+    "label": "Versionen",
+    "title": "Versionen",
+    "item": "Version {{version}}",
+    "current": "Aktuell",
+    "loading": "Versionen werden geladen…",
+    "unavailable": "Versionen nicht verfügbar.",
+    "empty": "Noch keine Kreationen."
   },
   "app": {
     "width": "App-Breite",
@@ -333,5 +385,18 @@
     "panel": "Bereich",
     "desktop": "Computer",
     "widthValue": "{{width}} px"
+  },
+  "data": {
+    "title": "Von der Kreation gespeicherte Daten",
+    "rows": "{{total}} Zeilen",
+    "scope": "Bereich",
+    "key": "Schlüssel",
+    "value": "Wert",
+    "loading": "Daten werden geladen…",
+    "empty": "Diese Kreation speichert noch keine Daten.",
+    "scopes": {
+      "shared": "Geteilt",
+      "me": "Ich"
+    }
   }
 }

@@ -18,11 +18,12 @@ function ArtifactsRoute() {
 /** `artifact`: the one shown, when its conversation made several. */
 const makingSearchSchema = z.object({
   artifact: z.string().optional().catch(undefined),
+  version: z.number().int().positive().optional().catch(undefined),
 });
 
 function MakingRoute() {
   const { workspaceId, threadId } = useParams({ strict: false });
-  const { artifact } = useSearch({ strict: false });
+  const { artifact, version } = useSearch({ strict: false });
   if (workspaceId === undefined || threadId === undefined) return null;
   return (
     <MakingPage
@@ -30,6 +31,7 @@ function MakingRoute() {
       workspaceId={workspaceId}
       threadId={threadId}
       shown={artifact}
+      version={version}
     />
   );
 }

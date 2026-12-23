@@ -101,6 +101,30 @@ export function setToken(css: string, name: string, value: string): string {
   return root.toString();
 }
 
+const hexValue = /^#(?:[0-9a-f]{3,4}|[0-9a-f]{6}|[0-9a-f]{8})$/i;
+const colorFn = /^(?:rgb|rgba|hsl|hsla|hwb|lab|lch|oklab|oklch|color)\(/i;
+
+/** What kind of token a new variable is, read from its value. */
+function kindOf(value: string): DesignToken["type"] {
+  if (hexValue.test(value) || colorFn.test(value)) return "color";
+  if (/^-?(?:\d+\.?\d*|\.\d+)(?:px|rem|em|%|v[hw]|s|ms)$/.test(value)) {
+    return "length";
+  }
+  if (/^-?(?:\d+\.?\d*|\.\d+)$/.test(value)) return "number";
+  return "font";
+}
+
+/** Adds a declaration and its `@token` comment to `:root`, on their own lines. */
+function appendToken(holder: Rule, name: string, value: string): void {
+  const comment = postcss.comment({
+    text: `@token ${kindOf(value)} "${name}"`,
+  });
+  comment.raws.before = "\n  ";
+  const declaration = postcss.decl({ prop: name, value });
+  declaration.raws.before = "\n  ";
+  holder.append(comment, declaration);
+}
+
 /**
  * The sheet with one variable of :root set, or added to :root when no
  * declaration of that name exists yet.
@@ -125,11 +149,11 @@ export function putToken(css: string, name: string, value: string): string {
     return root.toString();
   }
   if (holder) {
-    holder.append({ prop: name, value: clean });
+    appendToken(holder, name, clean);
     return root.toString();
   }
   const rule = postcss.rule({ selector: ":root" });
-  rule.append({ prop: name, value: clean });
+  appendToken(rule, name, clean);
   root.append(rule);
   return root.toString();
 }

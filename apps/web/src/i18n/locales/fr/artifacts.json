@@ -27,7 +27,8 @@
     "loading": "Chargement de la création…",
     "notFound": "Cette création est introuvable.",
     "tabs": "Onglets de la création",
-    "access": "Accès"
+    "access": "Accès",
+    "data": "Données"
   },
   "share": {
     "title": "Qui peut l'ouvrir ?",
@@ -114,7 +115,38 @@
     "templates": "Modèles",
     "templatesTitle": "Partir d'un modèle",
     "templatesApps": "Applications",
-    "templatesDesigns": "Designs"
+    "templatesDesigns": "Designs",
+    "documents": "Documents",
+    "noDocuments": "Aucun document pour l'instant. Demande-en un juste au-dessus.",
+    "templatesBlank": "Vierges",
+    "versions": "Versions précédentes",
+    "versionsHint": "Chaque création garde les siennes",
+    "models": {
+      "poster": {
+        "title": "Affiche",
+        "hint": "A3, à imprimer"
+      },
+      "slides": {
+        "title": "Présentation",
+        "hint": "16:9, dix pages"
+      },
+      "web": {
+        "title": "Page web",
+        "hint": "S'adapte au téléphone"
+      },
+      "card": {
+        "title": "Carte",
+        "hint": "Anniversaire, vœux"
+      },
+      "dashboard": {
+        "title": "Tableau de bord",
+        "hint": "Chiffres en direct"
+      },
+      "document": {
+        "title": "Document",
+        "hint": "A4, à envoyer"
+      }
+    }
   },
   "public": {
     "signIn": "Cette création est réservée aux membres de son espace.",
@@ -238,7 +270,21 @@
       "allPngHint": "HTML et PNG, dans un zip"
     },
     "zoom": "Zoom",
-    "note": "Note"
+    "note": "Note",
+    "mood": {
+      "title": "Humeur",
+      "pad": "Humeur",
+      "calm": "Calme",
+      "joyful": "Joyeux",
+      "wild": "Fou",
+      "day": "jour",
+      "night": "nuit",
+      "space": "Espace",
+      "lessSpace": "Moins d'espace",
+      "moreSpace": "Plus d'espace",
+      "animated": "Animé",
+      "hint": "Touche un élément pour régler celui-là."
+    }
   },
   "problems": {
     "title_one": "La page a rencontré {{count}} erreur.",
@@ -324,7 +370,13 @@
   },
   "versions": {
     "latest": "Revenir à maintenant",
-    "label": "Versions"
+    "label": "Versions",
+    "title": "Versions",
+    "item": "Version {{version}}",
+    "current": "Actuelle",
+    "loading": "Chargement des versions…",
+    "unavailable": "Versions indisponibles.",
+    "empty": "Aucune création pour l'instant."
   },
   "app": {
     "width": "Largeur de l'application",
@@ -333,5 +385,18 @@
     "panel": "Panneau",
     "desktop": "Ordinateur",
     "widthValue": "{{width}} px"
+  },
+  "data": {
+    "title": "Données gardées par la création",
+    "rows": "{{total}} lignes",
+    "scope": "Portée",
+    "key": "Clé",
+    "value": "Valeur",
+    "loading": "Chargement des données…",
+    "empty": "Cette création ne garde encore aucune donnée.",
+    "scopes": {
+      "shared": "Partagées",
+      "me": "Moi"
+    }
   }
 }

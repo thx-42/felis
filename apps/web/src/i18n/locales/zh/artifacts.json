@@ -27,7 +27,8 @@
     "loading": "正在加载产物…",
     "notFound": "找不到此产物。",
     "tabs": "作品标签页",
-    "access": "访问"
+    "access": "访问",
+    "data": "数据"
   },
   "share": {
     "title": "谁可以打开？",
@@ -114,7 +115,38 @@
     "templates": "模板",
     "templatesTitle": "从模板开始",
     "templatesApps": "应用",
-    "templatesDesigns": "设计"
+    "templatesDesigns": "设计",
+    "documents": "文档",
+    "noDocuments": "还没有文档。在上方提出一个吧。",
+    "templatesBlank": "空白",
+    "versions": "以前的版本",
+    "versionsHint": "每个创作都保留自己的版本",
+    "models": {
+      "poster": {
+        "title": "海报",
+        "hint": "A3，可打印"
+      },
+      "slides": {
+        "title": "演示文稿",
+        "hint": "16:9，十页"
+      },
+      "web": {
+        "title": "网页",
+        "hint": "适配手机"
+      },
+      "card": {
+        "title": "贺卡",
+        "hint": "生日、祝福"
+      },
+      "dashboard": {
+        "title": "仪表盘",
+        "hint": "实时数据"
+      },
+      "document": {
+        "title": "文档",
+        "hint": "A4，可发送"
+      }
+    }
   },
   "public": {
     "signIn": "此产物仅对其工作区成员开放。",
@@ -238,7 +270,21 @@
       "allPngHint": "HTML 和 PNG，打包为 zip"
     },
     "zoom": "缩放",
-    "note": "备注"
+    "note": "备注",
+    "mood": {
+      "title": "情绪",
+      "pad": "情绪",
+      "calm": "平静",
+      "joyful": "欢快",
+      "wild": "狂放",
+      "day": "白天",
+      "night": "夜晚",
+      "space": "间距",
+      "lessSpace": "减小间距",
+      "moreSpace": "增大间距",
+      "animated": "动效",
+      "hint": "点击一个元素即可调整它。"
+    }
   },
   "problems": {
     "title_one": "页面遇到 {{count}} 个错误。",
@@ -324,7 +370,13 @@
   },
   "versions": {
     "latest": "回到现在",
-    "label": "版本"
+    "label": "版本",
+    "title": "版本",
+    "item": "版本 {{version}}",
+    "current": "当前",
+    "loading": "正在加载版本…",
+    "unavailable": "版本不可用。",
+    "empty": "还没有创作。"
   },
   "app": {
     "width": "应用宽度",
@@ -333,5 +385,18 @@
     "panel": "面板",
     "desktop": "电脑",
     "widthValue": "{{width}} px"
+  },
+  "data": {
+    "title": "创作保存的数据",
+    "rows": "{{total}} 行",
+    "scope": "范围",
+    "key": "键",
+    "value": "值",
+    "loading": "正在加载数据…",
+    "empty": "这个创作还没有保存任何数据。",
+    "scopes": {
+      "shared": "共享",
+      "me": "我"
+    }
   }
 }

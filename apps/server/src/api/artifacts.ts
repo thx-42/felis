@@ -9,6 +9,7 @@ import { type Context, Hono } from "hono";
 import { z } from "zod";
 import { reachOf, readsAsMember } from "../artifacts/access.ts";
 import { dropAppData } from "../artifacts/app/backend.ts";
+import { listData } from "../artifacts/artifact-data.ts";
 import {
   deleteArtifact,
   getArtifact,
@@ -20,6 +21,7 @@ import {
 } from "../artifacts/artifact-store.ts";
 import { createBlankDesign } from "../artifacts/blank-design.ts";
 import { artifactConversation } from "../artifacts/conversation.ts";
+import { documentsAmong } from "../artifacts/documents.ts";
 import {
   dropArtifactConversation,
   listMakingThreads,
@@ -122,6 +124,24 @@ function creationRoutes(db: Database) {
     });
 }
 
+/** The creations this human may open, each with what its thumbnail loads. */
+function listed(
+  db: Database,
+  key: Parameters<typeof contentUrl>[0],
+  workspaceId: string,
+  userId: string,
+) {
+  const reachable = listArtifacts(db, workspaceId).filter((found) =>
+    readsAsMember(reachOf(db, found, userId)),
+  );
+  const documents = documentsAmong(db, reachable);
+  return reachable.map((found) => ({
+    ...found,
+    document: documents.has(found.id),
+    contentUrl: contentUrl(key, found, { userId }),
+  }));
+}
+
 /** Members' side: the list, a version to show, its code, sharing (D-121). */
 export function artifactRoutes(
   db: Database,
@@ -134,14 +154,7 @@ export function artifactRoutes(
     .get("/workspaces/:ws/artifacts", (context) => {
       const workspaceId = context.req.param("ws");
       requireMember(db, context.var.userId, workspaceId);
-      const artifacts = listArtifacts(db, workspaceId)
-        .filter((found) =>
-          readsAsMember(reachOf(db, found, context.var.userId)),
-        )
-        .map((found) => ({
-          ...found,
-          contentUrl: contentUrl(key, found, { userId: context.var.userId }),
-        }));
+      const artifacts = listed(db, key, workspaceId, context.var.userId);
       const making = listMakingThreads(db, context.var.userId, workspaceId);
       return context.json({ artifacts, making });
     })
@@ -170,6 +183,10 @@ export function artifactRoutes(
       const found = readable(db, context);
       const files = readFiles(db, found.id, versionOf(context, found));
       return context.json({ files });
+    })
+    .get("/artifacts/:id/data", (context) => {
+      const found = readable(db, context);
+      return context.json({ rows: listData(db, found.id, context.var.userId) });
     })
     .patch("/artifacts/:id", jsonBody(changeSchema), (context) => {
       const found = managed(db, context);

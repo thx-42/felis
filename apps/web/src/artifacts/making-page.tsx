@@ -144,11 +144,13 @@ function Making({
   workspaceId,
   making,
   artifact,
+  version,
   members,
 }: {
   workspaceId: string;
   making: MakingThread;
   artifact: ArtifactSummary | undefined;
+  version: number | undefined;
   members: SidebarMember[];
 }) {
   const { leave, backToOwn } = useWayOut(workspaceId, making.threadId);
@@ -156,7 +158,6 @@ function Making({
   const [givingUp, setGivingUp] = useState(false);
   const agent = nameOf(members, making.agentMemberId);
   const title = artifact?.title ?? making.title;
-  // Another one, opened from a card: it brings its own conversation (D-245).
   const other = Boolean(artifact && artifact.chatThreadId !== making.threadId);
   return (
     <>
@@ -197,6 +198,7 @@ function Making({
                 <ArtifactContent
                   key={artifact.id}
                   artifactId={artifact.id}
+                  initialVersion={version}
                   full={full}
                   onFull={() => setFull((before) => !before)}
                   onBack={leave}
@@ -231,11 +233,14 @@ export function MakingPage({
   workspaceId,
   threadId,
   shown,
+  version,
 }: {
   workspaceId: string;
   threadId: string;
   /** Which one, made here or opened from a card; the latest made here by default. */
   shown: string | undefined;
+  /** The version opened from a version link, latest otherwise. */
+  version: number | undefined;
 }) {
   const { t } = useTranslation("artifacts");
   const list = useArtifacts(workspaceId, { fresh: true });
@@ -271,6 +276,7 @@ export function MakingPage({
         artifacts.find((entry) => entry.chatThreadId === threadId) ??
         artifacts.find((entry) => entry.threadId === threadId)
       }
+      version={version}
       members={members}
     />
   );

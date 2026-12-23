@@ -69,6 +69,25 @@ export function useArtifact(id: string, version?: number | undefined) {
   });
 }
 
+const dataRowSchema = z.object({
+  scope: z.enum(["shared", "me"]),
+  key: z.string(),
+  value: z.json(),
+});
+export type ArtifactDataRow = z.infer<typeof dataRowSchema>;
+
+/** What an app keeps with felis.storage: its shared shelf and the viewer's own. */
+export function useArtifactData(id: string) {
+  return useQuery({
+    queryKey: ["artifact-data", id],
+    queryFn: () =>
+      api(
+        `/api/artifacts/${encodeURIComponent(id)}/data`,
+        z.object({ rows: z.array(dataRowSchema) }),
+      ),
+  });
+}
+
 /** A version's files with their text, for the code view. */
 export function useArtifactFiles(id: string, version: number, enabled = true) {
   return useQuery({

@@ -98,6 +98,8 @@
     "background": "背景",
     "ink": "文字颜色",
     "accent": "强调色",
-    "font": "字体"
+    "font": "字体",
+    "space": "间距",
+    "motion": "动效"
   }
 }

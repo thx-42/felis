@@ -11,6 +11,7 @@ import { ArtifactPreview } from "./artifact-preview.tsx";
 import { ArtifactWindow } from "./artifact-window.tsx";
 import type { PageProblem } from "./bridge-host.ts";
 import { CodeView } from "./code-view.tsx";
+import { DataPanel } from "./data-panel.tsx";
 import { HeaderSlot } from "./header-slot.tsx";
 import {
   type ChatToggle,
@@ -95,6 +96,11 @@ function AppTab({
           <CodeView id={view.artifact.id} version={view.version} />
         </div>
       ) : null}
+      {tab === "data" ? (
+        <div className="m-apd">
+          <DataPanel artifactId={view.artifact.id} />
+        </div>
+      ) : null}
       {tab === "access" ? (
         <div className="m-apd">
           <h3 className="m-sub">{t("panel.access")}</h3>
@@ -159,8 +165,8 @@ function ContentDialogs({
   return null;
 }
 
-function useContentState() {
-  const [version, setVersion] = useState<number | undefined>(undefined);
+function useContentState(initialVersion: number | undefined) {
+  const [version, setVersion] = useState<number | undefined>(initialVersion);
   const [tab, setTab] = useState<PanelTab>("preview");
   const [sharing, setSharing] = useState(false);
   const [dialog, setDialog] = useState<Dialog>(null);
@@ -190,6 +196,7 @@ function useContentState() {
  */
 export function ArtifactContent({
   artifactId,
+  initialVersion,
   full,
   onFull,
   onClose,
@@ -199,6 +206,8 @@ export function ArtifactContent({
   say,
 }: {
   artifactId: string;
+  /** The version to open on, when a link led to one. */
+  initialVersion?: number | undefined;
   full: boolean;
   onFull: () => void;
   /** None where there is nothing under it to go back to. */
@@ -212,7 +221,7 @@ export function ArtifactContent({
   say?: { name: string; onTalk: () => void };
 }) {
   const { t } = useTranslation("artifacts");
-  const state = useContentState();
+  const state = useContentState(initialVersion);
   const query = useArtifact(artifactId, state.version);
   const view = query.data;
   const [problems, onProblem] = usePageProblems(view?.contentUrl);
@@ -283,12 +292,14 @@ export function ArtifactContent({
 /** An artifact in a window over the app, its own conversation beside it (D-126, D-245). */
 export function ArtifactPanel({
   artifactId,
+  initialVersion,
   workspaceId,
   full,
   onFull,
   onClose,
 }: {
   artifactId: string;
+  initialVersion?: number | undefined;
   workspaceId: string;
   full: boolean;
   onFull: () => void;
@@ -312,6 +323,7 @@ export function ArtifactPanel({
     >
       <ArtifactContent
         artifactId={artifactId}
+        initialVersion={initialVersion}
         full={full}
         onFull={onFull}
         onClose={onClose}

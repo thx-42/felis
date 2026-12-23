@@ -2,6 +2,7 @@ import type { BoardFormat } from "@felis/shared";
 import { useTranslation } from "react-i18next";
 import { Sheet } from "../kit/sheet.tsx";
 import { errorText } from "../settings/errors.ts";
+import { Models } from "./artifact-models.tsx";
 import { AppIdeas, BlankBoards } from "./artifact-starters.tsx";
 import { NoAgentPanel, useArtifactAgents } from "./create-artifact.tsx";
 import { useBlankDesign } from "./use-create-artifact.ts";
@@ -33,6 +34,8 @@ export function TemplatesSheet({
       <h3 className="m-sub">{t("list.templatesApps")}</h3>
       <AppIdeas onIdea={onIdea} />
       <h3 className="m-sub">{t("list.templatesDesigns")}</h3>
+      <Models disabled={agent === undefined || busy} onFormat={onFormat} />
+      <h3 className="m-sub">{t("list.templatesBlank")}</h3>
       <BlankBoards disabled={agent === undefined || busy} onFormat={onFormat} />
       {blank.error ? (
         <p role="alert" className="m-err-text">

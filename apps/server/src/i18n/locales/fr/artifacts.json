@@ -98,6 +98,8 @@
     "background": "Fond",
     "ink": "Encre",
     "accent": "Accent",
-    "font": "Police"
+    "font": "Police",
+    "space": "Espace",
+    "motion": "Mouvement"
   }
 }

@@ -6,16 +6,20 @@ import { IconButton } from "../kit/bits.tsx";
 import { SearchField } from "../kit/controls.tsx";
 import { Icon } from "../kit/icon.tsx";
 import { PageHead } from "../kit/page.tsx";
+import { RowButton } from "../kit/row.tsx";
 import { errorText } from "../settings/errors.ts";
 import { SpacePage } from "../shell/space-page.tsx";
 import { ToolsBack } from "../shell/tool-page.tsx";
 import { TemplatesSheet } from "./artifact-templates.tsx";
 import { ArtifactTile, MakingTile } from "./artifact-tile.tsx";
 import { CreateArtifact } from "./create-artifact.tsx";
+import {
+  type GalleryFilter,
+  galleryFilters,
+  matchesFilter,
+} from "./gallery-filter.ts";
+import { GalleryVersions } from "./gallery-versions.tsx";
 import { useArtifacts } from "./queries.ts";
-
-const filters = ["all", "apps", "designs"] as const;
-type Filter = (typeof filters)[number];
 
 /** Asked for, without an artifact yet. */
 const startedIn = ({
@@ -35,13 +39,6 @@ const startedIn = ({
 const madeIn = (making: readonly MakingThread[], artifact: ListedArtifact) =>
   making.some((entry) => entry.threadId === artifact.chatThreadId);
 
-function matchesFilter(filter: Filter, artifact: ListedArtifact): boolean {
-  if (filter === "all") return true;
-  if (filter === "apps") return artifact.kind === "app";
-  if (filter === "designs") return artifact.kind === "design";
-  return false;
-}
-
 function Gallery({
   artifacts,
   making,
@@ -52,7 +49,7 @@ function Gallery({
   artifacts: ListedArtifact[];
   making: MakingThread[];
   workspaceId: string;
-  filter: Filter;
+  filter: GalleryFilter;
   search: string;
 }) {
   const { t } = useTranslation("artifacts");
@@ -73,9 +70,11 @@ function Gallery({
   if (shown.length + started.length === 0) {
     return (
       <p className="m-hint2" style={{ padding: "20px 0", textAlign: "left" }}>
-        {wanted === "" && artifacts.length + making.length === 0
-          ? t("list.empty")
-          : t("list.noMatch")}
+        {filter === "documents"
+          ? t("list.noDocuments")
+          : wanted === "" && artifacts.length + making.length === 0
+            ? t("list.empty")
+            : t("list.noMatch")}
       </p>
     );
   }
@@ -110,8 +109,8 @@ function GalleryPrompt({
   onCreate,
   onTemplates,
 }: {
-  filter: Filter;
-  onFilter: (filter: Filter) => void;
+  filter: GalleryFilter;
+  onFilter: (filter: GalleryFilter) => void;
   search: string;
   searching: boolean;
   onSearching: (searching: boolean) => void;
@@ -157,7 +156,7 @@ function GalleryPrompt({
         {t("create.heading")}
       </button>
       <div className="m-chips" style={{ paddingTop: 0 }}>
-        {filters.map((name) => (
+        {galleryFilters.map((name) => (
           <button
             key={name}
             type="button"
@@ -178,11 +177,13 @@ function GalleryPrompt({
 
 /** Creations: apps and designs, the filters in chips, and the way to ask for one. */
 export function ArtifactsPage({ workspaceId }: { workspaceId: string }) {
-  const [filter, setFilter] = useState<Filter>("all");
+  const [filter, setFilter] = useState<GalleryFilter>("all");
   const [search, setSearch] = useState("");
   const [searching, setSearching] = useState(false);
   const [create, setCreate] = useState<{ key: number; text: string }>();
   const [templates, setTemplates] = useState(false);
+  const [versions, setVersions] = useState(false);
+  const { t } = useTranslation("artifacts");
   const list = useArtifacts(workspaceId);
   const { artifacts, making } = list.data ?? { artifacts: [], making: [] };
   const openCreate = (text = "") =>
@@ -212,6 +213,26 @@ export function ArtifactsPage({ workspaceId }: { workspaceId: string }) {
         filter={filter}
         search={search}
       />
+      <div className="m-box m-mkvers">
+        <RowButton
+          lead={
+            <span className="m-ic">
+              <Icon name="back" />
+            </span>
+          }
+          title={t("list.versions")}
+          text={t("list.versionsHint")}
+          onClick={() => setVersions(true)}
+        />
+      </div>
+      {versions ? (
+        <GalleryVersions
+          workspaceId={workspaceId}
+          artifacts={artifacts}
+          making={making}
+          onClose={() => setVersions(false)}
+        />
+      ) : null}
       {templates ? (
         <TemplatesSheet
           workspaceId={workspaceId}

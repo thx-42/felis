@@ -27,7 +27,8 @@
     "loading": "Loading the artifact…",
     "notFound": "This artifact cannot be found.",
     "tabs": "Artifact tabs",
-    "access": "Access"
+    "access": "Access",
+    "data": "Data"
   },
   "share": {
     "title": "Who can open it?",
@@ -114,7 +115,38 @@
     "templates": "Templates",
     "templatesTitle": "Start from a template",
     "templatesApps": "Apps",
-    "templatesDesigns": "Designs"
+    "templatesDesigns": "Designs",
+    "documents": "Documents",
+    "noDocuments": "No documents yet. Ask for one just above.",
+    "templatesBlank": "Blank",
+    "versions": "Previous versions",
+    "versionsHint": "Every creation keeps its own",
+    "models": {
+      "poster": {
+        "title": "Poster",
+        "hint": "A3, to print"
+      },
+      "slides": {
+        "title": "Slides",
+        "hint": "16:9, ten slides"
+      },
+      "web": {
+        "title": "Web page",
+        "hint": "Adapts to phones"
+      },
+      "card": {
+        "title": "Card",
+        "hint": "Birthday, wishes"
+      },
+      "dashboard": {
+        "title": "Dashboard",
+        "hint": "Live figures"
+      },
+      "document": {
+        "title": "Document",
+        "hint": "A4, to send"
+      }
+    }
   },
   "public": {
     "signIn": "This artifact is for the members of its workspace.",
@@ -238,7 +270,21 @@
       "allPngHint": "HTML and PNG, in a zip"
     },
     "zoom": "Zoom",
-    "note": "Note"
+    "note": "Note",
+    "mood": {
+      "title": "Mood",
+      "pad": "Mood",
+      "calm": "Calm",
+      "joyful": "Joyful",
+      "wild": "Wild",
+      "day": "day",
+      "night": "night",
+      "space": "Space",
+      "lessSpace": "Less space",
+      "moreSpace": "More space",
+      "animated": "Animated",
+      "hint": "Touch an element to tune it instead."
+    }
   },
   "problems": {
     "title_one": "The page hit {{count}} error.",
@@ -324,7 +370,13 @@
   },
   "versions": {
     "latest": "Back to now",
-    "label": "Versions"
+    "label": "Versions",
+    "title": "Versions",
+    "item": "Version {{version}}",
+    "current": "Current",
+    "loading": "Loading versions…",
+    "unavailable": "Versions unavailable.",
+    "empty": "No creations yet."
   },
   "app": {
     "width": "App width",
@@ -333,5 +385,18 @@
     "panel": "Panel",
     "desktop": "Computer",
     "widthValue": "{{width}} px"
+  },
+  "data": {
+    "title": "Data kept by the creation",
+    "rows": "{{total}} rows",
+    "scope": "Scope",
+    "key": "Key",
+    "value": "Value",
+    "loading": "Loading data…",
+    "empty": "This creation keeps no data yet.",
+    "scopes": {
+      "shared": "Shared",
+      "me": "Me"
+    }
   }
 }

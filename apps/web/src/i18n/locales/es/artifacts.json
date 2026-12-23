@@ -27,7 +27,8 @@
     "loading": "Cargando el artefacto…",
     "notFound": "No se encuentra este artefacto.",
     "tabs": "Pestañas del artefacto",
-    "access": "Acceso"
+    "access": "Acceso",
+    "data": "Datos"
   },
   "share": {
     "title": "¿Quién puede abrirlo?",
@@ -114,7 +115,38 @@
     "templates": "Plantillas",
     "templatesTitle": "Partir de una plantilla",
     "templatesApps": "Apps",
-    "templatesDesigns": "Diseños"
+    "templatesDesigns": "Diseños",
+    "documents": "Documentos",
+    "noDocuments": "Aún no hay documentos. Pide uno justo arriba.",
+    "templatesBlank": "En blanco",
+    "versions": "Versiones anteriores",
+    "versionsHint": "Cada creación guarda las suyas",
+    "models": {
+      "poster": {
+        "title": "Cartel",
+        "hint": "A3, para imprimir"
+      },
+      "slides": {
+        "title": "Presentación",
+        "hint": "16:9, diez diapositivas"
+      },
+      "web": {
+        "title": "Página web",
+        "hint": "Se adapta al teléfono"
+      },
+      "card": {
+        "title": "Tarjeta",
+        "hint": "Cumpleaños, felicitaciones"
+      },
+      "dashboard": {
+        "title": "Panel",
+        "hint": "Cifras en directo"
+      },
+      "document": {
+        "title": "Documento",
+        "hint": "A4, para enviar"
+      }
+    }
   },
   "public": {
     "signIn": "Este artefacto es para los miembros de su espacio de trabajo.",
@@ -239,7 +271,21 @@
       "allPngHint": "HTML y PNG, en un zip"
     },
     "zoom": "Zoom",
-    "note": "Nota"
+    "note": "Nota",
+    "mood": {
+      "title": "Ánimo",
+      "pad": "Ánimo",
+      "calm": "Tranquilo",
+      "joyful": "Alegre",
+      "wild": "Loco",
+      "day": "día",
+      "night": "noche",
+      "space": "Espacio",
+      "lessSpace": "Menos espacio",
+      "moreSpace": "Más espacio",
+      "animated": "Animado",
+      "hint": "Toca un elemento para ajustarlo en su lugar."
+    }
   },
   "problems": {
     "title_one": "La página encontró {{count}} error.",
@@ -326,7 +372,13 @@
   },
   "versions": {
     "latest": "Volver al presente",
-    "label": "Versiones"
+    "label": "Versiones",
+    "title": "Versiones",
+    "item": "Versión {{version}}",
+    "current": "Actual",
+    "loading": "Cargando versiones…",
+    "unavailable": "Versiones no disponibles.",
+    "empty": "Aún no hay creaciones."
   },
   "app": {
     "width": "Ancho de la aplicación",
@@ -335,5 +387,18 @@
     "panel": "Panel",
     "desktop": "Ordenador",
     "widthValue": "{{width}} px"
+  },
+  "data": {
+    "title": "Datos guardados por la creación",
+    "rows": "{{total}} filas",
+    "scope": "Ámbito",
+    "key": "Clave",
+    "value": "Valor",
+    "loading": "Cargando datos…",
+    "empty": "Esta creación aún no guarda datos.",
+    "scopes": {
+      "shared": "Compartidos",
+      "me": "Míos"
+    }
   }
 }

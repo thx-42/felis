@@ -239,7 +239,13 @@ export type MakingThread = z.infer<typeof makingThreadSchema>;
  * conversations they are made in, with or without an artifact yet.
  */
 export const artifactListSchema = z.object({
-  artifacts: z.array(artifactSummarySchema.extend({ contentUrl: z.string() })),
+  artifacts: z.array(
+    artifactSummarySchema.extend({
+      contentUrl: z.string(),
+      /** A design made of sheets of paper. */
+      document: z.boolean(),
+    }),
+  ),
   making: z.array(makingThreadSchema),
 });
 export type ListedArtifact = z.infer<

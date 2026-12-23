@@ -98,6 +98,8 @@
     "background": "Hintergrund",
     "ink": "Schrift",
     "accent": "Akzent",
-    "font": "Schriftart"
+    "font": "Schriftart",
+    "space": "Abstand",
+    "motion": "Bewegung"
   }
 }

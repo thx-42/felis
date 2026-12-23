@@ -3,6 +3,7 @@ import { type ReactNode, useEffect, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { cn } from "../lib/cn.ts";
 import { CodePanel } from "./code-panel.tsx";
+import { MoodPanel } from "./design-mood.tsx";
 import type { DesignComment, DesignState } from "./design-queries.ts";
 import { DesignSide } from "./design-side.tsx";
 import { LayersSection, useRemoveKey } from "./layers-section.tsx";
@@ -43,6 +44,7 @@ function StyleTab({
   editor,
   design,
   ops,
+  editable,
   titleOf,
   save,
 }: PanelProps) {
@@ -58,7 +60,12 @@ function StyleTab({
         />
       ) : (
         <>
-          {design ? <TweaksPanel design={design} ops={ops} /> : null}
+          {design ? (
+            <>
+              <MoodPanel tokens={design.tokens} ops={ops} editable={editable} />
+              <TweaksPanel design={design} ops={ops} />
+            </>
+          ) : null}
           <DesignSide canvas={canvas} comments={comments} titleOf={titleOf} />
         </>
       )}

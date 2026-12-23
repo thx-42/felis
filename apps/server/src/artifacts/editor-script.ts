@@ -137,7 +137,20 @@ const editor = `(() => {
   });
   addEventListener("scroll", frame, { capture: true, passive: true });
   addEventListener("resize", frame);
+  // Animé: CSS keyframes stop under reduced motion or when --motion is off.
+  const motionStyle = document.createElement("style");
+  const turnMotion = () => {
+    const value = getComputedStyle(document.documentElement).getPropertyValue("--motion").trim();
+    const still = value === "0" || value === "off" || value === "none" || value === "false";
+    motionStyle.textContent =
+      "@media (prefers-reduced-motion: reduce){*,*::before,*::after{animation:none!important;transition:none!important}}" +
+      (still ? "*,*::before,*::after{animation-play-state:paused!important;transition:none!important}" : "");
+  };
+  turnMotion();
+  document.head.append(motionStyle);
+  addEventListener("load", turnMotion);
   addEventListener("DOMContentLoaded", () => {
+    turnMotion();
     document.head.append(style);
     tell({ kind: "styles", counts: counts() });
   });
