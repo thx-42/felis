@@ -51,6 +51,7 @@
     "workflowStopped": "Run stopped: the workflow was deleted, turned off, or the server is shutting down.",
     "workflowBusy": "Too many runs of this workflow are already in progress: wait for them to finish, then launch it again.",
     "workflowChanged": "Run cut by a server restart, and the workflow was edited since: it does not resume. Launch it again if needed.",
+    "proposalStale": "This workflow was changed after this proposal: ask the agent for it again, so those changes are not lost.",
     "workflowStale": "This workflow was changed elsewhere in the meantime. Reload it, then make your change again.",
     "modelSilent": "The model's provider sent nothing for several minutes: the task was stopped. Try again, or pick another model if it is often slow.",
     "nodeVisitorDm": "A personal agent does not write privately from another workspace than its own: choose a room.",

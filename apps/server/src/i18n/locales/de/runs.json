@@ -51,6 +51,7 @@
     "workflowStopped": "Lauf beendet: Der Workflow wurde gelöscht oder deaktiviert, oder der Server wird heruntergefahren.",
     "workflowBusy": "Zu viele Läufe dieses Workflows sind bereits aktiv: Warte, bis sie fertig sind, und starte ihn dann erneut.",
     "workflowChanged": "Lauf durch einen Server-Neustart abgebrochen, und der Workflow wurde seitdem geändert: Er wird nicht fortgesetzt. Starte ihn bei Bedarf erneut.",
+    "proposalStale": "Dieser Workflow wurde nach diesem Vorschlag geändert: Bitte den Agenten erneut darum, damit diese Änderungen nicht verloren gehen.",
     "workflowStale": "Dieser Workflow wurde inzwischen an anderer Stelle geändert. Lade ihn neu und nimm deine Änderung erneut vor.",
     "modelSilent": "Der Anbieter des Modells hat mehrere Minuten lang nichts gesendet: Die Aufgabe wurde gestoppt. Versuch es erneut oder wähle ein anderes Modell, wenn es oft langsam ist.",
     "nodeVisitorDm": "Ein persönlicher Agent schreibt nicht privat aus einem anderen Workspace als seinem eigenen: Wähle einen Raum.",

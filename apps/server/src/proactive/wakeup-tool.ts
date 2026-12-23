@@ -7,6 +7,7 @@ import { workspaceTimezone } from "../db/workspace-timezone.ts";
 import { translate } from "../i18n/i18n.ts";
 import { workspaceLocale } from "../i18n/workspace-locale.ts";
 import { authorize } from "../permissions/authorize.ts";
+import { planningIn } from "../runs/plan.ts";
 import { addWakeup } from "./scheduler.ts";
 
 export function wakeupInputFor(locale: Locale) {
@@ -49,7 +50,14 @@ export function wakeupTool(where: Where, input: unknown) {
   const locale = workspaceLocale(db, workspaceId);
   const self = { actorMemberId: agentMemberId, targetMemberId: agentMemberId };
   const by = lastHuman(db, threadId);
-  if (authorize({ ...self, action: "wakeup.schedule" }) !== "allow" || !by) {
+  if (
+    authorize({
+      ...self,
+      action: "wakeup.schedule",
+      planning: planningIn(db, threadId),
+    }) !== "allow" ||
+    !by
+  ) {
     return {
       text: translate(locale, "runs:model.refusedByRule"),
       failed: true,

@@ -12,6 +12,7 @@ import { authorize } from "../permissions/authorize.ts";
 import { memberByHandle } from "../proactive/nodes/member-lookup.ts";
 import { runOutcome } from "../runs/outcome.ts";
 import type { Peers } from "../runs/peers.ts";
+import { planningIn } from "../runs/plan.ts";
 import { mayAnswer, requesterOf } from "./personal-guard.ts";
 
 /** Messages between agents in a row, without a human, before it stops. */
@@ -35,6 +36,7 @@ type Where = {
   agentMemberId: string;
   /** The run that sends it: its requester stays behind the message. */
   runId: string;
+  threadId?: string | undefined;
   peers?: Peers | undefined;
 };
 type Answer = { text: string; failed: boolean };
@@ -192,6 +194,7 @@ export async function messageAgentTool(
     targetMemberId: target.id,
     action: "agent.message",
     reach: reachOf(db, agentMemberId),
+    planning: planningIn(db, where.threadId),
   });
   if (verdict !== "allow") {
     return fail(locale, "runs:model.peers.outOfReach", { handle: to });

@@ -51,6 +51,7 @@
     "workflowStopped": "Exécution arrêtée : le workflow a été supprimé, désactivé ou le serveur s’arrête.",
     "workflowBusy": "Trop d’exécutions de ce workflow sont déjà en cours : attends qu’elles finissent, puis relance-le.",
     "workflowChanged": "Exécution coupée par un redémarrage du serveur, et le workflow a été modifié depuis : elle n’est pas reprise. Relance-le si besoin.",
+    "proposalStale": "Ce workflow a été modifié depuis cette proposition : redemande-la à l’agent pour ne pas perdre ces changements.",
     "workflowStale": "Ce workflow a été modifié ailleurs entre-temps. Recharge-le, puis refais ton changement.",
     "modelSilent": "Le fournisseur du modèle n’a plus rien envoyé pendant plusieurs minutes : la tâche est arrêtée. Réessaie, ou choisis un autre modèle s’il est souvent lent.",
     "nodeVisitorDm": "Un agent personnel n’écrit pas en privé depuis un autre workspace que le sien : choisis un salon.",
