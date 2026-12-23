@@ -148,9 +148,9 @@ export const resumeGoalSchema = z.strictObject({
   addTurns: goalTurnsSchema.optional(),
 });
 
-/** The parts of a deleted agent go to another one (D-240). */
+/** The parts of an agent go to another one, deleted (D-240) or not. */
 export const handOverGoalSchema = z.strictObject({
-  /** The member whose agent is gone. */
+  /** The member who had them. */
   from: z.string().min(1),
   assignee: cardAssigneeSchema,
 });

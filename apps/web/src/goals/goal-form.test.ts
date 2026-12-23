@@ -1,5 +1,5 @@
 import { expect, test } from "vitest";
-import { criterion, goalBody, titleFrom } from "./goal-fields.tsx";
+import { criterion, goalBody, titleFrom } from "./goal-form.ts";
 
 test("a goal takes its title from what is wanted", () => {
   expect(titleFrom("  Comparer trois hôtels\nÀ Séoul, en mai.")).toBe(

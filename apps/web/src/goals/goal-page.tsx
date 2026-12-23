@@ -1,184 +1,222 @@
 import type { GoalDetail, SidebarMember } from "@felis/shared";
+import { Link } from "@tanstack/react-router";
 import { type ReactNode, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { useSidebar } from "../app-views/queries.ts";
 import { MentionsProvider } from "../chat/mentions.tsx";
-import { cn } from "../lib/cn.ts";
+import { Dither, IconButton } from "../kit/bits.tsx";
+import { Segmented } from "../kit/controls.tsx";
+import { useDesktop } from "../kit/device.ts";
+import { skin } from "../kit/hue.ts";
+import { Icon } from "../kit/icon.tsx";
+import { Sheet } from "../kit/sheet.tsx";
+import { Studio } from "../kit/studio.tsx";
 import { useOrg } from "../org/org-queries.ts";
 import { errorText } from "../settings/errors.ts";
-import { Criteria, TurnsBar } from "./goal-bits.tsx";
-import { GoalCardView } from "./goal-card.tsx";
+import { GoalAct, hasAct } from "./goal-act.tsx";
+import {
+  Criteria,
+  GoalStateLabel,
+  inChargeName,
+  memberHue,
+} from "./goal-bits.tsx";
 import { GoalDeals } from "./goal-deals.tsx";
-import { GoalDone } from "./goal-done.tsx";
-import { GoalEnd } from "./goal-end.tsx";
-import { GoneAgents } from "./goal-gone.tsx";
-import { GoalHeader } from "./goal-header.tsx";
+import { GoalResult } from "./goal-done.tsx";
+import { PauseButton } from "./goal-pan.tsx";
 import { useGoal, useGoalAction } from "./goal-queries.ts";
-import { rootPart } from "./goal-state.ts";
-import { GoalTalk } from "./goal-talk.tsx";
+import { isGoing, isOver, rootPart, summaryOf } from "./goal-state.ts";
+import { StopGoal } from "./goal-stop.tsx";
+import { GoalFoot, GoalTalk } from "./goal-talk.tsx";
 import { GoalTeam } from "./goal-team.tsx";
 
-/** What is wanted, when it is reached, and the turns spent on it. */
-function Band({ goal }: { goal: GoalDetail }) {
+type Action = ReturnType<typeof useGoalAction>;
+type Props = {
+  workspaceId: string;
+  goal: GoalDetail;
+  members: readonly SidebarMember[];
+  action: Action;
+};
+
+const parts = ["team", "talk", "criteria"] as const;
+type PartName = (typeof parts)[number];
+
+/** What is wanted, who has it, and what it waits for. */
+function Top({ workspaceId, goal, members, action }: Props) {
+  const { t } = useTranslation("goals");
+  const groups = useOrg(workspaceId).data?.groups ?? [];
+  const root = rootPart(goal);
+  const name = inChargeName(
+    { groupId: goal.groupId, memberId: root.memberId },
+    members,
+    groups,
+  );
+  const done = root.status === "done";
+  return (
+    <div className="m-gtop">
+      <p className="m-gob">{root.objective}</p>
+      <p className="m-gmt">
+        {goal.groupId ? t("byTeam", { name }) : t("alone", { name })}
+      </p>
+      {hasAct(goal, members) ? (
+        <div className="m-pan m-gcd" style={skin({ h: done ? 140 : 75 })}>
+          {done ? <Dither /> : null}
+          <GoalAct {...{ workspaceId, goal, members, action }} whole={false} />
+        </div>
+      ) : null}
+    </div>
+  );
+}
+
+/** Its team, what they say, and what says it is reached: side by side, or one at a time. */
+function useParts({ goal, members, action }: Props) {
   const { t } = useTranslation("goals");
   const root = rootPart(goal);
-  return (
-    <section className="relative grid flex-none gap-x-8 gap-y-4 overflow-hidden border-b border-line px-5 py-4 max-md:max-h-[40%] max-md:overflow-y-auto md:grid-cols-[1.2fr_1fr_180px]">
-      <span
-        className={cn(
-          "fade fade-down o-15",
-          root.status === "done"
-            ? "[--fade:var(--ok)]"
-            : "[--fade:var(--accent)]",
+  const { report } = root;
+  const done = root.status === "done" && report !== null;
+  const talks = goal.messages.length > 0;
+  const heading = (text: string) => <h2 className="m-gh">{text}</h2>;
+  const content: Record<PartName, ReactNode> = {
+    team: (
+      <>
+        {heading(t("team"))}
+        <GoalTeam {...{ goal, members, action }} />
+      </>
+    ),
+    talk: (
+      <>
+        {done ? (
+          <>
+            {heading(t("result"))}
+            <GoalResult report={report} />
+          </>
+        ) : null}
+        {done && !talks ? null : (
+          <>
+            {heading(t("talk"))}
+            <GoalTalk goal={goal} members={members} />
+          </>
         )}
-      />
-      <div className="relative">
-        <span className="label">{t("objective")}</span>
-        <p className="mt-1 max-h-40 overflow-y-auto whitespace-pre-wrap [overflow-wrap:anywhere]">
-          {root.objective}
-        </p>
-      </div>
-      <div className="relative">
-        <span className="label">{t("reachedWhen")}</span>
+      </>
+    ),
+    criteria: (
+      <>
+        {heading(t("reachedWhen"))}
         <Criteria list={root.criteria} />
-      </div>
-      <div className="relative">
-        <span className="label">{t("turnsLabel")}</span>
-        <p className="num mt-0.5 mb-2 text-[26px] leading-tight">
-          {goal.turnsUsed}
-          <span className="t3 text-md"> / {goal.maxTurns}</span>
-        </p>
-        <span className="flex">
-          <TurnsBar used={goal.turnsUsed} max={goal.maxTurns} />
-        </span>
-      </div>
-    </section>
-  );
+        <p className="m-hint2 text-left!">{t("checkedBy")}</p>
+        <h2 className="m-gh mt-[22px]!">{t("deals")}</h2>
+        <GoalDeals goal={goal} members={members} />
+      </>
+    ),
+  };
+  const labels = {
+    team: t("team"),
+    talk: t(done ? "result" : "talk"),
+    criteria: t("criteriaTab"),
+  };
+  return { content, labels, done };
 }
 
-/** Why it does not go on by itself, when a human has to act. */
-function Held({ goal }: { goal: GoalDetail }) {
+function Body(props: Props) {
   const { t } = useTranslation("goals");
-  if (goal.paused !== "turns" && goal.paused !== "error") return null;
+  const desktop = useDesktop();
+  const { content, labels, done } = useParts(props);
+  const [chosen, setChosen] = useState<PartName>();
+  const shown = chosen ?? (done ? "talk" : "team");
+  if (desktop)
+    return (
+      <>
+        <Top {...props} />
+        <div className="m-g3c">
+          <section>{content.team}</section>
+          <section className={done ? undefined : "m-gdi"}>
+            {content.talk}
+          </section>
+          <section>{content.criteria}</section>
+        </div>
+      </>
+    );
   return (
-    <p
-      role="status"
-      className="flex-none border-b border-line px-5 py-2.5 text-sm [overflow-wrap:anywhere]"
-    >
-      {goal.paused === "turns"
-        ? t("heldTurns")
-        : t("heldError", { error: goal.error ?? "" })}
-    </p>
+    <div className="m-gph2">
+      <Top {...props} />
+      <Segmented
+        className="mb-4! flex!"
+        label={t("goal")}
+        value={shown}
+        options={parts.map((id) => ({ id, label: labels[id] }))}
+        onChange={setChosen}
+      />
+      {content[shown]}
+    </div>
   );
 }
 
-const tabs = ["team", "talk", "deals"] as const;
-type Tab = (typeof tabs)[number];
-
-/** Three columns side by side; on a phone, one at a time. */
-function Columns({ children }: { children: Record<Tab, ReactNode> }) {
+/** What is done to a goal more rarely, out of the way. */
+function More({ title, action }: { title: string; action: Action }) {
   const { t } = useTranslation("goals");
-  const [tab, setTab] = useState<Tab>("talk");
-  const shown = (name: Tab) => (tab === name ? "" : "max-md:hidden");
+  const [open, setOpen] = useState(false);
   return (
     <>
-      <div className="flex-none border-b border-line px-4 py-2 md:hidden">
-        <div className="seg">
-          {tabs.map((name) => (
-            <button
-              key={name}
-              type="button"
-              aria-pressed={tab === name}
-              className={tab === name ? "on" : ""}
-              onClick={() => setTab(name)}
-            >
-              {t(name)}
-            </button>
-          ))}
-        </div>
-      </div>
-      <div className="grid min-h-0 flex-1 md:grid-cols-[minmax(220px,280px)_minmax(0,1fr)_minmax(240px,320px)]">
-        <div
-          className={cn(
-            "min-h-0 overflow-y-auto p-5 md:border-r md:border-line",
-            shown("team"),
-          )}
-        >
-          {children.team}
-        </div>
-        <div className={cn("flex min-h-0 min-w-0 flex-col", shown("talk"))}>
-          {children.talk}
-        </div>
-        <div
-          className={cn(
-            "min-h-0 overflow-y-auto p-5 md:border-l md:border-line",
-            shown("deals"),
-          )}
-        >
-          {children.deals}
-        </div>
-      </div>
+      <IconButton name="gear" label={t("more")} onClick={() => setOpen(true)} />
+      {open ? (
+        <Sheet title={title} onClose={() => setOpen(false)}>
+          <p className="mb-4 text-ink-2">{t("stopText")}</p>
+          <StopGoal action={action} className="m-bt w-full" />
+        </Sheet>
+      ) : null}
     </>
   );
 }
 
-function Launched({
-  workspaceId,
-  goal,
-  members,
-}: {
-  workspaceId: string;
-  goal: GoalDetail;
-  members: readonly SidebarMember[];
-}) {
-  const groups = useOrg(workspaceId).data?.groups ?? [];
-  const action = useGoalAction(workspaceId, goal.id);
+function Actions({ goal, action }: Props) {
+  const desktop = useDesktop();
+  const root = rootPart(goal);
+  const held = goal.paused === "turns" || goal.paused === "error";
+  // Over, its own card says how it ended and how to ask for more.
+  if (isOver(root.status)) return null;
+  const steered = goal.mayManage && isGoing(root.status);
   return (
-    <div className="flex min-h-0 flex-1 flex-col">
-      <GoalHeader workspaceId={workspaceId} goal={goal} action={action} />
-      {action.error ? (
-        <p role="alert" className="px-5 py-2 text-[13px] text-danger">
-          {errorText(action.error)}
-        </p>
+    <>
+      {desktop ? (
+        <GoalStateLabel goal={summaryOf(goal)} mine={goal.mayManage} />
       ) : null}
-      {rootPart(goal).status === "done" ? (
-        <GoalDone
-          workspaceId={workspaceId}
-          goal={goal}
-          members={members}
-          groups={groups}
+      {steered && !held ? (
+        <PauseButton
+          title={root.title}
+          paused={goal.paused !== null}
           action={action}
+          className="m-bt"
         />
-      ) : (
-        <>
-          <Band goal={goal} />
-          <Held goal={goal} />
-          <GoneAgents
-            goal={goal}
-            members={members}
-            groups={groups}
-            action={action}
-          />
-          <Columns>
-            {{
-              team: <GoalTeam goal={goal} members={members} groups={groups} />,
-              talk: (
-                <>
-                  <GoalEnd workspaceId={workspaceId} goal={goal} />
-                  <GoalTalk
-                    workspaceId={workspaceId}
-                    goal={goal}
-                    members={members}
-                    action={action}
-                  />
-                </>
-              ),
-              deals: <GoalDeals goal={goal} members={members} />,
-            }}
-          </Columns>
-        </>
-      )}
-    </div>
+      ) : null}
+      {steered ? <More title={root.title} action={action} /> : null}
+    </>
+  );
+}
+
+function OpenGoal(props: Omit<Props, "action">) {
+  const { workspaceId, goal, members } = props;
+  const { t } = useTranslation("goals");
+  const action = useGoalAction(workspaceId, goal.id);
+  const root = rootPart(goal);
+  const all = { ...props, action };
+  return (
+    <Studio
+      hue={memberHue(members.find((one) => one.id === root.memberId))}
+      back={
+        <Link
+          to="/w/$workspaceId/tasks"
+          params={{ workspaceId }}
+          aria-label={t("back")}
+          className="m-round"
+        >
+          <Icon name="back" />
+        </Link>
+      }
+      title={root.title}
+      actions={<Actions {...all} />}
+      foot={<GoalFoot {...{ goal, members, action }} />}
+    >
+      <Body {...all} />
+    </Studio>
   );
 }
 
@@ -196,32 +234,14 @@ export function GoalPage({
   const groups = useOrg(workspaceId).data?.groups;
   if (!goal) {
     return (
-      <p role={error ? "alert" : undefined} className="t3 p-7 text-sm">
+      <p role={error ? "alert" : undefined} className="m-emp p-7">
         {error ? errorText(error) : t("loading")}
       </p>
     );
   }
-  const root = rootPart(goal);
-  const waiting = ["proposed", "approval", "refused"].includes(root.status);
-  const { title, objective, criteria } = root;
   return (
     <MentionsProvider value={{ members, workspaceId, groups }}>
-      {waiting ? (
-        <div className="mx-auto w-full max-w-2xl overflow-y-auto p-5">
-          <GoalCardView
-            workspaceId={workspaceId}
-            card={{
-              kind: "goal",
-              goalId,
-              title,
-              objective,
-              criteria: criteria.map((one) => one.text),
-            }}
-          />
-        </div>
-      ) : (
-        <Launched workspaceId={workspaceId} goal={goal} members={members} />
-      )}
+      <OpenGoal workspaceId={workspaceId} goal={goal} members={members} />
     </MentionsProvider>
   );
 }

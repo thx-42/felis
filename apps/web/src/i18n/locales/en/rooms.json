@@ -62,7 +62,6 @@
   },
   "memberRow": {
     "actions": "Actions for {{name}}",
-    "editAgent": "Edit agent",
     "dm": "Direct message",
     "screen": "Show its screen",
     "profile": "View profile",
@@ -121,21 +120,13 @@
   },
   "board": {
     "title": "Tasks",
-    "cardCount_one": "{{count}} card",
-    "cardCount_many": "{{count}} cards",
-    "cardCount_other": "{{count}} cards",
-    "showArchived": "Archived",
-    "showBoard": "Board",
+    "showArchived": "Archived tasks",
     "archivedEmpty": "No archived cards.",
     "restore": "Restore",
-    "addColumn": "+ Column",
+    "addColumn": "Add a column",
     "newColumn": "Column name",
-    "addCard": "+ Add a card",
-    "addCardPlaceholder": "Card title",
     "column": {
-      "actions": "Actions for the column \"{{name}}\"",
       "drag": "Move the column \"{{name}}\"",
-      "rename": "Rename and describe",
       "delete": "Delete the column"
     },
     "card": {
@@ -145,33 +136,23 @@
       "commentCount_many": "{{count}} comments",
       "commentCount_other": "{{count}} comments",
       "panel": "Card details",
-      "close": "Close the details",
       "loading": "Opening the card…",
       "title": "Title",
       "column": "Column",
       "assignees": {
-        "title": "Assignees",
-        "empty": "Nobody yet.",
-        "remove": "Remove {{name}}",
-        "assign": "+ Assign",
-        "teams": "Teams",
+        "title": "Given to",
         "teamHint": "the chief shares out the work",
-        "members": "Members",
-        "team": "team"
+        "team": "team",
+        "others": "{{count}} more"
       },
       "description": {
-        "title": "Description",
-        "empty": "No description yet. Write what to do, with a checklist if needed:",
-        "example": "- [ ] a step to do\n- [x] a step done",
-        "progress": "{{done}}/{{total}}",
         "edit": "Edit",
         "label": "Markdown description",
         "save": "Save",
         "cancel": "Cancel"
       },
       "activity": {
-        "title": "Activity and comments",
-        "empty": "Nothing yet.",
+        "title": "Comments",
         "someone": "someone",
         "created": "{{name}} created the card",
         "moved": "{{name}} moved the card from “{{from}}” to “{{to}}”",
@@ -182,13 +163,14 @@
       },
       "comment": {
         "label": "Comment",
-        "placeholder": "Write a comment (Markdown)",
-        "send": "Send",
-        "hint": "⌘/Ctrl + Enter to send"
+        "placeholder": "Reply",
+        "send": "Send"
       },
       "archive": "Archive",
       "delete": "Delete",
-      "confirmDelete": "Confirm deletion"
+      "confirmDelete": "Confirm deletion",
+      "steps": "Steps",
+      "addStep": "Add a step"
     },
     "editColumn": {
       "title": "Rename and describe",
@@ -206,22 +188,27 @@
       "submit": "Delete"
     },
     "boards": {
-      "switch": "Board shown: {{name}}. Switch board",
-      "new": "+ New board",
+      "new": "New board",
       "newTitle": "New board",
       "create": "Create the board",
       "name": "Board name",
-      "renameItem": "Rename “{{name}}”",
       "renameTitle": "Rename the board",
       "rename": "Rename",
-      "deleteItem": "Delete “{{name}}”",
       "lastBoard": "The last board can't be deleted",
       "deleteTitle": "Delete “{{name}}”?",
       "deleteHelp_one": "Its columns and its card will be deleted. This can't be undone.",
       "deleteHelp_many": "Its columns and its {{count}} cards will be deleted. This can't be undone.",
       "deleteHelp_other": "Its columns and its {{count}} cards will be deleted. This can't be undone.",
-      "delete": "Delete"
-    }
+      "delete": "Delete",
+      "label": "Boards",
+      "settings": "Set up",
+      "settingsTitle": "This board"
+    },
+    "add": "Add something to do",
+    "addIn": "Add to {{name}}",
+    "addSend": "Add",
+    "columns": "Columns",
+    "noDescription": "Tell the agents what goes there"
   },
   "unnamed": "untitled",
   "entries": {
@@ -250,13 +237,8 @@
   "roomRow": {
     "actions": "Room actions: {{name}}"
   },
-  "workspacePicker": {
-    "label": "Workspace"
-  },
   "heading": {
-    "dm": "Direct message",
-    "threadOf": "Session in {{name}}",
-    "threadWith": "Session with {{name}}"
+    "dm": "Direct message"
   },
   "thread": {
     "notFound": "This thread cannot be found. It may have been deleted.",

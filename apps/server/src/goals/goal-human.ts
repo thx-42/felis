@@ -6,7 +6,6 @@ import {
 import { eq } from "drizzle-orm";
 import { changeAgentFile } from "../agents/change-agent-file.ts";
 import { mayAnswer } from "../agents/personal-guard.ts";
-import { retired } from "../agents/retired.ts";
 import { handleOfMember } from "../board/board-tool-people.ts";
 import type { Database } from "../db/database.ts";
 import { agent, member } from "../db/schema.ts";
@@ -28,7 +27,7 @@ import { mayWake, namedIn, openGoalOnCard, sayToTeam } from "./goal-store.ts";
 
 const notNow = () => new AppError("INVALID_REQUEST", "goals:errors.notNow");
 
-/** Who takes over the parts of an agent that is no longer there (D-240). */
+/** Who takes over an agent's parts: it is no longer there (D-240), or a human prefers another. */
 export function successor(
   db: Database,
   row: GoalRow,
@@ -38,8 +37,9 @@ export function successor(
   const left = treeOf(db, row.id).some(
     (one) => one.ownerMemberId === input.from && !isClosed(one),
   );
-  if (!isLaunched(row) || !left || !retired(db, input.from)) throw notNow();
+  if (!isLaunched(row) || !left) throw notNow();
   const to = inChargeOf(db, row.workspaceId, input.assignee);
+  if (to.memberId === input.from) throw notNow();
   if (!mayAnswer(db, to.memberId, userId)) {
     throw new AppError("AGENT_OWNER_ONLY", "goals:errors.ownerOnly");
   }

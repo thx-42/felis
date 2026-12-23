@@ -62,7 +62,6 @@
   },
   "memberRow": {
     "actions": "Actions de {{name}}",
-    "editAgent": "Modifier l’agent",
     "dm": "Message privé",
     "screen": "Voir son écran",
     "profile": "Voir le profil",
@@ -121,21 +120,13 @@
   },
   "board": {
     "title": "Tâches",
-    "cardCount_one": "{{count}} carte",
-    "cardCount_many": "{{count}} cartes",
-    "cardCount_other": "{{count}} cartes",
-    "showArchived": "Archivées",
-    "showBoard": "Tableau",
+    "showArchived": "Tâches archivées",
     "archivedEmpty": "Aucune carte archivée.",
     "restore": "Restaurer",
-    "addColumn": "+ Colonne",
+    "addColumn": "Ajouter une colonne",
     "newColumn": "Nom de la colonne",
-    "addCard": "+ Ajouter une carte",
-    "addCardPlaceholder": "Titre de la carte",
     "column": {
-      "actions": "Actions de la colonne « {{name}} »",
       "drag": "Déplacer la colonne « {{name}} »",
-      "rename": "Renommer et décrire",
       "delete": "Supprimer la colonne"
     },
     "card": {
@@ -145,33 +136,23 @@
       "commentCount_many": "{{count}} commentaires",
       "commentCount_other": "{{count}} commentaires",
       "panel": "Détail de la carte",
-      "close": "Fermer le détail",
       "loading": "Ouverture de la carte…",
       "title": "Titre",
       "column": "Colonne",
       "assignees": {
-        "title": "Assignés",
-        "empty": "Personne pour l’instant.",
-        "remove": "Retirer {{name}}",
-        "assign": "+ Assigner",
-        "teams": "Équipes",
+        "title": "Confié à",
         "teamHint": "le chef répartit le travail",
-        "members": "Membres",
-        "team": "équipe"
+        "team": "équipe",
+        "others": "{{count}} autres"
       },
       "description": {
-        "title": "Description",
-        "empty": "Aucune description pour l’instant. Écris ce qu’il faut faire, avec une checklist si besoin :",
-        "example": "- [ ] une étape à faire\n- [x] une étape faite",
-        "progress": "{{done}}/{{total}}",
         "edit": "Modifier",
         "label": "Description Markdown",
         "save": "Enregistrer",
         "cancel": "Annuler"
       },
       "activity": {
-        "title": "Activité et commentaires",
-        "empty": "Rien pour l’instant.",
+        "title": "Commentaires",
         "someone": "quelqu’un",
         "created": "{{name}} a créé la carte",
         "moved": "{{name}} a déplacé la carte de « {{from}} » à « {{to}} »",
@@ -182,13 +163,14 @@
       },
       "comment": {
         "label": "Commentaire",
-        "placeholder": "Écrire un commentaire (Markdown)",
-        "send": "Envoyer",
-        "hint": "⌘/Ctrl + Entrée pour envoyer"
+        "placeholder": "Répondre",
+        "send": "Envoyer"
       },
       "archive": "Archiver",
       "delete": "Supprimer",
-      "confirmDelete": "Confirmer la suppression"
+      "confirmDelete": "Confirmer la suppression",
+      "steps": "Étapes",
+      "addStep": "Ajouter une étape"
     },
     "editColumn": {
       "title": "Renommer et décrire",
@@ -206,22 +188,27 @@
       "submit": "Supprimer"
     },
     "boards": {
-      "switch": "Tableau affiché : {{name}}. Changer de tableau",
-      "new": "+ Nouveau tableau",
+      "new": "Nouveau tableau",
       "newTitle": "Nouveau tableau",
       "create": "Créer le tableau",
       "name": "Nom du tableau",
-      "renameItem": "Renommer « {{name}} »",
       "renameTitle": "Renommer le tableau",
       "rename": "Renommer",
-      "deleteItem": "Supprimer « {{name}} »",
       "lastBoard": "Le dernier tableau ne se supprime pas",
       "deleteTitle": "Supprimer « {{name}} » ?",
       "deleteHelp_one": "Ses colonnes et sa carte seront supprimées. Cela ne s’annule pas.",
       "deleteHelp_many": "Ses colonnes et ses {{count}} cartes seront supprimées. Cela ne s’annule pas.",
       "deleteHelp_other": "Ses colonnes et ses {{count}} cartes seront supprimées. Cela ne s’annule pas.",
-      "delete": "Supprimer"
-    }
+      "delete": "Supprimer",
+      "label": "Tableaux",
+      "settings": "Régler",
+      "settingsTitle": "Ce tableau"
+    },
+    "add": "Ajouter une chose à faire",
+    "addIn": "Ajouter dans {{name}}",
+    "addSend": "Ajouter",
+    "columns": "Colonnes",
+    "noDescription": "Dis aux agents quoi y mettre"
   },
   "unnamed": "sans nom",
   "entries": {
@@ -250,13 +237,8 @@
   "roomRow": {
     "actions": "Actions du salon {{name}}"
   },
-  "workspacePicker": {
-    "label": "Espace de travail"
-  },
   "heading": {
-    "dm": "Message privé",
-    "threadOf": "Session de {{name}}",
-    "threadWith": "Session avec {{name}}"
+    "dm": "Message privé"
   },
   "thread": {
     "notFound": "Ce fil est introuvable. Il a peut-être été supprimé.",

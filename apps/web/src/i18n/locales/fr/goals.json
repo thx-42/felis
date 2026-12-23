@@ -5,7 +5,6 @@
   "met": "Rempli",
   "givenTo": "Confié à",
   "maxTurns": "Tours au plus",
-  "turnsLabel": "Tours",
   "turns": "{{used}}/{{max}} tours",
   "alone": "{{name}} seul",
   "launch": "Lancer",
@@ -13,7 +12,6 @@
   "refuse": "Refuser",
   "always": "Ne plus me demander pour {{name}}",
   "open": "Ouvrir",
-  "openGoal": "Ouvrir l’objectif",
   "pause": "Pause",
   "resume": "Reprendre",
   "moreTurns": "Ajouter {{count}} tours",
@@ -24,7 +22,7 @@
   "stopText": "Les agents s’arrêtent là où ils en sont. Ce qu’ils ont déjà fait reste, et tu peux demander une reprise plus tard.",
   "make": "En faire un objectif",
   "makeAgain": "En faire un nouvel objectif",
-  "makeHint": "La carte quitte les to-do et passe dans les objectifs. Un agent y travaille jusqu’au bout, sans que tu aies à le relancer.",
+  "makeHint": "La carte quitte les choses à faire. Un agent y travaille jusqu’au bout, sans que tu aies à le relancer.",
   "team": "Équipe",
   "talk": "Discussion",
   "deals": "Convenu",
@@ -33,9 +31,9 @@
   "talkEmpty": "Rien pour l’instant. Ce que les agents se disent pour cet objectif s’écrit ici.",
   "dealsEmpty": "Rien pour l’instant. Ce que les agents décident ensemble s’inscrit ici.",
   "dealWaits": "Attend {{names}}",
-  "dealDone": "Convenu",
+  "dealDone": "Tous d’accord",
   "dealDecided": "Décidé par {{name}}",
-  "say": "Écrire à l’équipe",
+  "say": "Écrire à l’équipe…",
   "send": "Envoyer",
   "doneIn_one": "Objectif atteint en {{count}} tour",
   "doneIn_other": "Objectif atteint en {{count}} tours",
@@ -73,7 +71,8 @@
     "label": "{{name}} a besoin de toi",
     "answer": "Ta réponse",
     "send": "Répondre",
-    "others": "{{name}} attend la réponse de la personne qui a lancé cet objectif."
+    "others": "{{name}} attend la réponse de la personne qui a lancé cet objectif.",
+    "other": "Autre réponse"
   },
   "form": {
     "title": "Titre",
@@ -85,7 +84,13 @@
     "choose": "Choisir un agent ou un groupe",
     "suggest": "Proposer les critères",
     "suggesting": "L’agent réfléchit…",
-    "wanted": "Qu’est-ce que tu veux obtenir ?"
+    "wanted": "Qu’est-ce que tu veux obtenir ?",
+    "wantedLabel": "Ce que tu veux obtenir",
+    "example": "Trouver un hôtel à Lisbonne pour mai",
+    "someone": "Quelqu’un",
+    "phrase_one": "<who>{{who}}</who> y travaille en <turns>{{count}} tour</turns> au plus.",
+    "phrase_other": "<who>{{who}}</who> y travaille en <turns>{{count}} tours</turns> au plus.",
+    "phrase_many": "<who>{{who}}</who> y travaille en <turns>{{count}} tours</turns> au plus."
   },
   "new": "Nouvel objectif",
   "see": "Voir",
@@ -94,13 +99,13 @@
   "resumeGoal": "Reprendre « {{title}} »",
   "waiting_one": "{{count}} objectif a besoin de toi",
   "waiting_other": "{{count}} objectifs ont besoin de toi",
-  "criteria_one": "{{met}}/{{count}} critère",
-  "criteria_other": "{{met}}/{{count}} critères",
+  "criteria_one": "{{met}} critère sur {{count}}",
+  "criteria_other": "{{met}} critères sur {{count}}",
   "upTo_one": "{{count}} tour au plus",
   "upTo_other": "{{count}} tours au plus",
   "views": {
     "goals": "Objectifs",
-    "todo": "To-do"
+    "todo": "À faire"
   },
   "sections": {
     "needs": "Besoin de toi",
@@ -113,5 +118,20 @@
   },
   "effort": "Effort",
   "turnsOf_one": "{{used}} tour sur {{max}}",
-  "turnsOf_other": "{{used}} tours sur {{max}}"
+  "turnsOf_other": "{{used}} tours sur {{max}}",
+  "page": "Objectifs et choses à faire",
+  "you": "Toi",
+  "result": "Résultat",
+  "criteriaTab": "Critères",
+  "checkedBy": "Un autre modèle vérifie chaque critère avant de dire l’objectif atteint.",
+  "byTeam": "Équipe {{name}}",
+  "sayTo": "Écrire à {{name}}…",
+  "hand": "Confier à un autre",
+  "handTitle": "Qui reprend ?",
+  "goOn": "Continuer",
+  "setMine": "{{name}} s’est fixé cet objectif et attend ton accord.",
+  "setBy": "{{name}} attend un accord avant de commencer.",
+  "wasRefused": "Refusé. {{name}} ne le commencera pas.",
+  "reopenExample": "Il manque la facture d’eau",
+  "criteria_many": "{{met}} critères sur {{count}}"
 }

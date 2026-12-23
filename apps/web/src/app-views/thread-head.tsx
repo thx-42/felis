@@ -1,14 +1,11 @@
 import { Link } from "@tanstack/react-router";
 import { type ReactNode, useState } from "react";
 import { useTranslation } from "react-i18next";
-import { AgentLink } from "../dms/agent-link.tsx";
 import { useDms } from "../dms/queries.ts";
 import { totalUnread } from "../dms/unread.ts";
-import { UnreadDot } from "../dms/unread-dot.tsx";
 import { useDesktop } from "../kit/device.ts";
 import { Icon } from "../kit/icon.tsx";
-import { Face } from "../shell/faces.tsx";
-import { useMainAgent } from "../shell/use-main-agent.ts";
+import { MainAgentFace } from "../shell/main-agent-face.tsx";
 
 /** Back to the list, on a phone, with what waits there. */
 export function BackLink({
@@ -38,23 +35,6 @@ export function BackLink({
     >
       {inside}
     </Link>
-  );
-}
-
-/** One's main agent, always a tap away on a phone. */
-function MainAgent({ here }: { here: string | undefined }) {
-  const { t } = useTranslation("shell");
-  const main = useMainAgent();
-  if (main === undefined || main.agent.id === here) return null;
-  return (
-    <AgentLink
-      entry={main}
-      className="m-mnb"
-      label={t("dock.main", { name: main.agent.name })}
-    >
-      <Face who={main.agent} size={36} />
-      <UnreadDot count={main.dm?.unread ?? 0} />
-    </AgentLink>
   );
 }
 
@@ -121,7 +101,7 @@ export function ThreadHead({
             <Icon name="info" />
           </button>
         ) : (
-          <MainAgent here={agentId} />
+          <MainAgentFace here={agentId} />
         )}
       </header>
       {open ? info(() => setOpen(false)) : null}

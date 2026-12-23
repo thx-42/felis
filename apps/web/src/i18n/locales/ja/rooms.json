@@ -62,7 +62,6 @@
   },
   "memberRow": {
     "actions": "{{name}} の操作",
-    "editAgent": "エージェントを編集",
     "dm": "ダイレクトメッセージ",
     "screen": "画面を表示",
     "profile": "プロフィールを表示",
@@ -121,21 +120,13 @@
   },
   "board": {
     "title": "タスク",
-    "cardCount_one": "{{count}}件のカード",
-    "cardCount_many": "{{count}}件のカード",
-    "cardCount_other": "{{count}}件のカード",
-    "showArchived": "アーカイブ済み",
-    "showBoard": "ボード",
+    "showArchived": "アーカイブしたタスク",
     "archivedEmpty": "アーカイブされたカードはありません。",
     "restore": "復元",
-    "addColumn": "+ 列を追加",
+    "addColumn": "列を追加",
     "newColumn": "列名",
-    "addCard": "+ カードを追加",
-    "addCardPlaceholder": "カードのタイトル",
     "column": {
-      "actions": "列「{{name}}」の操作",
       "drag": "列「{{name}}」を移動",
-      "rename": "名前と説明を変更",
       "delete": "列を削除"
     },
     "card": {
@@ -145,33 +136,23 @@
       "commentCount_many": "{{count}}件のコメント",
       "commentCount_other": "{{count}}件のコメント",
       "panel": "カードの詳細",
-      "close": "詳細を閉じる",
       "loading": "カードを開いています…",
       "title": "タイトル",
       "column": "列",
       "assignees": {
-        "title": "担当者",
-        "empty": "まだ誰もいません。",
-        "remove": "{{name}} を外す",
-        "assign": "+ 割り当て",
-        "teams": "チーム",
+        "title": "担当",
         "teamHint": "チーフが作業を割り振ります",
-        "members": "メンバー",
-        "team": "チーム"
+        "team": "チーム",
+        "others": "ほか{{count}}件"
       },
       "description": {
-        "title": "説明",
-        "empty": "説明はまだありません。やることを書いてください。必要ならチェックリストも使えます：",
-        "example": "- [ ] やること\n- [x] 終わったこと",
-        "progress": "{{done}}/{{total}}",
         "edit": "編集",
         "label": "Markdown の説明",
         "save": "保存",
         "cancel": "キャンセル"
       },
       "activity": {
-        "title": "アクティビティとコメント",
-        "empty": "まだ何もありません。",
+        "title": "コメント",
         "someone": "誰か",
         "created": "{{name}} がカードを作成しました",
         "moved": "{{name}} がカードを「{{from}}」から「{{to}}」へ移動しました",
@@ -182,13 +163,14 @@
       },
       "comment": {
         "label": "コメント",
-        "placeholder": "コメントを書く（Markdown）",
-        "send": "送信",
-        "hint": "⌘/Ctrl + Enter で送信"
+        "placeholder": "返信",
+        "send": "送信"
       },
       "archive": "アーカイブ",
       "delete": "削除",
-      "confirmDelete": "削除を確定"
+      "confirmDelete": "削除を確定",
+      "steps": "手順",
+      "addStep": "手順を追加"
     },
     "editColumn": {
       "title": "名前と説明を変更",
@@ -206,22 +188,27 @@
       "submit": "削除"
     },
     "boards": {
-      "switch": "表示中のボード：{{name}}。ボードを切り替え",
-      "new": "+ 新しいボード",
+      "new": "新しいボード",
       "newTitle": "新しいボード",
       "create": "ボードを作成",
       "name": "ボード名",
-      "renameItem": "「{{name}}」の名前を変更",
       "renameTitle": "ボードの名前を変更",
       "rename": "名前を変更",
-      "deleteItem": "「{{name}}」を削除",
       "lastBoard": "最後のボードは削除できません",
       "deleteTitle": "「{{name}}」を削除しますか？",
       "deleteHelp_one": "その列とカードが削除されます。この操作は元に戻せません。",
       "deleteHelp_many": "その列と {{count}} 枚のカードが削除されます。この操作は元に戻せません。",
       "deleteHelp_other": "その列と {{count}} 枚のカードが削除されます。この操作は元に戻せません。",
-      "delete": "削除"
-    }
+      "delete": "削除",
+      "label": "ボード",
+      "settings": "設定",
+      "settingsTitle": "このボード"
+    },
+    "add": "やることを追加",
+    "addIn": "{{name}}に追加",
+    "addSend": "追加",
+    "columns": "列",
+    "noDescription": "何を入れるかエージェントに伝える"
   },
   "unnamed": "無題",
   "entries": {
@@ -250,13 +237,8 @@
   "roomRow": {
     "actions": "ルームの操作：{{name}}"
   },
-  "workspacePicker": {
-    "label": "ワークスペース"
-  },
   "heading": {
-    "dm": "ダイレクトメッセージ",
-    "threadOf": "{{name}} のセッション",
-    "threadWith": "{{name}} とのセッション"
+    "dm": "ダイレクトメッセージ"
   },
   "thread": {
     "notFound": "このスレッドは見つかりません。削除された可能性があります。",

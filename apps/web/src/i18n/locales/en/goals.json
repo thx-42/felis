@@ -5,7 +5,6 @@
   "met": "Met",
   "givenTo": "Given to",
   "maxTurns": "Max turns",
-  "turnsLabel": "Turns",
   "turns": "{{used}}/{{max}} turns",
   "alone": "{{name}} alone",
   "launch": "Launch",
@@ -13,7 +12,6 @@
   "refuse": "Decline",
   "always": "Do not ask me again for {{name}}",
   "open": "Open",
-  "openGoal": "Open the goal",
   "pause": "Pause",
   "resume": "Resume",
   "moreTurns": "Add {{count}} turns",
@@ -24,7 +22,7 @@
   "stopText": "The agents stop where they are. What they have already done stays, and you can ask for a restart later.",
   "make": "Turn it into a goal",
   "makeAgain": "Turn it into a new goal",
-  "makeHint": "The card leaves the to-do and moves to the goals. An agent works on it to the end, without you having to relaunch it.",
+  "makeHint": "The card leaves your things to do. An agent works on it to the end, without you having to chase it.",
   "team": "Team",
   "talk": "Discussion",
   "deals": "Agreed",
@@ -33,9 +31,9 @@
   "talkEmpty": "Nothing yet. What the agents say to each other about this goal is written here.",
   "dealsEmpty": "Nothing yet. What the agents decide together is written here.",
   "dealWaits": "Waiting for {{names}}",
-  "dealDone": "Agreed",
+  "dealDone": "All agreed",
   "dealDecided": "Decided by {{name}}",
-  "say": "Write to the team",
+  "say": "Write to the team…",
   "send": "Send",
   "doneIn_one": "Goal reached in {{count}} turn",
   "doneIn_other": "Goal reached in {{count}} turns",
@@ -73,7 +71,8 @@
     "label": "{{name}} needs you",
     "answer": "Your answer",
     "send": "Answer",
-    "others": "{{name}} is waiting for an answer from the person who launched this goal."
+    "others": "{{name}} is waiting for an answer from the person who launched this goal.",
+    "other": "Another answer"
   },
   "form": {
     "title": "Title",
@@ -85,7 +84,12 @@
     "choose": "Choose an agent or a group",
     "suggest": "Suggest the criteria",
     "suggesting": "The agent is thinking…",
-    "wanted": "What do you want to achieve?"
+    "wanted": "What do you want to achieve?",
+    "wantedLabel": "What you want to get",
+    "example": "Find a hotel in Lisbon for May",
+    "someone": "Someone",
+    "phrase_one": "<who>{{who}}</who> works on it for <turns>{{count}} turn</turns> at most.",
+    "phrase_other": "<who>{{who}}</who> works on it for <turns>{{count}} turns</turns> at most."
   },
   "new": "New goal",
   "see": "View",
@@ -94,13 +98,13 @@
   "resumeGoal": "Resume “{{title}}”",
   "waiting_one": "{{count}} goal needs you",
   "waiting_other": "{{count}} goals need you",
-  "criteria_one": "{{met}}/{{count}} criterion",
-  "criteria_other": "{{met}}/{{count}} criteria",
+  "criteria_one": "{{met}} of {{count}} criterion",
+  "criteria_other": "{{met}} of {{count}} criteria",
   "upTo_one": "{{count}} turn at most",
   "upTo_other": "{{count}} turns at most",
   "views": {
     "goals": "Goals",
-    "todo": "To-do"
+    "todo": "To do"
   },
   "sections": {
     "needs": "Needs you",
@@ -113,5 +117,19 @@
   },
   "effort": "Effort",
   "turnsOf_one": "{{used}} of {{max}} turn",
-  "turnsOf_other": "{{used}} of {{max}} turns"
+  "turnsOf_other": "{{used}} of {{max}} turns",
+  "page": "Goals and things to do",
+  "you": "You",
+  "result": "Result",
+  "criteriaTab": "Criteria",
+  "checkedBy": "Another model checks every criterion before calling the goal reached.",
+  "byTeam": "Team {{name}}",
+  "sayTo": "Write to {{name}}…",
+  "hand": "Give to someone else",
+  "handTitle": "Who takes over?",
+  "goOn": "Keep going",
+  "setMine": "{{name}} set this goal and waits for your go-ahead.",
+  "setBy": "{{name}} waits for a go-ahead before starting.",
+  "wasRefused": "Refused. {{name}} will not start it.",
+  "reopenExample": "The water bill is missing"
 }

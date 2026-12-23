@@ -3,24 +3,11 @@ import { defaultGoalTurns } from "@felis/shared";
 import { useState } from "react";
 import { useTranslation } from "react-i18next";
 import { FormDialog } from "../app-views/form-dialog.tsx";
-import { useSidebar } from "../app-views/queries.ts";
-import { useOrg } from "../org/org-queries.ts";
-import {
-  assigneeOf,
-  criterion,
-  GoalFields,
-  type GoalForm,
-  goalBody,
-  inChargeOptions,
-} from "./goal-fields.tsx";
+import { GoalFields } from "./goal-fields.tsx";
+import { criterion, type GoalForm, goalBody } from "./goal-form.ts";
+import { assigneeOf, inChargeOf, useGoalPeople } from "./goal-people.tsx";
 import { useCreateGoal, useDraftGoal, useGoalAction } from "./goal-queries.ts";
 import { rootPart } from "./goal-state.ts";
-
-function usePeople(workspaceId: string) {
-  const members = useSidebar(workspaceId).data?.members ?? [];
-  const groups = useOrg(workspaceId).data?.groups ?? [];
-  return { groups, options: inChargeOptions(members, groups) };
-}
 
 /** Changes a goal before it is launched. */
 export function EditGoalDialog({
@@ -33,7 +20,7 @@ export function EditGoalDialog({
   onClose: () => void;
 }) {
   const { t } = useTranslation("goals");
-  const { options } = usePeople(workspaceId);
+  const { options } = useGoalPeople(workspaceId);
   const action = useGoalAction(workspaceId, goal.id);
   const part = rootPart(goal);
   const [form, setForm] = useState<GoalForm>(() => ({
@@ -41,14 +28,12 @@ export function EditGoalDialog({
     objective: part.objective,
     criteria: part.criteria.map((one) => criterion(one.text)),
     maxTurns: goal.maxTurns,
-    inCharge: goal.groupId
-      ? `group:${goal.groupId}`
-      : `member:${part.memberId}`,
+    inCharge: inChargeOf(goal),
   }));
   const body = goalBody(form);
   return (
     <FormDialog
-      large
+      single
       title={t("form.edit")}
       submitLabel={t("form.save")}
       canSubmit={body !== undefined}
@@ -68,7 +53,7 @@ export function EditGoalDialog({
   );
 }
 
-/** The first agent or group already on the card takes the goal. */
+/** The first agent or group already on the card takes the goal, else the first agent. */
 function firstInCharge(
   card: CardDetail | undefined,
   options: { id: string }[],
@@ -76,7 +61,11 @@ function firstInCharge(
   const keys = (card?.assignees ?? []).map((one) =>
     one.kind === "group" ? `group:${one.groupId}` : `member:${one.memberId}`,
   );
-  return keys.find((key) => options.some((one) => one.id === key)) ?? "";
+  return (
+    keys.find((key) => options.some((one) => one.id === key)) ??
+    options[0]?.id ??
+    ""
+  );
 }
 
 /**
@@ -95,7 +84,7 @@ export function NewGoalDialog({
   onClose: () => void;
 }) {
   const { t } = useTranslation("goals");
-  const { groups, options } = usePeople(workspaceId);
+  const { groups, options } = useGoalPeople(workspaceId);
   const draft = useDraftGoal(workspaceId);
   const create = useCreateGoal(workspaceId);
   const [form, setForm] = useState<GoalForm>(() => ({
@@ -129,7 +118,7 @@ export function NewGoalDialog({
   };
   return (
     <FormDialog
-      large
+      single
       title={t(card ? "make" : "new")}
       submitLabel={t("launch")}
       canSubmit={body !== undefined && !draft.isPending}
@@ -137,16 +126,6 @@ export function NewGoalDialog({
         isPending: create.isPending,
         error: create.error ?? draft.error,
       }}
-      extra={
-        <button
-          type="button"
-          className="btn"
-          disabled={!agentMemberId || !form.objective.trim() || draft.isPending}
-          onClick={suggest}
-        >
-          {t(draft.isPending ? "form.suggesting" : "form.suggest")}
-        </button>
-      }
       onSubmit={() =>
         body &&
         create.mutate(
@@ -164,6 +143,11 @@ export function NewGoalDialog({
       <GoalFields
         form={form}
         options={options}
+        suggest={{
+          pending: draft.isPending,
+          disabled: !agentMemberId || !form.objective.trim(),
+          run: suggest,
+        }}
         onChange={(patch) => setForm((now) => ({ ...now, ...patch }))}
       />
     </FormDialog>

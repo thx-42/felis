@@ -3,6 +3,7 @@ import { useState } from "react";
 import { useTranslation } from "react-i18next";
 import { FormDialog, NameField } from "../app-views/form-dialog.tsx";
 import { errorText } from "../settings/errors.ts";
+import { Button } from "../ui/button.tsx";
 import { Select } from "../ui/select.tsx";
 import { useChangeColumn } from "./board-queries.ts";
 
@@ -10,10 +11,12 @@ import { useChangeColumn } from "./board-queries.ts";
 export function ColumnEditDialog({
   workspaceId,
   column,
+  onDelete,
   onClose,
 }: {
   workspaceId: string;
   column: BoardColumn;
+  onDelete: () => void;
   onClose: () => void;
 }) {
   const { t } = useTranslation("rooms");
@@ -23,7 +26,11 @@ export function ColumnEditDialog({
   const canSubmit = name.trim().length > 0 && description.length <= 500;
   return (
     <FormDialog
-      wide
+      extra={
+        <Button variant="danger" onClick={onDelete}>
+          {t("board.column.delete")}
+        </Button>
+      }
       title={t("board.editColumn.title")}
       submitLabel={t("board.editColumn.submit")}
       canSubmit={canSubmit}

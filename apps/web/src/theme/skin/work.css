@@ -1,0 +1,169 @@
+/* Goals and things to do: what the mockup leaves to the app. */
+@layer components {
+  .m-d .m-dev:has(> .m-main > .m-old > .m-stu) {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .m-dev:has(> .m-main > .m-old > .m-stu) :is(.m-side, .m-dock) {
+    display: none;
+  }
+  .m-sth h1 {
+    margin: 0;
+    font: inherit;
+  }
+  a.m-round,
+  a.m-gtp,
+  a.m-gnew {
+    color: inherit;
+    text-decoration: none;
+  }
+  .m-gnew {
+    text-align: left;
+    color: var(--ink-3);
+    margin-bottom: 14px;
+  }
+  .m-gcr > .m-met i {
+    background: var(--ok);
+    box-shadow: none;
+    color: var(--bg);
+  }
+  .m-gcr span {
+    min-width: 0;
+    overflow-wrap: anywhere;
+  }
+  .m-gcd .m-gcr {
+    margin: 12px 0;
+    font-size: 15px;
+  }
+  .m-gdl.m-agreed .m-flx {
+    color: var(--ok);
+  }
+  .m-goal-said {
+    color: var(--ink-2);
+    font-size: 15px;
+    white-space: pre-wrap;
+    overflow-wrap: anywhere;
+  }
+  .m-gcd .m-askb {
+    margin-top: 10px;
+  }
+  .m-gq p {
+    color: inherit;
+    font-size: inherit;
+  }
+  .m-gq .streamdown {
+    font-size: inherit;
+    line-height: inherit;
+  }
+  .m-gq > :last-child {
+    min-width: 0;
+    flex: 1;
+  }
+  /* The turns of a goal, over the field that speaks to its agents. */
+  .m-turns {
+    display: flex;
+    gap: 4px;
+    height: 26px;
+  }
+  .m-turns i {
+    flex: 1;
+    min-width: 1px;
+    border-bottom: 2px solid var(--line-2);
+    background: linear-gradient(var(--line-2) 0 0) 0 100% / 100% 5px no-repeat;
+  }
+  .m-turns .m-f {
+    background:
+      repeating-linear-gradient(0deg, transparent 0 5px, var(--bg) 5px 7px),
+      repeating-linear-gradient(
+        90deg,
+        oklch(0.7 0.13 var(--h) / 0.65) 0 5px,
+        transparent 5px 7px
+      );
+  }
+  .m-turns .m-now {
+    border-color: var(--accent);
+  }
+  .m-gm {
+    overflow-wrap: anywhere;
+  }
+  .m-gm > span {
+    min-width: 0;
+  }
+  .m-gob {
+    max-height: 7.8em;
+    overflow-y: auto;
+    white-space: pre-wrap;
+    overflow-wrap: anywhere;
+  }
+  .m-gph2 .m-gms {
+    overflow: visible;
+  }
+
+  /* The board: columns that keep a readable width, however many. */
+  .m-d .m-bd {
+    grid-auto-columns: minmax(210px, 1fr);
+    align-items: start;
+    padding-bottom: 8px;
+  }
+  .m-bd h3 {
+    align-items: center;
+    gap: 6px;
+    margin: 0;
+  }
+  .m-bd h3 > .m-badd {
+    display: grid;
+    place-items: center;
+    width: 24px;
+    height: 24px;
+    border-radius: 7px;
+    color: var(--ink-3);
+    opacity: 0;
+  }
+  .m-badd svg {
+    width: 16px;
+    height: 16px;
+  }
+  .m-bcol:hover .m-badd,
+  .m-badd:focus-visible,
+  .m-p .m-bd h3 > .m-badd {
+    opacity: 1;
+  }
+  .m-bcol {
+    min-width: 0;
+  }
+  .m-askb > svg.m-i {
+    width: 20px;
+    height: 20px;
+  }
+  .m-askb textarea {
+    flex: 1;
+    min-width: 0;
+    max-height: 180px;
+    padding: 11px 0;
+    border: 0;
+    outline: 0;
+    background: none;
+    font: inherit;
+    font-size: 16px;
+    line-height: 22px;
+    color: var(--ink);
+    resize: none;
+    field-sizing: content;
+  }
+  .m-titled {
+    display: block;
+    width: 100%;
+    padding: 0;
+    border: 0;
+    outline: 0;
+    background: none;
+    font: inherit;
+    letter-spacing: inherit;
+    color: inherit;
+    resize: none;
+    field-sizing: content;
+  }
+  .m-tdp .m-pan.m-gcd,
+  .m-tdp > .m-box:has(> .m-row > .m-ic) {
+    margin: 16px 0 0;
+  }
+}

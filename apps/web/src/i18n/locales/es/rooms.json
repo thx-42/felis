@@ -62,7 +62,6 @@
   },
   "memberRow": {
     "actions": "Acciones de {{name}}",
-    "editAgent": "Editar agente",
     "dm": "Mensaje directo",
     "screen": "Mostrar su pantalla",
     "profile": "Ver perfil",
@@ -121,21 +120,13 @@
   },
   "board": {
     "title": "Tareas",
-    "cardCount_one": "{{count}} tarjeta",
-    "cardCount_many": "{{count}} tarjetas",
-    "cardCount_other": "{{count}} tarjetas",
-    "showArchived": "Archivadas",
-    "showBoard": "Tablero",
+    "showArchived": "Tareas archivadas",
     "archivedEmpty": "No hay tarjetas archivadas.",
     "restore": "Restaurar",
-    "addColumn": "+ Columna",
+    "addColumn": "Añadir una columna",
     "newColumn": "Nombre de la columna",
-    "addCard": "+ Agregar una tarjeta",
-    "addCardPlaceholder": "Título de la tarjeta",
     "column": {
-      "actions": "Acciones de la columna \"{{name}}\"",
       "drag": "Mover la columna \"{{name}}\"",
-      "rename": "Cambiar nombre y descripción",
       "delete": "Eliminar la columna"
     },
     "card": {
@@ -145,33 +136,23 @@
       "commentCount_many": "{{count}} comentarios",
       "commentCount_other": "{{count}} comentarios",
       "panel": "Detalles de la tarjeta",
-      "close": "Cerrar los detalles",
       "loading": "Abriendo la tarjeta…",
       "title": "Título",
       "column": "Columna",
       "assignees": {
-        "title": "Asignados",
-        "empty": "Aún no hay nadie.",
-        "remove": "Quitar a {{name}}",
-        "assign": "+ Asignar",
-        "teams": "Equipos",
+        "title": "Asignado a",
         "teamHint": "el jefe reparte el trabajo",
-        "members": "Miembros",
-        "team": "equipo"
+        "team": "equipo",
+        "others": "{{count}} más"
       },
       "description": {
-        "title": "Descripción",
-        "empty": "Aún no hay descripción. Escribe lo que hay que hacer, con una lista de tareas si hace falta:",
-        "example": "- [ ] un paso por hacer\n- [x] un paso hecho",
-        "progress": "{{done}}/{{total}}",
         "edit": "Editar",
         "label": "Descripción en Markdown",
         "save": "Guardar",
         "cancel": "Cancelar"
       },
       "activity": {
-        "title": "Actividad y comentarios",
-        "empty": "Nada todavía.",
+        "title": "Comentarios",
         "someone": "alguien",
         "created": "{{name}} creó la tarjeta",
         "moved": "{{name}} movió la tarjeta de “{{from}}” a “{{to}}”",
@@ -182,13 +163,14 @@
       },
       "comment": {
         "label": "Comentario",
-        "placeholder": "Escribe un comentario (Markdown)",
-        "send": "Enviar",
-        "hint": "⌘/Ctrl + Enter para enviar"
+        "placeholder": "Responder",
+        "send": "Enviar"
       },
       "archive": "Archivar",
       "delete": "Eliminar",
-      "confirmDelete": "Confirmar eliminación"
+      "confirmDelete": "Confirmar eliminación",
+      "steps": "Pasos",
+      "addStep": "Añadir un paso"
     },
     "editColumn": {
       "title": "Cambiar nombre y descripción",
@@ -206,22 +188,27 @@
       "submit": "Eliminar"
     },
     "boards": {
-      "switch": "Tablero mostrado: {{name}}. Cambiar de tablero",
-      "new": "+ Nuevo tablero",
+      "new": "Nuevo tablero",
       "newTitle": "Nuevo tablero",
       "create": "Crear el tablero",
       "name": "Nombre del tablero",
-      "renameItem": "Renombrar “{{name}}”",
       "renameTitle": "Renombrar el tablero",
       "rename": "Renombrar",
-      "deleteItem": "Eliminar “{{name}}”",
       "lastBoard": "El último tablero no se puede eliminar",
       "deleteTitle": "¿Eliminar “{{name}}”?",
       "deleteHelp_one": "Se eliminarán sus columnas y su tarjeta. No se puede deshacer.",
       "deleteHelp_many": "Se eliminarán sus columnas y sus {{count}} tarjetas. No se puede deshacer.",
       "deleteHelp_other": "Se eliminarán sus columnas y sus {{count}} tarjetas. No se puede deshacer.",
-      "delete": "Eliminar"
-    }
+      "delete": "Eliminar",
+      "label": "Tableros",
+      "settings": "Ajustar",
+      "settingsTitle": "Este tablero"
+    },
+    "add": "Añadir algo por hacer",
+    "addIn": "Añadir a {{name}}",
+    "addSend": "Añadir",
+    "columns": "Columnas",
+    "noDescription": "Di a los agentes qué va aquí"
   },
   "unnamed": "sin título",
   "entries": {
@@ -250,13 +237,8 @@
   "roomRow": {
     "actions": "Acciones de la sala: {{name}}"
   },
-  "workspacePicker": {
-    "label": "Espacio de trabajo"
-  },
   "heading": {
-    "dm": "Mensaje directo",
-    "threadOf": "Sesión de {{name}}",
-    "threadWith": "Sesión con {{name}}"
+    "dm": "Mensaje directo"
   },
   "thread": {
     "notFound": "No se encuentra este hilo. Es posible que se haya eliminado.",

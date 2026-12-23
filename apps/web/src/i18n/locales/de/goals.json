@@ -5,7 +5,6 @@
   "met": "Erfüllt",
   "givenTo": "Übergeben an",
   "maxTurns": "Turns höchstens",
-  "turnsLabel": "Turns",
   "turns": "{{used}}/{{max}} Turns",
   "alone": "{{name}} allein",
   "launch": "Starten",
@@ -13,7 +12,6 @@
   "refuse": "Ablehnen",
   "always": "Nicht mehr für {{name}} fragen",
   "open": "Öffnen",
-  "openGoal": "Goal öffnen",
   "pause": "Pausieren",
   "resume": "Fortsetzen",
   "moreTurns": "{{count}} Turns hinzufügen",
@@ -24,7 +22,7 @@
   "stopText": "Die Agenten halten an, wo sie gerade sind. Was sie schon getan haben, bleibt, und du kannst später eine Überarbeitung anfordern.",
   "make": "Zum Goal machen",
   "makeAgain": "Ein neues Goal daraus machen",
-  "makeHint": "Die Karte verlässt die To-dos und wandert zu den Goals. Ein Agent arbeitet daran bis zum Ende, ohne dass du ihn erneut anstoßen musst.",
+  "makeHint": "Die Karte verlässt deine Aufgaben. Ein Agent arbeitet bis zum Ende daran, ohne dass du nachhaken musst.",
   "team": "Team",
   "talk": "Diskussion",
   "deals": "Vereinbart",
@@ -33,9 +31,9 @@
   "talkEmpty": "Noch nichts. Was die Agenten sich für dieses Goal sagen, steht hier.",
   "dealsEmpty": "Noch nichts. Was die Agenten gemeinsam entscheiden, steht hier.",
   "dealWaits": "Wartet auf {{names}}",
-  "dealDone": "Vereinbart",
+  "dealDone": "Alle einverstanden",
   "dealDecided": "Entschieden von {{name}}",
-  "say": "Dem Team schreiben",
+  "say": "An das Team schreiben…",
   "send": "Senden",
   "doneIn_one": "Goal in {{count}} Turn erreicht",
   "doneIn_other": "Goal in {{count}} Turns erreicht",
@@ -73,7 +71,8 @@
     "label": "{{name}} braucht dich",
     "answer": "Deine Antwort",
     "send": "Antworten",
-    "others": "{{name}} wartet auf die Antwort der Person, die dieses Goal gestartet hat."
+    "others": "{{name}} wartet auf die Antwort der Person, die dieses Goal gestartet hat.",
+    "other": "Andere Antwort"
   },
   "form": {
     "title": "Titel",
@@ -85,7 +84,12 @@
     "choose": "Agent oder Gruppe wählen",
     "suggest": "Kriterien vorschlagen",
     "suggesting": "Der Agent denkt nach…",
-    "wanted": "Was möchtest du erreichen?"
+    "wanted": "Was möchtest du erreichen?",
+    "wantedLabel": "Was du erreichen willst",
+    "example": "Ein Hotel in Lissabon für Mai finden",
+    "someone": "Jemand",
+    "phrase_one": "<who>{{who}}</who> arbeitet höchstens <turns>{{count}} Runde</turns> daran.",
+    "phrase_other": "<who>{{who}}</who> arbeitet höchstens <turns>{{count}} Runden</turns> daran."
   },
   "new": "Neues Goal",
   "see": "Ansehen",
@@ -94,13 +98,13 @@
   "resumeGoal": "„{{title}}“ fortsetzen",
   "waiting_one": "{{count}} Goal braucht dich",
   "waiting_other": "{{count}} Goals brauchen dich",
-  "criteria_one": "{{met}}/{{count}} Kriterium",
-  "criteria_other": "{{met}}/{{count}} Kriterien",
+  "criteria_one": "{{met}} von {{count}} Kriterium",
+  "criteria_other": "{{met}} von {{count}} Kriterien",
   "upTo_one": "Höchstens {{count}} Turn",
   "upTo_other": "Höchstens {{count}} Turns",
   "views": {
     "goals": "Goals",
-    "todo": "To-dos"
+    "todo": "Zu tun"
   },
   "sections": {
     "needs": "Braucht dich",
@@ -113,5 +117,19 @@
   },
   "effort": "Aufwand",
   "turnsOf_one": "{{used}} von {{max}} Turn",
-  "turnsOf_other": "{{used}} von {{max}} Turns"
+  "turnsOf_other": "{{used}} von {{max}} Turns",
+  "page": "Ziele und Dinge, die zu tun sind",
+  "you": "Du",
+  "result": "Ergebnis",
+  "criteriaTab": "Kriterien",
+  "checkedBy": "Ein anderes Modell prüft jedes Kriterium, bevor das Ziel als erreicht gilt.",
+  "byTeam": "Team {{name}}",
+  "sayTo": "An {{name}} schreiben…",
+  "hand": "Jemand anderem geben",
+  "handTitle": "Wer übernimmt?",
+  "goOn": "Weitermachen",
+  "setMine": "{{name}} hat sich dieses Ziel gesetzt und wartet auf dein Einverständnis.",
+  "setBy": "{{name}} wartet vor dem Start auf ein Einverständnis.",
+  "wasRefused": "Abgelehnt. {{name}} fängt nicht damit an.",
+  "reopenExample": "Die Wasserrechnung fehlt"
 }

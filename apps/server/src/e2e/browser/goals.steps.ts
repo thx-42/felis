@@ -74,8 +74,7 @@ export async function reachesAGoal(world: World): Promise<void> {
     .last();
   await card.getByText("Attend ton accord").waitFor();
   await card.getByText("Un prix pour chacun").waitFor();
-  await button(card, "10").click();
-  await card.getByRole("button", { name: "10", pressed: true }).waitFor();
+  await givesTenTurns(card);
   await shot(page, "59-goal-card");
   await button(card, "Lancer").click();
   await card.getByText("Besoin de toi").waitFor();
@@ -90,7 +89,7 @@ export async function reachesAGoal(world: World): Promise<void> {
   const needs = page.getByRole("region", { name: "Besoin de toi" });
   await needs.getByText("Quel quartier ?").waitFor();
   await shot(page, "61-goals-needs");
-  await needs.getByRole("link", { name: "Ouvrir" }).click();
+  await needs.getByRole("link", { name: title }).click();
   const ask = page.getByRole("region", { name: "Pixel a besoin de toi" });
   await ask.getByText("Quel quartier ?").waitFor();
   await page.getByRole("tab", { name: new RegExp(title) }).waitFor();
@@ -107,6 +106,13 @@ export async function reachesAGoal(world: World): Promise<void> {
   await checkCompletedGoal(page);
 }
 
+/** « 40 tours », in the goal's sentence, opens the other choices. */
+async function givesTenTurns(card: Parameters<typeof button>[0]) {
+  await button(card, "40 tours").click();
+  await button(card, "10").click();
+  await button(card, "10 tours").waitFor();
+}
+
 async function checkCompletedGoal(page: World["page"]) {
   await page.getByRole("link", { name: "Retour aux objectifs" }).click();
   const ended = page.getByRole("region", { name: "Terminés" });
@@ -114,7 +120,10 @@ async function checkCompletedGoal(page: World["page"]) {
   await button(page, "Nouvel objectif").click();
   await page.getByRole("dialog", { name: "Nouvel objectif" }).waitFor();
   await shot(page, "64-goal-dialog");
-  await button(page, "Annuler").click();
+  await page
+    .getByRole("dialog", { name: "Nouvel objectif" })
+    .getByRole("button", { name: "Fermer" })
+    .click();
 }
 
 /** A card made a goal leaves the to-do for the Goals page (D-233). */
@@ -129,7 +138,7 @@ export async function makesACardAGoal(world: World): Promise<void> {
     { chunks: ["Rendu."], for: atWork },
     { chunks: [verdict(1)], for: judging },
   );
-  await page.getByRole("link", { name: "To-do", exact: true }).click();
+  await page.getByRole("tab", { name: "À faire", exact: true }).click();
   const tile = button(page, "Ouvrir la carte « Préparer le TDAC »");
   await tile.click();
   await button(page, "En faire un objectif").click();

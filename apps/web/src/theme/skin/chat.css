@@ -366,7 +366,7 @@
   [data-collapsed="true"] ~ .m-cmp {
     display: none;
   }
-  .m-fld {
+  div.m-fld {
     display: flex;
     flex: 1;
     align-items: end;
@@ -377,18 +377,18 @@
     border-radius: 12px;
     background: var(--card);
   }
-  .m-d .m-fld {
+  .m-d div.m-fld {
     min-height: 48px;
     padding-block: 5px;
   }
-  .m-fld:focus-within {
+  div.m-fld:focus-within {
     border-color: var(--accent);
   }
-  .m-fld > .relative {
+  div.m-fld > .relative {
     align-self: center;
     padding: 6px 0;
   }
-  .m-fld .m-send {
+  div.m-fld .m-send {
     display: grid;
   }
   .m-send:disabled {

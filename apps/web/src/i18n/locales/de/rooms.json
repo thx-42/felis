@@ -62,7 +62,6 @@
   },
   "memberRow": {
     "actions": "Aktionen für {{name}}",
-    "editAgent": "Agent bearbeiten",
     "dm": "Direktnachricht",
     "screen": "Bildschirm anzeigen",
     "profile": "Profil ansehen",
@@ -121,21 +120,13 @@
   },
   "board": {
     "title": "Aufgaben",
-    "cardCount_one": "{{count}} Karte",
-    "cardCount_many": "{{count}} Karten",
-    "cardCount_other": "{{count}} Karten",
-    "showArchived": "Archiviert",
-    "showBoard": "Board",
+    "showArchived": "Archivierte Aufgaben",
     "archivedEmpty": "Keine archivierten Karten.",
     "restore": "Wiederherstellen",
-    "addColumn": "+ Spalte",
+    "addColumn": "Spalte hinzufügen",
     "newColumn": "Spaltenname",
-    "addCard": "+ Karte hinzufügen",
-    "addCardPlaceholder": "Kartentitel",
     "column": {
-      "actions": "Aktionen für die Spalte „{{name}}“",
       "drag": "Spalte „{{name}}“ verschieben",
-      "rename": "Umbenennen und beschreiben",
       "delete": "Spalte löschen"
     },
     "card": {
@@ -145,33 +136,23 @@
       "commentCount_many": "{{count}} Kommentare",
       "commentCount_other": "{{count}} Kommentare",
       "panel": "Kartendetails",
-      "close": "Details schließen",
       "loading": "Karte wird geöffnet…",
       "title": "Titel",
       "column": "Spalte",
       "assignees": {
-        "title": "Zugewiesene",
-        "empty": "Noch niemand.",
-        "remove": "{{name}} entfernen",
-        "assign": "+ Zuweisen",
-        "teams": "Teams",
+        "title": "Zugewiesen an",
         "teamHint": "die Leitung verteilt die Arbeit",
-        "members": "Mitglieder",
-        "team": "Team"
+        "team": "Team",
+        "others": "{{count}} weitere"
       },
       "description": {
-        "title": "Beschreibung",
-        "empty": "Noch keine Beschreibung. Schreib auf, was zu tun ist – bei Bedarf mit Checkliste:",
-        "example": "- [ ] ein Schritt zu erledigen\n- [x] ein Schritt erledigt",
-        "progress": "{{done}}/{{total}}",
         "edit": "Bearbeiten",
         "label": "Markdown-Beschreibung",
         "save": "Speichern",
         "cancel": "Abbrechen"
       },
       "activity": {
-        "title": "Aktivität und Kommentare",
-        "empty": "Noch nichts.",
+        "title": "Kommentare",
         "someone": "jemand",
         "created": "{{name}} hat die Karte erstellt",
         "moved": "{{name}} hat die Karte von „{{from}}“ nach „{{to}}“ verschoben",
@@ -182,13 +163,14 @@
       },
       "comment": {
         "label": "Kommentar",
-        "placeholder": "Schreib einen Kommentar (Markdown)",
-        "send": "Senden",
-        "hint": "⌘/Strg + Enter zum Senden"
+        "placeholder": "Antworten",
+        "send": "Senden"
       },
       "archive": "Archivieren",
       "delete": "Löschen",
-      "confirmDelete": "Löschen bestätigen"
+      "confirmDelete": "Löschen bestätigen",
+      "steps": "Schritte",
+      "addStep": "Schritt hinzufügen"
     },
     "editColumn": {
       "title": "Umbenennen und beschreiben",
@@ -206,22 +188,27 @@
       "submit": "Löschen"
     },
     "boards": {
-      "switch": "Angezeigtes Board: {{name}}. Board wechseln",
-      "new": "+ Neues Board",
+      "new": "Neue Tafel",
       "newTitle": "Neues Board",
       "create": "Board erstellen",
       "name": "Board-Name",
-      "renameItem": "„{{name}}“ umbenennen",
       "renameTitle": "Board umbenennen",
       "rename": "Umbenennen",
-      "deleteItem": "„{{name}}“ löschen",
       "lastBoard": "Das letzte Board kann nicht gelöscht werden",
       "deleteTitle": "„{{name}}“ löschen?",
       "deleteHelp_one": "Seine Spalten und seine Karte werden gelöscht. Das kann nicht rückgängig gemacht werden.",
       "deleteHelp_many": "Seine Spalten und seine {{count}} Karten werden gelöscht. Das kann nicht rückgängig gemacht werden.",
       "deleteHelp_other": "Seine Spalten und seine {{count}} Karten werden gelöscht. Das kann nicht rückgängig gemacht werden.",
-      "delete": "Löschen"
-    }
+      "delete": "Löschen",
+      "label": "Tafeln",
+      "settings": "Einstellen",
+      "settingsTitle": "Diese Tafel"
+    },
+    "add": "Etwas zu tun hinzufügen",
+    "addIn": "Zu {{name}} hinzufügen",
+    "addSend": "Hinzufügen",
+    "columns": "Spalten",
+    "noDescription": "Sag den Agenten, was hierher gehört"
   },
   "unnamed": "unbenannt",
   "entries": {
@@ -250,13 +237,8 @@
   "roomRow": {
     "actions": "Aktionen für Raum: {{name}}"
   },
-  "workspacePicker": {
-    "label": "Workspace"
-  },
   "heading": {
-    "dm": "Direktnachricht",
-    "threadOf": "Sitzung in {{name}}",
-    "threadWith": "Sitzung mit {{name}}"
+    "dm": "Direktnachricht"
   },
   "thread": {
     "notFound": "Dieser Thread wurde nicht gefunden. Möglicherweise wurde er gelöscht.",
