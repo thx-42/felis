@@ -1,10 +1,5 @@
 {
-  "waiting_one": "{{count}} pending request",
-  "waiting_other": "{{count}} pending requests",
   "today": "Today",
-  "now": "Now",
-  "history": "History · 7 days",
-  "replies": "Replies and mentions",
   "actions": {
     "write_note": "Note saved",
     "create_artifact": "Artifact created",
@@ -14,7 +9,6 @@
     "bash": "Command run",
     "read_file": "File read"
   },
-  "work": "Agent activity",
   "mute": "Mute",
   "unmute": "Unmute",
   "unread_one": "{{count}} unread message",
@@ -41,5 +35,19 @@
     "personal": "Personal",
     "everywhere": "All of yours",
     "agent": "Agent"
-  }
+  },
+  "greeting": "Hello {{name}}",
+  "toAnswer_one": "one answer to give",
+  "toAnswer_other": "{{count}} answers to give",
+  "needsYou": "needs you",
+  "settled": "All settled",
+  "settledText": "Your agents carry on. You can close the app.",
+  "planned": "On the agenda",
+  "working": "In progress",
+  "doneToday": "Done today",
+  "week": "The last 7 days",
+  "back": "Back to today",
+  "openAgenda": "Agenda",
+  "waiting_one": "{{count}} pending request",
+  "waiting_other": "{{count}} pending requests"
 }

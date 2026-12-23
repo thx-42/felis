@@ -1,11 +1,5 @@
 {
-  "waiting_one": "{{count}} demande en attente",
-  "waiting_many": "{{count}} demandes en attente",
-  "waiting_other": "{{count}} demandes en attente",
   "today": "Aujourd’hui",
-  "now": "À suivre",
-  "history": "Historique · 7 jours",
-  "replies": "Réponses et mentions",
   "actions": {
     "write_note": "Note enregistrée",
     "create_artifact": "Artefact créé",
@@ -15,7 +9,6 @@
     "bash": "Commande exécutée",
     "read_file": "Fichier consulté"
   },
-  "work": "Travail des agents",
   "mute": "Mettre en sourdine",
   "unmute": "Réactiver le son",
   "unread_one": "{{count}} message non lu",
@@ -43,5 +36,21 @@
     "personal": "Personnel",
     "everywhere": "Tous les tiens",
     "agent": "Agent"
-  }
+  },
+  "greeting": "Bonjour {{name}}",
+  "toAnswer_one": "une réponse à donner",
+  "toAnswer_other": "{{count}} réponses à donner",
+  "toAnswer_many": "{{count}} réponses à donner",
+  "needsYou": "a besoin de toi",
+  "settled": "Tout est réglé",
+  "settledText": "Tes agents continuent. Tu peux fermer l’app.",
+  "planned": "Au programme",
+  "working": "En cours",
+  "doneToday": "Fait aujourd’hui",
+  "week": "Les 7 derniers jours",
+  "back": "Revenir à aujourd’hui",
+  "openAgenda": "Agenda",
+  "waiting_one": "{{count}} demande en attente",
+  "waiting_many": "{{count}} demandes en attente",
+  "waiting_other": "{{count}} demandes en attente"
 }

@@ -343,7 +343,6 @@
     }
   },
   "agenda": {
-    "week": "{{from}} から {{to}} まで",
     "previous": {
       "month": "前月",
       "week": "前週",
@@ -361,14 +360,9 @@
       "week": "週",
       "day": "日"
     },
-    "more": "他 {{count}} 件",
     "automations": {
-      "toggle": "自動化",
-      "count_one": "自動化 {{count}} 件",
-      "count_many": "自動化 {{count}} 件",
-      "count_other": "自動化 {{count}} 件",
-      "detailTitle": "{{date}} の自動化",
-      "close": "閉じる"
+      "toggle": "自動処理を表示",
+      "hint": "エージェントが決まった時刻に行うこと。"
     },
     "kinds": {
       "event": "カレンダー",
@@ -387,9 +381,8 @@
       "waiting": "待機中"
     },
     "event": {
-      "add": "+ イベント",
+      "add": "追加",
       "addAt": "{{day}} の {{hour}} にイベントを追加",
-      "addOn": "{{day}} にイベントを追加",
       "new": "新しいイベント",
       "edit": "イベント",
       "create": "作成",
@@ -419,7 +412,11 @@
       "times": "{{count}} 回",
       "span": "{{kind}} · {{count}} 回、{{from}} から {{to}} まで"
     },
-    "seriesLabel": "その日の繰り返し"
+    "weekOf": "{{from}}〜{{to}}",
+    "hour": "{{hour}}時",
+    "empty": "予定はありません。",
+    "count_one": "{{count}} 件の予定",
+    "count_other": "{{count}} 件の予定"
   },
   "memory": {
     "scopes": "メモリー",

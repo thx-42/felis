@@ -83,6 +83,10 @@
   .m-d dialog.m-sheet.m-wide {
     width: min(760px, calc(100vw - 32px));
   }
+  .m-d dialog.m-sheet.m-large {
+    width: min(920px, calc(100vw - 32px));
+    max-height: min(860px, calc(100dvh - 48px));
+  }
 
   /* A page already redrawn brings its own frame. */
   .m-main > .m-old:has(> .m-scr) {
@@ -225,5 +229,31 @@
     display: inline-flex;
     align-items: center;
     justify-content: center;
+  }
+
+  /* What waits on the left, the day on the right; one column on a phone. */
+  .m-d .m-tdy {
+    display: grid;
+    grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr);
+    gap: 48px;
+  }
+  .m-d .m-tdy .m-sec:first-child {
+    padding-top: 0;
+  }
+
+  /* A computer's agenda fills the screen: only the hours scroll. */
+  .m-d .m-body:has(> .m-hg) {
+    overflow: hidden;
+  }
+  .m-he {
+    text-align: left;
+  }
+  .m-mon > .m-out {
+    background: none;
+  }
+  /* A person's black cat keeps a light outline on a dark screen. */
+  .m-human svg {
+    filter: drop-shadow(0 0 0.6px light-dark(#fff, #c9d0f5))
+      drop-shadow(0 0 0.8px light-dark(#fff, #c9d0f5));
   }
 }

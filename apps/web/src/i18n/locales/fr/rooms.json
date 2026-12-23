@@ -343,7 +343,6 @@
     }
   },
   "agenda": {
-    "week": "Du {{from}} au {{to}}",
     "previous": {
       "month": "Mois précédent",
       "week": "Semaine précédente",
@@ -361,14 +360,9 @@
       "week": "Semaine",
       "day": "Jour"
     },
-    "more": "+{{count}} de plus",
     "automations": {
-      "toggle": "Automatismes",
-      "count_one": "{{count}} automatisme",
-      "count_many": "{{count}} automatismes",
-      "count_other": "{{count}} automatismes",
-      "detailTitle": "Automatismes du {{date}}",
-      "close": "Fermer"
+      "toggle": "Montrer les automatismes",
+      "hint": "Ce que tes agents font à heure fixe."
     },
     "kinds": {
       "event": "Calendrier",
@@ -387,9 +381,8 @@
       "waiting": "en attente"
     },
     "event": {
-      "add": "+ Événement",
+      "add": "Ajouter",
       "addAt": "Ajouter un événement le {{day}} à {{hour}}",
-      "addOn": "Ajouter un événement le {{day}}",
       "new": "Nouvel événement",
       "edit": "Événement",
       "create": "Créer",
@@ -419,7 +412,12 @@
       "times": "{{count}}×",
       "span": "{{kind}} · {{count}} fois, de {{from}} à {{to}}"
     },
-    "seriesLabel": "Répétitions du jour"
+    "weekOf": "{{from}} au {{to}}",
+    "hour": "{{hour}} h",
+    "empty": "Rien de prévu.",
+    "count_one": "{{count}} événement",
+    "count_other": "{{count}} événements",
+    "count_many": "{{count}} événements"
   },
   "memory": {
     "scopes": "Mémoires",

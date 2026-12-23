@@ -1,9 +1,9 @@
 import { type ReactNode, useEffect, useId, useRef } from "react";
 import { useTranslation } from "react-i18next";
+import { Icon } from "../kit/icon.tsx";
 import { cn } from "../lib/cn.ts";
 import { useOnce } from "../lib/use-once.ts";
 import { Button } from "../ui/button.tsx";
-import { DitherCorner } from "../ui/dither-corner.tsx";
 
 export const fieldClass = "input max-md:min-h-[var(--touch)]";
 
@@ -53,31 +53,35 @@ export function FormDialog({
   }, []);
 
   return (
+    // biome-ignore lint/a11y/useKeyWithClickEvents: Escape already closes a dialog.
     <dialog
       ref={dialog}
       // A dialog opened inside this one closes without closing this one.
       onClose={(event) => event.target === event.currentTarget && onClose()}
       aria-labelledby={titleId}
-      className={cn(
-        "pop relative m-auto max-h-[92dvh] overflow-y-auto overflow-x-hidden rounded-xl p-0 text-ink backdrop:bg-bg/70 backdrop:backdrop-blur-[2px]",
-        large
-          ? "w-[min(94vw,880px)]"
-          : wide
-            ? "w-[min(92vw,720px)]"
-            : "w-[min(92vw,540px)]",
-      )}
+      onClick={(event) => {
+        if (event.target === event.currentTarget) onClose();
+      }}
+      className={cn("m-sheet", wide && "m-wide", large && "m-large")}
     >
-      <DitherCorner />
+      <div className="m-sh">
+        <h2 id={titleId}>{title}</h2>
+        <button
+          type="button"
+          className="m-round"
+          aria-label={t("org.close")}
+          onClick={onClose}
+        >
+          <Icon name="x" />
+        </button>
+      </div>
       <form
-        className="relative flex flex-col gap-4 px-7 py-6 max-sm:px-5"
+        className="flex flex-col gap-4"
         onSubmit={(event) => {
           event.preventDefault();
           if (canSubmit && !state.isPending) once(onSubmit);
         }}
       >
-        <h2 id={titleId} className="h1">
-          {title}
-        </h2>
         {children}
         <div className="flex flex-wrap items-center justify-end gap-2 pt-1">
           <span className={cn("mr-auto", extra && "max-sm:w-full")}>

@@ -10,7 +10,7 @@ import { useDesktop } from "../kit/device.ts";
 import { hueFor } from "../kit/hash-hue.ts";
 import type { LibraryScope } from "../library/queries.ts";
 import { useSessions } from "../sessions/queries.ts";
-import { SessionRecap } from "../sessions/session-actions.tsx";
+import { SessionRecap } from "../sessions/session-recap.tsx";
 import { participants, presentIn, roomRights } from "./present.ts";
 import { useThreadProject } from "./queries.ts";
 import { useTemporaryThread } from "./temporary.ts";

@@ -343,7 +343,6 @@
     }
   },
   "agenda": {
-    "week": "{{from}} 至 {{to}}",
     "previous": {
       "month": "上个月",
       "week": "上周",
@@ -361,14 +360,9 @@
       "week": "周",
       "day": "日"
     },
-    "more": "+{{count}} 项",
     "automations": {
-      "toggle": "自动化",
-      "count_one": "{{count}} 项自动化",
-      "count_many": "{{count}} 项自动化",
-      "count_other": "{{count}} 项自动化",
-      "detailTitle": "{{date}} 的自动化",
-      "close": "关闭"
+      "toggle": "显示自动任务",
+      "hint": "智能体定时执行的任务。"
     },
     "kinds": {
       "event": "日历",
@@ -387,9 +381,8 @@
       "waiting": "等待中"
     },
     "event": {
-      "add": "+ 事件",
+      "add": "添加",
       "addAt": "在 {{day}} {{hour}} 添加事件",
-      "addOn": "在 {{day}} 添加事件",
       "new": "新建事件",
       "edit": "事件",
       "create": "创建",
@@ -419,7 +412,11 @@
       "times": "{{count}}×",
       "span": "{{kind}} · {{count}} 次，{{from}} 至 {{to}}"
     },
-    "seriesLabel": "当天重复项"
+    "weekOf": "{{from}}至{{to}}",
+    "hour": "{{hour}}时",
+    "empty": "暂无安排。",
+    "count_one": "{{count}} 个日程",
+    "count_other": "{{count}} 个日程"
   },
   "memory": {
     "scopes": "记忆",

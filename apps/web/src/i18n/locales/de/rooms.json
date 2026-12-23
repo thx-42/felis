@@ -343,7 +343,6 @@
     }
   },
   "agenda": {
-    "week": "Von {{from}} bis {{to}}",
     "previous": {
       "month": "Voriger Monat",
       "week": "Vorige Woche",
@@ -361,14 +360,9 @@
       "week": "Woche",
       "day": "Tag"
     },
-    "more": "+{{count}} weitere",
     "automations": {
-      "toggle": "Automatismen",
-      "count_one": "{{count}} Automatismus",
-      "count_many": "{{count}} Automatismen",
-      "count_other": "{{count}} Automatismen",
-      "detailTitle": "Automatismen am {{date}}",
-      "close": "Schließen"
+      "toggle": "Automationen zeigen",
+      "hint": "Was deine Agenten zu festen Zeiten tun."
     },
     "kinds": {
       "event": "Kalender",
@@ -387,9 +381,8 @@
       "waiting": "wartend"
     },
     "event": {
-      "add": "+ Termin",
+      "add": "Hinzufügen",
       "addAt": "Termin am {{day}} um {{hour}} hinzufügen",
-      "addOn": "Termin am {{day}} hinzufügen",
       "new": "Neuer Termin",
       "edit": "Termin",
       "create": "Erstellen",
@@ -419,7 +412,11 @@
       "times": "{{count}}×",
       "span": "{{kind}} · {{count}} Mal, von {{from}} bis {{to}}"
     },
-    "seriesLabel": "Wiederholungen des Tages"
+    "weekOf": "{{from}} bis {{to}}",
+    "hour": "{{hour}} Uhr",
+    "empty": "Nichts geplant.",
+    "count_one": "{{count}} Termin",
+    "count_other": "{{count}} Termine"
   },
   "memory": {
     "scopes": "Erinnerungen",

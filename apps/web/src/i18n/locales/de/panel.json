@@ -1,7 +1,5 @@
 {
   "online": "Verbunden",
-  "atWork_one": "{{count}} Agent bei der Arbeit",
-  "atWork_other": "{{count}} Agenten bei der Arbeit",
   "offline": "Offline",
   "openFelis": "Felis öffnen",
   "more": "Weitere Aktionen",
@@ -51,5 +49,7 @@
     "deny": "Nein",
     "noted": "Deine Antwort ist notiert.",
     "someone": "Jemand"
-  }
+  },
+  "atWork_one": "{{count}} Agent bei der Arbeit",
+  "atWork_other": "{{count}} Agenten bei der Arbeit"
 }

@@ -343,7 +343,6 @@
     }
   },
   "agenda": {
-    "week": "From {{from}} to {{to}}",
     "previous": {
       "month": "Previous month",
       "week": "Previous week",
@@ -361,14 +360,9 @@
       "week": "Week",
       "day": "Day"
     },
-    "more": "+{{count}} more",
     "automations": {
-      "toggle": "Automations",
-      "count_one": "{{count}} automation",
-      "count_many": "{{count}} automations",
-      "count_other": "{{count}} automations",
-      "detailTitle": "Automations on {{date}}",
-      "close": "Close"
+      "toggle": "Show automations",
+      "hint": "What your agents do at set times."
     },
     "kinds": {
       "event": "Calendar",
@@ -387,9 +381,8 @@
       "waiting": "waiting"
     },
     "event": {
-      "add": "+ Event",
+      "add": "Add",
       "addAt": "Add an event on {{day}} at {{hour}}",
-      "addOn": "Add an event on {{day}}",
       "new": "New event",
       "edit": "Event",
       "create": "Create",
@@ -419,7 +412,11 @@
       "times": "{{count}}×",
       "span": "{{kind}} · {{count}} times, from {{from}} to {{to}}"
     },
-    "seriesLabel": "The day's repeats"
+    "weekOf": "{{from}} to {{to}}",
+    "hour": "{{hour}}:00",
+    "empty": "Nothing planned.",
+    "count_one": "{{count}} event",
+    "count_other": "{{count}} events"
   },
   "memory": {
     "scopes": "Memories",
