@@ -13,6 +13,12 @@ import { act } from "react";
 import { createRoot } from "react-dom/client";
 import { afterEach, expect, test, vi } from "vitest";
 import { PeoplePage } from "./people-page.tsx";
+import {
+  circles,
+  entityDetail,
+  memberDetail,
+  summaries,
+} from "./person-card-testing.ts";
 import { peopleSearchSchema } from "./search.ts";
 
 Object.assign(globalThis, { IS_REACT_ACT_ENVIRONMENT: true });
@@ -27,68 +33,8 @@ afterEach(() => {
   vi.unstubAllGlobals();
 });
 
-const circles = [
-  { id: "c1", name: "Famille", position: 0 },
-  { id: "c2", name: "Maison et artisans", position: 1 },
-];
-
-const memberDetail: PersonCardDetail = {
-  id: "card-lea",
-  kind: "member",
-  name: "Léa Martin",
-  circleId: "c1",
-  status: "confirmed",
-  memberId: "m2",
-  originDocPath: null,
-  createdByMemberId: null,
-  createdAt: "2026-12-20T09:00:00.000Z",
-  facts: [
-    {
-      id: "f1",
-      key: "Anniversaire",
-      value: "12 mai",
-      source: "saisi par Teo",
-      sourceDocPath: null,
-      confidence: 100,
-      addedByMemberId: "m1",
-      addedAt: "2026-12-20T09:10:00.000Z",
-      confirmed: true,
-    },
-  ],
-  notes: [],
-  names: [],
-  aliases: [],
-  documents: [],
-};
-
-const entityDetail: PersonCardDetail = {
-  id: "card-agence",
-  kind: "company",
-  name: "Agence Durand",
-  circleId: "c2",
-  status: "provisional",
-  memberId: null,
-  originDocPath: "documents/devis.pdf",
-  createdByMemberId: "m1",
-  createdAt: "2026-12-20T09:20:00.000Z",
-  facts: [],
-  notes: [],
-  names: [],
-  aliases: [],
-  documents: [],
-};
-
-const summaries = [memberDetail, entityDetail].map((card) => ({
-  id: card.id,
-  kind: card.kind,
-  name: card.name,
-  circleId: card.circleId,
-  status: card.status,
-  memberId: card.memberId,
-  originDocPath: card.originDocPath,
-  createdByMemberId: card.createdByMemberId,
-  createdAt: card.createdAt,
-}));
+/** Whether the reader manages the workspace. */
+let manages = true;
 
 type Call = { url: string; method: string; body: unknown };
 
@@ -130,6 +76,10 @@ function stubFetch(calls: Call[], notes: PersonCardDetail["notes"]): void {
       }
       if (path === "/api/workspaces/w1/people-cards/card-agence") {
         return json(entityDetail);
+      }
+      if (path === "/api/workspaces/w1/roles") {
+        const members = [{ id: "m1", owner: manages, agent: false }];
+        return json({ roles: [], members });
       }
       if (path === "/api/workspaces/w1/sidebar") {
         return json({
@@ -258,13 +208,29 @@ test("adding a note posts it to the card notes route and shows it", async () => 
   expect(root.textContent).toContain("Notes · 1");
 });
 
+const mergeOf = (root: HTMLElement) =>
+  [...root.querySelectorAll("button")].find(
+    (button) => button.textContent === "Fusionner avec…",
+  );
+
+test("who does not manage the workspace is not offered what it refuses", async () => {
+  manages = false;
+  try {
+    const calls: Call[] = [];
+    const root = await show("/w/w1/people?card=card-agence", calls);
+    await waitFor(() => calls.some((call) => call.url.endsWith("/roles")));
+    await waitFor(() => root.textContent?.includes("Agence Durand") ?? false);
+    expect(mergeOf(root)).toBeUndefined();
+  } finally {
+    manages = true;
+  }
+});
+
 test("merging a card posts the chosen target and opens its page", async () => {
   const calls: Call[] = [];
   const root = await show("/w/w1/people?card=card-agence", calls);
-  await waitFor(() => root.textContent?.includes("Agence Durand") ?? false);
-  const mergeButton = [...root.querySelectorAll("button")].find(
-    (button) => button.textContent === "Fusionner avec…",
-  );
+  await waitFor(() => mergeOf(root) !== undefined);
+  const mergeButton = mergeOf(root);
   expect(mergeButton).toBeDefined();
   await act(async () => mergeButton?.click());
   const target = [...root.querySelectorAll("button")].find(

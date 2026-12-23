@@ -314,7 +314,8 @@
       "host": "SMTP-Server",
       "port": "Port",
       "secure": "Verschlüsselte Verbindung"
-    }
+    },
+    "removeConfirm": "Sensor „{{name}}“ entfernen?"
   },
   "messages": {
     "title": "Nachrichten",
@@ -708,7 +709,8 @@
       "tinyfish": "TinyFish"
     },
     "obtain": "Schlüssel holen",
-    "deleteNamed": "{{name}} entfernen"
+    "deleteNamed": "{{name}} entfernen",
+    "deleteConfirm": "Schlüssel für {{name}} entfernen?"
   },
   "providerTabs": {
     "usage": "Verbrauch",

@@ -205,7 +205,7 @@ export function TweaksPanel({
         </div>
       ))}
       {ops.error ? (
-        <small className="text-xs text-danger">
+        <small role="alert" className="text-xs text-danger">
           {t("design.failed", { detail: ops.error })}
         </small>
       ) : null}

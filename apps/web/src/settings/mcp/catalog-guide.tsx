@@ -1,5 +1,6 @@
 import { useState } from "react";
 import { useTranslation } from "react-i18next";
+import { copyText } from "../../lib/clipboard.ts";
 import { Button } from "../../ui/button.tsx";
 
 type Step = { key: string; href?: string };
@@ -46,21 +47,33 @@ const guides: Record<string, Step[]> = {
 export function CallbackUrl() {
   const { t } = useTranslation("mcp");
   const [copied, setCopied] = useState(false);
+  const [copyError, setCopyError] = useState<string>();
   const url = `${window.location.origin}/api/mcp/oauth/callback`;
+  const copy = async () => {
+    const result = await copyText(url);
+    if (!result.ok) {
+      setCopied(false);
+      setCopyError(result.error);
+      return;
+    }
+    setCopyError(undefined);
+    setCopied(true);
+  };
   return (
-    <div className="flex flex-wrap items-center gap-2 text-sm">
-      <span className="text-ink-3">{t("catalog.guide.callback")}</span>
-      <code className="mono text-xs break-all">{url}</code>
-      <Button
-        type="button"
-        variant="secondary"
-        onClick={() =>
-          void navigator.clipboard.writeText(url).then(() => setCopied(true))
-        }
-      >
-        {copied ? t("catalog.guide.copied") : t("catalog.guide.copy")}
-      </Button>
-    </div>
+    <>
+      <div className="flex flex-wrap items-center gap-2 text-sm">
+        <span className="text-ink-3">{t("catalog.guide.callback")}</span>
+        <code className="mono text-xs break-all">{url}</code>
+        <Button type="button" variant="secondary" onClick={() => void copy()}>
+          {copied ? t("catalog.guide.copied") : t("catalog.guide.copy")}
+        </Button>
+      </div>
+      {copyError ? (
+        <p role="alert" className="text-xs text-danger">
+          {copyError}
+        </p>
+      ) : null}
+    </>
   );
 }
 

@@ -1,12 +1,14 @@
-import type {
-  Circle,
-  PersonCardDetail,
-  PersonCardSummary,
+import {
+  type Circle,
+  hasRight,
+  type PersonCardDetail,
+  type PersonCardSummary,
 } from "@felis/shared";
 import { Link, useNavigate } from "@tanstack/react-router";
 import { useState } from "react";
 import { useTranslation } from "react-i18next";
 import { cn } from "../lib/cn.ts";
+import { usePeople } from "../manage/queries.ts";
 import { LineIcon } from "../ui/line-icon.tsx";
 import { ConnectCardButton } from "./card-connect.tsx";
 import { DeleteDialog, MergeDialog, RenameDialog } from "./card-dialogs.tsx";
@@ -189,6 +191,13 @@ function shownTab(tab: CardTab, card: PersonCardDetail | undefined): CardTab {
   return tab;
 }
 
+function useCanManage(workspaceId: string): boolean {
+  const people = usePeople(workspaceId);
+  return (
+    people !== undefined && hasRight(people.book, people.self, "workspace")
+  );
+}
+
 /** One card: its head, actions, and the Infos, Documents, Notes, names and Liens tabs. */
 export function PersonCard({
   workspaceId,
@@ -203,6 +212,7 @@ export function PersonCard({
   const detail = usePersonCard(workspaceId, cardId);
   const list = usePersonCards(workspaceId);
   const lookup = usePeopleLookup(workspaceId);
+  const canManage = useCanManage(workspaceId);
   const update = useUpdateCard(workspaceId, cardId);
   const [tab, setTab] = useState<CardTab>("info");
   const [dialog, setDialog] = useState<Dialog | null>(null);
@@ -233,6 +243,7 @@ export function PersonCard({
             card={card}
             circles={list.data?.circles ?? []}
             lookup={lookup}
+            canManage={canManage}
             busy={update.isPending}
             onCircle={(circleId) => update.mutate({ circleId })}
             onConfirm={() => update.mutate({ status: "confirmed" })}

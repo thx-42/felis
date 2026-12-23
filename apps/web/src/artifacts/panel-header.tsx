@@ -1,9 +1,11 @@
 import { artifactFileSchema, z } from "@felis/shared";
+import { useState } from "react";
 import { useTranslation } from "react-i18next";
 import { ButtonMenu } from "../app-views/menu.tsx";
 import { currentLocale } from "../i18n/i18n.ts";
 import { api } from "../lib/api.ts";
 import { cn } from "../lib/cn.ts";
+import { errorText } from "../settings/errors.ts";
 import { Button } from "../ui/button.tsx";
 import { CloseIcon } from "../ui/close-icon.tsx";
 import { Select } from "../ui/select.tsx";
@@ -98,6 +100,23 @@ function Tabs({
   );
 }
 
+function useDownload(view: ArtifactView) {
+  const [error, setError] = useState<string>();
+  const download = async () => {
+    setError(undefined);
+    try {
+      const { files } = await api(
+        `/api/artifacts/${encodeURIComponent(view.artifact.id)}/files?version=${view.version}`,
+        z.object({ files: z.array(artifactFileSchema) }),
+      );
+      downloadFiles(files);
+    } catch (failure) {
+      setError(errorText(failure));
+    }
+  };
+  return { error, download };
+}
+
 export function Header(props: {
   view: ArtifactView;
   tab: "preview" | "code";
@@ -116,13 +135,7 @@ export function Header(props: {
 }) {
   const { t } = useTranslation("artifacts");
   const { view } = props;
-  const download = async () => {
-    const { files } = await api(
-      `/api/artifacts/${encodeURIComponent(view.artifact.id)}/files?version=${view.version}`,
-      z.object({ files: z.array(artifactFileSchema) }),
-    );
-    downloadFiles(files);
-  };
+  const { error: downloadError, download } = useDownload(view);
   return (
     <header className="flex min-h-14 flex-none items-center gap-2.5 border-b border-line pr-3 pl-5 max-md:flex-wrap max-md:gap-y-1 max-md:py-2 max-md:pl-4">
       <h2 className="min-w-0 truncate text-[15px] font-semibold max-md:flex-1">
@@ -162,6 +175,11 @@ export function Header(props: {
       <Button size="sm" onClick={props.onShare}>
         {t("panel.share")}
       </Button>
+      {downloadError ? (
+        <span role="alert" className="min-w-0 truncate text-xs text-danger">
+          {downloadError}
+        </span>
+      ) : null}
       {props.onClose === undefined ? null : (
         <button
           type="button"
