@@ -124,14 +124,27 @@ async function write(
   return summaryOf(input.path, info.mtimeMs, header);
 }
 
+/** Writes a note; `openedAt`, the version it was edited from, must be the last. */
 export function writeNote(
   dataDir: string,
   target: LibraryTarget,
   input: Writing,
+  openedAt?: string,
 ): Promise<NoteSummary> {
   return changingLibrary(dataDir, target, async () => {
     await assertNotDocuments(libraryRoot(dataDir, target), input.path);
-    const saved = await write(dataDir, target, input);
+    const stale = () =>
+      new AppError("NOTE_STALE", "common:errors.noteStale", {
+        params: { path: input.path },
+      });
+    let since: number | undefined;
+    if (openedAt !== undefined && !input.create) {
+      const now = await readNoteContent(dataDir, target, input.path);
+      if (summaryFrom(input.path, now).updatedAt !== openedAt) throw stale();
+      since = now.mtimeMs;
+    }
+    const saved = await write(dataDir, target, input, since);
+    if (!saved && since !== undefined) throw stale();
     if (!saved) throw invalid("noteWriteFailed", { path: input.path });
     return saved;
   });

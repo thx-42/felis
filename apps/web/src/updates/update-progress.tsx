@@ -54,13 +54,16 @@ function Installed({
 function useNewPage(update: InstanceUpdate | null | undefined) {
   const app = useAppUpdate();
   const first = useRef<string>(undefined);
+  const asked = useRef<string>(undefined);
   const current = update?.current;
   const appReady = readyAlone(app.state) !== null;
   const { install } = app;
   useEffect(() => {
     if (current === undefined) return;
     first.current ??= current;
-    if (first.current === current) return;
+    // Asked once: `install` is a new function at each render.
+    if (first.current === current || asked.current === current) return;
+    asked.current = current;
     // The Mac app follows its instance, in the same restart.
     if (appReady) install();
     else window.location.reload();

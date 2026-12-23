@@ -5532,3 +5532,11 @@ suivante, et le nom d’une fiche privée n’est jamais écrit sur une fiche qu
 L’abonnement ChatGPT refuse toute la demande si un seul champ du format de réponse est facultatif :
 depuis D-378, il ne lisait donc plus aucun fichier. Chaque champ facultatif lui est demandé et peut
 valoir null ; les autres fournisseurs gardent le format court. Vérifié avec un vrai appel.
+
+## D-391 — Un texte ouvert avant un changement n’écrase plus ce changement (2026-12-23)
+
+Un élément du coffre, une note ou un skill s’enregistre avec la version d’où part le formulaire : la
+date de modification, ou pour un skill (qui n’en a pas) son texte d’origine. Si l’élément a changé
+depuis, l’enregistrement est refusé et la saisie reste à l’écran. Le champ est facultatif : les
+agents et les autres clients de l’API gardent leurs appels. Le tableau, lui, montre chaque clic tout
+de suite et envoie les changements l’un après l’autre.
