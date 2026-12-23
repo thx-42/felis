@@ -740,4 +740,9 @@
     max-width: 88%;
     font-size: 14px;
   }
+  /* Read on one's own blue bubble too: the bubble has the last word. */
+  .m-ment {
+    color: var(--accent);
+    cursor: pointer;
+  }
 }

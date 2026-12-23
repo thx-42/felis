@@ -18,7 +18,8 @@
     "wake": "唤醒",
     "sleep": "休眠",
     "see": "查看屏幕",
-    "configure": "配置"
+    "configure": "配置",
+    "write": "发消息"
   },
   "access": {
     "title": "权限",
@@ -48,7 +49,10 @@
     "waking": "正在唤醒 {{name}}",
     "waiting": "{{name}} 正在等待空位",
     "waitingHint_other": "{{names}} 已在此工作。",
-    "none": "该智能体没有电脑。"
+    "none": "该智能体没有电脑。",
+    "screenOf": "{{name}} 的屏幕",
+    "touch": "点一下屏幕即可接手。",
+    "say": "告诉它要做什么…"
   },
   "screen": {
     "connecting": "正在连接屏幕…",
@@ -62,7 +66,8 @@
     "empty": "暂无电脑。",
     "number": "电脑 {{number}}",
     "nobody": "没有智能体可以使用它。",
-    "addHint": "为智能体提供桌面和浏览器"
+    "addHint": "为智能体提供桌面和浏览器",
+    "wakesFor": "{{name}} 需要时会唤醒"
   },
   "dialog": {
     "new": "新电脑",

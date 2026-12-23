@@ -41,7 +41,7 @@ export function AccountDialogFrame({
       ref={dialog}
       aria-label={title}
       onClose={(event) => event.target === event.currentTarget && onClose()}
-      className="pop relative m-auto max-h-[92dvh] w-[min(94vw,900px)] overflow-y-auto rounded-xl p-0 text-ink backdrop:bg-bg/70 backdrop:backdrop-blur-[2px] md:overflow-hidden"
+      className="m-dbox relative m-auto max-h-[92dvh] w-[min(94vw,900px)] overflow-y-auto p-0 md:overflow-hidden"
     >
       <div className="grid grid-cols-1 md:max-h-[92dvh] md:grid-cols-[270px_minmax(0,1fr)]">
         {aside}

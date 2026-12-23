@@ -49,6 +49,7 @@ function show(overrides: Partial<WorkspaceComputer>): string {
         computers={[computer]}
         agents={agents}
         onOpen={() => undefined}
+        onWrite={() => undefined}
         onAdd={() => undefined}
       />
     </QueryClientProvider>,

@@ -74,7 +74,7 @@ export function AddProvider({
       ref={dialog}
       aria-labelledby={titleId}
       onClose={(event) => event.target === event.currentTarget && onClose()}
-      className="pop relative m-auto max-h-[92dvh] w-[min(92vw,560px)] overflow-y-auto overflow-x-hidden rounded-xl p-0 text-ink backdrop:bg-bg/70 backdrop:backdrop-blur-[2px]"
+      className="m-dbox relative m-auto max-h-[92dvh] w-[min(92vw,560px)] overflow-y-auto overflow-x-hidden p-0"
     >
       <DitherCorner />
       <div className="relative flex flex-col gap-4 px-7 py-6 max-sm:px-5">

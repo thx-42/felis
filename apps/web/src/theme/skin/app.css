@@ -63,6 +63,14 @@
   }
 
   /* Sheets are native dialogs: the veil is their backdrop. */
+  /* The window of what is not a plain form: same frame as a sheet. */
+  .m-dbox {
+    border: 1px solid var(--line);
+    border-radius: 20px;
+    background: var(--bg);
+    color: var(--ink);
+    box-shadow: var(--shadow-pop);
+  }
   dialog.m-sheet {
     position: fixed;
     inset: auto 0 0;
@@ -72,6 +80,7 @@
     border: 0;
     color: var(--ink);
   }
+  dialog.m-dbox::backdrop,
   dialog.m-sheet::backdrop {
     background: rgb(0 0 0 / 0.4);
     animation: m-fade 0.2s;

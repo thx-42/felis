@@ -18,7 +18,8 @@
     "wake": "Wecken",
     "sleep": "Schlafen legen",
     "see": "Bildschirm ansehen",
-    "configure": "Einstellen"
+    "configure": "Einstellen",
+    "write": "Schreiben"
   },
   "access": {
     "title": "Berechtigungen",
@@ -49,7 +50,10 @@
     "waiting": "{{name}} wartet auf einen Platz",
     "waitingHint_one": "{{names}} arbeitet bereits hier.",
     "waitingHint_other": "{{names}} arbeiten bereits hier.",
-    "none": "Dieser Agent hat keinen Computer."
+    "none": "Dieser Agent hat keinen Computer.",
+    "screenOf": "Bildschirm von {{name}}",
+    "touch": "Berühre den Bildschirm, um zu übernehmen.",
+    "say": "Sag, was zu tun ist …"
   },
   "screen": {
     "connecting": "Verbindung zum Bildschirm wird hergestellt…",
@@ -63,7 +67,8 @@
     "empty": "Noch kein Computer.",
     "number": "Computer {{number}}",
     "nobody": "Kein Agent kann ihn nutzen.",
-    "addHint": "Ein Desktop und ein Browser für deine Agenten"
+    "addHint": "Ein Desktop und ein Browser für deine Agenten",
+    "wakesFor": "Wacht auf, wenn {{name}} ihn braucht"
   },
   "dialog": {
     "new": "Neuer Computer",

@@ -18,7 +18,8 @@
     "wake": "Despertar",
     "sleep": "Dormir",
     "see": "Ver la pantalla",
-    "configure": "Configurar"
+    "configure": "Configurar",
+    "write": "Escribirle"
   },
   "access": {
     "title": "Permisos",
@@ -50,7 +51,10 @@
     "waitingHint_one": "{{names}} ya trabaja aquí.",
     "waitingHint_many": "{{names}} ya trabajan aquí.",
     "waitingHint_other": "{{names}} ya trabajan aquí.",
-    "none": "Este agente no tiene ordenador."
+    "none": "Este agente no tiene ordenador.",
+    "screenOf": "La pantalla de {{name}}",
+    "touch": "Toca la pantalla para tomar el control.",
+    "say": "Dile qué hacer…"
   },
   "screen": {
     "connecting": "Conectando con la pantalla…",
@@ -64,7 +68,8 @@
     "empty": "Ningún ordenador por ahora.",
     "number": "Ordenador {{number}}",
     "nobody": "Ningún agente puede usarlo.",
-    "addHint": "Un escritorio y un navegador para tus agentes"
+    "addHint": "Un escritorio y un navegador para tus agentes",
+    "wakesFor": "Se despierta cuando {{name}} lo necesita"
   },
   "dialog": {
     "new": "Nuevo ordenador",

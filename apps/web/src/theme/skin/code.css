@@ -1208,4 +1208,7 @@
     font-size: 13px;
     transform: translateX(-50%);
   }
+  .m-cts > .m-cnw {
+    margin-bottom: 10px;
+  }
 }

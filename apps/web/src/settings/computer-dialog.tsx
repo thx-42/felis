@@ -33,11 +33,11 @@ function Frame({
   return (
     <Dialog.Root open onOpenChange={(open) => !open && onClose()}>
       <Dialog.Portal>
-        <Dialog.Overlay className="fixed inset-0 z-40 bg-black/60" />
+        <Dialog.Overlay className="fixed inset-0 z-40 bg-black/40" />
         <Dialog.Content
           aria-describedby={undefined}
           className={cn(
-            "fixed top-1/2 left-1/2 z-40 flex max-h-[92dvh] -translate-x-1/2 -translate-y-1/2 flex-col overflow-hidden rounded-xl border border-line-2 bg-surface text-ink shadow-[var(--shadow-pop)]",
+            "m-dbox fixed top-1/2 left-1/2 z-40 flex max-h-[92dvh] -translate-x-1/2 -translate-y-1/2 flex-col overflow-hidden",
             narrow ? "w-[min(27.5rem,95vw)]" : "w-[min(53.75rem,95vw)]",
           )}
         >

@@ -199,7 +199,7 @@ export function CommandPalette({
       onClick={(event) => {
         if (event.target === event.currentTarget) onClose();
       }}
-      className="pop mx-auto mt-[12vh] w-[min(640px,calc(100vw-2rem))] overflow-hidden rounded-lg p-0 text-ink backdrop:bg-bg/70"
+      className="m-dbox mx-auto mt-[12vh] w-[min(640px,calc(100vw-2rem))] overflow-hidden p-0"
     >
       {open ? <PaletteSearch onClose={onClose} /> : null}
     </dialog>

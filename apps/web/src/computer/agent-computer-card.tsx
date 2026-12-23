@@ -32,15 +32,14 @@ function Place({ agent }: { agent: AgentSummary }) {
   const asleep = seat.activity === null;
   return (
     <div className="m-pan m-pcc">
+      <Row
+        title={<h3>{computerName(computer)}</h3>}
+        aside={<SeatState agent={seat} />}
+      />
       <MiniScreens
         computer={computer}
         agents={new Map([[agent.id, agent]])}
         only={agent.id}
-        className="h-[210px]"
-      />
-      <Row
-        title={<h3>{computerName(computer)}</h3>}
-        aside={<SeatState agent={seat} />}
       />
       {control.error ? (
         <p role="alert" className="m-err">

@@ -1,10 +1,5 @@
-import {
-  type AnyRoute,
-  createRoute,
-  useNavigate,
-  useParams,
-} from "@tanstack/react-router";
-import { ComputersPage } from "../settings/computers-page.tsx";
+import { type AnyRoute, createRoute, useParams } from "@tanstack/react-router";
+import { ComputersTool } from "../settings/computers-page.tsx";
 import { ToolsPage } from "./tools-page.tsx";
 
 function Tools() {
@@ -16,14 +11,8 @@ function Tools() {
 
 function Computers() {
   const { workspaceId } = useParams({ strict: false });
-  const navigate = useNavigate();
   return workspaceId === undefined ? null : (
-    <ComputersPage
-      workspaceId={workspaceId}
-      onBack={() =>
-        void navigate({ to: "/w/$workspaceId/tools", params: { workspaceId } })
-      }
-    />
+    <ComputersTool workspaceId={workspaceId} />
   );
 }
 

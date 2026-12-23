@@ -76,7 +76,7 @@ export function ResetConfirm({
     <Dialog.Root open onOpenChange={(open) => !open && onClose()}>
       <Dialog.Portal>
         <Dialog.Overlay className="fixed inset-0 z-40 bg-black/60" />
-        <Dialog.Content className="fixed top-1/2 left-1/2 z-40 flex w-[min(27.5rem,95vw)] -translate-x-1/2 -translate-y-1/2 flex-col gap-4 rounded-xl border border-danger/40 bg-surface p-6 text-ink shadow-[var(--shadow-pop)]">
+        <Dialog.Content className="m-dbox fixed top-1/2 left-1/2 z-40 flex w-[min(27.5rem,95vw)] -translate-x-1/2 -translate-y-1/2 flex-col gap-4 p-6">
           <Dialog.Title className="flex items-center gap-2.5 font-semibold text-danger text-lg">
             <LineIcon d={warnIcon} className="size-5 flex-none" />
             {t("reset.title")}

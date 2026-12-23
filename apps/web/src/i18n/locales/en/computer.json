@@ -18,7 +18,8 @@
     "wake": "Wake up",
     "sleep": "Put to sleep",
     "see": "See the screen",
-    "configure": "Configure"
+    "configure": "Configure",
+    "write": "Message"
   },
   "access": {
     "title": "Permissions",
@@ -49,7 +50,10 @@
     "waiting": "{{name}} is waiting for a place",
     "waitingHint_one": "{{names}} is already working here.",
     "waitingHint_other": "{{names}} are already working here.",
-    "none": "This agent has no computer."
+    "none": "This agent has no computer.",
+    "screenOf": "{{name}}’s screen",
+    "touch": "Touch the screen to take over.",
+    "say": "Say what to do…"
   },
   "screen": {
     "connecting": "Connecting to the screen…",
@@ -63,7 +67,8 @@
     "empty": "No computer yet.",
     "number": "Computer {{number}}",
     "nobody": "No agent can use it.",
-    "addHint": "A desktop and a browser for your agents"
+    "addHint": "A desktop and a browser for your agents",
+    "wakesFor": "Wakes when {{name}} needs it"
   },
   "dialog": {
     "new": "New computer",
