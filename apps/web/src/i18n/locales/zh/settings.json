@@ -6,7 +6,12 @@
       "dark": "深色"
     },
     "language": "语言",
-    "themeLabel": "主题"
+    "themeLabel": "主题",
+    "textSizeLabel": "文字大小",
+    "textSize": {
+      "normal": "标准",
+      "large": "大"
+    }
   },
   "notifications": {
     "title": "通知",

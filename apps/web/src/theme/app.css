@@ -83,6 +83,29 @@ body {
   -webkit-font-smoothing: antialiased;
 }
 
+/* One device preference scales the whole interface; viewport units are divided by it
+   so a phone's frame, dialogs and popovers still fit inside 390 px. */
+:root[data-text-size="large"] {
+  --text-zoom: 1.15;
+  overflow-x: clip;
+}
+:root[data-text-size="large"] body {
+  zoom: var(--text-zoom);
+  overflow-x: clip;
+}
+:root[data-text-size="large"] .h-dvh {
+  height: calc(100dvh / var(--text-zoom));
+}
+:root[data-text-size="large"]
+  :is(dialog, .m-dbox, .m-newdialog, .m-birth, .pop) {
+  max-width: calc(100vw / var(--text-zoom));
+  max-height: calc(100dvh / var(--text-zoom));
+}
+:root[data-text-size="large"] :is(dialog.m-whole, .m-dlg.m-scr) {
+  width: calc(100vw / var(--text-zoom));
+  height: calc(100dvh / var(--text-zoom));
+}
+
 @media (pointer: coarse), (max-width: 767px) {
   html,
   body {

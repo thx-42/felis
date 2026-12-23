@@ -508,7 +508,28 @@
         "link": "Link"
       }
     },
-    "openPerson": "Open the card of {{name}}"
+    "openPerson": "Open the card of {{name}}",
+    "views": {
+      "label": "Notes view",
+      "list": "List",
+      "map": "Map"
+    },
+    "linkCount_one": "{{count}} link",
+    "linkCount_other": "{{count}} links",
+    "trash": {
+      "button": "Trash",
+      "title": "Trash",
+      "hint": "30 days to change your mind",
+      "empty": "The trash is empty.",
+      "emptyAction": "Empty trash",
+      "emptyConfirm": "Permanently delete every note in the trash?",
+      "restore": "Restore",
+      "restoreOne": "Restore {{title}}",
+      "purge": "Delete permanently",
+      "purgeOne": "Permanently delete {{title}}",
+      "purgeConfirm": "Permanently delete “{{title}}”? This cannot be undone.",
+      "deletedOn": "Deleted on {{date}}"
+    }
   },
   "library": {
     "title": "Files",

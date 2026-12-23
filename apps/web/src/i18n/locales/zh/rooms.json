@@ -508,7 +508,28 @@
         "link": "链接"
       }
     },
-    "openPerson": "打开 {{name}} 的卡片"
+    "openPerson": "打开 {{name}} 的卡片",
+    "views": {
+      "label": "笔记视图",
+      "list": "列表",
+      "map": "图谱"
+    },
+    "linkCount_one": "{{count}} 个链接",
+    "linkCount_other": "{{count}} 个链接",
+    "trash": {
+      "button": "回收站",
+      "title": "回收站",
+      "hint": "30 天内可恢复",
+      "empty": "回收站是空的。",
+      "emptyAction": "清空回收站",
+      "emptyConfirm": "永久删除回收站中的所有笔记？",
+      "restore": "恢复",
+      "restoreOne": "恢复 {{title}}",
+      "purge": "永久删除",
+      "purgeOne": "永久删除 {{title}}",
+      "purgeConfirm": "永久删除“{{title}}”？此操作无法撤销。",
+      "deletedOn": "删除于 {{date}}"
+    }
   },
   "library": {
     "title": "文件",

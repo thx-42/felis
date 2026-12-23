@@ -59,12 +59,14 @@ export function KnowledgePoint({
   selected,
   dim,
   household,
+  icon,
   onSelect,
 }: {
   point: Placed;
   selected: boolean;
   dim: boolean;
   household: boolean;
+  icon?: IconName | undefined;
   onSelect: () => void;
 }) {
   const { t } = useTranslation("rooms");
@@ -88,7 +90,7 @@ export function KnowledgePoint({
       }}
     >
       <span>
-        <Icon name={shapeIcon(point.shape)} />
+        <Icon name={icon ?? shapeIcon(point.shape)} />
       </span>
       <span className="line-clamp-2">
         {household

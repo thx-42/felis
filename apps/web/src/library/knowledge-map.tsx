@@ -2,6 +2,7 @@ import type { Knowledge } from "@felis/shared";
 import { select } from "d3-selection";
 import { type ZoomTransform, zoom, zoomIdentity } from "d3-zoom";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import type { IconName } from "../kit/icon.tsx";
 import {
   fold,
   type Link,
@@ -21,6 +22,8 @@ type Props = {
   shown: Set<Family>;
   query: string;
   view: MapView;
+  legend?: boolean | undefined;
+  pointIcon?: IconName | undefined;
 };
 
 /** Which points stay lit: around the chosen one, or those the search finds. */
@@ -105,7 +108,8 @@ function useZoom(
 }
 
 export default function KnowledgeMap(props: Props) {
-  const { graph, focus, onFocus, shown, query, view } = props;
+  const { graph, focus, onFocus, shown, query, view, legend, pointIcon } =
+    props;
   const all = useMemo(() => layout(graph, view), [graph, view]);
   const points = all.filter((p) => shown.has(familyOf(p.shape)));
   const ids = new Set(points.map((p) => p.id));
@@ -143,11 +147,12 @@ export default function KnowledgeMap(props: Props) {
             selected={p.id === focus}
             dim={lit !== null && !lit.has(p.id)}
             household={homes.has(p.id)}
+            icon={pointIcon}
             onSelect={() => onFocus(p.id)}
           />
         ))}
       </div>
-      <Legend />
+      {legend === false ? null : <Legend />}
       <ZoomControls by={by} fit={fit} />
     </div>
   );

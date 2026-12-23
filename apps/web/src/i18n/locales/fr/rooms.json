@@ -509,7 +509,28 @@
         "link": "Lien"
       }
     },
-    "openPerson": "Ouvrir la fiche de {{name}}"
+    "openPerson": "Ouvrir la fiche de {{name}}",
+    "views": {
+      "label": "Affichage des notes",
+      "list": "Liste",
+      "map": "Carte"
+    },
+    "linkCount_one": "{{count}} lien",
+    "linkCount_other": "{{count}} liens",
+    "trash": {
+      "button": "Corbeille",
+      "title": "Corbeille",
+      "hint": "30 jours pour changer d’avis",
+      "empty": "La corbeille est vide.",
+      "emptyAction": "Vider la corbeille",
+      "emptyConfirm": "Supprimer pour de bon toutes les notes de la corbeille ?",
+      "restore": "Remettre",
+      "restoreOne": "Remettre {{title}}",
+      "purge": "Supprimer pour de bon",
+      "purgeOne": "Supprimer pour de bon {{title}}",
+      "purgeConfirm": "Supprimer pour de bon « {{title}} » ? Cette action est définitive.",
+      "deletedOn": "Supprimée le {{date}}"
+    }
   },
   "library": {
     "title": "Fichiers",

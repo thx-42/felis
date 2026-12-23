@@ -8,6 +8,7 @@ import { AppErrorBoundary } from "./app-views/error-screen.tsx";
 import { watchDevice } from "./kit/device.ts";
 import { queryClient } from "./lib/query-client.ts";
 import { router } from "./router.tsx";
+import { applyTextSize, readTextSize } from "./theme/text-size.ts";
 import { applyThemeChoice, readThemeChoice } from "./theme/theme.ts";
 
 // iOS can still magnify a focused field at 16px. Safari keeps pinch zoom
@@ -25,6 +26,11 @@ if (
 watchDevice(document.documentElement);
 applyThemeChoice(
   readThemeChoice(localStorage),
+  document.documentElement,
+  localStorage,
+);
+applyTextSize(
+  readTextSize(localStorage),
   document.documentElement,
   localStorage,
 );

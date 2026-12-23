@@ -17,6 +17,7 @@ import { AppError } from "./errors.ts";
 import { createGatewayHooks, startGateway } from "./gateway/start.ts";
 import { translate } from "./i18n/i18n.ts";
 import { assertAddressFree } from "./instance/address.ts";
+import { startHousekeeping } from "./instance/housekeeping.ts";
 import { nightlyReset, resetIfAsked } from "./instance/reset.ts";
 import { serverShutdown, stopOnSignals } from "./instance/stop-signals.ts";
 import { loadOrCreateKeyFile } from "./key-file.ts";
@@ -208,9 +209,7 @@ try {
   await sweepTemporary(db, runs);
   runs.recover();
   workflows.recover();
-  // A role's ask nobody answers is refused after a week (D-298).
-  runs.expireAsks();
-  setInterval(() => runs.expireAsks(), 3_600_000).unref();
+  startHousekeeping({ runs, dataDir, logger });
   if (env.mcpRegistryUrl) {
     startRegistrySync(db, { baseUrl: env.mcpRegistryUrl, logger });
   }

@@ -11,12 +11,18 @@ import { createRoot } from "react-dom/client";
 import { watchDevice } from "../kit/device.ts";
 import { queryClient } from "../lib/query-client.ts";
 import { router as appRouter } from "../router.tsx";
+import { applyTextSize, readTextSize } from "../theme/text-size.ts";
 import { applyThemeChoice, readThemeChoice } from "../theme/theme.ts";
 import { announceBlocked, ShowcaseNotice } from "./notice.tsx";
 
 watchDevice(document.documentElement);
 applyThemeChoice(
   readThemeChoice(localStorage),
+  document.documentElement,
+  localStorage,
+);
+applyTextSize(
+  readTextSize(localStorage),
   document.documentElement,
   localStorage,
 );

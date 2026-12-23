@@ -7,6 +7,9 @@ import { MissingNotePrompt } from "./note-create.tsx";
 import { NoteShelf } from "./note-shelf.tsx";
 import { NoteTree } from "./note-tree-nav.tsx";
 import { NoteView } from "./note-view.tsx";
+import { NotesMap } from "./notes-map.tsx";
+import { NotesToolbar, type NotesView } from "./notes-toolbar.tsx";
+import { NotesTrash } from "./notes-trash.tsx";
 import {
   type LibraryScope,
   useNote,
@@ -114,26 +117,42 @@ export function NotesBrowser({
 }) {
   const { t } = useTranslation("rooms");
   const desktop = useDesktop();
+  const [view, setView] = useState<NotesView>("list");
+  const [trash, setTrash] = useState(false);
   const notes = useNotes(scope);
   const detail = useNote(scope, note);
   const browse = useBrowse(scope, onOpen);
   const { save, query, setQuery, pendingCreate, setPendingCreate, go, create } =
     browse;
   const search = useNoteSearch(scope, query);
-  if (note === undefined)
+  if (note === undefined) {
+    if (trash)
+      return <NotesTrash scope={scope} onBack={() => setTrash(false)} />;
     return (
-      <NoteShelf
-        notes={notes.data?.notes}
-        error={notes.error ?? search.error}
-        hits={search.data?.hits}
-        query={query}
-        createBusy={save.isPending}
-        createError={save.error}
-        onSearch={setQuery}
-        onOpen={go}
-        onCreate={create}
-      />
+      <>
+        <NotesToolbar
+          view={view}
+          onView={setView}
+          onTrash={() => setTrash(true)}
+        />
+        {view === "map" ? (
+          <NotesMap scope={scope} onOpen={go} />
+        ) : (
+          <NoteShelf
+            notes={notes.data?.notes}
+            error={notes.error ?? search.error}
+            hits={search.data?.hits}
+            query={query}
+            createBusy={save.isPending}
+            createError={save.error}
+            onSearch={setQuery}
+            onOpen={go}
+            onCreate={create}
+          />
+        )}
+      </>
     );
+  }
   const open = (
     <div className="min-w-0">
       <CreateBanner

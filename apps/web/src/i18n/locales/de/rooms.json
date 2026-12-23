@@ -508,7 +508,28 @@
         "link": "Link"
       }
     },
-    "openPerson": "Karte von {{name}} öffnen"
+    "openPerson": "Karte von {{name}} öffnen",
+    "views": {
+      "label": "Notizansicht",
+      "list": "Liste",
+      "map": "Karte"
+    },
+    "linkCount_one": "{{count}} Link",
+    "linkCount_other": "{{count}} Links",
+    "trash": {
+      "button": "Papierkorb",
+      "title": "Papierkorb",
+      "hint": "30 Tage, um es sich anders zu überlegen",
+      "empty": "Der Papierkorb ist leer.",
+      "emptyAction": "Papierkorb leeren",
+      "emptyConfirm": "Alle Notizen im Papierkorb endgültig löschen?",
+      "restore": "Wiederherstellen",
+      "restoreOne": "{{title}} wiederherstellen",
+      "purge": "Endgültig löschen",
+      "purgeOne": "{{title}} endgültig löschen",
+      "purgeConfirm": "„{{title}}“ endgültig löschen? Das lässt sich nicht rückgängig machen.",
+      "deletedOn": "Gelöscht am {{date}}"
+    }
   },
   "library": {
     "title": "Dateien",

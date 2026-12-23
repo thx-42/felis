@@ -509,7 +509,29 @@
         "link": "Enlace"
       }
     },
-    "openPerson": "Abrir la ficha de {{name}}"
+    "openPerson": "Abrir la ficha de {{name}}",
+    "views": {
+      "label": "Vista de notas",
+      "list": "Lista",
+      "map": "Mapa"
+    },
+    "linkCount_one": "{{count}} enlace",
+    "linkCount_other": "{{count}} enlaces",
+    "linkCount_many": "{{count}} enlaces",
+    "trash": {
+      "button": "Papelera",
+      "title": "Papelera",
+      "hint": "30 días para cambiar de opinión",
+      "empty": "La papelera está vacía.",
+      "emptyAction": "Vaciar papelera",
+      "emptyConfirm": "¿Eliminar definitivamente todas las notas de la papelera?",
+      "restore": "Restaurar",
+      "restoreOne": "Restaurar {{title}}",
+      "purge": "Eliminar definitivamente",
+      "purgeOne": "Eliminar definitivamente {{title}}",
+      "purgeConfirm": "¿Eliminar definitivamente «{{title}}»? Esta acción no se puede deshacer.",
+      "deletedOn": "Eliminada el {{date}}"
+    }
   },
   "library": {
     "title": "Archivos",

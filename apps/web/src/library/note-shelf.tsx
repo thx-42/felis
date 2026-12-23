@@ -2,6 +2,7 @@ import type { LibrarySearchHit, NoteSummary } from "@felis/shared";
 import { useState } from "react";
 import { useTranslation } from "react-i18next";
 import { AddButton } from "../kit/add-button.tsx";
+import { Pill } from "../kit/bits.tsx";
 import { SearchField } from "../kit/controls.tsx";
 import { Icon } from "../kit/icon.tsx";
 import { RowButton } from "../kit/row.tsx";
@@ -52,6 +53,13 @@ function Folders({
             text={t("notes.modified", {
               date: date.format(new Date(note.updatedAt)),
             })}
+            aside={
+              (note.linkCount ?? 0) > 0 ? (
+                <Pill>
+                  {t("notes.linkCount", { count: note.linkCount ?? 0 })}
+                </Pill>
+              ) : undefined
+            }
             onClick={() => onOpen(note.path)}
           />
         ))}

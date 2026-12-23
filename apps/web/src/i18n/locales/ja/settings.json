@@ -6,7 +6,12 @@
       "dark": "ダーク"
     },
     "language": "言語",
-    "themeLabel": "テーマ"
+    "themeLabel": "テーマ",
+    "textSizeLabel": "文字サイズ",
+    "textSize": {
+      "normal": "標準",
+      "large": "大"
+    }
   },
   "notifications": {
     "title": "通知",

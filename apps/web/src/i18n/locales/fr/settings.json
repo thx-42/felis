@@ -6,7 +6,12 @@
       "dark": "Sombre"
     },
     "language": "Langue",
-    "themeLabel": "Thème"
+    "themeLabel": "Thème",
+    "textSizeLabel": "Taille du texte",
+    "textSize": {
+      "normal": "Normale",
+      "large": "Grande"
+    }
   },
   "notifications": {
     "title": "Notifications",
