@@ -480,7 +480,13 @@
     "make": {
       "title": "我们在做什么？",
       "hint": "{{name}}，新分支。发送时项目会自动启动。",
-      "power": "发送时项目会启动。"
+      "power": "发送时项目会启动。",
+      "modes": {
+        "label": "做什么",
+        "code": "写代码",
+        "design": "先做设计",
+        "app": "小应用"
+      }
     },
     "conversations": "对话",
     "projects": "项目",

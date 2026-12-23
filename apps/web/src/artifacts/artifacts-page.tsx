@@ -8,12 +8,13 @@ import { Icon } from "../kit/icon.tsx";
 import { PageHead } from "../kit/page.tsx";
 import { errorText } from "../settings/errors.ts";
 import { SpacePage } from "../shell/space-page.tsx";
+import { ToolsBack } from "../shell/tool-page.tsx";
 import { TemplatesSheet } from "./artifact-templates.tsx";
 import { ArtifactTile, MakingTile } from "./artifact-tile.tsx";
 import { CreateArtifact } from "./create-artifact.tsx";
 import { useArtifacts } from "./queries.ts";
 
-const filters = ["all", "apps", "designs", "documents"] as const;
+const filters = ["all", "apps", "designs"] as const;
 type Filter = (typeof filters)[number];
 
 /** Asked for, without an artifact yet. */
@@ -69,13 +70,6 @@ function Gallery({
           entry.title.toLocaleLowerCase().includes(wanted),
         )
       : [];
-  if (filter === "documents") {
-    return (
-      <p className="m-hint2" style={{ padding: "20px 0", textAlign: "left" }}>
-        {t("list.documentsEmpty")}
-      </p>
-    );
-  }
   if (shown.length + started.length === 0) {
     return (
       <p className="m-hint2" style={{ padding: "20px 0", textAlign: "left" }}>
@@ -195,6 +189,7 @@ export function ArtifactsPage({ workspaceId }: { workspaceId: string }) {
     setCreate((before) => ({ key: (before?.key ?? 0) + 1, text }));
   return (
     <SpacePage workspaceId={workspaceId}>
+      <ToolsBack workspaceId={workspaceId} />
       <GalleryPrompt
         filter={filter}
         onFilter={setFilter}

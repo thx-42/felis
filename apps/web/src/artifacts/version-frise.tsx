@@ -1,3 +1,4 @@
+import type { ReactNode } from "react";
 import { useTranslation } from "react-i18next";
 import { currentLocale } from "../i18n/i18n.ts";
 import { cn } from "../lib/cn.ts";
@@ -7,9 +8,12 @@ import type { ArtifactView } from "./queries.ts";
 export function VersionFrise({
   view,
   onVersion,
+  children,
 }: {
   view: ArtifactView;
   onVersion: (version: number | undefined) => void;
+  /** Under the versions. */
+  children?: ReactNode;
 }) {
   const { t } = useTranslation("artifacts");
   const format = new Intl.DateTimeFormat(currentLocale(), {
@@ -69,6 +73,7 @@ export function VersionFrise({
           ))}
         </fieldset>
       </div>
+      {children}
     </footer>
   );
 }

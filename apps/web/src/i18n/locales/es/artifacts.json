@@ -111,8 +111,6 @@
     "subtitle": "Apps y diseños",
     "closeSearch": "Cerrar búsqueda",
     "empty": "Aún no hay creaciones. Describe en una frase qué quieres crear.",
-    "documents": "Documentos",
-    "documentsEmpty": "Aún no hay documentos. Pide uno justo arriba.",
     "templates": "Plantillas",
     "templatesTitle": "Partir de una plantilla",
     "templatesApps": "Apps",
@@ -324,7 +322,8 @@
     "giveUp": "Abandonar",
     "giveUpConfirm": "La solicitud y su conversación se eliminarán.",
     "deleteToo": "Su conversación también se eliminará.",
-    "resize": "Arrastra para ajustar el ancho de la conversación"
+    "resize": "Arrastra para ajustar el ancho de la conversación",
+    "say": "Dile a {{name}} lo que imaginas…"
   },
   "versions": {
     "latest": "Volver al presente",

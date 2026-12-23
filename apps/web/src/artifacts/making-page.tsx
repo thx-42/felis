@@ -137,6 +137,9 @@ function useWayOut(workspaceId: string, threadId: string) {
   };
 }
 
+const nameOf = (members: SidebarMember[], id: string | null) =>
+  members.find((member) => member.id === id)?.displayName ?? "";
+
 function Making({
   workspaceId,
   making,
@@ -151,9 +154,7 @@ function Making({
   const { leave, backToOwn } = useWayOut(workspaceId, making.threadId);
   const [full, setFull] = useState(false);
   const [givingUp, setGivingUp] = useState(false);
-  const agent =
-    members.find((member) => member.id === making.agentMemberId)?.displayName ??
-    "";
+  const agent = nameOf(members, making.agentMemberId);
   const title = artifact?.title ?? making.title;
   // Another one, opened from a card: it brings its own conversation (D-245).
   const other = Boolean(artifact && artifact.chatThreadId !== making.threadId);
@@ -184,27 +185,30 @@ function Making({
               </Column>
             }
           >
-            {artifact === undefined ? (
-              <NotYet
-                state={state}
-                agent={agent}
-                threadId={making.threadId}
-                onGiveUp={() => setGivingUp(true)}
-              />
-            ) : (
-              <ArtifactContent
-                key={artifact.id}
-                artifactId={artifact.id}
-                full={full}
-                onFull={() => setFull((before) => !before)}
-                onBack={leave}
-                chat={{
-                  open: !full,
-                  onToggle: () => setFull((before) => !before),
-                }}
-                onDeleted={() => void (other ? backToOwn() : leave())}
-              />
-            )}
+            {(talk) =>
+              artifact === undefined ? (
+                <NotYet
+                  state={state}
+                  agent={agent}
+                  threadId={making.threadId}
+                  onGiveUp={() => setGivingUp(true)}
+                />
+              ) : (
+                <ArtifactContent
+                  key={artifact.id}
+                  artifactId={artifact.id}
+                  full={full}
+                  onFull={() => setFull((before) => !before)}
+                  onBack={leave}
+                  chat={{
+                    open: !full,
+                    onToggle: () => setFull((before) => !before),
+                  }}
+                  onDeleted={() => void (other ? backToOwn() : leave())}
+                  say={{ name: agent, onTalk: talk }}
+                />
+              )
+            }
           </SideBySide>
         )}
       />

@@ -58,10 +58,11 @@ export function ProjectActions({
         <button
           type="button"
           className="m-bt m-go"
+          aria-label={t("overview.newSession")}
           onClick={() => nav.onNew(project)}
         >
           <Icon name="plus" />
-          {t("overview.newSession")}
+          <span className="max-md:hidden">{t("overview.newSession")}</span>
         </button>
       </div>
       {failure === null ? null : (

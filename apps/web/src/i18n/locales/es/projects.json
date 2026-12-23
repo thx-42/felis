@@ -309,9 +309,9 @@
     "openAsChat": "Abrir como conversación",
     "stopped": "El proyecto está apagado.",
     "state": {
-      "merged": "fusionada",
-      "closed": "cerrada",
-      "waiting": "en espera",
+      "merged": "Fusionada",
+      "closed": "Cerrada",
+      "waiting": "En espera",
       "working": "Trabaja",
       "idle": "Listo"
     },
@@ -483,7 +483,13 @@
     "make": {
       "title": "¿Qué vamos a crear?",
       "hint": "{{name}}, rama nueva. El proyecto se enciende solo al enviar.",
-      "power": "El proyecto se enciende al enviar."
+      "power": "El proyecto se enciende al enviar.",
+      "modes": {
+        "label": "Qué hacer",
+        "code": "Programar",
+        "design": "Diseñar primero",
+        "app": "Miniaplicación"
+      }
     },
     "conversations": "Conversaciones",
     "projects": "Proyectos",

@@ -166,6 +166,7 @@
     overflow: hidden !important;
   }
   .m-dcv.m-dflow .react-flow {
+    --xy-background-color: transparent;
     background: transparent;
   }
   .m-dcv.m-dflow .react-flow__node {
@@ -233,6 +234,8 @@
     bottom: 18px !important;
   }
   .m-mkpanel {
+    position: absolute !important;
+    right: 14px;
     top: 14px !important;
     max-height: calc(100% - 28px) !important;
     display: flex;
@@ -271,8 +274,7 @@
     position: relative;
   }
   .m-dph .m-dpb.m-mkflow .m-dcv {
-    position: absolute;
-    inset: 0;
+    height: 100%;
     border: 1px solid var(--line);
     border-radius: 14px;
     overflow: hidden;
@@ -908,9 +910,15 @@
 }
 
 @layer components {
-  @media (min-width: 768px) {
-    .m-mkwithpanel {
-      padding-right: 302px;
-    }
+  .m-mksay {
+    width: 100%;
+    max-width: 720px;
+    margin: 10px auto 0;
+    color: var(--ink-3);
+    text-align: left;
+  }
+  .m-mkpages {
+    flex: none;
+    padding: 0 16px;
   }
 }

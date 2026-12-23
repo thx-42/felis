@@ -14,7 +14,6 @@ import { filterProjects, projectFilters } from "../projects/project-form.ts";
 import { useMachines, useProjects } from "../projects/queries.ts";
 import { errorText } from "../settings/errors.ts";
 import { ToolPage } from "../shell/tool-page.tsx";
-import { HomeAction } from "./frame-parts.tsx";
 import { QuickStart } from "./quick-start.tsx";
 import { sessionState } from "./session-inbox.tsx";
 import { useWorkspaceSessions } from "./sessions-queries.ts";
@@ -286,7 +285,13 @@ export function CodeHome({
       title={t("code.title")}
       text={t("code.subtitle")}
       action={
-        <HomeAction workspaceId={workspaceId} onNew={() => setCreating(true)} />
+        <button
+          type="button"
+          className="m-bt"
+          onClick={() => setCreating(true)}
+        >
+          {t("code.newProject")}
+        </button>
       }
     >
       {projectsQuery.isError ? (

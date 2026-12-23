@@ -306,9 +306,9 @@
     "openAsChat": "Als Unterhaltung öffnen",
     "stopped": "Das Projekt ist aus.",
     "state": {
-      "merged": "zusammengeführt",
-      "closed": "geschlossen",
-      "waiting": "wartet",
+      "merged": "Zusammengeführt",
+      "closed": "Geschlossen",
+      "waiting": "Wartet",
       "working": "Arbeitet",
       "idle": "Bereit"
     },
@@ -480,7 +480,13 @@
     "make": {
       "title": "Was bauen wir?",
       "hint": "{{name}}, neuer Zweig. Das Projekt startet beim Senden von selbst.",
-      "power": "Das Projekt startet beim Senden."
+      "power": "Das Projekt startet beim Senden.",
+      "modes": {
+        "label": "Was tun",
+        "code": "Programmieren",
+        "design": "Erst entwerfen",
+        "app": "Mini-App"
+      }
     },
     "conversations": "Unterhaltungen",
     "projects": "Projekte",

@@ -161,15 +161,17 @@ function AskBox(props: AskBoxProps) {
 export function CreateArtifact({
   workspaceId,
   initialText = "",
+  initialKind = "app",
   onClose,
 }: {
   workspaceId: string;
   initialText?: string;
+  initialKind?: ArtifactKind;
   onClose: () => void;
 }) {
   const { t } = useTranslation("artifacts");
   const { members, agents } = useArtifactAgents(workspaceId);
-  const [kind, setKind] = useState<ArtifactKind>("app");
+  const [kind, setKind] = useState(initialKind);
   const [text, setText] = useState(initialText);
   const [chosen, setChosen] = useState<string | undefined>(undefined);
   const field = useRef<HTMLTextAreaElement>(null);

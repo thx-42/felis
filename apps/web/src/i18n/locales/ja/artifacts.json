@@ -111,8 +111,6 @@
     "subtitle": "アプリとデザイン",
     "closeSearch": "検索を閉じる",
     "empty": "まだ作品はありません。作りたいものを一文で書いてください。",
-    "documents": "ドキュメント",
-    "documentsEmpty": "まだドキュメントはありません。上で頼んでみてください。",
     "templates": "テンプレート",
     "templatesTitle": "テンプレートから始める",
     "templatesApps": "アプリ",
@@ -322,7 +320,8 @@
     "giveUp": "中止する",
     "giveUpConfirm": "依頼とその会話は削除されます。",
     "deleteToo": "その会話も削除されます。",
-    "resize": "ドラッグして会話の幅を変更"
+    "resize": "ドラッグして会話の幅を変更",
+    "say": "{{name}} にイメージを伝える…"
   },
   "versions": {
     "latest": "現在に戻る",

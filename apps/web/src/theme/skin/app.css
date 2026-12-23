@@ -9,6 +9,7 @@
     grid-template-columns: 300px minmax(0, 1fr);
     grid-template-rows: minmax(0, 1fr);
   }
+  .m-d .m-dev:not(:has(> .m-side)),
   .m-d .m-dev:has(> .m-main > .m-stu, > .m-main > .m-solo) {
     grid-template-columns: minmax(0, 1fr);
   }

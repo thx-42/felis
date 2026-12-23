@@ -36,7 +36,8 @@ export function SideBySide({
   full: boolean;
   made: boolean;
   conversation: ReactNode;
-  children: ReactNode;
+  /** What is made; on a phone it leads to the conversation it hides. */
+  children: (talk: () => void) => ReactNode;
 }) {
   const { t } = useTranslation("artifacts");
   const [chosen, setChosen] = useState<"conversation" | "preview">();
@@ -45,7 +46,9 @@ export function SideBySide({
   const tab = chosen ?? (made ? "preview" : "conversation");
   return (
     <div className="m-mkside">
-      <div className="m-mkphonebar">
+      <div
+        className={cn("m-mkphonebar", made && tab === "preview" && "hidden!")}
+      >
         <Back workspaceId={workspaceId} />
         <span className="m-sgm" role="tablist" aria-label={t("making.label")}>
           {(["conversation", "preview"] as const).map((name) => (
@@ -78,16 +81,16 @@ export function SideBySide({
           className="m-mkgrip"
         />
         <header>
-          <Back workspaceId={workspaceId} />
-          <h1>{title}</h1>
-          <p>{agent}</p>
+          {made ? null : <Back workspaceId={workspaceId} />}
+          <h1>{made ? agent : title}</h1>
+          {made ? null : <p>{agent}</p>}
         </header>
         {conversation}
       </div>
       <div
         className={cn("m-mkpreview", tab !== "preview" && "m-mk-off-preview")}
       >
-        {children}
+        {children(() => setChosen("conversation"))}
       </div>
     </div>
   );

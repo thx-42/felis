@@ -1,6 +1,9 @@
 import type { Project, ProjectSession } from "@felis/shared";
+import { useState } from "react";
 import { useTranslation } from "react-i18next";
+import { CreateArtifact } from "../artifacts/create-artifact.tsx";
 import { Dither } from "../kit/bits.tsx";
+import { Chips } from "../kit/controls.tsx";
 import { skin } from "../kit/hue.ts";
 import { errorText } from "../settings/errors.ts";
 import { MenuSelect } from "../ui/menu-select.tsx";
@@ -71,6 +74,38 @@ function QuickForm({
   );
 }
 
+const modes = ["code", "design", "app"] as const;
+
+/** Code right here, or start from a drawing or a small app, with the same words. */
+function MakeModes({
+  workspaceId,
+  text,
+}: {
+  workspaceId: string;
+  text: string;
+}) {
+  const { t } = useTranslation("projects");
+  const [mode, setMode] = useState<(typeof modes)[number]>("code");
+  return (
+    <>
+      <Chips
+        label={t("code.make.modes.label")}
+        value={mode}
+        options={modes.map((id) => ({ id, label: t(`code.make.modes.${id}`) }))}
+        onChange={setMode}
+      />
+      {mode === "code" ? null : (
+        <CreateArtifact
+          workspaceId={workspaceId}
+          initialKind={mode}
+          initialText={text}
+          onClose={() => setMode("code")}
+        />
+      )}
+    </>
+  );
+}
+
 /** The composer of the code page: sends the first message and opens its session. */
 export function QuickStart({
   workspaceId,
@@ -122,6 +157,7 @@ export function QuickStart({
     >
       <Dither />
       <h3>{t("code.make.title")}</h3>
+      <MakeModes workspaceId={workspaceId} text={text} />
       {loaded && editors.length === 0 ? (
         <p role="note" className="m-hint2 m-code-start-down">
           {t("code.noEditor")}

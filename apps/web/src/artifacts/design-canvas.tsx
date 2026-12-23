@@ -1,7 +1,6 @@
 import type { Canvas } from "@felis/shared";
 import { ReactFlowProvider } from "@xyflow/react";
 import { useTranslation } from "react-i18next";
-import { cn } from "../lib/cn.ts";
 import { useAsk } from "./ask-layer.tsx";
 import { DesignHeader } from "./design-header.tsx";
 import { DesignPanel } from "./design-panel.tsx";
@@ -94,12 +93,7 @@ function DesktopStudio({
   ask: Ask;
 }) {
   return (
-    <div
-      className={cn(
-        "relative flex min-h-0 flex-1",
-        runtime.panel && "m-mkwithpanel",
-      )}
-    >
+    <div className="relative flex min-h-0 flex-1">
       <StageNode view={view} signedIn={signedIn} runtime={runtime} ask={ask} />
       <PanelNode view={view} runtime={runtime} />
     </div>

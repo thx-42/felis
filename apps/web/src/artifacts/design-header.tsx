@@ -1,5 +1,6 @@
 import type { ReactNode } from "react";
 import { useTranslation } from "react-i18next";
+import { useDesktop } from "../kit/device.ts";
 import { cn } from "../lib/cn.ts";
 import { Icon, type iconPaths } from "./design-icons.tsx";
 import { boardsOn } from "./design-pages.ts";
@@ -57,21 +58,10 @@ export function DesignHeader({
 }) {
   const { t } = useTranslation("artifacts");
   const { canvas, page } = menu;
+  const desktop = useDesktop();
   const first = boardsOn(canvas, page?.id)[0]?.file;
-  return (
-    <InHeader
-      alone={alone}
-      end={
-        <IconButton
-          icon="sideRight"
-          label={panel ? t("design.hidePanel") : t("design.showPanel")}
-          pressed={panel}
-          onClick={onPanel}
-        />
-      }
-    >
-      <PageMenu {...menu} />
-      <div className="flex-1" />
+  const steps = (
+    <>
       {history.error ? (
         <small role="alert" className="m-err-text">
           {history.error}
@@ -89,6 +79,32 @@ export function DesignHeader({
         disabled={!history.canRedo}
         onClick={history.redo}
       />
+    </>
+  );
+  if (!desktop) {
+    return (
+      <div className="m-flx m-mkpages">
+        <PageMenu {...menu} />
+        <span className="m-gr" />
+        {steps}
+      </div>
+    );
+  }
+  return (
+    <InHeader
+      alone={alone}
+      end={
+        <IconButton
+          icon="sideRight"
+          label={panel ? t("design.hidePanel") : t("design.showPanel")}
+          pressed={panel}
+          onClick={onPanel}
+        />
+      }
+    >
+      <PageMenu {...menu} />
+      <div className="flex-1" />
+      {steps}
       {first ? (
         <IconButton
           icon="expand"

@@ -111,8 +111,6 @@
     "subtitle": "Apps und Designs",
     "closeSearch": "Suche schließen",
     "empty": "Noch nichts erstellt. Beschreibe in einem Satz, was du machen willst.",
-    "documents": "Dokumente",
-    "documentsEmpty": "Noch keine Dokumente. Frag oben danach.",
     "templates": "Vorlagen",
     "templatesTitle": "Mit einer Vorlage beginnen",
     "templatesApps": "Apps",
@@ -322,7 +320,8 @@
     "giveUp": "Verwerfen",
     "giveUpConfirm": "Die Anfrage und ihre Unterhaltung werden gelöscht.",
     "deleteToo": "Die zugehörige Unterhaltung wird ebenfalls gelöscht.",
-    "resize": "Ziehen, um die Unterhaltung zu verbreitern"
+    "resize": "Ziehen, um die Unterhaltung zu verbreitern",
+    "say": "Sag {{name}}, was du dir vorstellst …"
   },
   "versions": {
     "latest": "Zurück zur Gegenwart",

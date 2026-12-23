@@ -25,6 +25,7 @@ import {
   useArtifact,
   useRestoreArtifact,
 } from "./queries.ts";
+import { SayBar } from "./say-bar.tsx";
 import { SharePanel, SharePopover } from "./share-popover.tsx";
 import { VersionFrise } from "./version-frise.tsx";
 
@@ -195,6 +196,7 @@ export function ArtifactContent({
   onBack,
   onDeleted,
   chat,
+  say,
 }: {
   artifactId: string;
   full: boolean;
@@ -206,6 +208,8 @@ export function ArtifactContent({
   onDeleted: () => void;
   /** Where the conversation stands beside it and may be folded away. */
   chat?: ChatToggle;
+  /** Who makes it, and the way to the conversation when it is out of sight. */
+  say?: { name: string; onTalk: () => void };
 }) {
   const { t } = useTranslation("artifacts");
   const state = useContentState();
@@ -257,7 +261,15 @@ export function ArtifactContent({
           />
         )}
       </HeaderSlot.Provider>
-      <VersionFrise view={view} onVersion={state.setVersion} />
+      <VersionFrise view={view} onVersion={state.setVersion}>
+        {say === undefined ? null : (
+          <SayBar
+            name={say.name}
+            onTalk={say.onTalk}
+            unfold={chat?.open === false ? chat.onToggle : undefined}
+          />
+        )}
+      </VersionFrise>
       <ContentDialogs
         artifact={artifact}
         dialog={state.dialog}

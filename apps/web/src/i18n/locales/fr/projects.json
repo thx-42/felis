@@ -308,9 +308,9 @@
     "openAsChat": "Ouvrir comme conversation",
     "stopped": "Le projet est éteint.",
     "state": {
-      "merged": "fusionnée",
-      "closed": "close",
-      "waiting": "t’attend",
+      "merged": "Fusionnée",
+      "closed": "Close",
+      "waiting": "T’attend",
       "working": "Travaille",
       "idle": "Prêt"
     },
@@ -482,7 +482,13 @@
     "make": {
       "title": "Qu’est-ce qu’on fabrique ?",
       "hint": "{{name}}, nouvelle branche. Le projet s’allume tout seul à l’envoi.",
-      "power": "Le projet s’allume à l’envoi."
+      "power": "Le projet s’allume à l’envoi.",
+      "modes": {
+        "label": "Que faire",
+        "code": "Coder",
+        "design": "Dessiner d’abord",
+        "app": "Mini-app"
+      }
     },
     "conversations": "Conversations",
     "projects": "Projets",

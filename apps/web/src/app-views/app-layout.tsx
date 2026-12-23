@@ -19,8 +19,9 @@ import { usePrefetchSidebars, useSidebar } from "./queries.ts";
  * The bench: code, an artifact and its conversation take the whole screen, with the way back at
  * their top left.
  */
-const isWhole = (pathname: string) =>
-  /^\/w\/[^/]+\/(code|artifacts\/[^/]+)$/.test(pathname);
+const isWhole = (pathname: string, project: unknown) =>
+  /^\/w\/[^/]+\/artifacts\/[^/]+$/.test(pathname) ||
+  (project !== undefined && /^\/w\/[^/]+\/code$/.test(pathname));
 
 /** On a phone, a page opened from another brings its own way back: no bar under it. */
 const hidesDock = (pathname: string) =>
@@ -83,6 +84,11 @@ function PhoneDock({
 
 /** The column, the page and the phone's bar: every page but those alone. */
 function LayoutShell({ pathname }: { pathname: string }) {
+  const project = useRouterState({
+    select: (state) =>
+      (state.matches.at(-1)?.search as { project?: unknown } | undefined)
+        ?.project,
+  });
   const desktop = useDesktop();
   const openSearch = useOpenSearch();
   const { workspaceId, threadId } = useWhere();
@@ -90,7 +96,7 @@ function LayoutShell({ pathname }: { pathname: string }) {
   const spaces = useMe().data?.workspaces ?? [];
   useRememberSession(sidebar, threadId);
   usePrefetchSidebars(spaces.map(({ id }) => id));
-  if (workspaceId === undefined || isWhole(pathname)) {
+  if (workspaceId === undefined || isWhole(pathname, project)) {
     return <AppShell main={<Outlet />} />;
   }
   if (desktop) {

@@ -111,8 +111,6 @@
     "subtitle": "Apps and designs",
     "closeSearch": "Close search",
     "empty": "No creations yet. Describe in one sentence what you want to make.",
-    "documents": "Documents",
-    "documentsEmpty": "No documents yet. Ask for one just above.",
     "templates": "Templates",
     "templatesTitle": "Start from a template",
     "templatesApps": "Apps",
@@ -322,7 +320,8 @@
     "giveUp": "Give up",
     "giveUpConfirm": "The request and its conversation will be deleted.",
     "deleteToo": "Its conversation will be deleted too.",
-    "resize": "Drag to resize the conversation"
+    "resize": "Drag to resize the conversation",
+    "say": "Tell {{name}} what you have in mind…"
   },
   "versions": {
     "latest": "Back to now",

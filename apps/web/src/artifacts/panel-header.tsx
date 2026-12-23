@@ -6,6 +6,7 @@ import { useDesktop } from "../kit/device.ts";
 import { api } from "../lib/api.ts";
 import { cn } from "../lib/cn.ts";
 import { errorText } from "../settings/errors.ts";
+import { MainAgentFace } from "../shell/main-agent-face.tsx";
 import { downloadFiles } from "./artifact-dialogs.tsx";
 import type { ArtifactView } from "./queries.ts";
 
@@ -210,6 +211,7 @@ export function Header(props: {
         >
           <Glyph path={icons.more} size={18} />
         </ButtonMenu>
+        {desktop ? null : <MainAgentFace />}
       </header>
       {isApp && !desktop ? (
         <div className="m-dps">
