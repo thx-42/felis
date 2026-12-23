@@ -579,5 +579,20 @@
     "settings": "Réglages de {{name}}",
     "room": "Régler le salon",
     "roomHint": "Nom, accès, personnes, agent principal"
+  },
+  "call": {
+    "start": "Appeler",
+    "with": "Appeler {{name}}",
+    "listening": "T’écoute…",
+    "transcribing": "Écrit ce que tu as dit…",
+    "thinking": "Réfléchit…",
+    "speaking": "Te répond…",
+    "needs": "Attend ta réponse à l’écran : raccroche pour la donner.",
+    "stopped": "L’appel est en pause.",
+    "unready": "Pour appeler, choisis d’abord qui t’écoute et qui te lit les réponses.",
+    "settings": "Régler la voix",
+    "retry": "Reprendre",
+    "done": "J’ai fini de parler",
+    "hangUp": "Raccrocher"
   }
 }

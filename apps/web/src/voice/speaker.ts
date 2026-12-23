@@ -15,6 +15,25 @@ export function canReadAloud(settings: VoiceSettings): boolean {
   return settings.reading.kind === "api" || desktopBridge() !== undefined;
 }
 
+/** In a call, any browser that has a voice of its own may speak. */
+export function canSpeakInCall(settings: VoiceSettings): boolean {
+  return (
+    canReadAloud(settings) ||
+    (settings.reading.kind === "mac" && "speechSynthesis" in window)
+  );
+}
+
+/** During a call, the call alone reads the answers. */
+let calls = 0;
+export const inCall = (): boolean => calls > 0;
+export function beginCall(): () => void {
+  calls += 1;
+  return () => {
+    calls -= 1;
+    stopSpeaking();
+  };
+}
+
 function play(audio: HTMLAudioElement, rate: number, onEnd: () => void): void {
   audio.playbackRate = rate;
   audio.addEventListener("ended", onEnd);

@@ -38,6 +38,7 @@ type Place = {
   count: number;
   /** Opening another one or summing it up: not where one only reads. */
   writes: boolean;
+  onCall: (() => void) | undefined;
   onClose: () => void;
 };
 
@@ -64,16 +65,18 @@ function Hero({
   );
 }
 
-/** Three shortcuts under the name: the files, the silence, the screen. */
+/** The shortcuts under the name: a call, the screen, the files, the silence. */
 function Quick({
   workspaceId,
   channelId,
   muted,
+  onCall,
   onScreen,
 }: {
   workspaceId: string;
   channelId: string | undefined;
   muted: boolean;
+  onCall: (() => void) | undefined;
   onScreen: (() => void) | undefined;
 }) {
   const { t } = useTranslation("chat");
@@ -96,6 +99,7 @@ function Quick({
   );
   return (
     <div className="m-quick">
+      {onCall ? button("phone", t("call.start"), onCall) : null}
       {onScreen ? button("screen", t("info.screen"), onScreen) : null}
       <Link to="/w/$workspaceId/library" params={{ workspaceId }}>
         <Icon name="file" />
@@ -232,7 +236,7 @@ export function AgentInfo({
   const label = useStatusLabel();
   const computer = useComputer(agent.id).data;
   const main = useMainAgent()?.agent.id === agent.id;
-  const { workspaceId, threadId, onClose } = place;
+  const { workspaceId, threadId, onClose, onCall } = place;
   return (
     <Sheet label={agent.name} onClose={onClose}>
       <Hero
@@ -252,6 +256,13 @@ export function AgentInfo({
         workspaceId={workspaceId}
         channelId={dm?.channelId}
         muted={dm?.muted === true}
+        onCall={
+          onCall &&
+          (() => {
+            onClose();
+            onCall();
+          })
+        }
         onScreen={
           computer?.enabled === true
             ? () => {
@@ -296,7 +307,7 @@ export function RoomInfo({
 }) {
   const { t } = useTranslation("chat");
   const navigate = useNavigate();
-  const { workspaceId, onClose } = place;
+  const { workspaceId, onClose, onCall } = place;
   return (
     <Sheet label={name} onClose={onClose}>
       <Hero hue={hueFor(room.id)} face={<RoomTile room={room} />} name={name}>
@@ -306,6 +317,13 @@ export function RoomInfo({
         workspaceId={workspaceId}
         channelId={room.id}
         muted={room.muted}
+        onCall={
+          onCall &&
+          (() => {
+            onClose();
+            onCall();
+          })
+        }
         onScreen={undefined}
       />
       {room.mayManage ? (

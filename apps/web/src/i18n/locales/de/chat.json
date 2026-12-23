@@ -576,5 +576,20 @@
     "settings": "Einstellungen von {{name}}",
     "room": "Raum einstellen",
     "roomHint": "Name, Zugriff, Personen, Hauptagent"
+  },
+  "call": {
+    "start": "Anrufen",
+    "with": "{{name}} anrufen",
+    "listening": "Hört zu…",
+    "transcribing": "Schreibt auf, was du gesagt hast…",
+    "thinking": "Denkt nach…",
+    "speaking": "Antwortet…",
+    "needs": "Wartet auf deine Antwort am Bildschirm: Leg auf, um sie zu geben.",
+    "stopped": "Der Anruf ist angehalten.",
+    "unready": "Zum Anrufen wähle zuerst, wer dir zuhört und wer die Antworten vorliest.",
+    "settings": "Stimme einrichten",
+    "retry": "Fortsetzen",
+    "done": "Ich bin fertig",
+    "hangUp": "Auflegen"
   }
 }

@@ -576,5 +576,20 @@
     "settings": "{{name}}’s settings",
     "room": "Room settings",
     "roomHint": "Name, access, people, main agent"
+  },
+  "call": {
+    "start": "Call",
+    "with": "Call {{name}}",
+    "listening": "Listening…",
+    "transcribing": "Writing what you said…",
+    "thinking": "Thinking…",
+    "speaking": "Answering…",
+    "needs": "Waiting for your answer on screen: hang up to give it.",
+    "stopped": "The call is paused.",
+    "unready": "To call, first choose who listens to you and who reads the answers.",
+    "settings": "Set up the voice",
+    "retry": "Resume",
+    "done": "I’m done speaking",
+    "hangUp": "Hang up"
   }
 }

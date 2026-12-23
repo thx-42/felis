@@ -576,5 +576,20 @@
     "settings": "{{name}} 的设置",
     "room": "房间设置",
     "roomHint": "名称、权限、成员、主要智能体"
+  },
+  "call": {
+    "start": "呼叫",
+    "with": "呼叫 {{name}}",
+    "listening": "正在听…",
+    "transcribing": "正在写下你说的话…",
+    "thinking": "思考中…",
+    "speaking": "正在回答…",
+    "needs": "正在等待你在屏幕上的答复：请挂断后作答。",
+    "stopped": "通话已暂停。",
+    "unready": "要通话，请先选择由谁听你说话、由谁朗读回答。",
+    "settings": "设置语音",
+    "retry": "继续",
+    "done": "我说完了",
+    "hangUp": "挂断"
   }
 }

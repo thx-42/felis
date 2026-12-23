@@ -580,5 +580,20 @@
     "settings": "Ajustes de {{name}}",
     "room": "Ajustar la sala",
     "roomHint": "Nombre, acceso, personas, agente principal"
+  },
+  "call": {
+    "start": "Llamar",
+    "with": "Llamar a {{name}}",
+    "listening": "Te escucha…",
+    "transcribing": "Escribe lo que has dicho…",
+    "thinking": "Piensa…",
+    "speaking": "Te responde…",
+    "needs": "Espera tu respuesta en pantalla: cuelga para darla.",
+    "stopped": "La llamada está en pausa.",
+    "unready": "Para llamar, elige primero quién te escucha y quién lee las respuestas.",
+    "settings": "Configurar la voz",
+    "retry": "Reanudar",
+    "done": "He terminado de hablar",
+    "hangUp": "Colgar"
   }
 }

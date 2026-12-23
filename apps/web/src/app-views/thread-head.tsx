@@ -47,6 +47,7 @@ export function ThreadHead({
   name,
   subtitle,
   info,
+  onCall,
 }: {
   workspaceId: string;
   dm: boolean;
@@ -55,6 +56,8 @@ export function ThreadHead({
   name: string;
   subtitle: string;
   info: (close: () => void) => ReactNode;
+  /** Absent where one may not write. */
+  onCall: (() => void) | undefined;
 }) {
   const { t } = useTranslation("chat");
   const desktop = useDesktop();
@@ -89,6 +92,18 @@ export function ThreadHead({
             )}
           </button>
         </h1>
+        {onCall === undefined ? null : (
+          <button
+            type="button"
+            className="m-round"
+            aria-haspopup="dialog"
+            aria-label={t("call.with", { name })}
+            title={t("call.with", { name })}
+            onClick={onCall}
+          >
+            <Icon name="phone" />
+          </button>
+        )}
         {desktop ? (
           <button
             type="button"

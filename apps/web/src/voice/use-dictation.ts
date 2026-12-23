@@ -165,11 +165,13 @@ class Dictation {
       return;
     }
     try {
+      const samples = await open.stop();
+      if (samples.length === 0) return;
       const text = (
         await transcribeWith(
           this.#options.engine(),
           this.#options.bridge(),
-          await open.stop(),
+          samples,
         )
       )?.trim();
       if (!this.#disposed && text !== undefined && text !== "") {

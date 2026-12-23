@@ -1,6 +1,8 @@
 import type { Session, SidebarMember } from "@felis/shared";
+import { useState } from "react";
 import { useTranslation } from "react-i18next";
 import { useAgents } from "../agents/queries.ts";
+import { CallSheet } from "../call/call-sheet.tsx";
 import { useDms } from "../dms/queries.ts";
 import { SessionBar } from "../sessions/session-bar.tsx";
 import { Face } from "../shell/faces.tsx";
@@ -71,7 +73,15 @@ export function Top({
   const writes = !temporary && room?.mayWrite !== false;
   const channelId = dm?.channelId ?? room?.id;
   const count = Math.max(1, sessions.length);
-  const place = { workspaceId, threadId, title, count, writes };
+  const [calling, setCalling] = useState(false);
+  const onCall = writes ? () => setCalling(true) : undefined;
+  const place = { workspaceId, threadId, title, count, writes, onCall };
+  const face = (size: number) =>
+    room ? (
+      <RoomTile room={room} />
+    ) : dmAgent ? (
+      <Face who={dmAgent} size={size} />
+    ) : null;
   const unread = new Map(
     (dm?.threads ?? room?.threads ?? []).map((one) => [one.id, one.unread]),
   );
@@ -81,13 +91,8 @@ export function Top({
         workspaceId={workspaceId}
         dm={dm !== undefined}
         agentId={dm?.agentId}
-        face={
-          room ? (
-            <RoomTile room={room} />
-          ) : dmAgent ? (
-            <Face who={dmAgent} size={54} />
-          ) : null
-        }
+        face={face(54)}
+        onCall={onCall}
         name={name}
         subtitle={subtitle}
         info={(onClose) =>
@@ -102,6 +107,14 @@ export function Top({
           ) : null
         }
       />
+      {calling ? (
+        <CallSheet
+          threadId={threadId}
+          name={name}
+          face={face(104)}
+          onClose={() => setCalling(false)}
+        />
+      ) : null}
       {channelId === undefined || temporary ? null : (
         <SessionBar
           {...{ workspaceId, threadId, channelId, name, title }}
