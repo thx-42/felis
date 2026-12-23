@@ -1,6 +1,8 @@
 {
   "errors": {
     "discordOffline": "Discord に接続できません。ボットのトークンを確認し、Discord ポータルで Message Content Intent を有効にして再試行してください。",
+    "telegramUnauthorized": "Telegram がボットのトークンを拒否しました。BotFather で確認してから、接続を再接続してください。",
+    "photonStreamFailed": "Photon iMessage のストリームが停止しました。Photon プロジェクトを確認してから、接続を再接続してください。",
     "connectionNotFound": "この Gateway 接続は存在しないか、削除されました。",
     "forbidden": "Gateway 接続を管理できるのはワークスペースの管理者だけです。自分のアカウントの連携や個人用の WhatsApp エージェントの管理は引き続きできます。",
     "agentNotFound": "応答するエージェントがこのワークスペースに存在しません。別のエージェントを選んでください。",

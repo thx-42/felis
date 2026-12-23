@@ -328,7 +328,8 @@
       "empty": "Arrastra agentes aquí. El primero se convierte en jefe.",
       "delete": "Eliminar el grupo",
       "makeChief": "♛ Jefe",
-      "all": "Todos los ajustes"
+      "all": "Todos los ajustes",
+      "deleteConfirm": "¿Eliminar el grupo «{{name}}»?"
     },
     "colors": {
       "blue": "Azul",
@@ -456,7 +457,8 @@
       "sure": "Confianza: segura",
       "likely": "Confianza: probable",
       "guess": "Confianza: suposición"
-    }
+    },
+    "forgetConfirm": "¿Olvidar este recuerdo?"
   },
   "notes": {
     "searchLabel": "Búsqueda de texto completo",

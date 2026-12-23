@@ -34,6 +34,7 @@ function CircleMenu({
 
 function CardActions({
   card,
+  canManage,
   busy,
   onConfirm,
   onMerge,
@@ -41,6 +42,7 @@ function CardActions({
   onDelete,
 }: {
   card: PersonCardDetail;
+  canManage: boolean;
   busy: boolean;
   onConfirm: () => void;
   onMerge: () => void;
@@ -62,12 +64,16 @@ function CardActions({
           {t("card.confirm")}
         </Button>
       ) : null}
-      <Button variant="secondary" onClick={onMerge}>
-        {t("card.merge")}
-      </Button>
-      <Button variant="ghost" className="text-danger" onClick={onDelete}>
-        {t("card.delete")}
-      </Button>
+      {canManage ? (
+        <>
+          <Button variant="secondary" onClick={onMerge}>
+            {t("card.merge")}
+          </Button>
+          <Button variant="ghost" className="text-danger" onClick={onDelete}>
+            {t("card.delete")}
+          </Button>
+        </>
+      ) : null}
     </>
   );
 }
@@ -99,6 +105,7 @@ export function CardHeader({
   card,
   circles,
   lookup,
+  canManage,
   busy,
   onCircle,
   onConfirm,
@@ -110,6 +117,7 @@ export function CardHeader({
   card: PersonCardDetail;
   circles: readonly Circle[];
   lookup: PeopleLookup;
+  canManage: boolean;
   busy: boolean;
   onCircle: (circleId: string) => void;
   onConfirm: () => void;
@@ -130,11 +138,13 @@ export function CardHeader({
         </h1>
         <div className="flex flex-wrap items-center gap-2 text-[13px] text-ink-2">
           <span>{kindLabel(card, lookup, t)}</span>
-          <CircleMenu
-            circles={circles}
-            current={card.circleId}
-            onChange={onCircle}
-          />
+          {canManage ? (
+            <CircleMenu
+              circles={circles}
+              current={card.circleId}
+              onChange={onCircle}
+            />
+          ) : null}
           {card.status === "provisional" ? <VerifyChip /> : null}
         </div>
         {added === null ? null : <p className="text-xs text-ink-3">{added}</p>}
@@ -143,6 +153,7 @@ export function CardHeader({
         {connect}
         <CardActions
           card={card}
+          canManage={canManage}
           busy={busy}
           onConfirm={onConfirm}
           onMerge={onMerge}

@@ -7,9 +7,24 @@ type Sent = ReturnType<typeof uploadRows>[number];
 
 /** Beyond this, a file's text is cut before the agent reads it. */
 export const textMax = 100_000;
-const kept = 50;
+/** Characters kept in memory, over every conversation. */
+const keptMax = 10_000_000;
+/** What an entry costs besides its text. */
+const entryCost = 100;
 /** A sent file never changes, and every turn reads the whole thread again. */
 const texts = new Map<string, string>();
+let keptSize = 0;
+
+function keep(id: string, text: string): void {
+  if (texts.has(id)) return;
+  texts.set(id, text);
+  keptSize += text.length + entryCost;
+  for (const [oldest, old] of texts) {
+    if (keptSize <= keptMax) return;
+    texts.delete(oldest);
+    keptSize -= old.length + entryCost;
+  }
+}
 
 /**
  * A PDF or Word file's text, so the agent can tell what it is (D-359); null
@@ -36,8 +51,6 @@ export async function sentDocumentText(
     if (!isDamaged(error)) throw error;
     text = "";
   }
-  const [oldest] = texts.keys();
-  if (texts.size >= kept && oldest !== undefined) texts.delete(oldest);
-  texts.set(row.id, text);
+  keep(row.id, text);
   return text || null;
 }

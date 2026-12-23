@@ -76,21 +76,30 @@ function AnswersOthers({
   const { t } = useTranslation("agents");
   const set = useSetAnswersOthers(agentId);
   return (
-    <label className="flex items-start gap-2.5 text-sm">
-      <input
-        type="checkbox"
-        className="mt-1 accent-accent"
-        checked={answersOthers}
-        disabled={set.isPending}
-        onChange={(event) => set.mutate(event.target.checked)}
-      />
-      <span>
-        {t("profile.answersOthers")}
-        <small className="t3 mt-0.5 block text-xs">
-          {t("profile.answersOthersHint")}
-        </small>
-      </span>
-    </label>
+    <>
+      <label className="flex items-start gap-2.5 text-sm">
+        <input
+          type="checkbox"
+          className="mt-1 accent-accent"
+          checked={answersOthers}
+          disabled={set.isPending}
+          onChange={(event) => set.mutate(event.target.checked)}
+        />
+        <span>
+          {t("profile.answersOthers")}
+          <small className="t3 mt-0.5 block text-xs">
+            {t("profile.answersOthersHint")}
+          </small>
+        </span>
+      </label>
+      {set.error ? (
+        <p role="alert" className="mt-1 text-sm text-danger">
+          {set.error instanceof ApiError
+            ? set.error.message
+            : t("edit.saveFailed")}
+        </p>
+      ) : null}
+    </>
   );
 }
 

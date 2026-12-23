@@ -136,21 +136,21 @@ function recoverRuns(
       .where(eq(workflow.id, row.workflowId))
       .get();
     if (!found) continue;
-    const tracked = active.tryStart(row.workflowId);
-    if (!tracked) {
-      deps.logger.error(
-        { workflowRunId: row.id },
-        "workflow resume skipped: too many active runs",
-      );
-      continue;
-    }
-    void resumeWorkflow(run, {
-      workflowRunId: row.id,
-      workspaceId: found.workspaceId,
-      triggerNodeId: row.triggerNodeId,
-      graph: found.graph,
-      signal: tracked.controller.signal,
-    })
+    const tracked = {
+      workflowId: row.workflowId,
+      controller: new AbortController(),
+    };
+    const resume = () =>
+      resumeWorkflow(run, {
+        workflowRunId: row.id,
+        workspaceId: found.workspaceId,
+        triggerNodeId: row.triggerNodeId,
+        graph: found.graph,
+        signal: tracked.controller.signal,
+      });
+    void active
+      .enter(tracked)
+      .then(resume)
       .catch((error: unknown) => {
         deps.logger.error(
           { err: error, workflowRunId: row.id },
@@ -204,25 +204,25 @@ async function launchRun(
   }
 }
 
-/** Records the run now and returns what starts it after the transaction commits. */
+/**
+ * Records the run now and returns what starts it after the transaction commits.
+ * With too many at work it waits for its turn: what fired it is not lost.
+ */
 function beginRun(
   deps: WorkflowServiceDeps,
   run: WorkflowRunDeps,
   active: ActiveRunRegistry,
   input: LaunchInput & { nodeId?: string | undefined },
 ) {
-  const tracked = active.tryStart(input.workflowId);
-  if (!tracked) throw workflowBusy();
-  let started: ReturnType<typeof prepare>;
-  try {
-    started = prepare(run, input, tracked.controller.signal);
-  } catch (error) {
-    active.release(tracked);
-    throw error;
-  }
+  const tracked = {
+    workflowId: input.workflowId,
+    controller: new AbortController(),
+  };
+  const started = prepare(run, input, tracked.controller.signal);
   return () => {
-    void started
-      .run()
+    void active
+      .enter(tracked)
+      .then(started.run)
       .catch((error: unknown) => {
         deps.logger.error(
           { err: error, workflowRunId: started.workflowRunId },
@@ -288,12 +288,12 @@ export function createWorkflowService(deps: WorkflowServiceDeps) {
       if (due.kind !== "workflow") return;
       const row = workflowIn(db, due.workspaceId, due.refId);
       if (!row.active) return;
-      startInBackground(deps, launch, {
+      beginRun(deps, run, active, {
         workspaceId: due.workspaceId,
         workflowId: due.refId,
         nodeId: due.nodeId ?? undefined,
         output: { time: due.scheduledAt.toISOString() },
-      });
+      })();
     },
   };
 }

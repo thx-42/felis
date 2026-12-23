@@ -4,6 +4,7 @@ import { type ReactNode, useEffect, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { FormDialog } from "../app-views/form-dialog.tsx";
 import { api } from "../lib/api.ts";
+import { copyText } from "../lib/clipboard.ts";
 import { useMachineList } from "./machines-queries.ts";
 
 /** Asks the server for a one-time code, valid ten minutes (D-174). */
@@ -35,6 +36,7 @@ export function DeviceMachineDialog({
   const known = useRef<Set<string> | undefined>(undefined);
   const machines = useMachineList().data;
   const [copied, setCopied] = useState(false);
+  const [copyError, setCopyError] = useState<string>();
   useEffect(() => mutate(), [mutate]);
   // Machines present when the code was made are not « the one that joined ».
   if (
@@ -72,14 +74,25 @@ export function DeviceMachineDialog({
           className="btn btn-sm"
           disabled={command === ""}
           onClick={() => {
-            void navigator.clipboard
-              .writeText(command)
-              .then(() => setCopied(true));
+            void copyText(command).then((result) => {
+              if (!result.ok) {
+                setCopied(false);
+                setCopyError(result.error);
+                return;
+              }
+              setCopyError(undefined);
+              setCopied(true);
+            });
           }}
         >
           {copied ? t("machines.device.copied") : t("machines.device.copy")}
         </button>
       </div>
+      {copyError ? (
+        <p role="alert" className="text-sm text-danger">
+          {copyError}
+        </p>
+      ) : null}
       <p className="t3 text-sm">{t("machines.device.valid")}</p>
       {joined === undefined ? null : (
         <p role="status" className="text-sm text-ok">

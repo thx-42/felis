@@ -8,9 +8,11 @@ import { Link } from "@tanstack/react-router";
 import { useEffect, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { currentLocale } from "../i18n/i18n.ts";
+import { copyText } from "../lib/clipboard.ts";
 import { cn } from "../lib/cn.ts";
+import { errorText } from "../settings/errors.ts";
 import { Button } from "../ui/button.tsx";
-import { useDeleteItem, useSafeItem } from "./queries.ts";
+import { useDeleteItem, useSafeContents, useSafeItem } from "./queries.ts";
 import { KindMark } from "./safe-labels.tsx";
 
 function Field(props: {
@@ -22,9 +24,16 @@ function Field(props: {
   const { t } = useTranslation("safe");
   const [shown, setShown] = useState(false);
   const [copied, setCopied] = useState(false);
+  const [copyError, setCopyError] = useState<string>();
   const hidden = props.secret === true && !shown;
   async function copy() {
-    await navigator.clipboard.writeText(props.value);
+    const result = await copyText(props.value);
+    if (!result.ok) {
+      setCopied(false);
+      setCopyError(result.error);
+      return;
+    }
+    setCopyError(undefined);
     setCopied(true);
     window.setTimeout(() => setCopied(false), 1500);
   }
@@ -51,6 +60,11 @@ function Field(props: {
           {t(copied ? "item.copied" : "item.copy")}
         </Button>
       </div>
+      {copyError ? (
+        <p role="alert" className="mt-1 text-xs text-danger">
+          {copyError}
+        </p>
+      ) : null}
     </div>
   );
 }
@@ -202,17 +216,25 @@ export function ItemView(props: {
 }) {
   const { t } = useTranslation("safe");
   const item = useSafeItem(props.workspaceId, props.itemId);
+  const safes = useSafeContents(props.workspaceId, true).data?.safes ?? [];
   const remove = useDeleteItem(props.workspaceId);
   if (!item.data) return null;
   const data = item.data;
+  const canEdit = safes.some(
+    (safe) => safe.id === data.safeId && safe.role !== "read",
+  );
   return (
     <article className="card card-pad flex flex-col">
       <div className="flex items-center gap-3.5">
         <KindMark kind={data.kind} />
         <h2 className="h1 flex-1 truncate text-[22px]">{data.name}</h2>
-        <Button variant="ghost" size="sm" onClick={props.onEdit}>
-          {t("item.edit")}
-        </Button>
+        {canEdit ? (
+          <Button variant="ghost" size="sm" onClick={props.onEdit}>
+            {t("item.edit")}
+          </Button>
+        ) : (
+          <span className="w-1" />
+        )}
       </div>
       {data.description ? (
         <p className="t3 mt-2 text-[13px]">{data.description}</p>
@@ -235,17 +257,24 @@ export function ItemView(props: {
           workspaceId={props.workspaceId}
         />
       </div>
-      <Button
-        variant="danger"
-        size="sm"
-        className="mt-3.5 self-start"
-        onClick={() =>
-          window.confirm(t("item.confirmDelete", { name: data.name })) &&
-          remove.mutate(data.id, { onSuccess: props.onGone })
-        }
-      >
-        {t("item.delete")}
-      </Button>
+      {canEdit ? (
+        <Button
+          variant="danger"
+          size="sm"
+          className="mt-3.5 self-start"
+          onClick={() =>
+            window.confirm(t("item.confirmDelete", { name: data.name })) &&
+            remove.mutate(data.id, { onSuccess: props.onGone })
+          }
+        >
+          {t("item.delete")}
+        </Button>
+      ) : null}
+      {remove.error ? (
+        <p role="alert" className="mt-2 text-sm text-danger">
+          {errorText(remove.error)}
+        </p>
+      ) : null}
     </article>
   );
 }

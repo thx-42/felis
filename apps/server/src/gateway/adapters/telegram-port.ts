@@ -154,6 +154,21 @@ function registerHandlers(bot: Bot, handlers: TelegramHandlers): void {
   });
 }
 
+async function poll(
+  bot: Bot,
+  handlers: TelegramHandlers,
+  onUsername: (username: string | undefined) => void,
+): Promise<void> {
+  try {
+    await bot.start({ onStart: (info) => onUsername(info.username) });
+  } catch (error) {
+    // grammY still believes it polls after a conflict: without a stop, the
+    // next start would do nothing.
+    await bot.stop().catch((stopError: unknown) => handlers.error?.(stopError));
+    throw error;
+  }
+}
+
 export function createDefaultTelegramPort(token: string): TelegramPort {
   const bot = new Bot(token);
   const handlers: TelegramHandlers = {};
@@ -179,15 +194,7 @@ export function createDefaultTelegramPort(token: string): TelegramPort {
     onError(handler) {
       handlers.error = handler;
     },
-    startPolling(onUsername) {
-      return bot
-        .start({
-          onStart: (info) => {
-            onUsername(info.username);
-          },
-        })
-        .then(() => undefined);
-    },
+    startPolling: (onUsername) => poll(bot, handlers, onUsername),
     stopPolling: () => bot.stop(),
     async sendMessage(chatId, { text, entities }, threadId) {
       const sent = await bot.api.sendMessage(chatId, text, {

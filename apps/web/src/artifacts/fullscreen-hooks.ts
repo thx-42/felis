@@ -20,6 +20,9 @@ const boardKeys: Record<string, BoardKey> = {
 
 const field = "textarea, select, [contenteditable], input:not([type=range])";
 
+/** Board keys relayed from the full screen frame, kept away from other listeners. */
+const relay = new EventTarget();
+
 /** Whether the focused element has its own use for this key. */
 function taken(event: KeyboardEvent): boolean {
   if (event.altKey || event.ctrlKey || event.metaKey) return true;
@@ -39,17 +42,22 @@ export function useBoardKeys(keys: Partial<Record<BoardKey, () => void>>) {
   const latest = useRef(keys);
   latest.current = keys;
   useEffect(() => {
-    const listen = (event: KeyboardEvent) => {
-      const name = boardKeys[event.key];
+    const listen = (event: Event) => {
+      const key = event as KeyboardEvent;
+      const name = boardKeys[key.key];
       const act = name && latest.current[name];
-      if (!act || taken(event)) return;
-      event.preventDefault();
+      if (!act || taken(key)) return;
+      key.preventDefault();
       // The artifact's window, underneath, must not close on this Escape.
-      event.stopImmediatePropagation();
+      key.stopImmediatePropagation();
       act();
     };
     window.addEventListener("keydown", listen, true);
-    return () => window.removeEventListener("keydown", listen, true);
+    relay.addEventListener("keydown", listen);
+    return () => {
+      window.removeEventListener("keydown", listen, true);
+      relay.removeEventListener("keydown", listen);
+    };
   }, []);
 }
 
@@ -73,7 +81,7 @@ export function useBoardRelay(
       if (data.kind === "pointer") latest.current.pointer();
       if (data.kind === "here") latest.current.here(data.path);
       if (data.kind === "key") {
-        window.dispatchEvent(
+        relay.dispatchEvent(
           new KeyboardEvent("keydown", { key: data.key, cancelable: true }),
         );
       }

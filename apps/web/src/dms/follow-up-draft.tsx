@@ -1,6 +1,7 @@
 import type { FollowUp } from "@felis/shared";
 import { useState } from "react";
 import { useTranslation } from "react-i18next";
+import { copyText } from "../lib/clipboard.ts";
 import { errorText } from "../settings/errors.ts";
 import { Button } from "../ui/button.tsx";
 import { useDraftFollowUp } from "./follow-up-queries.ts";
@@ -8,15 +9,28 @@ import { useDraftFollowUp } from "./follow-up-queries.ts";
 function CopyButton({ text }: { text: string }) {
   const { t } = useTranslation("people");
   const [copied, setCopied] = useState(false);
-  const copy = () =>
-    void navigator.clipboard.writeText(text).then(
-      () => setCopied(true),
-      () => setCopied(false),
-    );
+  const [error, setError] = useState<string>();
+  const copy = async () => {
+    const result = await copyText(text);
+    if (!result.ok) {
+      setCopied(false);
+      setError(result.error);
+      return;
+    }
+    setError(undefined);
+    setCopied(true);
+  };
   return (
-    <Button variant="ghost" size="sm" onClick={copy}>
-      {copied ? t("followUps.copied") : t("followUps.copy")}
-    </Button>
+    <span className="flex flex-col items-end gap-1">
+      <Button variant="ghost" size="sm" onClick={() => void copy()}>
+        {copied ? t("followUps.copied") : t("followUps.copy")}
+      </Button>
+      {error ? (
+        <span role="alert" className="text-xs text-danger">
+          {error}
+        </span>
+      ) : null}
+    </span>
   );
 }
 

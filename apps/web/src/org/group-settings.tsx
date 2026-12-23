@@ -150,7 +150,11 @@ export function GroupSettings(props: Frame & { close: () => void }) {
         <Button
           variant="danger"
           size="sm"
-          onClick={() => change.mutate({ kind: "delete", groupId: group.id })}
+          onClick={() =>
+            window.confirm(
+              t("org.group.deleteConfirm", { name: group.name }),
+            ) && change.mutate({ kind: "delete", groupId: group.id })
+          }
         >
           {t("org.group.delete")}
         </Button>

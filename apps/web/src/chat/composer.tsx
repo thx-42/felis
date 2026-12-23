@@ -7,6 +7,7 @@ import type {
 import type { KeyboardEvent, ReactNode, RefObject } from "react";
 import { useTranslation } from "react-i18next";
 import { i18n } from "../i18n/i18n.ts";
+import { isComposing } from "../lib/composing.ts";
 import { useDictation } from "../voice/use-dictation.ts";
 import { ComposerAbove } from "./composer-above.tsx";
 import { ComposerActions, DictationError } from "./composer-actions.tsx";
@@ -248,17 +249,14 @@ function keyHandler(input: {
   dropReply?: () => void;
 }) {
   return (event: KeyboardEvent<HTMLTextAreaElement>): void => {
+    if (isComposing(event)) return;
     if (input.menu(event)) return;
     if (event.key === "Escape" && input.dropReply) {
       event.preventDefault();
       input.dropReply();
       return;
     }
-    if (
-      event.key === "Enter" &&
-      !event.shiftKey &&
-      !event.nativeEvent.isComposing
-    ) {
+    if (event.key === "Enter" && !event.shiftKey) {
       event.preventDefault();
       input.submit();
     }

@@ -1,18 +1,15 @@
-import {
-  createAgentResponseSchema,
-  threadStateSchema,
-  workspaceSchema,
-} from "@felis/shared";
+import { threadStateSchema } from "@felis/shared";
 import { simulateReadableStream } from "ai";
 import { MockLanguageModelV4 } from "ai/test";
 import { eq } from "drizzle-orm";
 import { afterEach, expect, test } from "vitest";
 import { newId } from "../db/id.ts";
-import { provider, run } from "../db/schema.ts";
+import { run } from "../db/schema.ts";
 import { appendEvent, readEvents } from "../runs/journal.ts";
 import type { ModelFactory } from "../runs/model.ts";
 import { failingModel, scriptedModel, stallingModel } from "../runs/testing.ts";
-import { createSignedInApp } from "./testing.ts";
+import type { createSignedInApp } from "./testing.ts";
+import { firstAgent } from "./testing-runs.ts";
 
 type Server = Awaited<ReturnType<typeof createSignedInApp>>;
 let server: Server;
@@ -21,50 +18,10 @@ afterEach(async () => {
   await server.cleanup();
 });
 
-/** A workspace with its first agent, whose greeting has already ended. */
 async function setUp(model: () => ReturnType<ModelFactory>) {
-  let current = () => scriptedModel(["Salut, ", "je suis Minou."]);
-  server = await createSignedInApp({ modelFactory: () => current() });
-  const workspaceId = workspaceSchema.parse(
-    await (
-      await server.browser.post("/api/workspaces", {
-        name: "Maison",
-        icon: "M",
-        locale: "fr",
-        timezone: "Europe/Paris",
-      })
-    ).json(),
-  ).id;
-  const apiKeyRef = server.vault.set(workspaceId, "key", "sk-very-secret");
-  server.db
-    .insert(provider)
-    .values({
-      id: newId(),
-      workspaceId,
-      preset: "deepseek",
-      name: "deepseek",
-      baseUrl: "https://example.test/v1",
-      apiKeyRef,
-    })
-    .run();
-  const response = await server.browser.post(
-    `/api/workspaces/${workspaceId}/agents`,
-    {
-      handle: "minou",
-      name: "Minou",
-      description: "Assistant",
-      appearance: { hue: 24, pattern: "solid" },
-      provider: "deepseek",
-      model: "deepseek-chat",
-      body: "Tu es Minou.",
-    },
-  );
-  const { threadId = "" } = createAgentResponseSchema.parse(
-    await response.json(),
-  );
-  await server.runs.idle();
-  current = model as typeof current;
-  return { workspaceId, threadId };
+  const { server: started, ...rest } = await firstAgent(model);
+  server = started;
+  return rest;
 }
 
 async function state(threadId: string) {
@@ -160,6 +117,27 @@ test("records a failure without leaking the key, then retries", async () => {
   expect(retried.status).toBe(201);
   await server.runs.idle();
   expect((await state(threadId)).messages.at(-1)?.bodyMd).toBe("Me revoilà.");
+});
+
+test("a turn started again still works for whoever it was for", async () => {
+  let attempts = 0;
+  const { threadId } = await setUp(() => {
+    attempts += 1;
+    return attempts === 1 ? failingModel("down") : scriptedModel(["Voilà."]);
+  });
+  await say(threadId, "Allô ?");
+  await server.runs.idle();
+  const failed = (await state(threadId)).runs.at(-1)?.id ?? "";
+  // The person it was for has no account (WhatsApp), and is not the last to speak.
+  const asked = { requesterUserId: null, requesterMemberId: "someone" };
+  server.db.update(run).set(asked).where(eq(run.id, failed)).run();
+  await server.browser.post(`/api/runs/${failed}/retry`, {});
+  await server.runs.idle();
+  const again = (await state(threadId)).runs.at(-1)?.id ?? "";
+  expect(again).not.toBe(failed);
+  expect(
+    server.db.select().from(run).where(eq(run.id, again)).get(),
+  ).toMatchObject(asked);
 });
 
 test("keeps the usage accumulated before a run is stopped", async () => {

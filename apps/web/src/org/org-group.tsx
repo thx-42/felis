@@ -4,6 +4,7 @@ import { useTranslation } from "react-i18next";
 import { cn } from "../lib/cn.ts";
 import { icons } from "../manage/icons.ts";
 import { useRoleBook } from "../manage/queries.ts";
+import { errorText } from "../settings/errors.ts";
 import { LineIcon } from "../ui/line-icon.tsx";
 import { GroupSettings } from "./group-settings.tsx";
 import { MemberCard } from "./org-cards.tsx";
@@ -106,6 +107,11 @@ export function GroupFrame(props: Frame) {
           </p>
         )}
       </section>
+      {change.error ? (
+        <p role="alert" className="relative mt-2 text-sm text-danger">
+          {errorText(change.error)}
+        </p>
+      ) : null}
       {props.open ? (
         <GroupSettings {...props} close={() => props.onOpen(false)} />
       ) : null}
