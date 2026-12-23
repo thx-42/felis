@@ -505,7 +505,9 @@
       "pickFailed": "No se pudo seleccionar la carpeta. Inténtalo de nuevo en un momento.",
       "attachFailed": "La carpeta se seleccionó, pero no se pudo confiar a Felis.",
       "showFailed": "No se pudo abrir el Finder.",
-      "removeFailed": "No se pudo quitar la carpeta."
+      "removeFailed": "No se pudo quitar la carpeta.",
+      "where": "¿En qué espacio de trabajo abrir «{{name}}»?",
+      "cancel": "Cancelar"
     },
     "permissions": {
       "title": "Permisos de macOS",

@@ -1,41 +1,25 @@
 import {
-  type CreateProject,
   desktopErrorCodeSchema,
   type FelisDesktop,
-  type Project,
   type ThisMac,
 } from "@felis/shared";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
-import { useNavigate } from "@tanstack/react-router";
 import { useEffect, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { desktopBridge } from "../desktop/bridge.ts";
-import { ApiError } from "../lib/api.ts";
 import { cn } from "../lib/cn.ts";
-import { useMe } from "../onboarding/queries.ts";
-import {
-  useCreateProject,
-  useDeleteProject,
-  useProjects,
-  useStartProject,
-} from "../projects/queries.ts";
 import { Button } from "../ui/button.tsx";
 import { ResetSection } from "../updates/reset-instance.tsx";
 import { Badge, CardTop, SetCard } from "./kit.tsx";
 import { ThisMacFolders } from "./this-mac-folders.tsx";
 import { OpenAtLoginRow } from "./this-mac-login.tsx";
+import { type MacProjects, useMacProjects } from "./this-mac-projects.ts";
 import { ThisMacScreen } from "./this-mac-screen.tsx";
 
 const thisMacKey = ["desktop", "thisMac"] as const;
 const gibibyte = 1024 ** 3;
 
-type ThisMacPanelProps = {
-  workspaceId: string | undefined;
-  createProject: (body: CreateProject) => Promise<Project>;
-  deleteProject: (projectId: string) => Promise<void>;
-  startProject: (projectId: string) => Promise<void>;
-  onOpenProject: (projectId: string) => void;
-};
+type ThisMacPanelProps = { projects: MacProjects };
 
 function MacCard({ mac }: { mac: ThisMac }) {
   const { t } = useTranslation("settings");
@@ -151,13 +135,9 @@ function LinkedContent(props: PanelContentProps & { machineId: string }) {
       <div className="flex flex-col gap-6">
         <ThisMacFolders
           mac={{ ...mac, machineId }}
-          workspaceId={props.workspaceId}
           bridge={bridge}
-          createProject={props.createProject}
-          deleteProject={props.deleteProject}
-          startProject={props.startProject}
+          projects={props.projects}
           onChanged={onChanged}
-          onOpenProject={props.onOpenProject}
         />
         <OpenAtLoginRow mac={mac} bridge={bridge} onChanged={onChanged} />
       </div>
@@ -219,41 +199,5 @@ export function ThisMacPanel(props: ThisMacPanelProps) {
 
 /** The page reached from Settings › This Mac; it only exists in the Mac app. */
 export function ThisMacPage() {
-  const workspaceId = useMe().data?.workspaces[0]?.id;
-  const createProject = useCreateProject(workspaceId ?? "");
-  const removeProject = useDeleteProject(workspaceId ?? "");
-  const start = useStartProject(workspaceId ?? "");
-  const projects = useProjects(workspaceId ?? "").data?.projects;
-  const navigate = useNavigate();
-  /** A project already gone from the instance only needs forgetting here. */
-  const deleteProject = async (projectId: string) => {
-    const found = projects?.find((project) => project.id === projectId);
-    if (found === undefined) return;
-    try {
-      await removeProject.mutateAsync(found);
-    } catch (failure) {
-      if (!(failure instanceof ApiError && failure.status === 404)) {
-        throw failure;
-      }
-    }
-  };
-  const openProject = (projectId: string) => {
-    if (workspaceId === undefined) return;
-    void navigate({
-      to: "/w/$workspaceId/code",
-      params: { workspaceId },
-      search: { project: projectId },
-    });
-  };
-  return (
-    <ThisMacPanel
-      workspaceId={workspaceId}
-      createProject={(body) => createProject.mutateAsync(body)}
-      deleteProject={deleteProject}
-      startProject={async (projectId) => {
-        await start.mutateAsync(projectId);
-      }}
-      onOpenProject={openProject}
-    />
-  );
+  return <ThisMacPanel projects={useMacProjects()} />;
 }

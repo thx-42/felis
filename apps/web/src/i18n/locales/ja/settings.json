@@ -500,7 +500,9 @@
       "pickFailed": "フォルダを選択できませんでした。しばらくしてからもう一度お試しください。",
       "attachFailed": "フォルダは選択されましたが、Felisに預けることができませんでした。",
       "showFailed": "Finderを開けませんでした。",
-      "removeFailed": "フォルダを削除できませんでした。"
+      "removeFailed": "フォルダを削除できませんでした。",
+      "where": "「{{name}}」をどのワークスペースで開きますか？",
+      "cancel": "キャンセル"
     },
     "permissions": {
       "title": "macOSの権限",
