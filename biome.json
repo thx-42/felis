@@ -11,6 +11,7 @@
       "!!**/node_modules",
       "!!**/drizzle/meta",
       "!!docs",
+      "!!apps/mobile",
       "!!AGENTS.md",
       "!!CLAUDE.md",
       "!!.claude"

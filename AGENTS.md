@@ -49,6 +49,13 @@ La machine (8 Go) ne supporte pas une suite complète à chaque tour d'agent. R�
   on ne la tue pas et on n'en relance pas une autre.
 - Seule exception : relancer un fichier de test précis pour comprendre un échec.
 
+## App téléphone (sous-module)
+
+`apps/mobile` est un sous-module git (dépôt `thx-42/felis-mobile`, D-387), hors de l'espace pnpm,
+de Biome et de Vitest d'ici. Pour y travailler : `git submodule update --init apps/mobile`, puis
+`pnpm install` et `pnpm check` dans ce dossier. On commite et on pousse là-bas d'abord, puis on
+commite ici le nouveau pointeur. Un worktree qui n'y touche pas n'a pas à le récupérer.
+
 ## Langue
 
 - Identifiants, code, commentaires, routes du front, chemins de l’API, paramètres, valeurs
@@ -173,7 +180,7 @@ commitlint au `commit-msg`.
   majuscule ni point final. Ex. : `feat(vault): encrypt secrets at rest`.
 - Types : `feat`, `fix`, `refactor`, `test`, `docs`, `chore`, `build`, `ci`, `perf`, `style`.
 - Portées : `server`, `web`, `shared`, `auth`, `vault`, `agents`, `runs`, `chat`, `providers`,
-  `docker`, `docs`, `tooling`, `desktop` (on en ajoute quand une tranche en crée le besoin).
+  `docker`, `docs`, `tooling`, `desktop`, `mobile` (on en ajoute quand une tranche en crée le besoin).
 - Corps facultatif, en anglais : le **pourquoi**, pas le comment. Rupture : `!` après la portée.
 - Hooks (lefthook) : `pre-commit` formate les fichiers indexés (Biome) puis lance lint, types
   et tests liés ; `commit-msg` lance commitlint ; `pre-push` lance `pnpm check` complet.

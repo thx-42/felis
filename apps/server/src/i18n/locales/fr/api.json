@@ -70,6 +70,7 @@
     "boardLastColumn": "Un tableau garde au moins une colonne : ajoutes-en une autre avant de supprimer celle-ci.",
     "boardLastBoard": "Un espace garde au moins un tableau : ajoutes-en un autre avant de supprimer celui-ci.",
     "boardOtherBoard": "Une carte ne change pas de tableau : choisis une colonne du même tableau.",
+    "phoneLinkExpired": "Ce QR code a expiré ou a déjà servi. Affiches-en un nouveau.",
     "pairingInvalid": "Ce code d’appairage est inconnu ou expiré. Demandes-en un nouveau dans Réglages › Machines.",
     "pairingLocked": "Trop d’essais. Attends une minute puis recommence.",
     "originRefused": "Connexion refusée : elle doit venir de la page de Felis. Vérifie que l'adresse ouverte est celle de l'instance (FELIS_ORIGIN).",

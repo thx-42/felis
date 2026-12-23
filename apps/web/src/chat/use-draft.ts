@@ -203,6 +203,10 @@ function useKeep(
   }, [key, text, attached, picks]);
 }
 
+/** What is already written, then what was said. */
+export const withDictation = (typed: string, spoken: string) =>
+  typed.trim() === "" ? spoken : `${typed.trimEnd()} ${spoken}`;
+
 export function useDraft(
   choices: ChoicesCard | undefined,
   onSend: Send,
@@ -245,7 +249,7 @@ export function useDraft(
 
   /** Sends what was dictated, after what is already written. */
   function submitDictation(spoken: string): Promise<void> {
-    const joined = text.trim() === "" ? spoken : `${text.trimEnd()} ${spoken}`;
+    const joined = withDictation(text, spoken);
     return send(joined, bodyOf(picked, joined, files.attached, chips));
   }
 

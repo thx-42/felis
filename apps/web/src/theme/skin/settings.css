@@ -623,3 +623,14 @@
     text-align: left;
   }
 }
+
+/* Linking the phone app: the QR code to scan, and the way out under it. */
+@layer components {
+  .m-phlink {
+    display: grid;
+    justify-items: center;
+    gap: 12px;
+    padding: 16px 0;
+    text-align: center;
+  }
+}

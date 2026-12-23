@@ -3,6 +3,7 @@ import { useEffect, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { macVoices, whenVoicesReady } from "../voice/read-aloud.ts";
 import type { VoiceSource } from "../voice/voice-api.ts";
+import { phoneVoice } from "../voice/voice-bridge.ts";
 import type { VoiceModelsControl } from "./use-voice-models.ts";
 import { AddProviderHint } from "./voice-dictation.tsx";
 import {
@@ -32,18 +33,21 @@ function useMacVoices(language: string): SpeechSynthesisVoice[] {
 function MacRow({ engine, choose }: { engine: ReadingEngine; choose: Choose }) {
   const { t, i18n } = useTranslation("settings");
   const voices = useMacVoices(i18n.language);
+  const onPhone = phoneVoice() !== undefined;
   const chosen = engine.kind === "mac";
   const voiceURI = chosen ? engine.voiceURI : null;
   return (
     <EngineRow
       group="reading"
       name={t("voice.listen.mac")}
-      description={t("voice.listen.macLine")}
+      description={
+        onPhone ? t("voice.listen.phoneLine") : t("voice.listen.macLine")
+      }
       chosen={chosen}
       disabled={false}
       onChoose={() => choose({ kind: "mac", voiceURI })}
     >
-      {chosen ? (
+      {chosen && !onPhone ? (
         <EngineSelect
           label={t("voice.listen.voiceLabel")}
           value={voiceURI ?? ""}

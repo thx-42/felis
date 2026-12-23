@@ -5533,6 +5533,33 @@ L’abonnement ChatGPT refuse toute la demande si un seul champ du format de ré
 depuis D-378, il ne lisait donc plus aucun fichier. Chaque champ facultatif lui est demandé et peut
 valoir null ; les autres fournisseurs gardent le format court. Vérifié avec un vrai appel.
 
+## D-387 — L'app téléphone : Expo, un sous-module, et l'instance dans une vue web (2026-12-22)
+
+- **Expo (React Native), un seul code TypeScript** pour iOS et Android. `expo-widgets` (stable
+  depuis le SDK 56) écrit même l'activité en direct et la Dynamic Island en TypeScript. Remplace
+  Capacitor, envisagé d'abord : à couverture égale, Expo permet de rendre un écran natif plus tard,
+  sans changer d'outil. Tout est MIT.
+- **L'interface reste celle du front**, dans une vue web en plein écran, comme l'app Mac. La
+  réécrire en composants natifs ferait deux interfaces à tenir. Sont natifs : la liaison, les
+  réglages du téléphone, les notifications, l'activité en direct.
+- **Sous-module `apps/mobile`** (demande de Teo), dépôt privé `thx-42/felis-mobile`, avec son
+  propre `pnpm install` : React Native impose ses versions et 500 Mo de dépendances, que les
+  autres worktrees n'ont pas à porter. Il ne peut donc pas importer `@felis/shared` ; il lit
+  `/api/panel` avec ses propres schémas zod, limités à ce qu'il utilise.
+- **Connexion** : l'autorisation d'appareil de l'app Mac (D-192), client `felis-mobile`. Le QR code
+  n'est qu'un point de rendez-vous : 128 bits aléatoires, 5 minutes, un seul usage, gardé haché en
+  mémoire. Il n'accorde rien ; le propriétaire confirme sur l'ordinateur, code à l'appui.
+- **Session de la vue web** : `GET /api/phone-session` échange le jeton contre le cookie habituel,
+  car une vue web n'envoie d'en-tête qu'à sa première requête. Les cookies reçus sont ignorés et la
+  redirection reste sur l'instance.
+- **http seulement sur un réseau privé** : ailleurs, l'app refuse l'adresse.
+- **`mine` dans `/api/panel`** : le tour a été demandé par le lecteur (`run.requester_user_id`).
+- **Autoriser** passe par la route de la carte (D-183). Depuis l'activité, l'app s'ouvre, montre la
+  demande encore en attente, puis déverrouille : un lien `felis://` peut venir de n'importe où.
+- **Le droit `aps-environment` est retiré** tant que le compte Apple est gratuit, sinon la signature
+  échoue. Le relais de notifications (l'éditeur de l'app est le seul expéditeur admis par Apple et
+  Google) attend le compte payant.
+
 ## D-388 — Un script de workflow reçoit les valeurs en variables (2026-12-23)
 
 `{{ node.field }}` était collé tel quel dans le script : le texte d’un mail ou d’une page pouvait y
@@ -5736,3 +5763,23 @@ de suite et envoie les changements l’un après l’autre.
   de la page à onglets (D-244). Elle refuse de se fermer tant qu’un changement n’est pas
   enregistré. L’ancienne adresse renvoie à l’espace.
 - **Accueil** : le nom et les salons de l’espace proposé se modifient avant sa création.
+
+## D-412 — La voix sur le téléphone : le moteur de l'app Mac, dans un module natif (2026-12-23)
+
+- **sherpa-onnx 2.0.3**, le moteur et la version de l'app Mac (D-197), appelé par un petit module
+  Expo (Swift et Kotlin) de `felis-mobile`. `react-native-sherpa-onnx` est écarté : resté au moteur
+  1.12, il ajoute FFmpeg et libarchive. FluidAudio (puce neuronale) n'existe que chez Apple : à revoir
+  si Parakeet se montre lent sur iPhone.
+- **Moteur récupéré au `prebuild`**, empreinte vérifiée : le framework iOS sur pub.dev et l'archive
+  Android sur GitHub, publiés par les auteurs. Trop lourd pour git.
+- **Modèles téléchargés fichier par fichier** depuis les dépôts Hugging Face des auteurs, à une
+  révision fixe, chaque fichier vérifié : rien à décompresser sur le téléphone, et une installation
+  coupée reprend aux fichiers déjà bons. Ils restent hors des sauvegardes du téléphone.
+- **Parakeet caché sous 5 Go de mémoire**, Whisper turbo absent (1 Go) : le système tuerait l'app.
+- **`window.felisMobile.voice`** donne à la page les mêmes fonctions que l'app Mac ; Réglages › Voix
+  et la dictée servent donc aux deux. Le micro s'ouvre dans la page, le son est joué par l'app :
+  quatre minutes de voix ne passent pas par la vue web, et la lecture continue écran verrouillé.
+- **Lecture phrase par phrase** : le moteur rend un texte d'un seul bloc, la première phrase
+  n'attend donc plus les autres.
+- **La dictée attend une relecture** sur téléphone (choix de Teo), avec un réglage pour l'envoyer
+  aussitôt. L'app Mac garde l'envoi direct.

@@ -4,6 +4,13 @@ import { type FormEvent, useCallback, useEffect, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { Icon } from "../kit/icon.tsx";
 import { AuthLayout } from "./auth-layout.tsx";
+import {
+  claimCode,
+  type DeviceStatus,
+  formatCode,
+  normalizeCode,
+  sendDecision,
+} from "./device-code.ts";
 
 export const deviceSearchSchema = z.object({
   user_code: z.string().optional(),
@@ -17,43 +24,6 @@ export function deviceRoute<Parent extends AnyRoute>(parent: Parent) {
     validateSearch: (search) => deviceSearchSchema.parse(search),
     component: DevicePage,
   });
-}
-
-const deviceStatusSchema = z.object({
-  user_code: z.string(),
-  status: z.enum(["pending", "approved", "denied"]),
-  client_id: z.string().optional(),
-});
-
-type DeviceStatus = z.infer<typeof deviceStatusSchema>;
-
-function normalizeCode(value: string): string {
-  return value.replace(/[^a-zA-Z0-9]/g, "").toUpperCase();
-}
-
-function formatCode(code: string): string {
-  return `${code.slice(0, 4)}-${code.slice(4)}`;
-}
-
-async function claimCode(code: string): Promise<DeviceStatus> {
-  const response = await fetch(
-    `/api/auth/device?user_code=${encodeURIComponent(code)}`,
-    { credentials: "include" },
-  );
-  if (!response.ok) throw new Error(`device claim failed: ${response.status}`);
-  return deviceStatusSchema.parse(await response.json());
-}
-
-async function sendDecision(userCode: string, approve: boolean): Promise<void> {
-  const action = approve ? "approve" : "deny";
-  const response = await fetch(`/api/auth/device/${action}`, {
-    method: "POST",
-    credentials: "include",
-    headers: { "content-type": "application/json" },
-    body: JSON.stringify({ userCode }),
-  });
-  if (!response.ok)
-    throw new Error(`device ${action} failed: ${response.status}`);
 }
 
 /** Claims a code for the signed-in person, then follows its status. */

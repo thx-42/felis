@@ -1,6 +1,5 @@
 import type { DictationEngine, ReadingEngine } from "@felis/shared";
 import { useTranslation } from "react-i18next";
-import { desktopBridge } from "../desktop/bridge.ts";
 import { currentLocale } from "../i18n/i18n.ts";
 import { Box } from "../kit/bits.tsx";
 import { Segmented, Switch } from "../kit/controls.tsx";
@@ -9,6 +8,7 @@ import { useMe } from "../onboarding/queries.ts";
 import { Button } from "../ui/button.tsx";
 import { speak } from "../voice/speaker.ts";
 import { useVoiceSources, type VoiceSource } from "../voice/voice-api.ts";
+import { phoneVoice, voiceBridge } from "../voice/voice-bridge.ts";
 import {
   readAloudRates,
   useVoiceSettings,
@@ -110,22 +110,24 @@ function ListenCard({
           <ReadingOptions settings={settings} update={update} />
         </Box>
       ) : null}
-      {control !== undefined && settings.reading.kind === "mac" ? (
+      {control !== undefined &&
+      phoneVoice() === undefined &&
+      settings.reading.kind === "mac" ? (
         <p className="m-hint2">{t("voice.listen.voicesHelp")}</p>
       ) : null}
     </section>
   );
 }
 
-/** Where what is said goes: this Mac, or the providers chosen. */
+/** Where what is said goes: this device, or the providers chosen. */
 function Privacy({
   settings,
   sources,
-  onMac,
+  onDevice,
 }: {
   settings: VoiceSettings;
   sources: VoiceSource[];
-  onMac: boolean;
+  onDevice: boolean;
 }) {
   const { t } = useTranslation("settings");
   const used = [settings.dictation, settings.reading].flatMap((engine) =>
@@ -135,17 +137,19 @@ function Privacy({
       : [],
   );
   const names = [...new Set(used)].join(", ");
-  if (names === "" && !onMac) return null;
+  const stays =
+    phoneVoice() === undefined ? t("voice.privacy") : t("voice.privacyPhone");
+  if (names === "" && !onDevice) return null;
   return (
     <p className="m-hint2">
-      {names === "" ? t("voice.privacy") : t("voice.privacySent", { names })}
+      {names === "" ? stays : t("voice.privacySent", { names })}
     </p>
   );
 }
 
 /** Settings › Voice: who listens and who reads aloud (D-197, D-200). */
 export function VoicePage() {
-  const bridge = desktopBridge();
+  const bridge = voiceBridge();
   const models = useVoiceModels(bridge);
   const control = bridge === undefined ? undefined : models;
   const me = useMe();
@@ -169,7 +173,7 @@ export function VoicePage() {
       <Privacy
         settings={settings}
         sources={sources}
-        onMac={control !== undefined}
+        onDevice={control !== undefined}
       />
     </>
   );

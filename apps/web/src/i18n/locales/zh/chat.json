@@ -35,7 +35,10 @@
     "transcribing": "正在转写…",
     "micDenied": "无法打开麦克风。请在 Mac 设置中允许 Felis。",
     "notInstalled": "听写模型尚未安装。请在“设置 › 语音”中安装。",
-    "failed": "听写失败。请重试。"
+    "failed": "听写失败。请重试。",
+    "finish": "结束听写",
+    "hintPhone": "点按麦克风结束",
+    "micDeniedPhone": "无法打开麦克风。请在手机设置中允许 Felis。"
   },
   "mention": {
     "suggestions": "建议",

@@ -18,7 +18,8 @@
     "messages": "私信和审批请求",
     "unsupported": "此浏览器无法接收通知。在 iPhone 上，请先将 Felis 添加到主屏幕（分享 › 添加到主屏幕），然后从主屏幕打开。",
     "blocked": "浏览器设置中已阻止 Felis 的通知。",
-    "refused": "未允许通知。"
+    "refused": "未允许通知。",
+    "phone": "此手机的设置"
   },
   "profile": {
     "title": "个人资料",
@@ -575,7 +576,9 @@
       },
       "shortcut": "快捷键，应用在后台时也可使用",
       "shortcutKey": "⌥ 空格",
-      "sendHint": "再次按 {{key}} 即可发送"
+      "sendHint": "再次按 {{key}} 即可发送",
+      "sendAtOnce": "听写结束后立即发送",
+      "sendAtOnceHint": "否则，文本会留在输入框中等你检查"
     },
     "listen": {
       "title": "朗读",
@@ -591,10 +594,12 @@
       "auto": "朗读每条回复",
       "speed": "速度",
       "voicesHelp": "更多语音：系统设置 › 辅助功能 › 朗读内容",
-      "play": "试听"
+      "play": "试听",
+      "phoneLine": "手机自带的语音，无需安装"
     },
     "privacy": "你的语音和朗读的文本都保留在这台设备上。",
-    "privacySent": "你听写或朗读的内容会发送至 {{names}}。"
+    "privacySent": "你听写或朗读的内容会发送至 {{names}}。",
+    "privacyPhone": "你的语音和朗读的文本都保留在这部手机上。"
   },
   "about": {
     "install": {
@@ -1016,5 +1021,20 @@
     "start": "免费试用",
     "installing": "正在安装…",
     "wait": "首次使用时，Felis 会下载 OpenCode 的程序（约 130 MB）。请保持此页面打开。"
+  },
+  "phones": {
+    "title": "手机",
+    "intro": "在 iPhone 或 Android 手机上使用 Felis，并接收通知。",
+    "link": "关联手机",
+    "scan": "在手机上打开 Felis，对准此二维码。5 分钟后过期。",
+    "qr": "用于关联手机的二维码",
+    "ask": "关联“{{device}}”？",
+    "askDetail": "它将可以访问你的账户。请确认手机上显示 {{code}}。",
+    "approve": "关联",
+    "deny": "拒绝",
+    "cancel": "取消",
+    "linked": "“{{device}}”已关联。",
+    "expired": "二维码已过期。请显示新的二维码。",
+    "failed": "无法关联手机。请重试。"
   }
 }

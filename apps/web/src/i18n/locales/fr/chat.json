@@ -35,7 +35,10 @@
     "transcribing": "Transcription…",
     "micDenied": "Le micro n’a pas pu s’ouvrir. Autorise Felis dans les réglages de ton Mac.",
     "notInstalled": "Le modèle de dictée n’est pas installé. Installe-le dans Réglages › Voix.",
-    "failed": "La dictée a échoué. Réessaie."
+    "failed": "La dictée a échoué. Réessaie.",
+    "finish": "Terminer la dictée",
+    "hintPhone": "Touche le micro pour finir",
+    "micDeniedPhone": "Le micro n’a pas pu s’ouvrir. Autorise Felis dans les réglages de ton téléphone."
   },
   "mention": {
     "suggestions": "Suggestions",

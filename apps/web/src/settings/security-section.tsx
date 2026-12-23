@@ -10,6 +10,7 @@ import { Button } from "../ui/button.tsx";
 import { errorText } from "./errors.ts";
 import { Passkeys } from "./passkeys-section.tsx";
 import { PasswordSettings, useSecurityState } from "./password-security.tsx";
+import { PhonesSection } from "./phones-section.tsx";
 import { authFailure, formatDate } from "./security-shared.ts";
 import { describeSession } from "./session-label.ts";
 import { TwoFactorSettings } from "./two-factor-settings.tsx";
@@ -145,6 +146,7 @@ export function SecuritySection() {
         <SignInSecrets />
       </Box>
       <Sessions />
+      <PhonesSection />
       {error === undefined ? null : (
         <p role="alert" className="m-err">
           {error}

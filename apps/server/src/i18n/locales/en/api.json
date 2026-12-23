@@ -70,6 +70,7 @@
     "boardLastColumn": "A board keeps at least one column: add another one before deleting this one.",
     "boardLastBoard": "A workspace keeps at least one board: add another one before deleting this one.",
     "boardOtherBoard": "A card does not move between boards: pick a column of the same board.",
+    "phoneLinkExpired": "This QR code has expired or was already used. Show a new one.",
     "pairingInvalid": "This pairing code is unknown or expired. Ask for a new one in Settings › Machines.",
     "pairingLocked": "Too many tries. Wait a minute, then try again.",
     "originRefused": "Connection refused: it must come from Felis's own page. Check that the address you opened is the instance's (FELIS_ORIGIN).",

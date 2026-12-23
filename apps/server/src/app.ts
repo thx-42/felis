@@ -10,6 +10,7 @@ import { hookRoutes } from "./api/hooks.ts";
 import { publicArtifactRoutes } from "./api/public-artifacts.ts";
 import type { Auth } from "./auth/auth.ts";
 import { passwordRoutes, type ToAuth } from "./auth/password-routes.ts";
+import { phoneRoutes } from "./auth/phone-routes.ts";
 import { safeUnlockRoutes } from "./auth/safe-unlock-routes.ts";
 import type { Setup } from "./auth/setup.ts";
 import { setupRoutes } from "./auth/setup-routes.ts";
@@ -102,6 +103,7 @@ export function createApp({
   );
   app.route("/", setupRoutes(setup));
   app.route("/", passwordRoutes({ auth, setup, toAuth }));
+  app.route("/", phoneRoutes(auth));
   mount?.(app);
   if (api) {
     const unlocks = createUnlocks();
