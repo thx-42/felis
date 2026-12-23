@@ -84,6 +84,11 @@
     "noAgent": "No agent has worked here yet."
   },
   "messageActions": {
+    "redo": "Redo the reply",
+    "task": "Make it a task",
+    "remember": "Keep in memory",
+    "taskDone": "Added to To do",
+    "rememberDone": "Remembered",
     "editLabel": "Edit the message",
     "editHint": "The edited version goes into a new thread; this message stays.",
     "cancel": "Cancel",

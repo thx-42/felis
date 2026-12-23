@@ -193,6 +193,19 @@
   .m-own .m-medit {
     align-self: flex-end;
   }
+  .m-kept {
+    font-size: 13px;
+    color: var(--ok);
+    animation: m-kept 4s forwards;
+  }
+  @keyframes m-kept {
+    85% {
+      opacity: 1;
+    }
+    to {
+      opacity: 0;
+    }
+  }
   .m-said {
     max-height: 90px;
     overflow: hidden;

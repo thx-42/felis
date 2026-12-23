@@ -84,6 +84,11 @@
     "noAgent": "まだここで作業したエージェントはありません。"
   },
   "messageActions": {
+    "redo": "返信をやり直す",
+    "task": "タスクにする",
+    "remember": "記憶に残す",
+    "taskDone": "タスクに追加しました",
+    "rememberDone": "記憶しました",
     "editLabel": "メッセージを編集",
     "editHint": "編集版は新しいスレッドに入ります。このメッセージは残ります。",
     "cancel": "キャンセル",

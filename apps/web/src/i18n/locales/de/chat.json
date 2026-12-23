@@ -84,6 +84,11 @@
     "noAgent": "Hier hat noch kein Agent gearbeitet."
   },
   "messageActions": {
+    "redo": "Antwort neu erstellen",
+    "task": "Als Aufgabe anlegen",
+    "remember": "Im Gedächtnis behalten",
+    "taskDone": "Zu den Aufgaben hinzugefügt",
+    "rememberDone": "Gemerkt",
     "editLabel": "Nachricht bearbeiten",
     "editHint": "Die bearbeitete Version kommt in einen neuen Thread; diese Nachricht bleibt erhalten.",
     "cancel": "Abbrechen",

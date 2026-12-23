@@ -84,6 +84,11 @@
     "noAgent": "还没有智能体在这里工作过。"
   },
   "messageActions": {
+    "redo": "重做回复",
+    "task": "设为任务",
+    "remember": "记住此内容",
+    "taskDone": "已添加到任务",
+    "rememberDone": "已记住",
     "editLabel": "编辑消息",
     "editHint": "编辑后的版本会进入一个新话题；此消息保留。",
     "cancel": "取消",

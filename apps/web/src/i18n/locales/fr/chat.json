@@ -84,6 +84,11 @@
     "noAgent": "Aucun agent n’a encore travaillé ici."
   },
   "messageActions": {
+    "redo": "Refaire la réponse",
+    "task": "En faire une tâche",
+    "remember": "Garder en mémoire",
+    "taskDone": "Ajouté à À faire",
+    "rememberDone": "C’est retenu",
     "editLabel": "Modifier le message",
     "editHint": "La version modifiée part dans un nouveau fil ; ce message reste.",
     "cancel": "Annuler",

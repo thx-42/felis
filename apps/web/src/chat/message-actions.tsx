@@ -1,5 +1,4 @@
 import type { Message } from "@felis/shared";
-import { useMutation, useQueryClient } from "@tanstack/react-query";
 import {
   createContext,
   type MouseEvent,
@@ -8,11 +7,7 @@ import {
   useState,
 } from "react";
 import { useTranslation } from "react-i18next";
-import {
-  deleteMessage,
-  forkMessage,
-  useEnterThread,
-} from "../app-views/branch-api.ts";
+import { forkMessage } from "../app-views/branch-api.ts";
 import { FormDialog } from "../app-views/form-dialog.tsx";
 import {
   ButtonMenu,
@@ -20,14 +15,13 @@ import {
   RightClickMenu,
 } from "../app-views/menu.tsx";
 import { onPhone } from "../kit/device.ts";
-import { Icon, type IconName } from "../kit/icon.tsx";
-import { isComposing } from "../lib/composing.ts";
-import { Button } from "../ui/button.tsx";
+import { Icon } from "../kit/icon.tsx";
 import { SpeakButton } from "../voice/speak-button.tsx";
 import { useReadAloud } from "../voice/use-read-aloud.ts";
+import { Editor } from "./message-editor.tsx";
+import { useEntries, useMessageActions } from "./message-entries.ts";
 import { timeOf } from "./message-frame.tsx";
 import { MessageSheet } from "./message-sheet.tsx";
-import { ReplyContext } from "./reply.tsx";
 
 /** In this conversation: writing, and removing what others wrote. */
 export type ThreadRights = { write: boolean; moderate: boolean };
@@ -40,6 +34,8 @@ export const MessageActionsContext = createContext<
       threadId: string;
       selfMemberId: string;
       rights: ThreadRights;
+      /** The turn that said the last message: the only one to redo. */
+      lastRunId?: string | undefined;
     }
   | undefined
 >(undefined);
@@ -54,7 +50,9 @@ export type MessageParts = {
   onTap: ((event: MouseEvent) => void) | undefined;
 };
 
-type Place = NonNullable<React.ContextType<typeof MessageActionsContext>>;
+export type Place = NonNullable<
+  React.ContextType<typeof MessageActionsContext>
+>;
 
 const dotsClass = "m-ig";
 
@@ -69,108 +67,6 @@ function onNative(event: MouseEvent): boolean {
 
 function keepNativeMenu(event: MouseEvent): void {
   if (onNative(event)) event.stopPropagation();
-}
-
-/** The message rewritten in place; sending it forks the conversation. */
-function Editor({
-  message,
-  pending,
-  onSend,
-  onCancel,
-}: {
-  message: Message;
-  pending: boolean;
-  onSend: (bodyMd: string) => void;
-  onCancel: () => void;
-}) {
-  const { t } = useTranslation("chat");
-  const [body, setBody] = useState(message.bodyMd);
-  return (
-    <form
-      className="m-medit"
-      onSubmit={(event) => {
-        event.preventDefault();
-        if (body.trim() !== "" && !pending) onSend(body);
-      }}
-    >
-      <textarea
-        aria-label={t("messageActions.editLabel")}
-        value={body}
-        rows={3}
-        onChange={(event) => setBody(event.target.value)}
-        onKeyDown={(event) => {
-          if (isComposing(event)) return;
-          if (event.key === "Escape") onCancel();
-          if (event.key === "Enter" && !event.shiftKey) {
-            event.preventDefault();
-            event.currentTarget.form?.requestSubmit();
-          }
-        }}
-        className="textarea min-h-0"
-      />
-      <p className="text-xs text-ink-3">{t("messageActions.editHint")}</p>
-      <div className="flex justify-end gap-2">
-        <Button variant="secondary" onClick={onCancel}>
-          {t("messageActions.cancel")}
-        </Button>
-        <Button type="submit" disabled={pending || body.trim() === ""}>
-          {t("messageActions.sendInThread")}
-        </Button>
-      </div>
-    </form>
-  );
-}
-
-function useActions(place: Place) {
-  const queryClient = useQueryClient();
-  const enter = useEnterThread(place.workspaceId);
-  const branch = useMutation({
-    mutationFn: async (create: () => Promise<{ id: string }>) =>
-      enter((await create()).id),
-  });
-  const removal = useMutation({
-    mutationFn: deleteMessage,
-    onSuccess: () =>
-      queryClient.invalidateQueries({ queryKey: ["thread", place.threadId] }),
-  });
-  return { branch, removal };
-}
-
-/** What the reader may do with a message. */
-function useEntries(
-  place: Place,
-  message: Message,
-  aloud: ReturnType<typeof useReadAloud>,
-  on: { edit: () => void; fork: () => void; remove: () => void },
-): MenuEntry[] {
-  const { t } = useTranslation("chat");
-  const replying = useContext(ReplyContext);
-  const own = message.authorMemberId === place.selfMemberId;
-  const writes = own && place.rights.write;
-  const text = message.bodyMd;
-  const entry = (
-    name: "reply" | "edit" | "fork" | "copy" | "delete",
-    icon: IconName,
-    onSelect: () => void,
-  ) => ({ label: t(`messageActions.${name}`), icon, onSelect });
-  const entries: (MenuEntry | false)[] = [
-    replying !== undefined &&
-      entry("reply", "msg", () => replying.onReply(message)),
-    writes && entry("edit", "pen", on.edit),
-    writes && entry("fork", "art", on.fork),
-    aloud !== undefined && {
-      label: aloud.label,
-      icon: "mic",
-      onSelect: aloud.toggle,
-    },
-    text !== "" &&
-      entry("copy", "note", () => void navigator.clipboard.writeText(text)),
-    (own || place.rights.moderate) && {
-      ...entry("delete", "trash", on.remove),
-      danger: true,
-    },
-  ];
-  return entries.filter((one) => one !== false);
 }
 
 /** Beside a message: its time, the speaker and the « ⋯ » menu. */
@@ -219,13 +115,17 @@ function Menu({
   const [deleting, setDeleting] = useState(false);
   const [tapped, setTapped] = useState(false);
   const aloud = useReadAloud(message.bodyMd);
-  const { branch, removal } = useActions(place);
+  const { branch, removal, redo, keep } = useMessageActions(place, message.id);
   const own = message.authorMemberId === place.selfMemberId;
   const entries = useEntries(place, message, aloud, {
     edit: () => setEditing(true),
     fork: () => branch.mutate(() => forkMessage(message.id)),
     remove: () => setDeleting(true),
+    redo: () => redo.mutate(message.id),
+    task: () => keep.mutate("task"),
+    remember: () => keep.mutate("remember"),
   });
+  const failure = branch.error ?? redo.error ?? keep.error;
   const editor = editing ? (
     <Editor
       message={message}
@@ -263,9 +163,14 @@ function Menu({
           onClose={() => setTapped(false)}
         />
       ) : null}
-      {branch.error === null ? null : (
+      {failure === null ? null : (
         <p role="alert" className="text-xs text-danger">
-          {branch.error.message}
+          {failure.message}
+        </p>
+      )}
+      {keep.data === undefined ? null : (
+        <p role="status" className="m-kept">
+          {t(`messageActions.${keep.data}Done`)}
         </p>
       )}
       {deleting ? (
