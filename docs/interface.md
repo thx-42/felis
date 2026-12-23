@@ -43,6 +43,9 @@ et reconnaît felis sans voir le logo.
   dans l'en-tête quand la barre n'est pas là. Un second appui ramène où on était.
 - Les salons restent visibles même avec beaucoup d'agents : quatre visages, puis « Tous ».
 - L'espace se change par un seul bouton qui ouvre une liste ; il peut y en avoir cinquante.
+- **Un agent ou un salon a plusieurs conversations.** Une barre sous son nom montre la conversation
+  ouverte, les récentes, « + » et « Toutes ». Celles venues d'une messagerie ou d'un automatisme y sont
+  aussi, avec leur origine. « Toutes les conversations », dans Messages, réunit celles de tous les agents.
 - Une chose qui attend l'utilisateur est dans **Aujourd'hui** et dans sa conversation, jamais
   seulement dans un réglage.
 - Sur ordinateur, on met côte à côte ; pas de longue colonne étroite au milieu du vide.
