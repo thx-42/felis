@@ -4,6 +4,7 @@ import pLimit from "p-limit";
 import type { Logger } from "pino";
 import type { Masker } from "../activity/record.ts";
 import type { Database } from "../db/database.ts";
+import { AppError } from "../errors.ts";
 import {
   type DocumentFile,
   readDocumentFile,
@@ -128,7 +129,10 @@ async function extractOrFail(
     extracted = await extractions(() => extractText(file));
   } catch (error) {
     logger.warn({ err: error, path: job.path }, "document extraction failed");
-    await markDocumentFailed(job.deps, job.target, job.path, "damaged");
+    const engineOff =
+      error instanceof AppError && error.code === "OCR_UNAVAILABLE";
+    const problem = engineOff ? "agentFailed" : "damaged";
+    await markDocumentFailed(job.deps, job.target, job.path, problem);
     return null;
   }
   if (extracted === null) {

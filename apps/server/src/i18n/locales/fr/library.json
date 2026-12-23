@@ -1,5 +1,6 @@
 {
   "errors": {
+    "ocrUnavailable": "La lecture des images n’a pas démarré sur ce serveur : le fichier n’y est pour rien. Relance sa lecture dans un moment ; si cela continue, redémarre felis.",
     "documentUnreadable": "Ce fichier n’a pas pu être lu : il est peut-être abîmé ou protégé. Essaie de l’exporter à nouveau en PDF.",
     "documentTooLarge": "Le fichier dépasse {{limit}} Mo. Choisis un fichier plus petit.",
     "documentInvalidPath": "Le chemin de fichier « {{path}} » est invalide. Utilise un chemin sous « documents/ », par exemple « documents/facture.pdf ».",

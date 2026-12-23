@@ -130,6 +130,19 @@ function retireFollowUps(db: Database, rows: FollowUpRow[]): void {
   }
 }
 
+/** Read again, the file calls for nothing any more: what is still open goes. */
+export function dropProposedFollowUps(
+  db: Database,
+  target: LibraryTarget,
+  path: string,
+): void {
+  const rows = followUpsForDocument(db, libraryKey(target), path);
+  retireFollowUps(
+    db,
+    rows.filter((row) => row.status === "proposed"),
+  );
+}
+
 function updateProposal(
   db: Database,
   row: FollowUpRow,

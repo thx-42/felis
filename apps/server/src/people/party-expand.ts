@@ -122,6 +122,8 @@ function listedPeople(name: string): string[] {
   return [...first.map((part) => `${part} ${family}`), last];
 }
 
+const ownData = /naiss|birth|geb(urt|oren)|nacim|^nee?\b|^sexe?$|prenom/u;
+
 /** A couple or a list written as one party ("M. et Mme X") is several people. */
 export function expandParties(
   parties: readonly DocumentParty[],
@@ -135,7 +137,9 @@ export function expandParties(
       return listed.map((name) => ({ ...party, name, data: [] }));
     const parsed = parseName(party.name);
     if (!parsed.couple) return [party];
-    return parsed.people.map((one) => ({ ...party, name: one.label }));
+    // Their address is common; a birth date is one's, and nobody knows whose.
+    const data = party.data.filter((item) => !ownData.test(fold(item.key)));
+    return parsed.people.map((one) => ({ ...party, name: one.label, data }));
   });
 }
 

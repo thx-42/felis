@@ -5532,3 +5532,14 @@ suivante, et le nom d’une fiche privée n’est jamais écrit sur une fiche qu
 L’abonnement ChatGPT refuse toute la demande si un seul champ du format de réponse est facultatif :
 depuis D-378, il ne lisait donc plus aucun fichier. Chaque champ facultatif lui est demandé et peut
 valoir null ; les autres fournisseurs gardent le format court. Vérifié avec un vrai appel.
+
+## D-392 — Une lecture retardée n’est pas un fichier abîmé (2026-12-23)
+
+- Un abonnement (ChatGPT, Claude) arrivé à son quota met la lecture en attente comme les autres
+  fournisseurs (D-363) ; un « réessaie dans 0 seconde » attend quand même trente secondes.
+- Si le moteur de lecture des images ne démarre pas, le fichier n’est plus dit abîmé : sa lecture se
+  relance, et les scans et pièces jointes sont repris d’eux-mêmes.
+- « Aujourd’hui » et la limite par jour suivent le fuseau du workspace.
+- Celui qui a déposé un fichier répond à la question qu’on lui pose (D-306), même sans voir la fiche
+  (D-299) : la question ne dit que ce qui vient de son fichier.
+- Une relecture qui ne demande plus rien retire la proposition encore ouverte.

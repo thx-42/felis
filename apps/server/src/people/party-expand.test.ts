@@ -61,3 +61,15 @@ test("« (fils) » in an estate says whose heir he is, unless he is known by it"
   expect(withoutKinship([son])[0]?.name).toBe(son.name);
   expect(withoutKinship([father, son])[1]?.name).toBe(son.name);
 });
+
+test("a couple shares its address, not a birth date", () => {
+  const data = [
+    { key: "Adresse", value: "12 rue des Lilas" },
+    { key: "Date de naissance", value: "1980-01-02" },
+  ];
+  const both = { ...party("M. et Mme Roy"), data } as unknown as DocumentParty;
+  const out = expandParties([both]);
+  expect(out).toHaveLength(2);
+  for (const one of out)
+    expect(one.data.map((item) => item.key)).toEqual(["Adresse"]);
+});
