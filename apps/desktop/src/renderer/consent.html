@@ -2,7 +2,8 @@
 <html lang="fr">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self' data:">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; font-src 'self'; img-src 'self' data:">
+<link rel="stylesheet" href="skin.css">
 <link rel="stylesheet" href="consent.css">
 </head>
 <body>
@@ -49,7 +50,7 @@
     <button id="refuse" class="btn" type="button" data-t="screen.consent.refuse"></button>
     <button id="grant" class="btn btn-accent" type="button" data-t="screen.consent.grant"></button>
   </div>
-  <p class="foot t3"><span data-t="screen.consent.stopHint"></span><kbd>⌃⌥⌘ .</kbd></p>
+  <p class="foot t3"><span data-t="screen.consent.stopHint"></span><kbd class="kbd">⌃⌥⌘ .</kbd></p>
 </main>
 <script src="../../dist/consent-page.js"></script>
 </body>

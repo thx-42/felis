@@ -52,24 +52,3 @@ export function paintWord(
     }
   }
 }
-
-/** Draws the still word into a canvas cut to its letters. */
-export function drawWord(canvas: HTMLCanvasElement): void {
-  const points = wordPoints();
-  if (points.length === 0) return;
-  const xs = points.map((p) => p.x);
-  const ys = points.map((p) => p.y);
-  const left = Math.min(...xs);
-  const top = Math.min(...ys);
-  const width = Math.max(...xs) + block - left;
-  const height = Math.max(...ys) + block - top;
-  const ratio = devicePixelRatio || 1;
-  canvas.width = width * ratio;
-  canvas.height = height * ratio;
-  canvas.style.width = `${width}px`;
-  canvas.style.height = `${height}px`;
-  const g = canvas.getContext("2d");
-  if (!g) return;
-  g.scale(ratio, ratio);
-  paintWord(g, points, -left, -top);
-}

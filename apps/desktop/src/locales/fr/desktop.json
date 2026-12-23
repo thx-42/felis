@@ -14,7 +14,6 @@
     "development": "Development"
   },
   "address": {
-    "tagline": "Tes agents, ton instance, sur cet ordinateur.",
     "title": "Connecte ton instance",
     "hint": "L’adresse où tu ouvres Felis dans ton navigateur.",
     "label": "Adresse",

@@ -14,7 +14,6 @@
     "development": "Development"
   },
   "address": {
-    "tagline": "Tus agentes, tu instancia, en este equipo.",
     "title": "Conecta tu instancia",
     "hint": "La dirección donde abres Felis en tu navegador.",
     "label": "Dirección",

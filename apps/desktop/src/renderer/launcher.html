@@ -2,27 +2,26 @@
 <html lang="fr">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self' data:">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; font-src 'self'; img-src 'self' data:">
+<link rel="stylesheet" href="skin.css">
 <link rel="stylesheet" href="launcher.css">
 </head>
 <body>
 <canvas id="scene" aria-hidden="true"></canvas>
 
 <main id="address" class="screen" hidden>
-  <section class="side">
+  <div class="drag-top" aria-hidden="true"></div>
+  <span class="haze" aria-hidden="true"></span>
+  <div class="column">
     <canvas id="side-cat" aria-hidden="true"></canvas>
-    <canvas id="side-word" role="img" aria-label="Felis"></canvas>
     <span id="nightly" class="chip nightly" hidden data-t="launch.nightly"></span>
-    <p class="t2" data-t="address.tagline"></p>
-  </section>
-  <section class="form">
     <!-- biome-ignore lint/a11y/useHeadingContent: the text comes from the catalog at load -->
     <h1 data-t="address.title"></h1>
-    <p class="t2" data-t="address.hint"></p>
+    <p class="subtitle" data-t="address.hint"></p>
     <form id="address-form" novalidate>
       <!-- biome-ignore lint/a11y/noLabelWithoutControl: the text comes from the catalog at load -->
-      <label class="label" for="address-input" data-t="address.label"></label>
-      <div class="input-row">
+      <label class="sr-only" for="address-input" data-t="address.label"></label>
+      <div class="field">
         <span class="prefix">https://</span>
         <input id="address-input" autocomplete="url" spellcheck="false" autocapitalize="off">
         <span id="found" class="chip ok" hidden data-t="address.found"></span>
@@ -34,12 +33,11 @@
     <button id="local" class="btn btn-lg" type="button" data-t="address.local"></button>
     <p class="t3 small" data-t="address.localHint"></p>
     <div id="recent-block" hidden>
-      <hr>
-      <p class="overline" data-t="address.recent"></p>
-      <ul id="recent"></ul>
+      <p class="group" data-t="address.recent"></p>
+      <ul id="recent" class="box"></ul>
     </div>
     <p class="foot t3"><span data-t="address.noInstance"></span> <button id="install" class="link" type="button" data-t="address.install"></button></p>
-  </section>
+  </div>
 </main>
 
 <main id="code" class="screen centered" hidden>

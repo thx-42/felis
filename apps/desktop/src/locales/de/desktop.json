@@ -14,7 +14,6 @@
     "development": "Development"
   },
   "address": {
-    "tagline": "Deine Agents, deine Instanz, auf diesem Computer.",
     "title": "Verbinde deine Instanz",
     "hint": "Die Adresse, unter der du Felis im Browser öffnest.",
     "label": "Adresse",

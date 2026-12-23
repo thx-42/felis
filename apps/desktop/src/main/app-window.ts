@@ -3,6 +3,7 @@ import {
   BaseWindow,
   ipcMain,
   type Menu,
+  nativeTheme,
   session,
   WebContentsView,
 } from "electron";
@@ -56,7 +57,7 @@ export class AppWindow {
             trafficLightPosition: { x: 14, y: 9 },
           }
         : {}),
-      backgroundColor: "#0b0b0d",
+      backgroundColor: nativeTheme.shouldUseDarkColors ? "#0b0b0d" : "#f6f6f7",
     });
     if (linux) {
       this.window.setMenu(null);

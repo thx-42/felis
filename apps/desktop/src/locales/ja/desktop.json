@@ -14,7 +14,6 @@
     "development": "Development"
   },
   "address": {
-    "tagline": "あなたのエージェントを、あなたのインスタンスで、このコンピューター に。",
     "title": "インスタンスに接続",
     "hint": "ブラウザで Felis を開くアドレスです。",
     "label": "アドレス",

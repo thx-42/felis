@@ -14,7 +14,6 @@
     "development": "Development"
   },
   "address": {
-    "tagline": "你的代理，你的实例，就在这台设备 上。",
     "title": "连接你的实例",
     "hint": "你在浏览器中打开 Felis 所用的地址。",
     "label": "地址",

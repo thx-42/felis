@@ -10,7 +10,6 @@ import {
   translatePage,
 } from "./launcher-screens.ts";
 import { drawCat } from "./pixel-art.ts";
-import { drawWord } from "./pixel-word.ts";
 
 declare global {
   interface Window {
@@ -143,19 +142,17 @@ function wire(): void {
   });
 }
 
-/** The still pictures of the screens: the cats and the name. */
-async function drawArt(): Promise<void> {
+/** The cats of the screens. */
+function drawArt(): void {
   drawCat(byId<HTMLCanvasElement>("side-cat"), 6.5);
   drawCat(byId<HTMLCanvasElement>("code-cat"), 3);
-  await document.fonts.ready;
-  drawWord(byId<HTMLCanvasElement>("side-word"));
 }
 
 async function start(): Promise<void> {
   const state = await api.state();
   translatePage(await setUpI18n(state.locale));
   wire();
-  await drawArt();
+  drawArt();
   showRecent(state.recent, (item) =>
     item.local ? void useLocal() : void signIn(item.origin),
   );
