@@ -12,6 +12,7 @@ import { goalCardSchema } from "./goal.ts";
 import { idleReviewCardSchema } from "./idle-review.ts";
 import { findingsCardSchema } from "./knowledge.ts";
 import { mcpServerConfigSchema, mcpServerNameSchema } from "./mcp.ts";
+import { localNetworkCardSchema } from "./network-card.ts";
 import { placeCardSchema } from "./place.ts";
 import {
   customResourcesSchema,
@@ -270,6 +271,7 @@ export const cardSchema = z.discriminatedUnion("kind", [
   placeCardSchema,
   workspaceCardSchema,
   gatewayCardSchema,
+  localNetworkCardSchema,
 ]);
 
 export const birthSchema = z.strictObject({

@@ -82,7 +82,10 @@
     "remove": "Löschen",
     "removeTitle": "{{name}} löschen?",
     "removeHint": "Die Dateien und die Anmeldungen der Agenten werden gelöscht. Das ist endgültig.",
-    "keep": "Behalten"
+    "keep": "Behalten",
+    "localNetwork": "Lokales Netzwerk",
+    "localNetworkHint": "Seine Agenten erreichen dann deinen Router, Drucker, dein NAS… Aus Sicherheitsgründen standardmäßig aus.",
+    "localNetworkSleeps": "Für diese Änderung schläft der Computer ein und startet dann neu."
   },
   "usage": {
     "title": "Wer sie am meisten nutzt",
@@ -109,5 +112,15 @@
     "some": "{{name}} kann nutzen: {{list}}.",
     "first": "Erstelle einen Computer und weise ihn ihnen zu",
     "own": "Sein Computer"
+  },
+  "networkCard": {
+    "title": "Lokales Netzwerk für {{name}} öffnen?",
+    "titleMany": "Lokales Netzwerk für einen Computer öffnen?",
+    "risk": "Seine Agenten können dann die Geräte in deinem Netzwerk erreichen (Router, Drucker, NAS…). Du kannst es jederzeit unter Workspace-Einstellungen › Computer ausschalten.",
+    "allow": "Erlauben",
+    "allowOn": "{{name}} erlauben",
+    "done": "Lokales Netzwerk offen.",
+    "already": "Das lokale Netzwerk ist bereits offen.",
+    "none": "{{agent}} hat in diesem Workspace keinen Computer."
   }
 }

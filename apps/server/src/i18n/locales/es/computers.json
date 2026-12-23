@@ -12,5 +12,6 @@
     "noneAllowed": "Ningún equipo está permitido para este agente: elige uno en Ajustes del espacio de trabajo › Ordenadores o en su página.",
     "full": "Todas las plazas de este equipo están ocupadas: espera a que un agente termine o dale más memoria en Ajustes del espacio de trabajo › Ordenadores.",
     "asleep": "Este agente duerme: despiértalo para ver su pantalla."
-  }
+  },
+  "networkOpened": "La red local está abierta: tu ordenador se reinicia en tu próxima acción y puede llegar a los aparatos de la red. Continúa con lo que querías hacer allí."
 }

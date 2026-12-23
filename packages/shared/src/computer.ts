@@ -52,6 +52,8 @@ export const spawnerRequestSchema = z.discriminatedUnion("type", [
   requestOf("computer.start", {
     computerId,
     memoryBytes: z.number().int().min(268_435_456),
+    /** It may reach the local network; cut by default (D-396). */
+    localNetwork: z.boolean().default(false),
   }),
   requestOf("computer.stop", { computerId }),
   /** Deletes the container; its files too unless `keepFiles`. */

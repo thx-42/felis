@@ -84,7 +84,10 @@
     "remove": "Eliminar",
     "removeTitle": "¿Eliminar {{name}}?",
     "removeHint": "Se borrarán sus archivos y las sesiones de sus agentes. Es definitivo.",
-    "keep": "Conservar"
+    "keep": "Conservar",
+    "localNetwork": "Red local",
+    "localNetworkHint": "Permite a sus agentes llegar a tu router, impresora, NAS… Desactivada por defecto, por seguridad.",
+    "localNetworkSleeps": "Para cambiarlo, el ordenador se duerme y luego se reinicia."
   },
   "usage": {
     "title": "Quién los usa más",
@@ -112,5 +115,15 @@
     "some": "{{name}} puede usar: {{list}}.",
     "first": "Crea un ordenador y asígnalo",
     "own": "Su ordenador"
+  },
+  "networkCard": {
+    "title": "¿Abrir la red local a {{name}}?",
+    "titleMany": "¿Abrir la red local a un ordenador?",
+    "risk": "Sus agentes podrán llegar a los aparatos de tu red (router, impresora, NAS…). Puedes cortarla cuando quieras en Ajustes del espacio de trabajo › Ordenadores.",
+    "allow": "Permitir",
+    "allowOn": "Permitir {{name}}",
+    "done": "Red local abierta.",
+    "already": "La red local ya está abierta.",
+    "none": "{{agent}} no tiene ordenador en este workspace."
   }
 }

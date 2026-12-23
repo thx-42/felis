@@ -54,10 +54,10 @@ async function rebuildsAfterUpdate(
   const containerId = async () =>
     (await docker.getContainer(containerName(id)).inspect()).Id;
   const before = await containerId();
-  await driver.start(id, memory);
+  await driver.start(id, memory, true);
   expect(await containerId()).toBe(before);
   await retagImage(docker);
-  expect(await driver.start(id, memory)).toEqual({ state: "running" });
+  expect(await driver.start(id, memory, true)).toEqual({ state: "running" });
   expect(await containerId()).not.toBe(before);
   expect(
     await driver.readFile({
@@ -101,7 +101,7 @@ describe.skipIf(!enabled)("docker driver, on a real Docker", () => {
   afterAll(() => cleanUp(docker, driver));
 
   test("starts a computer and lists it", async () => {
-    expect(await driver.start(id, memory)).toEqual({ state: "running" });
+    expect(await driver.start(id, memory, true)).toEqual({ state: "running" });
     expect(await driver.list()).toContainEqual({
       computerId: id,
       state: "running",
@@ -175,7 +175,9 @@ async function refusesStaleComputer(
     testLanGuard,
     noInstance,
   );
-  await expect(updated.start(id, memory)).rejects.toThrow("felis:missing");
+  await expect(updated.start(id, memory, true)).rejects.toThrow(
+    "felis:missing",
+  );
   expect(
     (await docker.getContainer(containerName(id)).inspect()).State.Running,
   ).toBe(false);

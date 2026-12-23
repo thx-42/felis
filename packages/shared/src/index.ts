@@ -32,6 +32,7 @@ export * from "./locale.ts";
 export * from "./machine.ts";
 export * from "./mcp.ts";
 export * from "./mcp-api.ts";
+export * from "./network-card.ts";
 export * from "./org.ts";
 export * from "./panel.ts";
 export * from "./people-card.ts";

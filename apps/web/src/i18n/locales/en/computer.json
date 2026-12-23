@@ -82,7 +82,10 @@
     "remove": "Delete",
     "removeTitle": "Delete {{name}}?",
     "removeHint": "Its files and its agents’ sign-ins will be erased. This cannot be undone.",
-    "keep": "Keep"
+    "keep": "Keep",
+    "localNetwork": "Local network",
+    "localNetworkHint": "Lets its agents reach your router, printer, NAS… Off by default, for safety.",
+    "localNetworkSleeps": "To change this, the computer goes to sleep, then restarts."
   },
   "usage": {
     "title": "Who uses them most",
@@ -109,5 +112,15 @@
     "some": "{{name}} may use: {{list}}.",
     "first": "Create a computer and give it to them",
     "own": "Its computer"
+  },
+  "networkCard": {
+    "title": "Open the local network to {{name}}?",
+    "titleMany": "Open the local network to a computer?",
+    "risk": "Its agents will be able to reach the devices on your network (router, printer, NAS…). You can turn it off anytime in Workspace settings › Computers.",
+    "allow": "Allow",
+    "allowOn": "Allow {{name}}",
+    "done": "Local network open.",
+    "already": "The local network is already open.",
+    "none": "{{agent}} has no computer in this workspace."
   }
 }

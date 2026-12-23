@@ -84,7 +84,10 @@
     "remove": "Supprimer",
     "removeTitle": "Supprimer {{name}} ?",
     "removeHint": "Ses fichiers et les connexions de ses agents seront effacés. C’est définitif.",
-    "keep": "Garder"
+    "keep": "Garder",
+    "localNetwork": "Réseau local",
+    "localNetworkHint": "Laisse ses agents joindre ta box, ton imprimante, ton NAS… Coupé par défaut, par sécurité.",
+    "localNetworkSleeps": "Pour changer ce réglage, l’ordinateur s’endort puis redémarre."
   },
   "usage": {
     "title": "Qui s’en sert le plus",
@@ -112,5 +115,15 @@
     "some": "{{name}} peut utiliser : {{list}}.",
     "first": "Créer un ordinateur et le lui donner",
     "own": "Son ordinateur"
+  },
+  "networkCard": {
+    "title": "Ouvrir le réseau local à {{name}} ?",
+    "titleMany": "Ouvrir le réseau local à un ordinateur ?",
+    "risk": "Ses agents pourront joindre les appareils de ton réseau (box, imprimante, NAS…). Tu peux le couper à tout moment dans Paramètres du workspace › Ordinateurs.",
+    "allow": "Autoriser",
+    "allowOn": "Autoriser {{name}}",
+    "done": "Réseau local ouvert.",
+    "already": "Le réseau local est déjà ouvert.",
+    "none": "{{agent}} n’a pas d’ordinateur dans ce workspace."
   }
 }

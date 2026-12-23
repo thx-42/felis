@@ -74,6 +74,7 @@ export async function listComputers(
       asleepSince: row.asleepAt?.getTime() ?? null,
       memoryMb: row.memoryMb,
       sleepAfterMinutes: row.sleepAfterMinutes,
+      localNetwork: row.localNetwork,
       agents: rights
         .filter((right) => right.allowed.includes(row.id))
         .map((right) => agentInComputer(db, computers, row.id, right)),
@@ -127,9 +128,11 @@ async function allowOnly(
 async function configure(
   deps: Deps & { computers: Computers },
   input: { userId: string; workspaceId: string; computerId: string },
-  { name, memoryMb, sleepAfterMinutes, agentIds }: ComputerConfig,
+  { name, memoryMb, sleepAfterMinutes, localNetwork, agentIds }: ComputerConfig,
 ): Promise<void> {
-  // First: the spawner may refuse a size, and then nothing has changed.
+  // Refused while an agent works there, and then nothing has changed.
+  await deps.computers.setLocalNetwork(input.computerId, localNetwork);
+  // The spawner may refuse a size: the rest is not saved then.
   await deps.computers.resize(input.computerId, memoryMb);
   deps.db
     .update(computer)

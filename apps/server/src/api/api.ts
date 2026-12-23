@@ -65,6 +65,7 @@ import { mcpRoutes } from "./mcp.ts";
 import { mcpCardRoutes } from "./mcp-card.ts";
 import { memoryRoutes } from "./memory.ts";
 import { muteRoutes } from "./mute.ts";
+import { networkCardRoutes } from "./network-card.ts";
 import { orgRoutes } from "./org.ts";
 import { panelRoutes } from "./panel.ts";
 import { peopleMemberRoutes } from "./people.ts";
@@ -194,12 +195,13 @@ const monitoringRoutes = ({ db, hostLinkFile }: ApiDeps) =>
 /** Pairing, updates, reset, devtools and Gateway: only for a server that can do them (D-174, D-237, D-285). */
 function mountOptional(
   routes: Hono<SessionEnv>,
-  { db, pairing, updates, reset, devtools, gateway, runs }: ApiDeps,
+  { db, pairing, updates, reset, devtools, gateway, runs, computers }: ApiDeps,
 ) {
   if (updates) routes.route("/", updateRoutes(db, updates));
   if (reset) routes.route("/", instanceResetRoutes(db, reset));
   if (devtools) routes.route("/", devtoolsRoutes(db, devtools));
   if (pairing) routes.route("/", machinePairingRoutes(db, pairing));
+  routes.route("/", networkCardRoutes({ db, computers, runs }));
   if (gateway) {
     routes.route("/", gatewayRoutes(gateway));
     routes.route("/", gatewayCardRoutes({ db, gateway, runs }));

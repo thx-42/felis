@@ -70,6 +70,7 @@ import { buildProposeGatewayInput } from "./gateway-card-input.ts";
 import { withoutGatewayTools } from "./gateway-tools.ts";
 import { handoverSpecs, handoverToolName } from "./handover.ts";
 import { findToolsName, mcpSpecs } from "./mcp-specs.ts";
+import { proposeNetworkSpecs } from "./network-card-input.ts";
 import { projectToolSpecs } from "./project-inputs.ts";
 import { showUiInputs } from "./show-ui.ts";
 import type { ToolsOf } from "./tools-of.ts";
@@ -212,7 +213,9 @@ export function toolsFor({
     ...(gatewayRun ? {} : mailToolSpec(locale)),
     ...keepFileToolSpec(locale),
     ...(withComputer ? delegateSpecs(header, locale) : {}),
-    ...(withComputer && !gatewayRun ? handoverSpecs(locale) : {}),
+    ...(withComputer && !gatewayRun
+      ? { ...handoverSpecs(locale), ...proposeNetworkSpecs[locale] }
+      : {}),
     ...(header.computer === true && mac && !gatewayRun
       ? macToolSpecs(locale)
       : {}),

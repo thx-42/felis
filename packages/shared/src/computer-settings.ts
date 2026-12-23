@@ -73,6 +73,8 @@ export const workspaceComputerSchema = z.object({
   asleepSince: z.number().nullable(),
   memoryMb: z.number().int().positive(),
   sleepAfterMinutes: z.number().int().positive().nullable(),
+  /** Whether it reaches the devices of the local network (D-396). */
+  localNetwork: z.boolean(),
   /** The agents a human allowed to use it. */
   agents: z.array(computerAgentSchema),
 });
@@ -87,6 +89,7 @@ export const computerConfigSchema = z.strictObject({
   name: z.string().trim().min(1).max(60).nullable(),
   memoryMb: z.literal(computerMemories),
   sleepAfterMinutes: z.literal(computerNaps),
+  localNetwork: z.boolean(),
   agentIds: z.array(z.string()).max(500),
 });
 

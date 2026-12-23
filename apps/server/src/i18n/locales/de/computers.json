@@ -12,5 +12,6 @@
     "noneAllowed": "Diesem Agenten ist kein Computer erlaubt: Wähle einen unter Workspace-Einstellungen › Computer oder auf seiner Seite aus.",
     "full": "Alle Plätze auf diesem Computer sind belegt: Warte, bis ein Agent fertig ist, oder gib ihm mehr Speicher unter Workspace-Einstellungen › Computer.",
     "asleep": "Dieser Agent schläft: Wecke ihn, um seinen Bildschirm zu sehen."
-  }
+  },
+  "networkOpened": "Das lokale Netzwerk ist offen: Dein Computer startet bei deiner nächsten Aktion neu und erreicht die Geräte im Netzwerk. Mach mit dem weiter, was du dort tun wolltest."
 }

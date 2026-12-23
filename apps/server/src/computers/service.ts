@@ -24,6 +24,7 @@ import { createLeases } from "./leases.ts";
 import {
   removeComputer,
   resize,
+  setLocalNetwork,
   sleepComputer,
   sleepSeat,
   wakeSeat,
@@ -223,6 +224,8 @@ export function createComputers(deps: ComputersDeps) {
       const row = computerRow(db, computerId);
       if (row) leases.refresh(row.workspaceId);
     },
+    setLocalNetwork: (computerId: string, localNetwork: boolean) =>
+      setLocalNetwork(context, computerId, localNetwork),
     remove: (workspaceId: string, computerId: string) =>
       removeComputer(context, workspaceId, computerId),
     restrict: (memberId: string, allowed: readonly string[]) =>

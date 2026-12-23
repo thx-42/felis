@@ -70,7 +70,7 @@ export function addComputer(
   settings: Partial<
     Pick<
       typeof computer.$inferInsert,
-      "name" | "memoryMb" | "sleepAfterMinutes"
+      "name" | "memoryMb" | "sleepAfterMinutes" | "localNetwork"
     >
   > = {},
 ): string {

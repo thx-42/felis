@@ -80,7 +80,10 @@
     "remove": "删除",
     "removeTitle": "删除 {{name}}？",
     "removeHint": "其文件和智能体的登录状态将被清除，且无法恢复。",
-    "keep": "保留"
+    "keep": "保留",
+    "localNetwork": "本地网络",
+    "localNetworkHint": "允许其 agent 访问你的路由器、打印机、NAS 等。出于安全，默认关闭。",
+    "localNetworkSleeps": "更改此设置时，电脑会先休眠再重启。"
   },
   "usage": {
     "title": "谁用得最多",
@@ -106,5 +109,15 @@
     "some": "{{name}} 可使用：{{list}}。",
     "first": "创建一台电脑并分配给它",
     "own": "它的电脑"
+  },
+  "networkCard": {
+    "title": "向 {{name}} 开放本地网络？",
+    "titleMany": "向一台电脑开放本地网络？",
+    "risk": "其 agent 将能访问你网络中的设备（路由器、打印机、NAS 等）。你可以随时在工作区设置 › 电脑中关闭。",
+    "allow": "允许",
+    "allowOn": "允许 {{name}}",
+    "done": "本地网络已开放。",
+    "already": "本地网络已经开放。",
+    "none": "{{agent}} 在此工作区没有电脑。"
   }
 }

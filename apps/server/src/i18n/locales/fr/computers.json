@@ -12,5 +12,6 @@
     "noneAllowed": "Aucun ordinateur n’est permis à cet agent : choisis-en un dans Paramètres du workspace › Ordinateurs ou sur sa fiche.",
     "full": "Toutes les places de cet ordinateur sont prises : attends qu’un agent ait fini, ou donne-lui plus de mémoire dans Paramètres du workspace › Ordinateurs.",
     "asleep": "Cet agent dort : réveille-le pour voir son écran."
-  }
+  },
+  "networkOpened": "Le réseau local est ouvert : ton ordinateur redémarre à ta prochaine action et peut joindre les appareils du réseau. Reprends ce que tu voulais y faire."
 }

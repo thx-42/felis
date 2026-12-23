@@ -85,7 +85,11 @@ async function performComputer(driver: DockerDriver, request: ComputerRequest) {
   const { computerId } = request;
   switch (request.type) {
     case "computer.start":
-      return driver.start(computerId, request.memoryBytes);
+      return driver.start(
+        computerId,
+        request.memoryBytes,
+        request.localNetwork,
+      );
     case "computer.stop":
       return driver.stop(computerId);
     case "computer.remove":
