@@ -421,6 +421,7 @@
     "editFile": "Remplace un passage exact d’un fichier texte. Le passage doit y être une seule fois, sauf avec replaceAll.",
     "python": "Exécute du code Python 3 sur ton ordinateur, dans un interpréteur neuf à chaque appel. Rend ce que le code affiche et le code de retour.",
     "lsp": "Interroge un serveur de langage (TypeScript, JavaScript, Python) : erreurs (diagnostics), définition, références, survol, symboles d’un fichier.",
+    "readCut": "… (coupé ici : lis la suite avec offset et limit)",
     "lineRange": "(Lignes {{first}} à {{last}} sur {{total}}.)",
     "editUnreadable": "{{path}} est trop gros ou n’est pas du texte : modifie-le autrement.",
     "editMissing": "Passage introuvable dans {{path}}. Relis le fichier et recopie-le exactement.",

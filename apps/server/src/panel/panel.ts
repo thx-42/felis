@@ -1,6 +1,6 @@
 import type { Panel, PanelNeed, ToolCall } from "@felis/shared";
 import { and, desc, eq, gte, inArray, isNull, or } from "drizzle-orm";
-import { readAgentFile } from "../agents/agent-store.ts";
+import { readableAgentFile } from "../agents/agent-store.ts";
 import { maySteer } from "../agents/personal-guard.ts";
 import { heartbeats } from "../api/agenda.ts";
 import { readsThread, threadPlace, writesIn } from "../chat/access.ts";
@@ -61,11 +61,13 @@ async function facesOf(db: Database, memberIds: string[]) {
     .all();
   const faces = await Promise.all(
     rows.map(async ({ memberId, path }) => {
-      const { name, appearance } = (await readAgentFile(path)).header;
-      return [memberId, { memberId, name, appearance }] as const;
+      const file = await readableAgentFile(path);
+      if (!file) return [];
+      const { name, appearance } = file.header;
+      return [[memberId, { memberId, name, appearance }] as const];
     }),
   );
-  return new Map(faces);
+  return new Map(faces.flat());
 }
 
 /** The run's ids and face, or nothing for an agent that is gone. */
