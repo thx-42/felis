@@ -101,17 +101,20 @@ export function DelegatesSettings({ detail }: { detail: AgentDetail }) {
         <p className="m-none">{t("delegates.none")}</p>
       ) : (
         <Box>
-          {providers.data?.map((provider) => (
-            <Choice
-              key={provider.id}
-              provider={provider}
-              chosen={delegates.find(
-                (entry) => entry.provider === provider.name,
-              )}
-              disabled={save.isPending || header.computer !== true}
-              onChange={(model) => set(provider.name, model)}
-            />
-          ))}
+          {providers.data
+            // OpenCode's free models take no delegated task (D-410).
+            ?.filter((provider) => provider.preset !== "opencode-free")
+            .map((provider) => (
+              <Choice
+                key={provider.id}
+                provider={provider}
+                chosen={delegates.find(
+                  (entry) => entry.provider === provider.name,
+                )}
+                disabled={save.isPending || header.computer !== true}
+                onChange={(model) => set(provider.name, model)}
+              />
+            ))}
         </Box>
       )}
     </section>

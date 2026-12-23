@@ -112,7 +112,8 @@
     "backupUnknownFile": "このファイルは felis の書き出しではありません。",
     "backupNotOpened": "このファイルを開けません。パスフレーズが違うか、ファイルが壊れています。",
     "backupDataNotEmpty": "フォルダ {{path}} にはすでにデータがあります。復元は空のフォルダにのみ行えます。",
-    "backupOtherKey": "FELIS_VAULT_KEY はこのバックアップの鍵ではありません。この変数を外すか、以前の鍵に戻してください。"
+    "backupOtherKey": "FELIS_VAULT_KEY はこのバックアップの鍵ではありません。この変数を外すか、以前の鍵に戻してください。",
+    "opencodeFreeExists": "OpenCodeの無料モデルはすでにこのワークスペースに追加されています。"
   },
   "board": {
     "defaultName": "一般",

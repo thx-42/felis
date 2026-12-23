@@ -20,6 +20,7 @@ import type { CodexPool } from "../providers/codex/pool.ts";
 import { withCodex } from "../providers/codex/with-codex.ts";
 import { freeProviderName } from "../providers/lend.ts";
 import { checkApiKey, listModels } from "../providers/list-models.ts";
+import { opencodeOf } from "../providers/opencode/cli.ts";
 import { apiKeyRefOf, resolveBaseUrl } from "../providers/presets.ts";
 import { subscriptionDir } from "../providers/subscriptions.ts";
 import { requireRight } from "../roles/role-guard.ts";
@@ -64,6 +65,7 @@ async function providerModels(
 ): Promise<string[]> {
   if (row.preset === "chatgpt")
     return withCodex(codex, row.id, listCodexModels);
+  if (row.preset === "opencode-free") return opencodeOf(dataDir).models();
   if (row.preset === "claude") {
     const token = vault.resolve(row.workspaceId, apiKeyRefOf(row));
     return claude.models({

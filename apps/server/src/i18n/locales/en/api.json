@@ -112,7 +112,8 @@
     "backupUnknownFile": "This file is not a felis export.",
     "backupNotOpened": "This file cannot be opened: the passphrase is wrong, or the file is damaged.",
     "backupDataNotEmpty": "The folder {{path}} already holds data: a restore only goes into an empty folder.",
-    "backupOtherKey": "FELIS_VAULT_KEY is not this backup’s key: remove that variable, or set the former key."
+    "backupOtherKey": "FELIS_VAULT_KEY is not this backup’s key: remove that variable, or set the former key.",
+    "opencodeFreeExists": "OpenCode’s free models are already added to this workspace."
   },
   "board": {
     "defaultName": "General",

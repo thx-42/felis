@@ -97,7 +97,8 @@
     "apiKeys": "API キー",
     "subscription": {
       "chatgpt": "ChatGPT（Codex）",
-      "claude": "Claude Pro または Max"
+      "claude": "Claude Pro または Max",
+      "opencode-free": "OpenCode 無料（制限あり）"
     },
     "state": {
       "connected": "接続済み",
@@ -108,7 +109,8 @@
       "ready": "準備完了"
     },
     "linkedHint": "プロバイダーは接続済みです。あとから追加できます。",
-    "addAnother": "別のプロバイダーを追加"
+    "addAnother": "別のプロバイダーを追加",
+    "free": "無料、アカウント不要"
   },
   "form": {
     "invalidWorkspace": "名前、アイコン、言語、タイムゾーンを確認して、もう一度お試しください。",

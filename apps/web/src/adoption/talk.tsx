@@ -1,6 +1,7 @@
-import { useEffect, useRef } from "react";
+import { useLayoutEffect } from "react";
 import { useTranslation } from "react-i18next";
 import { StoryCat } from "../auth/auth-layout.tsx";
+import { usePinnedScroll } from "../chat/pinned-scroll.ts";
 import { skin } from "../kit/hue.ts";
 import { cn } from "../lib/cn.ts";
 import { Answers, NameComposer } from "./answers.tsx";
@@ -63,12 +64,12 @@ export function AdoptionTalk({
   const talk = useTalk({ workspaceId, state, change });
   const provider = useLinked(workspaceId, state.link);
   const mind = useMind(workspaceId, provider);
-  const end = useRef<HTMLDivElement>(null);
+  const { scrollRef, contentRef, onScroll, toBottom } =
+    usePinnedScroll<HTMLDivElement>();
   const count = state.lines.length;
-  // biome-ignore lint/correctness/useExhaustiveDependencies: follows each new line
-  useEffect(() => {
-    end.current?.scrollIntoView({ block: "end" });
-  }, [count, state.step, talk.busy, mind.answers, mind.ready]);
+  // A new line, or another thing to do, is what one comes to read next.
+  // biome-ignore lint/correctness/useExhaustiveDependencies: at each new line
+  useLayoutEffect(toBottom, [count, state.step, state.link, mind.answers]);
   return (
     <main
       className="m-enter m-scr m-solo m-adtalk"
@@ -82,42 +83,48 @@ export function AdoptionTalk({
           <Progress done={answered[state.step]} />
         </div>
       </header>
-      <div className="m-log" role="log" aria-label={t("talk.label")}>
-        <div className="m-day">{t("talk.today")}</div>
-        <Lines lines={state.lines} />
-        {state.step === "link" && state.link !== undefined && !talk.busy ? (
-          <LinkStep
-            workspaceId={workspaceId}
-            link={state.link}
-            provider={provider}
-            state={mind}
-            onLink={(link) => change({ link })}
-            onBack={() => change({ step: "ai", link: undefined })}
-          />
-        ) : null}
-        {talk.busy ? (
-          <div className="m-typ" role="status" aria-label={t("talk.writing")}>
-            <i>
-              <s />
-              <s />
-              <s />
-            </i>
-          </div>
-        ) : (
-          <Answers
-            state={state}
-            talk={talk}
-            mind={mind.mind}
-            mindReady={mind.ready}
-            onEnter={onEnter}
-          />
-        )}
-        {talk.error === undefined ? null : (
-          <p role="alert" className="m-err">
-            {talk.error}
-          </p>
-        )}
-        <div ref={end} />
+      <div
+        ref={scrollRef}
+        onScroll={onScroll}
+        className="m-log"
+        role="log"
+        aria-label={t("talk.label")}
+      >
+        <div ref={contentRef} className="m-logbody">
+          <div className="m-day">{t("talk.today")}</div>
+          <Lines lines={state.lines} />
+          {state.step === "link" && !talk.busy ? (
+            <LinkStep
+              workspaceId={workspaceId}
+              link={state.link}
+              provider={provider}
+              state={mind}
+              onLink={(link) => change({ link })}
+            />
+          ) : null}
+          {talk.busy ? (
+            <div className="m-typ" role="status" aria-label={t("talk.writing")}>
+              <i>
+                <s />
+                <s />
+                <s />
+              </i>
+            </div>
+          ) : (
+            <Answers
+              state={state}
+              talk={talk}
+              mind={mind.mind}
+              mindReady={mind.ready}
+              onEnter={onEnter}
+            />
+          )}
+          {talk.error === undefined ? null : (
+            <p role="alert" className="m-err">
+              {talk.error}
+            </p>
+          )}
+        </div>
       </div>
       {state.step === "name" ? (
         <NameComposer

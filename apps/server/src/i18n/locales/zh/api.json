@@ -112,7 +112,8 @@
     "backupUnknownFile": "此文件不是 felis 的导出文件。",
     "backupNotOpened": "无法打开此文件：密语不正确，或文件已损坏。",
     "backupDataNotEmpty": "文件夹 {{path}} 已有数据：只能恢复到空文件夹。",
-    "backupOtherKey": "FELIS_VAULT_KEY 不是此备份的密钥：请移除该变量，或改回原来的密钥。"
+    "backupOtherKey": "FELIS_VAULT_KEY 不是此备份的密钥：请移除该变量，或改回原来的密钥。",
+    "opencodeFreeExists": "此工作区已添加 OpenCode 的免费模型。"
   },
   "board": {
     "defaultName": "通用",

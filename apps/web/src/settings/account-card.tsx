@@ -3,6 +3,7 @@ import type { ReactNode } from "react";
 import { useTranslation } from "react-i18next";
 import { Pill } from "../kit/bits.tsx";
 import { Fold } from "../kit/fold.tsx";
+import { providerBrand } from "../models/provider-brand.ts";
 import { Button } from "../ui/button.tsx";
 import { type MonthFigures, providerHeading } from "./account-model.ts";
 import { Gauge, ProviderBadge } from "./kit.tsx";
@@ -176,8 +177,7 @@ function KeyCard({ row, month, onOpen }: CardProps) {
 }
 
 export function AccountCard(props: CardProps) {
-  return props.row.provider.preset === "chatgpt" ||
-    props.row.provider.preset === "claude" ? (
+  return providerBrand(props.row.provider.preset).subscription ? (
     <SubscriptionCard {...props} />
   ) : (
     <KeyCard {...props} />

@@ -91,15 +91,6 @@ export function Answers({
         { label: t("talk.protect"), run: talk.protect },
         { label: t("talk.later"), run: talk.later },
       ]);
-    case "ai":
-      return show([
-        { label: t("talk.ai.chatgpt"), run: () => talk.link("chatgpt") },
-        { label: t("talk.ai.claude"), run: () => talk.link("claude") },
-        { label: t("talk.ai.key"), run: () => talk.link("key") },
-        ...(state.lines.at(-1)?.text === t("talk.unsureSaid")
-          ? []
-          : [{ label: t("talk.ai.unsure"), run: talk.unsure }]),
-      ]);
     case "link":
       return mindReady
         ? show([{ label: t("talk.done"), run: talk.linked }])

@@ -69,7 +69,9 @@ function AddAccounts({
   const has = (preset: string) => list.some((entry) => entry.preset === preset);
   const kinds: AddProviderKind[] = [
     "key",
-    ...(["chatgpt", "claude"] as const).filter((kind) => !has(kind)),
+    ...(["chatgpt", "claude", "opencode-free"] as const).filter(
+      (kind) => !has(kind),
+    ),
   ];
   return (
     <>

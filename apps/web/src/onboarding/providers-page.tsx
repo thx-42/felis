@@ -1,8 +1,9 @@
-import type { Provider } from "@felis/shared";
+import { type Provider, subscriptionPresetSchema } from "@felis/shared";
 import { useNavigate, useParams } from "@tanstack/react-router";
 import { useState } from "react";
 import { useTranslation } from "react-i18next";
 import { Icon } from "../kit/icon.tsx";
+import { FreeSetup } from "../settings/free-models.tsx";
 import { LentAccounts } from "../settings/lent-accounts.tsx";
 import { ClaudeSetup } from "../settings/subscription-connection.tsx";
 import { useSubscriptionStatus } from "../settings/subscription-queries.ts";
@@ -31,7 +32,7 @@ function ProviderChooser({
 }) {
   const own = providers.filter((entry) => !entry.lent);
   const subscription = (preset: Choice) =>
-    preset === "chatgpt" || preset === "claude"
+    subscriptionPresetSchema.safeParse(preset).success
       ? own.find((entry) => entry.preset === preset)
       : undefined;
   const added = subscription(choice);
@@ -50,6 +51,8 @@ function ProviderChooser({
       />
       {added !== undefined ? null : choice === "chatgpt" ? (
         <ChatgptConnect workspaceId={workspaceId} onConnected={onOpen} />
+      ) : choice === "opencode-free" ? (
+        <FreeSetup workspaceId={workspaceId} onConnected={onOpen} />
       ) : choice === "claude" ? (
         <ClaudeSetup workspaceId={workspaceId} onConnected={onOpen} />
       ) : (

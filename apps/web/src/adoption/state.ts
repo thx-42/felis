@@ -1,4 +1,4 @@
-import { workspaceSchema, z } from "@felis/shared";
+import { providerPresetSchema, workspaceSchema, z } from "@felis/shared";
 import { useCallback, useState } from "react";
 
 /** The colours one may adopt a cat in; name and colour change later at will. */
@@ -7,7 +7,6 @@ export const hues = [275, 305, 20, 50, 90, 140, 200] as const;
 const steps = [
   "name",
   "passkey",
-  "ai",
   "link",
   "help",
   "who",
@@ -20,7 +19,6 @@ export type Step = (typeof steps)[number];
 export const answered: Record<Step, number> = {
   name: 0,
   passkey: 1,
-  ai: 2,
   link: 2,
   help: 3,
   who: 4,
@@ -38,7 +36,7 @@ const adoptionSchema = z.object({
   step: z.enum(steps),
   lines: z.array(lineSchema),
   /** What the human chose to make it think with. */
-  link: z.enum(["chatgpt", "claude", "key"]).optional(),
+  link: providerPresetSchema.exclude(["elevenlabs"]).optional(),
   /** The conversation with the agent, once adopted. */
   threadId: z.string().optional(),
   space: z.enum(["family", "team"]).optional(),

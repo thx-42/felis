@@ -97,7 +97,8 @@
     "apiKeys": "API 密钥",
     "subscription": {
       "chatgpt": "ChatGPT（Codex）",
-      "claude": "Claude Pro 或 Max"
+      "claude": "Claude Pro 或 Max",
+      "opencode-free": "OpenCode 免费版（有限额）"
     },
     "state": {
       "connected": "已连接",
@@ -108,7 +109,8 @@
       "ready": "就绪"
     },
     "linkedHint": "你的服务商已连接，之后可以再添加其他服务商。",
-    "addAnother": "添加其他服务商"
+    "addAnother": "添加其他服务商",
+    "free": "免费，无需账户"
   },
   "form": {
     "invalidWorkspace": "请检查名称、图标、语言和时区，然后重试。",

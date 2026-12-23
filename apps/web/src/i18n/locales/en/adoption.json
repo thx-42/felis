@@ -44,16 +44,7 @@
     "later": "Later",
     "protected": "Locked tight.",
     "laterSaid": "All right. You’ll find it in Settings, Security.",
-    "askAi": "To think, I need an AI. Which one do you already use?",
-    "ai": {
-      "chatgpt": "With ChatGPT",
-      "claude": "With Claude",
-      "key": "I have an API key",
-      "unsure": "I don’t know"
-    },
-    "unsureSaid": "No worries. If you already have a ChatGPT subscription, use it: that’s enough, with nothing to set up. Otherwise create a ChatGPT account and come back, I’ll wait.",
-    "pasteKey": "Pick your provider and paste it here. It goes straight to the vault, I never see it.",
-    "linking": "Let’s link them, it takes a minute.",
+    "askAi": "To think, I need an AI. Pick yours, or start for free.",
     "otherAi": "Use another AI",
     "done": "Done",
     "thinking": "There, now I can really think.",
@@ -82,6 +73,7 @@
     "notNow": "Not now",
     "spaceReady": "“{{name}}” is ready. Invite whoever you like.",
     "notNowSaid": "We’ll see later.",
-    "enter": "Enter Felis"
+    "enter": "Enter Felis",
+    "keySafe": "Your key goes straight to the vault, I never see it."
   }
 }

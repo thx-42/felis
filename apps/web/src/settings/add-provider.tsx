@@ -1,4 +1,8 @@
-import type { Provider } from "@felis/shared";
+import {
+  type Provider,
+  type SubscriptionPreset,
+  subscriptionPresetSchema,
+} from "@felis/shared";
 import { useEffect, useId, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { ChatgptConnect } from "../onboarding/chatgpt-connect.tsx";
@@ -7,9 +11,10 @@ import { type Choice, ProviderPicker } from "../onboarding/provider-picker.tsx";
 import { Button } from "../ui/button.tsx";
 import { CloseIcon } from "../ui/close-icon.tsx";
 import { DitherCorner } from "../ui/dither-corner.tsx";
+import { FreeSetup } from "./free-models.tsx";
 import { ClaudeSetup } from "./subscription-connection.tsx";
 
-export type AddProviderKind = "key" | "chatgpt" | "claude";
+export type AddProviderKind = "key" | SubscriptionPreset;
 
 function firstChoice(kind: AddProviderKind | undefined): Choice {
   return kind === undefined || kind === "key" ? "opencode-go" : kind;
@@ -29,13 +34,16 @@ function ChoiceSetup({
 }) {
   const { t } = useTranslation("onboarding");
   if (
-    (choice === "chatgpt" || choice === "claude") &&
+    subscriptionPresetSchema.safeParse(choice).success &&
     providers.some((entry) => !entry.lent && entry.preset === choice)
   ) {
     return <p className="m-none">{t("providers.state.connected")}</p>;
   }
   if (choice === "chatgpt") {
     return <ChatgptConnect workspaceId={workspaceId} onConnected={onAdded} />;
+  }
+  if (choice === "opencode-free") {
+    return <FreeSetup workspaceId={workspaceId} onConnected={onAdded} />;
   }
   if (choice === "claude") {
     return <ClaudeSetup workspaceId={workspaceId} onConnected={onAdded} />;

@@ -75,7 +75,11 @@
     "askExpired": "Cette demande a expiré : personne n’y a répondu en 7 jours, elle est refusée.",
     "agentCap": "L’agent a atteint sa limite du mois ({{cap}} jetons). Augmente-la dans Réglages › Limites, ou attends le mois prochain.",
     "spendCap": "Le plafond de dépense de l’espace ({{cap}} $ ce mois-ci) est atteint : les comptes payés à l’usage ne démarrent plus de tour. Relève-le dans Réglages › Limites, ou attends le mois prochain.",
-    "repeats": "Arrêté : l’agent refaisait sans fin la même action ({{tool}}). Dis-lui ce qui bloque, ou change ce garde-fou dans Réglages › Limites."
+    "repeats": "Arrêté : l’agent refaisait sans fin la même action ({{tool}}). Dis-lui ce qui bloque, ou change ce garde-fou dans Réglages › Limites.",
+    "opencodeQuotaReached": "Limite gratuite d’OpenCode atteinte{{time}}. Attends, ou relie une autre IA dans Réglages › Fournisseurs d’IA.",
+    "opencodeTurnFailed": "OpenCode a échoué : {{detail}}",
+    "noOpencode": "OpenCode n’est pas disponible sur ce serveur.",
+    "opencodeNoDelegate": "Les modèles gratuits d’OpenCode ne peuvent pas recevoir de tâche déléguée. Choisis un autre fournisseur."
   },
   "model": {
     "skippedAnswer": "L’humain a passé ta question sans répondre. Continue sans sa réponse, ou fais autrement.",

@@ -9,6 +9,7 @@ import { runClaude } from "./claude-run.ts";
 import { runCodex } from "./codex-run.ts";
 import type { ExecuteDeps, Job } from "./execute.ts";
 import { type LoopEnd, runLoop } from "./loop.ts";
+import { runOpencode } from "./opencode-run.ts";
 import { markFull, saysFull, untouched } from "./relay.ts";
 import { runFileOf } from "./responder.ts";
 
@@ -56,6 +57,7 @@ async function answerWith(
   const preset = await presetOf(deps, job);
   if (preset === "chatgpt") return runCodex(deps, job, signal, answer);
   if (preset === "claude") return runClaude(deps, job, signal, answer);
+  if (preset === "opencode-free") return runOpencode(deps, job, signal, answer);
   return runLoop(deps, job, signal, answer);
 }
 

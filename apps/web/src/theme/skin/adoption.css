@@ -103,8 +103,17 @@
   .m-adtalk .m-log {
     padding-bottom: 24px;
   }
-  .m-adtalk .m-log > * {
+  .m-adtalk .m-logbody {
+    display: flex;
+    flex: none;
+    flex-direction: column;
+    gap: inherit;
+  }
+  .m-adtalk .m-logbody > * {
     flex-shrink: 0;
+  }
+  .m-adtalk .m-ppick [cmdk-list] {
+    max-height: min(460px, 52dvh);
   }
   .m-opt.m-solo1 {
     justify-content: center;

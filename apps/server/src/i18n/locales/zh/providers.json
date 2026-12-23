@@ -20,7 +20,9 @@
     "private": "{{owner}} 将这个 {{provider}} 账户仅留给自己使用。请在“我的空间 → 提供商”中连接你自己的账户。",
     "codexTimeout": "Codex 未及时响应。请确认其正在运行，然后重试该操作。",
     "codexAborted": "Codex 操作已中断。如需继续，请重试。",
-    "replaySubscription": "此账户使用订阅：重放需要使用 API 密钥的账户。"
+    "replaySubscription": "此账户使用订阅：重放需要使用 API 密钥的账户。",
+    "opencodeDownload": "无法下载 OpenCode。请检查服务器的网络连接，然后重试。",
+    "opencodeUnsupported": "OpenCode 的免费模型不支持这类机器。请选择其他提供商。"
   },
   "prompts": {
     "replyOk": "仅回复：ok",

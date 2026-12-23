@@ -95,7 +95,7 @@ export function useTalk(talk: Talk) {
   const adopt = useAdopt(workspaceId);
   const toAi = (first: string): Next => ({
     says: [first, t("talk.askAi")],
-    patch: { step: "ai" },
+    patch: { step: "link", link: undefined },
   });
   return {
     busy,
@@ -116,16 +116,6 @@ export function useTalk(talk: Talk) {
         return toAi(t("talk.protected"));
       }),
     later: () => void answer(t("talk.later"), () => toAi(t("talk.laterSaid"))),
-    link: (link: NonNullable<Adoption["link"]>) =>
-      void answer(t(`talk.ai.${link}`), () => ({
-        says: [t(link === "key" ? "talk.pasteKey" : "talk.linking")],
-        patch: { step: "link", link },
-      })),
-    unsure: () =>
-      void answer(t("talk.ai.unsure"), () => ({
-        says: [t("talk.unsureSaid")],
-        patch: { step: "ai" },
-      })),
     linked: () =>
       void answer(t("talk.done"), () => ({
         says: [t("talk.thinking"), t("talk.askHelp")],

@@ -75,7 +75,11 @@
     "askExpired": "Diese Anfrage ist abgelaufen: Niemand hat innerhalb von 7 Tagen geantwortet, sie ist abgelehnt.",
     "agentCap": "Der Agent hat sein Monatslimit erreicht ({{cap}} Token). Erhöhe es unter Einstellungen › Grenzen oder warte bis zum nächsten Monat.",
     "spendCap": "Die Ausgabengrenze des Bereichs ({{cap}} $ in diesem Monat) ist erreicht: Konten mit Abrechnung nach Verbrauch starten keinen neuen Zug. Erhöhe sie unter Einstellungen › Grenzen oder warte bis zum nächsten Monat.",
-    "repeats": "Angehalten: Der Agent hat dieselbe Aktion ({{tool}}) endlos wiederholt. Sag ihm, was blockiert, oder ändere diese Schutzgrenze unter Einstellungen › Grenzen."
+    "repeats": "Angehalten: Der Agent hat dieselbe Aktion ({{tool}}) endlos wiederholt. Sag ihm, was blockiert, oder ändere diese Schutzgrenze unter Einstellungen › Grenzen.",
+    "opencodeQuotaReached": "Das kostenlose Limit von OpenCode ist erreicht{{time}}. Warte oder verbinde eine andere KI in den Anbieter-Einstellungen.",
+    "opencodeTurnFailed": "OpenCode ist fehlgeschlagen: {{detail}}",
+    "noOpencode": "OpenCode ist auf diesem Server nicht verfügbar.",
+    "opencodeNoDelegate": "Die kostenlosen Modelle von OpenCode können keine delegierten Aufgaben übernehmen. Wähle einen anderen Anbieter."
   },
   "model": {
     "skippedAnswer": "Der Mensch hat deine Frage übersprungen, ohne zu antworten. Mach ohne die Antwort weiter oder mach es auf andere Weise.",

@@ -44,16 +44,7 @@
     "later": "Später",
     "protected": "Gut abgeschlossen.",
     "laterSaid": "In Ordnung. Du findest es in den Einstellungen unter Sicherheit.",
-    "askAi": "Zum Denken brauche ich eine KI. Welche nutzt du schon?",
-    "ai": {
-      "chatgpt": "Mit ChatGPT",
-      "claude": "Mit Claude",
-      "key": "Ich habe einen API-Schlüssel",
-      "unsure": "Ich weiß nicht"
-    },
-    "unsureSaid": "Kein Problem. Wenn du schon ein ChatGPT-Abo hast, nimm das: Es genügt, ohne Einrichtung. Sonst erstelle ein ChatGPT-Konto und komm zurück, ich warte.",
-    "pasteKey": "Wähle deinen Anbieter und füge ihn hier ein. Er kommt direkt in den Tresor, ich sehe ihn nie.",
-    "linking": "Wir verbinden sie, das dauert eine Minute.",
+    "askAi": "Zum Denken brauche ich eine KI. Wähle deine oder starte kostenlos.",
     "otherAi": "Andere KI nehmen",
     "done": "Fertig",
     "thinking": "So, jetzt denke ich wirklich.",
@@ -82,6 +73,7 @@
     "notNow": "Nicht jetzt",
     "spaceReady": "„{{name}}“ ist bereit. Lade ein, wen du willst.",
     "notNowSaid": "Das sehen wir später.",
-    "enter": "Felis betreten"
+    "enter": "Felis betreten",
+    "keySafe": "Dein Schlüssel kommt direkt in den Tresor, ich sehe ihn nie."
   }
 }

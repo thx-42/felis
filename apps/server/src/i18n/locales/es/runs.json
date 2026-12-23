@@ -75,7 +75,11 @@
     "askExpired": "Esta solicitud ha caducado: nadie respondió en 7 días, queda rechazada.",
     "agentCap": "El agente ha alcanzado su límite del mes ({{cap}} tokens). Auméntalo en Ajustes › Límites o espera al mes que viene.",
     "spendCap": "Se ha alcanzado el tope de gasto del espacio ({{cap}} $ este mes): las cuentas de pago por uso no empiezan ningún turno nuevo. Súbelo en Ajustes › Límites o espera al próximo mes.",
-    "repeats": "Detenido: el agente repetía sin fin la misma acción ({{tool}}). Dile qué lo bloquea o cambia esta protección en Ajustes › Límites."
+    "repeats": "Detenido: el agente repetía sin fin la misma acción ({{tool}}). Dile qué lo bloquea o cambia esta protección en Ajustes › Límites.",
+    "opencodeQuotaReached": "Has alcanzado el límite gratuito de OpenCode{{time}}. Espera o conecta otra IA en los ajustes de proveedores.",
+    "opencodeTurnFailed": "OpenCode ha fallado: {{detail}}",
+    "noOpencode": "OpenCode no está disponible en este servidor.",
+    "opencodeNoDelegate": "Los modelos gratuitos de OpenCode no pueden recibir tareas delegadas. Elige otro proveedor."
   },
   "model": {
     "skippedAnswer": "La persona omitió tu pregunta sin responder. Continúa sin su respuesta o hazlo de otra forma.",

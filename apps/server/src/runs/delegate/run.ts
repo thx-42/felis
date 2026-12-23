@@ -19,6 +19,9 @@ async function engineOf(preset: string) {
     return (await import("./codex.ts")).runCodexSubAgent;
   if (preset === "claude")
     return (await import("./claude.ts")).runClaudeSubAgent;
+  if (preset === "opencode-free") {
+    throw new AppError("NO_DELEGATION", "runs:errors.opencodeNoDelegate");
+  }
   return (await import("./api-key.ts")).runApiKeySubAgent;
 }
 

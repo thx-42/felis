@@ -75,7 +75,11 @@
     "askExpired": "此请求已过期：7 天内无人回复，已被拒绝。",
     "agentCap": "该智能体已达到本月上限（{{cap}} 个令牌）。请在 设置 › 限额 中提高上限，或等到下个月。",
     "spendCap": "空间的支出上限（本月 {{cap}} 美元）已达到：按用量计费的账户不再开始新的轮次。请在设置 › 限额中提高上限，或等到下个月。",
-    "repeats": "已停止：智能体不断重复同一操作（{{tool}}）。告诉它卡在哪里，或在设置 › 限额中更改此保护。"
+    "repeats": "已停止：智能体不断重复同一操作（{{tool}}）。告诉它卡在哪里，或在设置 › 限额中更改此保护。",
+    "opencodeQuotaReached": "已达到 OpenCode 的免费额度{{time}}。请稍候，或在提供商设置中连接其他 AI。",
+    "opencodeTurnFailed": "OpenCode 失败：{{detail}}",
+    "noOpencode": "此服务器上无法使用 OpenCode。",
+    "opencodeNoDelegate": "OpenCode 的免费模型无法接受委派任务。请选择其他提供商。"
   },
   "model": {
     "skippedAnswer": "人类成员跳过了你的问题，未作回答。请在没有其回答的情况下继续，或换一种方式处理。",

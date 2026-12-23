@@ -172,6 +172,10 @@
       "claude": {
         "title": "Claude",
         "hint": "Pro ou Max, par un jeton"
+      },
+      "opencode-free": {
+        "title": "OpenCode gratuit",
+        "hint": "Limité, sans compte ni clé"
       }
     },
     "codex": {
@@ -1011,5 +1015,15 @@
       "escapeHint": "Passe une question en attente ou ferme une fiche.",
       "escapeKey": "Échap"
     }
+  },
+  "freeModels": {
+    "plan": "Gratuit, limité",
+    "title": "Gratuit, mais vraiment limité",
+    "limit": "Tu peux être bloqué après peu de messages, puis attendre des heures. OpenCode fixe la limite et peut la changer ; elle semble commune à tous ceux qui partagent ta connexion.",
+    "speed": "Les réponses sont plus lentes et moins bonnes qu’avec un abonnement, et ces modèles peuvent disparaître.",
+    "privacy": "Certains de ces modèles gardent ce que tu écris pour s’améliorer. N’y confie rien de confidentiel.",
+    "start": "Essayer gratuitement",
+    "installing": "Installation…",
+    "wait": "Felis télécharge le logiciel d’OpenCode (environ 130 Mo) la première fois. Laisse cette page ouverte."
   }
 }

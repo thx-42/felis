@@ -44,16 +44,7 @@
     "later": "Más tarde",
     "protected": "Cerrado con llave.",
     "laterSaid": "De acuerdo. Lo tienes en Ajustes, Seguridad.",
-    "askAi": "Para pensar necesito una IA. ¿Cuál usas ya?",
-    "ai": {
-      "chatgpt": "Con ChatGPT",
-      "claude": "Con Claude",
-      "key": "Tengo una clave de API",
-      "unsure": "No lo sé"
-    },
-    "unsureSaid": "No pasa nada. Si ya tienes una suscripción a ChatGPT, úsala: basta, sin nada que configurar. Si no, crea una cuenta de ChatGPT y vuelve, te espero.",
-    "pasteKey": "Elige tu proveedor y pégala aquí. Va directa a la caja fuerte, nunca la veo.",
-    "linking": "Las conectamos, es un minuto.",
+    "askAi": "Para pensar necesito una IA. Elige la tuya o empieza gratis.",
     "otherAi": "Usar otra IA",
     "done": "Listo",
     "thinking": "Ya está, ahora pienso de verdad.",
@@ -82,6 +73,7 @@
     "notNow": "Ahora no",
     "spaceReady": "«{{name}}» está listo. Invita a quien quieras.",
     "notNowSaid": "Ya veremos.",
-    "enter": "Entrar en Felis"
+    "enter": "Entrar en Felis",
+    "keySafe": "Tu clave va directa a la caja fuerte, nunca la veo."
   }
 }

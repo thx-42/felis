@@ -5704,3 +5704,25 @@ de suite et envoie les changements l’un après l’autre.
   Mêmes droits, même cadre isolé, même historique : aucun second système de pages.
 - Ses chiffres (tâches finies, en cours, réponses) sont comptés par felis. Le « temps gagné » de la
   maquette n’est pas affiché : rien ne permet de le mesurer.
+
+## D-410 — Les modèles gratuits d’OpenCode, par son propre programme (2026-12-23)
+
+- **Demande** (Teo) : commencer sans compte ni clé, en disant clairement que c’est limité.
+- **Contrainte** : OpenCode réserve ces modèles à son logiciel (D-028, et sa doc : « Free-tier chat
+  models require OpenCode »). On ne l’imite pas (règle 7) : felis lance le **vrai** `opencode`, non
+  modifié, par le protocole qu’il offre aux autres programmes (ACP, `@agentclientprotocol/sdk`), et
+  s’y annonce `felis`. OpenCode Go reste un appel direct avec une clé.
+- **Installation** : version fixée et empreinte SHA-256 par archive (`providers/opencode/release.ts`),
+  téléchargée dans le dossier de données au premier usage. Elle pèse 230 Mo une fois ouverte : ni
+  l’image ni l’app ne l’embarquent.
+- **Outils** : tous ceux d’OpenCode sont refusés (`"*": "deny"`), le modèle ne les voit pas. Les
+  nôtres passent par un serveur MCP propre au tour, sur `127.0.0.1`, derrière un jeton jetable, puis
+  par le même pont que Claude et Codex, donc par `authorize()`.
+- **Un tour = un processus et un dossier temporaire**, effacé ensuite. Le fil est relu en résumé à
+  chaque tour (D-037) : plus de jetons, mais aucune conversation ne reste chez OpenCode sur le disque.
+- **Limites** : le quota est fixé par OpenCode et semble lié à l’adresse IP. Atteint, il devient
+  `QUOTA_REACHED` avec l’heure de reprise, et les relais prennent la suite. Pas de tâche déléguée.
+- **Vie privée** : certains modèles gratuits gardent les messages. Le premier proposé est
+  `hy4-flash-free`, sans conservation selon OpenCode ; l’écran prévient pour les autres.
+- **Accueil** : la liste de tous les fournisseurs s’ouvre directement dans la conversation, le
+  gratuit en premier, et la conversation reste calée en bas.

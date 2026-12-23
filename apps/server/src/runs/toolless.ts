@@ -1,5 +1,9 @@
 import { query, type SDKMessage } from "@anthropic-ai/claude-agent-sdk";
-import type { Locale, RunUsage } from "@felis/shared";
+import {
+  type Locale,
+  type RunUsage,
+  subscriptionPresetSchema,
+} from "@felis/shared";
 import { and, eq } from "drizzle-orm";
 import pLimit from "p-limit";
 import { z } from "zod";
@@ -18,6 +22,7 @@ import { codexSchema } from "./codex-schema.ts";
 import { runCodexTurn } from "./codex-turn.ts";
 import type { ExecuteDeps } from "./execute.ts";
 import { withApiKey } from "./toolless-api-key.ts";
+import { withOpencode } from "./toolless-opencode.ts";
 
 export type ToollessDeps = Pick<
   ExecuteDeps,
@@ -237,13 +242,15 @@ export async function askWithoutTools(
   const asker = await askerOf(deps, ask);
   const { preset } = asker.source;
   const { signal } = ask;
-  const subscription = preset === "claude" || preset === "chatgpt";
+  const subscription = subscriptionPresetSchema.safeParse(preset).success;
   const turn =
     preset === "claude"
       ? withClaude
       : preset === "chatgpt"
         ? withCodex
-        : withApiKey;
+        : preset === "opencode-free"
+          ? withOpencode
+          : withApiKey;
   const start = () =>
     turn({
       ...asker,

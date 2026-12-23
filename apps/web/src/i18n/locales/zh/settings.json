@@ -172,6 +172,10 @@
       "claude": {
         "title": "Claude",
         "hint": "Pro 或 Max，需提供 token"
+      },
+      "opencode-free": {
+        "title": "OpenCode 免费版",
+        "hint": "有限额，无需账户或密钥"
       }
     },
     "codex": {
@@ -1002,5 +1006,15 @@
       "escapeHint": "跳过等待中的问题或关闭卡片。",
       "escapeKey": "Esc"
     }
+  },
+  "freeModels": {
+    "plan": "免费，有限额",
+    "title": "免费，但限制很多",
+    "limit": "发几条消息后就可能被限制，需要等待数小时。限额由 OpenCode 决定，随时可能更改，而且似乎由同一网络的所有人共用。",
+    "speed": "回答比订阅版更慢、质量更低，这些模型也可能下线。",
+    "privacy": "其中一些模型会保留你写的内容用于改进。请勿透露任何机密信息。",
+    "start": "免费试用",
+    "installing": "正在安装…",
+    "wait": "首次使用时，Felis 会下载 OpenCode 的程序（约 130 MB）。请保持此页面打开。"
   }
 }

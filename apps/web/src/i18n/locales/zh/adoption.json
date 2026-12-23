@@ -44,16 +44,7 @@
     "later": "以后再说",
     "protected": "已经锁好了。",
     "laterSaid": "好的。你可以在“设置”的“安全”里找到它。",
-    "askAi": "我需要一个 AI 才能思考。你已经在用哪个？",
-    "ai": {
-      "chatgpt": "用 ChatGPT",
-      "claude": "用 Claude",
-      "key": "我有 API 密钥",
-      "unsure": "我不知道"
-    },
-    "unsureSaid": "没关系。如果你已经订阅了 ChatGPT，用它就够了，无需设置。没有的话，注册一个 ChatGPT 账户再回来，我等你。",
-    "pasteKey": "选择你的提供商并粘贴到这里。它会直接进入保险库，我永远看不到。",
-    "linking": "我们来连接，只要一分钟。",
+    "askAi": "我需要一个 AI 才能思考。选择你的，或免费开始。",
     "otherAi": "换一个 AI",
     "done": "完成了",
     "thinking": "好了，我真的能思考了。",
@@ -82,6 +73,7 @@
     "notNow": "现在不用",
     "spaceReady": "“{{name}}”已准备好。想邀请谁都可以。",
     "notNowSaid": "以后再说。",
-    "enter": "进入 Felis"
+    "enter": "进入 Felis",
+    "keySafe": "你的密钥会直接进入保险库，我永远看不到。"
   }
 }

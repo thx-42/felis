@@ -63,7 +63,6 @@ export async function adoptsACat(
   await button(page, "Plus tard").click();
   await says(/il me faut une IA/);
   await shot(page, "adopt-3-ai");
-  await button(page, "J’ai une clé d’API").click();
   await page.getByRole("option", { name: /Compatible OpenAI/ }).click();
   await page.locator("#provider-base-url").fill(fake.baseUrl);
   await page.locator("#provider-key").fill(API_KEY);

@@ -2,12 +2,14 @@ import type { Provider } from "@felis/shared";
 import { useState } from "react";
 import { useTranslation } from "react-i18next";
 import { ModelPicker } from "../agents/model-picker.tsx";
+import { providerBrand } from "../models/provider-brand.ts";
 import { ChatgptConnect } from "../onboarding/chatgpt-connect.tsx";
 import { ConfiguredProviders } from "../onboarding/configured-providers.tsx";
 import { ProviderForm } from "../onboarding/provider-form.tsx";
-import { type Choice, ProviderPicker } from "../onboarding/provider-picker.tsx";
+import { ProviderPicker } from "../onboarding/provider-picker.tsx";
 import { useModels, useProviders } from "../onboarding/queries.ts";
 import { useAiSettings } from "../settings/ai-queries.ts";
+import { FreeSetup } from "../settings/free-models.tsx";
 import { ClaudeSetup } from "../settings/subscription-connection.tsx";
 import { useSubscriptionStatus } from "../settings/subscription-queries.ts";
 import type { Adoption } from "./state.ts";
@@ -43,79 +45,70 @@ export function useMind(workspaceId: string, provider: Provider | undefined) {
   };
 }
 
-/** The account just linked, or the one the human chose to link. */
+/** The account just linked, of the kind the human chose. */
 export function useLinked(workspaceId: string, link: Link | undefined) {
-  const list = (useProviders(workspaceId).data ?? []).filter(
-    (entry) => entry.preset !== "elevenlabs",
-  );
-  if (link === "chatgpt" || link === "claude")
-    return list.find((entry) => entry.preset === link);
-  return list.findLast(
-    (entry) => entry.preset !== "chatgpt" && entry.preset !== "claude",
+  return useProviders(workspaceId).data?.findLast(
+    (entry) => entry.preset === link,
   );
 }
 
-function KeyChooser({
-  workspaceId,
-  onSubscription,
-}: {
-  workspaceId: string;
-  onSubscription: (link: Link) => void;
-}) {
-  const [choice, setChoice] = useState<Choice>("opencode-go");
-  return (
-    <>
-      <ProviderPicker
-        value={choice}
-        configured={[]}
-        onChange={(next) =>
-          next === "chatgpt" || next === "claude"
-            ? onSubscription(next)
-            : setChoice(next)
-        }
-      />
-      {choice === "chatgpt" || choice === "claude" ? null : (
-        <ProviderForm
-          key={choice}
+/** What the chosen provider needs before it answers. */
+function Setup({ workspaceId, link }: { workspaceId: string; link: Link }) {
+  const { t } = useTranslation("adoption");
+  switch (link) {
+    case "chatgpt":
+      return (
+        <ChatgptConnect
           workspaceId={workspaceId}
-          preset={choice}
-          onAdded={() => undefined}
+          onConnected={() => undefined}
         />
-      )}
-    </>
-  );
+      );
+    case "claude":
+      return <ClaudeSetup workspaceId={workspaceId} />;
+    case "opencode-free":
+      return <FreeSetup workspaceId={workspaceId} />;
+    default:
+      return (
+        <>
+          <h3>{providerBrand(link).label}</h3>
+          <ProviderForm
+            workspaceId={workspaceId}
+            preset={link}
+            onAdded={() => undefined}
+          />
+          <p className="m-hint2">{t("talk.keySafe")}</p>
+        </>
+      );
+  }
 }
 
-/** Links the account without leaving the conversation. */
+/** Every provider at once, then the one chosen, without leaving the conversation. */
 export function LinkStep({
   workspaceId,
   link,
   provider,
   state,
   onLink,
-  onBack,
 }: {
   workspaceId: string;
-  link: Link;
+  link: Link | undefined;
   provider: Provider | undefined;
   state: ReturnType<typeof useMind>;
-  onLink: (link: Link) => void;
-  onBack: () => void;
+  onLink: (link: Link | undefined) => void;
 }) {
   const { t } = useTranslation("adoption");
+  if (link === undefined)
+    return (
+      <div className="m-link m-new">
+        <ProviderPicker value={undefined} configured={[]} onChange={onLink} />
+      </div>
+    );
   return (
     <div className="m-crd m-link">
-      {provider !== undefined ? (
-        <ConfiguredProviders workspaceId={workspaceId} providers={[provider]} />
-      ) : link === "chatgpt" ? (
-        <ChatgptConnect
-          workspaceId={workspaceId}
-          onConnected={() => undefined}
-        />
-      ) : link === "claude" ? (
-        <ClaudeSetup workspaceId={workspaceId} />
+      {provider === undefined ? (
+        <Setup key={link} workspaceId={workspaceId} link={link} />
       ) : (
-        <KeyChooser workspaceId={workspaceId} onSubscription={onLink} />
+        <ConfiguredProviders workspaceId={workspaceId} providers={[provider]} />
       )}
       {state.answers ? (
         <ModelPicker
@@ -125,7 +118,11 @@ export function LinkStep({
           onChange={state.pick}
         />
       ) : null}
-      <button type="button" className="m-lk2 self-start" onClick={onBack}>
+      <button
+        type="button"
+        className="m-lk2 self-start"
+        onClick={() => onLink(undefined)}
+      >
         {t("talk.otherAi")}
       </button>
     </div>

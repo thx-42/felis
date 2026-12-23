@@ -75,7 +75,11 @@
     "askExpired": "This request has expired: nobody answered it within 7 days, so it is refused.",
     "agentCap": "The agent reached its monthly limit ({{cap}} tokens). Raise it in Settings › Limits, or wait until next month.",
     "spendCap": "The space’s spending cap (${{cap}} this month) is reached: accounts billed by use start no new turn. Raise it in Settings › Limits, or wait for next month.",
-    "repeats": "Stopped: the agent kept repeating the same action ({{tool}}). Tell it what blocks, or change this safeguard in Settings › Limits."
+    "repeats": "Stopped: the agent kept repeating the same action ({{tool}}). Tell it what blocks, or change this safeguard in Settings › Limits.",
+    "opencodeQuotaReached": "OpenCode’s free limit is reached{{time}}. Wait, or link another AI in Settings › AI providers.",
+    "opencodeTurnFailed": "OpenCode failed: {{detail}}",
+    "noOpencode": "OpenCode is not available on this server.",
+    "opencodeNoDelegate": "OpenCode’s free models cannot take delegated tasks. Choose another provider."
   },
   "model": {
     "skippedAnswer": "The human skipped your question without answering. Continue without their answer, or do it another way.",

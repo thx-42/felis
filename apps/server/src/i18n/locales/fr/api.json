@@ -112,7 +112,8 @@
     "backupUnknownFile": "Ce fichier n’est pas un export de felis.",
     "backupNotOpened": "Ce fichier ne s’ouvre pas : la phrase secrète n’est pas la bonne, ou le fichier est abîmé.",
     "backupDataNotEmpty": "Le dossier {{path}} contient déjà des données : la restauration ne se fait que dans un dossier vide.",
-    "backupOtherKey": "FELIS_VAULT_KEY n’est pas la clé de cette sauvegarde : retire cette variable, ou remets l’ancienne clé."
+    "backupOtherKey": "FELIS_VAULT_KEY n’est pas la clé de cette sauvegarde : retire cette variable, ou remets l’ancienne clé.",
+    "opencodeFreeExists": "Les modèles gratuits d’OpenCode sont déjà ajoutés à cet espace."
   },
   "board": {
     "defaultName": "Général",

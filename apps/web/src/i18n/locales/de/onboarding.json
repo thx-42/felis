@@ -97,7 +97,8 @@
     "apiKeys": "API-Schlüssel",
     "subscription": {
       "chatgpt": "ChatGPT (Codex)",
-      "claude": "Claude Pro oder Max"
+      "claude": "Claude Pro oder Max",
+      "opencode-free": "OpenCode kostenlos (begrenzt)"
     },
     "state": {
       "connected": "Verbunden",
@@ -108,7 +109,8 @@
       "ready": "Bereit"
     },
     "linkedHint": "Dein Anbieter ist verbunden. Du kannst später weitere hinzufügen.",
-    "addAnother": "Weiteren Anbieter hinzufügen"
+    "addAnother": "Weiteren Anbieter hinzufügen",
+    "free": "Kostenlos, ohne Konto"
   },
   "form": {
     "invalidWorkspace": "Prüf den Namen, das Icon, die Sprache und die Zeitzone und versuch es dann erneut.",
