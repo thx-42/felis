@@ -581,7 +581,8 @@
     },
     "diagnose": "人間が何かが動かない理由を尋ねたときに felis の状態（Gateway、プロバイダー、センサー、ツール、インスタンス）を読む。読み取り専用：原因をわかりやすく説明して手順を提案し、修復は人間が行う。",
     "boardDueDate": "カードの任意の期限（YYYY-MM-DD 形式、例: 2026-12-31）。",
-    "boardDueDateUpdate": "カードの新しい期限（YYYY-MM-DD 形式）。null で削除します。"
+    "boardDueDateUpdate": "カードの新しい期限（YYYY-MM-DD 形式）。null で削除します。",
+    "eventLocation": "予定の場所：住所またはリンク（例：https://…）"
   },
   "guide": {
     "cards": "表示用のツールです。1つのメッセージに入るカードは1枚だけです（`ask_choices`、`propose_profile`、`show_ui`、`show_html`、`show_place`、`propose_workspace`）：1ターンに1枚だけ表示してください。`ask_choices`：選択肢にチェックを入れて答えられる質問をします。1回の呼び出しにつき質問は1つだけにし、`question` に書き、本文で繰り返さないでください。",

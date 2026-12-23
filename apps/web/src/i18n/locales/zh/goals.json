@@ -85,8 +85,15 @@
     "wantedLabel": "你想得到什么",
     "example": "找一家五月入住的里斯本酒店",
     "someone": "某人",
-    "phrase_one": "<who>{{who}}</who> 最多用 <turns>{{count}} 轮</turns>来完成。",
-    "phrase_other": "<who>{{who}}</who> 最多用 <turns>{{count}} 轮</turns>来完成。"
+    "phrase_one": "<who>{{who}}</who> 最多用 <turns>{{count}} 轮</turns>，努力程度为<effort>{{effort}}</effort>。",
+    "phrase_other": "<who>{{who}}</who> 最多用 <turns>{{count}} 轮</turns>，努力程度为<effort>{{effort}}</effort>。",
+    "efforts": {
+      "usual": "平常",
+      "low": "低",
+      "medium": "中",
+      "high": "高",
+      "xhigh": "最高"
+    }
   },
   "new": "新建目标",
   "see": "查看",
@@ -128,5 +135,7 @@
   "setMine": "{{name}} 定下了这个目标，正等你同意。",
   "setBy": "{{name}} 在等同意后开始。",
   "wasRefused": "已拒绝，{{name}} 不会开始。",
-  "reopenExample": "缺少水费账单"
+  "reopenExample": "缺少水费账单",
+  "dealDecide": "决定",
+  "effortLine": "努力程度 {{effort}}"
 }

@@ -401,7 +401,11 @@
         "min10": "10分前",
         "hour1": "1時間前",
         "day1": "1日前"
-      }
+      },
+      "location": "場所",
+      "locationPlaceholder": "住所またはリンク",
+      "openLocation": "リンクを開く",
+      "with": "一緒に"
     },
     "series": {
       "times": "{{count}} 回",
@@ -411,7 +415,12 @@
     "hour": "{{hour}}時",
     "empty": "予定はありません。",
     "count_one": "{{count}} 件の予定",
-    "count_other": "{{count}} 件の予定"
+    "count_other": "{{count}} 件の予定",
+    "advice": {
+      "freeDay": "自由な一日。大事なことに使うのにいい時間です。",
+      "freeUntil": "{{time}}までは予定なし。大事なことに使うのにいい時間です。",
+      "next": "次の予定は{{time}}：{{title}}。"
+    }
   },
   "memory": {
     "scopes": "メモリー",

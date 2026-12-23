@@ -1,4 +1,5 @@
 import { z } from "zod";
+import { fixedEffortSchema } from "./agent.ts";
 import { cardAssigneeSchema, cardTitleSchema } from "./board.ts";
 import {
   goalPauseSchema,
@@ -56,8 +57,10 @@ export const goalAgreementSchema = z.object({
   title: z.string(),
   body: z.string(),
   byMemberId: z.string(),
-  /** The chief settled it: nobody else has to accept. */
+  /** The chief or a human settled it: nobody else has to accept. */
   decided: z.boolean(),
+  /** Who settled it when it was decided. */
+  decidedByMemberId: z.string().nullable(),
   parties: z.array(z.object({ memberId: z.string(), accepted: z.boolean() })),
 });
 
@@ -76,12 +79,16 @@ export const goalDetailSchema = z.object({
   error: z.string().nullable(),
   turnsUsed: z.int(),
   maxTurns: z.int(),
+  /** Reasoning effort of its agents; null keeps each agent's own. */
+  effort: fixedEffortSchema.nullable(),
   /** The goal itself first, then its parts in the order they were given. */
   parts: z.array(goalPartSchema).min(1),
   messages: z.array(goalMessageSchema),
   agreements: z.array(goalAgreementSchema),
   /** The viewer may launch, change, pause and stop it. */
   mayManage: z.boolean(),
+  /** The viewer may decide an agreement for the ones still missing. */
+  mayDecide: z.boolean(),
 });
 
 /** A goal on the Goals page (D-233). */
@@ -116,6 +123,8 @@ const goalFields = {
   objective: goalObjectiveSchema,
   criteria: goalCriteriaSchema,
   maxTurns: goalTurnsSchema,
+  /** How hard its agents think at each turn; null: as each one usually does. */
+  effort: fixedEffortSchema.nullable().optional(),
   /** An agent, or a group whose chief takes it on. */
   assignee: cardAssigneeSchema,
 };

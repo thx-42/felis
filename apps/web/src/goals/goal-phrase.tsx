@@ -1,3 +1,4 @@
+import { type FixedEffort, fixedEfforts } from "@felis/shared";
 import { type ReactNode, useState } from "react";
 import { Trans, useTranslation } from "react-i18next";
 import { skin } from "../kit/hue.ts";
@@ -5,7 +6,7 @@ import { cn } from "../lib/cn.ts";
 import { turnChoices } from "./goal-form.ts";
 import type { InChargeOption } from "./goal-people.tsx";
 
-type Word = "who" | "turns";
+type Word = "who" | "turns" | "effort";
 
 function Choices({ children }: { children: ReactNode }) {
   return (
@@ -40,13 +41,19 @@ function Choice({
 export function GoalPhrase({
   inCharge,
   maxTurns,
+  effort,
   options,
   onChange,
 }: {
   inCharge: string;
   maxTurns: number;
+  effort: FixedEffort | null;
   options: readonly InChargeOption[];
-  onChange: (patch: { inCharge?: string; maxTurns?: number }) => void;
+  onChange: (patch: {
+    inCharge?: string;
+    maxTurns?: number;
+    effort?: FixedEffort | null;
+  }) => void;
 }) {
   const { t } = useTranslation("goals");
   const [open, setOpen] = useState<Word>();
@@ -74,10 +81,14 @@ export function GoalPhrase({
           t={t}
           i18nKey="form.phrase"
           count={maxTurns}
-          values={{ who: chosen?.label ?? t("form.someone") }}
+          values={{
+            who: chosen?.label ?? t("form.someone"),
+            effort: t(`form.efforts.${effort ?? "usual"}`),
+          }}
           components={{
             who: word("who", chosen?.hue ?? 75),
             turns: word("turns", 200),
+            effort: word("effort", 75),
           }}
         />
       </p>
@@ -103,6 +114,21 @@ export function GoalPhrase({
               onPick={() => change({ maxTurns: one })}
             >
               {one}
+            </Choice>
+          ))}
+        </Choices>
+      ) : null}
+      {open === "effort" ? (
+        <Choices>
+          {([null, ...fixedEfforts] as const).map((one) => (
+            <Choice
+              key={one ?? "usual"}
+              on={one === effort}
+              onPick={() => change({ effort: one })}
+            >
+              <span className="capitalize">
+                {t(`form.efforts.${one ?? "usual"}`)}
+              </span>
             </Choice>
           ))}
         </Choices>

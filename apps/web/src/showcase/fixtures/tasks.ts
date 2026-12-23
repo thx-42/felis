@@ -189,6 +189,7 @@ const goalDetail: GoalDetail = {
   error: null,
   turnsUsed: goal.turnsUsed,
   maxTurns: goal.maxTurns,
+  effort: "medium",
   parts: [
     {
       id: "g-voyage",
@@ -225,6 +226,7 @@ const goalDetail: GoalDetail = {
   messages: [],
   agreements: [],
   mayManage: true,
+  mayDecide: true,
 };
 
 on(/^\/api\/workspaces\/[^/]+\/goals\/[^/]+$/, () => goalDetail);

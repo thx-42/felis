@@ -1,4 +1,4 @@
-import { defaultGoalTurns } from "@felis/shared";
+import { defaultGoalTurns, type FixedEffort } from "@felis/shared";
 import { assigneeOf } from "./goal-people.tsx";
 
 export type GoalForm = {
@@ -6,6 +6,8 @@ export type GoalForm = {
   objective: string;
   criteria: { key: string; text: string }[];
   maxTurns: number;
+  /** Null: each agent keeps its own. */
+  effort: FixedEffort | null;
   /** `member:<id>` or `group:<id>`; empty when nobody is chosen. */
   inCharge: string;
 };
@@ -39,5 +41,6 @@ export function goalBody(form: GoalForm) {
     criteria,
     assignee,
     maxTurns: Math.min(form.maxTurns, 500),
+    effort: form.effort,
   };
 }

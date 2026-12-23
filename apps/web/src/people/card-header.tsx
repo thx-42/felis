@@ -6,6 +6,7 @@ import { hueFor } from "../kit/hash-hue.ts";
 import { skin } from "../kit/hue.ts";
 import { Icon } from "../kit/icon.tsx";
 import { MenuSelect } from "../ui/menu-select.tsx";
+import { roleFact } from "./card-role.ts";
 import type { PeopleLookup } from "./people-lookup.ts";
 import { VerifyChip } from "./people-parts.tsx";
 
@@ -40,9 +41,13 @@ function kindLabel(
   lookup: PeopleLookup,
   t: TFunction<"people">,
 ): string {
+  const member =
+    card.memberId === null
+      ? undefined
+      : lookup.members.find((entry) => entry.id === card.memberId);
+  const role = member?.title?.trim() || roleFact(card.facts);
+  if (role) return role;
   if (card.kind !== "member") return t(`kinds.${card.kind}`);
-  const member = lookup.members.find((entry) => entry.id === card.memberId);
-  if (member?.title?.trim()) return member.title;
   return t(`kinds.${member?.kind === "agent" ? "agent" : "member"}`);
 }
 

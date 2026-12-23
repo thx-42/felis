@@ -581,7 +581,8 @@
     },
     "diagnose": "Liest den Zustand von felis (Gateway, Anbieter, Sensoren, Werkzeuge, Instanz), wenn der Mensch fragt, warum etwas nicht funktioniert. Nur lesen: Erkläre die Ursache klar und schlage die Schritte vor; der Mensch repariert.",
     "boardDueDate": "Optionales Fälligkeitsdatum der Karte im Format JJJJ-MM-TT (zum Beispiel 2026-12-31).",
-    "boardDueDateUpdate": "Neues Fälligkeitsdatum der Karte im Format JJJJ-MM-TT oder null, um es zu löschen."
+    "boardDueDateUpdate": "Neues Fälligkeitsdatum der Karte im Format JJJJ-MM-TT oder null, um es zu löschen.",
+    "eventLocation": "Ort des Termins: eine Adresse oder ein Link (zum Beispiel https://…)"
   },
   "guide": {
     "cards": "Deine Anzeige-Werkzeuge. Eine Nachricht enthält nur eine Karte (`ask_choices`, `propose_profile`, `show_ui`, `show_html`, `show_place` oder `propose_workspace`): zeige nur eine pro Turn. `ask_choices`: stelle eine Frage mit Antworten zum Ankreuzen; eine einzige Frage pro Aufruf, geschrieben in `question`, ohne sie in deinem Text zu wiederholen.",

@@ -581,7 +581,8 @@
     },
     "diagnose": "Reads felis’s state (Gateway, providers, sensors, tools, instance) when the human asks why something does not work. Read only: explain the cause plainly and suggest the steps; the human repairs.",
     "boardDueDate": "Optional card due date, as YYYY-MM-DD (for example 2026-12-31).",
-    "boardDueDateUpdate": "New card due date as YYYY-MM-DD, or null to clear it."
+    "boardDueDateUpdate": "New card due date as YYYY-MM-DD, or null to clear it.",
+    "eventLocation": "Where the event takes place: an address or a link (for example https://…)"
   },
   "guide": {
     "cards": "Your display tools. A message carries only one card (`ask_choices`, `propose_profile`, `show_ui`, `show_html`, `show_place` or `propose_workspace`): show only one per turn. `ask_choices`: ask a question with answers to tick; a single question per call, written in `question` without repeating it in your text.",

@@ -28,6 +28,7 @@ export function EditGoalDialog({
     objective: part.objective,
     criteria: part.criteria.map((one) => criterion(one.text)),
     maxTurns: goal.maxTurns,
+    effort: goal.effort,
     inCharge: inChargeOf(goal),
   }));
   const body = goalBody(form);
@@ -127,6 +128,7 @@ export function NewGoalDialog({
     objective: card?.description || (card?.title ?? ""),
     criteria: [criterion()],
     maxTurns: defaultGoalTurns,
+    effort: null,
     inCharge: inCharge ?? firstInCharge(card, options),
   }));
   const body = goalBody(form);

@@ -23,6 +23,8 @@ function listOf(db: Database, workspaceId: string, readerId: string) {
     id: row.id,
     title: row.title,
     description: row.description,
+    location: row.location ?? null,
+    participants: row.participants ?? [],
     start: row.startsAt.toISOString(),
     end: row.endsAt.toISOString(),
     repeat: row.repeat,

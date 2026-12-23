@@ -13,7 +13,12 @@ test("a goal takes its title from what is wanted", () => {
     objective: "Une app",
     criteria: [criterion("Elle démarre"), criterion()],
     maxTurns: 40,
+    effort: "high",
     inCharge: "member:m1",
   });
-  expect(body).toMatchObject({ title: "Une app", criteria: ["Elle démarre"] });
+  expect(body).toMatchObject({
+    title: "Une app",
+    criteria: ["Elle démarre"],
+    effort: "high",
+  });
 });

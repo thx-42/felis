@@ -61,6 +61,19 @@ export function managesGoal(
   });
 }
 
+/** The person the goal works for, or someone who may manage it, settles an agreement. */
+export function mayDecideGoal(
+  db: Database,
+  row: GoalRow,
+  viewer: Viewer,
+): boolean {
+  const root = rootOf(db, row);
+  if (root.requesterUserId !== null && root.requesterUserId === viewer.userId) {
+    return true;
+  }
+  return managesGoal(db, root, viewer);
+}
+
 /** The conversation where a part's turn waits for a human. */
 export function askingOf(db: Database, row: GoalRow) {
   if (row.runId === null || row.threadId === null) return undefined;
@@ -118,6 +131,7 @@ export function goalDetail(
     error: root.error,
     turnsUsed: root.turnsUsed,
     maxTurns: root.maxTurns,
+    effort: root.effort ?? null,
     parts: treeOf(db, root.id).map((one) => partOf(db, one, viewer)),
     messages: messagesOf(db, root.id).map((one) => ({
       id: one.id,
@@ -127,6 +141,7 @@ export function goalDetail(
     })),
     agreements: agreementsOf(db, root.id),
     mayManage: managesGoal(db, root, viewer),
+    mayDecide: mayDecideGoal(db, root, viewer),
   };
 }
 

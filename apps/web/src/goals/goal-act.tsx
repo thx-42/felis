@@ -121,13 +121,15 @@ function ToLaunch(props: Props & { whole: boolean }) {
             <GoalPhrase
               inCharge={inChargeOf(goal)}
               maxTurns={goal.maxTurns}
+              effort={goal.effort}
               options={options}
-              onChange={({ inCharge, maxTurns }) => {
+              onChange={({ inCharge, maxTurns, effort }) => {
                 const [kind, id = ""] = (inCharge ?? "").split(":");
                 action.mutate({
                   kind: "change",
                   body: {
                     ...(maxTurns !== undefined && { maxTurns }),
+                    ...(effort !== undefined && { effort }),
                     ...(id && {
                       assignee:
                         kind === "group"

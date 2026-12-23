@@ -85,8 +85,15 @@
     "wantedLabel": "What you want to get",
     "example": "Find a hotel in Lisbon for May",
     "someone": "Someone",
-    "phrase_one": "<who>{{who}}</who> works on it for <turns>{{count}} turn</turns> at most.",
-    "phrase_other": "<who>{{who}}</who> works on it for <turns>{{count}} turns</turns> at most."
+    "phrase_one": "<who>{{who}}</who> works on it for <turns>{{count}} turn</turns> at most, with an effort level of <effort>{{effort}}</effort>.",
+    "phrase_other": "<who>{{who}}</who> works on it for <turns>{{count}} turns</turns> at most, with an effort level of <effort>{{effort}}</effort>.",
+    "efforts": {
+      "usual": "usual",
+      "low": "low",
+      "medium": "medium",
+      "high": "high",
+      "xhigh": "max"
+    }
   },
   "new": "New goal",
   "see": "View",
@@ -128,5 +135,7 @@
   "setMine": "{{name}} set this goal and waits for your go-ahead.",
   "setBy": "{{name}} waits for a go-ahead before starting.",
   "wasRefused": "Refused. {{name}} will not start it.",
-  "reopenExample": "The water bill is missing"
+  "reopenExample": "The water bill is missing",
+  "dealDecide": "Decide",
+  "effortLine": "effort {{effort}}"
 }

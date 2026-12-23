@@ -68,7 +68,9 @@
     "documentsTitle": "Documentos",
     "nameWith": "con {{name}}",
     "nameOutside": "con gente de fuera",
-    "nameOther": "Otro nombre según con quién hable"
+    "nameOther": "Otro nombre según con quién hable",
+    "confidence": "{{confidence}} %",
+    "conflictOther": "Dos valores distintos para {{name}} ({{key}})."
   },
   "dialogs": {
     "newCircleTitle": "Nuevo círculo",

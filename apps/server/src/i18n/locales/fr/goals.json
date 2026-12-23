@@ -89,7 +89,8 @@
     "somethingNew": "Du nouveau vient d’arriver pour toi : termine ton tour, le suivant commence tout de suite.",
     "waiting": "Tu attends les autres. Termine ton tour : tu seras réveillé dès qu’il y a du nouveau.",
     "newsReopened": "{{who}} demande une reprise.",
-    "cardHasGoal": "Cette carte porte un goal en cours : un humain peut l’arrêter, pas toi."
+    "cardHasGoal": "Cette carte porte un goal en cours : un humain peut l’arrêter, pas toi.",
+    "decidedBy": "décidé par {{who}}"
   },
   "tools": {
     "set_goal": "Fixe un goal : un travail mené jusqu’au bout, en plusieurs tours, jusqu’à ce que ses critères soient remplis. À toi-même, à un agent que tu diriges, ou à ton groupe. Utile quand il faudra essayer, mesurer et recommencer, pas pour une réponse ou une action simple. Hors d’un goal, il attend l’accord de l’humain. Pendant un goal, il en confie une part, qui commence aussitôt.",

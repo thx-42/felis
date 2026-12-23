@@ -1,4 +1,8 @@
-import { defaultGoalTurns, type GoalStatus } from "@felis/shared";
+import {
+  defaultGoalTurns,
+  type FixedEffort,
+  type GoalStatus,
+} from "@felis/shared";
 import { and, eq, isNull, notInArray } from "drizzle-orm";
 import { handleOfMember } from "../board/board-tool-people.ts";
 import { isClosed as isClosedRoom } from "../chat/access.ts";
@@ -33,6 +37,8 @@ export type NewGoal = {
   approvedBy?: string | undefined;
   status: GoalStatus;
   maxTurns?: number | undefined;
+  /** Reasoning effort of its agents; null keeps each agent's own. */
+  effort?: FixedEffort | null | undefined;
   /** The goal or part it belongs to. */
   parent?: GoalRow | undefined;
   cardId?: string | undefined;
@@ -78,6 +84,7 @@ export function insertGoal(db: Database, input: NewGoal): GoalRow {
         approvedBy: input.approvedBy ?? null,
         status: input.status,
         maxTurns: input.maxTurns ?? defaultGoalTurns,
+        effort: input.effort ?? null,
         due: input.status === "active",
         createdAt: new Date(),
       })

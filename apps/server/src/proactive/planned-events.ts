@@ -3,7 +3,7 @@ import {
   type EventRepeat,
   eventReminderOffsets,
 } from "@felis/shared";
-import { and, asc, eq, isNull } from "drizzle-orm";
+import { and, asc, eq, inArray, isNull } from "drizzle-orm";
 import type { Database } from "../db/database.ts";
 import { newId } from "../db/id.ts";
 import { agent, member, plannedEvent, schedule } from "../db/schema.ts";
@@ -125,6 +125,25 @@ function reschedule(db: Database, row: EventRow, now: Date): void {
   scheduleReminder(db, row, cron, timezone, now);
 }
 
+/** Invited members of the workspace, kept once each and in order. */
+function participantsOf(
+  db: Database,
+  workspaceId: string,
+  ids: readonly string[] | undefined,
+): string[] {
+  const wanted = [...new Set(ids ?? [])];
+  if (wanted.length === 0) return [];
+  const found = db
+    .select({ id: member.id })
+    .from(member)
+    .where(and(eq(member.workspaceId, workspaceId), inArray(member.id, wanted)))
+    .all();
+  if (found.length !== wanted.length) {
+    throw new AppError("INVALID_REQUEST", "api:errors.invalidForm");
+  }
+  return wanted;
+}
+
 function valuesOf(db: Database, author: Author, input: EventInput) {
   const { workspaceId } = author;
   const found = db
@@ -151,6 +170,8 @@ function valuesOf(db: Database, author: Author, input: EventInput) {
   return {
     title: input.title,
     description: input.description,
+    location: input.location?.trim() || null,
+    participants: participantsOf(db, workspaceId, input.participants),
     startsAt: new Date(input.start),
     endsAt: new Date(input.end),
     repeat: input.repeat,

@@ -16,6 +16,8 @@ import { CardHeader } from "./card-header.tsx";
 import { CardInfos } from "./card-infos.tsx";
 import { CardLinks } from "./card-links.tsx";
 import { CardNotes } from "./card-notes.tsx";
+import { CardNoticed } from "./card-noticed.tsx";
+import { CardOpenQuestions } from "./card-questions.tsx";
 import { peopleErrorText } from "./people-errors.ts";
 import { usePeopleLookup } from "./people-lookup.ts";
 import {
@@ -138,6 +140,8 @@ export function PersonCard({
               canManage={canManage}
               onCircle={updateCircle}
             />
+            <CardOpenQuestions card={card} />
+            <CardNoticed card={card} />
             <CardInfos workspaceId={workspaceId} card={card} lookup={lookup} />
             {update.isError ? (
               <p role="alert" className="m-err">

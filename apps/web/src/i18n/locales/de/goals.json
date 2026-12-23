@@ -85,8 +85,15 @@
     "wantedLabel": "Was du erreichen willst",
     "example": "Ein Hotel in Lissabon für Mai finden",
     "someone": "Jemand",
-    "phrase_one": "<who>{{who}}</who> arbeitet höchstens <turns>{{count}} Runde</turns> daran.",
-    "phrase_other": "<who>{{who}}</who> arbeitet höchstens <turns>{{count}} Runden</turns> daran."
+    "phrase_one": "<who>{{who}}</who> arbeitet höchstens <turns>{{count}} Runde</turns> daran, mit Aufwand <effort>{{effort}}</effort>.",
+    "phrase_other": "<who>{{who}}</who> arbeitet höchstens <turns>{{count}} Runden</turns> daran, mit Aufwand <effort>{{effort}}</effort>.",
+    "efforts": {
+      "usual": "üblichen",
+      "low": "niedrig",
+      "medium": "mittel",
+      "high": "hoch",
+      "xhigh": "max"
+    }
   },
   "new": "Neues Goal",
   "see": "Ansehen",
@@ -128,5 +135,7 @@
   "setMine": "{{name}} hat sich dieses Ziel gesetzt und wartet auf dein Einverständnis.",
   "setBy": "{{name}} wartet vor dem Start auf ein Einverständnis.",
   "wasRefused": "Abgelehnt. {{name}} fängt nicht damit an.",
-  "reopenExample": "Die Wasserrechnung fehlt"
+  "reopenExample": "Die Wasserrechnung fehlt",
+  "dealDecide": "Entscheiden",
+  "effortLine": "Aufwand {{effort}}"
 }

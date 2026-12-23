@@ -401,7 +401,11 @@
         "min10": "10 Minuten vorher",
         "hour1": "1 Stunde vorher",
         "day1": "1 Tag vorher"
-      }
+      },
+      "location": "Ort",
+      "locationPlaceholder": "Adresse oder Link",
+      "openLocation": "Link öffnen",
+      "with": "Mit"
     },
     "series": {
       "times": "{{count}}×",
@@ -411,7 +415,12 @@
     "hour": "{{hour}} Uhr",
     "empty": "Nichts geplant.",
     "count_one": "{{count}} Termin",
-    "count_other": "{{count}} Termine"
+    "count_other": "{{count}} Termine",
+    "advice": {
+      "freeDay": "Freier Tag: ein guter Moment für das, was dir wichtig ist.",
+      "freeUntil": "Nichts vor {{time}}: ein guter Moment für das, was dir wichtig ist.",
+      "next": "Nächster Termin um {{time}}: {{title}}."
+    }
   },
   "memory": {
     "scopes": "Erinnerungen",

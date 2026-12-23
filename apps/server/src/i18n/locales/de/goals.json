@@ -89,7 +89,8 @@
     "somethingNew": "Gerade ist etwas Neues für dich gekommen: Beende deinen Turn, der nächste beginnt sofort.",
     "waiting": "Du wartest auf die anderen. Beende deinen Turn: Du wirst geweckt, sobald es Neues gibt.",
     "newsReopened": "{{who}} bittet um Überarbeitung.",
-    "cardHasGoal": "Diese Karte trägt ein laufendes Goal: Ein Mensch kann es anhalten, du nicht."
+    "cardHasGoal": "Diese Karte trägt ein laufendes Goal: Ein Mensch kann es anhalten, du nicht.",
+    "decidedBy": "entschieden von {{who}}"
   },
   "tools": {
     "set_goal": "Setze ein Goal: eine Arbeit, die bis zum Ende geführt wird, über mehrere Turns, bis ihre Kriterien erfüllt sind. Dir selbst, einem Agenten, den du leitest, oder deiner Gruppe. Nützlich, wenn Ausprobieren, Messen und Neuanfangen nötig sind, nicht für eine Antwort oder eine einfache Aktion. Außerhalb eines Goals wartet es auf die Zustimmung des Menschen. Während eines Goals überträgt es einen Teil davon, der sofort beginnt.",

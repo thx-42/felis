@@ -49,6 +49,8 @@ export const agendaItemSchema = z.object({
   count: z.int().positive().default(1),
   /** A written event's chosen hue, when it has one. */
   color: eventColorSchema.nullable().optional(),
+  /** Where a written event takes place, or the link it points to. */
+  location: z.string().nullable().optional(),
 });
 
 export const agendaSchema = z.object({ items: z.array(agendaItemSchema) });
@@ -75,6 +77,10 @@ const eventOptionalFields = {
   color: eventColorSchema.nullable().optional(),
   /** When to warn the humans before it starts; none by default. */
   reminder: eventReminderSchema.optional(),
+  /** An address or a link, shown with the event; absent when not written. */
+  location: z.string().trim().max(500).optional(),
+  /** Members invited besides the author. */
+  participants: z.array(z.string().min(1)).max(50).optional(),
 };
 
 const endsAfterStart = (event: { start: string; end: string }) =>
@@ -88,6 +94,8 @@ export const eventInputSchema = z
 export const plannedEventSchema = z.object({
   ...eventFields,
   ...eventOptionalFields,
+  location: z.string().nullable(),
+  participants: z.array(z.string()),
   id: z.string(),
   /** Only its author may change it: the agent is asked in their name. */
   mine: z.boolean(),

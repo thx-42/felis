@@ -57,6 +57,11 @@ function Top({ workspaceId, goal, members, action }: Props) {
       <p className="m-gob">{root.objective}</p>
       <p className="m-gmt">
         {goal.groupId ? t("byTeam", { name }) : t("alone", { name })}
+        {goal.effort
+          ? ` · ${t("effortLine", {
+              effort: t(`form.efforts.${goal.effort}`),
+            })}`
+          : null}
       </p>
       {hasAct(goal, members) ? (
         <div className="m-pan m-gcd" style={skin({ h: done ? 140 : 75 })}>
@@ -105,7 +110,7 @@ function useParts({ goal, members, action }: Props) {
         <Criteria list={root.criteria} />
         <p className="m-hint2 text-left!">{t("checkedBy")}</p>
         <h2 className="m-gh mt-[22px]!">{t("deals")}</h2>
-        <GoalDeals goal={goal} members={members} />
+        <GoalDeals {...{ goal, members, action }} />
       </>
     ),
   };

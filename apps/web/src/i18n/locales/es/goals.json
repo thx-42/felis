@@ -85,9 +85,16 @@
     "wantedLabel": "Lo que quieres conseguir",
     "example": "Encontrar un hotel en Lisboa para mayo",
     "someone": "Alguien",
-    "phrase_one": "<who>{{who}}</who> trabaja en ello <turns>{{count}} turno</turns> como mucho.",
-    "phrase_other": "<who>{{who}}</who> trabaja en ello <turns>{{count}} turnos</turns> como mucho.",
-    "phrase_many": "<who>{{who}}</who> trabaja en ello <turns>{{count}} turnos</turns> como mucho."
+    "phrase_one": "<who>{{who}}</who> trabaja en ello <turns>{{count}} turno</turns> como mucho, con un esfuerzo <effort>{{effort}}</effort>.",
+    "phrase_other": "<who>{{who}}</who> trabaja en ello <turns>{{count}} turnos</turns> como mucho, con un esfuerzo <effort>{{effort}}</effort>.",
+    "phrase_many": "<who>{{who}}</who> trabaja en ello <turns>{{count}} turnos</turns> como mucho, con un esfuerzo <effort>{{effort}}</effort>.",
+    "efforts": {
+      "usual": "habitual",
+      "low": "bajo",
+      "medium": "medio",
+      "high": "alto",
+      "xhigh": "máx"
+    }
   },
   "new": "Nuevo objetivo",
   "see": "Ver",
@@ -134,5 +141,7 @@
   "setMine": "{{name}} se ha fijado este objetivo y espera tu visto bueno.",
   "setBy": "{{name}} espera un visto bueno antes de empezar.",
   "wasRefused": "Rechazado. {{name}} no lo empezará.",
-  "reopenExample": "Falta la factura del agua"
+  "reopenExample": "Falta la factura del agua",
+  "dealDecide": "Decidir",
+  "effortLine": "esfuerzo {{effort}}"
 }

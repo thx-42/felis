@@ -67,7 +67,9 @@
     "documentsTitle": "文档",
     "nameWith": "与 {{name}} 交谈时",
     "nameOutside": "与外部人员交谈时",
-    "nameOther": "根据交谈对象使用其他称呼"
+    "nameOther": "根据交谈对象使用其他称呼",
+    "confidence": "{{confidence}} %",
+    "conflictOther": "{{name}} 的{{key}}有两个不同的值。"
   },
   "dialogs": {
     "newCircleTitle": "新圈子",

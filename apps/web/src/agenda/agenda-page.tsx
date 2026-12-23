@@ -9,6 +9,7 @@ import { errorText } from "../settings/errors.ts";
 import { SpacePage } from "../shell/space-page.tsx";
 import { AgendaBar, AutomationsSwitch } from "./agenda-bar.tsx";
 import { DesktopView, PhoneView } from "./agenda-views.tsx";
+import { DayAdviceLine } from "./day-advice.tsx";
 import { EventDialog, type EventTarget } from "./event-dialog.tsx";
 import { ItemsSheet } from "./item-line.tsx";
 import { capital, editable, isSameDay } from "./look.ts";
@@ -156,6 +157,7 @@ export function AgendaPage({ workspaceId }: { workspaceId: string }) {
         title={pageTitle(view, cursor, desktop, i18n.language, t)}
         action={desktop ? <AddButton round={false} onClick={add} /> : null}
       />
+      <DayAdviceLine columns={week.columns} now={now} />
       <AgendaBar
         view={view}
         onView={setView}

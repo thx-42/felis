@@ -58,6 +58,10 @@ export const plannedEvent = sqliteTable(
       .references(() => workspace.id, { onDelete: "cascade" }),
     title: text("title").notNull(),
     description: text("description").notNull(),
+    /** Where it takes place: a place or a link; null when not written. */
+    location: text("location"),
+    /** Members invited besides the author, as a JSON array of member ids. */
+    participants: text("participants", { mode: "json" }).$type<string[]>(),
     startsAt: at("starts_at").notNull(),
     endsAt: at("ends_at").notNull(),
     repeat: text("repeat", {

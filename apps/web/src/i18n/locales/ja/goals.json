@@ -85,8 +85,15 @@
     "wantedLabel": "ほしい結果",
     "example": "5月のリスボンのホテルを探す",
     "someone": "だれか",
-    "phrase_one": "<who>{{who}}</who>が最大<turns>{{count}}ターン</turns>で取り組みます。",
-    "phrase_other": "<who>{{who}}</who>が最大<turns>{{count}}ターン</turns>で取り組みます。"
+    "phrase_one": "<who>{{who}}</who>が最大<turns>{{count}}ターン</turns>で、努力<effort>{{effort}}</effort>で取り組みます。",
+    "phrase_other": "<who>{{who}}</who>が最大<turns>{{count}}ターン</turns>で、努力<effort>{{effort}}</effort>で取り組みます。",
+    "efforts": {
+      "usual": "いつもの",
+      "low": "低",
+      "medium": "中",
+      "high": "高",
+      "xhigh": "最大"
+    }
   },
   "new": "新しいゴール",
   "see": "見る",
@@ -128,5 +135,7 @@
   "setMine": "{{name}}がこの目標を立て、あなたの承認を待っています。",
   "setBy": "{{name}}は承認を待ってから始めます。",
   "wasRefused": "却下されました。{{name}}は始めません。",
-  "reopenExample": "水道の請求書が足りない"
+  "reopenExample": "水道の請求書が足りない",
+  "dealDecide": "決める",
+  "effortLine": "努力 {{effort}}"
 }

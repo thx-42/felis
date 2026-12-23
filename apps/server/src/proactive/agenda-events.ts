@@ -28,10 +28,18 @@ export function writtenEvents(db: Database, workspaceId: string, range: Range) {
       start: Date;
       end: Date;
       color: EventColor | null;
+      location: string | null;
     }[] = [];
     while (at >= range.from && at <= range.to && found.length < perEvent) {
       const end = new Date(at.getTime() + length);
-      found.push({ id: row.id, title: row.title, start: at, end, color });
+      found.push({
+        id: row.id,
+        title: row.title,
+        start: at,
+        end,
+        color,
+        location: row.location ?? null,
+      });
       if (cron === null) break;
       at = nextCronTime(cron, timezone, at);
     }

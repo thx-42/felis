@@ -79,6 +79,7 @@ export function changeGoal(
       title: title ?? row.title,
       objective: objective ?? row.objective,
       maxTurns: maxTurns ?? row.maxTurns,
+      effort: input.effort === undefined ? row.effort : input.effort,
       ownerMemberId: inCharge?.memberId ?? row.ownerMemberId,
       groupId: inCharge ? inCharge.groupId : row.groupId,
     });

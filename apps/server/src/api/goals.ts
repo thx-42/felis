@@ -11,6 +11,7 @@ import { type Context, Hono } from "hono";
 import { mayAnswer } from "../agents/personal-guard.ts";
 import { findCard } from "../board/board-read.ts";
 import { AppError } from "../errors.ts";
+import { decideAgreement } from "../goals/agreements.ts";
 import { draftGoal } from "../goals/goal-draft.ts";
 import {
   changeGoal,
@@ -31,6 +32,7 @@ import {
 import {
   goalDetail,
   managesGoal,
+  mayDecideGoal,
   seesGoal,
   type Viewer,
 } from "../goals/goal-view.ts";
@@ -156,6 +158,17 @@ function agreementRoutes(deps: Deps) {
     .post(`${one}/refuse`, (context) => {
       const { row, viewer } = managed(deps, context);
       refuseGoal(db, row);
+      return context.json(answer(deps, row, viewer));
+    })
+    .post(`${one}/agreements/:agreementId/decide`, (context) => {
+      const { row, viewer } = goalIn(deps, context);
+      if (!mayDecideGoal(db, row, viewer)) {
+        throw new AppError("FORBIDDEN", "goals:errors.notYours");
+      }
+      const id = context.req.param("agreementId") ?? "";
+      if (!decideAgreement(db, row.id, id, viewer.memberId)) {
+        throw new AppError("NOT_FOUND", "goals:errors.notFound");
+      }
       return context.json(answer(deps, row, viewer));
     });
 }

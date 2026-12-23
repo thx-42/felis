@@ -581,7 +581,8 @@
     },
     "diagnose": "Lit l’état de felis (Gateway, fournisseurs, capteurs, outils, instance) quand l’humain demande pourquoi quelque chose ne marche pas. Lecture seule : tu expliques la cause en clair et proposes les étapes, l’humain répare.",
     "boardDueDate": "Échéance facultative de la carte, en date AAAA-MM-JJ (par exemple 2026-12-31).",
-    "boardDueDateUpdate": "Nouvelle échéance de la carte en date AAAA-MM-JJ, ou null pour l’effacer."
+    "boardDueDateUpdate": "Nouvelle échéance de la carte en date AAAA-MM-JJ, ou null pour l’effacer.",
+    "eventLocation": "Lieu de l’événement : une adresse ou un lien (par exemple https://…)"
   },
   "guide": {
     "cards": "Tes outils d’affichage. Un message ne porte qu’une carte (`ask_choices`, `propose_profile`, `show_ui`, `show_html`, `show_place` ou `propose_workspace`) : n’en montre qu’une par tour. `ask_choices` : pose une question avec des réponses à cocher ; une seule question par appel, écrite dans `question` sans la répéter dans ton texte.",

@@ -153,6 +153,7 @@ export function GoalFields({
         <GoalPhrase
           inCharge={form.inCharge}
           maxTurns={form.maxTurns}
+          effort={form.effort}
           options={options}
           onChange={onChange}
         />

@@ -143,6 +143,73 @@ test("a sure fact is written, a doubtful one asks; the first answer settles it",
   });
 });
 
+test("conflicting facts from different sources are reported, with stored question confidence", async () => {
+  const scene = await peopleScene();
+  server = scene.server;
+  const { base, ws, humanId, leaBrowser } = scene;
+  const created = await send(server.browser, base, "POST", {
+    kind: "person",
+    name: "Durand Plomberie",
+  });
+  const card = z.object({ id: z.string() }).parse(await created.json());
+  const factsUrl = `${base}/${card.id}/facts`;
+  for (const [value, source] of [
+    ["01 55 00 12 30", "Facture plombier.pdf"],
+    ["01 99 00 03 04", "Facture chauffagiste.pdf"],
+  ] as const) {
+    const added = await send(server.browser, factsUrl, "POST", {
+      key: "Téléphone",
+      value,
+      source,
+      confidence: 95,
+    });
+    expect(added.status).toBe(200);
+  }
+  server.db
+    .insert(personQuestion)
+    .values({
+      id: "q-link",
+      workspaceId: ws,
+      cardId: card.id,
+      kind: "match",
+      payload: {
+        libraryKey: ws,
+        path: "documents/devis.pdf",
+        file: { name: "devis.pdf", addedBy: null },
+        party: { name: "Durand Plomberie", kind: "company", data: [] },
+        confidence: 72,
+      },
+      question: "Durand Plomberie est-elle liée au devis ?",
+      recipientIds: [humanId],
+      answer: null,
+      answeredByMemberId: null,
+      askedByMemberId: null,
+      createdAt: new Date(),
+      answeredAt: null,
+    })
+    .run();
+  const detail = await detailOf(server, `${base}/${card.id}`);
+  expect(detail.conflicts).toEqual([
+    {
+      key: "Téléphone",
+      field: "phone",
+      values: [
+        { value: "01 55 00 12 30", source: "Facture plombier.pdf" },
+        { value: "01 99 00 03 04", source: "Facture chauffagiste.pdf" },
+      ],
+    },
+  ]);
+  expect(detail.questions).toEqual([
+    {
+      id: "q-link",
+      kind: "match",
+      question: "Durand Plomberie est-elle liée au devis ?",
+      confidence: 72,
+    },
+  ]);
+  expect((await leaBrowser.get(`${base}/${card.id}`)).status).toBe(404);
+});
+
 test("nameFor answers by audience and falls back to the full name", async () => {
   const scene = await peopleScene();
   server = scene.server;

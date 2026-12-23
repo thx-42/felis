@@ -1,4 +1,4 @@
-import { goalPauses, goalStatuses } from "@felis/shared";
+import { fixedEfforts, goalPauses, goalStatuses } from "@felis/shared";
 import {
   type AnySQLiteColumn,
   index,
@@ -64,6 +64,8 @@ export const goal = sqliteTable(
     /** Turns ended in error, one after the other. */
     failures: integer("failures").notNull().default(0),
     maxTurns: integer("max_turns").notNull(),
+    /** Reasoning effort of its agents; null keeps each agent's own. */
+    effort: text("effort", { enum: fixedEfforts }),
     turnsUsed: integer("turns_used").notNull().default(0),
     /** The hidden thread where its agent works, opened by the first turn. */
     threadId: text("thread_id"),
@@ -128,6 +130,8 @@ export const goalAgreement = sqliteTable(
     bodyMd: text("body_md").notNull(),
     byMemberId: text("by_member_id").notNull(),
     decided: integer("decided", { mode: "boolean" }).notNull().default(false),
+    /** Who settled it: the chief agent, or a human deciding for the absent. */
+    decidedByMemberId: text("decided_by_member_id"),
     updatedAt: at("updated_at").notNull(),
   },
   (t) => [index("goal_agreement_goal").on(t.goalId)],

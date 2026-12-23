@@ -85,9 +85,16 @@
     "wantedLabel": "Ce que tu veux obtenir",
     "example": "Trouver un hôtel à Lisbonne pour mai",
     "someone": "Quelqu’un",
-    "phrase_one": "<who>{{who}}</who> y travaille en <turns>{{count}} tour</turns> au plus.",
-    "phrase_other": "<who>{{who}}</who> y travaille en <turns>{{count}} tours</turns> au plus.",
-    "phrase_many": "<who>{{who}}</who> y travaille en <turns>{{count}} tours</turns> au plus."
+    "phrase_one": "<who>{{who}}</who> y travaille en <turns>{{count}} tour</turns> au plus, avec un effort <effort>{{effort}}</effort>.",
+    "phrase_other": "<who>{{who}}</who> y travaille en <turns>{{count}} tours</turns> au plus, avec un effort <effort>{{effort}}</effort>.",
+    "phrase_many": "<who>{{who}}</who> y travaille en <turns>{{count}} tours</turns> au plus, avec un effort <effort>{{effort}}</effort>.",
+    "efforts": {
+      "usual": "habituel",
+      "low": "bas",
+      "medium": "moyen",
+      "high": "haut",
+      "xhigh": "max"
+    }
   },
   "new": "Nouvel objectif",
   "see": "Voir",
@@ -130,5 +137,7 @@
   "setBy": "{{name}} attend un accord avant de commencer.",
   "wasRefused": "Refusé. {{name}} ne le commencera pas.",
   "reopenExample": "Il manque la facture d’eau",
-  "criteria_many": "{{met}} critères sur {{count}}"
+  "criteria_many": "{{met}} critères sur {{count}}",
+  "dealDecide": "Trancher",
+  "effortLine": "effort {{effort}}"
 }

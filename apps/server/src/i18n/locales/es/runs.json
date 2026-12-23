@@ -582,7 +582,8 @@
     },
     "diagnose": "Lee el estado de felis (Gateway, proveedores, sensores, herramientas, instancia) cuando el humano pregunta por qué algo no funciona. Solo lectura: explica la causa con claridad y propone los pasos; el humano repara.",
     "boardDueDate": "Fecha límite opcional de la tarjeta, en formato AAAA-MM-DD (por ejemplo 2026-12-31).",
-    "boardDueDateUpdate": "Nueva fecha límite de la tarjeta en formato AAAA-MM-DD, o null para borrarla."
+    "boardDueDateUpdate": "Nueva fecha límite de la tarjeta en formato AAAA-MM-DD, o null para borrarla.",
+    "eventLocation": "Lugar del evento: una dirección o un enlace (por ejemplo https://…)"
   },
   "guide": {
     "cards": "Tus herramientas de visualización. Un mensaje solo lleva una tarjeta (`ask_choices`, `propose_profile`, `show_ui`, `show_html`, `show_place` o `propose_workspace`): muestra solo una por turno. `ask_choices`: haz una pregunta con respuestas para marcar; una sola pregunta por llamada, escrita en `question` sin repetirla en tu texto.",

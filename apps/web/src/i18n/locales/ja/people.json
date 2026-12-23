@@ -67,7 +67,9 @@
     "documentsTitle": "ドキュメント",
     "nameWith": "{{name}} との会話で",
     "nameOutside": "外部の人との会話で",
-    "nameOther": "相手によって別の呼び方"
+    "nameOther": "相手によって別の呼び方",
+    "confidence": "{{confidence}} %",
+    "conflictOther": "{{name}} の{{key}}に二つの異なる値があります。"
   },
   "dialogs": {
     "newCircleTitle": "新しいサークル",

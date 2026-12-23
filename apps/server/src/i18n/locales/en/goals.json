@@ -89,7 +89,8 @@
     "somethingNew": "Something new has just come in for you: end your turn, the next one starts right away.",
     "waiting": "You are waiting for the others. End your turn: you will be woken as soon as there is something new.",
     "newsReopened": "{{who}} asks for a redo.",
-    "cardHasGoal": "This card carries a goal in progress: a human can stop it, not you."
+    "cardHasGoal": "This card carries a goal in progress: a human can stop it, not you.",
+    "decidedBy": "decided by {{who}}"
   },
   "tools": {
     "set_goal": "Sets a goal: work carried through to the end, over several turns, until its criteria are met. For yourself, for an agent you lead, or for your group. Useful when you will have to try, measure and start over, not for an answer or a simple action. Outside a goal, it waits for the human's approval. During a goal, it hands out a part of it, which starts at once.",

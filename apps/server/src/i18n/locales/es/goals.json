@@ -89,7 +89,8 @@
     "somethingNew": "Acaba de llegarte algo nuevo: termina tu turno, el siguiente empieza enseguida.",
     "waiting": "Esperas a los demás. Termina tu turno: se te despertará en cuanto haya novedades.",
     "newsReopened": "{{who}} pide rehacerlo.",
-    "cardHasGoal": "Esta tarjeta lleva un objetivo en curso: una persona puede detenerlo, tú no."
+    "cardHasGoal": "Esta tarjeta lleva un objetivo en curso: una persona puede detenerlo, tú no.",
+    "decidedBy": "decidido por {{who}}"
   },
   "tools": {
     "set_goal": "Fija un objetivo: un trabajo llevado hasta el final, en varios turnos, hasta que se cumplan sus criterios. Para ti mismo, para un agente que diriges o para tu grupo. Útil cuando hará falta probar, medir y volver a empezar, no para una respuesta o una acción simple. Fuera de un objetivo, espera la aprobación de la persona. Durante un objetivo, confía una parte de él, que empieza enseguida.",

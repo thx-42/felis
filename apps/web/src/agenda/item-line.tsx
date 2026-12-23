@@ -30,15 +30,17 @@ function ItemLine({
           to: at(item.end ?? item.start),
         })
       : kind;
+  const details = [detailed ? what : null, detailed ? status : null].filter(
+    Boolean,
+  );
+  const sub = [...details, ...(item.location ? [item.location] : [])];
   return (
     <button type="button" className="m-ev" onClick={() => onOpen(item)}>
       <time dateTime={item.start}>{at(item.start)}</time>
       <i style={skin({ h: itemHue(item) })} />
       <b className="min-w-0 wrap-anywhere">
         {item.title || kind}
-        {detailed ? (
-          <small>{[what, status].filter(Boolean).join(" · ")}</small>
-        ) : null}
+        {sub.length > 0 ? <small>{sub.join(" · ")}</small> : null}
       </b>
     </button>
   );
