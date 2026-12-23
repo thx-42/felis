@@ -25,7 +25,7 @@ function GoogleOutcome() {
     <p
       role="status"
       className={cn(
-        "m-pan m-stp text-sm",
+        "m-pan m-stcard text-sm",
         google === "connected" ? "text-ok" : "text-danger",
       )}
     >

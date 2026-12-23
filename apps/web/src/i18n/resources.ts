@@ -1,4 +1,5 @@
 import { type Locale, locales } from "@felis/shared";
+import fr_adoption from "./locales/fr/adoption.json" with { type: "json" };
 import fr_agents from "./locales/fr/agents.json" with { type: "json" };
 import fr_artifacts from "./locales/fr/artifacts.json" with { type: "json" };
 import fr_auth from "./locales/fr/auth.json" with { type: "json" };
@@ -70,6 +71,7 @@ const fr = {
   dms: fr_dms,
   gateway: fr_gateway,
   goals: fr_goals,
+  adoption: fr_adoption,
   interfaces: fr_interfaces,
   manage: fr_manage,
   mcp: fr_mcp,

@@ -3,6 +3,7 @@ import { z } from "zod";
 
 export { z } from "zod";
 export * from "./a2ui.ts";
+export * from "./adopt.ts";
 export * from "./agenda.ts";
 export * from "./agent.ts";
 export * from "./agent-change.ts";

@@ -1,0 +1,87 @@
+{
+  "cover": {
+    "title": "Un gato solo para ti",
+    "text": "Lee, ordena, recuerda y responde. Le hablas con normalidad.",
+    "start": "Elegir mi gato"
+  },
+  "choose": {
+    "title": "¿Cuál se parece a ti?",
+    "text": "El color y el nombre se cambian cuando quieras.",
+    "colour": "Color",
+    "colourNumber": "Color {{number}}",
+    "name": "Su nombre",
+    "adopt": "Adoptar a {{name}}",
+    "empty": "Ponle un nombre",
+    "defaultName": "Minou"
+  },
+  "spaces": {
+    "general": "general",
+    "family": {
+      "name": "Familia",
+      "first": "compras",
+      "second": "colegio"
+    },
+    "team": {
+      "name": "Equipo",
+      "first": "proyectos",
+      "second": "clientes"
+    },
+    "follows": "{{name}} va contigo"
+  },
+  "talk": {
+    "today": "Hoy",
+    "label": "Conversación",
+    "step": "Paso {{step}} de 5",
+    "writing": "Escribiendo",
+    "yourName": "Tu nombre",
+    "send": "Enviar",
+    "passkeyName": "Mi dispositivo",
+    "hello": "¡Hola! Soy {{name}}. Soy tuyo: lo que hablemos queda entre nosotros.",
+    "askName": "Y a ti, ¿cómo te llamo?",
+    "nice": "¡Encantado, {{name}}!",
+    "askPasskey": "Para que solo entres tú: tu cara o tu huella, además de tu contraseña.",
+    "protect": "Proteger mi cuenta",
+    "later": "Más tarde",
+    "protected": "Cerrado con llave.",
+    "laterSaid": "De acuerdo. Lo tienes en Ajustes, Seguridad.",
+    "askAi": "Para pensar necesito una IA. ¿Cuál usas ya?",
+    "ai": {
+      "chatgpt": "Con ChatGPT",
+      "claude": "Con Claude",
+      "key": "Tengo una clave de API",
+      "unsure": "No lo sé"
+    },
+    "unsureSaid": "No pasa nada. Si ya tienes una suscripción a ChatGPT, úsala: basta, sin nada que configurar. Si no, crea una cuenta de ChatGPT y vuelve, te espero.",
+    "pasteKey": "Elige tu proveedor y pégala aquí. Va directa a la caja fuerte, nunca la veo.",
+    "linking": "Las conectamos, es un minuto.",
+    "otherAi": "Usar otra IA",
+    "done": "Listo",
+    "thinking": "Ya está, ahora pienso de verdad.",
+    "askHelp": "¿Qué te quito de encima primero?",
+    "help": {
+      "mail": "Mi correo",
+      "papers": "Mis papeles",
+      "trip": "Preparar un viaje",
+      "talk": "Nada, charlemos"
+    },
+    "helpSaid": {
+      "mail": "Lo ordenaré y solo te mostraré lo que importa. Siempre preguntaré antes de enviar. Conectaremos tu buzón justo después.",
+      "papers": "Hazles una foto cuando quieras: leo, archivo y te recuerdo los plazos.",
+      "trip": "Dime dónde y cuándo, comparo trenes y hoteles. Nunca reservo sin tu permiso.",
+      "talk": "Con mucho gusto, también estoy para eso."
+    },
+    "askWho": "¿Quieres organizarte también con otras personas?",
+    "who": {
+      "family": "Con mi familia",
+      "team": "Con mi equipo",
+      "alone": "Solo yo"
+    },
+    "aloneSaid": "Me parece muy bien. Podrás crear un espacio más tarde, con el + de arriba.",
+    "spaceOffer": "Te propongo este espacio. Lo que es entre nosotros nunca va allí.",
+    "createSpace": "Crear el espacio",
+    "notNow": "Ahora no",
+    "spaceReady": "«{{name}}» está listo. Invita a quien quieras.",
+    "notNowSaid": "Ya veremos.",
+    "enter": "Entrar en Felis"
+  }
+}

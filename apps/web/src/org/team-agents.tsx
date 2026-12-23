@@ -247,7 +247,7 @@ export function TeamAgents({ workspaceId }: { workspaceId: string }) {
       ) : null}
       <Loose members={loose.filter((one) => one !== mine)} {...shared} />
       {mine ? (
-        <p className="m-hint2 m-solo">
+        <p className="m-hint2 m-alone">
           {t("team.personal", { name: mine.displayName })}
         </p>
       ) : null}

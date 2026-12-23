@@ -41,14 +41,14 @@ function additionSteps(world: () => World): void {
 
 /** Tranche 26: one's own agent first, then a workspace, a tour and place cards. */
 function welcomeSteps(world: () => World): void {
-  test("slice 26. first agent, one's own, born in a chat", () =>
-    install.createFirstAgent(world(), welcome.nuage));
-  test("slice 26. a workspace offered by the agent, made from its card", () =>
-    welcome.acceptsAWorkspace(world()));
+  test("4. a cat adopted, its AI linked and tested, a space made", () =>
+    install.adoptsACat(world(), "Nuage", "Avec ma famille"));
   test("slice 26. the tour on arrival, to the end", () =>
     welcome.takesTheTour(world()));
   test("slice 26. the tour again, left with Escape", () =>
     welcome.replaysTheTour(world()));
+  test("slice 35. the family's space, renamed", () =>
+    welcome.settlesInMaison(world()));
   test("slice 26. a place card leads to the right settings", () =>
     welcome.opensAPlaceCard(world()));
 }
@@ -190,8 +190,6 @@ describe("slice 1 in a real browser", () => {
   test("1, 3. setup link, account, photo and password", async () => {
     await install.createAccount(world);
   });
-  test("4. tested provider, key in the vault", () =>
-    install.testsAProvider(world));
   welcomeSteps(() => world);
   test("6. the workspace's agent, born in a chat", () =>
     welcome.bornInTheWorkspace(world));

@@ -5674,3 +5674,33 @@ de suite et envoie les changements l’un après l’autre.
 - Réglages d’espace dans `aiSettings` (JSON, sans migration) : style, vérification, pages libres
   (sans elles, `show_html` n’est ni proposé ni accepté), et ce qu’un design suit (une charte écrite
   par l’humain, le style du projet, ou un tirage comme avant).
+
+## D-406 — On adopte son chat, puis il pose cinq questions (2026-12-23)
+
+- Le premier passage (`/welcome`) remplace les pages fournisseur, modèle et naissance : une
+  couverture, le choix du chat (couleur, nom), puis nom, protection, IA, première aide et espace,
+  demandés dans la conversation. La naissance par conversation (D-283) reste pour les agents suivants.
+- `POST /workspaces/:ws/agents/adopt`, dans l’espace personnel seulement : l’agent est complet dès
+  sa création, et son premier message vient du catalogue. Aucun modèle n’est appelé avant que la
+  personne écrive.
+- L’avancement est gardé dans l’onglet (`sessionStorage`) : relier ChatGPT peut recharger la page.
+- La clé d’API passe par le formulaire habituel, jamais par un message (règle 3).
+
+## D-407 — Réglages du code par espace (2026-12-23)
+
+- Table `workspace_code` (JSON validé par zod) : branche, préfixe, mode et répondant de départ. Un
+  choix fait dans une conversation l’emporte ; un répondant dont le compte a disparu rend la main à
+  l’agent. Seul le droit « gérer l’espace » les change.
+
+## D-408 — Rejouer une requête dans les devtools (2026-12-23)
+
+- Une seule étape de modèle, avec la liste d’outils enregistrée mais **sans `execute`** : aucun outil
+  ne tourne. Administrateur d’une nightly et membre du fil seulement ; comptes à clé d’API
+  uniquement ; mêmes plafonds qu’un tour neuf, et la consommation est comptée.
+
+## D-409 — La page d’un agent est une création (2026-12-23)
+
+- `agent_page` lie un agent à une création ordinaire, qu’il désigne avec `my_page` en la créant.
+  Mêmes droits, même cadre isolé, même historique : aucun second système de pages.
+- Ses chiffres (tâches finies, en cours, réponses) sont comptés par felis. Le « temps gagné » de la
+  maquette n’est pas affiché : rien ne permet de le mesurer.

@@ -15,7 +15,7 @@ describe("first run, workspace skipped", () => {
     await world?.close();
   });
 
-  test("account, provider, an agent of one's own, workspace declined", async () => {
+  test("account, a cat adopted for oneself alone", async () => {
     const { page } = world;
     await install.createAccount(world);
     // The Mac app opens "/" with its account already made: that is step 1.
@@ -25,11 +25,8 @@ describe("first run, workspace skipped", () => {
     await shot(page, "mac-profile");
     await button(page, "Continuer").click();
     await page.waitForURL(/\/welcome$/);
-    await shot(page, "mac-providers");
-    await install.testsAProvider(world);
-    await shot(page, "skip-agent");
-    await install.createFirstAgent(world);
-    await button(page, "Pas maintenant").click();
+    await shot(page, "mac-cover");
+    await install.adoptsACat(world, "Minou", "Juste moi");
     // It stays in the talk with the new agent, with one's account at hand.
     await page.waitForURL(/\/w\/[^/]+\/t\//);
     const tour = page.getByRole("dialog", { name: "Visite" });
@@ -37,7 +34,6 @@ describe("first run, workspace skipped", () => {
     await shot(page, "skip-tour");
     await button(tour, "Plus tard").click();
     await gone(tour);
-    await sees(page, "Profil appliqué : Minou (@minou).");
     await page.getByTitle("Réglages", { exact: true }).waitFor();
     await shot(page, "skip-messages");
     await page.goto(new URL("/", page.url()).href);

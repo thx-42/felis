@@ -167,22 +167,22 @@
     color: var(--ink-2);
   }
   /* A card of a settings page that has not become lines yet. */
-  .m-stp {
+  .m-stcard {
     display: flex;
     flex-direction: column;
     gap: 10px;
     text-align: left;
   }
-  .m-stp > .m-row {
+  .m-stcard > .m-row {
     padding: 0;
     min-height: 0;
   }
-  .m-stp > .m-row::before,
-  .m-box .m-stp::before {
+  .m-stcard > .m-row::before,
+  .m-box .m-stcard::before {
     display: none;
   }
-  .m-box > .m-stp,
-  .m-box > :is(li, fieldset) > .m-stp {
+  .m-box > .m-stcard,
+  .m-box > :is(li, fieldset) > .m-stcard {
     width: 100%;
     margin: 0;
     padding: 12px 0;
@@ -190,9 +190,9 @@
     border-radius: 0;
     background: none;
   }
-  .m-box > .m-stp + .m-stp,
+  .m-box > .m-stcard + .m-stcard,
   .m-box > :is(li, fieldset) + :is(li, fieldset),
-  .m-box > .m-stp + .m-row {
+  .m-box > .m-stcard + .m-row {
     border-top: 1px solid var(--line);
   }
   .m-nil {
@@ -403,7 +403,7 @@
   .m-ver .m-flx {
     position: relative;
   }
-  .m-stp .m-row p {
+  .m-stcard .m-row p {
     overflow-wrap: anywhere;
   }
 }

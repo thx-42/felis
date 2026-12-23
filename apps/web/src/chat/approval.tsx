@@ -71,7 +71,11 @@ function DecisionButtons({
           onClick={() => void decide("allow")}
         >
           {t(doubted ? "approval.anyway" : "approval.allow")}
-          {doubted ? null : <kbd className="kbd">{shortcutLabel("↵")}</kbd>}
+          {doubted ? null : (
+            <span className="kbd" aria-hidden="true">
+              {shortcutLabel("↵")}
+            </span>
+          )}
         </button>
       </div>
       {/* A doubt of the guard is judged each time: "always" is not offered. */}

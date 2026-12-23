@@ -91,7 +91,7 @@ export function AgentTalksPage({ workspaceId }: { workspaceId: string }) {
             />
           ))}
           {list.length === 0 ? (
-            <p className="m-hint2 m-solo">{t("talks.empty")}</p>
+            <p className="m-hint2 m-alone">{t("talks.empty")}</p>
           ) : null}
         </section>
       ) : (

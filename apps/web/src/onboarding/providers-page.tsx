@@ -6,7 +6,6 @@ import { Icon } from "../kit/icon.tsx";
 import { LentAccounts } from "../settings/lent-accounts.tsx";
 import { ClaudeSetup } from "../settings/subscription-connection.tsx";
 import { useSubscriptionStatus } from "../settings/subscription-queries.ts";
-import { useSpace } from "../space/queries.ts";
 import { ChatgptConnect } from "./chatgpt-connect.tsx";
 import { ConfiguredProviders } from "./configured-providers.tsx";
 import { OnboardingLayout } from "./onboarding-layout.tsx";
@@ -187,25 +186,6 @@ function ProviderSetup({
         {t("providers.continue")}
       </button>
     </OnboardingLayout>
-  );
-}
-
-/** The first run: before any workspace, in one's own space (D-209). */
-export function FirstProvidersPage() {
-  const navigate = useNavigate();
-  const space = useSpace();
-  if (space === undefined) return null;
-  return (
-    <ProviderSetup
-      workspaceId={space.id}
-      step={2}
-      onContinue={() =>
-        void navigate({
-          to: "/welcome/$workspaceId/agent",
-          params: { workspaceId: space.id },
-        })
-      }
-    />
   );
 }
 

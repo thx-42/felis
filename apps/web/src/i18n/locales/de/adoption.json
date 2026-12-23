@@ -1,0 +1,87 @@
+{
+  "cover": {
+    "title": "Eine Katze nur für dich",
+    "text": "Sie liest, sortiert, erinnert und antwortet. Du redest ganz normal mit ihr.",
+    "start": "Meine Katze aussuchen"
+  },
+  "choose": {
+    "title": "Welche passt zu dir?",
+    "text": "Farbe und Name kannst du jederzeit ändern.",
+    "colour": "Farbe",
+    "colourNumber": "Farbe {{number}}",
+    "name": "Ihr Name",
+    "adopt": "{{name}} adoptieren",
+    "empty": "Gib ihr einen Namen",
+    "defaultName": "Minou"
+  },
+  "spaces": {
+    "general": "allgemein",
+    "family": {
+      "name": "Familie",
+      "first": "einkäufe",
+      "second": "schule"
+    },
+    "team": {
+      "name": "Team",
+      "first": "projekte",
+      "second": "kunden"
+    },
+    "follows": "{{name}} kommt mit"
+  },
+  "talk": {
+    "today": "Heute",
+    "label": "Unterhaltung",
+    "step": "Schritt {{step}} von 5",
+    "writing": "Schreibt",
+    "yourName": "Dein Vorname",
+    "send": "Senden",
+    "passkeyName": "Mein Gerät",
+    "hello": "Hallo! Ich bin {{name}}. Ich gehöre zu dir: Was wir sagen, bleibt unter uns.",
+    "askName": "Und du, wie soll ich dich nennen?",
+    "nice": "Freut mich, {{name}}!",
+    "askPasskey": "Damit nur du hineinkommst: dein Gesicht oder dein Fingerabdruck, zusätzlich zum Passwort.",
+    "protect": "Mein Konto schützen",
+    "later": "Später",
+    "protected": "Gut abgeschlossen.",
+    "laterSaid": "In Ordnung. Du findest es in den Einstellungen unter Sicherheit.",
+    "askAi": "Zum Denken brauche ich eine KI. Welche nutzt du schon?",
+    "ai": {
+      "chatgpt": "Mit ChatGPT",
+      "claude": "Mit Claude",
+      "key": "Ich habe einen API-Schlüssel",
+      "unsure": "Ich weiß nicht"
+    },
+    "unsureSaid": "Kein Problem. Wenn du schon ein ChatGPT-Abo hast, nimm das: Es genügt, ohne Einrichtung. Sonst erstelle ein ChatGPT-Konto und komm zurück, ich warte.",
+    "pasteKey": "Wähle deinen Anbieter und füge ihn hier ein. Er kommt direkt in den Tresor, ich sehe ihn nie.",
+    "linking": "Wir verbinden sie, das dauert eine Minute.",
+    "otherAi": "Andere KI nehmen",
+    "done": "Fertig",
+    "thinking": "So, jetzt denke ich wirklich.",
+    "askHelp": "Was nehme ich dir als Erstes ab?",
+    "help": {
+      "mail": "Meine E-Mails",
+      "papers": "Meine Unterlagen",
+      "trip": "Eine Reise planen",
+      "talk": "Nichts, wir reden"
+    },
+    "helpSaid": {
+      "mail": "Ich sortiere und zeige dir nur, was zählt. Vor dem Senden frage ich immer. Dein Postfach verbinden wir gleich danach.",
+      "papers": "Fotografiere sie, wann du willst: Ich lese, lege ab und erinnere an Fristen.",
+      "trip": "Sag mir wohin und wann, ich vergleiche Züge und Hotels. Ich buche nie ohne dein Ja.",
+      "talk": "Gern, dafür bin ich auch da."
+    },
+    "askWho": "Möchtest du dich auch mit anderen organisieren?",
+    "who": {
+      "family": "Mit meiner Familie",
+      "team": "Mit meinem Team",
+      "alone": "Nur ich"
+    },
+    "aloneSaid": "Passt mir gut. Einen Bereich kannst du später mit dem + oben anlegen.",
+    "spaceOffer": "Diesen Bereich schlage ich vor. Was unter uns ist, kommt nie dorthin.",
+    "createSpace": "Bereich anlegen",
+    "notNow": "Nicht jetzt",
+    "spaceReady": "„{{name}}“ ist bereit. Lade ein, wen du willst.",
+    "notNowSaid": "Das sehen wir später.",
+    "enter": "Felis betreten"
+  }
+}

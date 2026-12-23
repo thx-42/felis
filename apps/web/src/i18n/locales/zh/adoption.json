@@ -1,0 +1,87 @@
+{
+  "cover": {
+    "title": "只属于你的猫",
+    "text": "它会阅读、整理、提醒和回复。你只需正常说话。",
+    "start": "选择我的猫"
+  },
+  "choose": {
+    "title": "哪一只像你？",
+    "text": "颜色和名字随时可以更改。",
+    "colour": "颜色",
+    "colourNumber": "颜色 {{number}}",
+    "name": "它的名字",
+    "adopt": "领养{{name}}",
+    "empty": "给它起个名字",
+    "defaultName": "Minou"
+  },
+  "spaces": {
+    "general": "综合",
+    "family": {
+      "name": "家庭",
+      "first": "购物",
+      "second": "学校"
+    },
+    "team": {
+      "name": "团队",
+      "first": "项目",
+      "second": "客户"
+    },
+    "follows": "{{name}}会跟着你"
+  },
+  "talk": {
+    "today": "今天",
+    "label": "对话",
+    "step": "第 {{step}} 步，共 5 步",
+    "writing": "正在输入",
+    "yourName": "你的名字",
+    "send": "发送",
+    "passkeyName": "我的设备",
+    "hello": "你好！我是{{name}}。我属于你：我们说的话只有我们知道。",
+    "askName": "那你呢，我该怎么称呼你？",
+    "nice": "很高兴认识你，{{name}}！",
+    "askPasskey": "为了只有你能进入：除了密码，还可以用面容或指纹。",
+    "protect": "保护我的账户",
+    "later": "以后再说",
+    "protected": "已经锁好了。",
+    "laterSaid": "好的。你可以在“设置”的“安全”里找到它。",
+    "askAi": "我需要一个 AI 才能思考。你已经在用哪个？",
+    "ai": {
+      "chatgpt": "用 ChatGPT",
+      "claude": "用 Claude",
+      "key": "我有 API 密钥",
+      "unsure": "我不知道"
+    },
+    "unsureSaid": "没关系。如果你已经订阅了 ChatGPT，用它就够了，无需设置。没有的话，注册一个 ChatGPT 账户再回来，我等你。",
+    "pasteKey": "选择你的提供商并粘贴到这里。它会直接进入保险库，我永远看不到。",
+    "linking": "我们来连接，只要一分钟。",
+    "otherAi": "换一个 AI",
+    "done": "完成了",
+    "thinking": "好了，我真的能思考了。",
+    "askHelp": "我先帮你分担什么？",
+    "help": {
+      "mail": "我的邮件",
+      "papers": "我的文件",
+      "trip": "准备旅行",
+      "talk": "没什么，聊聊天"
+    },
+    "helpSaid": {
+      "mail": "我会整理，只给你看重要的。发送之前一定会问你。稍后我们就连接你的邮箱。",
+      "papers": "随时拍照给我：我阅读、归档并提醒你期限。",
+      "trip": "告诉我去哪里、什么时候，我来比较火车和酒店。没有你的同意绝不预订。",
+      "talk": "很乐意，我也是为此而来。"
+    },
+    "askWho": "你也想和别人一起使用吗？",
+    "who": {
+      "family": "和家人",
+      "team": "和团队",
+      "alone": "只有我"
+    },
+    "aloneSaid": "这样很好。以后可以用上方的 + 创建空间。",
+    "spaceOffer": "我建议这个空间。我们之间的内容绝不会出现在那里。",
+    "createSpace": "创建空间",
+    "notNow": "现在不用",
+    "spaceReady": "“{{name}}”已准备好。想邀请谁都可以。",
+    "notNowSaid": "以后再说。",
+    "enter": "进入 Felis"
+  }
+}
