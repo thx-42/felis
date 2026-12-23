@@ -1,6 +1,13 @@
-import { eventRepeatSchema, type SidebarMember } from "@felis/shared";
+import {
+  eventColors,
+  eventReminderSchema,
+  eventRepeatSchema,
+  type SidebarMember,
+} from "@felis/shared";
 import type { ReactNode } from "react";
 import { useTranslation } from "react-i18next";
+import { skin } from "../kit/hue.ts";
+import { cn } from "../lib/cn.ts";
 import { AgentSelect } from "../picker/agent-select.tsx";
 import { Select } from "../ui/select.tsx";
 import { type EventDraft, withStart } from "./event-draft.ts";
@@ -74,6 +81,53 @@ function Who({ draft, agents, onChange }: Props) {
   );
 }
 
+function Color({ draft, onChange }: Omit<Props, "agents">) {
+  const { t } = useTranslation("rooms");
+  return (
+    <fieldset className="m-0 min-w-0 border-0 p-0">
+      <legend className="m-lb">{t("agenda.event.color")}</legend>
+      <div className="m-hub">
+        {eventColors.map((hue) => (
+          <button
+            key={hue}
+            type="button"
+            aria-pressed={draft.color === hue}
+            aria-label={t(`agenda.event.colors.${hue}`)}
+            title={t(`agenda.event.colors.${hue}`)}
+            className={cn(draft.color === hue && "m-on")}
+            style={skin({ h: hue })}
+            onClick={() =>
+              onChange({ ...draft, color: draft.color === hue ? null : hue })
+            }
+          />
+        ))}
+      </div>
+    </fieldset>
+  );
+}
+
+function Reminder({ draft, onChange }: Omit<Props, "agents">) {
+  const { t } = useTranslation("rooms");
+  return (
+    <Field label={t("agenda.event.reminder")}>
+      <Select
+        label={t("agenda.event.reminder")}
+        value={draft.reminder}
+        options={eventReminderSchema.options.map((reminder) => ({
+          id: reminder,
+          label: t(`agenda.event.reminders.${reminder}`),
+        }))}
+        onChange={(reminder) =>
+          onChange({
+            ...draft,
+            reminder: eventReminderSchema.parse(reminder),
+          })
+        }
+      />
+    </Field>
+  );
+}
+
 export function EventFields({ draft, agents, onChange }: Props) {
   const { t } = useTranslation("rooms");
   return (
@@ -103,6 +157,8 @@ export function EventFields({ draft, agents, onChange }: Props) {
       </Field>
       <When draft={draft} onChange={onChange} />
       <Who draft={draft} agents={agents} onChange={onChange} />
+      <Color draft={draft} onChange={onChange} />
+      <Reminder draft={draft} onChange={onChange} />
     </>
   );
 }

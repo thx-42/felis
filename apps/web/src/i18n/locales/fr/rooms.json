@@ -166,7 +166,13 @@
       "delete": "Supprimer",
       "confirmDelete": "Confirmer la suppression",
       "steps": "Étapes",
-      "addStep": "Ajouter une étape"
+      "addStep": "Ajouter une étape",
+      "due": {
+        "title": "Échéance",
+        "label": "Date d’échéance",
+        "clear": "Effacer l’échéance",
+        "overdue": "En retard"
+      }
     },
     "editColumn": {
       "title": "Renommer et décrire",
@@ -377,7 +383,25 @@
       "hint": "À l’heure de début, l’agent reçoit la description comme une demande et te répond dans votre conversation privée.",
       "notMine": "Seul son auteur peut modifier cet événement.",
       "deleteConfirm": "Confirmer la suppression",
-      "deleteSeries": "Supprimer toute la série"
+      "deleteSeries": "Supprimer toute la série",
+      "color": "Couleur",
+      "colors": {
+        "275": "Violet",
+        "305": "Mauve",
+        "345": "Rose",
+        "20": "Rouge",
+        "50": "Orange",
+        "75": "Jaune",
+        "140": "Vert",
+        "200": "Bleu"
+      },
+      "reminder": "Rappel",
+      "reminders": {
+        "none": "Aucun",
+        "min10": "10 minutes avant",
+        "hour1": "1 heure avant",
+        "day1": "1 jour avant"
+      }
     },
     "series": {
       "times": "{{count}}×",

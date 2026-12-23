@@ -17,6 +17,7 @@ import { BoardColumn } from "./board-column.tsx";
 import { boardCollisionDetection } from "./board-dnd.ts";
 import { useBoard } from "./board-queries.ts";
 import { useBoardSearch } from "./board-search.ts";
+import { useWorkspaceTimezone } from "./card-due.tsx";
 import { CardPanel } from "./card-panel.tsx";
 import { MovedToGoals } from "./moved-to-goals.tsx";
 import { TasksFrame } from "./tasks-frame.tsx";
@@ -28,6 +29,7 @@ function Columns({
   board,
   members,
   groups,
+  timezone,
   dnd,
   onOpen,
   onAdd,
@@ -35,6 +37,7 @@ function Columns({
   board: Board;
   members: readonly SidebarMember[];
   groups: readonly OrgGroup[];
+  timezone: string | undefined;
   dnd: Dnd;
   onOpen: (cardId: string) => void;
   onAdd: (columnId: string) => void;
@@ -55,7 +58,7 @@ function Columns({
           {board.columns.map((column) => (
             <BoardColumn
               key={column.id}
-              {...{ board, column, members, groups, onOpen }}
+              {...{ board, column, members, groups, timezone, onOpen }}
               onAdd={() => onAdd(column.id)}
             />
           ))}
@@ -63,7 +66,10 @@ function Columns({
       </div>
       <DragOverlay>
         {dnd.draggedCard ? (
-          <CardGhost card={dnd.draggedCard} members={members} groups={groups} />
+          <CardGhost
+            card={dnd.draggedCard}
+            {...{ members, groups, timezone }}
+          />
         ) : null}
       </DragOverlay>
     </DndContext>
@@ -116,6 +122,7 @@ function Shown({
 }) {
   const members = useSidebar(workspaceId).data?.members ?? [];
   const groups = useOrg(workspaceId).data?.groups ?? [];
+  const timezone = useWorkspaceTimezone(workspaceId);
   const [target, setTarget] = useState<string>();
   const column =
     board.columns.find((one) => one.id === target) ?? board.columns[0];
@@ -135,7 +142,10 @@ function Shown({
           }
         />
       ) : null}
-      <Columns {...{ board, members, groups, dnd, onOpen }} onAdd={setTarget} />
+      <Columns
+        {...{ board, members, groups, timezone, dnd, onOpen }}
+        onAdd={setTarget}
+      />
     </>
   );
 }

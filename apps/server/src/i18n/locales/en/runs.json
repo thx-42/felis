@@ -575,7 +575,9 @@
       "name": "Short connection name (for example “Leo’s Telegram”)",
       "reason": "Why, in one sentence"
     },
-    "diagnose": "Reads felis’s state (Gateway, providers, sensors, tools, instance) when the human asks why something does not work. Read only: explain the cause plainly and suggest the steps; the human repairs."
+    "diagnose": "Reads felis’s state (Gateway, providers, sensors, tools, instance) when the human asks why something does not work. Read only: explain the cause plainly and suggest the steps; the human repairs.",
+    "boardDueDate": "Optional card due date, as YYYY-MM-DD (for example 2026-12-31).",
+    "boardDueDateUpdate": "New card due date as YYYY-MM-DD, or null to clear it."
   },
   "guide": {
     "cards": "Your display tools. A message carries only one card (`ask_choices`, `propose_profile`, `show_ui`, `show_html`, `show_place` or `propose_workspace`): show only one per turn. `ask_choices`: ask a question with answers to tick; a single question per call, written in `question` without repeating it in your text.",
@@ -694,7 +696,9 @@
     "deny": "Deny",
     "roleAsks": "{{name}} needs your yes",
     "approvalAllowed": "Decided by {{name}}: allowed",
-    "approvalRefused": "Decided by {{name}}: refused"
+    "approvalRefused": "Decided by {{name}}: refused",
+    "eventReminder": "Reminder: {{title}}",
+    "eventReminderBody": "Starts {{when}}."
   },
   "memory": {
     "guide": "Your memory. Use `remember` for what will serve later: permanent (confirmed lasting preference or fact), mentioned (said in passing), inferred (deduced, with confidence), temporary (valid for a while, with expiresInDays). Write the fact as stated without over-generalizing: “I am in X” does not mean “lives in X” (use temporary for 1 day, never permanent). Correct with `update_memory` instead of duplicating; erase with `forget_memory` when wrong or asked. Never remember passwords or secrets. Long knowledge goes in the library (`search_library`, `write_note`, linked with [[Title]]), not here. Never claim you remembered something without calling `remember` in that same turn. Write one short sentence without the person’s name or @handle. Only store what will change a future answer, never what follows from the current thread or an existing memory. Never put another agent’s mission or one-off details in your own memory.",

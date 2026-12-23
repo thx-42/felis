@@ -166,7 +166,13 @@
       "delete": "Löschen",
       "confirmDelete": "Löschen bestätigen",
       "steps": "Schritte",
-      "addStep": "Schritt hinzufügen"
+      "addStep": "Schritt hinzufügen",
+      "due": {
+        "title": "Fälligkeitsdatum",
+        "label": "Fälligkeitsdatum",
+        "clear": "Fälligkeitsdatum löschen",
+        "overdue": "Überfällig"
+      }
     },
     "editColumn": {
       "title": "Umbenennen und beschreiben",
@@ -377,7 +383,25 @@
       "hint": "Zum Start wird der Agent nach der Beschreibung gefragt und antwortet dir in deinem privaten Gespräch.",
       "notMine": "Nur wer ihn erstellt hat, darf diesen Termin ändern.",
       "deleteConfirm": "Löschen bestätigen",
-      "deleteSeries": "Ganze Serie löschen"
+      "deleteSeries": "Ganze Serie löschen",
+      "color": "Farbe",
+      "colors": {
+        "275": "Violett",
+        "305": "Malve",
+        "345": "Rosa",
+        "20": "Rot",
+        "50": "Orange",
+        "75": "Gelb",
+        "140": "Grün",
+        "200": "Blau"
+      },
+      "reminder": "Erinnerung",
+      "reminders": {
+        "none": "Keine",
+        "min10": "10 Minuten vorher",
+        "hour1": "1 Stunde vorher",
+        "day1": "1 Tag vorher"
+      }
     },
     "series": {
       "times": "{{count}}×",

@@ -5,7 +5,8 @@ import { isAutomation } from "./range.ts";
 export type Column = { day: Date; items: AgendaItem[] };
 
 /** Two things of the same name wear the same colour, day after day. */
-export const itemHue = (item: AgendaItem) => hueFor(item.title || item.kind);
+export const itemHue = (item: AgendaItem) =>
+  item.color ?? hueFor(item.title || item.kind);
 
 export const itemKey = (item: AgendaItem) =>
   `${item.kind}-${item.ref}-${item.start}`;

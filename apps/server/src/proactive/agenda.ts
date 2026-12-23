@@ -45,7 +45,7 @@ const item = (
   title: string,
   start: Date,
   ref: string | null,
-  rest: Partial<Pick<AgendaItem, "end" | "status">> = {},
+  rest: Partial<Pick<AgendaItem, "end" | "status" | "color">> = {},
 ): AgendaItem => ({
   kind,
   title,
@@ -54,6 +54,7 @@ const item = (
   ref,
   status: rest.status ?? null,
   count: 1,
+  ...(rest.color !== undefined && { color: rest.color }),
 });
 
 function workflowNames(db: Database, ids: string[]) {
@@ -210,6 +211,7 @@ function written(db: Database, workspaceId: string, range: Range) {
   return writtenEvents(db, workspaceId, range).map((event) =>
     item("planned", event.title, event.start, event.id, {
       end: event.end.toISOString(),
+      color: event.color,
     }),
   );
 }

@@ -1,13 +1,20 @@
 import {
+  type EventColor,
   type EventInput,
+  type EventReminder,
   eventInputSchema,
   type PlannedEvent,
 } from "@felis/shared";
 
 /** The form's fields: dates as `datetime-local` writes them, in local time. */
-export type EventDraft = Omit<EventInput, "start" | "end"> & {
+export type EventDraft = Omit<
+  EventInput,
+  "start" | "end" | "color" | "reminder"
+> & {
   start: string;
   end: string;
+  color: EventColor | null;
+  reminder: EventReminder;
 };
 
 const hourMs = 3_600_000;
@@ -33,6 +40,8 @@ export function newDraft(day: Date, now = new Date(), hour = 9): EventDraft {
     start: toLocalInput(start),
     end: toLocalInput(new Date(start.getTime() + hourMs)),
     repeat: "none",
+    color: 275,
+    reminder: "none",
     agentMemberId: "",
   };
 }
@@ -41,6 +50,8 @@ export function draftOf(event: PlannedEvent): EventDraft {
   const { id: _id, mine: _mine, start, end, ...rest } = event;
   return {
     ...rest,
+    color: rest.color ?? null,
+    reminder: rest.reminder ?? "none",
     start: toLocalInput(new Date(start)),
     end: toLocalInput(new Date(end)),
   };

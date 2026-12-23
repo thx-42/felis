@@ -39,6 +39,7 @@ import { createProjectAgents } from "./projects/project-agents.ts";
 import { createCodexPool } from "./providers/codex/pool.ts";
 import { createPricing } from "./providers/pricing.ts";
 import { createAgentNotices } from "./push/agent-notices.ts";
+import { createEventReminders } from "./push/event-reminders.ts";
 import { createPusher } from "./push/pusher.ts";
 import { loadVapid } from "./push/vapid.ts";
 import { moveChiefPowersToTeams } from "./roles/chief-powers.ts";
@@ -134,11 +135,10 @@ try {
     },
   });
   const hooks = createGatewayHooks(logger);
-  const notices = createAgentNotices({
-    db,
-    pusher: createPusher({ db, vapid, logger }),
-    onNotice: hooks.onNotice,
-  });
+  const pusher = createPusher({ db, vapid, logger });
+  const noticeDeps = { db, pusher, onNotice: hooks.onNotice };
+  const notices = createAgentNotices(noticeDeps);
+  const eventReminders = createEventReminders(noticeDeps);
   const { hold, updates } = prepareUpdates({
     db,
     dataDir,
@@ -201,6 +201,7 @@ try {
     runs,
     workflows,
     onPosted: notices.spoke,
+    remindEvent: eventReminders,
     held: hold.held,
   });
   // No temporary thread survives a restart.

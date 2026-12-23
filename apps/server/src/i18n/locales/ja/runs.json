@@ -575,7 +575,9 @@
       "name": "接続の短い名前（例：「レオの Telegram」）",
       "reason": "理由を一文で"
     },
-    "diagnose": "人間が何かが動かない理由を尋ねたときに felis の状態（Gateway、プロバイダー、センサー、ツール、インスタンス）を読む。読み取り専用：原因をわかりやすく説明して手順を提案し、修復は人間が行う。"
+    "diagnose": "人間が何かが動かない理由を尋ねたときに felis の状態（Gateway、プロバイダー、センサー、ツール、インスタンス）を読む。読み取り専用：原因をわかりやすく説明して手順を提案し、修復は人間が行う。",
+    "boardDueDate": "カードの任意の期限（YYYY-MM-DD 形式、例: 2026-12-31）。",
+    "boardDueDateUpdate": "カードの新しい期限（YYYY-MM-DD 形式）。null で削除します。"
   },
   "guide": {
     "cards": "表示用のツールです。1つのメッセージに入るカードは1枚だけです（`ask_choices`、`propose_profile`、`show_ui`、`show_html`、`show_place`、`propose_workspace`）：1ターンに1枚だけ表示してください。`ask_choices`：選択肢にチェックを入れて答えられる質問をします。1回の呼び出しにつき質問は1つだけにし、`question` に書き、本文で繰り返さないでください。",
@@ -694,7 +696,9 @@
     "deny": "拒否",
     "roleAsks": "{{name}} があなたの承認を待っています",
     "approvalAllowed": "{{name}} が決定：許可",
-    "approvalRefused": "{{name}} が決定：拒否"
+    "approvalRefused": "{{name}} が決定：拒否",
+    "eventReminder": "リマインダー：{{title}}",
+    "eventReminderBody": "{{when}} に始まります。"
   },
   "memory": {
     "guide": "あなたの記憶。後で役立つことを `remember` で残します：permanent（確認済みの永続的な好みや事実）、mentioned（軽く触れたこと）、inferred（推測、confidence付き）、temporary（期間限定、expiresInDays付き）。言われた事実をそのまま書き、過度に一般化しないでください。「Xにいる」は「Xに住んでいる」ではありません（1日の temporary を使い、permanent にはしない）。重複追加せず `update_memory` で修正し、誤りや依頼があれば `forget_memory` で消してください。パスワードや秘密は絶対に記録しないでください。長い知識はここではなくライブラリ（`search_library`、`write_note`、[[タイトル]]でリンク）に入れます。同じターンで `remember` を呼ばずに覚えたと言わないでください。名前や @handle を省き短い一文で書きます。今後の回答を変える事実だけを残し、今の会話や既存の記憶から分かることは残さないでください。他エージェントの任務や一時的な詳細を own に入れないでください。",

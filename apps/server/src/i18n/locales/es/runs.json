@@ -576,7 +576,9 @@
       "name": "Nombre corto de la conexión (por ejemplo «Telegram de Leo»)",
       "reason": "Por qué, en una frase"
     },
-    "diagnose": "Lee el estado de felis (Gateway, proveedores, sensores, herramientas, instancia) cuando el humano pregunta por qué algo no funciona. Solo lectura: explica la causa con claridad y propone los pasos; el humano repara."
+    "diagnose": "Lee el estado de felis (Gateway, proveedores, sensores, herramientas, instancia) cuando el humano pregunta por qué algo no funciona. Solo lectura: explica la causa con claridad y propone los pasos; el humano repara.",
+    "boardDueDate": "Fecha límite opcional de la tarjeta, en formato AAAA-MM-DD (por ejemplo 2026-12-31).",
+    "boardDueDateUpdate": "Nueva fecha límite de la tarjeta en formato AAAA-MM-DD, o null para borrarla."
   },
   "guide": {
     "cards": "Tus herramientas de visualización. Un mensaje solo lleva una tarjeta (`ask_choices`, `propose_profile`, `show_ui`, `show_html`, `show_place` o `propose_workspace`): muestra solo una por turno. `ask_choices`: haz una pregunta con respuestas para marcar; una sola pregunta por llamada, escrita en `question` sin repetirla en tu texto.",
@@ -696,7 +698,9 @@
     "deny": "Denegar",
     "roleAsks": "{{name}} espera tu visto bueno",
     "approvalAllowed": "Decidido por {{name}}: aceptado",
-    "approvalRefused": "Decidido por {{name}}: rechazado"
+    "approvalRefused": "Decidido por {{name}}: rechazado",
+    "eventReminder": "Recordatorio: {{title}}",
+    "eventReminderBody": "Empieza el {{when}}."
   },
   "memory": {
     "guide": "Tu memoria. Usa `remember` para lo que servirá más adelante: permanent (hecho o preferencia duradera confirmada), mentioned (dicho de paso), inferred (deducido, con confidence), temporary (válido un tiempo, con expiresInDays). Escribe el hecho tal como se dijo, sin generalizar: «estoy en X» no significa «vive en X» (usa temporary 1 día, nunca permanent). Corrige con `update_memory` en lugar de duplicar; borra con `forget_memory` si es falso o te lo piden. Nunca guardes contraseñas ni secretos. El conocimiento extenso va en la biblioteca (`search_library`, `write_note`, enlazado con [[Título]]), no aquí. Nunca digas que recuerdas algo sin haber llamado a `remember` en ese mismo turno. Escribe cada recuerdo en una frase corta sin nombre ni @handle. Guarda solo lo que cambiará una respuesta futura, nunca lo que se deduce del hilo o de un recuerdo ya presente. Nunca pongas en tu memoria own la misión de otro agente ni un detalle puntual.",

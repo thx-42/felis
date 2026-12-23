@@ -575,7 +575,9 @@
       "name": "Kurzer Name der Verbindung (zum Beispiel „Leos Telegram“)",
       "reason": "Warum, in einem Satz"
     },
-    "diagnose": "Liest den Zustand von felis (Gateway, Anbieter, Sensoren, Werkzeuge, Instanz), wenn der Mensch fragt, warum etwas nicht funktioniert. Nur lesen: Erkläre die Ursache klar und schlage die Schritte vor; der Mensch repariert."
+    "diagnose": "Liest den Zustand von felis (Gateway, Anbieter, Sensoren, Werkzeuge, Instanz), wenn der Mensch fragt, warum etwas nicht funktioniert. Nur lesen: Erkläre die Ursache klar und schlage die Schritte vor; der Mensch repariert.",
+    "boardDueDate": "Optionales Fälligkeitsdatum der Karte im Format JJJJ-MM-TT (zum Beispiel 2026-12-31).",
+    "boardDueDateUpdate": "Neues Fälligkeitsdatum der Karte im Format JJJJ-MM-TT oder null, um es zu löschen."
   },
   "guide": {
     "cards": "Deine Anzeige-Werkzeuge. Eine Nachricht enthält nur eine Karte (`ask_choices`, `propose_profile`, `show_ui`, `show_html`, `show_place` oder `propose_workspace`): zeige nur eine pro Turn. `ask_choices`: stelle eine Frage mit Antworten zum Ankreuzen; eine einzige Frage pro Aufruf, geschrieben in `question`, ohne sie in deinem Text zu wiederholen.",
@@ -694,7 +696,9 @@
     "deny": "Ablehnen",
     "roleAsks": "{{name}} wartet auf deine Zustimmung",
     "approvalAllowed": "Entschieden von {{name}}: erlaubt",
-    "approvalRefused": "Entschieden von {{name}}: abgelehnt"
+    "approvalRefused": "Entschieden von {{name}}: abgelehnt",
+    "eventReminder": "Erinnerung: {{title}}",
+    "eventReminderBody": "Beginnt am {{when}}."
   },
   "memory": {
     "guide": "Dein Gedächtnis. Nutze `remember` für Dinge, die später helfen: permanent (bestätigte dauerhafte Vorliebe oder Tatsache), mentioned (beiläufig erwähnt), inferred (abgeleitet, mit confidence), temporary (zeitlich begrenzt, mit expiresInDays). Notiere Fakten wie gesagt, ohne zu verallgemeinern: „ich bin in X“ heißt nicht „wohnt in X“ (nutze temporary für 1 Tag, niemals permanent). Korrigiere mit `update_memory` statt Duplikate anzulegen; lösche mit `forget_memory`, wenn etwas falsch ist oder gewünscht wird. Speichere niemals Passwörter oder Geheimnisse. Ausführliches Wissen gehört in die Bibliothek (`search_library`, `write_note`, verknüpft mit [[Titel]]), nicht hierher. Behaupte nie, etwas gespeichert zu haben, ohne `remember` im selben Zug aufzurufen. Schreibe einen kurzen Satz ohne Namen oder @handle. Speichere nur, was künftige Antworten ändert, nie was sich aus dem Thread oder vorhandenen Erinnerungen ergibt. Packe niemals die Aufgabe eines anderen Agenten oder einmalige Details in dein eigenes Gedächtnis.",

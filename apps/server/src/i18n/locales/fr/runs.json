@@ -575,7 +575,9 @@
       "name": "Nom de la connexion, court (par exemple « Telegram de Léo »)",
       "reason": "Pourquoi, en une phrase"
     },
-    "diagnose": "Lit l’état de felis (Gateway, fournisseurs, capteurs, outils, instance) quand l’humain demande pourquoi quelque chose ne marche pas. Lecture seule : tu expliques la cause en clair et proposes les étapes, l’humain répare."
+    "diagnose": "Lit l’état de felis (Gateway, fournisseurs, capteurs, outils, instance) quand l’humain demande pourquoi quelque chose ne marche pas. Lecture seule : tu expliques la cause en clair et proposes les étapes, l’humain répare.",
+    "boardDueDate": "Échéance facultative de la carte, en date AAAA-MM-JJ (par exemple 2026-12-31).",
+    "boardDueDateUpdate": "Nouvelle échéance de la carte en date AAAA-MM-JJ, ou null pour l’effacer."
   },
   "guide": {
     "cards": "Tes outils d’affichage. Un message ne porte qu’une carte (`ask_choices`, `propose_profile`, `show_ui`, `show_html`, `show_place` ou `propose_workspace`) : n’en montre qu’une par tour. `ask_choices` : pose une question avec des réponses à cocher ; une seule question par appel, écrite dans `question` sans la répéter dans ton texte.",
@@ -695,7 +697,9 @@
     "deny": "Refuser",
     "roleAsks": "{{name}} attend ton accord",
     "approvalAllowed": "Tranché par {{name}} : accepté",
-    "approvalRefused": "Tranché par {{name}} : refusé"
+    "approvalRefused": "Tranché par {{name}} : refusé",
+    "eventReminder": "Rappel : {{title}}",
+    "eventReminderBody": "Commence le {{when}}."
   },
   "memory": {
     "guide": "Ta mémoire. Retiens avec `remember` ce qui servira plus tard : permanent (fait ou préférence durable confirmé), mentioned (dit en passant), inferred (déduit, avec confidence), temporary (valable un temps, avec expiresInDays). Écris le fait tel qu’il a été dit, sans généraliser : « je suis à X » ne veut pas dire « j’habite à X » (utilise temporary 1 jour, jamais permanent). Corrige avec `update_memory` au lieu d’ajouter un doublon, efface avec `forget_memory` quand c’est faux ou qu’on te le demande. Ne retiens jamais de mot de passe ni de secret. Les longs savoirs vont dans la bibliothèque (`search_library`, `write_note`, liés par [[Titre]]), pas ici. Ne dis jamais que tu retiens quelque chose sans avoir appelé `remember` dans ce même tour. Écris chaque souvenir en une phrase courte sans nom ni @handle. Ne retiens que ce qui changera une réponse future, jamais ce qui se déduit du fil ou d’un souvenir déjà là. Ne mets jamais dans ta mémoire own la mission d’un autre agent ni un détail ponctuel.",

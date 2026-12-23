@@ -17,7 +17,14 @@ export const schedule = sqliteTable(
       .notNull()
       .references(() => workspace.id, { onDelete: "cascade" }),
     kind: text("kind", {
-      enum: ["workflow", "heartbeat", "wakeup", "event", "card"],
+      enum: [
+        "workflow",
+        "heartbeat",
+        "wakeup",
+        "event",
+        "event_reminder",
+        "card",
+      ],
     }).notNull(),
     /** The workflow id, the agent's member id, or the planned event's id. */
     refId: text("ref_id").notNull(),
@@ -56,6 +63,12 @@ export const plannedEvent = sqliteTable(
     repeat: text("repeat", {
       enum: ["none", "daily", "weekdays", "weekly", "monthly"],
     }).notNull(),
+    /** Its chosen hue, among `eventColors`; null keeps the default one. */
+    colorHue: integer("color_hue"),
+    /** When to warn its humans before it starts; null reads as none. */
+    reminder: text("reminder", {
+      enum: ["none", "min10", "hour1", "day1"],
+    }),
     agentMemberId: text("agent_member_id").notNull(),
     /** The human who wrote it: the agent answers in their conversation. */
     createdByMemberId: text("created_by_member_id").notNull(),

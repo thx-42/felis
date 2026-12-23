@@ -575,7 +575,9 @@
       "name": "连接的简短名称（例如“Leo 的 Telegram”）",
       "reason": "原因，一句话"
     },
-    "diagnose": "当人类询问为什么某样东西不工作时，读取 felis 的状态（Gateway、提供商、传感器、工具、实例）。只读：用简单的话解释原因并提出步骤，由人类修复。"
+    "diagnose": "当人类询问为什么某样东西不工作时，读取 felis 的状态（Gateway、提供商、传感器、工具、实例）。只读：用简单的话解释原因并提出步骤，由人类修复。",
+    "boardDueDate": "卡片可选的截止日期，格式为 YYYY-MM-DD（例如 2026-12-31）。",
+    "boardDueDateUpdate": "卡片新的截止日期，格式为 YYYY-MM-DD；传 null 可清除。"
   },
   "guide": {
     "cards": "你的展示工具。一条消息只能携带一张卡片（`ask_choices`、`propose_profile`、`show_ui`、`show_html`、`show_place` 或 `propose_workspace`）：每轮只展示一张。`ask_choices`：提出一个带有可勾选答案的问题；每次调用只问一个问题，写在 `question` 中，不要在正文中重复。",
@@ -694,7 +696,9 @@
     "deny": "拒绝",
     "roleAsks": "{{name}} 正在等待你的同意",
     "approvalAllowed": "由 {{name}} 决定：已允许",
-    "approvalRefused": "由 {{name}} 决定：已拒绝"
+    "approvalRefused": "由 {{name}} 决定：已拒绝",
+    "eventReminder": "提醒：{{title}}",
+    "eventReminderBody": "{{when}} 开始。"
   },
   "memory": {
     "guide": "你的记忆。用 `remember` 记录以后有用的内容：permanent（已确认的持久偏好或事实）、mentioned（顺带提及）、inferred（推断，带 confidence）、temporary（临时有效，带 expiresInDays）。按原话记录，不要过度推断：“我在 X”不等于“住在 X”（用 1 天的 temporary，绝不用 permanent）。用 `update_memory` 更正而不是重复添加；有误或被要求时用 `forget_memory` 删除。绝不要记住密码或机密。长期知识放入知识库（`search_library`、`write_note`，用 [[标题]] 链接），不要放这里。本轮未调用 `remember` 时绝不要声称已记住。每条记忆用一句简短的话，不含姓名或 @handle。只记会影响未来回答的内容，不记当前对话或已有记忆可推出的内容。绝不要把其他智能体的任务或一次性细节写入 own 记忆。",

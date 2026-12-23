@@ -18,6 +18,7 @@ import {
 import { CardActivity } from "./card-activity.tsx";
 import { CardAssignees } from "./card-assignees.tsx";
 import { CardDescription } from "./card-description.tsx";
+import { CardDue, useWorkspaceTimezone } from "./card-due.tsx";
 import { CardEnd, CommentForm } from "./card-panel-footer.tsx";
 
 /** The card's name, written over on the spot. */
@@ -109,6 +110,7 @@ function Content({
   const board = useBoard(workspaceId, card.boardId).data;
   const members = useSidebar(workspaceId).data?.members ?? [];
   const groups = useOrg(workspaceId).data?.groups ?? [];
+  const timezone = useWorkspaceTimezone(workspaceId);
   const update = (body: UpdateCard) =>
     change.mutate({ kind: "update", cardId: card.id, body });
   return (
@@ -131,6 +133,12 @@ function Content({
         description={card.description}
         onChange={(description) => update({ description })}
         onDraft={onDraft}
+      />
+      <CardDue
+        dueDate={card.dueDate ?? null}
+        timezone={timezone}
+        disabled={change.isPending}
+        onChange={(dueDate) => update({ dueDate })}
       />
       <CardAssignees
         {...{ members, groups }}

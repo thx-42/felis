@@ -11,6 +11,7 @@ import { MemberAvatar } from "../avatar/member-avatar.tsx";
 import { Icon } from "../kit/icon.tsx";
 import { cn } from "../lib/cn.ts";
 import "../org/org-tree.css";
+import { formatDueDate, isOverdue } from "./card-due.tsx";
 
 export const keyOf = (assignee: CardAssignee) =>
   assignee.kind === "member"
@@ -20,6 +21,7 @@ export const keyOf = (assignee: CardAssignee) =>
 type People = {
   members: readonly SidebarMember[];
   groups: readonly OrgGroup[];
+  timezone?: string | undefined;
 };
 
 /** A face, or a team's name after its colour. */
@@ -48,10 +50,17 @@ function Assignee({
   ) : null;
 }
 
-function CardBody({ card, members, groups }: People & { card: BoardCard }) {
-  const { t } = useTranslation("rooms");
-  const { checklist, comments, assignees } = card;
-  const bare = checklist.total === 0 && comments === 0 && !assignees.length;
+function CardBody({
+  card,
+  members,
+  groups,
+  timezone,
+}: People & { card: BoardCard }) {
+  const { t, i18n } = useTranslation("rooms");
+  const { checklist, comments, assignees, dueDate } = card;
+  const bare =
+    checklist.total === 0 && comments === 0 && !assignees.length && !dueDate;
+  const overdue = dueDate ? isOverdue(dueDate, timezone) : false;
   return (
     <>
       <b className="font-semibold [overflow-wrap:anywhere]">{card.title}</b>
@@ -75,6 +84,18 @@ function CardBody({ card, members, groups }: People & { card: BoardCard }) {
               {comments}
             </span>
           ) : null}
+          {dueDate ? (
+            <span
+              title={overdue ? t("board.card.due.overdue") : undefined}
+              className={cn(
+                "inline-flex items-center gap-1.5",
+                overdue && "text-danger",
+              )}
+            >
+              <Icon name="cal" />
+              {formatDueDate(dueDate, i18n.language)}
+            </span>
+          ) : null}
           <span className="m-gr" />
           {assignees.map((assignee) => (
             <Assignee
@@ -93,8 +114,12 @@ export function BoardCardTile({
   card,
   members,
   groups,
+  timezone,
   onOpen,
-}: People & { card: BoardCard; onOpen: (cardId: string) => void }) {
+}: People & {
+  card: BoardCard;
+  onOpen: (cardId: string) => void;
+}) {
   const { t } = useTranslation("rooms");
   const sortable = useSortable({ id: card.id });
   return (
@@ -114,7 +139,7 @@ export function BoardCardTile({
         sortable.isDragging && "opacity-50",
       )}
     >
-      <CardBody {...{ card, members, groups }} />
+      <CardBody {...{ card, members, groups, timezone }} />
     </button>
   );
 }

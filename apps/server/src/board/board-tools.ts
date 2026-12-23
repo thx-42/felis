@@ -26,7 +26,8 @@ import {
   deleteCard,
   updateCard,
 } from "./board-cards.ts";
-import { readBoard, readCard } from "./board-read.ts";
+import { readBoard } from "./board-read.ts";
+import { detailOf } from "./board-tool-card.ts";
 import {
   commentCardInput,
   createCardInput,
@@ -77,19 +78,6 @@ const actions: Record<string, AgentAction> = {
   delete_card: "board.write",
 };
 
-function detailOf(where: Ready, id: string): CardDetail {
-  try {
-    return readCard(where.db, where.workspaceId, id);
-  } catch (error) {
-    if (error instanceof AppError && error.code === "NOT_FOUND") {
-      throw new AppError("NOT_FOUND", "runs:model.board.noCard", {
-        params: { id },
-      });
-    }
-    throw error;
-  }
-}
-
 function listBoard(where: Ready, raw: unknown): Answer {
   const { archived, board } = listBoardInput(where.locale).parse(raw);
   const only = archived ?? false;
@@ -111,6 +99,7 @@ function listBoard(where: Ready, raw: unknown): Answer {
       .map((card) => ({
         id: card.id,
         title: card.title,
+        dueDate: card.dueDate ?? null,
         assignees: card.assignees.map((assignee) =>
           assigneeLabel(where.db, assignee),
         ),
@@ -137,6 +126,7 @@ function readOne(where: Ready, raw: unknown): Answer {
       board: boardNameOf(where.db, where.workspaceId, card.boardId),
       column,
       description: card.description,
+      dueDate: card.dueDate ?? null,
       assignees: card.assignees.map((assignee) =>
         assigneeLabel(where.db, assignee),
       ),
@@ -167,6 +157,7 @@ function createOne(where: Ready, raw: unknown): Written {
     ...(input.description !== undefined && {
       description: input.description,
     }),
+    ...(input.dueDate !== undefined && { dueDate: input.dueDate }),
     assignees,
   });
   return {
@@ -220,6 +211,7 @@ function updateOne(where: Ready, raw: unknown): Written {
       ...(input.description !== undefined && {
         description: input.description,
       }),
+      ...(input.dueDate !== undefined && { dueDate: input.dueDate }),
       ...(assignees !== undefined && { assignees }),
       ...(move !== undefined && { move }),
       ...(input.archived !== undefined && { archived: input.archived }),

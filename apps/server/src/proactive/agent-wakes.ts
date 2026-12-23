@@ -13,7 +13,7 @@ import { translate } from "../i18n/i18n.ts";
 import { workspaceLocale } from "../i18n/workspace-locale.ts";
 import { bossOf, reachOf } from "../org/org-store.ts";
 import { runOutcome } from "../runs/outcome.ts";
-import { eventStarts } from "./event-wake.ts";
+import { eventReminds, eventStarts } from "./event-wake.ts";
 import { hiddenAsk } from "./hidden-ask.ts";
 import { hiddenThread } from "./hidden-thread.ts";
 import { nothing } from "./nodes/agent-node.ts";
@@ -29,6 +29,8 @@ export type WakeDeps = {
   };
   /** Tells the browsers of the workspace something changed. */
   notify: (workspaceId: string) => void;
+  /** Tells who wrote an event, before it starts. */
+  remindEvent?: (eventId: string, startAt: Date) => Promise<void>;
   /** An agent posted where a human reads it: a notification may follow. */
   onPosted?: ((threadId: string, agentMemberId: string) => void) | undefined;
 };
@@ -205,7 +207,13 @@ async function wakeup(deps: WakeDeps, due: DueSchedule): Promise<void> {
   deps.notify(due.workspaceId);
 }
 
-const wakers = { heartbeat, wakeup, event: eventStarts, card: cardWake };
+const wakers = {
+  heartbeat,
+  wakeup,
+  event: eventStarts,
+  event_reminder: eventReminds,
+  card: cardWake,
+};
 
 /** Heartbeats, reminders and events, run without holding the scheduler back. */
 export function createWakes(deps: WakeDeps) {

@@ -21,6 +21,7 @@ export function BoardColumn({
   column,
   members,
   groups,
+  timezone,
   onOpen,
   onAdd,
 }: {
@@ -28,6 +29,7 @@ export function BoardColumn({
   column: ColumnData;
   members: readonly SidebarMember[];
   groups: readonly OrgGroup[];
+  timezone: string | undefined;
   onOpen: (cardId: string) => void;
   onAdd: () => void;
 }) {
@@ -69,7 +71,10 @@ export function BoardColumn({
         strategy={verticalListSortingStrategy}
       >
         {cards.map((card) => (
-          <BoardCardTile key={card.id} {...{ card, members, groups, onOpen }} />
+          <BoardCardTile
+            key={card.id}
+            {...{ card, members, groups, timezone, onOpen }}
+          />
         ))}
       </SortableContext>
     </div>

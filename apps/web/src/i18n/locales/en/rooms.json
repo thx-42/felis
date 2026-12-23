@@ -166,7 +166,13 @@
       "delete": "Delete",
       "confirmDelete": "Confirm deletion",
       "steps": "Steps",
-      "addStep": "Add a step"
+      "addStep": "Add a step",
+      "due": {
+        "title": "Due date",
+        "label": "Due date",
+        "clear": "Clear due date",
+        "overdue": "Overdue"
+      }
     },
     "editColumn": {
       "title": "Rename and describe",
@@ -377,7 +383,25 @@
       "hint": "When it starts, the agent is asked the description and answers you in your private conversation.",
       "notMine": "Only its author may change this event.",
       "deleteConfirm": "Confirm deletion",
-      "deleteSeries": "Delete the whole series"
+      "deleteSeries": "Delete the whole series",
+      "color": "Color",
+      "colors": {
+        "275": "Purple",
+        "305": "Mauve",
+        "345": "Pink",
+        "20": "Red",
+        "50": "Orange",
+        "75": "Yellow",
+        "140": "Green",
+        "200": "Blue"
+      },
+      "reminder": "Reminder",
+      "reminders": {
+        "none": "None",
+        "min10": "10 minutes before",
+        "hour1": "1 hour before",
+        "day1": "1 day before"
+      }
     },
     "series": {
       "times": "{{count}}×",

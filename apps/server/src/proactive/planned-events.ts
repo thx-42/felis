@@ -1,4 +1,8 @@
-import type { EventInput, EventRepeat } from "@felis/shared";
+import {
+  type EventInput,
+  type EventRepeat,
+  eventReminderOffsets,
+} from "@felis/shared";
 import { and, asc, eq, isNull } from "drizzle-orm";
 import type { Database } from "../db/database.ts";
 import { newId } from "../db/id.ts";
@@ -35,7 +39,7 @@ export function cronOf(
   return `${clock} ${part("day")} * *`;
 }
 
-/** When it next starts from `now` on; undefined once a single one is past. */
+/** The first start still ahead of `now`, repeat or single. */
 function nextStart(
   row: EventRow,
   cron: string | null,
@@ -46,9 +50,62 @@ function nextStart(
   return cron ? nextCronTime(cron, timezone, now) : undefined;
 }
 
-/** Puts the event's next start on the schedule, in place of the former one. */
+/**
+ * The first occurrence whose reminder still lies ahead of `now`. Repeating
+ * events use the workspace clock through their cron; a single one is fixed.
+ */
+function nextReminderStart(
+  row: EventRow,
+  cron: string | null,
+  timezone: string,
+  now: Date,
+  offset: number,
+): Date | undefined {
+  if (cron === null) {
+    return row.startsAt.getTime() - offset > now.getTime()
+      ? row.startsAt
+      : undefined;
+  }
+  const threshold = new Date(now.getTime() + offset);
+  if (row.startsAt > threshold) return row.startsAt;
+  return nextCronTime(cron, timezone, threshold);
+}
+
+/** Puts the event's next reminder on the same schedule as its start. */
+function scheduleReminder(
+  db: Database,
+  row: EventRow,
+  cron: string | null,
+  timezone: string,
+  now: Date,
+): void {
+  const offset = eventReminderOffsets[row.reminder ?? "none"];
+  if (offset <= 0) return;
+  const start = nextReminderStart(row, cron, timezone, now, offset);
+  if (!start) return;
+  db.insert(schedule)
+    .values({
+      id: newId(),
+      workspaceId: row.workspaceId,
+      kind: "event_reminder",
+      refId: row.id,
+      cron,
+      timezone,
+      payload: { offsetMs: String(offset) },
+      nextAt: new Date(start.getTime() - offset),
+      createdAt: now,
+    })
+    .run();
+}
+
+function clearSchedules(db: Database, eventId: string): void {
+  removeSchedules(db, { kind: "event", refId: eventId });
+  removeSchedules(db, { kind: "event_reminder", refId: eventId });
+}
+
+/** Puts the event's next start and reminder on the schedule, in place of the former ones. */
 function reschedule(db: Database, row: EventRow, now: Date): void {
-  removeSchedules(db, { kind: "event", refId: row.id });
+  clearSchedules(db, row.id);
   const timezone = workspaceTimezone(db, row.workspaceId);
   const cron = cronOf(row.repeat, row.startsAt, timezone);
   const nextAt = nextStart(row, cron, timezone, now);
@@ -65,6 +122,7 @@ function reschedule(db: Database, row: EventRow, now: Date): void {
       createdAt: now,
     })
     .run();
+  scheduleReminder(db, row, cron, timezone, now);
 }
 
 function valuesOf(db: Database, author: Author, input: EventInput) {
@@ -96,6 +154,8 @@ function valuesOf(db: Database, author: Author, input: EventInput) {
     startsAt: new Date(input.start),
     endsAt: new Date(input.end),
     repeat: input.repeat,
+    colorHue: input.color ?? null,
+    reminder: input.reminder ?? "none",
     agentMemberId: input.agentMemberId,
   };
 }
@@ -146,7 +206,7 @@ export function updateEvent(
 }
 
 export function deleteEvent(db: Database, id: string): void {
-  removeSchedules(db, { kind: "event", refId: id });
+  clearSchedules(db, id);
   db.delete(plannedEvent).where(eq(plannedEvent.id, id)).run();
 }
 

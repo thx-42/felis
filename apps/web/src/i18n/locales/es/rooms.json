@@ -166,7 +166,13 @@
       "delete": "Eliminar",
       "confirmDelete": "Confirmar eliminación",
       "steps": "Pasos",
-      "addStep": "Añadir un paso"
+      "addStep": "Añadir un paso",
+      "due": {
+        "title": "Fecha límite",
+        "label": "Fecha límite",
+        "clear": "Borrar la fecha límite",
+        "overdue": "Atrasada"
+      }
     },
     "editColumn": {
       "title": "Cambiar nombre y descripción",
@@ -377,7 +383,25 @@
       "hint": "Cuando empieza, se le pide al agente la descripción y te responde en tu conversación privada.",
       "notMine": "Solo su autor puede cambiar este evento.",
       "deleteConfirm": "Confirmar la eliminación",
-      "deleteSeries": "Eliminar toda la serie"
+      "deleteSeries": "Eliminar toda la serie",
+      "color": "Color",
+      "colors": {
+        "275": "Violeta",
+        "305": "Malva",
+        "345": "Rosa",
+        "20": "Rojo",
+        "50": "Naranja",
+        "75": "Amarillo",
+        "140": "Verde",
+        "200": "Azul"
+      },
+      "reminder": "Recordatorio",
+      "reminders": {
+        "none": "Ninguno",
+        "min10": "10 minutos antes",
+        "hour1": "1 hora antes",
+        "day1": "1 día antes"
+      }
     },
     "series": {
       "times": "{{count}}×",
