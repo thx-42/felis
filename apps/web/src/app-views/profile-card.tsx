@@ -112,7 +112,7 @@ function Identity({
       {status === undefined ? null : (
         <p className="t2 flex items-center gap-2 text-sm">
           <span aria-hidden="true" className={cn("dot", dotClass[status])} />
-          {label(status)}
+          {[label(status), member.statusNote].filter(Boolean).join(" · ")}
         </p>
       )}
       <PersonalNote member={member} onClose={onClose} />

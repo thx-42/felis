@@ -83,7 +83,13 @@ export async function workspaceStatuses(
       if (!file || !providers.has(`${row.home} ${file.header.provider}`)) {
         return [row.id, "offline"];
       }
-      return [row.id, activity(deps, workspaceId, row.id, runs)];
+      const { statusShown = "auto" } = file.header;
+      return [
+        row.id,
+        statusShown === "auto"
+          ? activity(deps, workspaceId, row.id, runs)
+          : statusShown,
+      ];
     }),
   );
   return Object.fromEntries(entries);

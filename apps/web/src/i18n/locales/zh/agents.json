@@ -179,5 +179,22 @@
     "empty": "回收站是空的。",
     "deletedOn": "删除于 {{date}}",
     "restore": "恢复"
+  },
+  "memoryRoom": {
+    "label": "分配空间",
+    "hint": "它始终放在眼前的内容。",
+    "small": "小",
+    "medium": "中",
+    "large": "大"
+  },
+  "presence": {
+    "title": "在线状态",
+    "status": "状态",
+    "hint": "其他人看到的内容。无论如何它都会回复。",
+    "auto": "自动",
+    "online": "可用",
+    "dnd": "请勿打扰",
+    "note": "留言",
+    "notePlaceholder": "正在整理发票"
   }
 }

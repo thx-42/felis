@@ -16,6 +16,9 @@ test("builds a PUT body that satisfies updateAgentSchema", () => {
     idleReview: "active",
     initiativeWhen: null,
     quietNights: false,
+    memoryRoom: "medium" as const,
+    statusShown: "auto" as const,
+    statusNote: "",
     body: "Tu es Miso.",
     appearance,
   });
@@ -38,6 +41,9 @@ test("rejects an empty name", () => {
     idleReview: "active",
     initiativeWhen: null,
     quietNights: false,
+    memoryRoom: "medium" as const,
+    statusShown: "auto" as const,
+    statusNote: "",
     body: "",
     appearance,
   });
@@ -56,6 +62,9 @@ test("keeps the description to one line", () => {
     idleReview: "active",
     initiativeWhen: null,
     quietNights: false,
+    memoryRoom: "medium" as const,
+    statusShown: "auto" as const,
+    statusNote: "",
     body: "",
     appearance,
   });
@@ -72,6 +81,9 @@ test("sends the effort, and its cap only in auto", () => {
     idleReview: "discreet" as const,
     initiativeWhen: null,
     quietNights: false,
+    memoryRoom: "medium" as const,
+    statusShown: "auto" as const,
+    statusNote: "",
     body: "",
     appearance,
   };

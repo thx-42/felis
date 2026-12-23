@@ -1,11 +1,14 @@
 import { z } from "zod";
 import {
   agentFileSchema,
+  agentStatusSchema,
   agentTaglineSchema,
   agentTitleSchema,
   effortSchema,
   fixedEffortSchema,
   handleSchema,
+  memoryRoomSchema,
+  statusNoteSchema,
 } from "./agent.ts";
 import { agentAppearanceSchema } from "./appearance.ts";
 import { gatewayNetworks } from "./gateway.ts";
@@ -41,6 +44,9 @@ export const updateAgentSchema = z.strictObject({
   /** Null: any quiet time. Left out, these two stay as they are. */
   initiativeWhen: initiativeWhenSchema.nullable().optional(),
   quietNights: z.boolean().optional(),
+  memoryRoom: memoryRoomSchema.optional(),
+  statusShown: agentStatusSchema.optional(),
+  statusNote: statusNoteSchema.optional(),
   body: z.string().max(20000),
 });
 
@@ -169,6 +175,8 @@ export const sidebarMemberSchema = z.object({
   appearance: agentAppearanceSchema.optional(),
   title: z.string().optional(),
   description: z.string().optional(),
+  /** The line a human wrote beside an agent's status. */
+  statusNote: z.string().optional(),
   nascent: z.boolean().optional(),
   /** A deleted agent: its messages still need its name and face (D-240). */
   retired: z.literal(true).optional(),

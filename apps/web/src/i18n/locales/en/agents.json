@@ -181,5 +181,22 @@
     "empty": "The trash is empty.",
     "deletedOn": "Deleted on {{date}}",
     "restore": "Bring back"
+  },
+  "memoryRoom": {
+    "label": "Room given",
+    "hint": "What it always keeps in sight.",
+    "small": "Small",
+    "medium": "Medium",
+    "large": "Large"
+  },
+  "presence": {
+    "title": "Its presence",
+    "status": "Status",
+    "hint": "What others see. It answers in any case.",
+    "auto": "Automatic",
+    "online": "Available",
+    "dnd": "Do not disturb",
+    "note": "Message",
+    "notePlaceholder": "Filing the invoices"
   }
 }

@@ -183,5 +183,22 @@
     "empty": "Rien dans la corbeille.",
     "deletedOn": "Supprimé le {{date}}",
     "restore": "Reprendre"
+  },
+  "memoryRoom": {
+    "label": "Place accordée",
+    "hint": "Ce qu’il garde toujours sous les yeux.",
+    "small": "Petite",
+    "medium": "Moyenne",
+    "large": "Grande"
+  },
+  "presence": {
+    "title": "Sa présence",
+    "status": "Statut",
+    "hint": "Ce que les autres voient. Il répond dans tous les cas.",
+    "auto": "Automatique",
+    "online": "Disponible",
+    "dnd": "Ne pas déranger",
+    "note": "Message",
+    "notePlaceholder": "Je classe les factures"
   }
 }

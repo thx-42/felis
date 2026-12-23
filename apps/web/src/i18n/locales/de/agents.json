@@ -181,5 +181,22 @@
     "empty": "Der Papierkorb ist leer.",
     "deletedOn": "Gelöscht am {{date}}",
     "restore": "Zurückholen"
+  },
+  "memoryRoom": {
+    "label": "Gewährter Platz",
+    "hint": "Was er immer im Blick behält.",
+    "small": "Klein",
+    "medium": "Mittel",
+    "large": "Groß"
+  },
+  "presence": {
+    "title": "Seine Präsenz",
+    "status": "Status",
+    "hint": "Was andere sehen. Er antwortet in jedem Fall.",
+    "auto": "Automatisch",
+    "online": "Verfügbar",
+    "dnd": "Nicht stören",
+    "note": "Nachricht",
+    "notePlaceholder": "Ich sortiere die Rechnungen"
   }
 }

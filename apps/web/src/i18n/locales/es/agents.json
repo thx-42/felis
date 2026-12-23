@@ -185,5 +185,22 @@
     "empty": "La papelera está vacía.",
     "deletedOn": "Eliminado el {{date}}",
     "restore": "Recuperar"
+  },
+  "memoryRoom": {
+    "label": "Espacio concedido",
+    "hint": "Lo que tiene siempre a la vista.",
+    "small": "Pequeño",
+    "medium": "Mediano",
+    "large": "Grande"
+  },
+  "presence": {
+    "title": "Su presencia",
+    "status": "Estado",
+    "hint": "Lo que ven los demás. Responde en cualquier caso.",
+    "auto": "Automático",
+    "online": "Disponible",
+    "dnd": "No molestar",
+    "note": "Mensaje",
+    "notePlaceholder": "Ordeno las facturas"
   }
 }

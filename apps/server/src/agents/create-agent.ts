@@ -193,6 +193,9 @@ function updatedFile(current: AgentFile, input: UpdateAgent): AgentFile {
     idleReview: prevIdleReview,
     initiativeWhen: prevWhen,
     quietNights: prevNights,
+    memoryRoom: prevRoom,
+    statusShown: prevShown,
+    statusNote: prevNote,
     ...header
   } = current.header;
   const nextIdleReview =
@@ -200,11 +203,17 @@ function updatedFile(current: AgentFile, input: UpdateAgent): AgentFile {
   const when =
     input.initiativeWhen === undefined ? prevWhen : input.initiativeWhen;
   const nights = input.quietNights ?? prevNights;
+  const room = input.memoryRoom ?? prevRoom;
+  const shown = input.statusShown ?? prevShown;
+  const note = input.statusNote ?? prevNote;
   return {
     header: {
       ...header,
       ...(when && { initiativeWhen: when }),
       ...(nights && { quietNights: true as const }),
+      ...(room && room !== "medium" && { memoryRoom: room }),
+      ...(shown && shown !== "auto" && { statusShown: shown }),
+      ...(note && { statusNote: note }),
       ...(input.title ? { title: input.title } : {}),
       ...(input.effort ? { effort: input.effort } : {}),
       ...(input.effort === "auto" && input.effortMax

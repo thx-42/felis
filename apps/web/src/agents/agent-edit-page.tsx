@@ -11,10 +11,7 @@ import { Face } from "../shell/faces.tsx";
 import { SpacePage } from "../shell/space-page.tsx";
 import { useWhere } from "../shell/where.ts";
 import { UnsavedBar } from "../ui/unsaved-bar.tsx";
-import {
-  PersonalLibraryPanel,
-  PersonalMemoryPanel,
-} from "./agent-personal-panels.tsx";
+import { MemoryPanel, PersonalLibraryPanel } from "./agent-personal-panels.tsx";
 import { TabPanel } from "./agent-tab-panels.tsx";
 import {
   type AgentTab,
@@ -40,6 +37,9 @@ function initialForm(detail: AgentDetail): AgentForm {
     idleReview: header.idleReview ?? "discreet",
     initiativeWhen: header.initiativeWhen ?? null,
     quietNights: header.quietNights ?? false,
+    memoryRoom: header.memoryRoom ?? "medium",
+    statusShown: header.statusShown ?? "auto",
+    statusNote: header.statusNote ?? "",
   };
 }
 
@@ -99,7 +99,8 @@ function AgentContent({
   note: string | undefined;
 }) {
   const { form, update } = draft;
-  if (tab === "memory") return <PersonalMemoryPanel detail={detail} />;
+  if (tab === "memory")
+    return <MemoryPanel detail={detail} form={form} update={update} />;
   if (tab === "library")
     return <PersonalLibraryPanel agentId={detail.id} note={note} />;
   return <TabPanel tab={tab} detail={detail} form={form} update={update} />;

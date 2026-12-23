@@ -179,5 +179,22 @@
     "empty": "ゴミ箱は空です。",
     "deletedOn": "{{date}}に削除",
     "restore": "戻す"
+  },
+  "memoryRoom": {
+    "label": "割り当てる量",
+    "hint": "いつも目に入れておく記憶の量です。",
+    "small": "小",
+    "medium": "中",
+    "large": "大"
+  },
+  "presence": {
+    "title": "在席状況",
+    "status": "ステータス",
+    "hint": "ほかの人に見える表示です。どの場合も返事はします。",
+    "auto": "自動",
+    "online": "対応可能",
+    "dnd": "取り込み中",
+    "note": "メッセージ",
+    "notePlaceholder": "請求書を整理中"
   }
 }

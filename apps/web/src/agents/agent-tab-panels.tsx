@@ -14,6 +14,7 @@ import { InitiativePanel } from "./initiative-panel.tsx";
 import { InstructionHistory } from "./instruction-history.tsx";
 import { ModelRows } from "./model-picker.tsx";
 import { PersonalSettings } from "./personal-settings.tsx";
+import { PresencePanel } from "./presence-panel.tsx";
 
 type FieldsProps = {
   detail: AgentDetail;
@@ -96,8 +97,15 @@ export function TabPanel(props: FieldsProps & { tab: AgentTab }) {
         agentName={detail.file.header.name}
       />
     );
-  if (tab === "answers" && personal)
-    return <PersonalSettings detail={{ ...detail, personal }} />;
+  if (tab === "answers")
+    return (
+      <>
+        {personal ? (
+          <PersonalSettings detail={{ ...detail, personal }} />
+        ) : null}
+        <PresencePanel form={form} update={update} />
+      </>
+    );
   if (tab === "initiative")
     return <InitiativePanel detail={detail} form={form} update={update} />;
   if (tab === "model")

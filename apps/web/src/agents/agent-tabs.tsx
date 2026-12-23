@@ -28,16 +28,10 @@ export const agentSearchSchema = z.object({
   note: z.string().optional().catch(undefined),
 });
 
-const personalOnly: ReadonlySet<AgentTab> = new Set([
-  "memory",
-  "library",
-  "answers",
-]);
-
-/** Personal agents alone have a memory, a library and an owner who says who they answer. */
+/** A personal agent alone has notes of its own; the others write in the space's. */
 export function visibleAgentTabs(personal: boolean): readonly AgentTab[] {
   if (personal) return agentTabs;
-  return agentTabs.filter((tab) => !personalOnly.has(tab));
+  return agentTabs.filter((tab) => tab !== "library");
 }
 
 const icons: Record<AgentTab, IconName> = {
