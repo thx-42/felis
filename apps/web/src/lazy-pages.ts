@@ -51,6 +51,11 @@ export const TasksPage = lazy(() =>
 export const GoalPage = lazy(() =>
   import("./goals/goal-page.tsx").then((m) => ({ default: m.GoalPage })),
 );
+export const InterfacesPage = lazy(() =>
+  import("./interfaces/interfaces-page.tsx").then((m) => ({
+    default: m.InterfacesPage,
+  })),
+);
 export const LibraryPage = lazy(() =>
   import("./library/library-page.tsx").then((m) => ({
     default: m.LibraryPage,

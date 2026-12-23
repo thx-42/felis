@@ -1,7 +1,7 @@
 import { useNavigate } from "@tanstack/react-router";
 import { useTranslation } from "react-i18next";
 import { Tabs } from "../kit/controls.tsx";
-import { type ProviderTab, providerTabs } from "./provider-tabs.ts";
+import { isPage, type ProviderTab, providerTabs } from "./provider-tabs.ts";
 import { useMenuContext } from "./settings-list.tsx";
 
 /** The accounts, the web search and the rented machines; what they used and may use are pages of their own. */
@@ -34,7 +34,7 @@ export function ProviderTabs({
       label={t("menu.providers.name")}
       value={tab}
       options={providerTabs
-        .filter((one) => one !== "usage" && one !== "limits")
+        .filter((one) => !isPage(one))
         .map((id) => ({ id, label: t(`providerTabs.${id}`) }))}
       onChange={go}
     />

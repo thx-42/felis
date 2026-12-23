@@ -5661,3 +5661,16 @@ de suite et envoie les changements l’un après l’autre.
 - La maquette montrait « Entrer avec mon visage ». **D-205 est maintenue** : le mot de passe reste
   obligatoire et la passkey vient ensuite. « Je n’y arrive pas » explique les codes de secours et la
   commande de récupération ; pas de lien par e-mail, car felis n’en envoie pas.
+
+## D-405 — Règles des interfaces dessinées par les agents (2026-12-23)
+
+- Dix règles sont dans la consigne de `show_ui`. Felis **mesure** celles qui peuvent l’être
+  (`uiProblems`, partagé par le serveur et l’écran des règles) : un seul bouton principal, au
+  libellé clair ; quatre éléments au plus dans une ligne ; six champs et quatre boutons au plus ;
+  pas d’émoji décoratif. Une carte qui en casse une repart au modèle avec ce qu’il doit changer.
+  La taille des touches et le passage à la ligne sont tenus par la feuille de style.
+- Pas de « recettes » propres à felis : les huit exemples sont de vraies cartes A2UI (D-047), donc
+  rien de nouveau à apprendre pour le modèle ni à maintenir.
+- Réglages d’espace dans `aiSettings` (JSON, sans migration) : style, vérification, pages libres
+  (sans elles, `show_html` n’est ni proposé ni accepté), et ce qu’un design suit (une charte écrite
+  par l’humain, le style du projet, ou un tirage comme avant).

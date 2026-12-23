@@ -32,6 +32,15 @@ export const aiSettingsSchema = z.strictObject({
   subAgents: z.int().min(1).max(8).default(4),
   /** Stops an agent that makes the same call over and over. */
   cutLoops: z.boolean().default(true),
+  /** How the interfaces agents draw look here. */
+  uiStyle: z.enum(["felis", "compact", "contrast"]).default("felis"),
+  /** Sends back to the agent an interface that breaks a rule felis can measure. */
+  checkUi: z.boolean().default(true),
+  /** Lets agents write a whole page when the components are not enough. */
+  freePages: z.boolean().default(true),
+  /** What a design follows: the house style below, the project's own look, or nothing. */
+  designFollows: z.enum(["house", "project", "none"]).default("none"),
+  houseStyle: z.string().trim().max(2000).default(""),
 });
 
 export const aiSettingsViewSchema = z.object({

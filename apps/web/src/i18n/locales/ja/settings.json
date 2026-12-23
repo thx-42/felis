@@ -713,7 +713,8 @@
     "machines": "レンタルマシン",
     "search": "ウェブ検索",
     "models": "モデル",
-    "limits": "上限"
+    "limits": "上限",
+    "interfaces": "エージェントの画面"
   },
   "usage": {
     "total": "合計",
@@ -871,6 +872,10 @@
     "updates": {
       "name": "アップデート",
       "words": "バージョン nightly 新機能"
+    },
+    "interfaces": {
+      "name": "エージェントの画面",
+      "words": "スタイル 部品 決まり ページ デザイン"
     }
   },
   "menuGroups": {

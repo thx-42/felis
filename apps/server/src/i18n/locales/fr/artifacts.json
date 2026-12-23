@@ -67,7 +67,9 @@
       "poster": "chaque section est une affiche : une idée par écran, à très grande échelle, sans bloc de texte secondaire.",
       "stack": "des bandes empilées, chacune avec sa couleur du jeu et sa propre échelle, comme des feuillets posés les uns sur les autres.",
       "margin": "une large marge éditoriale : le texte en colonne étroite, notes, chiffres et détails dans la marge, beaucoup de vide assumé."
-    }
+    },
+    "houseStyle": "Ce design suit la charte de l’espace, qui passe avant tes choix de style :\n{{style}}",
+    "projectStyle": "Ce design suit le produit existant : reprends les couleurs, les polices et les composants du projet dont parle la conversation (son code, ses captures), aux valeurs exactes. Si tu n’y as pas accès, demande-les avant d’écrire."
   },
   "chat": {
     "comment": "Commentaire sur « {{board}} » ({{title}}, artefact {{slug}}, v{{version}}, au point {{x}} × {{y}}) : {{text}}",

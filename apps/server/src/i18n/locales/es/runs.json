@@ -593,7 +593,8 @@
       "intro": "`show_ui`: úsalo primero para mostrar datos estructurados (clima, tabla, comparación, formulario, ajustes, resumen). Componentes A2UI 1.0 planos, la raíz tiene el id «root», los hijos se indican por su id. Un valor es fijo, o enlazado a los datos con {\"@path\": \"/campo\"}; lo que escriba el humano actualiza los datos.",
       "components": "Componentes y propiedades: Column y Row (children, justify, align), List (children, direction), Card (child), Tabs (tabs: [{title, child}]), Modal (trigger, content), Divider; Text (text en Markdown, variant caption|body), Image (url, description), Icon (name, solo entre: accountCircle, add, arrowBack, arrowForward, attachFile, calendarToday, call, camera, check, close, delete, download, edit, event, error, fastForward, favorite, favoriteOff, folder, help, home, info, locationOn, lock, lockOpen, mail, menu, moreVert, moreHoriz, notificationsOff, notifications, pause, payment, person, phone, photo, play, print, refresh, rewind, search, send, settings, share, shoppingCart, skipNext, skipPrevious, star, starHalf, starOff, stop, upload, visibility, visibilityOff, volumeDown, volumeMute, volumeOff, volumeUp, warning), Video y AudioPlayer (url); Button (child: un Text, variant default|primary|borderless, action), TextField (label, value, placeholder, variant shortText|longText|number|obscured), CheckBox (label, value), ChoicePicker (label, options: [{label, value}], value: lista, variant mutuallyExclusive|multipleSelection, displayStyle checkbox|chips), Slider (label, min, max, value), DateTimeInput (label, value, enableDate, enableTime).",
       "markdown": "Markdown solo se renderiza en Text (variant body): nunca en un título, label, pestaña o caption. Imágenes, vídeos y sonidos: solo una URL https de la que estés seguro de que existe (encontrada, no adivinada) o una URL data:; si no, ninguna imagen. Un archivo de tu ordenador no tiene URL. Tampoco le muestres JSON a la persona.",
-      "button": "Button: action = {\"event\": {\"name\": \"send\", \"context\": {\"name\": {\"@path\": \"/name\"}}}}. Al hacer clic, te envía el evento y su contexto como un mensaje de la persona: termina tu turno justo después de `show_ui`."
+      "button": "Button: action = {\"event\": {\"name\": \"send\", \"context\": {\"name\": {\"@path\": \"/name\"}}}}. Al hacer clic, te envía el evento y su contexto como un mensaje de la persona: termina tu turno justo después de `show_ui`.",
+      "rules": "Diez reglas para `show_ui`; felis rechaza la interfaz que rompe una regla medible. 1. Una pregunta por interfaz; lo que no ayuda a decidir se queda en el texto. 2. Un solo botón primary, cuyo texto dice qué va a pasar («Elegir Graça», nunca «Aceptar»). 3. Lo más importante primero y en grande, el detalle en pequeño, tres tamaños de texto como máximo. 4. Legible desde 280 px: cuatro elementos como máximo en una Row, una tabla se convierte en lista. 5. Pensada para el dedo. 6. El color tiene un sentido. 7. Tres opciones, seis campos como máximo; más allá, ordena o haz dos preguntas. 8. Datos reales: lo que falta se escribe «por confirmar»; ni cifras inventadas ni emojis decorativos. 9. El título de un gráfico es su conclusión. 10. Una vez respondida, solo queda la elección."
     },
     "showHtml": {
       "intro": "`show_html`: solo cuando `show_ui` no baste (gráfico, animación, diagrama, minijuego, calculadora o petición explícita de página HTML). Da el contenido de <body> con <style> y <script>. El marco está aislado: sin red, sin almacenamiento ni cookies; solo cargan scripts y estilos de https://cdn.jsdelivr.net (Chart.js, D3…). Usa siempre las variables CSS del tema: --bg, --surface, --sunken, --ink, --muted, --line, --accent, --accent-ink, --ok, --warn, --danger, --font-text. Escribe el código directamente en la llamada, sin redactar antes un borrador completo del HTML o del CSS en tu razonamiento.",
@@ -823,5 +824,13 @@
     "noResults": "Sin resultados: prueba otras palabras.",
     "badInput": "Consulta o dirección no válida: da una consulta de 1 a 400 caracteres, o una dirección completa.",
     "truncated": "Página truncada a 60 000 caracteres."
+  },
+  "uiRules": {
+    "several": "{{count}} botones primary: solo uno.",
+    "vague": "El botón «{{label}}» no dice qué va a pasar: un verbo y su objeto, como «Reservar la mesa».",
+    "narrow": "{{count}} elementos en fila: ilegible en un teléfono. Cuatro como máximo, o una Column.",
+    "fields": "{{count}} campos: seis como máximo. Pide solo lo necesario o haz dos preguntas.",
+    "buttons": "{{count}} botones: cuatro como máximo. Ordena las opciones o usa un ChoicePicker.",
+    "real": "Emoji decorativo en «{{label}}»: quítalo o usa el componente Icon."
   }
 }

@@ -67,7 +67,9 @@
       "poster": "each section is a poster: one idea per screen, at a very large scale, with no secondary text block.",
       "stack": "stacked bands, each with its own colour from the set and its own scale, like sheets laid on top of one another.",
       "margin": "a wide editorial margin: text in a narrow column, notes, figures and details in the margin, plenty of deliberate empty space."
-    }
+    },
+    "houseStyle": "This design follows the space’s house style, which comes before your own choices:\n{{style}}",
+    "projectStyle": "This design follows the existing product: take the colours, fonts and components of the project the conversation is about (its code, its screenshots), at their exact values. If you cannot reach them, ask for them before writing."
   },
   "chat": {
     "comment": "Comment on “{{board}}” ({{title}}, artifact {{slug}}, v{{version}}, at {{x}} × {{y}}): {{text}}",

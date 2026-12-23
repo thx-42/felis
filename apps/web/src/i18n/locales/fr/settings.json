@@ -715,7 +715,8 @@
     "machines": "Machines louées",
     "search": "Recherche web",
     "models": "Modèles",
-    "limits": "Limites"
+    "limits": "Limites",
+    "interfaces": "Interfaces des agents"
   },
   "usage": {
     "total": "Total",
@@ -880,6 +881,10 @@
     "updates": {
       "name": "Mises à jour",
       "words": "version nightly nouveautés"
+    },
+    "interfaces": {
+      "name": "Interfaces des agents",
+      "words": "style composants règles pages charte design"
     }
   },
   "menuGroups": {

@@ -26,6 +26,7 @@ import {
 } from "./prompt-context.ts";
 import { requestNote } from "./request-note.ts";
 import { cardAsText, openingLine, toolGuide } from "./tool-guide.ts";
+import { uiPolicyOf } from "./ui-policy.ts";
 
 export function threadContext(db: Database, threadId: string) {
   const row = db
@@ -42,7 +43,9 @@ export function threadContext(db: Database, threadId: string) {
 }
 
 export function instructions(
-  context: ReturnType<typeof threadContext>,
+  context: ReturnType<typeof threadContext> & {
+    freePages?: boolean | undefined;
+  },
   file: AgentFile,
   handles: Handles,
   skills: SkillSummary[],
@@ -87,7 +90,7 @@ export function instructions(
     translate(locale, "runs:prompt.contextBlock"),
     translate(locale, "runs:prompt.narration"),
     gatewayPromptOf(context.gateway, locale, space.id),
-    !context.gateway && toolGuide(file, locale),
+    !context.gateway && toolGuide(file, locale, context.freePages),
     skillCatalog(skills, locale),
     note,
   ]
@@ -268,7 +271,7 @@ export function buildPrompt(
   messages.push(...input.steps);
   return {
     instructions: instructions(
-      context,
+      { ...context, freePages: uiPolicyOf(db, input.agentMemberId).freePages },
       input.file,
       handles,
       input.skills ?? [],

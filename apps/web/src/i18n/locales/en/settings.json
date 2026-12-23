@@ -713,7 +713,8 @@
     "machines": "Rented machines",
     "search": "Web search",
     "models": "Models",
-    "limits": "Limits"
+    "limits": "Limits",
+    "interfaces": "Agent interfaces"
   },
   "usage": {
     "total": "Total",
@@ -874,6 +875,10 @@
     "updates": {
       "name": "Updates",
       "words": "version nightly what’s new"
+    },
+    "interfaces": {
+      "name": "Agent interfaces",
+      "words": "style components rules pages house style design"
     }
   },
   "menuGroups": {

@@ -713,7 +713,8 @@
     "machines": "Gemietete Maschinen",
     "search": "Websuche",
     "models": "Modelle",
-    "limits": "Grenzen"
+    "limits": "Grenzen",
+    "interfaces": "Oberflächen der Agenten"
   },
   "usage": {
     "total": "Gesamt",
@@ -874,6 +875,10 @@
     "updates": {
       "name": "Updates",
       "words": "Version Nightly Neuigkeiten"
+    },
+    "interfaces": {
+      "name": "Oberflächen der Agenten",
+      "words": "Stil Komponenten Regeln Seiten Design"
     }
   },
   "menuGroups": {

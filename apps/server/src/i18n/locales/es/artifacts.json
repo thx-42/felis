@@ -67,7 +67,9 @@
       "poster": "cada sección es un cartel: una idea por pantalla, a escala muy grande, sin bloque de texto secundario.",
       "stack": "bandas apiladas, cada una con su color del juego y su propia escala, como hojas puestas unas sobre otras.",
       "margin": "un amplio margen editorial: el texto en columna estrecha, notas, cifras y detalles en el margen, mucho vacío asumido."
-    }
+    },
+    "houseStyle": "Este diseño sigue la guía de estilo del espacio, que está por encima de tus elecciones:\n{{style}}",
+    "projectStyle": "Este diseño sigue el producto existente: toma los colores, las fuentes y los componentes del proyecto del que trata la conversación (su código, sus capturas), con valores exactos. Si no tienes acceso, pídelos antes de escribir."
   },
   "chat": {
     "comment": "Comenta en “{{board}}” ({{title}}, artefacto {{slug}}, v{{version}}, en {{x}} × {{y}}): {{text}}",

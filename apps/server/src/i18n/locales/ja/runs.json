@@ -592,7 +592,8 @@
       "intro": "`show_ui`：構造化データの表示（天気、表、比較、フォーム、設定、要約）に優先して使います。フラットな A2UI 1.0 コンポーネントで、ルートの id は「root」、子要素は id で参照します。値は固定値または {\"@path\": \"/field\"} でデータにバインドでき、人間の入力でデータが更新されます。",
       "components": "コンポーネントとプロパティ：Column と Row（children、justify、align）、List（children、direction）、Card（child）、Tabs（tabs: [{title, child}]）、Modal（trigger、content）、Divider、Text（Markdown のテキスト、variant caption|body）、Image（url、description）、Icon（name、次のいずれか：accountCircle, add, arrowBack, arrowForward, attachFile, calendarToday, call, camera, check, close, delete, download, edit, event, error, fastForward, favorite, favoriteOff, folder, help, home, info, locationOn, lock, lockOpen, mail, menu, moreVert, moreHoriz, notificationsOff, notifications, pause, payment, person, phone, photo, play, print, refresh, rewind, search, send, settings, share, shoppingCart, skipNext, skipPrevious, star, starHalf, starOff, stop, upload, visibility, visibilityOff, volumeDown, volumeMute, volumeOff, volumeUp, warning）、Video と AudioPlayer（url）、Button（child：Text、variant default|primary|borderless、action）、TextField（label、value、placeholder、variant shortText|longText|number|obscured）、CheckBox（label、value）、ChoicePicker（label、options: [{label, value}]、value：リスト、variant mutuallyExclusive|multipleSelection、displayStyle checkbox|chips）、Slider（label、min、max、value）、DateTimeInput（label、value、enableDate、enableTime）。",
       "markdown": "Markdown は Text（variant body）でのみレンダリングされます。タイトル、ラベル、タブ、キャプションでは決して使えません。画像、動画、音声：存在が確実な https URL（推測ではなく、見つけたもの）か data: URL のみ使えます。それ以外は画像を表示しないでください。あなたのコンピューター上のファイルには URL がありません。人に JSON を見せるのもやめてください。",
-      "button": "Button：action = {\"event\": {\"name\": \"send\", \"context\": {\"name\": {\"@path\": \"/name\"}}}}。クリックすると、イベントとそのコンテキストが人からのメッセージとしてあなたに送られます。`show_ui` の直後にターンを終えてください。"
+      "button": "Button：action = {\"event\": {\"name\": \"send\", \"context\": {\"name\": {\"@path\": \"/name\"}}}}。クリックすると、イベントとそのコンテキストが人からのメッセージとしてあなたに送られます。`show_ui` の直後にターンを終えてください。",
+      "rules": "`show_ui` の十の決まり。測れる決まりを破る画面は felis が拒否します。1. 一画面に一つの質問。決めるのに役立たないことは本文に残す。2. primary ボタンは一つだけ。何が起こるかを書く（「Graça を選ぶ」、「送信」は不可）。3. いちばん大事なものを最初に大きく、詳細は小さく、文字の大きさは三つまで。4. 280 px から読める：Row は四つまで、表はリストにする。5. 指で使える。6. 色には意味がある。7. 選択肢は三つ、入力欄は六つまで。それ以上は絞るか二回に分けて聞く。8. 本物のデータ：不明なら「要確認」と書く。数字を作らない、飾りの絵文字を使わない。9. グラフの題名は結論。10. 答えた後は選んだものだけが残る。"
     },
     "showHtml": {
       "intro": "`show_html`：`show_ui` では表現できない場合のみ使います（グラフ、アニメーション、図解、ミニゲーム、電卓、または明示的なHTMLページの依頼）。<body> の内容を <style> と <script> とともに渡します。フレームは隔離されており、ネットワーク・ストレージ・Cookie は使えません。https://cdn.jsdelivr.net のスクリプトとスタイル（Chart.js、D3 など）のみ読み込めます。必ずテーマの CSS 変数（--bg、--surface、--sunken、--ink、--muted、--line、--accent、--accent-ink、--ok、--warn、--danger、--font-text）を使ってください。コードは呼び出しに直接書き、思考の中で HTML や CSS の完全な下書きを作らないでください。",
@@ -821,5 +822,13 @@
     "noResults": "結果がありません。別の言葉を試してください。",
     "badInput": "クエリまたはアドレスが無効です。1〜400 文字のクエリか、完全なアドレスを指定してください。",
     "truncated": "ページは 60,000 文字で切り詰められました。"
+  },
+  "uiRules": {
+    "several": "primary ボタンが {{count}} 個あります。一つだけにしてください。",
+    "vague": "ボタン「{{label}}」では何が起こるか分かりません。「席を予約する」のように書いてください。",
+    "narrow": "{{count}} 個が横に並んでいます。電話では読めません。四つまで、または Column にしてください。",
+    "fields": "入力欄が {{count}} 個あります。六つまでです。必要なものだけにするか、二回に分けて聞いてください。",
+    "buttons": "ボタンが {{count}} 個あります。四つまでです。選択肢を絞るか ChoicePicker を使ってください。",
+    "real": "「{{label}}」に飾りの絵文字があります。取り除くか Icon を使ってください。"
   }
 }

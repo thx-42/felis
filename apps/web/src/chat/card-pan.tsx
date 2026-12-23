@@ -13,6 +13,7 @@ export function CardPan({
   text,
   hue,
   wide = false,
+  plain = false,
   busy = false,
   label,
   className,
@@ -25,6 +26,8 @@ export function CardPan({
   text?: ReactNode;
   hue?: number | undefined;
   wide?: boolean;
+  /** An interface: its content alone, on a bare ground. */
+  plain?: boolean;
   busy?: boolean;
   label?: string;
   className?: string;
@@ -37,7 +40,7 @@ export function CardPan({
       className={cn("m-pan m-cpn", wide && "m-wide", className)}
       style={skin({ h: hue })}
     >
-      <Dither />
+      {plain ? null : <Dither />}
       {title === undefined ? null : (
         <div className="m-flx">
           {lead ?? (icon ? <IconTile name={icon} /> : null)}

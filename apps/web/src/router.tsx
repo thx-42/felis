@@ -27,6 +27,7 @@ import { RecoveryPage } from "./auth/recovery-page.tsx";
 import { requireSession } from "./auth/require-session.ts";
 import { boardSearchSchema } from "./board/board-search.ts";
 import { codeRoute } from "./code/routes.tsx";
+import { interfacesRoute } from "./interfaces/routes.tsx";
 import {
   AgendaPage,
   AgentEditPage,
@@ -262,6 +263,7 @@ const routeTree = rootRoute.addChildren([
     peopleRoute(appRoute),
     ...toolRoutes(appRoute),
     statusRoute(appRoute),
+    interfacesRoute(appRoute),
     artifactsRoute(appRoute),
     makingRoute(appRoute),
     ...projectsRoute(appRoute),

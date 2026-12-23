@@ -717,7 +717,8 @@
     "machines": "Máquinas alquiladas",
     "search": "Búsqueda web",
     "models": "Modelos",
-    "limits": "Límites"
+    "limits": "Límites",
+    "interfaces": "Interfaces de los agentes"
   },
   "usage": {
     "total": "Total",
@@ -882,6 +883,10 @@
     "updates": {
       "name": "Actualizaciones",
       "words": "versión nightly novedades"
+    },
+    "interfaces": {
+      "name": "Interfaces de los agentes",
+      "words": "estilo componentes reglas páginas diseño"
     }
   },
   "menuGroups": {

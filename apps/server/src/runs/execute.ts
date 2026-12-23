@@ -38,6 +38,7 @@ import { runFileOf } from "./responder.ts";
 import { callModel, collect } from "./step-stream.ts";
 import { toolsFor } from "./tools.ts";
 import { toolsOfRun } from "./tools-of-run.ts";
+import { cardAgentOf } from "./ui-policy.ts";
 import type { Wakeups } from "./wakeups.ts";
 
 export type Job = {
@@ -260,10 +261,7 @@ export async function streamStep(
       signal,
       reasoning,
     );
-    const agent = {
-      memberId: job.agentMemberId,
-      appearance: prepared.file.header.appearance,
-    };
+    const agent = cardAgentOf(deps.db, job, prepared.file.header);
     let current: string | null = null;
     reportActivity(deps, job, current);
     const step = await collect(

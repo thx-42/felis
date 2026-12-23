@@ -592,7 +592,8 @@
       "intro": "`show_ui`: prefer this to display structured data (weather, table, comparison, form, settings, summary). Flat A2UI 1.0 components, the root has the id “root”, children are referred to by their id. A value is fixed, or bound to the data with {\"@path\": \"/field\"}; what the human enters updates the data.",
       "components": "Components and properties: Column and Row (children, justify, align), List (children, direction), Card (child), Tabs (tabs: [{title, child}]), Modal (trigger, content), Divider; Text (text in Markdown, variant caption|body), Image (url, description), Icon (name, only among: accountCircle, add, arrowBack, arrowForward, attachFile, calendarToday, call, camera, check, close, delete, download, edit, event, error, fastForward, favorite, favoriteOff, folder, help, home, info, locationOn, lock, lockOpen, mail, menu, moreVert, moreHoriz, notificationsOff, notifications, pause, payment, person, phone, photo, play, print, refresh, rewind, search, send, settings, share, shoppingCart, skipNext, skipPrevious, star, starHalf, starOff, stop, upload, visibility, visibilityOff, volumeDown, volumeMute, volumeOff, volumeUp, warning), Video and AudioPlayer (url); Button (child: a Text, variant default|primary|borderless, action), TextField (label, value, placeholder, variant shortText|longText|number|obscured), CheckBox (label, value), ChoicePicker (label, options: [{label, value}], value: list, variant mutuallyExclusive|multipleSelection, displayStyle checkbox|chips), Slider (label, min, max, value), DateTimeInput (label, value, enableDate, enableTime).",
       "markdown": "Markdown is only rendered in Text (variant body): never in a title, label, tab or caption. Images, videos and sounds: only an https URL you are sure exists (found, not guessed) or a data: URL; otherwise, no image. A file on your computer has no URL. Do not show JSON to the human either.",
-      "button": "Button: action = {\"event\": {\"name\": \"send\", \"context\": {\"name\": {\"@path\": \"/name\"}}}}. Clicking it sends you the event and its context as a message from the human: end your turn right after `show_ui`."
+      "button": "Button: action = {\"event\": {\"name\": \"send\", \"context\": {\"name\": {\"@path\": \"/name\"}}}}. Clicking it sends you the event and its context as a message from the human: end your turn right after `show_ui`.",
+      "rules": "Ten rules for `show_ui`; felis refuses an interface that breaks a rule it can measure. 1. One question per interface; what does not help decide stays in the text. 2. A single primary button, whose label says what will happen (“Pick Graça”, never “Submit”). 3. The most important first and large, details small, three text sizes at most. 4. Readable from 280 px: four items at most in a Row, a table becomes a list. 5. Made for fingers. 6. Colour has a meaning. 7. Three choices, six fields at most; beyond that, sort or ask two questions. 8. Real data: a gap is written “to be confirmed”; no invented figure, no decorative emoji. 9. A chart’s title is its conclusion. 10. Once answered, only the choice remains."
     },
     "showHtml": {
       "intro": "`show_html`: only when `show_ui` is not enough (chart, animation, diagram, mini-game, calculator, or explicit HTML page request). Give the content of <body> with <style> and <script>. The frame is isolated: no network, no storage, no cookies; only scripts and styles from https://cdn.jsdelivr.net load (Chart.js, D3…). Always use the theme CSS variables: --bg, --surface, --sunken, --ink, --muted, --line, --accent, --accent-ink, --ok, --warn, --danger, --font-text. Write the code directly in the call, without drafting the full HTML or CSS in your reasoning first.",
@@ -821,5 +822,13 @@
     "noResults": "No results: try other words.",
     "badInput": "Invalid query or address: give a query of 1 to 400 characters, or a full address.",
     "truncated": "Page truncated at 60,000 characters."
+  },
+  "uiRules": {
+    "several": "{{count}} primary buttons: only one.",
+    "vague": "The button “{{label}}” does not say what will happen: a verb and its object, like “Book the table”.",
+    "narrow": "{{count}} items side by side: unreadable on a phone. Four at most, or a Column.",
+    "fields": "{{count}} fields: six at most. Ask only what is needed, or ask two questions.",
+    "buttons": "{{count}} buttons: four at most. Sort the choices, or use a ChoicePicker.",
+    "real": "Decorative emoji in “{{label}}”: remove it, or use the Icon component."
   }
 }

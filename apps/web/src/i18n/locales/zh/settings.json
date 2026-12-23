@@ -713,7 +713,8 @@
     "machines": "租用机器",
     "search": "网页搜索",
     "models": "模型",
-    "limits": "限额"
+    "limits": "限额",
+    "interfaces": "智能体界面"
   },
   "usage": {
     "total": "合计",
@@ -871,6 +872,10 @@
     "updates": {
       "name": "更新",
       "words": "版本 nightly 新内容"
+    },
+    "interfaces": {
+      "name": "智能体界面",
+      "words": "样式 组件 规则 页面 设计"
     }
   },
   "menuGroups": {

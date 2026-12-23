@@ -2,6 +2,7 @@ import { A2uiSurface, MarkdownComponentContext } from "@a2ui/react";
 import { type ActionPayload, MessageProcessor } from "@a2ui/web_core";
 import { basicCatalog } from "@a2ui/web_core/catalogs/basic/v1";
 import {
+  type AiSettings,
   a2uiMessages,
   messageSchema,
   plainLabel,
@@ -10,7 +11,9 @@ import {
 import { useEffect, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { ApiError, api } from "../lib/api.ts";
+import { useAiSettings } from "../settings/ai-queries.ts";
 import { Markdown } from "./markdown.tsx";
+import { useMentionSpace } from "./mentions.tsx";
 import "@material-symbols/font-400/outlined.css";
 import { CardPan } from "./card-pan.tsx";
 import "./ui-card.css";
@@ -55,16 +58,24 @@ function useProcessor(
 export function UiCardView({
   card,
   messageId,
+  look,
+  onSend,
 }: {
   card: UiCard;
   messageId: string;
+  /** How it looks; the choice of the space around when left out. */
+  look?: AiSettings["uiStyle"] | undefined;
+  /** An example: its buttons call this instead of answering a message. */
+  onSend?: (() => void) | undefined;
 }) {
   const { t } = useTranslation("chat");
+  const spaceLook = useAiSettings(useMentionSpace()).data?.settings.uiStyle;
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [sentAction, setSentAction] = useState<string | null>(null);
 
   const built = useProcessor(card, messageId, async (payload) => {
+    if (onSend) return onSend();
     setBusy(true);
     setError(null);
     try {
@@ -86,9 +97,7 @@ export function UiCardView({
 
   const title = card.title === undefined ? undefined : plainLabel(card.title);
   if (processor === null) {
-    return (
-      <CardPan wide icon="rect" title={title} text={t("uiCard.renderFailed")} />
-    );
+    return <CardPan wide plain title={title} text={t("uiCard.renderFailed")} />;
   }
 
   // web_core carries zod 3 while the app uses zod 4: the runtime surface is
@@ -98,10 +107,12 @@ export function UiCardView({
     | undefined;
 
   return (
-    <CardPan wide busy={busy} icon="rect" title={title}>
-      <MarkdownComponentContext.Provider value={UiMarkdown}>
-        {surface === undefined ? null : <A2uiSurface surface={surface} />}
-      </MarkdownComponentContext.Provider>
+    <CardPan wide plain busy={busy} title={title}>
+      <div className="m-a2" data-look={look ?? spaceLook}>
+        <MarkdownComponentContext.Provider value={UiMarkdown}>
+          {surface === undefined ? null : <A2uiSurface surface={surface} />}
+        </MarkdownComponentContext.Provider>
+      </div>
       {error === null ? null : (
         <p role="alert" className="text-danger!">
           {error}

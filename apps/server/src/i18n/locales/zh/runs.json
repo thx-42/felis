@@ -592,7 +592,8 @@
       "intro": "`show_ui`：优先用于展示结构化数据（天气、表格、对比、表单、设置、摘要）。使用扁平化的 A2UI 1.0 组件，根组件 id 为“root”，子组件通过 id 引用。值可以是固定值，或通过 {\"@path\": \"/field\"} 绑定到数据；用户输入会更新数据。",
       "components": "组件与属性：Column 和 Row（children、justify、align）、List（children、direction）、Card（child）、Tabs（tabs：[{title, child}]）、Modal（trigger、content）、Divider；Text（文本为 Markdown，variant 为 caption|body）、Image（url、description）、Icon（name，仅限以下：accountCircle、add、arrowBack、arrowForward、attachFile、calendarToday、call、camera、check、close、delete、download、edit、event、error、fastForward、favorite、favoriteOff、folder、help、home、info、locationOn、lock、lockOpen、mail、menu、moreVert、moreHoriz、notificationsOff、notifications、pause、payment、person、phone、photo、play、print、refresh、rewind、search、send、settings、share、shoppingCart、skipNext、skipPrevious、star、starHalf、starOff、stop、upload、visibility、visibilityOff、volumeDown、volumeMute、volumeOff、volumeUp、warning）、Video 和 AudioPlayer（url）；Button（child：一个 Text，variant 为 default|primary|borderless，action）、TextField（label、value、placeholder，variant 为 shortText|longText|number|obscured）、CheckBox（label、value）、ChoicePicker（label、options：[{label, value}]，value：列表，variant 为 mutuallyExclusive|multipleSelection，displayStyle 为 checkbox|chips）、Slider（label、min、max、value）、DateTimeInput（label、value、enableDate、enableTime）。",
       "markdown": "Markdown 只在 Text（variant 为 body）中渲染：绝不要在标题、标签、标签页或说明文字中渲染。图片、视频和声音：只能使用你确定存在的 https URL（已找到，而非猜测）或 data: URL；否则，不要显示图片。你电脑上的文件没有 URL。也不要向用户展示 JSON。",
-      "button": "Button：action = {\"event\": {\"name\": \"send\", \"context\": {\"name\": {\"@path\": \"/name\"}}}}。点击后，它会以用户消息的形式把事件及其上下文发送给你：调用 `show_ui` 后请立即结束本轮。"
+      "button": "Button：action = {\"event\": {\"name\": \"send\", \"context\": {\"name\": {\"@path\": \"/name\"}}}}。点击后，它会以用户消息的形式把事件及其上下文发送给你：调用 `show_ui` 后请立即结束本轮。",
+      "rules": "`show_ui` 的十条规则；违反可测量规则的界面会被 felis 拒绝。1. 每个界面只问一个问题，对决定没有帮助的内容留在正文里。2. 只有一个 primary 按钮，文字说明会发生什么（“选择 Graça”，绝不写“提交”）。3. 最重要的放在最前并放大，细节放小，最多三种字号。4. 280 px 起可读：一个 Row 最多四个元素，表格改成列表。5. 为手指设计。6. 颜色有含义。7. 最多三个选项、六个字段；再多就筛选，或分两次问。8. 真实数据：缺少的写“待确认”；不编造数字，不用装饰性表情。9. 图表的标题就是它的结论。10. 回答之后只留下所选的内容。"
     },
     "showHtml": {
       "intro": "`show_html`：仅在 `show_ui` 不够用时使用（图表、动画、示意图、小游戏、计算器，或明确要求 HTML 页面）。提供 <body> 内容，包括 <style> 和 <script>。框架相互隔离：无网络、无存储、无 Cookie；仅允许加载 https://cdn.jsdelivr.net 的脚本和样式（Chart.js、D3……）。始终使用主题 CSS 变量：--bg、--surface、--sunken、--ink、--muted、--line、--accent、--accent-ink、--ok、--warn、--danger、--font-text。直接在调用中编写代码，不要先在思考中起草完整的 HTML 或 CSS。",
@@ -821,5 +822,13 @@
     "noResults": "没有结果：请换些词试试。",
     "badInput": "查询或地址无效：请提供 1 到 400 个字符的查询，或完整地址。",
     "truncated": "页面已在 60,000 个字符处截断。"
+  },
+  "uiRules": {
+    "several": "{{count}} 个 primary 按钮：只能有一个。",
+    "vague": "按钮“{{label}}”没有说明会发生什么：写动词和对象，例如“预订餐桌”。",
+    "narrow": "{{count}} 个元素并排：手机上无法阅读。最多四个，或改用 Column。",
+    "fields": "{{count}} 个字段：最多六个。只问必要的，或分两次问。",
+    "buttons": "{{count}} 个按钮：最多四个。筛选选项，或使用 ChoicePicker。",
+    "real": "“{{label}}”中有装饰性表情：请去掉，或使用 Icon 组件。"
   }
 }

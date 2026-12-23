@@ -1,6 +1,6 @@
 import type { IconName } from "../kit/icon.tsx";
 import type { WorkspaceSection } from "../manage/workspace-sections.ts";
-import type { ProviderTab } from "./provider-tabs.ts";
+import { isPage, type ProviderTab } from "./provider-tabs.ts";
 import type { SettingsSection } from "./settings-sections.ts";
 
 export const menuGroups = ["models", "linked", "you", "space", "app"] as const;
@@ -16,6 +16,7 @@ export type MenuKey =
   | "providers"
   | "usage"
   | "limits"
+  | "interfaces"
   | "gateway"
   | "sensors"
   | "mcp"
@@ -56,6 +57,7 @@ const icons: Record<MenuKey, IconName> = {
   providers: "bolt",
   usage: "list",
   limits: "half",
+  interfaces: "palette",
   gateway: "msg",
   sensors: "cal",
   mcp: "all",
@@ -140,6 +142,13 @@ export function menuEntries(context: MenuContext): MenuEntry[] {
           : undefined,
       ],
     ),
+    [
+      "interfaces",
+      "app",
+      context.own
+        ? { kind: "own", section: "providers", tab: "interfaces" }
+        : models(context, "interfaces"),
+    ],
     ["status", "app", { kind: "status" }],
     // The instance's version for its administrator, the app's for anyone.
     [
@@ -161,7 +170,7 @@ export function menuKey(
   tab: ProviderTab | undefined,
 ): MenuKey {
   if (section === "providers")
-    return tab === "usage" || tab === "limits" ? tab : "providers";
+    return tab !== undefined && isPage(tab) ? tab : "providers";
   if (section === "mac" || section === "computers") return "machines";
   if (section === "chat") return "profile";
   if (section === "preferences") return "appearance";

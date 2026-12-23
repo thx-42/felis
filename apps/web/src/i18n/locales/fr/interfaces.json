@@ -1,0 +1,197 @@
+{
+  "back": "Retour aux réglages",
+  "title": "Interfaces des agents",
+  "width": "Largeur",
+  "view": "Affichage",
+  "views": {
+    "drawn": "Rendu",
+    "sent": "Description"
+  },
+  "examples": "Exemples",
+  "tenRules": "Les dix règles",
+  "broken_one": "{{count}} règle cassée",
+  "broken_other": "{{count}} règles cassées",
+  "broken_many": "{{count}} règles cassées",
+  "compareRules": "Comparer avec et sans les règles",
+  "with": "Avec",
+  "without": "Sans",
+  "refused": "Refusée avant affichage",
+  "refusedText": "L’agent reçoit ce qui ne va pas et recommence. Tu ne vois que la bonne version.",
+  "wouldSend": "Dans une conversation, ta réponse partirait à l’agent.",
+  "sentHint": "L’agent décrit le contenu. Felis s’occupe des marges, des tailles et du passage au téléphone.",
+  "sizes": {
+    "small": "{{width}} px, petit téléphone",
+    "phone": "{{width}} px, téléphone",
+    "panel": "{{width}} px, panneau",
+    "computer": "{{width}} px, ordinateur"
+  },
+  "settings": {
+    "drawn": "Ce qu’un agent dessine",
+    "style": "Style",
+    "styles": {
+      "felis": "Felis",
+      "compact": "Compact",
+      "contrast": "Contrasté"
+    },
+    "checkUi": "Vérifier avant d’afficher",
+    "checkUiHint": "Une interface illisible ou confuse repart à l’agent.",
+    "freePages": "Autoriser les pages libres",
+    "freePagesHint": "Quand les composants ne suffisent pas. Toujours isolées, sans réseau.",
+    "rules": "Règles de design",
+    "follows": "Un design suit",
+    "follow": {
+      "house": "Ma charte",
+      "project": "Le projet",
+      "none": "Rien"
+    },
+    "followsHint": {
+      "house": "Tes couleurs, tes polices, ton ton.",
+      "project": "L’agent reprend le style du projet dont vous parlez.",
+      "none": "L’agent choisit une direction à chaque fois."
+    },
+    "house": "Ma charte",
+    "houseHint": "L’agent la lit avant chaque design.",
+    "housePlaceholder": "Couleurs, polices, formes, ce qu’il faut éviter…",
+    "seeRules": "Voir les règles",
+    "seeRulesHint": "Dix règles, avec des exemples à essayer.",
+    "open": "Ouvrir"
+  },
+  "compare": {
+    "name": "Comparer",
+    "title": "Trois hôtels près du tram 28",
+    "walk_one": "{{count}} minute à pied",
+    "walk_other": "{{count}} minutes à pied",
+    "walk_many": "{{count}} minutes à pied",
+    "which": "Lequel ?",
+    "go": "Choisir cet hôtel"
+  },
+  "form": {
+    "name": "Demander",
+    "title": "Pour réserver le terrain",
+    "saturday": "Sam. 21",
+    "sunday": "Dim. 22",
+    "day": "Quel jour",
+    "time": "À quelle heure",
+    "who": "Avec qui",
+    "go": "Réserver le terrain"
+  },
+  "sliders": {
+    "name": "Régler",
+    "title": "Budget du voyage",
+    "about": "Hôtel et trains, à deux",
+    "nights": "Nuits",
+    "price": "Prix de la nuit, en euros",
+    "go": "Chercher avec ce budget"
+  },
+  "table": {
+    "name": "Lister",
+    "title": "Travaux de la cuisine",
+    "furniture": "Meubles",
+    "fitting": "Pose",
+    "plumbing": "Plomberie",
+    "wiring": "Électricité",
+    "paid": "Payé",
+    "due": "À payer",
+    "planned": "Prévu",
+    "total": "Total : {{amount}}"
+  },
+  "chart": {
+    "name": "Montrer",
+    "title": "L’électricité baisse depuis janvier"
+  },
+  "steps": {
+    "name": "Avancer",
+    "title": "Ta demande de passeport",
+    "photo": {
+      "name": "Photo",
+      "text": "Reçue"
+    },
+    "proof": {
+      "name": "Justificatif de domicile",
+      "text": "Trouvé dans tes fichiers"
+    },
+    "meeting": {
+      "name": "Rendez-vous en mairie",
+      "text": "Le 24 mars à 9 h 30 ?"
+    },
+    "pickup": {
+      "name": "Retrait",
+      "text": "Trois semaines après"
+    },
+    "other": "Un autre jour",
+    "go": "Prendre ce créneau"
+  },
+  "day": {
+    "name": "Informer",
+    "title": "Lisbonne, samedi 9 mai",
+    "hour": "{{hour}} h",
+    "advice": "Pas de pluie. Une veste pour le soir."
+  },
+  "vote": {
+    "name": "Voter",
+    "title": "On mange quoi samedi ?",
+    "which": "Ton choix",
+    "votes_one": "{{count}} voix",
+    "votes_other": "{{count}} voix",
+    "votes_many": "{{count}} voix",
+    "lasagna": "Lasagnes",
+    "curry": "Curry",
+    "pancakes": "Crêpes",
+    "go": "Voter pour ce plat"
+  },
+  "careless": {
+    "title": "🏨 Comparatif COMPLET des hôtels",
+    "name": "Nom",
+    "price": "Prix",
+    "distance": "Distance",
+    "note": "Note",
+    "cancel": "Annulation",
+    "action": "Action",
+    "book": "Réserver",
+    "ok": "Valider",
+    "undo": "Annuler",
+    "more": "En savoir plus"
+  },
+  "rules": {
+    "question": {
+      "name": "Une question par interface",
+      "text": "Ce qui ne sert pas à décider reste dans le texte."
+    },
+    "primary": {
+      "name": "Un seul bouton principal",
+      "text": "Il dit ce qui va se passer : « Choisir cet hôtel », jamais « Valider »."
+    },
+    "first": {
+      "name": "Le plus important se voit en premier",
+      "text": "Le prix en grand, le détail en petit. Trois tailles de texte au plus."
+    },
+    "narrow": {
+      "name": "Lisible dès 280 px",
+      "text": "Les colonnes s’empilent, un tableau devient une liste. Jamais de défilement de côté."
+    },
+    "touch": {
+      "name": "Des doigts, pas une souris",
+      "text": "Tout ce qui se touche fait au moins 44 px."
+    },
+    "color": {
+      "name": "La couleur a un sens",
+      "text": "Vert : fait. Jaune : besoin de toi. Le reste est neutre."
+    },
+    "few": {
+      "name": "Trois choix, six champs",
+      "text": "Au-delà, l’agent trie ou pose deux questions."
+    },
+    "real": {
+      "name": "De vraies données",
+      "text": "Un manque s’écrit « à confirmer ». Ni chiffre inventé, ni émoji décoratif."
+    },
+    "chart": {
+      "name": "Un graphique dit sa conclusion",
+      "text": "Le titre est la phrase à retenir, pas le nom du graphique."
+    },
+    "trace": {
+      "name": "Une réponse laisse une trace",
+      "text": "Une fois envoyé, il ne reste que ton choix."
+    }
+  }
+}
