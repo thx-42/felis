@@ -2,7 +2,7 @@ import type { Database } from "../db/database.ts";
 import { AppError } from "../errors.ts";
 import { translate } from "../i18n/i18n.ts";
 import { workspaceLocale } from "../i18n/workspace-locale.ts";
-import { reachOf, readsAsMember } from "./access.ts";
+import { agentReaches, reachOf, readsAsMember } from "./access.ts";
 import { getArtifact, readFiles } from "./artifact-store.ts";
 
 /** Beyond this, an artifact's files are cut before the agent reads them. */
@@ -45,15 +45,23 @@ function filesOf(db: Database, id: string, version: number): string {
   return parts.join("\n\n");
 }
 
-/** What the # artifacts of a message give the agent to read (by id). */
+/**
+ * What the # artifacts of a message give the agent to read (by id): those it
+ * reaches from this conversation, for everyone in it reads its answer (D-230).
+ */
 export function artifactsText(
-  where: { db: Database; workspaceId: string },
+  where: {
+    db: Database;
+    workspaceId: string;
+    threadId: string;
+    runId?: string;
+  },
   ids: string[],
 ): string[] {
   const locale = workspaceLocale(where.db, where.workspaceId);
   return ids.map((id) => {
     const found = getArtifact(where.db, id);
-    if (found === undefined || found.workspaceId !== where.workspaceId) {
+    if (found === undefined || !agentReaches(where.db, found, where)) {
       return translate(locale, "runs:model.artifactMissing");
     }
     const head = translate(locale, "runs:model.artifactHeader", {

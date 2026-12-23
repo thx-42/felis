@@ -164,6 +164,36 @@ export function secretNameFor(
   return name;
 }
 
+const FLAG = /^--?([a-z][\w-]*)(?:=(.*))?$/is;
+
+/** `--api-key=x` and `--api-key x`: the value goes to the vault, as in `env`. */
+function sealArgs(
+  serverName: string,
+  args: readonly string[],
+  used: Set<string>,
+  secrets: ImportedSecret[],
+): string[] {
+  let waiting: string | undefined;
+  const seal = (flag: string, value: string) => {
+    if (value === "" || VAULT_REF.test(value)) return value;
+    const name = secretNameFor(serverName, flag, used);
+    secrets.push({ name, value });
+    return formatVaultRef(name);
+  };
+  return args.map((arg) => {
+    const [, flag, value] = FLAG.exec(arg) ?? [];
+    const named = waiting;
+    waiting = undefined;
+    if (flag === undefined) return named ? seal(named, arg) : arg;
+    if (!isSecretVariable(flag)) return arg;
+    if (value !== undefined) {
+      return `${arg.slice(0, arg.indexOf("=") + 1)}${seal(flag, value)}`;
+    }
+    waiting = flag;
+    return arg;
+  });
+}
+
 /** Replaces every secret found in `config` with a vault reference. */
 export function sealSecrets(
   serverName: string,
@@ -183,6 +213,9 @@ export function sealSecrets(
     }
     values[variable] = formatVaultRef(name);
     secrets.push({ name, value });
+  }
+  if (config.kind === "local") {
+    config.args = sealArgs(serverName, config.args, used, secrets);
   }
   const oauth = config.kind === "remote" ? config.oauth : undefined;
   if (oauth?.clientSecret && !VAULT_REF.test(oauth.clientSecret)) {

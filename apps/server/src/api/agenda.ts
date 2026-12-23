@@ -50,7 +50,8 @@ export function agendaRoutes(db: Database) {
     async (context) => {
       const workspaceId = context.req.param("ws");
       if (!workspaceId) throw new AppError("NOT_FOUND", "api:errors.notFound");
-      requireMember(db, context.var.userId, workspaceId);
+      const { userId } = context.var;
+      const memberId = requireMember(db, userId, workspaceId).id;
       const query = agendaQuerySchema.safeParse(context.req.query());
       if (!query.success)
         throw new AppError("INVALID_REQUEST", "api:errors.agendaRange");
@@ -60,8 +61,12 @@ export function agendaRoutes(db: Database) {
         throw new AppError("INVALID_REQUEST", "api:errors.agendaRange");
       }
       const beats = await heartbeats(db, workspaceId);
-      const items = agendaItems(db, workspaceId, { from, to }, (id) =>
-        beats.get(id),
+      const items = agendaItems(
+        db,
+        workspaceId,
+        { from, to },
+        (id) => beats.get(id),
+        { memberId, userId },
       );
       return context.json(agendaSchema.parse({ items }));
     },

@@ -65,7 +65,20 @@ function createClient(negotiate: boolean): Client {
   return client;
 }
 
-/** Every value returned by the vault, to scrub it from logs. */
+/** A value with its secrets, each kept to scrub it from logs. */
+function revealed(
+  workspaceId: string,
+  value: string,
+  deps: McpPoolDeps,
+  secrets: Set<string>,
+): string {
+  return substituteVaultRefs(value, (ref) => {
+    const secret = deps.resolve(workspaceId, ref);
+    secrets.add(secret);
+    return secret;
+  });
+}
+
 function resolvedValues(
   workspaceId: string,
   values: Record<string, string>,
@@ -75,11 +88,7 @@ function resolvedValues(
   return Object.fromEntries(
     Object.entries(values).map(([key, value]) => [
       key,
-      substituteVaultRefs(value, (ref) => {
-        const secret = deps.resolve(workspaceId, ref);
-        secrets.add(secret);
-        return secret;
-      }),
+      revealed(workspaceId, value, deps, secrets),
     ]),
   );
 }
@@ -244,10 +253,13 @@ async function openLocal(
 ): Promise<OpenedConnection> {
   const secrets = new Set<string>();
   const env = resolvedValues(target.workspaceId, config.env, deps, secrets);
+  const args = config.args.map((arg) =>
+    revealed(target.workspaceId, arg, deps, secrets),
+  );
   const transport = deps.openProcess({
     computerId: place.computerId,
     seat: place.seat,
-    command: [config.command, ...config.args],
+    command: [config.command, ...args],
     env,
   });
   const client = createClient(false);

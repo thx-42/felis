@@ -83,6 +83,17 @@ export function speakerIn(db: Database, threadId: string): string | undefined {
   return speakerMemberIn(db, threadId)?.userId ?? undefined;
 }
 
+/**
+ * Who a model is paid for: the speaker's account, null when they have none,
+ * undefined when nobody speaks. The two differ for a lent account (D-213).
+ */
+export function payerIn(
+  db: Database,
+  threadId: string,
+): string | null | undefined {
+  return speakerMemberIn(db, threadId)?.userId;
+}
+
 /** The speaker's own account of the same service, from their space. */
 function ownAccount(
   db: Database,
@@ -113,7 +124,8 @@ function ownAccount(
 export function accountFor(
   db: Database,
   row: ProviderRow,
-  userId: string | undefined,
+  /** Null: someone without an account asks. Undefined: nobody does. */
+  userId: string | null | undefined,
 ): ProviderRow {
   if (row.lentFromId === null) return row;
   const source = sourceOf(db, row);
@@ -139,7 +151,7 @@ export function accountFor(
   // Nobody speaks (scheduled work, agents on their own, a workflow): the
   // owner's account serves it (D-213).
   if (userId === undefined) return source;
-  const own = ownAccount(db, userId, source);
+  const own = userId === null ? undefined : ownAccount(db, userId, source);
   if (own) return own;
   throw new AppError("PROVIDER_PRIVATE", "providers:errors.private", {
     params: { owner: owner.name, provider: row.name },
