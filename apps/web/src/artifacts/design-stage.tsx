@@ -7,6 +7,7 @@ import {
   useReactFlow,
 } from "@xyflow/react";
 import { type ReactNode, useEffect, useRef, useState } from "react";
+import { cn } from "../lib/cn.ts";
 import {
   type BoardNode,
   boardTypes,
@@ -24,6 +25,17 @@ import type { useSaveDesign } from "./use-design-editor.ts";
 const nodeTypes = { ...boardTypes, note: NoteView };
 
 export type Shown = BoardNode | NoteNode;
+
+const toolCursors: Record<Tool, string> = {
+  select: "m-arrow",
+  hand: "m-hand",
+  text: "m-txt",
+  rect: "m-rect",
+  frame: "m-frame",
+  pencil: "m-pen",
+  comment: "m-msg",
+  note: "m-note",
+};
 
 /**
  * The nodes are rebuilt on each change of the design; what the canvas
@@ -105,9 +117,9 @@ function Flow({
     >
       <Background
         variant={BackgroundVariant.Dots}
-        gap={16}
-        size={1}
-        color="var(--line)"
+        gap={20}
+        size={1.2}
+        color="var(--line-2)"
       />
     </ReactFlow>
   );
@@ -205,8 +217,14 @@ export function Stage({
   const opened = nodes.flatMap((node) =>
     node.type === "board" && node.data.file === focused ? [node.data] : [],
   );
+  const active = tool ?? "select";
   return (
-    <div className="@container relative min-w-0 flex-1 bg-bg">
+    <div
+      className={cn(
+        "@container relative min-w-0 flex-1 m-dcv m-dflow",
+        toolCursors[active],
+      )}
+    >
       <Flow
         nodes={nodes}
         page={page}

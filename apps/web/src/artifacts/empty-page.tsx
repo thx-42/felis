@@ -11,12 +11,12 @@ export function EmptyPage({
 }) {
   const { t } = useTranslation("artifacts");
   return (
-    <div className="pointer-events-none absolute inset-0 grid place-content-center justify-items-center gap-3 p-4 text-center">
-      <p className="t3 text-sm">{t("design.pageEmpty")}</p>
+    <div className="m-nocap pointer-events-none absolute inset-0 z-10">
+      <b>{t("design.pageEmpty")}</b>
       {onAsk ? (
         <button
           type="button"
-          className="btn btn-sm pointer-events-auto"
+          className="m-bt m-go pointer-events-auto"
           onClick={onAsk}
         >
           {t("design.pageAsk", { agent })}

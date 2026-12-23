@@ -1,7 +1,6 @@
 import type { ReactNode } from "react";
 import { useTranslation } from "react-i18next";
 import { cn } from "../lib/cn.ts";
-import type { Tool } from "./board-node.tsx";
 import { Icon, type iconPaths } from "./design-icons.tsx";
 import { boardsOn } from "./design-pages.ts";
 import { InHeader } from "./header-slot.tsx";
@@ -24,7 +23,7 @@ function IconButton({
   return (
     <button
       type="button"
-      className={cn("icon-btn flex-none", pressed && "bg-hover")}
+      className={cn("m-ig", pressed && "m-on")}
       aria-label={label}
       title={label}
       aria-pressed={pressed}
@@ -38,30 +37,26 @@ function IconButton({
 
 /** Its own bar, where the design is shown without an artifact's header. */
 const alone = (children: ReactNode) => (
-  <div className="flex h-11 flex-none items-center gap-2 overflow-x-auto border-b border-line bg-panel px-3 [scrollbar-width:none] max-md:[&>*]:flex-none">
-    {children}
-  </div>
+  <header className="m-sth">{children}</header>
 );
 
-/** Pages, history, full screen, comments and the panel, in the artifact's header. */
+/** Pages, history, full screen, export and the panel, in the studio's bar. */
 export function DesignHeader({
-  tool,
   history,
   onFocus,
-  onTool,
   panel,
   onPanel,
+  exportMenu,
   ...menu
 }: PageMenuProps & {
-  tool: Tool;
   history: DesignHistory;
   onFocus: (file: string | undefined) => void;
-  onTool: (tool: Tool) => void;
   panel: boolean;
   onPanel: () => void;
+  exportMenu?: ReactNode;
 }) {
   const { t } = useTranslation("artifacts");
-  const { canvas, page, editable } = menu;
+  const { canvas, page } = menu;
   const first = boardsOn(canvas, page?.id)[0]?.file;
   return (
     <InHeader
@@ -78,7 +73,7 @@ export function DesignHeader({
       <PageMenu {...menu} />
       <div className="flex-1" />
       {history.error ? (
-        <small role="alert" className="truncate text-xs text-danger">
+        <small role="alert" className="m-err-text">
           {history.error}
         </small>
       ) : null}
@@ -101,14 +96,7 @@ export function DesignHeader({
           onClick={() => onFocus(first)}
         />
       ) : null}
-      {editable ? (
-        <IconButton
-          icon="comment"
-          label={t("design.comments")}
-          pressed={tool === "comment"}
-          onClick={() => onTool(tool === "comment" ? "select" : "comment")}
-        />
-      ) : null}
+      {exportMenu}
     </InHeader>
   );
 }

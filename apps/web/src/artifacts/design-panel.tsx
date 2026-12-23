@@ -12,8 +12,13 @@ import { TweaksPanel } from "./tweaks-panel.tsx";
 import type { DesignChange, DesignEditor } from "./use-design-editor.ts";
 import type { DesignOps } from "./use-design-ops.ts";
 
-const tabs = ["properties", "settings", "code"] as const;
+const tabs = ["properties", "layers", "code"] as const;
 type PanelTab = (typeof tabs)[number];
+const tabLabels = {
+  properties: "style",
+  layers: "layers",
+  code: "code",
+} as const;
 
 type PanelProps = {
   view: Previewable;
@@ -30,29 +35,19 @@ type PanelProps = {
   save: (change: DesignChange) => void;
 };
 
-/** The layers, then what is picked to change by hand; or the boards and comments. */
-function Properties({
+/** The exposed settings and boards, the picked element's look, or both sides. */
+function StyleTab({
   view,
   canvas,
   comments,
   editor,
   design,
   ops,
-  editable,
   titleOf,
   save,
-}: PanelProps): ReactNode {
-  const { t } = useTranslation("artifacts");
+}: PanelProps) {
   return (
     <>
-      {editable ? (
-        <LayersSection
-          canvas={canvas}
-          design={design}
-          editor={editor}
-          ops={ops}
-        />
-      ) : null}
       {editor.picked ? (
         <PropertiesPanel
           artifactId={view.artifact.id}
@@ -63,9 +58,7 @@ function Properties({
         />
       ) : (
         <>
-          <p className="t3 px-3 pt-3 text-[13px]">
-            {t("design.nothingSelected")}
-          </p>
+          {design ? <TweaksPanel design={design} ops={ops} /> : null}
           <DesignSide canvas={canvas} comments={comments} titleOf={titleOf} />
         </>
       )}
@@ -73,30 +66,33 @@ function Properties({
   );
 }
 
-/** What a tab shows: properties, the design's settings, or the code. */
-function TabBody({ tab, ...props }: PanelProps & { tab: PanelTab }) {
-  if (tab === "properties") return <Properties {...props} />;
-  if (tab === "settings") {
-    return props.design ? (
-      <TweaksPanel design={props.design} ops={props.ops} />
-    ) : null;
+/** What a tab shows: style, layers, or the code. */
+function TabBody({ tab, ...props }: PanelProps & { tab: PanelTab }): ReactNode {
+  if (tab === "properties") return <StyleTab {...props} />;
+  if (tab === "layers") {
+    if (!props.editable || !props.design) return null;
+    return (
+      <LayersSection
+        canvas={props.canvas}
+        design={props.design}
+        editor={props.editor}
+        ops={props.ops}
+      />
+    );
   }
   return (
     <CodePanel
       artifactId={props.view.artifact.id}
-      title={props.view.artifact.title}
       version={props.view.version}
       boardFile={props.canvas.boards[0]?.file}
-      boards={props.files}
       picked={props.editor.picked}
-      png={props.editor.png}
     />
   );
 }
 
 /**
- * The right panel: properties, settings and code, as tabs, folded away from
- * the header. On a phone it covers the bottom half of the canvas.
+ * The right panel: style, layers and code, floating over the canvas, folded
+ * away from the header. On a phone it sits under the board.
  */
 export function DesignPanel({
   open,
@@ -110,31 +106,27 @@ export function DesignPanel({
     if (pickedId !== undefined) setTab("properties");
   }, [pickedId]);
   return (
-    <div
-      className={cn(
-        "flex w-64 flex-none flex-col overflow-hidden border-l border-line bg-panel lg:w-[300px]",
-        "max-md:absolute max-md:inset-x-0 max-md:bottom-0 max-md:z-20 max-md:h-1/2 max-md:w-full max-md:border-t max-md:border-l-0",
-        !open && "hidden",
-      )}
+    <aside
+      aria-label={t("design.panel")}
+      className={cn("m-dfp m-mkpanel", !open && "hidden")}
     >
-      <div className="flex-none p-2 px-3">
-        <div className="seg flex w-full">
-          {tabs.map((name) => (
-            <button
-              key={name}
-              type="button"
-              aria-pressed={tab === name}
-              onClick={() => setTab(name)}
-              className={cn("flex-1 justify-center", tab === name && "on")}
-            >
-              {t(`design.tab.${name}`)}
-            </button>
-          ))}
-        </div>
-      </div>
-      <div className="flex min-h-0 flex-1 flex-col overflow-y-auto">
+      <span className="m-sgm" role="tablist" aria-label={t("design.panel")}>
+        {tabs.map((name) => (
+          <button
+            key={name}
+            type="button"
+            role="tab"
+            aria-selected={tab === name}
+            onClick={() => setTab(name)}
+            className={tab === name ? "m-on" : undefined}
+          >
+            {t(`design.tab.${tabLabels[name]}`)}
+          </button>
+        ))}
+      </span>
+      <div className="m-dfp-body">
         <TabBody tab={tab} {...props} />
       </div>
-    </div>
+    </aside>
   );
 }

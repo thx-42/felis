@@ -11,10 +11,12 @@ import { useTranslation } from "react-i18next";
 import { FormDialog } from "../app-views/form-dialog.tsx";
 import { useSidebar } from "../app-views/queries.ts";
 import { Conversation } from "../chat/conversation.tsx";
+import { Dither } from "../kit/bits.tsx";
+import { hueFor } from "../kit/hash-hue.ts";
+import { skin } from "../kit/hue.ts";
 import { apiVoid } from "../lib/api.ts";
 import { cn } from "../lib/cn.ts";
 import { errorText } from "../settings/errors.ts";
-import { Button } from "../ui/button.tsx";
 import { ArtifactConversation } from "./artifact-conversation.tsx";
 import { ArtifactContent } from "./artifact-panel.tsx";
 import { SideBySide } from "./making-layout.tsx";
@@ -56,10 +58,12 @@ function GiveUpDialog({
 function NotYet({
   state,
   agent,
+  threadId,
   onGiveUp,
 }: {
   state: ThreadState | undefined;
   agent: string;
+  threadId: string;
   onGiveUp: () => void;
 }) {
   const { t } = useTranslation("artifacts");
@@ -69,24 +73,25 @@ function NotYet({
   return (
     <section
       aria-label={t("making.label")}
-      className="relative grid min-h-0 min-w-0 flex-1 place-items-center overflow-hidden bg-panel p-6"
+      style={skin({ h: hueFor(threadId) })}
+      className="m-sce m-stu relative grid place-items-center overflow-hidden p-6"
     >
-      <span className="fade fade-down o-15" aria-hidden="true" />
+      <div className="m-sky">
+        <Dither />
+      </div>
       {state === undefined ? null : (
-        <div className="relative grid max-w-sm justify-items-center gap-3 text-center">
+        <div className="m-mid2 grid max-w-sm justify-items-center gap-3 text-center">
           <p
             role="status"
-            className={cn("h2", stands === "running" && "animate-pulse")}
+            className={cn("m-gob", stands === "running" && "animate-pulse")}
           >
             {t(`making.${stands}.title`, { name: agent })}
           </p>
-          <p className="t2 text-sm">
-            {t(`making.${stands}.hint`, { name: agent })}
-          </p>
+          <p className="m-gmt">{t(`making.${stands}.hint`, { name: agent })}</p>
           {stands === "running" ? null : (
-            <Button variant="ghost" size="sm" onClick={onGiveUp}>
+            <button type="button" className="m-bt m-sm" onClick={onGiveUp}>
               {t("making.giveUp")}
-            </Button>
+            </button>
           )}
         </div>
       )}
@@ -151,8 +156,7 @@ function Making({
     "";
   const title = artifact?.title ?? making.title;
   // Another one, opened from a card: it brings its own conversation (D-245).
-  const other =
-    artifact !== undefined && artifact.chatThreadId !== making.threadId;
+  const other = Boolean(artifact && artifact.chatThreadId !== making.threadId);
   return (
     <>
       <Conversation
@@ -184,6 +188,7 @@ function Making({
               <NotYet
                 state={state}
                 agent={agent}
+                threadId={making.threadId}
                 onGiveUp={() => setGivingUp(true)}
               />
             ) : (
@@ -192,6 +197,7 @@ function Making({
                 artifactId={artifact.id}
                 full={full}
                 onFull={() => setFull((before) => !before)}
+                onBack={leave}
                 chat={{
                   open: !full,
                   onToggle: () => setFull((before) => !before),
@@ -246,7 +252,7 @@ export function MakingPage({
     return (
       <p
         role={list.error ? "alert" : undefined}
-        className={cn("p-7 text-sm", list.error ? "text-danger" : "t3")}
+        className={cn("p-7 text-sm", list.error ? "m-err-text" : "m-hint2")}
       >
         {list.error ? errorText(list.error) : t("panel.loading")}
       </p>

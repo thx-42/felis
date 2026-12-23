@@ -2,7 +2,6 @@ import { useMutation } from "@tanstack/react-query";
 import { useCallback, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { ApiError, apiVoid } from "../lib/api.ts";
-import { Button } from "../ui/button.tsx";
 import type { PageProblem } from "./bridge-host.ts";
 
 type Seen = { page: string | undefined; list: PageProblem[] };
@@ -47,41 +46,40 @@ export function ProblemsBar({
   });
   if (problems.length === 0) return null;
   return (
-    <div role="alert" className="card mx-5 mt-4 grid gap-2 px-3.5 py-3 text-sm">
-      <div className="flex flex-wrap items-center gap-2">
-        <b className="mr-auto font-medium text-danger">
-          {t("problems.title", { count: problems.length })}
-        </b>
+    <div role="alert" className="m-pan m-rfs m-flx m-apb m-mk-problems">
+      <span className="m-gr">
+        <b>{t("problems.title", { count: problems.length })}</b>
         {fix.isSuccess ? (
-          <span className="t3">{t("problems.sent")}</span>
+          <p>{t("problems.sent")}</p>
         ) : (
-          <Button
-            size="sm"
-            disabled={fix.isPending}
-            onClick={() => fix.mutate()}
-          >
-            {t("problems.fix")}
-          </Button>
+          <details>
+            <summary>{t("problems.show")}</summary>
+            <ul>
+              {lines.map((line, index) => (
+                // biome-ignore lint/suspicious/noArrayIndexKey: the same error can come twice.
+                <li key={index}>{line}</li>
+              ))}
+            </ul>
+          </details>
         )}
-      </div>
-      <details>
-        <summary className="t3 cursor-pointer text-xs">
-          {t("problems.show")}
-        </summary>
-        <ul className="mt-1 grid gap-1 font-mono text-xs">
-          {lines.map((line, index) => (
-            // biome-ignore lint/suspicious/noArrayIndexKey: the same error can come twice.
-            <li key={index}>{line}</li>
-          ))}
-        </ul>
-      </details>
-      {fix.error ? (
-        <p className="text-xs text-danger">
-          {fix.error instanceof ApiError
-            ? fix.error.message
-            : t("bridge.failed")}
-        </p>
-      ) : null}
+        {fix.error ? (
+          <p className="m-err-text">
+            {fix.error instanceof ApiError
+              ? fix.error.message
+              : t("bridge.failed")}
+          </p>
+        ) : null}
+      </span>
+      {fix.isSuccess ? null : (
+        <button
+          type="button"
+          className="m-bt m-sm"
+          disabled={fix.isPending}
+          onClick={() => fix.mutate()}
+        >
+          {t("problems.correct")}
+        </button>
+      )}
     </div>
   );
 }

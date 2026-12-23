@@ -16,11 +16,7 @@
     "share": "Teilen",
     "fullscreen": "Allein in einem Tab öffnen",
     "more": "Mehr",
-    "close": "Schließen",
-    "version": "v{{version}}",
     "versionOf": "Version {{version}}",
-    "versions": "Angezeigte Version",
-    "latest": "neueste",
     "olderNote": "Version {{version}}, schreibgeschützt.",
     "restore": "Zu dieser Version zurückkehren",
     "rename": "Umbenennen",
@@ -28,10 +24,10 @@
     "download": "Dateien herunterladen",
     "delete": "Löschen",
     "deleteConfirm": "„{{title}}“ und alle Versionen löschen? Der öffentliche Link funktioniert dann nicht mehr.",
-    "conversation": "Unterhaltung",
     "loading": "Artefakt wird geladen…",
     "notFound": "Dieses Artefakt wurde nicht gefunden.",
-    "back": "Zurück"
+    "tabs": "Registerkarten des Artefakts",
+    "access": "Zugriff"
   },
   "share": {
     "title": "Wer kann es öffnen?",
@@ -39,8 +35,8 @@
     "room": "Alle, die den Raum sehen",
     "workspace": "Die Mitglieder des Workspace",
     "public": "Alle mit dem Link",
-    "copy": "Kopieren",
-    "copied": "Kopiert"
+    "copied": "Kopiert",
+    "copyLink": "Link kopieren"
   },
   "visibility": {
     "private": "Nur ich",
@@ -105,16 +101,22 @@
     }
   },
   "list": {
-    "title": "Artefakte",
+    "title": "Kreationen",
     "all": "Alle",
     "apps": "Apps",
     "designs": "Designs",
     "private": "private Nachricht",
-    "search": "Artefakt suchen",
+    "search": "Kreationen suchen",
     "noMatch": "Kein passendes Artefakt.",
-    "seeAll": "Alle ansehen",
-    "collapse": "Weniger anzeigen",
-    "recent": "Zuletzt"
+    "subtitle": "Apps und Designs",
+    "closeSearch": "Suche schließen",
+    "empty": "Noch nichts erstellt. Beschreibe in einem Satz, was du machen willst.",
+    "documents": "Dokumente",
+    "documentsEmpty": "Noch keine Dokumente. Frag oben danach.",
+    "templates": "Vorlagen",
+    "templatesTitle": "Mit einer Vorlage beginnen",
+    "templatesApps": "Apps",
+    "templatesDesigns": "Designs"
   },
   "public": {
     "signIn": "Dieses Artefakt ist für die Mitglieder seines Workspace.",
@@ -141,7 +143,6 @@
     "noComments": "Noch keine Kommentare. Klicke auf ein Element, auf „Board kommentieren“, oder wähle „Kommentieren“ für einen Punkt.",
     "settled": "durch eine spätere Version geklärt",
     "open": "offen · erstellt mit v{{version}}",
-    "note": "Notiz",
     "hand": "Hand",
     "text": "Text",
     "rectangle": "Rechteck",
@@ -160,12 +161,10 @@
     "pageMove": "Verschieben nach…",
     "pageEmpty": "Diese Seite ist leer.",
     "pageAsk": "{{agent}} bitten, diese Seite zu gestalten",
-    "nothingSelected": "Nichts ausgewählt.",
-    "empty": "Noch nichts.",
     "tab": {
-      "properties": "Eigenschaften",
-      "settings": "Einstellungen",
-      "code": "Code"
+      "code": "Code",
+      "style": "Stil",
+      "layers": "Ebenen"
     },
     "section": {
       "text": "Text",
@@ -198,11 +197,7 @@
       "copy": "Kopieren",
       "copied": "Kopiert",
       "none": "Kein Code zum Anzeigen.",
-      "export": "Exportieren",
-      "exportBoard": "Dieses Board als HTML",
-      "exportAll": "Das ganze Design als HTML (.zip)",
-      "exportPng": "Dieses Board als PNG ({{scale}}×)",
-      "exportAllPng": "Das ganze Design als HTML und PNG (.zip)"
+      "export": "Exportieren"
     },
     "failed": "Die Änderung ist fehlgeschlagen: {{detail}}",
     "agent": "der Agent",
@@ -231,7 +226,22 @@
     "position": "Position in der Animation",
     "fullscreenHint": "Doppelklick auf den Namen eines Boards öffnet es im Vollbild",
     "showPanel": "Seitenleiste einblenden",
-    "hidePanel": "Seitenleiste ausblenden"
+    "hidePanel": "Seitenleiste ausblenden",
+    "toolbar": "Werkzeuge",
+    "panel": "Design-Bereich",
+    "export": {
+      "png": "Dieses Board als Bild ({{scale}}×)",
+      "png1": "PNG in Board-Größe",
+      "png2": "PNG, doppelte Größe",
+      "web": "Dieses Board als Webseite",
+      "webHint": "Eigenständiges HTML",
+      "all": "Das ganze Design",
+      "allHint": "HTML und Bilder, als ZIP",
+      "allPng": "Das ganze Design mit seinen Bildern",
+      "allPngHint": "HTML und PNG, als ZIP"
+    },
+    "zoom": "Zoom",
+    "note": "Notiz"
   },
   "problems": {
     "title_one": "Die Seite hat {{count}} Fehler.",
@@ -241,7 +251,8 @@
     "sent": "An den Agenten in der Unterhaltung gesendet.",
     "error": "Fehler: {{detail}}",
     "load": "Nicht geladen: {{detail}}",
-    "policy": "Von der Sicherheitsrichtlinie der Seite blockiert: {{detail}}"
+    "policy": "Von der Sicherheitsrichtlinie der Seite blockiert: {{detail}}",
+    "correct": "Beheben"
   },
   "window": {
     "noConversation": "Die Unterhaltung dieses Artefakts steht dir nicht offen.",
@@ -312,5 +323,17 @@
     "giveUpConfirm": "Die Anfrage und ihre Unterhaltung werden gelöscht.",
     "deleteToo": "Die zugehörige Unterhaltung wird ebenfalls gelöscht.",
     "resize": "Ziehen, um die Unterhaltung zu verbreitern"
+  },
+  "versions": {
+    "latest": "Zurück zur Gegenwart",
+    "label": "Versionen"
+  },
+  "app": {
+    "width": "App-Breite",
+    "size": "App-Größe",
+    "phone": "Telefon",
+    "panel": "Bereich",
+    "desktop": "Computer",
+    "widthValue": "{{width}} px"
   }
 }

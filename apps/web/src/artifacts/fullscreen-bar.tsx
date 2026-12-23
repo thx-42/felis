@@ -35,7 +35,7 @@ function Arrow({
   return (
     <button
       type="button"
-      className="icon-btn disabled:opacity-40"
+      className="m-ig disabled:opacity-40"
       aria-label={label}
       title={label}
       disabled={disabled}
@@ -81,18 +81,18 @@ export function FullscreenBar({
         if (target.closest("button")) event.preventDefault();
       }}
       className={cn(
-        "pop absolute inset-x-4 bottom-4 mx-auto flex w-fit max-w-[calc(100%-2rem)] flex-wrap items-center justify-center gap-2 rounded-md px-3 py-2 transition-opacity duration-(--dur) focus-within:opacity-100 hover:opacity-100 pointer-coarse:opacity-100",
+        "m-dfc transition-opacity duration-(--dur) focus-within:opacity-100 hover:opacity-100 pointer-coarse:opacity-100",
         !awake && "opacity-0",
       )}
     >
-      <span className="max-w-56 truncate text-sm font-semibold">{title}</span>
+      <b className="max-w-56 truncate">{title}</b>
       <Arrow
         name="previous"
         label={t("design.previousBoard")}
         disabled={index <= 0}
         onClick={() => onStep(-1)}
       />
-      <span className="num t2 whitespace-nowrap text-xs">
+      <span className="m-mono text-xs">
         {index + 1} / {total}
       </span>
       <Arrow
@@ -102,7 +102,7 @@ export function FullscreenBar({
         onClick={() => onStep(1)}
       />
       <Transport key={file} frame={frame} />
-      <button type="button" className="btn btn-sm" onClick={onLeave}>
+      <button type="button" className="m-bt m-sm" onClick={onLeave}>
         <Icon name="shrink" size={15} />
         {t("design.leaveFullscreen")}
       </button>

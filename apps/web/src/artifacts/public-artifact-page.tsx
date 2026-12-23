@@ -9,15 +9,15 @@ function Refused({ error, slug }: { error: Error; slug: string }) {
   const signIn = error instanceof ApiError && error.status === 401;
   return (
     <main className="grid min-h-dvh place-items-center bg-bg p-6">
-      <div className="card grid max-w-sm justify-items-center gap-4 p-6 text-center">
-        <p className="t2">
+      <div className="m-pan grid max-w-sm justify-items-center gap-4 p-6 text-center">
+        <p className="m-gmt">
           {signIn ? t("public.signIn") : t("public.notFound")}
         </p>
         {signIn ? (
           <Link
             to="/login"
             search={{ redirect: `/a/${slug}` }}
-            className="btn btn-accent no-underline"
+            className="m-bt m-go no-underline"
           >
             {t("public.signInAction")}
           </Link>
@@ -37,7 +37,7 @@ export function PublicArtifactPage({ slug }: { slug: string }) {
   if (query.error) return <Refused error={query.error} slug={slug} />;
   const shown = query.data;
   if (shown === undefined) {
-    return <p className="t3 p-4 text-sm">{t("panel.loading")}</p>;
+    return <p className="m-hint2 p-4">{t("panel.loading")}</p>;
   }
   return (
     <main className="flex h-dvh flex-col">

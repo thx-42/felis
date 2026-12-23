@@ -7,7 +7,7 @@ import { clock, type Timeline } from "./use-timeline.ts";
 export function TimelineButton({
   timeline,
   size = 18,
-  className = "icon-btn",
+  className = "m-ig",
 }: {
   timeline: Timeline;
   size?: number;
@@ -36,11 +36,11 @@ export function TimelineBar({ timeline }: { timeline: Timeline }) {
   if (count === 0) return null;
   const at = Math.min(timeline.t, duration);
   return (
-    <div className="flex min-w-0 flex-wrap items-center justify-center gap-2">
+    <div className="m-dftl">
       <TimelineButton timeline={timeline} />
       <button
         type="button"
-        className="icon-btn"
+        className="m-ig"
         aria-label={t("design.restart")}
         title={t("design.restart")}
         onClick={timeline.restart}
@@ -56,19 +56,28 @@ export function TimelineBar({ timeline }: { timeline: Timeline }) {
         aria-label={t("design.position")}
         aria-valuetext={clock(at)}
         onChange={(event) => timeline.seek(Number(event.target.value))}
-        className="w-48 min-w-24 accent-accent"
+        className="m-tlrange"
+        style={{ accentColor: "var(--accent)" }}
       />
-      <span className="mono t2 whitespace-nowrap text-xs tabular-nums">
+      <span
+        className="m-mono whitespace-nowrap text-xs tabular-nums"
+        style={{ color: "var(--ink-2)" }}
+      >
         {clock(at)} / {clock(duration)}
       </span>
       <button
         type="button"
-        className="btn btn-sm btn-ghost"
+        className="m-bt m-sm"
         aria-pressed={loop}
         onClick={() => timeline.setLoop(!loop)}
       >
         {t("design.loop")}
-        <span aria-hidden="true" className={cn("switch", loop && "on")} />
+        <span
+          className={cn("m-sw")}
+          aria-hidden="true"
+          style={{ marginLeft: 6 }}
+          {...(loop ? { "aria-checked": "true" } : { "aria-checked": "false" })}
+        />
       </button>
     </div>
   );

@@ -1,122 +1,150 @@
 import type { Canvas } from "@felis/shared";
 import { ReactFlowProvider } from "@xyflow/react";
-import { useState } from "react";
 import { useTranslation } from "react-i18next";
+import { cn } from "../lib/cn.ts";
 import { useAsk } from "./ask-layer.tsx";
-import type { Pin, Tool } from "./board-node.tsx";
-import {
-  boardNodes,
-  editorHandlers,
-  type Handlers,
-  titleOfBoard,
-  useNotes,
-} from "./canvas-nodes.ts";
 import { DesignHeader } from "./design-header.tsx";
 import { DesignPanel } from "./design-panel.tsx";
-import {
-  type DesignComment,
-  useCanvas,
-  useComments,
-} from "./design-queries.ts";
+import { useCanvas } from "./design-queries.ts";
 import { Stage } from "./design-stage.tsx";
+import { type StudioRuntime, useStudioRuntime } from "./design-studio.tsx";
 import type { Previewable } from "./queries.ts";
-import { useDesignEditor, useSaveDesign } from "./use-design-editor.ts";
-import { useDesignHistory } from "./use-design-history.ts";
-import { useDesignTools } from "./use-design-tools.ts";
-import { useOpenPage } from "./use-open-page.ts";
 
-/** The tool at hand, the comment being written, the board shown alone. */
-function useUi() {
-  const [tool, setTool] = useState<Tool>("select");
-  const [pin, setPin] = useState<Pin | undefined>(undefined);
-  const [focused, setFocused] = useState<string | undefined>(undefined);
-  // Open beside the canvas on a wide screen; on a phone, over it once asked.
-  const [panel, setPanel] = useState(
-    () => !window.matchMedia("(max-width: 767px)").matches,
-  );
-  return {
+type Ask = ReturnType<typeof useAsk>;
+
+function StageNode({
+  view,
+  signedIn,
+  runtime,
+  ask,
+}: {
+  view: Previewable;
+  signedIn: boolean;
+  runtime: StudioRuntime;
+  ask: Ask;
+}) {
+  const {
+    editable,
     tool,
     setTool,
+    saving,
+    nodes,
+    pages,
     pin,
     setPin,
     focused,
     setFocused,
-    panel,
-    togglePanel: () => setPanel((open) => !open),
-    /** What is open on a board closes. */
-    close: () => {
-      setPin(undefined);
-      setFocused(undefined);
-    },
-  };
+    titleOf,
+  } = runtime;
+  return (
+    <Stage
+      view={view}
+      signedIn={signedIn}
+      nodes={nodes}
+      page={pages.page?.id}
+      tool={editable ? tool : undefined}
+      onTool={setTool}
+      saving={saving}
+      notes={runtime.notes}
+      pin={pin}
+      focused={focused}
+      files={pages.visible.boards}
+      titleOf={titleOf}
+      onPin={setPin}
+      onFocus={setFocused}
+      {...ask}
+    />
+  );
 }
 
-/** What a hand change does: it is saved, and it is a step to undo. */
-function useSaving(artifactId: string, editVersion: number | undefined) {
-  const history = useDesignHistory(artifactId, editVersion);
-  const saving = useSaveDesign(artifactId, editVersion, history.edited);
-  return { history, saving };
-}
-
-/** The editor at work on the open page: what is saved, picked and noted. */
-function useEditing({
+function PanelNode({
   view,
-  canvas,
-  editVersion,
-  member,
-  onTool,
-  onLeave,
+  runtime,
 }: {
   view: Previewable;
-  canvas: Canvas;
-  editVersion: number | undefined;
-  member: boolean;
-  onTool: (tool: Tool) => void;
-  onLeave: () => void;
+  runtime: StudioRuntime;
 }) {
-  const artifactId = view.artifact.id;
-  const editable = member && editVersion !== undefined;
-  const { history, saving } = useSaving(artifactId, editVersion);
-  const save = saving.mutate;
-  const editor = useDesignEditor(save);
-  const pages = useOpenPage({ canvas, editor, editable, save, onLeave });
-  const notes = useNotes(canvas, pages.page?.id, editable, save);
-  const tools = useDesignTools({
-    artifactId,
-    shown: view.version ?? editVersion,
-    editVersion,
-    member,
-    editor,
-    onTool,
-    onVersion: history.edited,
-  });
-  return { editable, history, saving, editor, pages, notes, tools };
+  const { panel, pages, editor, tools, editable, titleOf, saving, comments } =
+    runtime;
+  return (
+    <DesignPanel
+      open={panel}
+      view={view}
+      canvas={pages.visible}
+      files={pages.visible.boards.map((board) => board.file)}
+      comments={comments}
+      editor={editor}
+      {...tools}
+      editable={editable}
+      titleOf={titleOf}
+      save={saving.mutate}
+    />
+  );
 }
 
-/** The boards with what the hand does on them, and the open page's notes. */
-function canvasNodes(
-  view: Previewable,
-  canvas: Canvas,
-  comments: DesignComment[],
-  hands: Pick<Handlers, "tool" | "editable" | "onPin" | "onFull">,
-  { editor, pages, notes, tools }: ReturnType<typeof useEditing>,
-) {
-  const { insert: onInsert, draw: onDraw } = tools;
-  const handlers = {
-    ...hands,
-    ...editorHandlers(editor),
-    onInsert,
-    onDraw,
-  };
-  const boards = boardNodes(
-    canvas,
-    view.contentUrl,
-    comments,
-    handlers,
-    pages.page?.id,
-    pages.moveTo,
+function DesktopStudio({
+  view,
+  signedIn,
+  runtime,
+  ask,
+}: {
+  view: Previewable;
+  signedIn: boolean;
+  runtime: StudioRuntime;
+  ask: Ask;
+}) {
+  return (
+    <div
+      className={cn(
+        "relative flex min-h-0 flex-1",
+        runtime.panel && "m-mkwithpanel",
+      )}
+    >
+      <StageNode view={view} signedIn={signedIn} runtime={runtime} ask={ask} />
+      <PanelNode view={view} runtime={runtime} />
+    </div>
   );
-  return [...boards, ...notes.nodes];
+}
+
+function PhoneStudio({
+  view,
+  signedIn,
+  runtime,
+  ask,
+}: {
+  view: Previewable;
+  signedIn: boolean;
+  runtime: StudioRuntime;
+  ask: Ask;
+}) {
+  const { t, first, setFocused, exportMenu } = runtime;
+  return (
+    <div className="m-dph m-sce">
+      <div className="m-dpb m-mkflow">
+        <StageNode
+          view={view}
+          signedIn={signedIn}
+          runtime={runtime}
+          ask={ask}
+        />
+      </div>
+      <PanelNode view={view} runtime={runtime} />
+      <div className="m-two m-dph-actions">
+        {first ? (
+          <button
+            type="button"
+            className="m-bt m-sm"
+            onClick={() => setFocused(first)}
+          >
+            {t("design.fullscreen")}
+          </button>
+        ) : (
+          <span />
+        )}
+        {exportMenu}
+      </div>
+    </div>
+  );
 }
 
 function CanvasBody({
@@ -132,72 +160,49 @@ function CanvasBody({
   member: boolean;
   editVersion: number | undefined;
 }) {
-  const { panel, pin, togglePanel, ...ui } = useUi();
-  const { tool, setTool, setPin, focused, setFocused } = ui;
-  const comments = useComments(view.artifact.id, member).data?.comments ?? [];
-  const editing = useEditing({
-    view,
-    canvas,
-    editVersion,
-    member,
-    onTool: setTool,
-    onLeave: ui.close,
-  });
-  const { editable, history, saving, editor, pages, notes, tools } = editing;
-  const { page, open, visible } = pages;
-  const hands = { tool, editable, onPin: setPin, onFull: setFocused };
-  const nodes = canvasNodes(view, canvas, comments, hands, editing);
-  const titleOf = titleOfBoard(canvas);
-  const { design } = tools;
-  const asked = { view, canvas, editor, focused, design, page, editable };
-  const ask = useAsk(asked);
+  const runtime = useStudioRuntime({ view, canvas, member, editVersion });
+  const ask = useAsk(runtime.askProps);
+  const {
+    desktop,
+    pages,
+    editable,
+    history,
+    saving,
+    setFocused,
+    panel,
+    togglePanel,
+    exportMenu,
+  } = runtime;
   return (
-    <div className="flex min-h-0 flex-1 flex-col">
+    <div className="relative flex min-h-0 flex-1 flex-col">
       <DesignHeader
         title={view.artifact.title}
         canvas={canvas}
-        page={page}
-        onPage={open}
-        onLayout={(layout) => saving.mutate({ layout })}
-        tool={tool}
+        page={pages.page}
         editable={editable}
+        onPage={pages.open}
+        onLayout={(layout) => saving.mutate({ layout })}
         history={history}
         onFocus={setFocused}
-        onTool={setTool}
         panel={panel}
         onPanel={togglePanel}
+        {...(desktop ? { exportMenu } : {})}
       />
-      <div className="relative flex min-h-0 flex-1">
-        <Stage
+      {desktop ? (
+        <DesktopStudio
           view={view}
           signedIn={signedIn}
-          nodes={nodes}
-          page={page?.id}
-          tool={editable ? tool : undefined}
-          onTool={setTool}
-          saving={saving}
-          notes={notes}
-          pin={pin}
-          focused={focused}
-          files={visible.boards}
-          titleOf={titleOf}
-          onPin={setPin}
-          onFocus={setFocused}
-          {...ask}
+          runtime={runtime}
+          ask={ask}
         />
-        <DesignPanel
-          open={panel}
+      ) : (
+        <PhoneStudio
           view={view}
-          canvas={visible}
-          files={canvas.boards.map((board) => board.file)}
-          comments={comments}
-          editor={editor}
-          {...tools}
-          editable={editable}
-          titleOf={titleOf}
-          save={saving.mutate}
+          signedIn={signedIn}
+          runtime={runtime}
+          ask={ask}
         />
-      </div>
+      )}
     </div>
   );
 }
@@ -222,7 +227,7 @@ export function DesignCanvas({
   const canvas = useCanvas(view.contentUrl);
   if (!canvas.data) {
     return (
-      <p className="t3 p-4 text-sm">
+      <p className="m-hint2 p-4">
         {canvas.error ? t("design.broken") : t("panel.loading")}
       </p>
     );
