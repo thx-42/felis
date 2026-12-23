@@ -15,6 +15,7 @@ export function Studio({
   title,
   actions,
   className,
+  plain = true,
   foot,
   children,
 }: {
@@ -24,13 +25,15 @@ export function Studio({
   title: ReactNode;
   actions?: ReactNode;
   className?: string;
+  /** A tool of work: little colour, a line above the foot. */
+  plain?: boolean;
   foot?: ReactNode;
   children: ReactNode;
 }) {
   const desktop = useDesktop();
   return (
     <div
-      className={cn("m-scr m-stu m-pro", className)}
+      className={cn("m-scr m-stu", plain && "m-pro", className)}
       style={skin({ h: hue })}
     >
       <div className="m-sky">

@@ -6,7 +6,8 @@
   },
   "banner": {
     "choose": "Cambiar banner",
-    "remove": "Quitar banner"
+    "remove": "Quitar banner",
+    "line": "Banner"
   },
   "profile": {
     "name": "Nombre",
@@ -91,7 +92,7 @@
       "label": "Memoria"
     },
     "library": {
-      "label": "Biblioteca"
+      "label": "Notas"
     },
     "appearance": {
       "label": "Apariencia"
@@ -100,7 +101,13 @@
       "label": "Computadora"
     },
     "tools": {
-      "label": "Herramientas"
+      "label": "Lo que puede usar"
+    },
+    "answers": {
+      "label": "A quién responde"
+    },
+    "initiative": {
+      "label": "Iniciativa"
     }
   },
   "model": {

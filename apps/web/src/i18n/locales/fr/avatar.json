@@ -1,12 +1,5 @@
 {
   "random": "Au hasard",
-  "groups": {
-    "coat": "Pelage",
-    "face": "Visage",
-    "accessories": "Accessoires"
-  },
-  "coatColor": "Couleur",
-  "accessoryColor": "Couleur des accessoires",
   "colors": {
     "red": "Rouge",
     "ginger": "Roux",
@@ -108,9 +101,7 @@
   },
   "studio": {
     "title": "Mon chat",
-    "collection": "Collection",
     "undo": "Annuler",
-    "presets": "Modèles",
     "coatColor": "Couleur du pelage",
     "back": "Retour",
     "preset": {
@@ -121,11 +112,28 @@
       "lilac": "Lilas",
       "mint": "Menthe"
     },
-    "new": "Nouveauté",
-    "size": "{{size}} px"
+    "touch": "Changer : {{zone}}",
+    "shade": "Teinte {{value}}",
+    "nothingWorn": "Choisis d’abord un accessoire",
+    "golden": "Toujours doré",
+    "itemColor": "Couleur : {{item}}",
+    "ownCoat": "Pelage {{tone}} : choisis Vif ou Pastel pour le colorer",
+    "keep": "Garder"
   },
   "style": {
     "classic": "Classique",
     "minimal": "Minimaliste"
+  },
+  "zones": {
+    "style": "Dessin",
+    "presets": "Modèles",
+    "head": "Tête",
+    "face": "Lunettes",
+    "neck": "Cou",
+    "mood": "Humeur",
+    "eyes": "Regard",
+    "hue": "Couleur",
+    "tone": "Pelage",
+    "pattern": "Motif"
   }
 }

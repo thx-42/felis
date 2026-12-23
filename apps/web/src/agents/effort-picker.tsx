@@ -5,6 +5,7 @@ import {
   fixedEffortSchema,
 } from "@felis/shared";
 import { useTranslation } from "react-i18next";
+import { Row } from "../kit/row.tsx";
 import { Select, type SelectOption } from "../ui/select.tsx";
 
 const levels = fixedEffortSchema.options;
@@ -24,16 +25,14 @@ function Bars({ lit }: { lit: number }) {
   );
 }
 
-/** How hard the model thinks: its default, a fixed level, or auto up to a cap. */
-export function EffortPicker({
-  effort,
-  effortMax,
-  onChange,
-}: {
+type EffortProps = {
   effort: Effort | "";
   effortMax: FixedEffort;
   onChange: (patch: { effort?: Effort | ""; effortMax?: FixedEffort }) => void;
-}) {
+};
+
+/** The level, then its cap when the model chooses by itself. */
+function useFields({ effort, effortMax, onChange }: EffortProps) {
   const { t } = useTranslation("agents");
   const options: SelectOption[] = [
     { id: "", label: t("effort.default"), icon: <Bars lit={0} /> },
@@ -44,28 +43,43 @@ export function EffortPicker({
       icon: <Bars lit={index + 1} />,
     })),
   ];
+  const level = {
+    label: t("effort.label"),
+    placeholder: t("effort.default"),
+    value: effort,
+    options,
+    onChange: (id: string) =>
+      onChange({ effort: effortSchema.safeParse(id).data ?? "" }),
+  };
+  const cap = {
+    label: t("effort.max"),
+    placeholder: t("effort.max"),
+    value: effortMax,
+    options: options.slice(2),
+    onChange: (id: string) =>
+      onChange({ effortMax: fixedEffortSchema.parse(id) }),
+  };
+  return effort === "auto" ? [level, cap] : [level];
+}
+
+/** How hard the model thinks: its default, a fixed level, or auto up to a cap. */
+export function EffortPicker(props: EffortProps) {
   return (
     <div className="grid gap-3 sm:grid-cols-2">
-      <Select
-        label={t("effort.label")}
-        placeholder={t("effort.default")}
-        value={effort}
-        options={options}
-        onChange={(id) =>
-          onChange({ effort: effortSchema.safeParse(id).data ?? "" })
-        }
-      />
-      {effort === "auto" ? (
-        <Select
-          label={t("effort.max")}
-          placeholder={t("effort.max")}
-          value={effortMax}
-          options={options.slice(2)}
-          onChange={(id) =>
-            onChange({ effortMax: fixedEffortSchema.parse(id) })
-          }
-        />
-      ) : null}
+      {useFields(props).map((field) => (
+        <Select key={field.label} {...field} />
+      ))}
     </div>
   );
+}
+
+/** The same choices, as lines of a settings page. */
+export function EffortRows(props: EffortProps) {
+  return useFields(props).map((field) => (
+    <Row
+      key={field.label}
+      title={field.label}
+      aside={<Select className="m-stsel" {...field} />}
+    />
+  ));
 }

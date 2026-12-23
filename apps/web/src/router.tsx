@@ -67,7 +67,7 @@ function AgentDetailRoute() {
   const { agentId } = useParams({ strict: false });
   const { tab, note } = agentDetailRoute.useSearch();
   if (agentId === undefined) return null;
-  return <AgentEditPage agentId={agentId} tab={tab ?? "profile"} note={note} />;
+  return <AgentEditPage agentId={agentId} tab={tab} note={note} />;
 }
 
 function ThreadRoute() {

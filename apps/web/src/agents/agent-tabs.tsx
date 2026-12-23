@@ -1,19 +1,22 @@
 import { z } from "@felis/shared";
 import { Link } from "@tanstack/react-router";
 import { useTranslation } from "react-i18next";
-import { AgentCat } from "../avatar/cat-avatar.tsx";
+import { IconTile } from "../kit/bits.tsx";
+import { useDesktop } from "../kit/device.ts";
+import { Icon, type IconName } from "../kit/icon.tsx";
 import { cn } from "../lib/cn.ts";
-import { useAgent } from "./queries.ts";
 
 export const agentTabs = [
   "profile",
+  "appearance",
   "model",
   "instructions",
   "memory",
   "library",
-  "appearance",
-  "computer",
   "tools",
+  "answers",
+  "computer",
+  "initiative",
 ] as const;
 
 export const agentTabSchema = z.enum(agentTabs);
@@ -25,106 +28,63 @@ export const agentSearchSchema = z.object({
   note: z.string().optional().catch(undefined),
 });
 
-/** Personal agents alone have a memory and a library of their own. */
+const personalOnly: ReadonlySet<AgentTab> = new Set([
+  "memory",
+  "library",
+  "answers",
+]);
+
+/** Personal agents alone have a memory, a library and an owner who says who they answer. */
 export function visibleAgentTabs(personal: boolean): readonly AgentTab[] {
   if (personal) return agentTabs;
-  return agentTabs.filter((tab) => tab !== "memory" && tab !== "library");
+  return agentTabs.filter((tab) => !personalOnly.has(tab));
 }
 
-function TabLink({
-  agentId,
-  tab,
-  active,
-  compact = false,
-}: {
-  agentId: string;
-  tab: AgentTab;
-  active: boolean;
-  compact?: boolean;
-}) {
-  const { t } = useTranslation("agents");
-  return (
-    <Link
-      to="/agents/$agentId"
-      params={{ agentId }}
-      search={{ tab }}
-      aria-current={active ? "page" : undefined}
-      className={cn(
-        "nav-item no-underline",
-        compact && "shrink-0",
-        active && "on",
-      )}
-    >
-      {t(`tabs.${tab}.label`)}
-    </Link>
-  );
-}
+const icons: Record<AgentTab, IconName> = {
+  profile: "ppl",
+  appearance: "art",
+  model: "bolt",
+  instructions: "pen",
+  memory: "pin",
+  library: "note",
+  tools: "all",
+  answers: "msg",
+  computer: "screen",
+  initiative: "sun",
+};
 
-/** The settings' tabs, in the column that usually lists rooms. */
-export function AgentSettingsSidebar({
+/** An agent's settings, one line each: beside the page, or the page itself on a phone. */
+export function AgentTabList({
   agentId,
-  tab,
+  personal,
+  current,
 }: {
   agentId: string;
-  tab: AgentTab;
+  personal: boolean;
+  current: AgentTab | undefined;
 }) {
   const { t } = useTranslation("agents");
-  const detail = useAgent(agentId).data;
-  const header = detail?.file.header;
-  const tabs = visibleAgentTabs(detail?.personal !== undefined);
+  const desktop = useDesktop();
   return (
-    <nav
-      aria-label={t("tabs.settingsLabel")}
-      className="flex flex-col bg-panel"
-    >
-      <header className="flex items-center gap-2 border-b border-line p-4">
-        {header === undefined ? null : <AgentCat agent={header} size={32} />}
-        <div className="min-w-0">
-          <h2 className="h2 truncate">
-            {header?.name ?? t("tabs.agentFallback")}
-          </h2>
-          <p className="eyebrow">{t("tabs.settings")}</p>
-        </div>
-      </header>
-      <div className="flex flex-col gap-1 p-2">
-        {tabs.map((entry) => (
-          <TabLink
-            key={entry}
-            agentId={agentId}
-            tab={entry}
-            active={entry === tab}
-          />
-        ))}
-      </div>
-    </nav>
-  );
-}
-
-/** The same tabs across the top, where the column is hidden (phone). */
-export function AgentTabStrip({
-  agentId,
-  tab,
-}: {
-  agentId: string;
-  tab: AgentTab;
-}) {
-  const { t } = useTranslation("agents");
-  const personal = useAgent(agentId).data?.personal !== undefined;
-  const tabs = visibleAgentTabs(personal);
-  return (
-    <nav
-      aria-label={t("tabs.label")}
-      className="flex gap-1 overflow-x-auto border-b border-line pb-2 md:hidden"
-    >
-      {tabs.map((entry) => (
-        <TabLink
-          key={entry}
-          agentId={agentId}
-          tab={entry}
-          active={entry === tab}
-          compact
-        />
+    <div className={desktop ? "m-snv" : "m-box"}>
+      {visibleAgentTabs(personal).map((tab) => (
+        <Link
+          key={tab}
+          to="/agents/$agentId"
+          params={{ agentId }}
+          search={{ tab }}
+          replace
+          aria-current={tab === current ? "page" : undefined}
+          className={cn(
+            "m-row no-underline",
+            desktop && tab === current && "m-on",
+          )}
+        >
+          <IconTile name={icons[tab]} />
+          <span className="m-tx">{t(`tabs.${tab}.label`)}</span>
+          {desktop ? null : <Icon name="go" />}
+        </Link>
       ))}
-    </nav>
+    </div>
   );
 }

@@ -6,7 +6,8 @@
   },
   "banner": {
     "choose": "バナーを変更",
-    "remove": "バナーを削除"
+    "remove": "バナーを削除",
+    "line": "バナー"
   },
   "profile": {
     "name": "名前",
@@ -89,7 +90,7 @@
       "label": "メモリ"
     },
     "library": {
-      "label": "ライブラリ"
+      "label": "ノート"
     },
     "appearance": {
       "label": "外観"
@@ -98,7 +99,13 @@
       "label": "コンピューター"
     },
     "tools": {
-      "label": "ツール"
+      "label": "使えるもの"
+    },
+    "answers": {
+      "label": "返事をする相手"
+    },
+    "initiative": {
+      "label": "自主性"
     }
   },
   "model": {

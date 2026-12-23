@@ -46,7 +46,7 @@ function FileButton({
   );
 }
 
-function PictureRow({
+export function PictureRow({
   title,
   label,
   remove,

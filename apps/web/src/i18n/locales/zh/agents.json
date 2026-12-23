@@ -6,7 +6,8 @@
   },
   "banner": {
     "choose": "更换横幅",
-    "remove": "移除横幅"
+    "remove": "移除横幅",
+    "line": "横幅"
   },
   "profile": {
     "name": "名称",
@@ -89,7 +90,7 @@
       "label": "记忆"
     },
     "library": {
-      "label": "库"
+      "label": "笔记"
     },
     "appearance": {
       "label": "外观"
@@ -98,7 +99,13 @@
       "label": "电脑"
     },
     "tools": {
-      "label": "工具"
+      "label": "可以使用的工具"
+    },
+    "answers": {
+      "label": "回复对象"
+    },
+    "initiative": {
+      "label": "主动性"
     }
   },
   "model": {

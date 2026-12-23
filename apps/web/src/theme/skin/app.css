@@ -252,7 +252,8 @@
     background: none;
   }
   /* A person's black cat keeps a light outline on a dark screen. */
-  .m-human svg {
+  .m-human svg,
+  .m-inky .m-ring svg {
     filter: drop-shadow(0 0 0.6px light-dark(#fff, #c9d0f5))
       drop-shadow(0 0 0.8px light-dark(#fff, #c9d0f5));
   }

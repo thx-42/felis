@@ -1,86 +1,121 @@
-import { type AgentAppearance, randomAppearance } from "@felis/shared";
-import { useRef, useState } from "react";
+import type { ReactNode } from "react";
 import { useTranslation } from "react-i18next";
-import { Collection } from "./cat-studio-sections.tsx";
-import type { StudioProps, Tab } from "./cat-studio-types.ts";
-import { EditorLayout, ModeSwitch, StudioHeader } from "./cat-studio-views.tsx";
-import "./cat-studio.css";
+import { IconButton } from "../kit/bits.tsx";
+import { Icon } from "../kit/icon.tsx";
+import { Studio } from "../kit/studio.tsx";
+import { cn } from "../lib/cn.ts";
+import {
+  CatFoot,
+  CatOrbit,
+  type Dress,
+  type DressProps,
+  useDress,
+} from "./cat-dress.tsx";
 
-type Style = AgentAppearance["style"];
-function useDraft({ appearance, onChange }: StudioProps) {
-  const history = useRef<AgentAppearance[]>([]);
-  const drafts = useRef<Partial<Record<Style, AgentAppearance>>>({});
-  function change(next: AgentAppearance) {
-    if (JSON.stringify(next) === JSON.stringify(appearance)) return;
-    drafts.current[appearance.style] = appearance;
-    history.current = [...history.current.slice(-29), appearance];
-    onChange(next);
-  }
-  function switchStyle(style: Style) {
-    if (style === appearance.style) return;
-    const next = drafts.current[style] ?? { ...appearance, style };
-    change(style === "minimal" ? { ...next, mood: "neutral" } : next);
-  }
-  function undo() {
-    const previous = history.current.pop();
-    if (previous) {
-      drafts.current[appearance.style] = appearance;
-      onChange(previous);
-    }
-  }
-  return { change, switchStyle, undo, canUndo: history.current.length > 0 };
+function Moves({ dress, look }: { dress: Dress; look: string }) {
+  const { t } = useTranslation("avatar");
+  return (
+    <>
+      <IconButton
+        name="undo"
+        label={t("studio.undo")}
+        className={look}
+        disabled={!dress.canUndo}
+        onClick={dress.undo}
+      />
+      <IconButton
+        name="dice"
+        label={t("random")}
+        className={look}
+        onClick={dress.random}
+      />
+    </>
+  );
 }
 
-export function CatStudio(input: StudioProps) {
+/** Dressing a cat inside a form or a card. */
+export function CatStudio(props: DressProps) {
   const { t } = useTranslation("avatar");
-  const [tab, setTab] = useState<Tab>("presets");
-  const [collection, setCollection] = useState(false);
-  const draft = useDraft(input);
-  const { appearance } = input;
-  const minimal = appearance.style === "minimal";
-  const props = { ...input, onChange: draft.change };
-  function randomize() {
-    const random = randomAppearance();
-    draft.change(
-      minimal ? { ...appearance, hue: random.hue, tone: "bright" } : random,
-    );
-  }
+  const dress = useDress(props);
   return (
-    <section className="cat-studio" aria-label={t("studio.title")}>
-      <div className="cat-studio-top">
-        {(!collection || minimal) && (
-          <ModeSwitch style={appearance.style} onStyle={draft.switchStyle} />
-        )}
-        <StudioHeader
-          minimal={minimal}
-          collection={collection && !minimal}
-          canUndo={draft.canUndo}
-          onCollection={() => setCollection(!collection)}
-          onUndo={() => {
-            setCollection(false);
-            draft.undo();
-          }}
-        />
+    <section
+      className={cn("m-dress", props.appearance.tone === "black" && "m-inky")}
+      aria-label={t("studio.title")}
+    >
+      <div className="m-dressbar">
+        <Moves dress={dress} look="m-ig" />
       </div>
-      {collection && !minimal ? (
-        <Collection
-          props={{
-            ...props,
-            onChange: (next) => {
-              draft.change(next);
-              setCollection(false);
-              setTab("accessories");
-            },
-          }}
-        />
-      ) : (
-        <EditorLayout
-          props={props}
-          tab={tab}
-          onTab={setTab}
-          onRandom={randomize}
-        />
-      )}
+      <CatOrbit {...props} dress={dress} />
+      <CatFoot appearance={props.appearance} dress={dress} />
     </section>
+  );
+}
+
+/** Dressing a cat on the whole window, until one keeps it. */
+export function CatStudioPage({
+  title,
+  note,
+  dirty,
+  saving,
+  error,
+  onBack,
+  onKeep,
+  ...props
+}: DressProps & {
+  title: string;
+  note?: ReactNode;
+  dirty: boolean;
+  saving: boolean;
+  error: string | undefined;
+  onBack: () => void;
+  onKeep: () => void;
+}) {
+  const { t } = useTranslation(["avatar", "common"]);
+  const dress = useDress(props);
+  return (
+    <Studio
+      hue={props.appearance.hue}
+      plain={false}
+      className={cn(
+        "m-dress m-dresspage",
+        props.appearance.tone === "black" && "m-inky",
+      )}
+      back={
+        <button
+          type="button"
+          className="m-round"
+          aria-label={t("studio.back")}
+          onClick={onBack}
+        >
+          <Icon name="back" />
+        </button>
+      }
+      title={title}
+      actions={
+        <>
+          <Moves dress={dress} look="m-bt" />
+          <button
+            type="button"
+            className="m-bt m-go"
+            disabled={!dirty || saving}
+            onClick={onKeep}
+          >
+            {t("studio.keep")}
+          </button>
+        </>
+      }
+      foot={<CatFoot appearance={props.appearance} dress={dress} />}
+    >
+      {error === undefined ? (
+        note ? (
+          <p className="m-dressnote">{note}</p>
+        ) : null
+      ) : (
+        <p role="alert" className="m-err">
+          {error}
+        </p>
+      )}
+      <CatOrbit {...props} dress={dress} />
+    </Studio>
   );
 }

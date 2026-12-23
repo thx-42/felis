@@ -119,6 +119,21 @@
     color: var(--ink-3);
     padding: 12px 4px;
   }
+  /* A list of its own, no wider than it reads. */
+  .m-narrow {
+    display: grid;
+    gap: 14px;
+    max-width: 760px;
+  }
+  /* A line that opens, with a button of its own beside. */
+  .m-open {
+    display: flex;
+    flex: 1;
+    align-items: center;
+    gap: 12px;
+    min-width: 0;
+    text-align: left;
+  }
   /* Gauges in a narrow column: the bars go under the words. */
   .m-gslim .m-row {
     flex-wrap: wrap;

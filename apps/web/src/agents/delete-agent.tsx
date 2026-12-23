@@ -4,6 +4,8 @@ import { useState } from "react";
 import { useTranslation } from "react-i18next";
 import { FormDialog } from "../app-views/form-dialog.tsx";
 import { useSidebar } from "../app-views/queries.ts";
+import { Box } from "../kit/bits.tsx";
+import { Row } from "../kit/row.tsx";
 import { Button } from "../ui/button.tsx";
 import { useDeleteAgent } from "./queries.ts";
 
@@ -67,14 +69,21 @@ export function DeleteAgent({ detail }: { detail: AgentDetail }) {
   const { t } = useTranslation("agents");
   const [open, setOpen] = useState(false);
   return (
-    <section className="mt-4 flex flex-wrap items-center justify-between gap-3 border-t border-line pt-5">
-      <p className="t3 text-sm">{t("delete.hint")}</p>
-      <Button variant="danger" onClick={() => setOpen(true)}>
-        {t("delete.open")}
-      </Button>
+    <>
+      <Box>
+        <Row
+          title={t("delete.open")}
+          text={t("delete.hint")}
+          aside={
+            <Button variant="danger" size="sm" onClick={() => setOpen(true)}>
+              {t("delete.submit")}
+            </Button>
+          }
+        />
+      </Box>
       {open ? (
         <DeleteAgentDialog detail={detail} onClose={() => setOpen(false)} />
       ) : null}
-    </section>
+    </>
   );
 }

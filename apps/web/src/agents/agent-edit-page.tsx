@@ -1,34 +1,28 @@
 import type { AgentDetail } from "@felis/shared";
 import { useNavigate } from "@tanstack/react-router";
-import { type ChangeEvent, useState } from "react";
+import { useState } from "react";
 import { useTranslation } from "react-i18next";
-import { CatStudio } from "../avatar/cat-studio.tsx";
-import { ProfileBanner } from "../avatar/profile-banner.tsx";
-import { useDms, useOpenDm } from "../dms/queries.ts";
+import { CatStudioPage } from "../avatar/cat-studio.tsx";
 import { i18n } from "../i18n/i18n.ts";
+import { useDesktop } from "../kit/device.ts";
 import { ApiError } from "../lib/api.ts";
-import { Button } from "../ui/button.tsx";
+import { BackButton, SettingsFrame, SettingsPane } from "../manage/frame.tsx";
+import { Face } from "../shell/faces.tsx";
+import { SpacePage } from "../shell/space-page.tsx";
+import { useWhere } from "../shell/where.ts";
 import { UnsavedBar } from "../ui/unsaved-bar.tsx";
-import { AgentIdentity } from "./agent-identity.tsx";
 import {
   PersonalLibraryPanel,
   PersonalMemoryPanel,
 } from "./agent-personal-panels.tsx";
 import { TabPanel } from "./agent-tab-panels.tsx";
-import { type AgentTab, AgentTabStrip } from "./agent-tabs.tsx";
-import { type AgentForm, buildUpdateInput } from "./form.ts";
 import {
-  parseUpdate,
-  useAgent,
-  useAgentBanner,
-  useAgents,
-  useUpdateAgent,
-} from "./queries.ts";
-
-function failureText(failure: unknown): string {
-  if (failure instanceof ApiError) return failure.message;
-  return i18n.t("agents:edit.saveFailed");
-}
+  type AgentTab,
+  AgentTabList,
+  visibleAgentTabs,
+} from "./agent-tabs.tsx";
+import { type AgentForm, buildUpdateInput } from "./form.ts";
+import { parseUpdate, useAgent, useUpdateAgent } from "./queries.ts";
 
 function initialForm(detail: AgentDetail): AgentForm {
   const { header } = detail.file;
@@ -47,227 +41,199 @@ function initialForm(detail: AgentDetail): AgentForm {
   };
 }
 
-/** Opens the agent's private thread, as the profile card's send button does. */
-function useSendDm(
-  detail: AgentDetail,
-  setError: (message: string | undefined) => void,
-) {
-  const navigate = useNavigate();
-  const openDm = useOpenDm();
-  const dms = useDms();
-  async function sendDm() {
-    setError(undefined);
-    try {
-      const result = await openDm.mutateAsync(detail.id);
-      await dms.refetch();
-      await navigate({
-        to: "/w/$workspaceId/t/$threadId",
-        params: {
-          workspaceId: detail.workspaceId,
-          threadId: result.threadId,
-        },
-      });
-    } catch (failure) {
-      setError(failureText(failure));
-    }
-  }
-
-  return { sendDm, sending: openDm.isPending };
-}
-
-function AgentBanner({ agentId, hue }: { agentId: string; hue: number }) {
-  const { t } = useTranslation("agents");
-  const agent = useAgents().data?.agents.find((entry) => entry.id === agentId);
-  const { upload, remove } = useAgentBanner(agentId);
-  const busy = upload.isPending || remove.isPending;
-  const error = upload.isError
-    ? failureText(upload.error)
-    : remove.isError
-      ? failureText(remove.error)
-      : undefined;
-  return (
-    <div className="relative">
-      <ProfileBanner
-        url={agent?.bannerUrl ?? null}
-        hue={hue}
-        className="h-52 rounded-md border-0"
-      />
-      <div className="absolute right-4 top-4 flex flex-wrap items-center gap-2">
-        <label className="btn btn-sm cursor-pointer">
-          {t("banner.choose")}
-          <input
-            type="file"
-            accept="image/png,image/jpeg,image/webp"
-            className="sr-only"
-            disabled={busy}
-            onChange={(event: ChangeEvent<HTMLInputElement>) => {
-              const file = event.target.files?.[0];
-              if (file) upload.mutate(file);
-              event.target.value = "";
-            }}
-          />
-        </label>
-        {agent?.bannerUrl == null ? null : (
-          <Button
-            variant="ghost"
-            size="sm"
-            disabled={busy}
-            onClick={() => remove.mutate()}
-          >
-            {t("banner.remove")}
-          </Button>
-        )}
-      </div>
-      {error === undefined ? null : (
-        <p role="alert" className="mt-2 text-sm text-danger">
-          {error}
-        </p>
-      )}
-    </div>
-  );
+/** What is typed on any tab, saved together from the bar. */
+function useDraft(detail: AgentDetail) {
+  const [form, setForm] = useState<AgentForm>(() => initialForm(detail));
+  const [saved, setSaved] = useState(form);
+  const [error, setError] = useState<string>();
+  const mutation = useUpdateAgent(detail.id);
+  return {
+    form,
+    saved,
+    error,
+    dirty: JSON.stringify(form) !== JSON.stringify(saved),
+    saving: mutation.isPending,
+    update(patch: Partial<AgentForm>) {
+      setError(undefined);
+      setForm((current) => ({ ...current, ...patch }));
+    },
+    reset() {
+      setError(undefined);
+      setForm(saved);
+    },
+    async save(patch: Partial<AgentForm> = {}): Promise<boolean> {
+      setError(undefined);
+      const wanted = { ...form, ...patch };
+      const parsed = parseUpdate(buildUpdateInput(wanted));
+      if (!parsed.success) {
+        setError(i18n.t("agents:edit.invalid"));
+        return false;
+      }
+      try {
+        await mutation.mutateAsync(parsed.data);
+        setSaved(wanted);
+        return true;
+      } catch (failure) {
+        setError(
+          failure instanceof ApiError
+            ? failure.message
+            : i18n.t("agents:edit.saveFailed"),
+        );
+        return false;
+      }
+    },
+  };
 }
 
 function AgentContent({
   detail,
-  form,
-  update,
+  draft,
   tab,
   note,
 }: {
   detail: AgentDetail;
-  form: AgentForm;
-  update: (patch: Partial<AgentForm>) => void;
+  draft: ReturnType<typeof useDraft>;
   tab: AgentTab;
   note: string | undefined;
 }) {
-  if (tab === "memory" && detail.personal !== undefined) {
-    return <PersonalMemoryPanel key={detail.id} detail={detail} />;
-  }
-  if (tab === "library" && detail.personal !== undefined) {
-    return (
-      <PersonalLibraryPanel key={detail.id} agentId={detail.id} note={note} />
-    );
-  }
-  if (tab === "appearance") {
-    return (
-      <CatStudio
-        seed={detail.file.header.handle}
-        kind="agent"
-        appearance={form.appearance}
-        onChange={(appearance) => update({ appearance })}
-      />
-    );
-  }
+  const { form, update } = draft;
+  if (tab === "memory") return <PersonalMemoryPanel detail={detail} />;
+  if (tab === "library")
+    return <PersonalLibraryPanel agentId={detail.id} note={note} />;
+  return <TabPanel tab={tab} detail={detail} form={form} update={update} />;
+}
+
+/** The agent's cat, on the whole window; leaving without keeping it changes nothing. */
+function AgentDressing({
+  detail,
+  draft,
+  onBack,
+}: {
+  detail: AgentDetail;
+  draft: ReturnType<typeof useDraft>;
+  onBack: () => void;
+}) {
+  const { appearance } = draft.saved;
+  const [look, setLook] = useState(draft.form.appearance);
+  const { header } = detail.file;
   return (
-    <div className="max-w-3xl">
-      <TabPanel tab={tab} detail={detail} form={form} update={update} />
-    </div>
+    <CatStudioPage
+      title={header.name}
+      seed={header.handle}
+      kind="agent"
+      appearance={look}
+      onChange={setLook}
+      dirty={JSON.stringify(look) !== JSON.stringify(appearance)}
+      saving={draft.saving}
+      error={draft.error}
+      onBack={onBack}
+      onKeep={async () => {
+        draft.update({ appearance: look });
+        if (await draft.save({ appearance: look })) onBack();
+      }}
+    />
   );
 }
 
-function AgentEditForm({
+type PageProps = { tab: AgentTab | undefined; note: string | undefined };
+
+/** On a phone, the list of the agent's settings, then the one chosen. */
+function AgentSettings({
   detail,
   tab,
   note,
-}: {
-  detail: AgentDetail;
-  tab: AgentTab;
-  note: string | undefined;
-}) {
-  const [form, setForm] = useState<AgentForm>(() => initialForm(detail));
-  const [error, setError] = useState<string>();
-  const [saved, setSaved] = useState(() => initialForm(detail));
-  const dirty = JSON.stringify(form) !== JSON.stringify(saved);
-  const mutation = useUpdateAgent(detail.id);
-  const { sendDm, sending } = useSendDm(detail, setError);
-
-  function update(patch: Partial<AgentForm>) {
-    setError(undefined);
-    setForm((current) => ({ ...current, ...patch }));
-  }
-
-  async function submit() {
-    setError(undefined);
-    const parsed = parseUpdate(buildUpdateInput(form));
-    if (!parsed.success) {
-      setError(i18n.t("agents:edit.invalid"));
-      return;
-    }
-    try {
-      await mutation.mutateAsync(parsed.data);
-      setSaved(form);
-    } catch (failure) {
-      setError(failureText(failure));
-    }
-  }
-
-  const shownTab =
-    (tab === "memory" || tab === "library") && detail.personal === undefined
-      ? "profile"
-      : tab;
-  return (
-    <section className="mx-auto flex w-full max-w-6xl flex-1 flex-col gap-7 p-4 lg:p-8">
-      <div className="flex flex-col">
-        <AgentBanner agentId={detail.id} hue={form.appearance.hue} />
-        <div className="-mt-14">
-          <AgentIdentity
-            detail={detail}
-            onSendDm={() => void sendDm()}
-            sending={sending}
-          />
-        </div>
-      </div>
-      <AgentTabStrip agentId={detail.id} tab={shownTab} />
-      <AgentContent
+}: PageProps & { detail: AgentDetail }) {
+  const { t } = useTranslation("agents");
+  const { workspaceId } = useWhere();
+  const desktop = useDesktop();
+  const navigate = useNavigate();
+  const draft = useDraft(detail);
+  const { header } = detail.file;
+  const personal = detail.personal !== undefined;
+  const wanted = tab ?? "profile";
+  const shown = visibleAgentTabs(personal).includes(wanted)
+    ? wanted
+    : "profile";
+  const open = (next: AgentTab | undefined) =>
+    void navigate({
+      to: "/agents/$agentId",
+      params: { agentId: detail.id },
+      search: next ? { tab: next } : {},
+      replace: true,
+    });
+  if (tab === "appearance")
+    return (
+      <AgentDressing
         detail={detail}
-        form={form}
-        update={update}
-        tab={shownTab}
-        note={note}
+        draft={draft}
+        onBack={() => open("profile")}
       />
-      <UnsavedBar
-        dirty={dirty}
-        saving={mutation.isPending}
-        error={error}
-        onReset={() => {
-          setError(undefined);
-          setForm(saved);
-        }}
-        onSave={() => void submit()}
-        // Its tabs share one draft: moving between them keeps it.
-        stays={(next) => next.pathname === `/agents/${detail.id}`}
-      />
-    </section>
+    );
+  const toAgents = () => void navigate({ to: "/agents" });
+  return (
+    <SettingsFrame
+      workspaceId={workspaceId}
+      label={t("tabs.settingsLabel")}
+      title={header.name}
+      open={tab !== undefined}
+      above={<BackButton label={t("list.title")} onBack={toAgents} />}
+      list={
+        <>
+          {desktop ? (
+            <div className="m-row">
+              <Face size={36} who={header} />
+              <span className="m-tx">
+                <b>{header.name}</b>
+                <p>@{header.handle}</p>
+              </span>
+            </div>
+          ) : null}
+          <AgentTabList
+            agentId={detail.id}
+            personal={personal}
+            current={tab !== undefined || desktop ? shown : undefined}
+          />
+        </>
+      }
+    >
+      <SettingsPane
+        title={t(`tabs.${shown}.label`)}
+        back={desktop ? undefined : header.name}
+        onBack={() => open(undefined)}
+      >
+        <AgentContent detail={detail} draft={draft} tab={shown} note={note} />
+        <UnsavedBar
+          dirty={draft.dirty}
+          saving={draft.saving}
+          error={draft.error}
+          onReset={draft.reset}
+          onSave={() => void draft.save()}
+          // Its tabs share one draft: moving between them keeps it.
+          stays={(next) => next.pathname === `/agents/${detail.id}`}
+        />
+      </SettingsPane>
+    </SettingsFrame>
   );
 }
 
 export function AgentEditPage({
   agentId,
-  tab,
-  note,
-}: {
-  agentId: string;
-  tab: AgentTab;
-  note?: string | undefined;
-}) {
+  ...props
+}: PageProps & { agentId: string }) {
   const query = useAgent(agentId);
+  const { workspaceId } = useWhere();
   const { t } = useTranslation(["agents", "common"]);
-  if (query.isPending) {
-    return <p className="t3 p-6 text-center text-sm">{t("common:loading")}</p>;
-  }
-  if (query.isError) {
-    return (
-      <p role="alert" className="p-6 text-center text-sm text-danger">
-        {t("edit.notFound")}
-      </p>
-    );
-  }
+  if (query.data)
+    return <AgentSettings key={query.data.id} detail={query.data} {...props} />;
   return (
-    <AgentEditForm
-      key={query.data.id}
-      detail={query.data}
-      tab={tab}
-      note={note}
-    />
+    <SpacePage workspaceId={workspaceId ?? ""}>
+      {query.isError ? (
+        <p role="alert" className="m-err">
+          {t("edit.notFound")}
+        </p>
+      ) : (
+        <p className="m-emp">{t("common:loading")}</p>
+      )}
+    </SpacePage>
   );
 }

@@ -6,7 +6,8 @@
   },
   "banner": {
     "choose": "Changer la bannière",
-    "remove": "Retirer la bannière"
+    "remove": "Retirer la bannière",
+    "line": "Bannière"
   },
   "profile": {
     "name": "Nom",
@@ -89,7 +90,7 @@
       "label": "Mémoire"
     },
     "library": {
-      "label": "Bibliothèque"
+      "label": "Notes"
     },
     "appearance": {
       "label": "Apparence"
@@ -98,7 +99,13 @@
       "label": "Ordinateur"
     },
     "tools": {
-      "label": "Outils"
+      "label": "Ce qu’il peut utiliser"
+    },
+    "answers": {
+      "label": "À qui il répond"
+    },
+    "initiative": {
+      "label": "Initiative"
     }
   },
   "model": {

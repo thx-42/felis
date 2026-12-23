@@ -67,26 +67,9 @@ function Page(props: PageProps) {
   const { section, onBack } = props;
   const { t } = useTranslation("settings");
   const { workspaceId } = useWhere();
-  const navigate = useNavigate();
   if (section === "providers" || section === "sensors" || section === "mcp")
     return <OwnSpace {...props} section={section} />;
   if (section === "gateway") return <OwnGatewayPage />;
-  if (section === "chat")
-    return (
-      <SettingsPane
-        title={t("sections.chat")}
-        back={t("menu.profile.name")}
-        onBack={() =>
-          void navigate({
-            to: "/settings",
-            search: { section: "profile" },
-            replace: true,
-          })
-        }
-      >
-        <CatPage />
-      </SettingsPane>
-    );
   const App = appPages[section];
   return (
     <SettingsPane
@@ -113,6 +96,18 @@ export function SettingsScreen() {
   const desktop = useDesktop();
   const navigate = useNavigate();
   const current = section ?? "profile";
+  if (section === "chat")
+    return (
+      <CatPage
+        onBack={() =>
+          void navigate({
+            to: "/settings",
+            search: { section: "profile" },
+            replace: true,
+          })
+        }
+      />
+    );
   return (
     <SettingsFrame
       workspaceId={workspaceId}

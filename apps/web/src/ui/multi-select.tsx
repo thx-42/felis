@@ -24,6 +24,7 @@ export function MultiSelect({
   options,
   onChange,
   disabled = false,
+  className,
 }: {
   id?: string;
   /** What it picks, for the screen reader. */
@@ -32,6 +33,7 @@ export function MultiSelect({
   options: readonly MultiSelectOption[];
   onChange: (ids: string[]) => void;
   disabled?: boolean;
+  className?: string;
 }) {
   const isOn = (option: MultiSelectOption) =>
     option.fixed === true || values.includes(option.id);
@@ -45,7 +47,10 @@ export function MultiSelect({
         id={id}
         disabled={disabled}
         aria-label={`${label} : ${chosen}`}
-        className="input flex w-full min-w-0 items-center gap-2 text-left disabled:opacity-50 max-md:min-h-[var(--touch)]"
+        className={cn(
+          "input flex w-full min-w-0 items-center gap-2 text-left disabled:opacity-50 max-md:min-h-[var(--touch)]",
+          className,
+        )}
       >
         <span className="flex-1 truncate">{chosen}</span>
         <span aria-hidden="true" className="text-ink-3 text-xs">

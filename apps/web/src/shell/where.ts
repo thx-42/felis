@@ -40,9 +40,9 @@ export function useWhere(): {
     entry.threads.some((thread) => thread.id === threadId),
   );
   const last = sessionStorage.getItem(lastKey);
-  // One's own settings show beside the space one came from.
+  // One's own settings and agents show beside the space one came from.
   const aside = useRouterState({
-    select: ({ location }) => location.pathname === "/settings",
+    select: ({ location }) => /^\/(settings|agents)\b/.test(location.pathname),
   });
   const workspaceId =
     dm === undefined

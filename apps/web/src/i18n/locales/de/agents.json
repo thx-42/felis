@@ -6,7 +6,8 @@
   },
   "banner": {
     "choose": "Banner ändern",
-    "remove": "Banner entfernen"
+    "remove": "Banner entfernen",
+    "line": "Banner"
   },
   "profile": {
     "name": "Name",
@@ -89,7 +90,7 @@
       "label": "Gedächtnis"
     },
     "library": {
-      "label": "Bibliothek"
+      "label": "Notizen"
     },
     "appearance": {
       "label": "Darstellung"
@@ -98,7 +99,13 @@
       "label": "Computer"
     },
     "tools": {
-      "label": "Werkzeuge"
+      "label": "Was er nutzen darf"
+    },
+    "answers": {
+      "label": "Wem er antwortet"
+    },
+    "initiative": {
+      "label": "Eigeninitiative"
     }
   },
   "model": {

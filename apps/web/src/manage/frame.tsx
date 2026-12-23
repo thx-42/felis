@@ -15,6 +15,7 @@ export function SettingsFrame({
   title,
   list,
   open,
+  above,
   children,
 }: {
   workspaceId: string | undefined;
@@ -22,6 +23,8 @@ export function SettingsFrame({
   /** Above the list, on a phone. */
   title: ReactNode;
   list: ReactNode;
+  /** The way back from the list itself. */
+  above?: ReactNode;
   /** On a phone: whether a page was chosen. */
   open: boolean;
   children: ReactNode;
@@ -29,6 +32,7 @@ export function SettingsFrame({
   const desktop = useDesktop();
   const nav = (className: string) => (
     <nav aria-label={label} className={className}>
+      {desktop ? above : null}
       {list}
     </nav>
   );
@@ -43,6 +47,7 @@ export function SettingsFrame({
         children
       ) : (
         <>
+          {above}
           <PageHead title={title} />
           {nav("m-set")}
         </>
