@@ -153,5 +153,22 @@
       "discreet": "Organisiert sich im Hintergrund (Speicher, Bibliothek, Aufgaben), ohne deine Threads allein fortzusetzen. Schlägt manchmal den aktiven Modus vor, wenn es ohne dich weiterkäme.",
       "off": "Keine automatische Prüfung bei Inaktivität."
     }
+  },
+  "initiative": {
+    "when": "Wann",
+    "calm": "Nach einer ruhigen Zeit",
+    "morning": "Am Morgen",
+    "evening": "Am Abend",
+    "nights": "Nie nachts",
+    "nightsHint": "Von 21 bis 7 Uhr beginnt er nichts von sich aus.",
+    "checkIn": "Sein kurzer Blick",
+    "wakes": "Wacht auf",
+    "wakesHint": "Er prüft, ob etwas zu tun ist, und schläft dann weiter.",
+    "hourly": "Jede Stunde",
+    "fourADay": "4-mal am Tag",
+    "every": "Alle {{minutes}} Min.",
+    "never": "Nie",
+    "lastWake": "Zuletzt aufgewacht",
+    "notYet": "Noch nicht"
   }
 }

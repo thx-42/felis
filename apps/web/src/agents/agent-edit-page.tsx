@@ -38,6 +38,8 @@ function initialForm(detail: AgentDetail): AgentForm {
     effort: header.effort ?? "",
     effortMax: header.effortMax ?? "high",
     idleReview: header.idleReview ?? "discreet",
+    initiativeWhen: header.initiativeWhen ?? null,
+    quietNights: header.quietNights ?? false,
   };
 }
 

@@ -17,6 +17,7 @@ import { eventReminds, eventStarts } from "./event-wake.ts";
 import { hiddenAsk } from "./hidden-ask.ts";
 import { hiddenThread } from "./hidden-thread.ts";
 import { nothing } from "./nodes/agent-node.ts";
+import { visitsOf } from "./quiet-hours.ts";
 import { setHeartbeatSchedule } from "./recurring-schedules.ts";
 import type { DueSchedule } from "./scheduler.ts";
 
@@ -63,9 +64,10 @@ export function heartbeatReader(db: Database, logger: WakeDeps["logger"]) {
     if (!row) return null;
     try {
       const { header } = parseAgentFile(readFileSync(row.filePath, "utf8"));
-      if (!header.heartbeat) return null;
+      const heartbeat = visitsOf(header);
+      if (!heartbeat) return null;
       return {
-        heartbeat: header.heartbeat,
+        heartbeat,
         timezone: workspaceTimezone(db, workspaceId),
       };
     } catch (err) {

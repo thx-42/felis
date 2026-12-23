@@ -152,5 +152,22 @@
       "discreet": "在后台整理（记忆、资料库、任务），不会自行恢复你的线程。在能独立推进时，偶尔会提议切换为主动模式。",
       "off": "空闲时不进行自动复盘。"
     }
+  },
+  "initiative": {
+    "when": "时间",
+    "calm": "安静一段时间后",
+    "morning": "早上",
+    "evening": "晚上",
+    "nights": "夜间不打扰",
+    "nightsHint": "21 点到 7 点之间，它不会主动开始任何事。",
+    "checkIn": "小小巡视",
+    "wakes": "醒来",
+    "wakesHint": "看看有没有事要做，然后继续休息。",
+    "hourly": "每小时",
+    "fourADay": "每天 4 次",
+    "every": "每 {{minutes}} 分钟",
+    "never": "从不",
+    "lastWake": "上次醒来",
+    "notYet": "还没有"
   }
 }

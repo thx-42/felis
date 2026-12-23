@@ -3,6 +3,7 @@ import type {
   Effort,
   FixedEffort,
   IdleReviewMode,
+  InitiativeWhen,
   UpdateAgent,
 } from "@felis/shared";
 
@@ -16,6 +17,9 @@ export type AgentForm = {
   effort: Effort | "";
   effortMax: FixedEffort;
   idleReview: IdleReviewMode;
+  /** Null: any quiet time. */
+  initiativeWhen: InitiativeWhen | null;
+  quietNights: boolean;
   body: string;
   appearance: AgentAppearance;
 };

@@ -153,5 +153,22 @@
       "discreet": "Organizes behind the scenes (memory, library, tasks) without resuming your threads alone. Sometimes offers the active mode when it could move forward without you.",
       "off": "No automatic review while idle."
     }
+  },
+  "initiative": {
+    "when": "When",
+    "calm": "After a quiet moment",
+    "morning": "In the morning",
+    "evening": "In the evening",
+    "nights": "Never at night",
+    "nightsHint": "From 9 pm to 7 am, it starts nothing on its own.",
+    "checkIn": "Its check-in",
+    "wakes": "Wakes up",
+    "wakesHint": "It checks whether something needs doing, then goes back to sleep.",
+    "hourly": "Every hour",
+    "fourADay": "4 times a day",
+    "every": "Every {{minutes}} min",
+    "never": "Never",
+    "lastWake": "Last woke up",
+    "notYet": "Not yet"
   }
 }

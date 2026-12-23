@@ -156,5 +156,22 @@
       "discreet": "Se organiza entre bastidores (memoria, biblioteca, tareas) sin retomar tus hilos solo. A veces te propone el modo activo cuando podría avanzar sin ti.",
       "off": "Sin revisión automática durante la inactividad."
     }
+  },
+  "initiative": {
+    "when": "Cuándo",
+    "calm": "Tras un rato de calma",
+    "morning": "Por la mañana",
+    "evening": "Por la tarde",
+    "nights": "Nunca de noche",
+    "nightsHint": "De 21 h a 7 h no emprende nada por su cuenta.",
+    "checkIn": "Su pequeño repaso",
+    "wakes": "Se despierta",
+    "wakesHint": "Mira si hay algo que hacer y vuelve a dormirse.",
+    "hourly": "Cada hora",
+    "fourADay": "4 veces al día",
+    "every": "Cada {{minutes}} min",
+    "never": "Nunca",
+    "lastWake": "Último despertar",
+    "notYet": "Todavía no"
   }
 }

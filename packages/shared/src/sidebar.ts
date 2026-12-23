@@ -9,7 +9,7 @@ import {
 } from "./agent.ts";
 import { agentAppearanceSchema } from "./appearance.ts";
 import { gatewayNetworks } from "./gateway.ts";
-import { idleReviewModeSchema } from "./idle-review.ts";
+import { idleReviewModeSchema, initiativeWhenSchema } from "./idle-review.ts";
 import { lineSchema } from "./text.ts";
 import { workspaceSchema } from "./workspace.ts";
 
@@ -38,6 +38,9 @@ export const updateAgentSchema = z.strictObject({
   effort: effortSchema.optional(),
   effortMax: fixedEffortSchema.optional(),
   idleReview: idleReviewModeSchema.optional(),
+  /** Null: any quiet time. Left out, these two stay as they are. */
+  initiativeWhen: initiativeWhenSchema.nullable().optional(),
+  quietNights: z.boolean().optional(),
   body: z.string().max(20000),
 });
 

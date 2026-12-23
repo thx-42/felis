@@ -14,6 +14,7 @@ import { newId } from "../db/id.ts";
 import { agent, channel, handle, member, provider } from "../db/schema.ts";
 import { AppError } from "../errors.ts";
 import { workspaceLocale } from "../i18n/workspace-locale.ts";
+import { followHeartbeat } from "../proactive/follow-heartbeat.ts";
 import { assertMayChangeAgent } from "../roles/role-guard.ts";
 import { agentFilePath, writeAgentFile } from "./agent-store.ts";
 import { changeAgentFile } from "./change-agent-file.ts";
@@ -190,13 +191,20 @@ function updatedFile(current: AgentFile, input: UpdateAgent): AgentFile {
     effort: _effort,
     effortMax: _effortMax,
     idleReview: prevIdleReview,
+    initiativeWhen: prevWhen,
+    quietNights: prevNights,
     ...header
   } = current.header;
   const nextIdleReview =
     input.idleReview !== undefined ? input.idleReview : prevIdleReview;
+  const when =
+    input.initiativeWhen === undefined ? prevWhen : input.initiativeWhen;
+  const nights = input.quietNights ?? prevNights;
   return {
     header: {
       ...header,
+      ...(when && { initiativeWhen: when }),
+      ...(nights && { quietNights: true as const }),
       ...(input.title ? { title: input.title } : {}),
       ...(input.effort ? { effort: input.effort } : {}),
       ...(input.effort === "auto" && input.effortMax
@@ -229,5 +237,17 @@ export async function updateAgent(
     }
     return updatedFile(current, input);
   });
+  const seat = db
+    .select({ id: member.id })
+    .from(member)
+    .where(
+      and(eq(member.agentId, row.id), eq(member.workspaceId, row.workspaceId)),
+    )
+    .get();
+  // Quiet nights move its visits.
+  if (seat) {
+    const target = { workspaceId: row.workspaceId, memberId: seat.id };
+    followHeartbeat(db, target, file.header);
+  }
   return { id: row.id, workspaceId: row.workspaceId, file };
 }

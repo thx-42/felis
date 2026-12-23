@@ -10,7 +10,7 @@ import { DelegatesSettings } from "./delegates-settings.tsx";
 import { DeleteAgent } from "./delete-agent.tsx";
 import { EffortRows } from "./effort-picker.tsx";
 import type { AgentForm } from "./form.ts";
-import { IdleReviewPicker } from "./idle-review-picker.tsx";
+import { InitiativePanel } from "./initiative-panel.tsx";
 import { InstructionHistory } from "./instruction-history.tsx";
 import { ModelRows } from "./model-picker.tsx";
 import { PersonalSettings } from "./personal-settings.tsx";
@@ -99,14 +99,7 @@ export function TabPanel(props: FieldsProps & { tab: AgentTab }) {
   if (tab === "answers" && personal)
     return <PersonalSettings detail={{ ...detail, personal }} />;
   if (tab === "initiative")
-    return (
-      <Box>
-        <IdleReviewPicker
-          value={form.idleReview}
-          onChange={(idleReview) => update({ idleReview })}
-        />
-      </Box>
-    );
+    return <InitiativePanel detail={detail} form={form} update={update} />;
   if (tab === "model")
     return (
       <Box>

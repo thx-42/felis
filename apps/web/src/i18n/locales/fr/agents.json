@@ -154,5 +154,22 @@
       "discreet": "S’organise en coulisses (mémoire, bibliothèque, tâches) sans reprendre tes fils seul. Te propose parfois le mode actif quand il pourrait avancer sans toi.",
       "off": "Aucune revue automatique pendant les temps d’inactivité."
     }
+  },
+  "initiative": {
+    "when": "Quand",
+    "calm": "Après un temps calme",
+    "morning": "Le matin",
+    "evening": "Le soir",
+    "nights": "Jamais la nuit",
+    "nightsHint": "De 21 h à 7 h, il n’entreprend rien de lui-même.",
+    "checkIn": "Son petit bilan",
+    "wakes": "Se réveille",
+    "wakesHint": "Il vérifie s’il y a quelque chose à faire, puis se rendort.",
+    "hourly": "Chaque heure",
+    "fourADay": "4 fois par jour",
+    "every": "Toutes les {{minutes}} min",
+    "never": "Jamais",
+    "lastWake": "Dernier réveil",
+    "notYet": "Pas encore"
   }
 }

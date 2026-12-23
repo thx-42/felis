@@ -14,6 +14,8 @@ test("builds a PUT body that satisfies updateAgentSchema", () => {
     effort: "",
     effortMax: "high",
     idleReview: "active",
+    initiativeWhen: null,
+    quietNights: false,
     body: "Tu es Miso.",
     appearance,
   });
@@ -34,6 +36,8 @@ test("rejects an empty name", () => {
     effort: "",
     effortMax: "high",
     idleReview: "active",
+    initiativeWhen: null,
+    quietNights: false,
     body: "",
     appearance,
   });
@@ -50,6 +54,8 @@ test("keeps the description to one line", () => {
     effort: "",
     effortMax: "high",
     idleReview: "active",
+    initiativeWhen: null,
+    quietNights: false,
     body: "",
     appearance,
   });
@@ -64,6 +70,8 @@ test("sends the effort, and its cap only in auto", () => {
     provider: "deepseek",
     model: "deepseek-chat",
     idleReview: "discreet" as const,
+    initiativeWhen: null,
+    quietNights: false,
     body: "",
     appearance,
   };
