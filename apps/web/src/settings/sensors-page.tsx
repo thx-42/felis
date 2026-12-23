@@ -2,10 +2,11 @@ import type { SensorHook } from "@felis/shared";
 import { useSearch } from "@tanstack/react-router";
 import { useState } from "react";
 import { useTranslation } from "react-i18next";
+import { Sheet } from "../kit/sheet.tsx";
 import { cn } from "../lib/cn.ts";
 import { icons } from "../manage/icons.ts";
 import { errorText } from "./errors.ts";
-import { AddTile, cardGrid, EmptyState, GroupHead, SetCard } from "./kit.tsx";
+import { AddTile, cardGrid, EmptyState, GroupHead } from "./kit.tsx";
 import {
   SensorCard,
   SensorFace,
@@ -24,7 +25,7 @@ function GoogleOutcome() {
     <p
       role="status"
       className={cn(
-        "card p-3 text-sm",
+        "m-pan m-stp text-sm",
         google === "connected" ? "text-ok" : "text-danger",
       )}
     >
@@ -60,13 +61,13 @@ function AddSensor({ workspaceId }: { workspaceId: string }) {
     setAdding(kind);
   };
   return (
-    <section className="flex flex-col gap-3">
+    <section>
       <GroupHead title={t("sensors.new")} />
-      <div className="grid grid-cols-1 gap-2.5 sm:grid-cols-2 xl:grid-cols-4">
+      <div className="m-box">
         {sensorKinds.map((kind) => (
           <AddTile
             key={kind}
-            face={<SensorFace kind={kind} size={32} />}
+            face={<SensorFace kind={kind} />}
             title={t(`sensors.kinds.${kind}`)}
             hint={t(`sensors.addHints.${kind}`)}
             onAdd={() => open(kind)}
@@ -74,26 +75,37 @@ function AddSensor({ workspaceId }: { workspaceId: string }) {
         ))}
       </div>
       {adding === null ? null : (
-        <SetCard className="gap-4">
-          {hook ? <NewHook hook={hook} /> : null}
-          <SensorForm
-            key={adding}
-            workspaceId={workspaceId}
-            initialKind={adding}
-            saving={save.isPending}
-            onSave={(data) =>
-              save.mutate(
-                { data },
-                { onSuccess: (created) => setHook(created.hook) },
-              )
-            }
-          />
+        <Sheet
+          title={t(`sensors.kinds.${adding}`)}
+          onClose={() => setAdding(null)}
+        >
+          {hook ? (
+            <NewHook hook={hook} />
+          ) : (
+            <SensorForm
+              key={adding}
+              workspaceId={workspaceId}
+              initialKind={adding}
+              saving={save.isPending}
+              onSave={(data) =>
+                save.mutate(
+                  { data },
+                  {
+                    onSuccess: (created) => {
+                      setHook(created.hook);
+                      if (!created.hook) setAdding(null);
+                    },
+                  },
+                )
+              }
+            />
+          )}
           {save.error ? (
-            <p role="alert" className="relative text-sm text-danger">
+            <p role="alert" className="m-err">
               {errorText(save.error)}
             </p>
           ) : null}
-        </SetCard>
+        </Sheet>
       )}
     </section>
   );
@@ -105,15 +117,15 @@ export function SensorsPage({ workspaceId }: { workspaceId: string }) {
   const sensors = useSensors(workspaceId);
   const list = sensors.data?.sensors ?? [];
   return (
-    <div className="flex flex-col gap-7">
+    <div>
       <GoogleOutcome />
-      <section className="flex flex-col">
+      <section>
         <GroupHead
           title={t("sensors.connected")}
           meta={sensors.data === undefined ? undefined : list.length}
         />
         {sensors.error ? (
-          <p role="alert" className="text-sm text-danger">
+          <p role="alert" className="m-err">
             {errorText(sensors.error)}
           </p>
         ) : null}

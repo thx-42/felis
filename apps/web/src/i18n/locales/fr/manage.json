@@ -12,13 +12,14 @@
     "general": "Général",
     "members": "Membres",
     "roles": "Rôles",
-    "providers": "Fournisseurs",
+    "providers": "Fournisseurs d’IA",
     "computers": "Ordinateurs",
-    "gateway": "Gateway",
-    "mcp": "Outils (MCP)",
-    "sensors": "Capteurs",
+    "gateway": "Messageries",
+    "mcp": "Applications",
+    "sensors": "E-mails et agendas",
     "resources": "Ressources",
-    "activity": "Journal"
+    "activity": "Journal",
+    "intake": "Entrées de fichiers"
   },
   "general": {
     "face": "Photo et couleur",
@@ -86,8 +87,10 @@
         "backfillRunning_other": "Reprise en cours : {{count}} mails parcourus",
         "backfillDone_one": "Reprise terminée : {{count}} mail parcouru",
         "backfillDone_many": "Reprise terminée : {{count}} mails parcourus",
-        "backfillDone_other": "Reprise terminée : {{count}} mails parcourus"
-      }
+        "backfillDone_other": "Reprise terminée : {{count}} mails parcourus",
+        "pace": "Rangement et rythme"
+      },
+      "readingTitle": "Lecture des documents"
     }
   },
   "members": {

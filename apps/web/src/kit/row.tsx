@@ -43,6 +43,7 @@ export function RowButton({
   chevron = true,
   expanded,
   disabled,
+  label,
   ...props
 }: RowProps & {
   onClick: () => void;
@@ -50,17 +51,46 @@ export function RowButton({
   /** For a line that opens on the spot. */
   expanded?: boolean;
   disabled?: boolean;
+  /** Said by a screen reader instead of the whole line. */
+  label?: string;
 }) {
   return (
     <button
       type="button"
       className={cn("m-row", props.className)}
       aria-expanded={expanded}
+      aria-label={label}
       disabled={disabled}
       onClick={onClick}
     >
       <Body {...props} />
       {chevron ? <Icon name={expanded ? "down" : "go"} /> : null}
     </button>
+  );
+}
+
+/** A line whose value is typed at its right. */
+export function FieldRow({
+  title,
+  text,
+  htmlFor,
+  tall = false,
+  children,
+}: {
+  title: ReactNode;
+  text?: ReactNode;
+  htmlFor: string;
+  /** Several lines: the field goes under its name. */
+  tall?: boolean;
+  children: ReactNode;
+}) {
+  return (
+    <label htmlFor={htmlFor} className={cn("m-row m-fdr", tall && "m-tall")}>
+      <span className="m-tx">
+        {title}
+        {text ? <p>{text}</p> : null}
+      </span>
+      {children}
+    </label>
   );
 }

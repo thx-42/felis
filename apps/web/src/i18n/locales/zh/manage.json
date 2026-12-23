@@ -9,16 +9,17 @@
   "roomTitle": "房间设置",
   "noRight": "你的角色都无权更改此工作区。",
   "sections": {
-    "general": "常规",
+    "general": "通用",
     "members": "成员",
     "roles": "角色",
-    "providers": "提供商",
+    "providers": "AI 提供商",
     "computers": "电脑",
-    "gateway": "网关",
-    "mcp": "工具（MCP）",
-    "sensors": "传感器",
+    "gateway": "消息应用",
+    "mcp": "应用",
+    "sensors": "邮件与日历",
     "resources": "资源",
-    "activity": "活动日志"
+    "activity": "日志",
+    "intake": "文件来源"
   },
   "general": {
     "face": "照片和颜色",
@@ -82,8 +83,10 @@
         "mailSince": "从此日期起取回旧邮件",
         "mailSinceHint": "留空则只读取新邮件。旧邮件按从新到旧分批重新读取，不会启动任何工作流，并计入每日来源数。选择“全部”时，之前跳过的邮件也会取回。",
         "backfillRunning_other": "正在取回：已查看 {{count}} 封邮件",
-        "backfillDone_other": "取回完成：已查看 {{count}} 封邮件"
-      }
+        "backfillDone_other": "取回完成：已查看 {{count}} 封邮件",
+        "pace": "归档与节奏"
+      },
+      "readingTitle": "文档阅读"
     }
   },
   "members": {

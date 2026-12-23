@@ -11,7 +11,8 @@ import { ComputerCard, ComputerFace } from "./computer-card.tsx";
 import { ComputerDialog } from "./computer-dialog.tsx";
 import { ComputerUsageSection } from "./computer-usage.tsx";
 import { errorText } from "./errors.ts";
-import { AddTile, cardGrid } from "./kit.tsx";
+import { AddTile } from "./kit.tsx";
+import { MachineTabs } from "./page-tabs.tsx";
 
 type Open =
   | { kind: "screen"; computerId: string; agentId: string }
@@ -32,13 +33,13 @@ export function ComputersList({
 }) {
   const { t } = useTranslation("computer");
   return (
-    <div className="flex flex-col gap-3">
+    <>
       {computers.length === 0 ? (
-        <p className="t3 text-sm">{t("computers.empty")}</p>
+        <p className="m-none">{t("computers.empty")}</p>
       ) : null}
-      <ul className={cardGrid}>
+      <ul className="m-pcs">
         {computers.map((computer) => (
-          <li key={computer.id} className="grid">
+          <li key={computer.id}>
             <ComputerCard
               computer={computer}
               agents={agents}
@@ -49,16 +50,16 @@ export function ComputersList({
             />
           </li>
         ))}
-        <li className="grid">
-          <AddTile
-            face={<ComputerFace />}
-            title={t("dialog.new")}
-            hint={t("computers.addHint")}
-            onAdd={onAdd}
-          />
-        </li>
       </ul>
-    </div>
+      <div className="m-box">
+        <AddTile
+          face={<ComputerFace />}
+          title={t("dialog.new")}
+          hint={t("computers.addHint")}
+          onAdd={onAdd}
+        />
+      </div>
+    </>
   );
 }
 
@@ -70,7 +71,7 @@ export function ComputersPage({
   workspaceId: string;
   onBack: () => void;
 }) {
-  const { t } = useTranslation(["computer", "common"]);
+  const { t } = useTranslation(["computer", "settings", "common"]);
   const list = useWorkspaceComputers(workspaceId);
   const all = useAgents().data?.agents ?? [];
   const agents = all.filter((agent) => agent.workspaceId === workspaceId);
@@ -79,8 +80,9 @@ export function ComputersPage({
   const close = () => setOpen(undefined);
   return (
     <SettingsPane
-      title={t("computer:computers.title")}
+      title={t("settings:menu.machines.name")}
       onBack={onBack}
+      tabs={<MachineTabs workspaceId={workspaceId} tab="computers" />}
       actions={
         data?.available ? (
           <Button
@@ -95,15 +97,13 @@ export function ComputersPage({
       }
     >
       {list.error ? (
-        <p role="alert" className="text-sm text-danger">
+        <p role="alert" className="m-err">
           {errorText(list.error)}
         </p>
       ) : null}
-      {list.isPending ? (
-        <p className="t3 text-sm">{t("common:loading")}</p>
-      ) : null}
+      {list.isPending ? <p className="m-none">{t("common:loading")}</p> : null}
       {data?.available === false ? (
-        <p className="t3 text-sm">{t("computer:unavailable")}</p>
+        <p className="m-none">{t("computer:unavailable")}</p>
       ) : null}
       {data?.available ? (
         <>

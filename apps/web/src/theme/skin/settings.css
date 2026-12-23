@@ -1,0 +1,514 @@
+/* Settings: what the app has and the mockup did not draw, in the same clothes. */
+@layer components {
+  .m-stgh {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    margin-bottom: 16px;
+    flex-wrap: wrap;
+  }
+  .m-setg .m-stgh h1,
+  .m-stgh h1 {
+    flex: 1;
+    min-width: 0;
+    font-size: 30px;
+    margin: 0;
+    overflow-wrap: anywhere;
+  }
+  .m-setg .m-stg {
+    max-width: none;
+  }
+  .m-setg .m-stg > * {
+    max-width: 720px;
+  }
+  .m-setg > .m-sl + div {
+    padding-right: 4px;
+  }
+  .m-stg .m-tabs {
+    margin-bottom: 14px;
+  }
+  .m-stg section:not(:last-child) {
+    margin-bottom: 4px;
+  }
+  .m-snv button.m-row,
+  .m-snv a.m-row,
+  .m-set a.m-row {
+    color: var(--ink);
+  }
+  .m-snv .m-row {
+    width: 100%;
+  }
+  .m-stgr {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+  .m-stgr h2 {
+    font: inherit;
+    letter-spacing: 0;
+  }
+  .m-stgr small {
+    color: var(--ink-3);
+    font-size: 14px;
+    margin-right: auto;
+  }
+  .m-stgr > :last-child:not(h2, small) {
+    margin-left: auto;
+  }
+  .m-setg > nav {
+    overflow-y: auto;
+    scrollbar-width: none;
+    padding: 22px 0 60px;
+  }
+  .m-stg .m-hint2 {
+    text-align: left;
+    padding-inline: 4px;
+    margin-bottom: 14px;
+  }
+  .m-stsel.input {
+    width: auto !important;
+    flex: none;
+    max-width: 60%;
+    background: var(--bg);
+    font-size: 15px;
+  }
+  .m-stsel.input > span:first-child {
+    text-align: right;
+  }
+  .m-fdr.m-tall {
+    flex-wrap: wrap;
+    padding-bottom: 12px;
+    gap: 6px;
+  }
+  .m-fdr.m-tall .m-tx {
+    flex: 1 0 100%;
+  }
+  .m-fdr textarea {
+    width: 100%;
+    border: 1px solid var(--line-2);
+    border-radius: 10px;
+    background: var(--bg);
+    padding: 10px 12px;
+    font-size: 16px;
+    resize: vertical;
+  }
+  .m-fdr input.m-short {
+    flex: none;
+    width: 92px;
+    text-align: right;
+  }
+  .m-fdr :is(input, textarea)[aria-invalid="true"] {
+    border-color: var(--danger);
+  }
+  .m-stg .m-err,
+  .m-sheet .m-err,
+  .m-sbr .m-err {
+    color: var(--danger);
+    font-size: 14px;
+    padding: 8px 2px;
+  }
+  .m-sbr > :is(p, form, .m-bt, .btn) {
+    margin: 10px 0;
+  }
+  .m-shp {
+    color: var(--ink-2);
+    margin-bottom: 12px;
+  }
+  .m-stg > .m-none,
+  .m-sl > .m-none {
+    color: var(--ink-3);
+    padding: 12px 4px;
+  }
+  /* Gauges in a narrow column: the bars go under the words. */
+  .m-gslim .m-row {
+    flex-wrap: wrap;
+    padding-inline: 0;
+  }
+  .m-gslim .m-tx {
+    flex: 1 0 100%;
+  }
+  .m-gslim .m-gau {
+    flex: 1;
+  }
+  .m-form {
+    display: grid;
+    gap: 12px;
+  }
+  .m-form > .btn[type="submit"] {
+    min-height: 48px;
+    font-size: 16px;
+    border-radius: 12px;
+  }
+  /* Oneself, the banner behind when there is one. */
+  .m-prh > img {
+    position: absolute !important;
+    inset: 0;
+    height: 100%;
+    border: 0;
+    opacity: 0.35;
+    mask-image: linear-gradient(#000, transparent);
+  }
+  .m-prh p {
+    color: var(--ink-2);
+  }
+  /* A card of a settings page that has not become lines yet. */
+  .m-stp {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    text-align: left;
+  }
+  .m-stp > .m-row {
+    padding: 0;
+    min-height: 0;
+  }
+  .m-stp > .m-row::before,
+  .m-box .m-stp::before {
+    display: none;
+  }
+  .m-box > .m-stp,
+  .m-box > :is(li, fieldset) > .m-stp {
+    width: 100%;
+    margin: 0;
+    padding: 12px 0;
+    border: 0;
+    border-radius: 0;
+    background: none;
+  }
+  .m-box > .m-stp + .m-stp,
+  .m-box > :is(li, fieldset) + :is(li, fieldset),
+  .m-box > .m-stp + .m-row {
+    border-top: 1px solid var(--line);
+  }
+  .m-stf {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    min-width: 0;
+    font-size: 14px;
+    color: var(--ink-2);
+  }
+  .m-nil {
+    display: grid;
+    justify-items: center;
+    gap: 10px;
+    padding: 28px 24px;
+    text-align: center;
+    color: var(--ink-2);
+  }
+  .m-nil svg {
+    width: 26px;
+    height: 26px;
+    color: var(--ink-3);
+  }
+  .m-nil p {
+    max-width: 44ch;
+    text-wrap: balance;
+  }
+  /* One choice among lines. */
+  .m-pick {
+    cursor: pointer;
+  }
+  .m-pick:has(:disabled) {
+    cursor: default;
+  }
+  .m-pick:has(:focus-visible) {
+    outline: 2px solid var(--accent);
+    outline-offset: -2px;
+    border-radius: 10px;
+  }
+  .m-dim {
+    opacity: 0.5;
+  }
+  .m-dotpick {
+    flex: none;
+    width: 20px;
+    height: 20px;
+    border-radius: 50%;
+    border: 1.5px solid var(--line-2);
+  }
+  .m-dotpick.m-on {
+    border: 6px solid var(--accent);
+  }
+  .m-ic.m-rb {
+    background: color-mix(in oklab, var(--group) 18%, transparent);
+    color: var(--group);
+  }
+  .m-ic.m-rb svg {
+    width: 17px;
+    height: 17px;
+  }
+  .m-tick {
+    flex: none;
+    width: 26px;
+    height: 26px;
+    border-radius: 8px;
+    display: grid;
+    place-items: center;
+    border: 1.5px solid var(--line-2);
+    color: transparent;
+    position: relative;
+  }
+  .m-tick::after {
+    content: "";
+    position: absolute;
+    inset: -9px;
+  }
+  .m-tick[aria-checked="true"] {
+    background: var(--accent);
+    border-color: var(--accent);
+    color: var(--accent-ink);
+  }
+  .m-tick:disabled {
+    opacity: 0.45;
+  }
+  .m-tick svg {
+    width: 15px;
+    height: 15px;
+    stroke-width: 2.6;
+  }
+  /* Who may do what in a room: a name, then three ticks. */
+  .m-prm {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) repeat(3, 96px) 38px;
+    align-items: center;
+    min-height: 58px;
+    padding: 6px 0;
+    position: relative;
+  }
+  .m-prm + .m-prm {
+    border-top: 1px solid var(--line);
+  }
+  .m-prm-t {
+    min-height: 40px;
+    font-size: 13px;
+    color: var(--ink-3);
+    text-align: center;
+  }
+  .m-prm-t > :first-child {
+    text-align: left;
+  }
+  .m-prm-h {
+    font-size: 13px;
+    color: var(--ink-3);
+    padding: 14px 0 4px;
+    border-top: 1px solid var(--line);
+  }
+  .m-prm-n {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    min-width: 0;
+  }
+  .m-prm-n p {
+    font-size: 14px;
+    color: var(--ink-3);
+  }
+  .m-prm-c {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    gap: 8px;
+  }
+  .m-prm-w {
+    display: none;
+    font-size: 14px;
+    color: var(--ink-2);
+  }
+  .m-p .m-prm {
+    grid-template-columns: repeat(3, 1fr);
+    gap: 10px 4px;
+    padding: 12px 0;
+  }
+  .m-p .m-prm-t {
+    display: none;
+  }
+  .m-p .m-prm-n {
+    grid-column: 1 / -1;
+    padding-right: 40px;
+  }
+  .m-p .m-prm-c {
+    justify-content: flex-start;
+  }
+  .m-p .m-prm-w {
+    display: inline;
+  }
+  .m-p .m-prm-x {
+    position: absolute;
+    top: 8px;
+    right: -6px;
+  }
+}
+/* A voice engine: its line, then what it lets choose. */
+@layer components {
+  .m-eng + .m-eng,
+  .m-eng .m-row + .m-row {
+    border-top: 1px solid var(--line);
+  }
+  .m-eng .m-row::before {
+    display: none;
+  }
+  .m-eng label.m-tx {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+  }
+}
+@layer components {
+  /* A shared computer: its screen, its name, who sits at it. */
+  .m-pcs {
+    display: grid;
+    gap: 14px;
+    margin-bottom: 14px;
+  }
+  .m-pcc {
+    margin: 0;
+    padding: 0 16px 14px;
+    overflow: hidden;
+  }
+  .m-pcc > :first-child {
+    margin: 0 -16px;
+    width: calc(100% + 32px);
+  }
+  .m-ver .m-flx {
+    position: relative;
+  }
+  .m-stp .m-row p {
+    overflow-wrap: anywhere;
+  }
+}
+@layer components {
+  .m-stch {
+    margin: 10px 0 14px;
+  }
+  .m-mbt {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: flex-end;
+    align-items: center;
+    gap: 6px;
+    max-width: 55%;
+  }
+  .m-p .m-mbr {
+    flex-wrap: wrap !important;
+  }
+  .m-p .m-mbr > .m-tx {
+    flex: 1 0 calc(100% - 110px);
+  }
+  .m-p .m-mbt {
+    order: 3;
+    max-width: none;
+    width: 100%;
+    justify-content: flex-start;
+    padding: 0 0 8px 52px;
+  }
+  .m-det {
+    font: 13px / 1.5 var(--font-code);
+    color: var(--ink-2);
+    white-space: pre-wrap;
+    overflow-wrap: anywhere;
+    padding: 10px 0;
+  }
+  .m-fdr input.m-code6 {
+    flex: none;
+    width: 150px;
+    text-align: center;
+    letter-spacing: 0.25em;
+  }
+  .m-figs {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 16px;
+  }
+  .m-p .m-figs {
+    grid-template-columns: 1fr 1fr;
+  }
+  .m-fig {
+    font-size: 14px;
+    color: var(--ink-2);
+  }
+  .m-fig b {
+    display: block;
+    font-size: 26px;
+    font-weight: 600;
+    letter-spacing: -0.02em;
+    color: var(--ink);
+  }
+  .m-fig b.text-ok {
+    color: var(--ok);
+  }
+  .m-fig small {
+    display: block;
+    font-size: 13px;
+    line-height: 1.35;
+    color: var(--ink-3);
+  }
+}
+@layer components {
+  .m-lgd {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px 18px;
+    margin-top: 12px;
+    font-size: 14px;
+    color: var(--ink-2);
+  }
+  .m-lgd span {
+    display: flex;
+    align-items: center;
+    gap: 7px;
+  }
+  .m-lgd i {
+    width: 9px;
+    height: 9px;
+  }
+  .m-lgd b {
+    font-weight: 600;
+    color: var(--ink);
+  }
+}
+@layer components {
+  .m-box > .m-none {
+    padding: 14px 0;
+    color: var(--ink-3);
+  }
+  .m-none a {
+    color: var(--accent);
+  }
+}
+@layer components {
+  .m-sbr > .m-flx:last-child {
+    margin-bottom: 10px;
+  }
+}
+@layer components {
+  .m-p .m-stg .m-fdr:has(.m-tx p):not(:has(.m-short, .m-code6)) {
+    flex-wrap: wrap;
+    padding-bottom: 12px;
+    gap: 8px;
+  }
+  .m-p
+    .m-stg
+    .m-fdr:has(.m-tx p):not(:has(.m-short, .m-code6))
+    :is(.m-tx, input) {
+    flex: 1 0 100%;
+  }
+  .m-p .m-stg .m-fdr .m-tx {
+    flex-shrink: 0;
+  }
+  .m-p .m-stg .m-fdr:has(.m-short, .m-code6) .m-tx {
+    flex-shrink: 1;
+  }
+  .m-p .m-stg .m-fdr input {
+    flex: 0 1 60%;
+    min-width: 0;
+  }
+  .m-p .m-mbr {
+    row-gap: 0;
+  }
+  /* The menu of the line gives roles too. */
+  .m-p .m-mbt .m-ig,
+  .m-p .m-mbt:not(:has(.m-pc2)) {
+    display: none;
+  }
+}

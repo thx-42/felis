@@ -2,6 +2,7 @@ import type { Provider, UsageReport } from "@felis/shared";
 import { useState } from "react";
 import { useTranslation } from "react-i18next";
 import { currentLocale } from "../i18n/i18n.ts";
+import { Box } from "../kit/bits.tsx";
 import { icons } from "../manage/icons.ts";
 import { useProviders } from "../onboarding/queries.ts";
 import { LineIcon } from "../ui/line-icon.tsx";
@@ -11,7 +12,6 @@ import {
   AccountColors,
   accountColors,
   type MonthFigures,
-  providerColor,
 } from "./account-model.ts";
 import { AddProvider, type AddProviderKind } from "./add-provider.tsx";
 import { errorText } from "./errors.ts";
@@ -35,11 +35,11 @@ const keyIcon =
 function AddFace({ kind }: { kind: AddProviderKind }) {
   if (kind === "key")
     return (
-      <Badge color="var(--series-other)" size={32}>
-        <LineIcon d={keyIcon} className="size-4" />
+      <Badge>
+        <LineIcon d={keyIcon} />
       </Badge>
     );
-  return <ProviderBadge preset={kind} color={providerColor(kind)} size={32} />;
+  return <ProviderBadge preset={kind} />;
 }
 
 function monthOf(
@@ -71,9 +71,8 @@ function AddAccounts({
     ...(["chatgpt", "claude"] as const).filter((kind) => !has(kind)),
   ];
   return (
-    <section className="flex flex-col gap-3">
-      <GroupHead title={t("accounts.add")} meta={t("accounts.addHint")} />
-      <div className="grid grid-cols-1 gap-2.5 sm:grid-cols-3">
+    <>
+      <Box title={t("accounts.add")}>
         {kinds.map((kind, index) => (
           <AddTile
             key={kind}
@@ -84,7 +83,8 @@ function AddAccounts({
             glow={index === 0 ? "providers" : undefined}
           />
         ))}
-      </div>
+      </Box>
+      <p className="m-hint2">{t("accounts.addHint")}</p>
       {adding === null ? null : (
         <AddProvider
           key={adding}
@@ -94,7 +94,7 @@ function AddAccounts({
           onClose={() => setAdding(null)}
         />
       )}
-    </section>
+    </>
   );
 }
 
@@ -116,7 +116,7 @@ export function AccountsPage({ workspaceId }: { workspaceId: string }) {
       <section>
         <GroupHead title={t("accounts.connected")} meta={list.length} />
         {providers.isError ? (
-          <p role="alert" className="text-sm text-danger">
+          <p role="alert" className="m-err">
             {errorText(providers.error)}
           </p>
         ) : null}

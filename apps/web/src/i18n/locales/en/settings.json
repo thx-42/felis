@@ -34,7 +34,16 @@
       "changed": "Older messages mentioning you keep the old @."
     },
     "invalid": "Check your nickname and handle before saving.",
-    "editCat": "Edit my cat"
+    "editCat": "Edit my cat",
+    "catLine": "Your cat",
+    "catHint": "Fur, eyes and accessories.",
+    "catOpen": "Dress up",
+    "bannerLine": "Banner",
+    "photoLine": "Photo",
+    "change": "Change",
+    "mainAgent": "Main agent",
+    "mainAgentHint": "Always one tap away on a phone.",
+    "mainAgentHow": "The middle button on your phone opens a chat with them."
   },
   "cat": {
     "title": "My cat",
@@ -42,33 +51,27 @@
     "photoHint": "Your photo shows instead: remove it in “Profile” to show your cat."
   },
   "sections": {
-    "profile": "Profile",
+    "profile": "Profile and cat",
     "security": "Security",
     "appearance": "Appearance",
     "notifications": "Notifications",
     "chat": "My cat",
-    "providers": "Providers",
-    "sensors": "Sensors",
-    "gateway": "Gateway",
-    "mcp": "Tools (MCP)",
-    "machines": "Server and machines",
+    "providers": "AI providers",
+    "sensors": "Email and calendars",
+    "gateway": "Messaging apps",
+    "mcp": "Apps",
+    "machines": "Machines",
     "mac": "This computer",
     "voice": "Voice",
     "updates": "Updates",
     "messages": "Messages",
     "preferences": "Preferences"
   },
-  "groups": {
-    "account": "My account",
-    "instance": "Instance",
-    "app": "This app",
-    "own": "My space"
-  },
   "screen": {
     "navLabel": "Settings",
     "title": "Settings",
-    "closeLabel": "Close settings",
-    "closeTitle": "Close (Esc)"
+    "search": "Search settings",
+    "nothing": "No setting matches."
   },
   "avatar": {
     "cropFailed": "Cropping the image failed.",
@@ -103,7 +106,8 @@
       "hint": "Optional: a passkey confirms your sign-in after the password.",
       "cardHint": "Optional, after your password",
       "count_one": "{{count}} passkey",
-      "count_other": "{{count}} passkeys"
+      "count_other": "{{count}} passkeys",
+      "addShort": "Add"
     },
     "sessions": {
       "title": "Open sessions",
@@ -111,7 +115,8 @@
       "revokeFailed": "Could not close the session. Try again.",
       "current": "this device",
       "close": "Close"
-    }
+    },
+    "signIn": "Sign-in"
   },
   "password": {
     "title": "Password",
@@ -120,7 +125,8 @@
     "change": "Change password",
     "accountLoadFailed": "Could not load the account state.",
     "changeFailed": "The password was not changed.",
-    "active": "Active"
+    "active": "Active",
+    "changeShort": "Change"
   },
   "twoFactor": {
     "title": "Two-factor authentication",
@@ -208,7 +214,8 @@
     "limitsKeyHint": "For a key, prices are used for estimates when a model has no public rate.",
     "limitsSubscriptionHint": "The cap comes on top of the subscription limits.",
     "readOnly": "Only workspace owners can change these limits.",
-    "noUsage": "This account's usage is not known yet."
+    "noUsage": "This account's usage is not known yet.",
+    "manage": "Manage"
   },
   "providersPage": {
     "add": "+ Add",
@@ -315,7 +322,12 @@
       "port": "Port",
       "secure": "Encrypted connection"
     },
-    "removeConfirm": "Remove the sensor “{{name}}”?"
+    "removeConfirm": "Remove the sensor “{{name}}”?",
+    "states": {
+      "ok": "Connected",
+      "error": "Needs a look",
+      "new": "Not read yet"
+    }
   },
   "messages": {
     "title": "Messages",
@@ -587,7 +599,8 @@
       "sampleText": "Hello, this is a sample of reading aloud.",
       "auto": "Read each reply aloud",
       "speed": "Speed",
-      "voicesHelp": "More voices: System Settings › Accessibility › Spoken Content"
+      "voicesHelp": "More voices: System Settings › Accessibility › Spoken Content",
+      "play": "Listen"
     },
     "privacy": "Your voice and the texts read stay on this computer.",
     "privacySent": "What you dictate or have read aloud is sent to {{names}}."
@@ -597,7 +610,8 @@
       "title": "Install on another Mac",
       "appleSilicon": "Download for Apple silicon Mac",
       "intel": "Download for Intel Mac",
-      "firstOpen": "Open the file and drag Felis to Applications. At first launch, macOS asks you to confirm: System Settings › Privacy & Security › Open Anyway."
+      "firstOpen": "Open the file and drag Felis to Applications. At first launch, macOS asks you to confirm: System Settings › Privacy & Security › Open Anyway.",
+      "get": "Download"
     },
     "links": {
       "releases": "All versions",
@@ -715,7 +729,7 @@
   "providerTabs": {
     "usage": "Usage",
     "accounts": "Accounts",
-    "machines": "Machines",
+    "machines": "Rented machines",
     "search": "Web search"
   },
   "usage": {
@@ -793,5 +807,98 @@
     "connected": "Connected",
     "add": "Add an account",
     "addHint": "An API key, or a subscription you already have."
+  },
+  "menu": {
+    "providers": {
+      "name": "AI providers",
+      "words": "accounts subscription key model ChatGPT Claude web search rented machine"
+    },
+    "usage": {
+      "name": "Usage",
+      "words": "tokens cost spending"
+    },
+    "gateway": {
+      "name": "Messaging apps",
+      "words": "WhatsApp Telegram Discord Slack Signal iMessage SMS"
+    },
+    "sensors": {
+      "name": "Email and calendars",
+      "words": "sensor inbox Gmail IMAP CalDAV webhook"
+    },
+    "mcp": {
+      "name": "Apps",
+      "words": "MCP tools Notion GitHub server"
+    },
+    "machines": {
+      "name": "Machines",
+      "words": "computer server Docker SSH Mac folders"
+    },
+    "profile": {
+      "name": "Profile and cat",
+      "words": "name photo banner handle"
+    },
+    "security": {
+      "name": "Security",
+      "words": "passkey password two-factor devices sessions"
+    },
+    "voice": {
+      "name": "Voice",
+      "words": "dictation microphone read aloud"
+    },
+    "notifications": {
+      "name": "Notifications",
+      "words": "alert messages"
+    },
+    "appearance": {
+      "name": "Appearance",
+      "words": "theme light dark language tools"
+    },
+    "general": {
+      "name": "General",
+      "words": "name picture agents’ language time zone"
+    },
+    "members": {
+      "name": "Members",
+      "words": "invite people code"
+    },
+    "roles": {
+      "name": "Roles",
+      "words": "rights permissions"
+    },
+    "intake": {
+      "name": "Incoming files",
+      "words": "watched folder documents reading links"
+    },
+    "resources": {
+      "name": "Resources",
+      "words": "memory disk processor projects cap"
+    },
+    "activity": {
+      "name": "Log",
+      "words": "agent actions export"
+    },
+    "status": {
+      "name": "Status",
+      "words": "outage service diagnosis",
+      "count_zero": "All good",
+      "count_one": "One problem",
+      "count_other": "{{count}} problems"
+    },
+    "updates": {
+      "name": "Updates",
+      "words": "version nightly what’s new"
+    }
+  },
+  "menuGroups": {
+    "models": "Intelligence",
+    "linked": "Linked to Felis",
+    "you": "You",
+    "space": "{{name}} space",
+    "app": "Felis"
+  },
+  "machineTabs": {
+    "machines": "Machines",
+    "mac": "This computer",
+    "computers": "Agents’ computers"
   }
 }

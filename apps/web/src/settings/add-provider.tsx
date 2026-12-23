@@ -32,7 +32,7 @@ function ChoiceSetup({
     (choice === "chatgpt" || choice === "claude") &&
     providers.some((entry) => !entry.lent && entry.preset === choice)
   ) {
-    return <p className="t3 text-sm">{t("providers.state.connected")}</p>;
+    return <p className="m-none">{t("providers.state.connected")}</p>;
   }
   if (choice === "chatgpt") {
     return <ChatgptConnect workspaceId={workspaceId} onConnected={onAdded} />;

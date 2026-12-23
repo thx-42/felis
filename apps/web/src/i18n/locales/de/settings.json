@@ -7,7 +7,7 @@
       "dark": "Dunkel"
     },
     "language": "Sprache",
-    "themeLabel": "Farbschema"
+    "themeLabel": "Design"
   },
   "notifications": {
     "title": "Benachrichtigungen",
@@ -34,7 +34,16 @@
       "changed": "Ältere Nachrichten, die dich erwähnen, behalten das alte @."
     },
     "invalid": "Prüfe deinen Nickname und dein Handle, bevor du speicherst.",
-    "editCat": "Meine Katze bearbeiten"
+    "editCat": "Meine Katze bearbeiten",
+    "catLine": "Deine Katze",
+    "catHint": "Fell, Augen und Zubehör.",
+    "catOpen": "Einkleiden",
+    "bannerLine": "Banner",
+    "photoLine": "Foto",
+    "change": "Ändern",
+    "mainAgent": "Hauptagent",
+    "mainAgentHint": "Am Telefon immer einen Tipp entfernt.",
+    "mainAgentHow": "Die mittlere Taste auf deinem Telefon öffnet den Chat mit ihm."
   },
   "cat": {
     "title": "Meine Katze",
@@ -42,33 +51,27 @@
     "photoHint": "Stattdessen wird dein Foto angezeigt: Entferne es in „Profil“, um deine Katze anzuzeigen."
   },
   "sections": {
-    "profile": "Profil",
+    "profile": "Profil und Katze",
     "security": "Sicherheit",
-    "appearance": "Darstellung",
-    "notifications": "Benachrichtigungen",
+    "appearance": "Aussehen",
+    "notifications": "Mitteilungen",
     "chat": "Meine Katze",
-    "providers": "Anbieter",
-    "sensors": "Sensoren",
-    "gateway": "Gateway",
-    "mcp": "Tools (MCP)",
-    "machines": "Server und Maschinen",
+    "providers": "KI-Anbieter",
+    "sensors": "E-Mails und Kalender",
+    "gateway": "Messenger",
+    "mcp": "Apps",
+    "machines": "Maschinen",
     "mac": "Dieser Computer",
-    "voice": "Sprache",
+    "voice": "Stimme",
     "updates": "Updates",
     "messages": "Nachrichten",
     "preferences": "Einstellungen"
   },
-  "groups": {
-    "account": "Mein Konto",
-    "instance": "Instanz",
-    "app": "Diese App",
-    "own": "Mein Bereich"
-  },
   "screen": {
     "navLabel": "Einstellungen",
     "title": "Einstellungen",
-    "closeLabel": "Einstellungen schließen",
-    "closeTitle": "Schließen (Esc)"
+    "search": "Einstellung suchen",
+    "nothing": "Keine passende Einstellung."
   },
   "avatar": {
     "cropFailed": "Das Bild konnte nicht zugeschnitten werden.",
@@ -103,7 +106,8 @@
       "hint": "Optional: Ein Passkey bestätigt deine Anmeldung nach dem Passwort.",
       "cardHint": "Optional, nach dem Passwort",
       "count_one": "{{count}} Passkey",
-      "count_other": "{{count}} Passkeys"
+      "count_other": "{{count}} Passkeys",
+      "addShort": "Hinzufügen"
     },
     "sessions": {
       "title": "Offene Sitzungen",
@@ -111,7 +115,8 @@
       "revokeFailed": "Die Sitzung konnte nicht geschlossen werden. Versuche es erneut.",
       "current": "dieses Gerät",
       "close": "Schließen"
-    }
+    },
+    "signIn": "Anmeldung"
   },
   "password": {
     "title": "Passwort",
@@ -120,7 +125,8 @@
     "change": "Passwort ändern",
     "accountLoadFailed": "Der Status des Kontos konnte nicht geladen werden.",
     "changeFailed": "Das Passwort wurde nicht geändert.",
-    "active": "Aktiv"
+    "active": "Aktiv",
+    "changeShort": "Ändern"
   },
   "twoFactor": {
     "title": "Zwei-Faktor-Authentifizierung",
@@ -208,7 +214,8 @@
     "limitsKeyHint": "Für einen Schlüssel dienen die Preise zur Berechnung, wenn ein Modell keinen öffentlichen Tarif hat.",
     "limitsSubscriptionHint": "Das Limit kommt zu den Limits des Abos hinzu.",
     "readOnly": "Nur Workspace-Inhaber können diese Limits ändern.",
-    "noUsage": "Die Nutzung dieses Kontos ist noch unbekannt."
+    "noUsage": "Die Nutzung dieses Kontos ist noch unbekannt.",
+    "manage": "Verwalten"
   },
   "providersPage": {
     "add": "+ Hinzufügen",
@@ -315,7 +322,12 @@
       "port": "Port",
       "secure": "Verschlüsselte Verbindung"
     },
-    "removeConfirm": "Sensor „{{name}}“ entfernen?"
+    "removeConfirm": "Sensor „{{name}}“ entfernen?",
+    "states": {
+      "ok": "Verbunden",
+      "error": "Prüfen",
+      "new": "Noch nicht gelesen"
+    }
   },
   "messages": {
     "title": "Nachrichten",
@@ -587,7 +599,8 @@
       "sampleText": "Hallo, das ist ein Beispiel fürs Vorlesen.",
       "auto": "Jede Antwort vorlesen",
       "speed": "Geschwindigkeit",
-      "voicesHelp": "Weitere Stimmen: Systemeinstellungen › Bedienungshilfen › Gesprochene Inhalte"
+      "voicesHelp": "Weitere Stimmen: Systemeinstellungen › Bedienungshilfen › Gesprochene Inhalte",
+      "play": "Anhören"
     },
     "privacy": "Deine Stimme und die vorgelesenen Texte bleiben auf diesem Computer.",
     "privacySent": "Was du diktierst oder vorlesen lässt, wird an {{names}} gesendet."
@@ -597,7 +610,8 @@
       "title": "Auf einem anderen Computer installieren",
       "appleSilicon": "Download für Mac mit Apple Silicon",
       "intel": "Download für Intel-Mac",
-      "firstOpen": "Öffne die Datei und ziehe Felis in den Ordner „Programme“. Beim ersten Start fragt macOS nach einer Bestätigung: Systemeinstellungen › Datenschutz & Sicherheit › Trotzdem öffnen."
+      "firstOpen": "Öffne die Datei und ziehe Felis in den Ordner „Programme“. Beim ersten Start fragt macOS nach einer Bestätigung: Systemeinstellungen › Datenschutz & Sicherheit › Trotzdem öffnen.",
+      "get": "Herunterladen"
     },
     "links": {
       "releases": "Alle Versionen",
@@ -715,7 +729,7 @@
   "providerTabs": {
     "usage": "Verbrauch",
     "accounts": "Konten",
-    "machines": "Maschinen",
+    "machines": "Gemietete Maschinen",
     "search": "Websuche"
   },
   "usage": {
@@ -793,5 +807,98 @@
     "connected": "Verbundene",
     "add": "Konto hinzufügen",
     "addHint": "Ein API-Schlüssel oder ein Abo, das du schon hast."
+  },
+  "menu": {
+    "providers": {
+      "name": "KI-Anbieter",
+      "words": "Konten Abo Schlüssel Modell ChatGPT Claude Websuche gemietete Maschine"
+    },
+    "usage": {
+      "name": "Verbrauch",
+      "words": "Token Kosten Ausgaben"
+    },
+    "gateway": {
+      "name": "Messenger",
+      "words": "WhatsApp Telegram Discord Slack Signal iMessage SMS"
+    },
+    "sensors": {
+      "name": "E-Mails und Kalender",
+      "words": "Sensor Postfach Gmail IMAP CalDAV Webhook"
+    },
+    "mcp": {
+      "name": "Apps",
+      "words": "MCP Werkzeuge Notion GitHub Server"
+    },
+    "machines": {
+      "name": "Maschinen",
+      "words": "Computer Server Docker SSH Mac Ordner"
+    },
+    "profile": {
+      "name": "Profil und Katze",
+      "words": "Name Foto Banner Handle"
+    },
+    "security": {
+      "name": "Sicherheit",
+      "words": "Passkey Passwort Zwei-Faktor Geräte Sitzungen"
+    },
+    "voice": {
+      "name": "Stimme",
+      "words": "Diktat Mikrofon Vorlesen"
+    },
+    "notifications": {
+      "name": "Mitteilungen",
+      "words": "Hinweis Nachrichten"
+    },
+    "appearance": {
+      "name": "Aussehen",
+      "words": "Design hell dunkel Sprache Werkzeuge"
+    },
+    "general": {
+      "name": "Allgemein",
+      "words": "Name Bild Sprache der Agenten Zeitzone"
+    },
+    "members": {
+      "name": "Mitglieder",
+      "words": "einladen Personen Code"
+    },
+    "roles": {
+      "name": "Rollen",
+      "words": "Rechte Berechtigungen"
+    },
+    "intake": {
+      "name": "Eingehende Dateien",
+      "words": "überwachter Ordner Dokumente Lesen Links"
+    },
+    "resources": {
+      "name": "Ressourcen",
+      "words": "Speicher Festplatte Prozessor Projekte Grenze"
+    },
+    "activity": {
+      "name": "Protokoll",
+      "words": "Aktionen der Agenten Export"
+    },
+    "status": {
+      "name": "Zustand",
+      "words": "Ausfall Dienst Diagnose",
+      "count_zero": "Alles gut",
+      "count_one": "Ein Problem",
+      "count_other": "{{count}} Probleme"
+    },
+    "updates": {
+      "name": "Updates",
+      "words": "Version Nightly Neuigkeiten"
+    }
+  },
+  "menuGroups": {
+    "models": "Intelligenz",
+    "linked": "Mit Felis verbunden",
+    "you": "Du",
+    "space": "Bereich {{name}}",
+    "app": "Felis"
+  },
+  "machineTabs": {
+    "machines": "Maschinen",
+    "mac": "Dieser Computer",
+    "computers": "Computer der Agenten"
   }
 }

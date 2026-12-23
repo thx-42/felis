@@ -30,7 +30,8 @@
     "conversations_many": "{{count}} 件の会話",
     "conversations_other": "{{count}} 件の会話",
     "reconnect": "再接続",
-    "linkAccount": "連携"
+    "linkAccount": "連携",
+    "paused": "一時停止中"
   },
   "memberWhatsAppAgent": {
     "title": "WhatsApp にエージェントを",

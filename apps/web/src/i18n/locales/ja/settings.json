@@ -34,7 +34,16 @@
       "changed": "以前のメッセージで、あなたへの@メンションは古い@のままになります。"
     },
     "invalid": "保存する前にニックネームとハンドルを確認してください。",
-    "editCat": "うちの猫を編集"
+    "editCat": "うちの猫を編集",
+    "catLine": "あなたの猫",
+    "catHint": "毛色、目、アクセサリー。",
+    "catOpen": "着せ替え",
+    "bannerLine": "バナー",
+    "photoLine": "写真",
+    "change": "変更",
+    "mainAgent": "メインエージェント",
+    "mainAgentHint": "スマホではいつもワンタップ。",
+    "mainAgentHow": "スマートフォンの中央ボタンで開く相手です。"
   },
   "cat": {
     "title": "うちの猫",
@@ -42,33 +51,27 @@
     "photoHint": "代わりに写真が表示されます。「プロフィール」で写真を削除すると猫が表示されます。"
   },
   "sections": {
-    "profile": "プロフィール",
+    "profile": "プロフィールと猫",
     "security": "セキュリティ",
     "appearance": "外観",
     "notifications": "通知",
     "chat": "うちの猫",
-    "providers": "プロバイダー",
-    "sensors": "センサー",
-    "gateway": "Gateway",
-    "mcp": "ツール（MCP）",
-    "machines": "サーバーとマシン",
+    "providers": "AI プロバイダー",
+    "sensors": "メールとカレンダー",
+    "gateway": "メッセージアプリ",
+    "mcp": "アプリ",
+    "machines": "マシン",
     "mac": "このコンピューター",
     "voice": "音声",
     "updates": "アップデート",
     "messages": "メッセージ",
     "preferences": "環境設定"
   },
-  "groups": {
-    "account": "マイアカウント",
-    "instance": "インスタンス",
-    "app": "このアプリ",
-    "own": "自分のスペース"
-  },
   "screen": {
     "navLabel": "設定",
     "title": "設定",
-    "closeLabel": "設定を閉じる",
-    "closeTitle": "閉じる（Esc）"
+    "search": "設定を検索",
+    "nothing": "該当する設定はありません。"
   },
   "avatar": {
     "cropFailed": "画像の切り抜きに失敗しました。",
@@ -103,7 +106,8 @@
       "hint": "任意：パスワードのあとに、passkeyでサインインを確認します。",
       "cardHint": "任意、パスワードのあと",
       "count_one": "{{count}}件のpasskey",
-      "count_other": "{{count}}件のpasskey"
+      "count_other": "{{count}}件のpasskey",
+      "addShort": "追加"
     },
     "sessions": {
       "title": "開いているセッション",
@@ -111,7 +115,8 @@
       "revokeFailed": "セッションを閉じられませんでした。もう一度お試しください。",
       "current": "このデバイス",
       "close": "閉じる"
-    }
+    },
+    "signIn": "サインイン"
   },
   "password": {
     "title": "パスワード",
@@ -120,7 +125,8 @@
     "change": "パスワードを変更",
     "accountLoadFailed": "アカウントの状態を読み込めませんでした。",
     "changeFailed": "パスワードは変更されませんでした。",
-    "active": "有効"
+    "active": "有効",
+    "changeShort": "変更"
   },
   "twoFactor": {
     "title": "二要素認証",
@@ -208,7 +214,8 @@
     "limitsKeyHint": "キーの場合、モデルに公開料金がないときの計算に価格が使われます。",
     "limitsSubscriptionHint": "上限はサブスクリプションの制限に追加されます。",
     "readOnly": "これらの制限はワークスペースのオーナーのみ変更できます。",
-    "noUsage": "このアカウントの使用量はまだ分かりません。"
+    "noUsage": "このアカウントの使用量はまだ分かりません。",
+    "manage": "管理"
   },
   "providersPage": {
     "add": "+ 追加",
@@ -315,7 +322,12 @@
       "port": "ポート",
       "secure": "暗号化接続"
     },
-    "removeConfirm": "センサー「{{name}}」を削除しますか？"
+    "removeConfirm": "センサー「{{name}}」を削除しますか？",
+    "states": {
+      "ok": "接続済み",
+      "error": "要確認",
+      "new": "未読み取り"
+    }
   },
   "messages": {
     "title": "メッセージ",
@@ -587,7 +599,8 @@
       "sampleText": "こんにちは。これは読み上げのサンプルです。",
       "auto": "各返信を読み上げる",
       "speed": "速度",
-      "voicesHelp": "音声を追加：システム設定 › アクセシビリティ › 読み上げコンテンツ"
+      "voicesHelp": "音声を追加：システム設定 › アクセシビリティ › 読み上げコンテンツ",
+      "play": "再生"
     },
     "privacy": "音声と読み上げるテキストはこのコンピューターに留まります。",
     "privacySent": "音声入力や読み上げの内容は{{names}}に送信されます。"
@@ -597,7 +610,8 @@
       "title": "別の コンピューター にインストール",
       "appleSilicon": "Apple Silicon Mac 用をダウンロード",
       "intel": "Intel Mac 用をダウンロード",
-      "firstOpen": "ファイルを開いて Felis をアプリケーションフォルダにドラッグします。初回起動時に macOS が確認を求めます: システム設定 › プライバシーとセキュリティ › このまま開く。"
+      "firstOpen": "ファイルを開いて Felis をアプリケーションフォルダにドラッグします。初回起動時に macOS が確認を求めます: システム設定 › プライバシーとセキュリティ › このまま開く。",
+      "get": "ダウンロード"
     },
     "links": {
       "releases": "すべてのバージョン",
@@ -715,7 +729,7 @@
   "providerTabs": {
     "usage": "使用量",
     "accounts": "アカウント",
-    "machines": "マシン",
+    "machines": "レンタルマシン",
     "search": "ウェブ検索"
   },
   "usage": {
@@ -790,5 +804,98 @@
     "connected": "接続済み",
     "add": "アカウントを追加",
     "addHint": "APIキー、またはすでに持っているサブスクリプション。"
+  },
+  "menu": {
+    "providers": {
+      "name": "AI プロバイダー",
+      "words": "アカウント サブスクリプション キー モデル ChatGPT Claude ウェブ検索 レンタルマシン"
+    },
+    "usage": {
+      "name": "使用量",
+      "words": "トークン 費用"
+    },
+    "gateway": {
+      "name": "メッセージアプリ",
+      "words": "WhatsApp Telegram Discord Slack Signal iMessage SMS"
+    },
+    "sensors": {
+      "name": "メールとカレンダー",
+      "words": "センサー 受信箱 Gmail IMAP CalDAV webhook"
+    },
+    "mcp": {
+      "name": "アプリ",
+      "words": "MCP ツール Notion GitHub サーバー"
+    },
+    "machines": {
+      "name": "マシン",
+      "words": "コンピューター サーバー Docker SSH Mac フォルダ"
+    },
+    "profile": {
+      "name": "プロフィールと猫",
+      "words": "名前 写真 バナー ID"
+    },
+    "security": {
+      "name": "セキュリティ",
+      "words": "パスキー パスワード 二段階認証 デバイス セッション"
+    },
+    "voice": {
+      "name": "音声",
+      "words": "音声入力 マイク 読み上げ"
+    },
+    "notifications": {
+      "name": "通知",
+      "words": "お知らせ メッセージ"
+    },
+    "appearance": {
+      "name": "外観",
+      "words": "テーマ ライト ダーク 言語 ツール"
+    },
+    "general": {
+      "name": "一般",
+      "words": "名前 画像 言語 タイムゾーン"
+    },
+    "members": {
+      "name": "メンバー",
+      "words": "招待 人 コード"
+    },
+    "roles": {
+      "name": "ロール",
+      "words": "権限"
+    },
+    "intake": {
+      "name": "ファイルの取り込み",
+      "words": "監視フォルダ 書類 読み取り リンク"
+    },
+    "resources": {
+      "name": "リソース",
+      "words": "メモリ ディスク CPU プロジェクト 上限"
+    },
+    "activity": {
+      "name": "記録",
+      "words": "エージェントの操作 書き出し"
+    },
+    "status": {
+      "name": "状態",
+      "words": "障害 サービス 診断",
+      "count_zero": "問題なし",
+      "count_one": "1 件の問題",
+      "count_other": "{{count}} 件の問題"
+    },
+    "updates": {
+      "name": "アップデート",
+      "words": "バージョン nightly 新機能"
+    }
+  },
+  "menuGroups": {
+    "models": "知能",
+    "linked": "Felis に接続",
+    "you": "あなた",
+    "space": "{{name}} スペース",
+    "app": "Felis"
+  },
+  "machineTabs": {
+    "machines": "マシン",
+    "mac": "このコンピューター",
+    "computers": "エージェントの PC"
   }
 }

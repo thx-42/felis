@@ -30,7 +30,8 @@
     "conversations_many": "{{count}} conversations",
     "conversations_other": "{{count}} conversations",
     "reconnect": "Reconnect",
-    "linkAccount": "Link"
+    "linkAccount": "Link",
+    "paused": "Paused"
   },
   "memberWhatsAppAgent": {
     "title": "An agent in your WhatsApp",

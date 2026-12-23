@@ -210,7 +210,7 @@ export function RolePane({
         ) : null}
       </div>
       {change.error ? (
-        <p role="alert" className="m-formerr">
+        <p role="alert" className="m-err">
           {errorText(change.error)}
         </p>
       ) : null}

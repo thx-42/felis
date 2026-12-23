@@ -4,9 +4,13 @@ import { useState } from "react";
 import { useTranslation } from "react-i18next";
 import { FormDialog } from "../app-views/form-dialog.tsx";
 import { remove, useSidebarMutation } from "../app-views/room-api.ts";
+import { IconTile } from "../kit/bits.tsx";
+import { useDesktop } from "../kit/device.ts";
+import { Icon } from "../kit/icon.tsx";
+import { cn } from "../lib/cn.ts";
 import { errorText } from "../settings/errors.ts";
 import { UnsavedBar } from "../ui/unsaved-bar.tsx";
-import { SettingsFrame, SettingsPane, TabFace, tabClass } from "./frame.tsx";
+import { SettingsFrame, SettingsPane } from "./frame.tsx";
 import { type People, usePeople } from "./queries.ts";
 import { RoomAccess } from "./room-access.tsx";
 import {
@@ -42,6 +46,13 @@ function useTabValues(people: People, room: RoomSettings) {
   };
 }
 
+const tabIcons = {
+  general: "gear",
+  principal: "ppl",
+  access: "lock",
+  permissions: "team",
+} as const;
+
 const to = "/w/$workspaceId/rooms/$roomId/settings";
 
 function RoomTabs({
@@ -57,29 +68,43 @@ function RoomTabs({
   onDelete: () => void;
 }) {
   const { t } = useTranslation("manage");
+  const desktop = useDesktop();
   const values = useTabValues(people, room);
+  const frame = desktop ? "m-snv" : "m-box";
   return (
     <>
-      {roomSections.map((one) => (
-        <Link
-          key={one}
-          to={to}
-          params={params}
-          search={{ section: one }}
-          replace
-          aria-current={one === current ? "page" : undefined}
-          className={tabClass}
-        >
-          <TabFace icon={one} label={t(`room.${one}`)} value={values[one]} />
-        </Link>
-      ))}
-      <button
-        type="button"
-        onClick={onDelete}
-        className={`${tabClass} mt-auto !text-danger`}
-      >
-        <TabFace icon="remove" label={t("room.delete")} />
-      </button>
+      <h2 className="m-sec"># {room.name || t("roomTitle")}</h2>
+      <div className={frame}>
+        {roomSections.map((one) => (
+          <Link
+            key={one}
+            to={to}
+            params={params}
+            search={{ section: one }}
+            replace
+            aria-current={one === current ? "page" : undefined}
+            className={cn(
+              "m-row no-underline",
+              desktop && one === current && "m-on",
+            )}
+          >
+            <IconTile name={tabIcons[one]} />
+            <span className="m-tx">{t(`room.${one}`)}</span>
+            {desktop ? null : (
+              <>
+                <span className="m-val">{values[one]}</span>
+                <Icon name="go" />
+              </>
+            )}
+          </Link>
+        ))}
+      </div>
+      <div className={cn(frame, "mt-[18px]")}>
+        <button type="button" onClick={onDelete} className="m-row">
+          <IconTile name="trash" />
+          <span className="m-tx text-danger">{t("room.delete")}</span>
+        </button>
+      </div>
     </>
   );
 }
@@ -111,7 +136,7 @@ function DeleteRoom({
         mutation.mutate(() => remove({ type: "room", id: roomId, name }))
       }
     >
-      <p className="text-sm text-ink-2">{t("delete.warning.room")}</p>
+      <p className="m-shp">{t("delete.warning.room")}</p>
     </FormDialog>
   );
 }
@@ -136,17 +161,11 @@ function Loaded({
   const problem = draft.dirty ? problemOf(people, room) : undefined;
   return (
     <SettingsFrame
+      workspaceId={workspaceId}
       label={t("manage:roomTitle")}
+      title={t("manage:roomTitle")}
       open={section !== undefined}
-      head={
-        <div className="mb-3 flex flex-col gap-0.5 px-2.5">
-          <span className="eyebrow">{t("manage:roomTitle")}</span>
-          <strong className="text-[17px] font-semibold tracking-[-0.01em] [overflow-wrap:anywhere]">
-            # {room.name || t("rooms:unnamed")}
-          </strong>
-        </div>
-      }
-      tabs={
+      list={
         <RoomTabs
           {...params}
           current={current}
@@ -207,11 +226,12 @@ export function RoomSettingsScreen({ workspaceId, roomId }: Where) {
   }
   return (
     <SettingsFrame
+      workspaceId={workspaceId}
       label={t("manage:roomTitle")}
+      title={t("manage:roomTitle")}
       open={false}
-      head={null}
-      tabs={
-        <p className="px-2.5 text-sm text-ink-3" role="status">
+      list={
+        <p className="m-none" role="status">
           {stored.error ? errorText(stored.error) : t("common:loading")}
         </p>
       }

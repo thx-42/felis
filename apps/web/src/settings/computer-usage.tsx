@@ -142,7 +142,7 @@ export function ComputerUsageSection({
   const [period, setPeriod] = useState<Period>("week");
   if (usage === undefined || agents.length === 0) return null;
   return (
-    <section className="flex flex-col gap-2">
+    <section>
       <GroupHead
         title={t("usage.title")}
         action={

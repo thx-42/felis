@@ -327,7 +327,7 @@
     transition: transform 0.2s var(--ease);
   }
   .switch.on {
-    background: #22a559;
+    background: var(--accent);
   }
   .switch.on::after {
     transform: translateX(17px);

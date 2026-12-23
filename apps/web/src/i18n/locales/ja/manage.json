@@ -12,13 +12,14 @@
     "general": "一般",
     "members": "メンバー",
     "roles": "ロール",
-    "providers": "プロバイダー",
+    "providers": "AI プロバイダー",
     "computers": "コンピューター",
-    "gateway": "ゲートウェイ",
-    "mcp": "ツール（MCP）",
-    "sensors": "センサー",
+    "gateway": "メッセージアプリ",
+    "mcp": "アプリ",
+    "sensors": "メールとカレンダー",
     "resources": "リソース",
-    "activity": "アクティビティ"
+    "activity": "記録",
+    "intake": "ファイルの取り込み"
   },
   "general": {
     "face": "写真と色",
@@ -82,8 +83,10 @@
         "mailSince": "この日以降の過去のメールを取り込む",
         "mailSinceHint": "空欄なら新着メールだけを読みます。過去のメールは新しい順にまとめて読み直し、ワークフローは起動せず、1日あたりのソース数に含まれます。「すべて」なら、以前スキップしたメールも取り込みます。",
         "backfillRunning_other": "取り込み中：{{count}} 件のメールを確認",
-        "backfillDone_other": "取り込み完了：{{count}} 件のメールを確認"
-      }
+        "backfillDone_other": "取り込み完了：{{count}} 件のメールを確認",
+        "pace": "整理とペース"
+      },
+      "readingTitle": "書類の読み取り"
     }
   },
   "members": {

@@ -13,6 +13,8 @@ export const workspaceSections = [
   { id: "gateway", right: null },
   { id: "mcp", right: "workspace" },
   { id: "sensors", right: "workspace" },
+  // Where documents come from, and how they are read.
+  { id: "intake", right: "workspace" },
   { id: "resources", right: "workspace" },
   // Every member may read what the agents did, at least what concerns them.
   { id: "activity", right: null },
@@ -23,9 +25,6 @@ export type WorkspaceSection = (typeof workspaceSections)[number]["id"];
 export const workspaceSectionSchema = z.enum(
   workspaceSections.map((entry) => entry.id),
 );
-
-/** The first page about what the workspace uses, under a line. */
-export const firstTool: WorkspaceSection = "providers";
 
 export const workspaceSettingsSearchSchema = z.object({
   section: workspaceSectionSchema.optional().catch(undefined),

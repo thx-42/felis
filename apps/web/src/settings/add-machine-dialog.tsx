@@ -124,7 +124,7 @@ function ResultStep({ probe }: { probe: SshProbeResult }) {
         <code className="mono card card-pad break-all text-sm">
           {probe.fingerprint}
         </code>
-        <p className="t3 text-xs">{t("machines.wizard.fingerprintCheck")}</p>
+        <p className="m-none">{t("machines.wizard.fingerprintCheck")}</p>
       </div>
     </div>
   );

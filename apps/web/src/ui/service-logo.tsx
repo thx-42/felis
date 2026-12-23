@@ -73,12 +73,13 @@ export function ServiceLogo({
   small?: boolean;
 }) {
   const brand = brands[name.replace(/-\d+$/, "")];
-  const box = cn(tile, small ? "size-5" : "size-7");
+  // On a line of a list it sits on the same square as every icon.
+  const box = small ? cn(tile, "size-5") : "m-ic";
   if (!brand) {
     return (
       <span
         aria-hidden="true"
-        className={cn(box, "bg-raised text-xs font-semibold text-ink")}
+        className={cn(box, small && "bg-raised text-xs font-semibold text-ink")}
       >
         {title.slice(0, 1).toUpperCase()}
       </span>

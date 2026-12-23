@@ -1,35 +1,40 @@
 import type { Workspace } from "@felis/shared";
-import { Link, useNavigate, useSearch } from "@tanstack/react-router";
-import type { CSSProperties, ReactNode } from "react";
+import { useNavigate, useSearch } from "@tanstack/react-router";
+import type { ReactNode } from "react";
 import { useTranslation } from "react-i18next";
 import { useMe } from "../onboarding/queries.ts";
 import { ComputersPage } from "../settings/computers-page.tsx";
 import { GatewayPage } from "../settings/gateway/gateway-page.tsx";
 import { McpPage } from "../settings/mcp/mcp-page.tsx";
-import { providerTabs } from "../settings/provider-tabs.ts";
 import { ProvidersPage } from "../settings/providers-page.tsx";
 import { ResourcesPage } from "../settings/resources-page.tsx";
 import { SensorsPage } from "../settings/sensors-page.tsx";
-import { WorkspaceFace } from "../ui/workspace-face.tsx";
-import { wovenClass } from "../ui/woven.ts";
+import { SettingsList } from "../settings/settings-list.tsx";
+import { menuKey } from "../settings/settings-menu.ts";
 import { ActivityPage } from "./activity-page.tsx";
-import {
-  SettingsFrame,
-  SettingsPane,
-  SubTabs,
-  subTabClass,
-  TabFace,
-  tabClass,
-} from "./frame.tsx";
+import { SettingsFrame, SettingsPane } from "./frame.tsx";
 import { MembersPage } from "./members-page.tsx";
 import { type People, usePeople } from "./queries.ts";
 import { RolesPage } from "./roles-page.tsx";
 import { WorkspaceGeneral } from "./workspace-general.tsx";
-import {
-  firstTool,
-  sectionsFor,
-  type WorkspaceSection,
-} from "./workspace-sections.ts";
+import { WorkspaceIngest } from "./workspace-ingest.tsx";
+import { sectionsFor, type WorkspaceSection } from "./workspace-sections.ts";
+
+type PageProps = {
+  workspaceId: string;
+  people: People;
+  onBack: () => void;
+};
+
+/** Pages that bring their own frame, with a button beside their title. */
+const framed: Partial<
+  Record<WorkspaceSection, (props: PageProps) => ReactNode>
+> = {
+  members: MembersPage,
+  computers: ComputersPage,
+  gateway: GatewayPage,
+  activity: ActivityPage,
+};
 
 /** What the workspace uses: pages that already know how to show themselves. */
 const tools: Partial<
@@ -38,83 +43,8 @@ const tools: Partial<
   mcp: McpPage,
   sensors: SensorsPage,
   resources: ResourcesPage,
+  intake: WorkspaceIngest,
 };
-
-function Head({ workspace }: { workspace: Workspace }) {
-  const { t } = useTranslation("manage");
-  return (
-    <div
-      className={`${wovenClass} -mx-3 -mt-5 mb-2 flex items-center gap-3 px-5 pt-5 pb-4 md:-mx-3.5 md:-mt-6 md:pt-6`}
-      style={{ "--ws": workspace.color } as CSSProperties}
-    >
-      <span className="relative grid size-10 flex-none place-items-center overflow-hidden rounded-md bg-raised text-base font-semibold">
-        <WorkspaceFace workspace={workspace} />
-      </span>
-      <span className="flex min-w-0 flex-col">
-        <span className="eyebrow">{t("workspaceTitle")}</span>
-        <strong className="truncate text-[17px] font-semibold tracking-[-0.01em]">
-          {workspace.name}
-        </strong>
-      </span>
-    </div>
-  );
-}
-
-/** The parts of the providers' page, while it is open. */
-function ProviderTabs({ workspaceId }: { workspaceId: string }) {
-  const { t } = useTranslation("settings");
-  const { tab = "usage" } = useSearch({ from: "/app/w/$workspaceId/settings" });
-  return (
-    <SubTabs>
-      {providerTabs.map((part) => (
-        <Link
-          key={part}
-          to="/w/$workspaceId/settings"
-          params={{ workspaceId }}
-          search={{ section: "providers", tab: part }}
-          replace
-          aria-current={part === tab ? "page" : undefined}
-          className={subTabClass}
-        >
-          {t(`providerTabs.${part}`)}
-        </Link>
-      ))}
-    </SubTabs>
-  );
-}
-
-function Tabs({
-  workspaceId,
-  sections,
-  current,
-}: {
-  workspaceId: string;
-  sections: readonly WorkspaceSection[];
-  current: WorkspaceSection | undefined;
-}) {
-  const { t } = useTranslation("manage");
-  return sections.map((section, index) => (
-    <div key={section} className="contents">
-      {section === firstTool && index > 0 ? (
-        <hr className="divider mx-2.5 my-2.5 flex-none" />
-      ) : null}
-      <Link
-        to="/w/$workspaceId/settings"
-        params={{ workspaceId }}
-        search={{ section }}
-        // Pages do not stack in history: closing goes back out.
-        replace
-        aria-current={section === current ? "page" : undefined}
-        className={tabClass}
-      >
-        <TabFace icon={section} label={t(`sections.${section}`)} />
-      </Link>
-      {section === "providers" && current === "providers" ? (
-        <ProviderTabs workspaceId={workspaceId} />
-      ) : null}
-    </div>
-  ));
-}
 
 function Page({
   workspace,
@@ -125,7 +55,7 @@ function Page({
   people: People;
   section: WorkspaceSection;
 }) {
-  const { t } = useTranslation("manage");
+  const { t } = useTranslation("settings");
   const { role, tab } = useSearch({ from: "/app/w/$workspaceId/settings" });
   const navigate = useNavigate();
   const go = (search: { section?: WorkspaceSection; role?: string }) =>
@@ -135,61 +65,33 @@ function Page({
       search,
       replace: true,
     });
-  const onBack = () => go({});
-  if (section === "general") {
+  const props = { workspaceId: workspace.id, people, onBack: () => go({}) };
+  if (section === "general")
     return (
       <WorkspaceGeneral
         key={workspace.id}
         workspace={workspace}
-        onBack={onBack}
+        onBack={props.onBack}
       />
     );
-  }
-  if (section === "members") {
-    return (
-      <MembersPage workspaceId={workspace.id} people={people} onBack={onBack} />
-    );
-  }
-  if (section === "roles") {
+  if (section === "roles")
     return (
       <RolesPage
-        workspaceId={workspace.id}
-        people={people}
+        {...props}
         roleId={role}
         onChoose={(id) => go({ section, ...(id && { role: id }) })}
-        onBack={onBack}
       />
     );
-  }
-  if (section === "computers") {
-    return <ComputersPage workspaceId={workspace.id} onBack={onBack} />;
-  }
-  if (section === "gateway") {
-    return (
-      <GatewayPage workspaceId={workspace.id} people={people} onBack={onBack} />
-    );
-  }
-  if (section === "activity") {
-    return (
-      <ActivityPage
-        workspaceId={workspace.id}
-        people={people}
-        onBack={onBack}
-      />
-    );
-  }
-  if (section === "providers") {
-    return (
-      <ProvidersPage
-        workspaceId={workspace.id}
-        tab={tab ?? "usage"}
-        onBack={onBack}
-      />
-    );
-  }
+  if (section === "providers")
+    return <ProvidersPage {...props} tab={tab ?? "accounts"} />;
+  const Framed = framed[section];
+  if (Framed) return <Framed {...props} />;
   const Tool = tools[section];
   return (
-    <SettingsPane title={t(`sections.${section}`)} onBack={onBack}>
+    <SettingsPane
+      title={t(`menu.${menuKey(section, tab)}.name`)}
+      onBack={props.onBack}
+    >
       {Tool ? <Tool workspaceId={workspace.id} /> : null}
     </SettingsPane>
   );
@@ -201,39 +103,36 @@ export function WorkspaceSettingsScreen({
 }: {
   workspaceId: string;
 }) {
-  const { t } = useTranslation(["manage", "common"]);
-  const { section } = useSearch({ from: "/app/w/$workspaceId/settings" });
+  const { t } = useTranslation(["settings", "manage", "common"]);
+  const { section, tab } = useSearch({ from: "/app/w/$workspaceId/settings" });
   const workspace = useMe().data?.workspaces.find(
     (entry) => entry.id === workspaceId,
   );
   const people = usePeople(workspaceId);
-  const ready = workspace && people;
   const sections = people ? sectionsFor(people.book, people.self) : [];
   const chosen = section && sections.includes(section) ? section : undefined;
   const current = chosen ?? sections[0];
   return (
     <SettingsFrame
-      label={t("manage:workspaceTitle")}
+      workspaceId={workspaceId}
+      label={t("settings:screen.navLabel")}
+      title={t("settings:screen.title")}
       open={chosen !== undefined}
-      head={workspace ? <Head workspace={workspace} /> : null}
-      tabs={
-        people && sections.length === 0 ? (
-          <p className="px-2.5 text-sm text-ink-3">{t("manage:noRight")}</p>
-        ) : (
-          <Tabs
-            workspaceId={workspaceId}
-            sections={sections}
-            current={current}
-          />
-        )
+      list={
+        <SettingsList
+          workspaceId={workspaceId}
+          current={current && menuKey(current, tab)}
+        />
       }
     >
-      {ready && current ? (
-        <Page workspace={workspace} people={people} section={current} />
-      ) : ready ? null : (
-        <p className="m-auto p-6 text-center text-sm text-ink-3">
-          {t("common:loading")}
-        </p>
+      {workspace && people ? (
+        current ? (
+          <Page workspace={workspace} people={people} section={current} />
+        ) : (
+          <p className="m-none">{t("manage:noRight")}</p>
+        )
+      ) : (
+        <p className="m-none">{t("common:loading")}</p>
       )}
     </SettingsFrame>
   );

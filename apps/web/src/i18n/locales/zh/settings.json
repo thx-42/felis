@@ -34,7 +34,16 @@
       "changed": "较早提及你的消息仍会保留旧的 @。"
     },
     "invalid": "保存前请检查昵称和用户名。",
-    "editCat": "编辑我的猫"
+    "editCat": "编辑我的猫",
+    "catLine": "你的猫",
+    "catHint": "毛色、眼睛和配饰。",
+    "catOpen": "打扮",
+    "bannerLine": "横幅",
+    "photoLine": "照片",
+    "change": "更改",
+    "mainAgent": "主代理",
+    "mainAgentHint": "在手机上始终一触即达。",
+    "mainAgentHow": "手机中间的按钮会打开与它的对话。"
   },
   "cat": {
     "title": "我的猫",
@@ -42,33 +51,27 @@
     "photoHint": "当前显示的是你的照片：在“个人资料”中移除照片即可显示你的猫。"
   },
   "sections": {
-    "profile": "个人资料",
+    "profile": "资料与猫",
     "security": "安全",
     "appearance": "外观",
     "notifications": "通知",
     "chat": "我的猫",
-    "providers": "提供商",
-    "sensors": "传感器",
-    "gateway": "Gateway",
-    "mcp": "工具（MCP）",
-    "machines": "服务器与机器",
+    "providers": "AI 提供商",
+    "sensors": "邮件与日历",
+    "gateway": "消息应用",
+    "mcp": "应用",
+    "machines": "机器",
     "mac": "这台设备",
     "voice": "语音",
     "updates": "更新",
     "messages": "消息",
     "preferences": "偏好设置"
   },
-  "groups": {
-    "account": "我的账户",
-    "instance": "实例",
-    "app": "此应用",
-    "own": "我的空间"
-  },
   "screen": {
     "navLabel": "设置",
     "title": "设置",
-    "closeLabel": "关闭设置",
-    "closeTitle": "关闭（Esc）"
+    "search": "搜索设置",
+    "nothing": "没有匹配的设置。"
   },
   "avatar": {
     "cropFailed": "裁剪图片失败。",
@@ -103,7 +106,8 @@
       "hint": "可选：输入密码后，用 passkey 确认登录。",
       "cardHint": "可选，在密码之后",
       "count_one": "{{count}} 个 passkey",
-      "count_other": "{{count}} 个 passkey"
+      "count_other": "{{count}} 个 passkey",
+      "addShort": "添加"
     },
     "sessions": {
       "title": "已打开的会话",
@@ -111,7 +115,8 @@
       "revokeFailed": "无法关闭该会话。请重试。",
       "current": "此设备",
       "close": "关闭"
-    }
+    },
+    "signIn": "登录"
   },
   "password": {
     "title": "密码",
@@ -120,7 +125,8 @@
     "change": "更改密码",
     "accountLoadFailed": "无法加载账户状态。",
     "changeFailed": "密码未更改。",
-    "active": "已启用"
+    "active": "已启用",
+    "changeShort": "更改"
   },
   "twoFactor": {
     "title": "双重验证",
@@ -208,7 +214,8 @@
     "limitsKeyHint": "对于密钥，当模型没有公开价格时用这些价格估算。",
     "limitsSubscriptionHint": "上限是在订阅限额之外的额外限制。",
     "readOnly": "只有工作区所有者可以修改这些限制。",
-    "noUsage": "尚不知道该账户的使用情况。"
+    "noUsage": "尚不知道该账户的使用情况。",
+    "manage": "管理"
   },
   "providersPage": {
     "add": "+ 添加",
@@ -315,7 +322,12 @@
       "port": "端口",
       "secure": "加密连接"
     },
-    "removeConfirm": "删除传感器“{{name}}”？"
+    "removeConfirm": "删除传感器“{{name}}”？",
+    "states": {
+      "ok": "已连接",
+      "error": "需检查",
+      "new": "尚未读取"
+    }
   },
   "messages": {
     "title": "消息",
@@ -587,7 +599,8 @@
       "sampleText": "你好，这是一段朗读示例。",
       "auto": "朗读每条回复",
       "speed": "速度",
-      "voicesHelp": "更多语音：系统设置 › 辅助功能 › 朗读内容"
+      "voicesHelp": "更多语音：系统设置 › 辅助功能 › 朗读内容",
+      "play": "试听"
     },
     "privacy": "你的语音和朗读的文本都保留在这台设备上。",
     "privacySent": "你听写或朗读的内容会发送至 {{names}}。"
@@ -597,7 +610,8 @@
       "title": "安装到另一台 设备",
       "appleSilicon": "下载适用于 Apple 芯片 Mac 的版本",
       "intel": "下载适用于 Intel Mac 的版本",
-      "firstOpen": "打开文件，把 Felis 拖到「应用程序」。首次启动时，macOS 会要求你确认：系统设置 › 隐私与安全性 › 仍要打开。"
+      "firstOpen": "打开文件，把 Felis 拖到「应用程序」。首次启动时，macOS 会要求你确认：系统设置 › 隐私与安全性 › 仍要打开。",
+      "get": "下载"
     },
     "links": {
       "releases": "所有版本",
@@ -715,7 +729,7 @@
   "providerTabs": {
     "usage": "用量",
     "accounts": "账户",
-    "machines": "机器",
+    "machines": "租用机器",
     "search": "网页搜索"
   },
   "usage": {
@@ -790,5 +804,98 @@
     "connected": "已连接",
     "add": "添加账户",
     "addHint": "一个 API 密钥，或你已有的订阅。"
+  },
+  "menu": {
+    "providers": {
+      "name": "AI 提供商",
+      "words": "账户 订阅 密钥 模型 ChatGPT Claude 网络搜索 租用机器"
+    },
+    "usage": {
+      "name": "用量",
+      "words": "令牌 费用 花费"
+    },
+    "gateway": {
+      "name": "消息应用",
+      "words": "WhatsApp Telegram Discord Slack Signal iMessage SMS"
+    },
+    "sensors": {
+      "name": "邮件与日历",
+      "words": "传感器 邮箱 Gmail IMAP CalDAV webhook"
+    },
+    "mcp": {
+      "name": "应用",
+      "words": "MCP 工具 Notion GitHub 服务器"
+    },
+    "machines": {
+      "name": "机器",
+      "words": "电脑 服务器 Docker SSH Mac 文件夹"
+    },
+    "profile": {
+      "name": "资料与猫",
+      "words": "昵称 照片 横幅 用户名"
+    },
+    "security": {
+      "name": "安全",
+      "words": "通行密钥 密码 双重验证 设备 会话"
+    },
+    "voice": {
+      "name": "语音",
+      "words": "听写 麦克风 朗读"
+    },
+    "notifications": {
+      "name": "通知",
+      "words": "提醒 消息"
+    },
+    "appearance": {
+      "name": "外观",
+      "words": "主题 浅色 深色 语言 工具"
+    },
+    "general": {
+      "name": "通用",
+      "words": "名称 图片 语言 时区"
+    },
+    "members": {
+      "name": "成员",
+      "words": "邀请 人员 代码"
+    },
+    "roles": {
+      "name": "角色",
+      "words": "权限"
+    },
+    "intake": {
+      "name": "文件来源",
+      "words": "监控文件夹 文档 读取 链接"
+    },
+    "resources": {
+      "name": "资源",
+      "words": "内存 磁盘 处理器 项目 上限"
+    },
+    "activity": {
+      "name": "日志",
+      "words": "代理操作 导出"
+    },
+    "status": {
+      "name": "状态",
+      "words": "故障 服务 诊断",
+      "count_zero": "一切正常",
+      "count_one": "1 个问题",
+      "count_other": "{{count}} 个问题"
+    },
+    "updates": {
+      "name": "更新",
+      "words": "版本 nightly 新内容"
+    }
+  },
+  "menuGroups": {
+    "models": "智能",
+    "linked": "已连接 Felis",
+    "you": "你",
+    "space": "{{name}} 空间",
+    "app": "Felis"
+  },
+  "machineTabs": {
+    "machines": "机器",
+    "mac": "这台电脑",
+    "computers": "代理的电脑"
   }
 }

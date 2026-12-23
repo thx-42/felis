@@ -1,5 +1,5 @@
 import type { AgentSummary, Dm } from "@felis/shared";
-import { useParams } from "@tanstack/react-router";
+import { useParams, useRouterState } from "@tanstack/react-router";
 import { useEffect } from "react";
 import { useAgents } from "../agents/queries.ts";
 import { useDms } from "../dms/queries.ts";
@@ -40,9 +40,15 @@ export function useWhere(): {
     entry.threads.some((thread) => thread.id === threadId),
   );
   const last = sessionStorage.getItem(lastKey);
+  // One's own settings show beside the space one came from.
+  const aside = useRouterState({
+    select: ({ location }) => location.pathname === "/settings",
+  });
   const workspaceId =
     dm === undefined
-      ? (params.workspaceId ?? own ?? spaces[0])
+      ? (params.workspaceId ??
+        (aside && last !== null && spaces.includes(last) ? last : own) ??
+        spaces[0])
       : spaceAround(
           dm,
           agents.find(({ id }) => id === dm.agentId),

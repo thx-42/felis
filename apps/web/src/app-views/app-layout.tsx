@@ -1,13 +1,11 @@
 import type { Sidebar } from "@felis/shared";
 import { Outlet, useRouterState } from "@tanstack/react-router";
-import { useEffect } from "react";
 import { NewAgentProvider } from "../birth/new-agent.tsx";
 import { useDms } from "../dms/queries.ts";
 import { useDesktop } from "../kit/device.ts";
 import { useMe } from "../onboarding/queries.ts";
 import { usePresenceBeat } from "../presence/queries.ts";
 import { useRememberSession } from "../sessions/last-seen.ts";
-import { rememberPage } from "../settings/return-to.ts";
 import { AppShell } from "../shell/app-shell.tsx";
 import { DesktopFrame } from "../shell/desktop-frame.tsx";
 import { Dock } from "../shell/dock.tsx";
@@ -16,11 +14,6 @@ import { Side } from "../shell/side.tsx";
 import { useWhere } from "../shell/where.ts";
 import { TourProvider } from "../tour/tour-context.tsx";
 import { usePrefetchSidebars, useSidebar } from "./queries.ts";
-
-/** One's own settings, a workspace's or a room's. */
-const isSettings = (pathname: string) =>
-  pathname === "/settings" ||
-  /^\/w\/[^/]+\/(rooms\/[^/]+\/)?settings$/.test(pathname);
 
 /**
  * The bench: code, an artifact and its conversation take the whole screen, with the way back at
@@ -43,16 +36,12 @@ export function AppLayout() {
   });
   const me = useMe();
   usePresenceBeat();
-  const href = useRouterState({ select: (state) => state.location.href });
-  useEffect(() => {
-    if (!isSettings(address)) rememberPage(href);
-  }, [address, href]);
   return (
     <NewAgentProvider>
       <TourProvider>
         <DesktopFrame userId={me.data?.user.id}>
-          {/* The settings and the device approval take the whole screen. */}
-          {isSettings(pathname) || pathname === "/device" ? (
+          {/* The device approval takes the whole screen. */}
+          {pathname === "/device" ? (
             <Outlet />
           ) : (
             <LayoutShell pathname={pathname} />
@@ -92,7 +81,7 @@ function PhoneDock({
   );
 }
 
-/** The column, the page and the phone's bar: every page but the settings. */
+/** The column, the page and the phone's bar: every page but those alone. */
 function LayoutShell({ pathname }: { pathname: string }) {
   const desktop = useDesktop();
   const openSearch = useOpenSearch();

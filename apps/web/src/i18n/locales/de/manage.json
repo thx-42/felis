@@ -12,13 +12,14 @@
     "general": "Allgemein",
     "members": "Mitglieder",
     "roles": "Rollen",
-    "providers": "Anbieter",
+    "providers": "KI-Anbieter",
     "computers": "Computer",
-    "gateway": "Gateway",
-    "mcp": "Tools (MCP)",
-    "sensors": "Sensoren",
+    "gateway": "Messenger",
+    "mcp": "Apps",
+    "sensors": "E-Mails und Kalender",
     "resources": "Ressourcen",
-    "activity": "Protokoll"
+    "activity": "Protokoll",
+    "intake": "Eingehende Dateien"
   },
   "general": {
     "face": "Foto und Farbe",
@@ -84,8 +85,10 @@
         "backfillRunning_one": "Übernahme läuft: {{count}} Mail durchgesehen",
         "backfillRunning_other": "Übernahme läuft: {{count}} Mails durchgesehen",
         "backfillDone_one": "Übernahme abgeschlossen: {{count}} Mail durchgesehen",
-        "backfillDone_other": "Übernahme abgeschlossen: {{count}} Mails durchgesehen"
-      }
+        "backfillDone_other": "Übernahme abgeschlossen: {{count}} Mails durchgesehen",
+        "pace": "Ablage und Tempo"
+      },
+      "readingTitle": "Dokumente lesen"
     }
   },
   "members": {

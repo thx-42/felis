@@ -34,7 +34,7 @@ export function ToolList({
       ),
     });
   if (server.tools.length === 0) {
-    return <p className="text-sm text-ink-3">{t("access.noTools")}</p>;
+    return <p className="m-none">{t("access.noTools")}</p>;
   }
   return (
     <section className="flex flex-col gap-2" aria-label={title}>

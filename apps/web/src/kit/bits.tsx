@@ -61,12 +61,14 @@ export function IconButton({
   label,
   on,
   className,
+  disabled,
   onClick,
 }: {
   name: IconName;
   label: string;
   on?: boolean;
   className?: string;
+  disabled?: boolean;
   onClick: () => void;
 }) {
   return (
@@ -76,6 +78,7 @@ export function IconButton({
       aria-label={label}
       title={label}
       aria-pressed={on}
+      disabled={disabled}
       onClick={onClick}
     >
       <Icon name={name} />

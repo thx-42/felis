@@ -1,5 +1,7 @@
 import { useTranslation } from "react-i18next";
-import { GroupHead } from "./kit.tsx";
+import { Box } from "../kit/bits.tsx";
+import { Icon } from "../kit/icon.tsx";
+import { Row } from "../kit/row.tsx";
 
 const releasesUrl = "https://github.com/thx-42/felis/releases";
 const sourceUrl = "https://github.com/thx-42/felis";
@@ -12,37 +14,24 @@ const dmgUrl = (arch: "arm64" | "x64") =>
 export function InstallRow() {
   const { t } = useTranslation("settings");
   return (
-    <section className="flex flex-col">
-      <GroupHead title={t("about.install.title")} />
-      <div className="card flex flex-col gap-3 p-4">
-        <div className="flex flex-wrap gap-2">
-          <a className="btn btn-sm" href={dmgUrl("arm64")}>
-            {t("about.install.appleSilicon")}
-          </a>
-          <a className="btn btn-sm" href={dmgUrl("x64")}>
-            {t("about.install.intel")}
-          </a>
-        </div>
-        <p className="t3 text-sm">{t("about.install.firstOpen")}</p>
-      </div>
-    </section>
-  );
-}
-
-function ExternalIcon() {
-  return (
-    <svg
-      viewBox="0 0 24 24"
-      aria-hidden="true"
-      className="size-3.5 flex-none"
-      fill="none"
-      stroke="currentColor"
-      strokeWidth={1.7}
-      strokeLinecap="round"
-      strokeLinejoin="round"
-    >
-      <path d="M14 4h6v6M20 4l-9 9M18 14v5H5V6h5" />
-    </svg>
+    <Box title={t("about.install.title")}>
+      {(["arm64", "x64"] as const).map((arch) => (
+        <Row
+          key={arch}
+          title={t(
+            arch === "arm64"
+              ? "about.install.appleSilicon"
+              : "about.install.intel",
+          )}
+          aside={
+            <a className="btn btn-sm" href={dmgUrl(arch)}>
+              {t("about.install.get")}
+            </a>
+          }
+        />
+      ))}
+      <p className="m-none">{t("about.install.firstOpen")}</p>
+    </Box>
   );
 }
 
@@ -50,25 +39,19 @@ function ExternalIcon() {
 export function ReleaseLinks() {
   const { t } = useTranslation("settings");
   return (
-    <div className="flex flex-wrap items-center gap-2">
-      <a
-        className="btn btn-sm btn-ghost"
-        href={releasesUrl}
-        target="_blank"
-        rel="noreferrer"
-      >
-        {t("about.links.releases")}
-        <ExternalIcon />
-      </a>
-      <a
-        className="btn btn-sm btn-ghost"
-        href={sourceUrl}
-        target="_blank"
-        rel="noreferrer"
-      >
-        {t("about.links.source")}
-        <ExternalIcon />
-      </a>
-    </div>
+    <Box>
+      {(["releases", "source"] as const).map((one) => (
+        <a
+          key={one}
+          className="m-row"
+          href={one === "releases" ? releasesUrl : sourceUrl}
+          target="_blank"
+          rel="noreferrer"
+        >
+          <span className="m-tx">{t(`about.links.${one}`)}</span>
+          <Icon name="go" />
+        </a>
+      ))}
+    </Box>
   );
 }

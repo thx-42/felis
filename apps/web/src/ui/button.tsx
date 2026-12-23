@@ -43,7 +43,14 @@ export function Button({
   return (
     <button
       type={type}
-      className={cn(buttonVariants({ variant, size }), className)}
+      className={cn(
+        // A small key sits beside others: grey, unless it says otherwise.
+        buttonVariants({
+          variant: variant ?? (size === "sm" ? "secondary" : "primary"),
+          size,
+        }),
+        className,
+      )}
       {...props}
     />
   );

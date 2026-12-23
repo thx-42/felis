@@ -1,10 +1,12 @@
 import type { SensorView } from "@felis/shared";
 import { useTranslation } from "react-i18next";
-import { cn } from "../lib/cn.ts";
+import { Pill } from "../kit/bits.tsx";
+import { Fold } from "../kit/fold.tsx";
+import { Row } from "../kit/row.tsx";
 import { Button } from "../ui/button.tsx";
 import { LineIcon } from "../ui/line-icon.tsx";
 import { errorText } from "./errors.ts";
-import { Badge, CardFoot, CardTop, SetCard } from "./kit.tsx";
+import { Badge } from "./kit.tsx";
 import { useDeleteSensor, useTestSensor } from "./sensors-queries.ts";
 
 export const sensorKinds = [
@@ -16,13 +18,6 @@ export const sensorKinds = [
 
 export type SensorKind = (typeof sensorKinds)[number];
 
-const sensorColors: Record<SensorKind, string> = {
-  gmail: "var(--series-2)",
-  imap: "var(--series-1)",
-  caldav: "var(--series-3)",
-  webhook: "var(--series-4)",
-};
-
 const sensorIcons: Record<SensorKind, string> = {
   gmail: "M4 6h16v12H4zM4 7l8 6 8-6",
   imap: "M4 5h16v14H4zM4 12h5l2 3h2l2-3h5",
@@ -30,20 +25,11 @@ const sensorIcons: Record<SensorKind, string> = {
   webhook: "M13 2 4 14h6l-1 8 9-12h-6z",
 };
 
-/** The face of a sensor kind: its icon on its colour. */
-export function SensorFace({
-  kind,
-  size = 40,
-}: {
-  kind: SensorKind;
-  size?: number;
-}) {
+/** The face of a sensor kind: its icon on its square. */
+export function SensorFace({ kind }: { kind: SensorKind }) {
   return (
-    <Badge color={sensorColors[kind]} size={size}>
-      <LineIcon
-        d={sensorIcons[kind]}
-        className={size >= 40 ? "size-4" : "size-3.5"}
-      />
+    <Badge>
+      <LineIcon d={sensorIcons[kind]} />
     </Badge>
   );
 }
@@ -63,19 +49,19 @@ function SensorNotices({
   return (
     <>
       {sensor.error ? (
-        <p role="alert" className="relative text-xs text-danger">
+        <p role="alert" className="m-err">
           {t("sensors.failed", { code: sensor.error })}
         </p>
       ) : null}
       {result ? (
-        <p role="status" className="relative text-xs text-ok">
+        <p role="status" className="m-none text-ok">
           {result.calendars
             ? t("sensors.calendars", { names: result.calendars.join(", ") })
             : t("sensors.messages", { count: result.messages ?? 0 })}
         </p>
       ) : null}
       {failure ? (
-        <p role="alert" className="relative text-xs text-danger">
+        <p role="alert" className="m-err">
           {errorText(failure)}
         </p>
       ) : null}
@@ -83,33 +69,20 @@ function SensorNotices({
   );
 }
 
-function SensorFooter({
+function SensorActions({
   sensor,
-  check,
   test,
   remove,
 }: {
   sensor: SensorView;
-  check: string;
   test: ReturnType<typeof useTestSensor>;
   remove: ReturnType<typeof useDeleteSensor>;
 }) {
   const { t } = useTranslation("settings");
   return (
-    <CardFoot>
-      <i
-        aria-hidden="true"
-        className={cn(
-          "dot",
-          sensor.error ? "err" : sensor.checkedAt ? "" : "off",
-        )}
-      />
-      <span className="min-w-0 flex-1 truncate" title={check}>
-        {check}
-      </span>
+    <div className="m-flx mt-3 justify-end">
       {sensor.kind === "webhook" ? null : (
         <Button
-          variant="secondary"
           size="sm"
           disabled={test.isPending}
           onClick={() => test.mutate(sensor.id)}
@@ -118,7 +91,7 @@ function SensorFooter({
         </Button>
       )}
       <Button
-        variant="ghost"
+        variant="danger"
         size="sm"
         disabled={remove.isPending}
         onClick={() =>
@@ -128,7 +101,7 @@ function SensorFooter({
       >
         {t("sensors.remove")}
       </Button>
-    </CardFoot>
+    </div>
   );
 }
 
@@ -153,26 +126,36 @@ export function SensorCard({
             at: new Date(sensor.checkedAt).toLocaleString(i18n.language),
           })
         : t("sensors.never");
+  const google = sensor.config.kind === "caldav" && sensor.config.google;
   return (
-    <SetCard tint={sensor.error ? undefined : sensorColors[sensor.kind]}>
-      <CardTop
-        face={<SensorFace kind={sensor.kind} />}
-        title={sensor.name}
-        subtitle={t(`sensors.kinds.${sensor.kind}`)}
-      />
+    <Fold
+      lead={<SensorFace kind={sensor.kind} />}
+      title={sensor.name}
+      text={t(`sensors.kinds.${sensor.kind}`)}
+      aside={
+        sensor.error ? (
+          <Pill tone="ask">{t("sensors.states.error")}</Pill>
+        ) : sensor.checkedAt || sensor.kind === "webhook" ? (
+          <Pill tone="good">{t("sensors.states.ok")}</Pill>
+        ) : (
+          <Pill>{t("sensors.states.new")}</Pill>
+        )
+      }
+      startOpen={sensor.error !== null}
+    >
       {sensor.config.kind === "caldav" ? (
-        <span className="mono relative break-all text-xs text-ink-3">
-          {sensor.config.google
-            ? t("sensors.sources.google")
-            : sensor.config.url}
-        </span>
+        <Row
+          title={google ? t("sensors.sources.google") : sensor.config.url}
+          className="break-all"
+        />
       ) : null}
+      <Row title={check} className="break-all" />
       <SensorNotices
         sensor={sensor}
         result={test.data}
         failure={test.error ?? remove.error}
       />
-      <SensorFooter sensor={sensor} check={check} test={test} remove={remove} />
-    </SetCard>
+      <SensorActions sensor={sensor} test={test} remove={remove} />
+    </Fold>
   );
 }

@@ -127,10 +127,10 @@ function PermissionsSection({
       .catch(() => setError(t("mac.permissions.openFailed")));
   };
   return (
-    <section className="flex flex-col">
+    <section>
       <GroupHead title={t("mac.permissions.title")} />
       {error === null ? null : (
-        <p role="alert" className="mb-2 text-danger text-sm">
+        <p role="alert" className="m-err">
           {error}
         </p>
       )}
@@ -241,7 +241,7 @@ function ScreenSessionRow({ session }: { session: ScreenSession }) {
 function ScreenSessionsSection({ sessions }: { sessions: ScreenSession[] }) {
   const { t } = useTranslation("settings");
   return (
-    <section className="flex flex-col">
+    <section>
       <GroupHead title={t("mac.screen.title")} />
       <ul className="flex flex-col divide-y divide-line overflow-hidden rounded-lg border border-line bg-surface">
         <li className="flex min-h-[54px] items-center gap-3 px-3.5 py-2.5">

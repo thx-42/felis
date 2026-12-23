@@ -162,7 +162,7 @@ function Fields({
             text={memoryText}
             onChange={(memoryMb) => onChange({ memoryMb })}
           />
-          <p className="t3 text-sm">
+          <p className="m-none">
             {t("dialog.places", { count: computerPlaces(draft.memoryMb) })}
           </p>
         </div>
@@ -204,7 +204,7 @@ function RemoveDialog({
         </Dialog.Title>
         <p className="t2">{t("dialog.removeHint")}</p>
         {remove.error ? (
-          <p role="alert" className="text-danger text-sm">
+          <p role="alert" className="m-err">
             {errorText(remove.error)}
           </p>
         ) : null}
@@ -304,7 +304,7 @@ export function ComputerDialog({
           onChange={(patch) => setDraft({ ...draft, ...patch })}
         />
         {save.error ? (
-          <p role="alert" className="px-5 pb-4 text-danger text-sm">
+          <p role="alert" className="m-err">
             {errorText(save.error)}
           </p>
         ) : null}
@@ -312,7 +312,7 @@ export function ComputerDialog({
           {computer ? (
             <Button
               variant="ghost"
-              className="btn-danger"
+              className="text-danger"
               onClick={() => setRemoving(true)}
             >
               {t("dialog.remove")}

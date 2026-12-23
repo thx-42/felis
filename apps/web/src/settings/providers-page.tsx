@@ -1,6 +1,7 @@
 import { useTranslation } from "react-i18next";
 import { SettingsPane } from "../manage/frame.tsx";
 import { AccountsPage } from "./accounts-page.tsx";
+import { ProviderTabs } from "./page-tabs.tsx";
 import type { ProviderTab } from "./provider-tabs.ts";
 import { UsagePage } from "./usage/usage-page.tsx";
 import { VmAccountsSection } from "./vm-accounts-section.tsx";
@@ -29,7 +30,13 @@ export function ProvidersPage({
       />
     );
   return (
-    <SettingsPane title={t(`providerTabs.${tab}`)} onBack={onBack}>
+    <SettingsPane
+      title={t("menu.providers.name")}
+      onBack={onBack}
+      tabs={
+        <ProviderTabs workspaceId={workspaceId} personal={personal} tab={tab} />
+      }
+    >
       {tab === "accounts" ? (
         <AccountsPage workspaceId={workspaceId} />
       ) : tab === "machines" ? (

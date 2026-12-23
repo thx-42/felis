@@ -30,7 +30,8 @@
     "conversations_many": "{{count}} 个对话",
     "conversations_other": "{{count}} 个对话",
     "reconnect": "重新连接",
-    "linkAccount": "关联"
+    "linkAccount": "关联",
+    "paused": "已暂停"
   },
   "memberWhatsAppAgent": {
     "title": "在你的 WhatsApp 里放一个智能体",

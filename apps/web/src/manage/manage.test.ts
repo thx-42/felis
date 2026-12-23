@@ -125,7 +125,7 @@ test("the settings show only the pages one's roles open, Gateway and the log for
   const forAll = ["gateway", "activity"];
   expect(sectionsFor(book, "camille")).toEqual(["members", "roles", ...forAll]);
   expect(sectionsFor(book, "milo")).toEqual(forAll);
-  expect(sectionsFor(book, "leo")).toHaveLength(10);
+  expect(sectionsFor(book, "leo")).toHaveLength(11);
 });
 
 test("closing a room keeps its answering team and oneself inside", () => {

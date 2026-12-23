@@ -69,6 +69,6 @@ export function CatPage() {
   const { t } = useTranslation(["settings", "common"]);
   const profile = useMe().data?.user;
   if (profile === undefined)
-    return <p className="text-sm text-ink-3">{t("common:loading")}</p>;
+    return <p className="m-none">{t("common:loading")}</p>;
   return <Studio key={profile.id} profile={profile} />;
 }

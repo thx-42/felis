@@ -202,9 +202,7 @@ export function ReadingEngines({
         />
       ))}
       {sources.length === 0 && control === undefined ? (
-        <div className="border-line border-t px-3.5 py-3 first:border-t-0">
-          <AddProviderHint />
-        </div>
+        <AddProviderHint />
       ) : null}
     </>
   );

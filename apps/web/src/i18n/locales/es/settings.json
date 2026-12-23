@@ -34,7 +34,16 @@
       "changed": "Los mensajes anteriores que te mencionan conservan el @ antiguo."
     },
     "invalid": "Revisa tu apodo y usuario antes de guardar.",
-    "editCat": "Editar mi gato"
+    "editCat": "Editar mi gato",
+    "catLine": "Tu gato",
+    "catHint": "Pelaje, ojos y accesorios.",
+    "catOpen": "Vestir",
+    "bannerLine": "Banner",
+    "photoLine": "Foto",
+    "change": "Cambiar",
+    "mainAgent": "Agente principal",
+    "mainAgentHint": "Siempre a un toque en el teléfono.",
+    "mainAgentHow": "El botón central del teléfono abre el chat con él."
   },
   "cat": {
     "title": "Mi gato",
@@ -42,33 +51,27 @@
     "photoHint": "En su lugar se muestra tu foto: elimínala en «Perfil» para mostrar tu gato."
   },
   "sections": {
-    "profile": "Perfil",
+    "profile": "Perfil y gato",
     "security": "Seguridad",
     "appearance": "Apariencia",
     "notifications": "Notificaciones",
     "chat": "Mi gato",
-    "providers": "Proveedores",
-    "sensors": "Sensores",
-    "gateway": "Gateway",
-    "mcp": "Herramientas (MCP)",
-    "machines": "Servidor y máquinas",
+    "providers": "Proveedores de IA",
+    "sensors": "Correos y agendas",
+    "gateway": "Mensajería",
+    "mcp": "Aplicaciones",
+    "machines": "Máquinas",
     "mac": "Este equipo",
     "voice": "Voz",
     "updates": "Actualizaciones",
     "messages": "Mensajes",
     "preferences": "Preferencias"
   },
-  "groups": {
-    "account": "Mi cuenta",
-    "instance": "Instancia",
-    "app": "Esta app",
-    "own": "Mi espacio"
-  },
   "screen": {
     "navLabel": "Ajustes",
     "title": "Ajustes",
-    "closeLabel": "Cerrar ajustes",
-    "closeTitle": "Cerrar (Esc)"
+    "search": "Buscar un ajuste",
+    "nothing": "Ningún ajuste coincide."
   },
   "avatar": {
     "cropFailed": "No se pudo recortar la imagen.",
@@ -104,7 +107,8 @@
       "cardHint": "Opcional, después de la contraseña",
       "count_one": "{{count}} passkey",
       "count_many": "{{count}} passkeys",
-      "count_other": "{{count}} passkeys"
+      "count_other": "{{count}} passkeys",
+      "addShort": "Añadir"
     },
     "sessions": {
       "title": "Sesiones abiertas",
@@ -112,7 +116,8 @@
       "revokeFailed": "No se pudo cerrar la sesión. Inténtalo de nuevo.",
       "current": "este dispositivo",
       "close": "Cerrar"
-    }
+    },
+    "signIn": "Inicio de sesión"
   },
   "password": {
     "title": "Contraseña",
@@ -121,7 +126,8 @@
     "change": "Cambiar contraseña",
     "accountLoadFailed": "No se pudo cargar el estado de la cuenta.",
     "changeFailed": "No se pudo cambiar la contraseña.",
-    "active": "Activo"
+    "active": "Activo",
+    "changeShort": "Cambiar"
   },
   "twoFactor": {
     "title": "Autenticación en dos pasos",
@@ -210,7 +216,8 @@
     "limitsKeyHint": "Para una clave, los precios sirven para calcular si el modelo no tiene tarifa pública.",
     "limitsSubscriptionHint": "El límite se suma a los límites de la suscripción.",
     "readOnly": "Solo los propietarios del espacio de trabajo pueden cambiar estos límites.",
-    "noUsage": "Aún no se conoce el consumo de esta cuenta."
+    "noUsage": "Aún no se conoce el consumo de esta cuenta.",
+    "manage": "Gestionar"
   },
   "providersPage": {
     "add": "+ Añadir",
@@ -318,7 +325,12 @@
       "port": "Puerto",
       "secure": "Conexión cifrada"
     },
-    "removeConfirm": "¿Eliminar el sensor «{{name}}»?"
+    "removeConfirm": "¿Eliminar el sensor «{{name}}»?",
+    "states": {
+      "ok": "Conectado",
+      "error": "Revisar",
+      "new": "Aún sin leer"
+    }
   },
   "messages": {
     "title": "Mensajes",
@@ -592,7 +604,8 @@
       "sampleText": "Hola, esto es una muestra de lectura en voz alta.",
       "auto": "Leer cada respuesta en voz alta",
       "speed": "Velocidad",
-      "voicesHelp": "Más voces: Ajustes del Sistema › Accesibilidad › Contenido hablado"
+      "voicesHelp": "Más voces: Ajustes del Sistema › Accesibilidad › Contenido hablado",
+      "play": "Escuchar"
     },
     "privacy": "Tu voz y los textos leídos se quedan en este equipo.",
     "privacySent": "Lo que dictas o lo que mandas leer en voz alta se envía a {{names}}."
@@ -602,7 +615,8 @@
       "title": "Instalar en otro Mac",
       "appleSilicon": "Descargar para Mac con Apple silicon",
       "intel": "Descargar para Mac con Intel",
-      "firstOpen": "Abre el archivo y arrastra Felis a Aplicaciones. En el primer inicio, macOS te pide confirmar: Ajustes del Sistema › Privacidad y seguridad › Abrir igualmente."
+      "firstOpen": "Abre el archivo y arrastra Felis a Aplicaciones. En el primer inicio, macOS te pide confirmar: Ajustes del Sistema › Privacidad y seguridad › Abrir igualmente.",
+      "get": "Descargar"
     },
     "links": {
       "releases": "Todas las versiones",
@@ -720,7 +734,7 @@
   "providerTabs": {
     "usage": "Consumo",
     "accounts": "Cuentas",
-    "machines": "Máquinas",
+    "machines": "Máquinas alquiladas",
     "search": "Búsqueda web"
   },
   "usage": {
@@ -801,5 +815,99 @@
     "connected": "Conectadas",
     "add": "Añadir una cuenta",
     "addHint": "Una clave de API o una suscripción que ya tengas."
+  },
+  "menu": {
+    "providers": {
+      "name": "Proveedores de IA",
+      "words": "cuentas suscripción clave modelo ChatGPT Claude búsqueda web máquina alquilada"
+    },
+    "usage": {
+      "name": "Consumo",
+      "words": "tokens coste gasto"
+    },
+    "gateway": {
+      "name": "Mensajería",
+      "words": "WhatsApp Telegram Discord Slack Signal iMessage SMS"
+    },
+    "sensors": {
+      "name": "Correos y agendas",
+      "words": "sensor buzón Gmail IMAP CalDAV webhook"
+    },
+    "mcp": {
+      "name": "Aplicaciones",
+      "words": "MCP herramientas Notion GitHub servidor"
+    },
+    "machines": {
+      "name": "Máquinas",
+      "words": "ordenador servidor Docker SSH Mac carpetas"
+    },
+    "profile": {
+      "name": "Perfil y gato",
+      "words": "nombre foto banner identificador"
+    },
+    "security": {
+      "name": "Seguridad",
+      "words": "passkey contraseña doble factor dispositivos sesiones"
+    },
+    "voice": {
+      "name": "Voz",
+      "words": "dictado micrófono lectura"
+    },
+    "notifications": {
+      "name": "Notificaciones",
+      "words": "aviso mensajes"
+    },
+    "appearance": {
+      "name": "Apariencia",
+      "words": "tema claro oscuro idioma herramientas"
+    },
+    "general": {
+      "name": "General",
+      "words": "nombre imagen idioma de los agentes zona horaria"
+    },
+    "members": {
+      "name": "Miembros",
+      "words": "invitar personas código"
+    },
+    "roles": {
+      "name": "Roles",
+      "words": "derechos permisos"
+    },
+    "intake": {
+      "name": "Entrada de archivos",
+      "words": "carpeta vigilada documentos lectura enlaces"
+    },
+    "resources": {
+      "name": "Recursos",
+      "words": "memoria disco procesador proyectos tope"
+    },
+    "activity": {
+      "name": "Registro",
+      "words": "acciones de los agentes exportar"
+    },
+    "status": {
+      "name": "Estado",
+      "words": "avería servicio diagnóstico",
+      "count_zero": "Todo bien",
+      "count_one": "Un problema",
+      "count_other": "{{count}} problemas",
+      "count_many": "{{count}} problemas"
+    },
+    "updates": {
+      "name": "Actualizaciones",
+      "words": "versión nightly novedades"
+    }
+  },
+  "menuGroups": {
+    "models": "Inteligencia",
+    "linked": "Conectado a Felis",
+    "you": "Tú",
+    "space": "Espacio {{name}}",
+    "app": "Felis"
+  },
+  "machineTabs": {
+    "machines": "Máquinas",
+    "mac": "Este ordenador",
+    "computers": "Ordenadores de los agentes"
   }
 }

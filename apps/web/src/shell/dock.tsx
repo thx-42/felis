@@ -10,8 +10,10 @@ import { useMainAgent } from "./use-main-agent.ts";
 
 type Place = "messages" | "today" | "library" | "tools";
 
-/** Which of the four places the page on screen belongs to. */
-export function placeOf(pathname: string): Place {
+/** Which of the four places the page on screen belongs to; none for the settings. */
+export function placeOf(pathname: string): Place | undefined {
+  if (/^(\/w\/[^/]+)?\/(settings|account)(\/|$)/.test(pathname))
+    return undefined;
   if (/^\/w\/[^/]+\/today$/.test(pathname)) return "today";
   const tool = toolAt(pathname);
   if (tool === "library") return "library";

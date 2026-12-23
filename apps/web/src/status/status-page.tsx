@@ -107,7 +107,7 @@ function StatusReport({
           onAsk={onAsk}
         />
         {askError === undefined ? null : (
-          <p role="alert" className="m-err-text">
+          <p role="alert" className="m-err">
             {askError}
           </p>
         )}
@@ -159,7 +159,7 @@ export function StatusPage({
   if (health.isError) {
     return (
       <StatePage>
-        <p role="alert" className="m-err-text">
+        <p role="alert" className="m-err">
           {t("page.loadFailed")}
         </p>
         <button
@@ -176,7 +176,7 @@ export function StatusPage({
   if (report === null) {
     return (
       <StatePage>
-        <p role="alert" className="m-err-text">
+        <p role="alert" className="m-err">
           {t("page.noAccess")}
         </p>
       </StatePage>

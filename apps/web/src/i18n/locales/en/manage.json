@@ -12,13 +12,14 @@
     "general": "General",
     "members": "Members",
     "roles": "Roles",
-    "providers": "Providers",
+    "providers": "AI providers",
     "computers": "Computers",
-    "gateway": "Gateway",
-    "mcp": "Tools (MCP)",
-    "sensors": "Sensors",
+    "gateway": "Messaging apps",
+    "mcp": "Apps",
+    "sensors": "Email and calendars",
     "resources": "Resources",
-    "activity": "Activity log"
+    "activity": "Log",
+    "intake": "Incoming files"
   },
   "general": {
     "face": "Photo and colour",
@@ -84,8 +85,10 @@
         "backfillRunning_one": "Taking back: {{count}} mail gone through",
         "backfillRunning_other": "Taking back: {{count}} mails gone through",
         "backfillDone_one": "Taken back: {{count}} mail gone through",
-        "backfillDone_other": "Taken back: {{count}} mails gone through"
-      }
+        "backfillDone_other": "Taken back: {{count}} mails gone through",
+        "pace": "Filing and pace"
+      },
+      "readingTitle": "Reading documents"
     }
   },
   "members": {

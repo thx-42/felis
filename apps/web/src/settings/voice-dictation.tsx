@@ -4,6 +4,8 @@ import {
   localDictationModelSchema,
 } from "@felis/shared";
 import { useTranslation } from "react-i18next";
+import { Box } from "../kit/bits.tsx";
+import { Row } from "../kit/row.tsx";
 import { ProvidersLink } from "../manage/settings-link.tsx";
 import type { VoiceSource } from "../voice/voice-api.ts";
 import { GroupHead } from "./kit.tsx";
@@ -104,13 +106,13 @@ function ShortcutRow() {
   const { t } = useTranslation("settings");
   const key = t("voice.dictate.shortcutKey");
   return (
-    <div className="flex flex-col gap-1 rounded-lg border border-line bg-surface px-3.5 py-3">
-      <div className="flex items-center gap-3 text-sm">
-        <span className="flex-1">{t("voice.dictate.shortcut")}</span>
-        <span className="kbd">{key}</span>
-      </div>
-      <p className="t3 text-sm">{t("voice.dictate.sendHint", { key })}</p>
-    </div>
+    <Box>
+      <Row
+        title={t("voice.dictate.shortcut")}
+        text={t("voice.dictate.sendHint", { key })}
+        aside={<span className="kbd">{key}</span>}
+      />
+    </Box>
   );
 }
 
@@ -118,7 +120,7 @@ function ShortcutRow() {
 export function AddProviderHint() {
   const { t } = useTranslation("settings");
   return (
-    <p className="t3 text-sm">
+    <p className="m-none">
       {t("voice.noProvider")}{" "}
       <ProvidersLink>{t("voice.providersLink")}</ProvidersLink>
     </p>
@@ -140,42 +142,36 @@ export function DictationCard({
 }) {
   const { t } = useTranslation("settings");
   return (
-    <section className="flex flex-col">
+    <section>
       <GroupHead title={t("voice.dictate.title")} />
-      <div className="flex flex-col gap-3">
-        <div className="flex flex-col overflow-hidden rounded-lg border border-line bg-surface">
-          {control === undefined
-            ? null
-            : localDictationModelSchema.options.map((model) => (
-                <LocalRow
-                  key={model}
-                  model={model}
-                  control={control}
-                  engine={engine}
-                  choose={choose}
-                />
-              ))}
-          {sources.map((source) => (
-            <ApiRow
-              key={source.providerId}
-              source={source}
-              engine={engine}
-              choose={choose}
-            />
-          ))}
-          {sources.length === 0 ? (
-            <div className="border-line border-t px-3.5 py-3 first:border-t-0">
-              <AddProviderHint />
-            </div>
-          ) : null}
-        </div>
-        {control?.error ? (
-          <p role="alert" className="text-danger text-sm">
-            {control.error}
-          </p>
-        ) : null}
-        {control === undefined ? null : <ShortcutRow />}
+      <div className="m-box">
+        {control === undefined
+          ? null
+          : localDictationModelSchema.options.map((model) => (
+              <LocalRow
+                key={model}
+                model={model}
+                control={control}
+                engine={engine}
+                choose={choose}
+              />
+            ))}
+        {sources.map((source) => (
+          <ApiRow
+            key={source.providerId}
+            source={source}
+            engine={engine}
+            choose={choose}
+          />
+        ))}
+        {sources.length === 0 ? <AddProviderHint /> : null}
       </div>
+      {control?.error ? (
+        <p role="alert" className="m-err">
+          {control.error}
+        </p>
+      ) : null}
+      {control === undefined ? null : <ShortcutRow />}
     </section>
   );
 }
