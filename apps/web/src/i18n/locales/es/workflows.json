@@ -25,7 +25,6 @@
     "calendar_event": "Añadir al calendario"
   },
   "summary": {
-    "schedule": "{{cron}}",
     "sensor": "sensor {{sensor}}",
     "manual": "A mano",
     "bash": "{{computer}} · {{script}}",
@@ -156,13 +155,8 @@
     "tool": "Herramienta",
     "path": "Ruta",
     "schedule": {
-      "cron": "Expresión cron"
-    },
-    "calendar": {
-      "minutesBefore": "Minutos antes del inicio"
-    },
-    "manual": {
-      "note": "Este disparador no tiene ajustes."
+      "cron": "Expresión cron",
+      "advanced": "Ajuste avanzado (cron)"
     },
     "if": {
       "mode": "Condición",
@@ -215,33 +209,159 @@
     }
   },
   "page": {
-    "empty": "No hay ningún flujo de trabajo. Pide a un agente que cree uno o crea uno tú."
+    "empty": "Nada se dispara todavía. Describe a un agente lo que debe pasar o crea una automatización."
   },
   "bar": {
-    "label": "Flujos de trabajo",
-    "runs": "Ejecuciones",
-    "launch": "▶ Iniciar",
-    "launching": "Iniciando…",
-    "active": "Activo"
+    "launch": "Lanzar",
+    "launching": "Lanzando…",
+    "active": "Activo",
+    "passages": "Pasadas"
   },
   "runStatus": {
-    "running": "en curso",
-    "waiting": "esperando",
-    "done": "finalizado",
-    "silent": "silencioso",
-    "failed": "fallido",
-    "interrupted": "interrumpido"
+    "running": "En curso",
+    "waiting": "En espera",
+    "done": "Correcto",
+    "silent": "Silencio",
+    "failed": "Fallido",
+    "interrupted": "Interrumpido"
   },
   "runs": {
-    "title": "Últimas ejecuciones",
-    "close": "Cerrar",
-    "time": "Hora",
-    "empty": "Aún no hay ejecuciones."
+    "title": "Pasadas",
+    "empty": "Aún no hay pasadas.",
+    "noSteps": "Ningún paso se ejecutó.",
+    "today": "Hoy",
+    "yesterday": "Ayer",
+    "steps_one": "{{count}} paso",
+    "steps_other": "{{count}} pasos",
+    "steps_many": "{{count}} pasos",
+    "durationSeconds": "{{seconds}} s",
+    "details": "{{steps}} · {{duration}}",
+    "at": "{{status}} a las {{time}}",
+    "since": "{{status}} desde {{time}}"
   },
   "create": {
-    "open": "+ Nuevo flujo de trabajo",
-    "title": "Nuevo flujo de trabajo",
-    "name": "Nombre del flujo de trabajo",
+    "open": "Nuevo",
+    "title": "Nueva automatización",
+    "name": "Nombre de la automatización",
     "submit": "Crear"
+  },
+  "clock": {
+    "whole": "{{hour}}:00",
+    "minutes": "{{hour}}:{{minute}}"
+  },
+  "steps": {
+    "schedule": "Cuando",
+    "mail": "Cuando",
+    "webhook": "Cuando",
+    "calendar": "Cuando",
+    "manual": "Cuando",
+    "bash": "Script",
+    "http": "Llamar",
+    "mcp": "Aplicación",
+    "read_file": "Leer",
+    "if": "Decidir",
+    "wait": "Esperar",
+    "agent": "Encargar",
+    "quarantine": "Leer",
+    "message": "Avisar",
+    "notify": "Avisar",
+    "calendar_event": "Agenda"
+  },
+  "list": {
+    "edit": "Editar",
+    "addStep": "Añadir un paso",
+    "addStepHint": "Hora, mensaje, condición, script, aplicación…",
+    "passages": "Pasadas",
+    "passagesHint": "Lo que funcionó, lo que falló y por qué",
+    "never": "Nunca lanzado"
+  },
+  "rail": {
+    "label": "Friso de pasadas",
+    "hint": "Desliza para volver atrás",
+    "now": "Volver a ahora",
+    "selected": "{{time}} · {{status}}",
+    "empty": "Aún no hay pasadas"
+  },
+  "phrase": {
+    "or": "o",
+    "noTrigger": "Sin disparador",
+    "run": {
+      "running": "Voy",
+      "waiting": "Espero",
+      "done": "Hecho",
+      "silent": "Nada que decir",
+      "failed": "Ha fallado",
+      "interrupted": "Detenido"
+    },
+    "then": ", luego "
+  },
+  "trigger": {
+    "phrase": {
+      "mail": "Llega un correo a <sensor>{{sensor}}</sensor>",
+      "webhook": "Cuando <sensor>{{sensor}}</sensor> llama",
+      "calendar": "Se acerca un evento de <sensor>{{sensor}}</sensor>: <lead>{{lead}}</lead>",
+      "manual": "Cuando lo lanzo a mano"
+    },
+    "headline": {
+      "mail": "Llega un correo a {{sensor}}",
+      "webhook": "{{sensor}} llama",
+      "calendar": "Se acerca un evento de {{sensor}}",
+      "manual": "A mano",
+      "none": "Sin disparador"
+    },
+    "question": {
+      "sensor": "¿Qué sensor?",
+      "lead": "¿Cuánto antes?"
+    },
+    "lead": {
+      "atStart": "Al inicio",
+      "minutes": "{{count}} min antes"
+    }
+  },
+  "schedule": {
+    "phrase": {
+      "daily": "<when>Cada día</when> a las <time>{{time}}</time>",
+      "weekly": "<when>Cada {{day}}</when> a las <time>{{time}}</time>",
+      "monthly": "<when>Cada mes</when> el <day>{{day}}</day> a las <time>{{time}}</time>",
+      "hourly": "<when>Cada hora</when> en el minuto <minute>{{minute}}</minute>",
+      "minutely": "<when>Cada minuto</when>",
+      "everyMinutes": "Cada <when>{{count}} minutos</when>",
+      "custom": "Expresión cron <cron>{{cron}}</cron>"
+    },
+    "headline": {
+      "daily": "Cada día a las {{time}}",
+      "weekly": "Cada {{day}} a las {{time}}",
+      "monthly": "Cada mes el día {{day}} a las {{time}}",
+      "hourly": "Cada hora en el minuto {{minute}}",
+      "minutely": "Cada minuto",
+      "everyMinutes": "Cada {{count}} min",
+      "custom": "{{cron}}"
+    },
+    "question": {
+      "when": "¿Cuándo?",
+      "time": "¿A qué hora?",
+      "dayOfMonth": "¿Qué día del mes?",
+      "minute": "¿En qué minuto?",
+      "cron": "Expresión cron"
+    },
+    "choice": {
+      "daily": "Cada día",
+      "weekly": "Cada {{day}}",
+      "monthly": "Cada mes",
+      "hourly": "Cada hora",
+      "everyMinutes": "Cada {{count}} min",
+      "minutely": "Cada minuto",
+      "dayOfMonth": "Día {{day}}"
+    },
+    "minuteOption": "{{minute}} min",
+    "applyCron": "Usar"
+  },
+  "editor": {
+    "back": "Volver a las automatizaciones"
+  },
+  "views": {
+    "label": "Vista",
+    "phrase": "Frase",
+    "canvas": "Lienzo"
   }
 }

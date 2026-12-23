@@ -5,7 +5,6 @@ import { useState } from "react";
 import { useTranslation } from "react-i18next";
 import { FormDialog, NameField } from "../app-views/form-dialog.tsx";
 import { api } from "../lib/api.ts";
-import { Button } from "../ui/button.tsx";
 import { newNode } from "./node-defaults.ts";
 
 /** A new workflow starts switched off, with a trigger launched by hand. */
@@ -54,7 +53,7 @@ function useCreateWorkflow(workspaceId: string, onCreated: () => void) {
   });
 }
 
-function NewWorkflowDialog({
+export function NewWorkflowDialog({
   workspaceId,
   onClose,
 }: {
@@ -83,30 +82,14 @@ function NewWorkflowDialog({
   );
 }
 
-export function NewWorkflowButton({ workspaceId }: { workspaceId: string }) {
+export function NoWorkflow({ onNew }: { onNew: () => void }) {
   const { t } = useTranslation("workflows");
-  const [open, setOpen] = useState(false);
   return (
-    <>
-      <Button variant="ghost" size="sm" onClick={() => setOpen(true)}>
+    <div className="wf-empty">
+      <p className="m-emp">{t("page.empty")}</p>
+      <button type="button" className="m-bt" onClick={onNew}>
         {t("create.open")}
-      </Button>
-      {open ? (
-        <NewWorkflowDialog
-          workspaceId={workspaceId}
-          onClose={() => setOpen(false)}
-        />
-      ) : null}
-    </>
-  );
-}
-
-export function NoWorkflow({ workspaceId }: { workspaceId: string }) {
-  const { t } = useTranslation("workflows");
-  return (
-    <div className="flex flex-1 flex-col items-center justify-center gap-3 p-6 text-center text-sm">
-      <p className="text-ink-3">{t("page.empty")}</p>
-      <NewWorkflowButton workspaceId={workspaceId} />
+      </button>
     </div>
   );
 }

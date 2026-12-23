@@ -58,9 +58,7 @@ export function StepNode({ data }: NodeProps<FlowNode>) {
         </span>
       </header>
       <strong className="workflow-card-title">{title}</strong>
-      <small className="workflow-card-summary">
-        {node.type === "schedule" ? <code>{summary}</code> : summary}
-      </small>
+      <small className="workflow-card-summary">{summary}</small>
       <Handle
         type="target"
         position={Position.Left}

@@ -25,7 +25,6 @@
     "calendar_event": "Ajouter à l’agenda"
   },
   "summary": {
-    "schedule": "{{cron}}",
     "sensor": "capteur {{sensor}}",
     "manual": "À la main",
     "bash": "{{computer}} · {{script}}",
@@ -156,13 +155,8 @@
     "tool": "Outil",
     "path": "Chemin",
     "schedule": {
-      "cron": "Expression cron"
-    },
-    "calendar": {
-      "minutesBefore": "Minutes avant le début"
-    },
-    "manual": {
-      "note": "Ce déclencheur n’a pas de réglage."
+      "cron": "Expression cron",
+      "advanced": "Réglage avancé (cron)"
     },
     "if": {
       "mode": "Condition",
@@ -215,33 +209,159 @@
     }
   },
   "page": {
-    "empty": "Aucun workflow. Demande à un agent d’en construire un, ou crées-en un."
+    "empty": "Rien ne se déclenche encore. Décris à un agent ce qui doit se passer, ou crées-en un."
   },
   "bar": {
-    "label": "Workflows",
-    "runs": "Exécutions",
-    "launch": "▶ Lancer",
+    "launch": "Lancer",
     "launching": "Lancement…",
-    "active": "Actif"
+    "active": "Actif",
+    "passages": "Passages"
   },
   "runStatus": {
-    "running": "en cours",
-    "waiting": "en attente",
-    "done": "terminé",
-    "silent": "silence",
-    "failed": "échec",
-    "interrupted": "interrompu"
+    "running": "En cours",
+    "waiting": "En attente",
+    "done": "Réussi",
+    "silent": "Silence",
+    "failed": "Raté",
+    "interrupted": "Interrompu"
   },
   "runs": {
-    "title": "Dernières exécutions",
-    "close": "Fermer",
-    "time": "Heure",
-    "empty": "Aucune exécution pour l’instant."
+    "title": "Passages",
+    "empty": "Aucun passage pour l’instant.",
+    "noSteps": "Aucune étape exécutée.",
+    "today": "Aujourd’hui",
+    "yesterday": "Hier",
+    "steps_one": "{{count}} étape",
+    "steps_other": "{{count}} étapes",
+    "steps_many": "{{count}} étapes",
+    "durationSeconds": "{{seconds}} s",
+    "details": "{{steps}} · {{duration}}",
+    "at": "{{status}} à {{time}}",
+    "since": "{{status}} depuis {{time}}"
   },
   "create": {
-    "open": "+ Nouveau workflow",
-    "title": "Nouveau workflow",
-    "name": "Nom du workflow",
+    "open": "Nouveau",
+    "title": "Nouvel automatisme",
+    "name": "Nom de l’automatisme",
     "submit": "Créer"
+  },
+  "clock": {
+    "whole": "{{hour}} h",
+    "minutes": "{{hour}} h {{minute}}"
+  },
+  "steps": {
+    "schedule": "Quand",
+    "mail": "Quand",
+    "webhook": "Quand",
+    "calendar": "Quand",
+    "manual": "Quand",
+    "bash": "Script",
+    "http": "Appeler",
+    "mcp": "Application",
+    "read_file": "Lire",
+    "if": "Décider",
+    "wait": "Attendre",
+    "agent": "Confier",
+    "quarantine": "Lire",
+    "message": "Prévenir",
+    "notify": "Prévenir",
+    "calendar_event": "Agenda"
+  },
+  "list": {
+    "edit": "Modifier",
+    "addStep": "Ajouter une étape",
+    "addStepHint": "Heure, message, condition, script, application…",
+    "passages": "Passages",
+    "passagesHint": "Ce qui a réussi, ce qui a raté et pourquoi",
+    "never": "Jamais lancé"
+  },
+  "rail": {
+    "label": "Frise des passages",
+    "hint": "Glisse pour remonter le temps",
+    "now": "Revenir à maintenant",
+    "selected": "{{time}} · {{status}}",
+    "empty": "Aucun passage pour l’instant"
+  },
+  "phrase": {
+    "or": "ou",
+    "noTrigger": "Aucun déclencheur",
+    "run": {
+      "running": "J’y suis",
+      "waiting": "J’attends",
+      "done": "C’est fait",
+      "silent": "Rien à dire",
+      "failed": "Ça a raté",
+      "interrupted": "Arrêté"
+    },
+    "then": ", puis "
+  },
+  "trigger": {
+    "phrase": {
+      "mail": "Un e-mail arrive sur <sensor>{{sensor}}</sensor>",
+      "webhook": "Quand <sensor>{{sensor}}</sensor> appelle",
+      "calendar": "Un événement de <sensor>{{sensor}}</sensor> approche : <lead>{{lead}}</lead>",
+      "manual": "Quand je le lance à la main"
+    },
+    "headline": {
+      "mail": "Un e-mail arrive sur {{sensor}}",
+      "webhook": "{{sensor}} appelle",
+      "calendar": "Un événement de {{sensor}} approche",
+      "manual": "À la main",
+      "none": "Aucun déclencheur"
+    },
+    "question": {
+      "sensor": "Quel capteur ?",
+      "lead": "Combien de temps avant ?"
+    },
+    "lead": {
+      "atStart": "Au début",
+      "minutes": "{{count}} min avant"
+    }
+  },
+  "schedule": {
+    "phrase": {
+      "daily": "<when>Chaque jour</when> à <time>{{time}}</time>",
+      "weekly": "<when>Chaque {{day}}</when> à <time>{{time}}</time>",
+      "monthly": "<when>Chaque mois</when> le <day>{{day}}</day> à <time>{{time}}</time>",
+      "hourly": "<when>Toutes les heures</when> à la minute <minute>{{minute}}</minute>",
+      "minutely": "<when>Chaque minute</when>",
+      "everyMinutes": "Toutes les <when>{{count}} minutes</when>",
+      "custom": "Expression cron <cron>{{cron}}</cron>"
+    },
+    "headline": {
+      "daily": "Chaque jour à {{time}}",
+      "weekly": "Chaque {{day}} à {{time}}",
+      "monthly": "Chaque mois le {{day}} à {{time}}",
+      "hourly": "Toutes les heures à la minute {{minute}}",
+      "minutely": "Chaque minute",
+      "everyMinutes": "Toutes les {{count}} min",
+      "custom": "{{cron}}"
+    },
+    "question": {
+      "when": "Quand ?",
+      "time": "À quelle heure ?",
+      "dayOfMonth": "Quel jour du mois ?",
+      "minute": "À quelle minute ?",
+      "cron": "Expression cron"
+    },
+    "choice": {
+      "daily": "Chaque jour",
+      "weekly": "Chaque {{day}}",
+      "monthly": "Chaque mois",
+      "hourly": "Toutes les heures",
+      "everyMinutes": "Toutes les {{count}} min",
+      "minutely": "Chaque minute",
+      "dayOfMonth": "Le {{day}}"
+    },
+    "minuteOption": "{{minute}} min",
+    "applyCron": "Utiliser"
+  },
+  "editor": {
+    "back": "Retour aux automatismes"
+  },
+  "views": {
+    "label": "Vue",
+    "phrase": "Phrase",
+    "canvas": "Canevas"
   }
 }

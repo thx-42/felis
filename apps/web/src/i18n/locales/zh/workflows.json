@@ -25,7 +25,6 @@
     "calendar_event": "添加到日历"
   },
   "summary": {
-    "schedule": "{{cron}}",
     "sensor": "传感器 {{sensor}}",
     "manual": "手动执行",
     "bash": "{{computer}} · {{script}}",
@@ -155,13 +154,8 @@
     "tool": "工具",
     "path": "路径",
     "schedule": {
-      "cron": "Cron 表达式"
-    },
-    "calendar": {
-      "minutesBefore": "开始前分钟数"
-    },
-    "manual": {
-      "note": "此触发器没有设置。"
+      "cron": "Cron 表达式",
+      "advanced": "高级设置（cron）"
     },
     "if": {
       "mode": "条件",
@@ -214,33 +208,158 @@
     }
   },
   "page": {
-    "empty": "暂无工作流。可让 Agent 构建一个，或自行创建。"
+    "empty": "还没有任何自动运行。向智能体描述要做的事，或者新建一个自动化。"
   },
   "bar": {
-    "label": "工作流",
-    "runs": "运行",
-    "launch": "▶ 启动",
-    "launching": "启动中…",
-    "active": "活跃"
+    "launch": "运行",
+    "launching": "运行中…",
+    "active": "启用",
+    "passages": "运行记录"
   },
   "runStatus": {
     "running": "运行中",
     "waiting": "等待中",
-    "done": "已完成",
+    "done": "成功",
     "silent": "静默",
     "failed": "失败",
     "interrupted": "已中断"
   },
   "runs": {
-    "title": "最近运行",
-    "close": "关闭",
-    "time": "时间",
-    "empty": "尚无运行记录。"
+    "title": "运行记录",
+    "empty": "还没有运行记录。",
+    "noSteps": "没有执行任何步骤。",
+    "today": "今天",
+    "yesterday": "昨天",
+    "steps_one": "{{count}} 个步骤",
+    "steps_other": "{{count}} 个步骤",
+    "durationSeconds": "{{seconds}} 秒",
+    "details": "{{steps}} · {{duration}}",
+    "at": "{{status}} · {{time}}",
+    "since": "{{status}} 自 {{time}}"
   },
   "create": {
-    "open": "+ 新建工作流",
-    "title": "新建工作流",
-    "name": "工作流名称",
+    "open": "新建",
+    "title": "新建自动化",
+    "name": "自动化名称",
     "submit": "创建"
+  },
+  "clock": {
+    "whole": "{{hour}}:00",
+    "minutes": "{{hour}}:{{minute}}"
+  },
+  "steps": {
+    "schedule": "当",
+    "mail": "当",
+    "webhook": "当",
+    "calendar": "当",
+    "manual": "当",
+    "bash": "脚本",
+    "http": "调用",
+    "mcp": "应用",
+    "read_file": "读取",
+    "if": "判断",
+    "wait": "等待",
+    "agent": "委托",
+    "quarantine": "读取",
+    "message": "通知",
+    "notify": "通知",
+    "calendar_event": "日历"
+  },
+  "list": {
+    "edit": "编辑",
+    "addStep": "添加步骤",
+    "addStepHint": "时间、消息、条件、脚本、应用…",
+    "passages": "运行记录",
+    "passagesHint": "成功了什么、失败了什么以及原因",
+    "never": "从未运行"
+  },
+  "rail": {
+    "label": "运行记录时间轴",
+    "hint": "拖动以回溯时间",
+    "now": "回到现在",
+    "selected": "{{time}} · {{status}}",
+    "empty": "还没有运行记录"
+  },
+  "phrase": {
+    "or": "或",
+    "noTrigger": "没有触发器",
+    "run": {
+      "running": "正在处理",
+      "waiting": "等待中",
+      "done": "已完成",
+      "silent": "无话可说",
+      "failed": "失败了",
+      "interrupted": "已停止"
+    },
+    "then": "，然后"
+  },
+  "trigger": {
+    "phrase": {
+      "mail": "<sensor>{{sensor}}</sensor> 收到一封邮件",
+      "webhook": "当 <sensor>{{sensor}}</sensor> 调用时",
+      "calendar": "<sensor>{{sensor}}</sensor> 有日程临近：<lead>{{lead}}</lead>",
+      "manual": "当我手动运行时"
+    },
+    "headline": {
+      "mail": "{{sensor}} 收到一封邮件",
+      "webhook": "{{sensor}} 调用",
+      "calendar": "{{sensor}} 有日程临近",
+      "manual": "手动",
+      "none": "没有触发器"
+    },
+    "question": {
+      "sensor": "哪个传感器？",
+      "lead": "提前多久？"
+    },
+    "lead": {
+      "atStart": "开始时",
+      "minutes": "提前 {{count}} 分钟"
+    }
+  },
+  "schedule": {
+    "phrase": {
+      "daily": "<when>每天</when> <time>{{time}}</time>",
+      "weekly": "<when>每{{day}}</when> <time>{{time}}</time>",
+      "monthly": "<when>每月</when> <day>{{day}}日</day> <time>{{time}}</time>",
+      "hourly": "<when>每小时</when> 第 <minute>{{minute}}</minute> 分钟",
+      "minutely": "<when>每分钟</when>",
+      "everyMinutes": "每 <when>{{count}} 分钟</when>",
+      "custom": "cron 表达式 <cron>{{cron}}</cron>"
+    },
+    "headline": {
+      "daily": "每天 {{time}}",
+      "weekly": "每{{day}} {{time}}",
+      "monthly": "每月{{day}}日 {{time}}",
+      "hourly": "每小时第 {{minute}} 分钟",
+      "minutely": "每分钟",
+      "everyMinutes": "每 {{count}} 分钟",
+      "custom": "{{cron}}"
+    },
+    "question": {
+      "when": "什么时候？",
+      "time": "几点？",
+      "dayOfMonth": "每月几号？",
+      "minute": "第几分钟？",
+      "cron": "cron 表达式"
+    },
+    "choice": {
+      "daily": "每天",
+      "weekly": "每{{day}}",
+      "monthly": "每月",
+      "hourly": "每小时",
+      "everyMinutes": "每 {{count}} 分钟",
+      "minutely": "每分钟",
+      "dayOfMonth": "{{day}}日"
+    },
+    "minuteOption": "{{minute}} 分",
+    "applyCron": "使用"
+  },
+  "editor": {
+    "back": "返回自动化"
+  },
+  "views": {
+    "label": "视图",
+    "phrase": "句子",
+    "canvas": "画布"
   }
 }

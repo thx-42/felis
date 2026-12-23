@@ -25,7 +25,6 @@
     "calendar_event": "Zum Kalender hinzufügen"
   },
   "summary": {
-    "schedule": "{{cron}}",
     "sensor": "Sensor {{sensor}}",
     "manual": "Von Hand",
     "bash": "{{computer}} · {{script}}",
@@ -155,13 +154,8 @@
     "tool": "Tool",
     "path": "Pfad",
     "schedule": {
-      "cron": "Cron-Ausdruck"
-    },
-    "calendar": {
-      "minutesBefore": "Minuten vor dem Start"
-    },
-    "manual": {
-      "note": "Dieser Auslöser hat keine Einstellungen."
+      "cron": "Cron-Ausdruck",
+      "advanced": "Erweiterte Einstellung (Cron)"
     },
     "if": {
       "mode": "Bedingung",
@@ -214,33 +208,158 @@
     }
   },
   "page": {
-    "empty": "Kein Workflow. Bitte einen Agenten, einen zu erstellen, oder lege selbst einen an."
+    "empty": "Noch läuft nichts. Beschreibe einem Agenten, was passieren soll, oder lege eine Automatisierung an."
   },
   "bar": {
-    "label": "Workflows",
-    "runs": "Läufe",
-    "launch": "▶ Starten",
-    "launching": "Wird gestartet…",
-    "active": "Aktiv"
+    "launch": "Starten",
+    "launching": "Startet…",
+    "active": "Aktiv",
+    "passages": "Läufe"
   },
   "runStatus": {
-    "running": "läuft",
-    "waiting": "wartet",
-    "done": "erledigt",
-    "silent": "still",
-    "failed": "fehlgeschlagen",
-    "interrupted": "unterbrochen"
+    "running": "Läuft",
+    "waiting": "Wartet",
+    "done": "Erfolgreich",
+    "silent": "Stumm",
+    "failed": "Fehlgeschlagen",
+    "interrupted": "Unterbrochen"
   },
   "runs": {
-    "title": "Letzte Läufe",
-    "close": "Schließen",
-    "time": "Zeit",
-    "empty": "Noch kein Lauf."
+    "title": "Läufe",
+    "empty": "Noch keine Läufe.",
+    "noSteps": "Kein Schritt lief.",
+    "today": "Heute",
+    "yesterday": "Gestern",
+    "steps_one": "{{count}} Schritt",
+    "steps_other": "{{count}} Schritte",
+    "durationSeconds": "{{seconds}} s",
+    "details": "{{steps}} · {{duration}}",
+    "at": "{{status}} um {{time}}",
+    "since": "{{status}} seit {{time}}"
   },
   "create": {
-    "open": "+ Neuer Workflow",
-    "title": "Neuer Workflow",
-    "name": "Name des Workflows",
+    "open": "Neu",
+    "title": "Neue Automatisierung",
+    "name": "Name der Automatisierung",
     "submit": "Erstellen"
+  },
+  "clock": {
+    "whole": "{{hour}}:00",
+    "minutes": "{{hour}}:{{minute}}"
+  },
+  "steps": {
+    "schedule": "Wenn",
+    "mail": "Wenn",
+    "webhook": "Wenn",
+    "calendar": "Wenn",
+    "manual": "Wenn",
+    "bash": "Skript",
+    "http": "Aufrufen",
+    "mcp": "App",
+    "read_file": "Lesen",
+    "if": "Entscheiden",
+    "wait": "Warten",
+    "agent": "Übergeben",
+    "quarantine": "Lesen",
+    "message": "Melden",
+    "notify": "Melden",
+    "calendar_event": "Kalender"
+  },
+  "list": {
+    "edit": "Bearbeiten",
+    "addStep": "Schritt hinzufügen",
+    "addStepHint": "Zeit, Nachricht, Bedingung, Skript, App…",
+    "passages": "Läufe",
+    "passagesHint": "Was geklappt hat, was gescheitert ist und warum",
+    "never": "Nie ausgeführt"
+  },
+  "rail": {
+    "label": "Lauf-Leiste",
+    "hint": "Ziehen, um zurückzugehen",
+    "now": "Zurück zu jetzt",
+    "selected": "{{time}} · {{status}}",
+    "empty": "Noch keine Läufe"
+  },
+  "phrase": {
+    "or": "oder",
+    "noTrigger": "Kein Auslöser",
+    "run": {
+      "running": "Ich bin dran",
+      "waiting": "Ich warte",
+      "done": "Erledigt",
+      "silent": "Nichts zu sagen",
+      "failed": "Das ist schiefgegangen",
+      "interrupted": "Gestoppt"
+    },
+    "then": ", dann "
+  },
+  "trigger": {
+    "phrase": {
+      "mail": "Eine E-Mail kommt über <sensor>{{sensor}}</sensor>",
+      "webhook": "Wenn <sensor>{{sensor}}</sensor> aufruft",
+      "calendar": "Ein Termin in <sensor>{{sensor}}</sensor> naht: <lead>{{lead}}</lead>",
+      "manual": "Wenn ich es von Hand starte"
+    },
+    "headline": {
+      "mail": "Eine E-Mail kommt über {{sensor}}",
+      "webhook": "{{sensor}} ruft auf",
+      "calendar": "Ein Termin in {{sensor}} naht",
+      "manual": "Von Hand",
+      "none": "Kein Auslöser"
+    },
+    "question": {
+      "sensor": "Welcher Sensor?",
+      "lead": "Wie lange vorher?"
+    },
+    "lead": {
+      "atStart": "Zu Beginn",
+      "minutes": "{{count}} Min. vorher"
+    }
+  },
+  "schedule": {
+    "phrase": {
+      "daily": "<when>Jeden Tag</when> um <time>{{time}}</time>",
+      "weekly": "<when>Jeden {{day}}</when> um <time>{{time}}</time>",
+      "monthly": "<when>Jeden Monat</when> am <day>{{day}}.</day> um <time>{{time}}</time>",
+      "hourly": "<when>Jede Stunde</when> zur Minute <minute>{{minute}}</minute>",
+      "minutely": "<when>Jede Minute</when>",
+      "everyMinutes": "Alle <when>{{count}} Minuten</when>",
+      "custom": "Cron-Ausdruck <cron>{{cron}}</cron>"
+    },
+    "headline": {
+      "daily": "Jeden Tag um {{time}}",
+      "weekly": "Jeden {{day}} um {{time}}",
+      "monthly": "Jeden Monat am {{day}}. um {{time}}",
+      "hourly": "Jede Stunde zur Minute {{minute}}",
+      "minutely": "Jede Minute",
+      "everyMinutes": "Alle {{count}} Min.",
+      "custom": "{{cron}}"
+    },
+    "question": {
+      "when": "Wann?",
+      "time": "Um wie viel Uhr?",
+      "dayOfMonth": "Welcher Tag im Monat?",
+      "minute": "Zu welcher Minute?",
+      "cron": "Cron-Ausdruck"
+    },
+    "choice": {
+      "daily": "Jeden Tag",
+      "weekly": "Jeden {{day}}",
+      "monthly": "Jeden Monat",
+      "hourly": "Jede Stunde",
+      "everyMinutes": "Alle {{count}} Min.",
+      "minutely": "Jede Minute",
+      "dayOfMonth": "Tag {{day}}"
+    },
+    "minuteOption": "Min. {{minute}}",
+    "applyCron": "Übernehmen"
+  },
+  "editor": {
+    "back": "Zurück zu den Automatisierungen"
+  },
+  "views": {
+    "label": "Ansicht",
+    "phrase": "Satz",
+    "canvas": "Leinwand"
   }
 }

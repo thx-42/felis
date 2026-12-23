@@ -25,7 +25,6 @@
     "calendar_event": "Add to calendar"
   },
   "summary": {
-    "schedule": "{{cron}}",
     "sensor": "sensor {{sensor}}",
     "manual": "By hand",
     "bash": "{{computer}} · {{script}}",
@@ -155,13 +154,8 @@
     "tool": "Tool",
     "path": "Path",
     "schedule": {
-      "cron": "Cron expression"
-    },
-    "calendar": {
-      "minutesBefore": "Minutes before the start"
-    },
-    "manual": {
-      "note": "This trigger has no settings."
+      "cron": "Cron expression",
+      "advanced": "Advanced setting (cron)"
     },
     "if": {
       "mode": "Condition",
@@ -214,33 +208,158 @@
     }
   },
   "page": {
-    "empty": "No workflow. Ask an agent to build one, or create one."
+    "empty": "Nothing runs yet. Describe to an agent what should happen, or create one."
   },
   "bar": {
-    "label": "Workflows",
-    "runs": "Runs",
-    "launch": "▶ Launch",
-    "launching": "Launching…",
-    "active": "Active"
+    "launch": "Run",
+    "launching": "Running…",
+    "active": "Active",
+    "passages": "Runs"
   },
   "runStatus": {
-    "running": "running",
-    "waiting": "waiting",
-    "done": "done",
-    "silent": "silent",
-    "failed": "failed",
-    "interrupted": "interrupted"
+    "running": "Running",
+    "waiting": "Waiting",
+    "done": "Succeeded",
+    "silent": "Silent",
+    "failed": "Failed",
+    "interrupted": "Interrupted"
   },
   "runs": {
-    "title": "Latest runs",
-    "close": "Close",
-    "time": "Time",
-    "empty": "No run yet."
+    "title": "Runs",
+    "empty": "No run yet.",
+    "noSteps": "No step ran.",
+    "today": "Today",
+    "yesterday": "Yesterday",
+    "steps_one": "{{count}} step",
+    "steps_other": "{{count}} steps",
+    "durationSeconds": "{{seconds}} s",
+    "details": "{{steps}} · {{duration}}",
+    "at": "{{status}} at {{time}}",
+    "since": "{{status}} since {{time}}"
   },
   "create": {
-    "open": "+ New workflow",
-    "title": "New workflow",
-    "name": "Workflow name",
+    "open": "New",
+    "title": "New automation",
+    "name": "Automation name",
     "submit": "Create"
+  },
+  "clock": {
+    "whole": "{{hour}}:00",
+    "minutes": "{{hour}}:{{minute}}"
+  },
+  "steps": {
+    "schedule": "When",
+    "mail": "When",
+    "webhook": "When",
+    "calendar": "When",
+    "manual": "When",
+    "bash": "Script",
+    "http": "Call",
+    "mcp": "App",
+    "read_file": "Read",
+    "if": "Decide",
+    "wait": "Wait",
+    "agent": "Hand off",
+    "quarantine": "Read",
+    "message": "Tell",
+    "notify": "Notify",
+    "calendar_event": "Calendar"
+  },
+  "list": {
+    "edit": "Edit",
+    "addStep": "Add a step",
+    "addStepHint": "Time, message, condition, script, app…",
+    "passages": "Runs",
+    "passagesHint": "What worked, what failed and why",
+    "never": "Never run"
+  },
+  "rail": {
+    "label": "Runs timeline",
+    "hint": "Drag to travel back",
+    "now": "Back to now",
+    "selected": "{{time}} · {{status}}",
+    "empty": "No run yet"
+  },
+  "phrase": {
+    "or": "or",
+    "noTrigger": "No trigger",
+    "run": {
+      "running": "I’m on it",
+      "waiting": "Waiting",
+      "done": "Done",
+      "silent": "Nothing to say",
+      "failed": "It failed",
+      "interrupted": "Stopped"
+    },
+    "then": ", then "
+  },
+  "trigger": {
+    "phrase": {
+      "mail": "An email arrives on <sensor>{{sensor}}</sensor>",
+      "webhook": "When <sensor>{{sensor}}</sensor> calls",
+      "calendar": "An event in <sensor>{{sensor}}</sensor> is coming: <lead>{{lead}}</lead>",
+      "manual": "When I run it by hand"
+    },
+    "headline": {
+      "mail": "An email arrives on {{sensor}}",
+      "webhook": "{{sensor}} calls",
+      "calendar": "An event in {{sensor}} is coming",
+      "manual": "By hand",
+      "none": "No trigger"
+    },
+    "question": {
+      "sensor": "Which sensor?",
+      "lead": "How long before?"
+    },
+    "lead": {
+      "atStart": "At the start",
+      "minutes": "{{count}} min before"
+    }
+  },
+  "schedule": {
+    "phrase": {
+      "daily": "<when>Every day</when> at <time>{{time}}</time>",
+      "weekly": "<when>Every {{day}}</when> at <time>{{time}}</time>",
+      "monthly": "<when>Every month</when> on the <day>{{day}}</day> at <time>{{time}}</time>",
+      "hourly": "<when>Every hour</when> at minute <minute>{{minute}}</minute>",
+      "minutely": "<when>Every minute</when>",
+      "everyMinutes": "Every <when>{{count}} minutes</when>",
+      "custom": "Cron expression <cron>{{cron}}</cron>"
+    },
+    "headline": {
+      "daily": "Every day at {{time}}",
+      "weekly": "Every {{day}} at {{time}}",
+      "monthly": "Every month on day {{day}} at {{time}}",
+      "hourly": "Every hour at minute {{minute}}",
+      "minutely": "Every minute",
+      "everyMinutes": "Every {{count}} min",
+      "custom": "{{cron}}"
+    },
+    "question": {
+      "when": "When?",
+      "time": "What time?",
+      "dayOfMonth": "Which day of the month?",
+      "minute": "At which minute?",
+      "cron": "Cron expression"
+    },
+    "choice": {
+      "daily": "Every day",
+      "weekly": "Every {{day}}",
+      "monthly": "Every month",
+      "hourly": "Every hour",
+      "everyMinutes": "Every {{count}} min",
+      "minutely": "Every minute",
+      "dayOfMonth": "Day {{day}}"
+    },
+    "minuteOption": "{{minute}} min",
+    "applyCron": "Use"
+  },
+  "editor": {
+    "back": "Back to automations"
+  },
+  "views": {
+    "label": "View",
+    "phrase": "Phrase",
+    "canvas": "Canvas"
   }
 }
