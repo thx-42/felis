@@ -35,8 +35,7 @@
   },
   "memberWhatsAppAgent": {
     "title": "WhatsApp にエージェントを",
-    "hint": "WhatsApp はエージェントをテスト中です。設定で作成すると felis が応答させます。あなた専用。",
-    "add": "追加"
+    "hint": "WhatsApp はエージェントをテスト中です。設定で作成すると felis が応答させます。あなた専用。"
   },
   "networks": {
     "telegram": {

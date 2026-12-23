@@ -65,15 +65,6 @@
     "count_many": "{{count}} agentes",
     "online_many": "{{count}} agentes en línea"
   },
-  "profilePanel": {
-    "label": "Perfil del agente",
-    "noDescription": "Aún no hay descripción.",
-    "model": "Modelo",
-    "workspace": "Espacio de trabajo",
-    "memberSince": "Miembro desde",
-    "open": "Ver perfil",
-    "close": "Cerrar el perfil"
-  },
   "tabs": {
     "label": "Pestañas",
     "settingsLabel": "Ajustes del agente",
@@ -129,8 +120,7 @@
     "none": "No hay ningún proveedor conectado."
   },
   "activity": {
-    "title": "Ahora mismo",
-    "quiet": "Todo tranquilo"
+    "title": "Ahora mismo"
   },
   "scope": {
     "all": "Todos",

@@ -63,7 +63,6 @@
     "keyboardLabel": "Escribe con el teclado del ordenador"
   },
   "computers": {
-    "title": "Ordenadores",
     "add": "Añadir",
     "empty": "Ningún ordenador por ahora.",
     "number": "Ordenador {{number}}",
@@ -112,9 +111,7 @@
   },
   "agent": {
     "legend": "Ordenadores que puede usar {{name}}",
-    "hint": "Un ordenador marcado da al agente su terminal, su navegador y su pantalla. Sin ninguno, no tiene nada de eso.",
     "none": "{{name}} no tiene ningún ordenador: ni terminal, ni navegador, ni pantalla.",
-    "some": "{{name}} puede usar: {{list}}.",
     "first": "Crea un ordenador y asígnalo",
     "own": "Su ordenador"
   }

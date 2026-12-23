@@ -13,10 +13,6 @@
   "unmute": "ミュート解除",
   "unread_one": "{{count}}件の未読メッセージ",
   "unread_other": "{{count}}件の未読メッセージ",
-  "unreadStack": {
-    "label": "未読のプライベートメッセージ",
-    "agent": "{{name}} · 未読メッセージ"
-  },
   "page": {
     "title": "プライベートメッセージ",
     "loadError": "プライベートメッセージを読み込めませんでした。",
@@ -25,17 +21,6 @@
   "conversations": "会話",
   "openError": "プライベートメッセージを開けませんでした。",
   "agentFallback": "エージェント",
-  "space": {
-    "profile": "プロフィール",
-    "about": "概要",
-    "model": "モデル",
-    "workspace": "ワークスペース",
-    "screen": "画面を表示",
-    "settings": "エージェント設定",
-    "personal": "個人",
-    "everywhere": "自分のすべて",
-    "agent": "エージェント"
-  },
   "greeting": "{{name}}さん、こんにちは",
   "toAnswer_one": "返事が 1 件必要です",
   "toAnswer_other": "返事が {{count}} 件必要です",

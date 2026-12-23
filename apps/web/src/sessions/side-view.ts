@@ -15,7 +15,6 @@ function set(change: Partial<typeof state>): void {
   for (const listener of listeners) listener();
 }
 
-export const toggleAgents = () => set({ agents: !state.agents });
 /** Finders on screen: none in the code space or an agent talk. */
 let mounted = 0;
 

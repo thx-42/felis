@@ -195,14 +195,6 @@
   .m-box > .m-stp + .m-row {
     border-top: 1px solid var(--line);
   }
-  .m-stf {
-    display: flex;
-    align-items: center;
-    gap: 8px;
-    min-width: 0;
-    font-size: 14px;
-    color: var(--ink-2);
-  }
   .m-nil {
     display: grid;
     justify-items: center;

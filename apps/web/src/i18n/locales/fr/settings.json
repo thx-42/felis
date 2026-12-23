@@ -1,6 +1,5 @@
 {
   "appearance": {
-    "title": "Apparence",
     "theme": {
       "system": "Système",
       "light": "Clair",
@@ -46,7 +45,6 @@
     "mainAgentHow": "C’est lui qui s’ouvre avec le bouton du milieu sur ton téléphone."
   },
   "cat": {
-    "title": "Mon chat",
     "hint": "Ton chat s’affiche partout où tu apparais.",
     "photoHint": "Ta photo s’affiche à la place : retire-la dans « Profil » pour montrer ton chat."
   },
@@ -91,7 +89,6 @@
     "done": "C’est fait : ton compte est relié à cette personne."
   },
   "security": {
-    "title": "Sécurité",
     "signOut": "Se déconnecter",
     "signOutFailed": "La déconnexion a échoué.",
     "passkeys": {
@@ -105,9 +102,6 @@
       "add": "Ajouter une passkey",
       "hint": "Facultative : une passkey confirme ta connexion après le mot de passe.",
       "cardHint": "Facultative, après le mot de passe",
-      "count_one": "{{count}} passkey",
-      "count_many": "{{count}} passkeys",
-      "count_other": "{{count}} passkeys",
       "addShort": "Ajouter"
     },
     "sessions": {
@@ -124,7 +118,6 @@
     "current": "Mot de passe actuel",
     "changed": "Mot de passe changé. Les autres sessions sont fermées.",
     "change": "Changer le mot de passe",
-    "accountLoadFailed": "L’état du compte n’a pas pu être chargé.",
     "changeFailed": "Le mot de passe n’a pas été changé.",
     "active": "Actif",
     "changeShort": "Changer"
@@ -220,11 +213,7 @@
     "manage": "Gérer"
   },
   "providersPage": {
-    "add": "+ Ajouter",
-    "empty": "Aucun compte : ajoute une clé ou un abonnement pour commencer.",
-    "cap": "Plafond",
-    "usage": "Consommation du mois",
-    "models": "Modèles"
+    "empty": "Aucun compte : ajoute une clé ou un abonnement pour commencer."
   },
   "quotaBar": {
     "session": "Session 5 h",
@@ -351,13 +340,6 @@
       "disk": "Disque",
       "vmHours": "Heures de VM ce mois"
     },
-    "columns": {
-      "project": "Projet",
-      "machine": "Machine",
-      "size": "Taille",
-      "state": "État",
-      "resources": "Ressources"
-    },
     "limits": {
       "title": "Limites",
       "edit": "Modifier",
@@ -385,7 +367,6 @@
       "keyRef": "Référence de la clé dans le coffre",
       "keyNote": "La clé privée reste dans le coffre.",
       "connect": "Se connecter",
-      "connecting": "Connexion…",
       "back": "Retour",
       "confirm": "C’est bien lui, ajouter",
       "stepSsh": "Connexion SSH",
@@ -622,10 +603,6 @@
     }
   },
   "providerUsage": {
-    "cap": "{{value}} jetons / mois",
-    "used": "{{tokens}} jetons",
-    "usedCost": "{{tokens}} · ≈ {{cost}}",
-    "edit": "Plafond",
     "capField": "Plafond (jetons par mois)",
     "inputPrice": "Entrée ($ par million de jetons)",
     "outputPrice": "Sortie ($ par million de jetons)",
@@ -636,7 +613,6 @@
     "monthlyPrice": "Prix par mois ($)"
   },
   "vm": {
-    "title": "Machines",
     "add": "Ajouter un compte",
     "empty": "Aucun compte de fournisseur : ajoute Hetzner Cloud, DigitalOcean ou boat.dev pour louer des machines.",
     "delete": "Supprimer",
@@ -707,7 +683,6 @@
     "withdraw": "Retirer"
   },
   "webSearch": {
-    "title": "Recherche web",
     "add": "Ajouter une clé",
     "intro": "Les agents cherchent sur internet et lisent des pages sans ordinateur. Ils essaient ces services dans l’ordre : si l’un atteint sa limite, ils passent au suivant.",
     "delete": "Supprimer",

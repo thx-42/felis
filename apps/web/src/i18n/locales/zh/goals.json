@@ -1,10 +1,7 @@
 {
   "goal": "目标",
-  "objective": "目的",
   "reachedWhen": "达成条件",
   "met": "已满足",
-  "givenTo": "交给",
-  "maxTurns": "最大回合数",
   "turns": "{{used}}/{{max}} 回合",
   "alone": "只有 {{name}}",
   "launch": "启动",

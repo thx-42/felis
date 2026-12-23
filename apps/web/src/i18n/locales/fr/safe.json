@@ -39,7 +39,6 @@
     "filters": "Filtres du coffre",
     "all": "Tout",
     "guard": "Garde",
-    "blocked": "Bloqués récemment",
     "blockedBadge_one": "{{count}} blocage",
     "blockedBadge_other": "{{count}} blocages",
     "add": "Ajouter",

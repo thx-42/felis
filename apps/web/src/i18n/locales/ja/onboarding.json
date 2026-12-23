@@ -12,7 +12,6 @@
     "localeLabel": "言語",
     "timezoneLabel": "タイムゾーン",
     "nameLabel": "ワークスペース名",
-    "createFailed": "作成に失敗しました。",
     "photo": "ワークスペースの写真"
   },
   "agent": {

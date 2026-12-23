@@ -14,10 +14,7 @@
     "retired": "Gelöscht"
   },
   "createMenu": {
-    "label": "Erstellen",
-    "room": "Neuer Raum",
-    "agent": "Neuer Agent",
-    "category": "Neue Raumkategorie"
+    "agent": "Neuer Agent"
   },
   "form": {
     "cancel": "Abbrechen",
@@ -142,7 +139,6 @@
       "assignees": {
         "title": "Zugewiesen an",
         "teamHint": "die Leitung verteilt die Arbeit",
-        "team": "Team",
         "others": "{{count}} weitere"
       },
       "description": {
@@ -585,7 +581,6 @@
         "rename": "Blatt umbenennen",
         "save": "Speichern",
         "cancel": "Abbrechen",
-        "read": "Was in der Datei gelesen wurde",
         "other": "Sonstiges",
         "due": "Bis {{date}}",
         "showText": "Gelesenen Text ansehen",
@@ -608,7 +603,6 @@
           "readBy": "Gelesen von",
           "method": "Gelesen aus"
         },
-        "readAgain": "Datei erneut lesen",
         "readAgainHint": "Der Agent liest die Datei erneut und schreibt neu, was er notiert hat.",
         "tabs": {
           "label": "Teile des Blatts",
@@ -703,7 +697,6 @@
         "invalid": "Prüfe Name und Beschreibung vor dem Speichern.",
         "deleteConfirm": "Skill „{{name}}“ löschen?"
       },
-      "use": "Wann nutzen",
       "restoreIt": "Wiederherstellen"
     },
     "knowledge": {
@@ -739,7 +732,6 @@
         "value": "Adressen, Telefone…"
       },
       "question": "{{party}}: {{relation}} von {{name}}?",
-      "no": "Nein",
       "deadline": "{{title}} · bis {{date}}",
       "conflict": {
         "phone": "Zwei verschiedene Telefonnummern für {{name}}",
@@ -752,7 +744,6 @@
       "previous": "Vorherige Einträge",
       "next": "Nächste Einträge",
       "noticed": "In deinen Dateien bemerkt",
-      "search": "Auf der Karte suchen",
       "searchHint": "Eine Person, eine Adresse, eine Datei…",
       "rebuild": "Neu berechnen",
       "rebuildHint": "felis liest alles neu und verknüpft Dateien, Personen und Orte erneut.",

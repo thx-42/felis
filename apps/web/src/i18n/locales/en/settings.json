@@ -1,6 +1,5 @@
 {
   "appearance": {
-    "title": "Appearance",
     "theme": {
       "system": "System",
       "light": "Light",
@@ -46,7 +45,6 @@
     "mainAgentHow": "The middle button on your phone opens a chat with them."
   },
   "cat": {
-    "title": "My cat",
     "hint": "Your cat shows everywhere you appear.",
     "photoHint": "Your photo shows instead: remove it in “Profile” to show your cat."
   },
@@ -91,7 +89,6 @@
     "done": "Done: your account is linked to this person."
   },
   "security": {
-    "title": "Security",
     "signOut": "Sign out",
     "signOutFailed": "Signing out failed.",
     "passkeys": {
@@ -105,8 +102,6 @@
       "add": "Add a passkey",
       "hint": "Optional: a passkey confirms your sign-in after the password.",
       "cardHint": "Optional, after your password",
-      "count_one": "{{count}} passkey",
-      "count_other": "{{count}} passkeys",
       "addShort": "Add"
     },
     "sessions": {
@@ -123,7 +118,6 @@
     "current": "Current password",
     "changed": "Password changed. Other sessions are closed.",
     "change": "Change password",
-    "accountLoadFailed": "Could not load the account state.",
     "changeFailed": "The password was not changed.",
     "active": "Active",
     "changeShort": "Change"
@@ -218,11 +212,7 @@
     "manage": "Manage"
   },
   "providersPage": {
-    "add": "+ Add",
-    "empty": "No account yet: add a key or a subscription to start.",
-    "cap": "Cap",
-    "usage": "This month",
-    "models": "Models"
+    "empty": "No account yet: add a key or a subscription to start."
   },
   "quotaBar": {
     "session": "5-hour session",
@@ -349,13 +339,6 @@
       "disk": "Disk",
       "vmHours": "VM hours this month"
     },
-    "columns": {
-      "project": "Project",
-      "machine": "Machine",
-      "size": "Size",
-      "state": "State",
-      "resources": "Resources"
-    },
     "limits": {
       "title": "Limits",
       "edit": "Edit",
@@ -383,7 +366,6 @@
       "keyRef": "Key reference in the vault",
       "keyNote": "The private key stays in the vault.",
       "connect": "Connect",
-      "connecting": "Connecting…",
       "back": "Back",
       "confirm": "It is the right one, add it",
       "stepSsh": "SSH connection",
@@ -619,10 +601,6 @@
     }
   },
   "providerUsage": {
-    "cap": "{{value}} tokens / month",
-    "used": "{{tokens}} tokens",
-    "usedCost": "{{tokens}} · ≈ {{cost}}",
-    "edit": "Cap",
     "capField": "Cap (tokens per month)",
     "inputPrice": "Input ($ per million tokens)",
     "outputPrice": "Output ($ per million tokens)",
@@ -633,7 +611,6 @@
     "monthlyPrice": "Monthly price ($)"
   },
   "vm": {
-    "title": "Machines",
     "add": "Add an account",
     "empty": "No provider account: add Hetzner Cloud, DigitalOcean or boat.dev to rent machines.",
     "delete": "Delete",
@@ -704,7 +681,6 @@
     "withdraw": "Remove"
   },
   "webSearch": {
-    "title": "Web search",
     "add": "Add a key",
     "intro": "Agents search the web and read pages without a computer. They try these services in order: when one hits its limit, they move to the next.",
     "delete": "Remove",

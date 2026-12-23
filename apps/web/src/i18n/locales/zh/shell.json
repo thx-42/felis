@@ -1,9 +1,5 @@
 {
   "members": "成员",
-  "rail": {
-    "workspaces": "工作区",
-    "messages": "私信"
-  },
   "newWorkspace": {
     "title": "新建工作区",
     "submit": "创建"
@@ -15,7 +11,6 @@
     "me": "我的"
   },
   "user": {
-    "editProfile": "编辑我的个人资料",
     "settings": "设置"
   },
   "tabStrip": {
@@ -83,15 +78,6 @@
       "invisible": "隐身"
     },
     "reviewing": "复盘中"
-  },
-  "side": {
-    "label": "侧栏",
-    "sessions": "会话",
-    "agents": "智能体",
-    "showProfile": "显示智能体资料",
-    "hideProfile": "隐藏智能体资料",
-    "showMembers": "显示房间成员",
-    "hideMembers": "隐藏房间成员"
   },
   "dockerMissing": "此机器上没有 Docker 或未运行：在启动之前，智能体的电脑和部分项目将无法使用。",
   "desktopIntegration": {

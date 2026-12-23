@@ -14,10 +14,7 @@
     "retired": "削除済み"
   },
   "createMenu": {
-    "label": "作成",
-    "room": "新しいルーム",
-    "agent": "新しいエージェント",
-    "category": "新しいルームカテゴリ"
+    "agent": "新しいエージェント"
   },
   "form": {
     "cancel": "キャンセル",
@@ -142,7 +139,6 @@
       "assignees": {
         "title": "担当",
         "teamHint": "チーフが作業を割り振ります",
-        "team": "チーム",
         "others": "ほか{{count}}件"
       },
       "description": {
@@ -585,7 +581,6 @@
         "rename": "シートの名前を変更",
         "save": "保存",
         "cancel": "キャンセル",
-        "read": "ファイルから読み取ったこと",
         "other": "その他",
         "due": "{{date}} まで",
         "showText": "読み取ったテキストを見る",
@@ -608,7 +603,6 @@
           "readBy": "読んだエージェント",
           "method": "読み取り元"
         },
-        "readAgain": "ファイルを読み直す",
         "readAgainHint": "エージェントがファイルを読み直し、記録した内容を書き直します。",
         "tabs": {
           "label": "シートの項目",
@@ -702,7 +696,6 @@
         "invalid": "保存する前に名前と説明を確認してください。",
         "deleteConfirm": "スキル「{{name}}」を削除しますか？"
       },
-      "use": "使うとき",
       "restoreIt": "復元"
     },
     "knowledge": {
@@ -738,7 +731,6 @@
         "value": "住所・電話…"
       },
       "question": "{{party}}：{{name}}の{{relation}}？",
-      "no": "いいえ",
       "deadline": "{{title}} · {{date}}まで",
       "conflict": {
         "phone": "{{name}}に異なる電話番号が2つあります",
@@ -751,7 +743,6 @@
       "previous": "前の項目",
       "next": "次の項目",
       "noticed": "ファイルから気づいたこと",
-      "search": "マップを検索",
       "searchHint": "人物、住所、ファイル…",
       "rebuild": "再計算",
       "rebuildHint": "felis がすべて読み直し、ファイル・人・場所のつながりを作り直します。",

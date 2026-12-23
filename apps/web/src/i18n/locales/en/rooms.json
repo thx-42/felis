@@ -14,10 +14,7 @@
     "retired": "Deleted"
   },
   "createMenu": {
-    "label": "Create",
-    "room": "New room",
-    "agent": "New agent",
-    "category": "New room category"
+    "agent": "New agent"
   },
   "form": {
     "cancel": "Cancel",
@@ -142,7 +139,6 @@
       "assignees": {
         "title": "Given to",
         "teamHint": "the chief shares out the work",
-        "team": "team",
         "others": "{{count}} more"
       },
       "description": {
@@ -585,7 +581,6 @@
         "rename": "Rename the sheet",
         "save": "Save",
         "cancel": "Cancel",
-        "read": "What was read in the file",
         "other": "Other",
         "due": "Before {{date}}",
         "showText": "See the read text",
@@ -608,7 +603,6 @@
           "readBy": "Read by",
           "method": "Read from"
         },
-        "readAgain": "Read the file again",
         "readAgainHint": "The agent reads the file again and rewrites what it noted.",
         "tabs": {
           "label": "Parts of the sheet",
@@ -703,7 +697,6 @@
         "invalid": "Check the name and description before saving.",
         "deleteConfirm": "Delete the skill “{{name}}”?"
       },
-      "use": "When to use it",
       "restoreIt": "Restore"
     },
     "knowledge": {
@@ -739,7 +732,6 @@
         "value": "Addresses, phones…"
       },
       "question": "{{party}}: {{relation}} of {{name}}?",
-      "no": "No",
       "deadline": "{{title}} · by {{date}}",
       "conflict": {
         "phone": "Two different phone numbers for {{name}}",
@@ -752,7 +744,6 @@
       "previous": "Previous items",
       "next": "Next items",
       "noticed": "Noticed in your files",
-      "search": "Search the map",
       "searchHint": "A person, an address, a file…",
       "rebuild": "Recompute",
       "rebuildHint": "felis reads everything again and redraws the links between files, people and places.",

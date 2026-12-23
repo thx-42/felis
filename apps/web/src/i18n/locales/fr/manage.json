@@ -27,7 +27,6 @@
     "timezone": "Fuseau horaire",
     "nameless": "Le workspace a besoin d’un nom.",
     "noPhoto": "Choisis une photo, ou une autre icône.",
-    "identity": "Espace de travail",
     "ingest": {
       "title": "Bibliothèque",
       "run": "Relancer l’ingestion",
@@ -362,7 +361,6 @@
     "yesterday": "Hier",
     "for": "pour {{name}}",
     "noRequest": "sans demande",
-    "seeDetail": "voir le détail",
     "before": "Avant : {{value}}",
     "after": "Après : {{value}}",
     "empty": "Rien pour ce filtre.",

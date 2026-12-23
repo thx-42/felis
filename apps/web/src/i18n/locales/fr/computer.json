@@ -63,7 +63,6 @@
     "keyboardLabel": "Saisie au clavier de l’ordinateur"
   },
   "computers": {
-    "title": "Ordinateurs",
     "add": "Ajouter",
     "empty": "Aucun ordinateur pour l’instant.",
     "number": "Ordinateur {{number}}",
@@ -112,9 +111,7 @@
   },
   "agent": {
     "legend": "Ordinateurs que {{name}} peut utiliser",
-    "hint": "Un ordinateur coché donne à l’agent son terminal, son navigateur et son écran. Sans aucun, il n’a rien de tout cela.",
     "none": "{{name}} n’a aucun ordinateur : ni terminal, ni navigateur, ni écran.",
-    "some": "{{name}} peut utiliser : {{list}}.",
     "first": "Créer un ordinateur et le lui donner",
     "own": "Son ordinateur"
   }

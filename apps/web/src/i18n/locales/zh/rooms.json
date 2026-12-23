@@ -14,10 +14,7 @@
     "retired": "已删除"
   },
   "createMenu": {
-    "label": "创建",
-    "room": "新建房间",
-    "agent": "新建智能体",
-    "category": "新建房间分类"
+    "agent": "新建智能体"
   },
   "form": {
     "cancel": "取消",
@@ -142,7 +139,6 @@
       "assignees": {
         "title": "交给",
         "teamHint": "由主管分配工作",
-        "team": "团队",
         "others": "另外 {{count}} 个"
       },
       "description": {
@@ -585,7 +581,6 @@
         "rename": "重命名卡片",
         "save": "保存",
         "cancel": "取消",
-        "read": "从文件中读到的内容",
         "other": "其他",
         "due": "{{date}} 之前",
         "showText": "查看读取的文本",
@@ -608,7 +603,6 @@
           "readBy": "读取者",
           "method": "读取自"
         },
-        "readAgain": "重新读取文件",
         "readAgainHint": "智能体重新读取文件，并重写记下的内容。",
         "tabs": {
           "label": "卡片各部分",
@@ -702,7 +696,6 @@
         "invalid": "保存前请检查名称和描述。",
         "deleteConfirm": "删除技能“{{name}}”？"
       },
-      "use": "何时使用",
       "restoreIt": "恢复"
     },
     "knowledge": {
@@ -738,7 +731,6 @@
         "value": "地址、电话…"
       },
       "question": "{{party}}：{{name}}的{{relation}}？",
-      "no": "否",
       "deadline": "{{title}} · {{date}}前",
       "conflict": {
         "phone": "{{name}}有两个不同的电话",
@@ -751,7 +743,6 @@
       "previous": "上一组",
       "next": "下一组",
       "noticed": "从你的文件中发现",
-      "search": "在地图中搜索",
       "searchHint": "人物、地址、文件…",
       "rebuild": "重新计算",
       "rebuildHint": "felis 会重新阅读所有内容，并重建文件、人物和地点之间的关联。",

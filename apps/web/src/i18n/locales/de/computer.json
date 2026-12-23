@@ -62,7 +62,6 @@
     "keyboardLabel": "Auf der Computer-Tastatur tippen"
   },
   "computers": {
-    "title": "Computer",
     "add": "Hinzufügen",
     "empty": "Noch kein Computer.",
     "number": "Computer {{number}}",
@@ -109,9 +108,7 @@
   },
   "agent": {
     "legend": "Von {{name}} nutzbare Computer",
-    "hint": "Ein angehakter Computer gibt dem Agenten sein Terminal, seinen Browser und seinen Bildschirm. Ohne einen hat er nichts davon.",
     "none": "{{name}} hat keinen Computer: kein Terminal, kein Browser, kein Bildschirm.",
-    "some": "{{name}} kann nutzen: {{list}}.",
     "first": "Erstelle einen Computer und weise ihn ihnen zu",
     "own": "Sein Computer"
   }

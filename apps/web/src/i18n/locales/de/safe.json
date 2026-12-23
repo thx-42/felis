@@ -39,7 +39,6 @@
     "filters": "Tresor-Filter",
     "all": "Alle",
     "guard": "Wächter",
-    "blocked": "Kürzlich blockiert",
     "blockedBadge_one": "{{count}} Blockierung",
     "blockedBadge_other": "{{count}} Blockierungen",
     "add": "Hinzufügen",

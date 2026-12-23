@@ -27,7 +27,6 @@
     "timezone": "Zeitzone",
     "nameless": "Der Workspace braucht einen Namen.",
     "noPhoto": "Wähle ein Foto oder ein anderes Symbol.",
-    "identity": "Workspace",
     "ingest": {
       "title": "Bibliothek",
       "run": "Erfassung neu starten",
@@ -360,7 +359,6 @@
     "yesterday": "Gestern",
     "for": "für {{name}}",
     "noRequest": "ohne Anfrage",
-    "seeDetail": "Details anzeigen",
     "before": "Vorher: {{value}}",
     "after": "Nachher: {{value}}",
     "empty": "Nichts für diesen Filter.",

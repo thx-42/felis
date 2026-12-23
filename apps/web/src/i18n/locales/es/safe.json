@@ -39,7 +39,6 @@
     "filters": "Filtros de la bóveda",
     "all": "Todo",
     "guard": "Guardián",
-    "blocked": "Bloqueados recientemente",
     "blockedBadge_one": "{{count}} bloqueo",
     "blockedBadge_other": "{{count}} bloqueos",
     "add": "Añadir",

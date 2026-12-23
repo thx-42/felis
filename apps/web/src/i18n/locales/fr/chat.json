@@ -9,7 +9,6 @@
     "myCat": "J’ai composé ton chat moi-même."
   },
   "composer": {
-    "placeholder": "{{label}}…",
     "replyPlaceholder": "Ou réponds avec tes mots…",
     "explain": "Expliquer mon refus",
     "refusalPlaceholder": "Ou explique pourquoi tu refuses…",
@@ -176,8 +175,6 @@
     "loading": "Chargement des messages…",
     "retry": "Réessayer",
     "messagesLabel": "Messages de {{title}}",
-    "members": "Membres",
-    "closeMembers": "Fermer les membres",
     "info": "Voir la fiche de {{name}}"
   },
   "markdown": {
@@ -399,9 +396,6 @@
     },
     "demo": {
       "you": "Toi",
-      "time": "18:25",
-      "room": "général",
-      "workspace": "Studio Lune",
       "group": "Produit",
       "todo": "À faire",
       "doing": "En cours",
@@ -471,7 +465,6 @@
     "confirmSummary": "Condenser les nouveaux échanges en conservant les résumés précédents ? L’historique reste visible. Cette opération consomme des jetons.",
     "recap": "Résumé",
     "none": "Aucune conversation.",
-    "all": "Tout voir dans la Bibliothèque",
     "age": {
       "today": "Aujourd’hui",
       "week": "Cette semaine",
@@ -491,7 +484,6 @@
     "allTitle": "Toutes les conversations",
     "allText": "Ici, et depuis tes messageries",
     "everyone": "Voir celles de tous les agents",
-    "untitled": "Cette conversation",
     "unread": "À lire",
     "allOf": "Toutes",
     "startedOn": "La conversation a commencé là-bas. Tu peux continuer ici."
@@ -580,7 +572,6 @@
     "mainHint": "Son visage reste au centre, en bas du téléphone.",
     "settings": "Réglages de {{name}}",
     "room": "Régler le salon",
-    "roomHint": "Nom, accès, personnes, agent principal",
-    "inRoom": "Dans ce salon"
+    "roomHint": "Nom, accès, personnes, agent principal"
   }
 }

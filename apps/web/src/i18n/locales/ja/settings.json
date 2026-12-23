@@ -1,6 +1,5 @@
 {
   "appearance": {
-    "title": "外観",
     "theme": {
       "system": "システム",
       "light": "ライト",
@@ -46,7 +45,6 @@
     "mainAgentHow": "スマートフォンの中央ボタンで開く相手です。"
   },
   "cat": {
-    "title": "うちの猫",
     "hint": "あなたが表示されるすべての場所に、あなたの猫が表示されます。",
     "photoHint": "代わりに写真が表示されます。「プロフィール」で写真を削除すると猫が表示されます。"
   },
@@ -91,7 +89,6 @@
     "done": "完了：アカウントがこの人に紐づきました。"
   },
   "security": {
-    "title": "セキュリティ",
     "signOut": "サインアウト",
     "signOutFailed": "サインアウトに失敗しました。",
     "passkeys": {
@@ -105,8 +102,6 @@
       "add": "passkeyを追加",
       "hint": "任意：パスワードのあとに、passkeyでサインインを確認します。",
       "cardHint": "任意、パスワードのあと",
-      "count_one": "{{count}}件のpasskey",
-      "count_other": "{{count}}件のpasskey",
       "addShort": "追加"
     },
     "sessions": {
@@ -123,7 +118,6 @@
     "current": "現在のパスワード",
     "changed": "パスワードを変更しました。他のセッションは閉じられました。",
     "change": "パスワードを変更",
-    "accountLoadFailed": "アカウントの状態を読み込めませんでした。",
     "changeFailed": "パスワードは変更されませんでした。",
     "active": "有効",
     "changeShort": "変更"
@@ -218,11 +212,7 @@
     "manage": "管理"
   },
   "providersPage": {
-    "add": "+ 追加",
-    "empty": "アカウントがありません：キーまたはサブスクリプションを追加して始めてください。",
-    "cap": "上限",
-    "usage": "今月",
-    "models": "モデル"
+    "empty": "アカウントがありません：キーまたはサブスクリプションを追加して始めてください。"
   },
   "quotaBar": {
     "session": "5時間セッション",
@@ -349,13 +339,6 @@
       "disk": "ディスク",
       "vmHours": "今月のVM時間"
     },
-    "columns": {
-      "project": "プロジェクト",
-      "machine": "マシン",
-      "size": "サイズ",
-      "state": "状態",
-      "resources": "リソース"
-    },
     "limits": {
       "title": "上限",
       "edit": "編集",
@@ -383,7 +366,6 @@
       "keyRef": "Vault内のキー参照",
       "keyNote": "秘密鍵はVault内に保持されます。",
       "connect": "接続",
-      "connecting": "接続中…",
       "back": "戻る",
       "confirm": "これで正しいので追加",
       "stepSsh": "SSH接続",
@@ -619,10 +601,6 @@
     }
   },
   "providerUsage": {
-    "cap": "{{value}} トークン / 月",
-    "used": "{{tokens}} トークン",
-    "usedCost": "{{tokens}} · ≈ {{cost}}",
-    "edit": "上限",
     "capField": "上限（1か月あたりのトークン数）",
     "inputPrice": "入力（100万トークンあたり $）",
     "outputPrice": "出力（100万トークンあたり $）",
@@ -633,7 +611,6 @@
     "monthlyPrice": "月額料金（$）"
   },
   "vm": {
-    "title": "マシン",
     "add": "アカウントを追加",
     "empty": "プロバイダーアカウントがありません: マシンをレンタルするには Hetzner Cloud、DigitalOcean、boat.dev のいずれかを追加してください。",
     "delete": "削除",
@@ -704,7 +681,6 @@
     "withdraw": "外す"
   },
   "webSearch": {
-    "title": "ウェブ検索",
     "add": "キーを追加",
     "intro": "エージェントはコンピューターなしでウェブを検索し、ページを読みます。これらのサービスを順に試し、上限に達したら次へ進みます。",
     "delete": "削除",

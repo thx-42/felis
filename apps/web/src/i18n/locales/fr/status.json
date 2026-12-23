@@ -8,11 +8,6 @@
       "warnings_many": "{{count}} choses à surveiller",
       "warnings_other": "{{count}} choses à surveiller"
     },
-    "popoverLabel": "Problèmes",
-    "close": "Fermer",
-    "viewAll": "Voir l’état de tout",
-    "see": "Voir",
-    "ask": "Demander à {{name}}",
     "one": "{{name}} ne va pas bien"
   },
   "page": {

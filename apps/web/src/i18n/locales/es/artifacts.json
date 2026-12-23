@@ -122,7 +122,6 @@
     "notFound": "No se encuentra este artefacto o no está compartido contigo."
   },
   "bridge": {
-    "signIn": "Inicia sesión en Felis para guardar estos datos.",
     "failed": "No se pudo guardar."
   },
   "design": {

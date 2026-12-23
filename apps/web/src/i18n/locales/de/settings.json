@@ -1,6 +1,5 @@
 {
   "appearance": {
-    "title": "Darstellung",
     "theme": {
       "system": "System",
       "light": "Hell",
@@ -46,7 +45,6 @@
     "mainAgentHow": "Die mittlere Taste auf deinem Telefon öffnet den Chat mit ihm."
   },
   "cat": {
-    "title": "Meine Katze",
     "hint": "Deine Katze erscheint überall, wo du auftauchst.",
     "photoHint": "Stattdessen wird dein Foto angezeigt: Entferne es in „Profil“, um deine Katze anzuzeigen."
   },
@@ -91,7 +89,6 @@
     "done": "Fertig: Dein Konto ist mit dieser Person verknüpft."
   },
   "security": {
-    "title": "Sicherheit",
     "signOut": "Abmelden",
     "signOutFailed": "Abmelden fehlgeschlagen.",
     "passkeys": {
@@ -105,8 +102,6 @@
       "add": "Passkey hinzufügen",
       "hint": "Optional: Ein Passkey bestätigt deine Anmeldung nach dem Passwort.",
       "cardHint": "Optional, nach dem Passwort",
-      "count_one": "{{count}} Passkey",
-      "count_other": "{{count}} Passkeys",
       "addShort": "Hinzufügen"
     },
     "sessions": {
@@ -123,7 +118,6 @@
     "current": "Aktuelles Passwort",
     "changed": "Passwort geändert. Andere Sitzungen wurden geschlossen.",
     "change": "Passwort ändern",
-    "accountLoadFailed": "Der Status des Kontos konnte nicht geladen werden.",
     "changeFailed": "Das Passwort wurde nicht geändert.",
     "active": "Aktiv",
     "changeShort": "Ändern"
@@ -218,11 +212,7 @@
     "manage": "Verwalten"
   },
   "providersPage": {
-    "add": "+ Hinzufügen",
-    "empty": "Noch kein Konto: Füge einen Schlüssel oder ein Abo hinzu, um zu starten.",
-    "cap": "Limit",
-    "usage": "Dieser Monat",
-    "models": "Modelle"
+    "empty": "Noch kein Konto: Füge einen Schlüssel oder ein Abo hinzu, um zu starten."
   },
   "quotaBar": {
     "session": "5-Stunden-Sitzung",
@@ -349,13 +339,6 @@
       "disk": "Festplatte",
       "vmHours": "VM-Stunden diesen Monat"
     },
-    "columns": {
-      "project": "Projekt",
-      "machine": "Maschine",
-      "size": "Größe",
-      "state": "Status",
-      "resources": "Ressourcen"
-    },
     "limits": {
       "title": "Limits",
       "edit": "Bearbeiten",
@@ -383,7 +366,6 @@
       "keyRef": "Schlüsselreferenz im Vault",
       "keyNote": "Der private Schlüssel bleibt im Vault.",
       "connect": "Verbinden",
-      "connecting": "Verbinde…",
       "back": "Zurück",
       "confirm": "Es ist der richtige, hinzufügen",
       "stepSsh": "SSH-Verbindung",
@@ -619,10 +601,6 @@
     }
   },
   "providerUsage": {
-    "cap": "{{value}} Tokens / Monat",
-    "used": "{{tokens}} Tokens",
-    "usedCost": "{{tokens}} · ≈ {{cost}}",
-    "edit": "Limit",
     "capField": "Limit (Tokens pro Monat)",
     "inputPrice": "Eingabe ($ pro Million Tokens)",
     "outputPrice": "Ausgabe ($ pro Million Tokens)",
@@ -633,7 +611,6 @@
     "monthlyPrice": "Monatspreis ($)"
   },
   "vm": {
-    "title": "Maschinen",
     "add": "Konto hinzufügen",
     "empty": "Kein Anbieterkonto: füge Hetzner Cloud, DigitalOcean oder boat.dev hinzu, um Maschinen zu mieten.",
     "delete": "Löschen",
@@ -704,7 +681,6 @@
     "withdraw": "Entfernen"
   },
   "webSearch": {
-    "title": "Websuche",
     "add": "Schlüssel hinzufügen",
     "intro": "Agenten suchen im Internet und lesen Seiten ohne Computer. Sie probieren diese Dienste der Reihe nach: Erreicht einer sein Limit, nehmen sie den nächsten.",
     "delete": "Entfernen",

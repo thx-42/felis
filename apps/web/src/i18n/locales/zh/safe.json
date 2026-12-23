@@ -39,7 +39,6 @@
     "filters": "保管库筛选",
     "all": "全部",
     "guard": "守卫",
-    "blocked": "最近拦截",
     "blockedBadge_one": "{{count}} 次拦截",
     "blockedBadge_other": "{{count}} 次拦截",
     "add": "添加",

@@ -27,7 +27,6 @@
     "timezone": "Zona horaria",
     "nameless": "El espacio de trabajo necesita un nombre.",
     "noPhoto": "Elige una foto u otro icono.",
-    "identity": "Espacio de trabajo",
     "ingest": {
       "title": "Biblioteca",
       "run": "Volver a ingerir",
@@ -364,7 +363,6 @@
     "yesterday": "Ayer",
     "for": "para {{name}}",
     "noRequest": "sin solicitud",
-    "seeDetail": "ver el detalle",
     "before": "Antes: {{value}}",
     "after": "Después: {{value}}",
     "empty": "Nada para este filtro.",

@@ -1,16 +1,7 @@
 /* Generated once from docs/maquettes/simple/index.html: same rules, prefixed m-. */
 @layer components {
-  .m-scr.m-push,
-  .m-scr.m-pop,
   .m-scr.m-fade {
     animation: none;
-  }
-  .m-ghost {
-    background: var(--bg);
-    overflow: hidden;
-  }
-  .m-ghost > .m-scr {
-    box-shadow: none;
   }
   /* Groupes */
   .m-crn {
@@ -379,28 +370,6 @@
     stroke-width: 3;
     color: var(--ink-2);
   }
-  .m-hm8 {
-    display: grid;
-    grid-template-columns: 18px repeat(24, 1fr);
-    gap: 3px;
-    align-items: center;
-  }
-  .m-hm8 i {
-    aspect-ratio: 1;
-    background: var(--accent);
-    border-radius: 2px;
-  }
-  .m-hm8 small {
-    font-size: 11px;
-    color: var(--ink-3);
-  }
-  .m-bk8 {
-    display: inline-flex;
-    align-items: center;
-    gap: 4px;
-    margin: -4px 0 10px;
-    min-height: 40px;
-  }
   .m-bt.m-dng {
     background: oklch(0.55 0.19 25);
     color: #fff;
@@ -474,9 +443,6 @@
   .m-rp8 {
     border-left: 3px solid var(--accent);
   }
-  .m-rp8.m-wt {
-    border-left-color: var(--warn);
-  }
   .m-crd.m-cd8 .m-two {
     margin-top: 14px;
   }
@@ -492,23 +458,6 @@
   }
   .m-cd8 > *:not(.m-dith) {
     position: relative;
-  }
-  .m-vt8 {
-    margin-top: 12px;
-    font-size: 14px;
-    color: var(--ink-2);
-  }
-  .m-nt8 {
-    display: block;
-    width: 100%;
-    min-height: 130px;
-    border: 0;
-    background: none;
-    color: inherit;
-    font: inherit;
-    line-height: 1.6;
-    resize: vertical;
-    outline-offset: 6px;
   }
   .m-ntb {
     display: flex;
@@ -538,13 +487,6 @@
   }
   .m-lg8 .m-lgf p {
     font-size: 14px;
-  }
-  .m-tray8 p {
-    font-size: 14px;
-    color: var(--ink-2);
-  }
-  .m-tray8 .m-askb {
-    margin: 10px 0 0;
   }
   .m-lg8 .m-lgc {
     position: relative;
@@ -586,33 +528,6 @@
     font-size: 24px;
     letter-spacing: 0.12em;
   }
-  .m-mbar {
-    position: absolute;
-    inset: 0 0 auto;
-    height: 30px;
-    display: flex;
-    flex-direction: row-reverse;
-    gap: 14px;
-    align-items: center;
-    padding: 0 14px;
-    font-size: 13px;
-    border-bottom: 1px solid var(--line);
-  }
-  .m-mbar span:last-child {
-    margin-right: auto;
-    font-weight: 600;
-  }
-  .m-tray8 {
-    position: absolute;
-    top: 42px;
-    right: 14px;
-    width: min(340px, calc(100% - 28px));
-    border: 1px solid var(--line-2);
-    border-radius: 16px;
-    background: var(--bg);
-    padding: 14px;
-    box-shadow: 0 20px 60px oklch(0 0 0 / 0.35);
-  }
   .m-al8 {
     display: flex;
     align-items: center;
@@ -629,12 +544,6 @@
     height: 8px;
     background: var(--warn);
     flex: none;
-  }
-  .m-cmk .m-ms8 {
-    display: none;
-  }
-  .m-cmk.m-q8 .m-ms8:not([hidden]) {
-    display: flex;
   }
   .m-row .m-tx {
     overflow-wrap: anywhere;

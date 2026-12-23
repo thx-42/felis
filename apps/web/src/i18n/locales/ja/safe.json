@@ -39,7 +39,6 @@
     "filters": "保管庫のフィルター",
     "all": "すべて",
     "guard": "ガード",
-    "blocked": "最近ブロックされたもの",
     "blockedBadge_one": "{{count}} 件ブロック",
     "blockedBadge_other": "{{count}} 件ブロック",
     "add": "追加",

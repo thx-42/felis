@@ -62,8 +62,20 @@
     color: var(--ink-3);
   }
 
-  /* Sheets are native dialogs: the veil is their backdrop. */
-  /* The window of what is not a plain form: same frame as a sheet. */
+  /* A space being moved in the list. */
+  .m-spl {
+    position: relative;
+    touch-action: manipulation;
+  }
+  .m-spl.m-drag {
+    z-index: 1;
+    border-radius: 12px;
+    background: var(--hover);
+    cursor: grabbing;
+  }
+
+  /* Sheets are native dialogs: the veil is their backdrop. What is not a plain form
+     takes the same frame. */
   .m-dbox {
     border: 1px solid var(--line);
     border-radius: 20px;

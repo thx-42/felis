@@ -122,7 +122,6 @@
     "notFound": "找不到此产物，或它未与你共享。"
   },
   "bridge": {
-    "signIn": "登录 Felis 以保存此数据。",
     "failed": "保存失败。"
   },
   "design": {

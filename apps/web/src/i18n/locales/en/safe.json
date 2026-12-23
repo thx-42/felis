@@ -39,7 +39,6 @@
     "filters": "Vault filters",
     "all": "All",
     "guard": "Guard",
-    "blocked": "Recently blocked",
     "blockedBadge_one": "{{count}} block",
     "blockedBadge_other": "{{count}} blocks",
     "add": "Add",

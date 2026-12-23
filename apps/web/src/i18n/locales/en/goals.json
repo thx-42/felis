@@ -1,10 +1,7 @@
 {
   "goal": "Goal",
-  "objective": "Objective",
   "reachedWhen": "Reached when",
   "met": "Met",
-  "givenTo": "Given to",
-  "maxTurns": "Max turns",
   "turns": "{{used}}/{{max}} turns",
   "alone": "{{name}} alone",
   "launch": "Launch",

@@ -63,15 +63,6 @@
     "online_other": "{{count}} agents online",
     "newWhere": "Where to create the agent?"
   },
-  "profilePanel": {
-    "label": "Agent profile",
-    "noDescription": "No description yet.",
-    "model": "Model",
-    "workspace": "Workspace",
-    "memberSince": "Member since",
-    "open": "View profile",
-    "close": "Close the profile"
-  },
   "tabs": {
     "label": "Tabs",
     "settingsLabel": "Agent settings",
@@ -127,8 +118,7 @@
     "none": "No provider connected."
   },
   "activity": {
-    "title": "Right now",
-    "quiet": "All quiet"
+    "title": "Right now"
   },
   "scope": {
     "all": "All",

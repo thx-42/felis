@@ -1,9 +1,5 @@
 {
   "members": "メンバー",
-  "rail": {
-    "workspaces": "ワークスペース",
-    "messages": "プライベートメッセージ"
-  },
   "newWorkspace": {
     "title": "新しいワークスペース",
     "submit": "作成"
@@ -15,7 +11,6 @@
     "me": "マイページ"
   },
   "user": {
-    "editProfile": "プロフィールを編集",
     "settings": "設定"
   },
   "tabStrip": {
@@ -83,15 +78,6 @@
       "invisible": "オフライン表示"
     },
     "reviewing": "確認中"
-  },
-  "side": {
-    "label": "サイドパネル",
-    "sessions": "セッション",
-    "agents": "エージェント",
-    "showProfile": "エージェントのプロフィールを表示",
-    "hideProfile": "エージェントのプロフィールを隠す",
-    "showMembers": "ルームのメンバーを表示",
-    "hideMembers": "ルームのメンバーを隠す"
   },
   "dockerMissing": "このマシンでは Docker が見つからないか停止しています。起動するまで、エージェントのコンピューターと一部のプロジェクトは動きません。",
   "desktopIntegration": {

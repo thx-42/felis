@@ -35,8 +35,7 @@
   },
   "memberWhatsAppAgent": {
     "title": "在你的 WhatsApp 里放一个智能体",
-    "hint": "WhatsApp 正在测试智能体：你可以在它的设置中创建一个，felis 会让它回复。只属于你。",
-    "add": "添加"
+    "hint": "WhatsApp 正在测试智能体：你可以在它的设置中创建一个，felis 会让它回复。只属于你。"
   },
   "networks": {
     "telegram": {

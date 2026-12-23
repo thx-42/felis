@@ -1145,9 +1145,6 @@
     display: flex;
     flex-direction: column;
   }
-  .m-code-starterpick {
-    max-width: 100%;
-  }
   .m-code-gitbtn {
     display: inline-flex;
     align-items: center;

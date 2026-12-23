@@ -12,7 +12,6 @@
     "localeLabel": "Language",
     "timezoneLabel": "Time zone",
     "nameLabel": "Workspace name",
-    "createFailed": "Creation failed.",
     "photo": "Workspace photo"
   },
   "agent": {

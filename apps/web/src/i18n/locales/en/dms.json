@@ -13,10 +13,6 @@
   "unmute": "Unmute",
   "unread_one": "{{count}} unread message",
   "unread_other": "{{count}} unread messages",
-  "unreadStack": {
-    "label": "Unread private messages",
-    "agent": "{{name}} · unread messages"
-  },
   "page": {
     "title": "Private messages",
     "loadError": "The private messages could not be loaded.",
@@ -25,17 +21,6 @@
   "conversations": "Conversations",
   "openError": "The private message could not be opened.",
   "agentFallback": "Agent",
-  "space": {
-    "profile": "Profile",
-    "about": "About",
-    "model": "Model",
-    "workspace": "Workspace",
-    "screen": "View its screen",
-    "settings": "Agent settings",
-    "personal": "Personal",
-    "everywhere": "All of yours",
-    "agent": "Agent"
-  },
   "greeting": "Hello {{name}}",
   "toAnswer_one": "one answer to give",
   "toAnswer_other": "{{count}} answers to give",

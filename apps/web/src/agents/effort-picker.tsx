@@ -62,17 +62,6 @@ function useFields({ effort, effortMax, onChange }: EffortProps) {
   return effort === "auto" ? [level, cap] : [level];
 }
 
-/** How hard the model thinks: its default, a fixed level, or auto up to a cap. */
-export function EffortPicker(props: EffortProps) {
-  return (
-    <div className="grid gap-3 sm:grid-cols-2">
-      {useFields(props).map((field) => (
-        <Select key={field.label} {...field} />
-      ))}
-    </div>
-  );
-}
-
 /** The same choices, as lines of a settings page. */
 export function EffortRows(props: EffortProps) {
   return useFields(props).map((field) => (

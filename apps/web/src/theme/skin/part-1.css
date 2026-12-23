@@ -44,25 +44,6 @@
     display: block;
   }
   /* Autour de la maquette */
-  .m-seg {
-    display: flex;
-    padding: 3px;
-    border-radius: 11px;
-    background: var(--hover);
-  }
-  .m-seg :is(button, a) {
-    min-height: 38px;
-    padding: 0 15px;
-    border-radius: 9px;
-    font-weight: 500;
-    font-size: 15px;
-    color: var(--ink-2);
-  }
-  .m-seg .m-on {
-    background: var(--surface);
-    color: var(--ink);
-    box-shadow: 0 1px 3px rgb(0 0 0 / 0.14);
-  }
   .m-round {
     width: 44px;
     height: 44px;
@@ -81,26 +62,6 @@
     overflow: hidden;
     background: var(--bg);
     isolation: isolate;
-  }
-  .m-sb {
-    height: 50px;
-    flex: none;
-    display: flex;
-    justify-content: space-between;
-    align-items: end;
-    padding: 0 30px 6px;
-    font-weight: 600;
-    font-size: 15px;
-  }
-  .m-sb i {
-    width: 24px;
-    height: 12px;
-    border: 1.5px solid currentColor;
-    border-radius: 4px;
-    background:
-      linear-gradient(currentColor, currentColor) 1.5px / 70% 5.5px no-repeat
-      content-box;
-    padding: 1.5px 1px;
   }
   /* Écrans */
   .m-scr {
@@ -128,16 +89,10 @@
   .m-d .m-body {
     padding: 0 40px 40px;
   }
-  .m-push {
-    animation: m-push 0.34s var(--ease);
-  }
   @keyframes m-push {
     from {
       transform: translateX(100%);
     }
-  }
-  .m-pop {
-    animation: m-pop 0.3s var(--ease);
   }
   @keyframes m-pop {
     from {
@@ -145,8 +100,6 @@
       opacity: 0.5;
     }
   }
-  .m-d .m-push,
-  .m-d .m-pop,
   .m-fade {
     animation: m-fade 0.2s;
   }
@@ -278,11 +231,6 @@
     bottom: 0;
     box-shadow: 0 0 0 2.5px var(--bg);
   }
-  .m-cat-eyes {
-    transform-box: fill-box;
-    transform-origin: center;
-    animation: m-blink 5s infinite;
-  }
   @keyframes m-blink {
     0%,
     94%,
@@ -293,11 +241,6 @@
     96% {
       transform: scaleY(0.1);
     }
-  }
-  .m-pins {
-    display: grid;
-    grid-template-columns: repeat(3, 1fr);
-    padding: 22px 0 12px;
   }
   .m-pin {
     display: flex;
@@ -1003,63 +946,6 @@
     width: 27px;
     height: 27px;
   }
-  .m-week {
-    display: grid;
-    grid-template-columns: repeat(7, minmax(0, 1fr));
-    flex: 1;
-    border-top: 1px solid var(--line);
-  }
-  .m-week > div {
-    padding: 14px 8px;
-    border-left: 1px solid var(--line);
-    display: flex;
-    flex-direction: column;
-    gap: 8px;
-  }
-  .m-week > div:first-child {
-    border: 0;
-  }
-  .m-week h3 {
-    font-size: 14px;
-    font-weight: 500;
-    color: var(--ink-2);
-    letter-spacing: 0;
-    text-align: center;
-    padding-bottom: 8px;
-  }
-  .m-week h3 b {
-    display: grid;
-    place-items: center;
-    margin: 4px auto 0;
-    width: 38px;
-    height: 38px;
-    font-size: 20px;
-    font-weight: 600;
-    color: var(--ink);
-    border-radius: 50%;
-  }
-  .m-week .m-now b {
-    background: var(--mine);
-    color: #fff;
-  }
-  .m-week .m-e {
-    border-radius: 12px;
-    padding: 10px;
-    background: light-dark(
-      oklch(0.94 0.04 var(--h)),
-      oklch(0.27 0.045 var(--h))
-    );
-    font-size: 14px;
-    font-weight: 600;
-    line-height: 1.25;
-  }
-  .m-week .m-e small {
-    display: block;
-    font-weight: 400;
-    color: var(--ink-2);
-    margin-bottom: 3px;
-    font-size: 13px;
-  }
   .m-sw {
     width: 50px;
     height: 30px;
@@ -1216,15 +1102,6 @@
     -webkit-mask-size: auto 500px;
     mask-size: auto 500px;
   }
-  .m-wel .m-fam {
-    position: relative;
-    height: 230px;
-    width: 330px;
-    margin-bottom: 26px;
-  }
-  .m-wel .m-fam .m-av {
-    position: absolute;
-  }
   .m-wel h1 {
     font-size: 44px;
     letter-spacing: -0.04em;
@@ -1252,9 +1129,6 @@
   }
   .m-d:has(.m-wel) {
     display: block;
-  }
-  .m-fam .m-av {
-    animation: m-hop 0.7s var(--ease) backwards;
   }
   @keyframes m-hop {
     from {
@@ -1493,7 +1367,6 @@
   .m-read,
   .m-row .m-tx b span,
   .m-ev time,
-  .m-week .m-e small,
   .m-n,
   .m-did + .m-steps {
     font-family: var(--font-code);
@@ -1667,7 +1540,6 @@
   .m-ban .m-dith {
     --dh: 210px;
   }
-  .m-sb,
   .m-mast,
   .m-scr > .m-body {
     position: relative;

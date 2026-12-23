@@ -9,7 +9,6 @@
     "myCat": "Ich habe deine Katze selbst gestaltet."
   },
   "composer": {
-    "placeholder": "{{label}}…",
     "replyPlaceholder": "Oder antworte in eigenen Worten…",
     "explain": "Ablehnung begründen",
     "refusalPlaceholder": "Oder erkläre, warum du ablehnst…",
@@ -174,8 +173,6 @@
     "loading": "Nachrichten werden geladen…",
     "retry": "Erneut versuchen",
     "messagesLabel": "Nachrichten von {{title}}",
-    "members": "Mitglieder",
-    "closeMembers": "Mitglieder schließen",
     "info": "Über {{name}}"
   },
   "markdown": {
@@ -396,9 +393,6 @@
     },
     "demo": {
       "you": "Du",
-      "time": "18:25",
-      "room": "allgemein",
-      "workspace": "Studio Mond",
       "group": "Produkt",
       "todo": "Zu erledigen",
       "doing": "In Arbeit",
@@ -468,7 +462,6 @@
     "confirmSummary": "Die neuen Nachrichten verdichten und dabei die bisherigen Zusammenfassungen behalten? Der Verlauf bleibt sichtbar. Diese Aktion verbraucht Tokens.",
     "recap": "Zusammenfassung",
     "none": "Keine Unterhaltung.",
-    "all": "Alle in der Bibliothek ansehen",
     "age": {
       "today": "Heute",
       "week": "Diese Woche",
@@ -488,7 +481,6 @@
     "allTitle": "Alle Unterhaltungen",
     "allText": "Hier und aus deinen Messengern",
     "everyone": "Die aller Agenten ansehen",
-    "untitled": "Diese Unterhaltung",
     "unread": "Ungelesen",
     "allOf": "Alle",
     "startedOn": "Die Unterhaltung begann dort. Du kannst hier weitermachen."
@@ -577,7 +569,6 @@
     "mainHint": "Sein Gesicht bleibt unten in der Mitte des Telefons.",
     "settings": "Einstellungen von {{name}}",
     "room": "Raum einstellen",
-    "roomHint": "Name, Zugriff, Personen, Hauptagent",
-    "inRoom": "In diesem Raum"
+    "roomHint": "Name, Zugriff, Personen, Hauptagent"
   }
 }

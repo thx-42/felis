@@ -1,6 +1,5 @@
 {
   "appearance": {
-    "title": "Apariencia",
     "theme": {
       "system": "Sistema",
       "light": "Claro",
@@ -46,7 +45,6 @@
     "mainAgentHow": "El botón central del teléfono abre el chat con él."
   },
   "cat": {
-    "title": "Mi gato",
     "hint": "Tu gato se muestra en todos los lugares donde apareces.",
     "photoHint": "En su lugar se muestra tu foto: elimínala en «Perfil» para mostrar tu gato."
   },
@@ -91,7 +89,6 @@
     "done": "Hecho: tu cuenta está vinculada a esta persona."
   },
   "security": {
-    "title": "Seguridad",
     "signOut": "Cerrar sesión",
     "signOutFailed": "No se pudo cerrar sesión.",
     "passkeys": {
@@ -105,9 +102,6 @@
       "add": "Añadir una passkey",
       "hint": "Opcional: una passkey confirma tu inicio de sesión después de la contraseña.",
       "cardHint": "Opcional, después de la contraseña",
-      "count_one": "{{count}} passkey",
-      "count_many": "{{count}} passkeys",
-      "count_other": "{{count}} passkeys",
       "addShort": "Añadir"
     },
     "sessions": {
@@ -124,7 +118,6 @@
     "current": "Contraseña actual",
     "changed": "Contraseña cambiada. Se han cerrado las demás sesiones.",
     "change": "Cambiar contraseña",
-    "accountLoadFailed": "No se pudo cargar el estado de la cuenta.",
     "changeFailed": "No se pudo cambiar la contraseña.",
     "active": "Activo",
     "changeShort": "Cambiar"
@@ -220,11 +213,7 @@
     "manage": "Gestionar"
   },
   "providersPage": {
-    "add": "+ Añadir",
-    "empty": "Aún no hay cuentas: añade una clave o una suscripción para empezar.",
-    "cap": "Límite",
-    "usage": "Este mes",
-    "models": "Modelos"
+    "empty": "Aún no hay cuentas: añade una clave o una suscripción para empezar."
   },
   "quotaBar": {
     "session": "Sesión de 5 horas",
@@ -352,13 +341,6 @@
       "disk": "Disco",
       "vmHours": "Horas de VM este mes"
     },
-    "columns": {
-      "project": "Proyecto",
-      "machine": "Máquina",
-      "size": "Tamaño",
-      "state": "Estado",
-      "resources": "Recursos"
-    },
     "limits": {
       "title": "Límites",
       "edit": "Editar",
@@ -387,7 +369,6 @@
       "keyRef": "Referencia de la clave en la bóveda",
       "keyNote": "La clave privada se queda en la bóveda.",
       "connect": "Conectar",
-      "connecting": "Conectando…",
       "back": "Atrás",
       "confirm": "Es la correcta, añádela",
       "stepSsh": "Conexión SSH",
@@ -624,10 +605,6 @@
     }
   },
   "providerUsage": {
-    "cap": "{{value}} tokens / mes",
-    "used": "{{tokens}} tokens",
-    "usedCost": "{{tokens}} · ≈ {{cost}}",
-    "edit": "Límite",
     "capField": "Límite (tokens por mes)",
     "inputPrice": "Entrada ($ por millón de tokens)",
     "outputPrice": "Salida ($ por millón de tokens)",
@@ -638,7 +615,6 @@
     "monthlyPrice": "Precio por mes ($)"
   },
   "vm": {
-    "title": "Máquinas",
     "add": "Añadir una cuenta",
     "empty": "Sin cuenta de proveedor: añade Hetzner Cloud, DigitalOcean o boat.dev para alquilar máquinas.",
     "delete": "Eliminar",
@@ -709,7 +685,6 @@
     "withdraw": "Quitar"
   },
   "webSearch": {
-    "title": "Búsqueda web",
     "add": "Añadir una clave",
     "intro": "Los agentes buscan en internet y leen páginas sin ordenador. Prueban estos servicios en orden: si uno llega a su límite, pasan al siguiente.",
     "delete": "Eliminar",

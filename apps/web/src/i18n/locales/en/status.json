@@ -8,11 +8,6 @@
       "warnings_many": "{{count}} things to watch",
       "warnings_other": "{{count}} things to watch"
     },
-    "popoverLabel": "Problems",
-    "close": "Close",
-    "viewAll": "See the whole status",
-    "see": "View",
-    "ask": "Ask {{name}}",
     "one": "{{name}} has a problem"
   },
   "page": {

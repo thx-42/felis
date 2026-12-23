@@ -14,10 +14,7 @@
     "retired": "Supprimé"
   },
   "createMenu": {
-    "label": "Créer",
-    "room": "Nouveau salon",
-    "agent": "Nouvel agent",
-    "category": "Nouvelle catégorie de salon"
+    "agent": "Nouvel agent"
   },
   "form": {
     "cancel": "Annuler",
@@ -142,7 +139,6 @@
       "assignees": {
         "title": "Confié à",
         "teamHint": "le chef répartit le travail",
-        "team": "équipe",
         "others": "{{count}} autres"
       },
       "description": {
@@ -586,7 +582,6 @@
         "rename": "Renommer la fiche",
         "save": "Enregistrer",
         "cancel": "Annuler",
-        "read": "Ce qui a été lu dans le fichier",
         "other": "Autres",
         "due": "Avant le {{date}}",
         "showText": "Voir le texte lu",
@@ -609,7 +604,6 @@
           "readBy": "Lu par",
           "method": "Lu depuis"
         },
-        "readAgain": "Relire le fichier",
         "readAgainHint": "L’agent relit le fichier et réécrit ce qu’il en a noté.",
         "tabs": {
           "label": "Parties de la fiche",
@@ -706,7 +700,6 @@
         "invalid": "Vérifie le nom et la description avant d’enregistrer.",
         "deleteConfirm": "Supprimer le savoir-faire « {{name}} » ?"
       },
-      "use": "Quand s’en servir",
       "restoreIt": "Restaurer"
     },
     "knowledge": {
@@ -742,7 +735,6 @@
         "value": "Adresses, téléphones…"
       },
       "question": "{{party}} : {{relation}} de {{name}} ?",
-      "no": "Non",
       "deadline": "{{title}} · avant le {{date}}",
       "conflict": {
         "phone": "Deux téléphones différents pour {{name}}",
@@ -755,7 +747,6 @@
       "previous": "Éléments précédents",
       "next": "Éléments suivants",
       "noticed": "Remarqué dans tes fichiers",
-      "search": "Chercher sur la carte",
       "searchHint": "Une personne, une adresse, un fichier…",
       "rebuild": "Recalculer",
       "rebuildHint": "felis relit tout et refait les liens entre fichiers, personnes et lieux.",

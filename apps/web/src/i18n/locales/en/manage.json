@@ -27,7 +27,6 @@
     "timezone": "Time zone",
     "nameless": "The workspace needs a name.",
     "noPhoto": "Choose a photo, or another icon.",
-    "identity": "Workspace",
     "ingest": {
       "title": "Library",
       "run": "Run the ingestion again",
@@ -360,7 +359,6 @@
     "yesterday": "Yesterday",
     "for": "for {{name}}",
     "noRequest": "no request",
-    "seeDetail": "see details",
     "before": "Before: {{value}}",
     "after": "After: {{value}}",
     "empty": "Nothing for this filter.",

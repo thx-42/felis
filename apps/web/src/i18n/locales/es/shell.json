@@ -1,9 +1,5 @@
 {
   "members": "Miembros",
-  "rail": {
-    "workspaces": "Espacios de trabajo",
-    "messages": "Mensajes privados"
-  },
   "newWorkspace": {
     "title": "Nuevo espacio de trabajo",
     "submit": "Crear"
@@ -15,7 +11,6 @@
     "me": "Yo"
   },
   "user": {
-    "editProfile": "Editar mi perfil",
     "settings": "Ajustes"
   },
   "tabStrip": {
@@ -83,15 +78,6 @@
       "invisible": "Invisible"
     },
     "reviewing": "Revisando"
-  },
-  "side": {
-    "label": "Panel",
-    "sessions": "Sesiones",
-    "agents": "Agentes",
-    "showProfile": "Mostrar el perfil del agente",
-    "hideProfile": "Ocultar el perfil del agente",
-    "showMembers": "Mostrar los miembros de la sala",
-    "hideMembers": "Ocultar los miembros de la sala"
   },
   "dockerMissing": "Docker no está instalado o no está en marcha en esta máquina: los computers de los agentes y algunos proyectos no funcionarán hasta que se inicie.",
   "desktopIntegration": {

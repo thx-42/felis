@@ -1,9 +1,5 @@
 {
   "members": "Members",
-  "rail": {
-    "workspaces": "Workspaces",
-    "messages": "Private messages"
-  },
   "newWorkspace": {
     "title": "New workspace",
     "submit": "Create"
@@ -15,7 +11,6 @@
     "me": "Me"
   },
   "user": {
-    "editProfile": "Edit my profile",
     "settings": "Settings"
   },
   "tabStrip": {
@@ -83,15 +78,6 @@
       "invisible": "Invisible"
     },
     "reviewing": "Reviewing"
-  },
-  "side": {
-    "label": "Side panel",
-    "sessions": "Sessions",
-    "agents": "Agents",
-    "showProfile": "Show agent profile",
-    "hideProfile": "Hide agent profile",
-    "showMembers": "Show room members",
-    "hideMembers": "Hide room members"
   },
   "dockerMissing": "Docker is missing or not running on this machine: the agents' computers and some projects will not work until it is started.",
   "desktopIntegration": {

@@ -122,7 +122,6 @@
     "notFound": "This artifact cannot be found, or it is not shared with you."
   },
   "bridge": {
-    "signIn": "Sign in to Felis to save this data.",
     "failed": "Saving failed."
   },
   "design": {

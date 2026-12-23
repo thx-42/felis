@@ -13,10 +13,6 @@
   "unmute": "取消静音",
   "unread_one": "{{count}} 条未读消息",
   "unread_other": "{{count}} 条未读消息",
-  "unreadStack": {
-    "label": "未读私信",
-    "agent": "{{name}} · 未读消息"
-  },
   "page": {
     "title": "私信",
     "loadError": "无法加载私信。",
@@ -25,17 +21,6 @@
   "conversations": "对话",
   "openError": "无法打开该私信。",
   "agentFallback": "智能体",
-  "space": {
-    "profile": "资料",
-    "about": "关于",
-    "model": "模型",
-    "workspace": "工作区",
-    "screen": "查看其屏幕",
-    "settings": "智能体设置",
-    "personal": "个人",
-    "everywhere": "你的全部",
-    "agent": "智能体"
-  },
   "greeting": "你好，{{name}}",
   "toAnswer_one": "有 1 件事等你答复",
   "toAnswer_other": "有 {{count}} 件事等你答复",

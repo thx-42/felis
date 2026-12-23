@@ -63,15 +63,6 @@
     "online_other": "{{count}} agents en ligne",
     "newWhere": "Où créer l’agent ?"
   },
-  "profilePanel": {
-    "label": "Profil de l’agent",
-    "noDescription": "Aucune description pour l’instant.",
-    "model": "Modèle",
-    "workspace": "Espace de travail",
-    "memberSince": "Membre depuis",
-    "open": "Voir la fiche",
-    "close": "Fermer le profil"
-  },
   "tabs": {
     "label": "Onglets",
     "settingsLabel": "Paramètres de l’agent",
@@ -127,8 +118,7 @@
     "none": "Aucun fournisseur connecté."
   },
   "activity": {
-    "title": "En ce moment",
-    "quiet": "Tout est calme"
+    "title": "En ce moment"
   },
   "scope": {
     "all": "Tous",

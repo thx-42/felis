@@ -63,15 +63,6 @@
     "online_other": "{{count}} 个智能体在线",
     "newWhere": "在哪里创建智能体？"
   },
-  "profilePanel": {
-    "label": "智能体资料",
-    "noDescription": "暂无描述。",
-    "model": "模型",
-    "workspace": "工作区",
-    "memberSince": "加入时间",
-    "open": "查看资料",
-    "close": "关闭资料"
-  },
   "tabs": {
     "label": "标签页",
     "settingsLabel": "智能体设置",
@@ -127,8 +118,7 @@
     "none": "未连接提供商。"
   },
   "activity": {
-    "title": "当前动态",
-    "quiet": "暂无动态"
+    "title": "当前动态"
   },
   "scope": {
     "all": "全部",

@@ -62,7 +62,6 @@
     "keyboardLabel": "Type on the computer keyboard"
   },
   "computers": {
-    "title": "Computers",
     "add": "Add",
     "empty": "No computer yet.",
     "number": "Computer {{number}}",
@@ -109,9 +108,7 @@
   },
   "agent": {
     "legend": "Computers {{name}} may use",
-    "hint": "A ticked computer gives the agent its terminal, browser and screen. Without any, it has none of them.",
     "none": "{{name}} has no computer: no terminal, no browser, no screen.",
-    "some": "{{name}} may use: {{list}}.",
     "first": "Create a computer and give it to them",
     "own": "Its computer"
   }

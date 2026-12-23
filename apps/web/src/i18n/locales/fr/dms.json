@@ -14,10 +14,6 @@
   "unread_one": "{{count}} message non lu",
   "unread_many": "{{count}} messages non lus",
   "unread_other": "{{count}} messages non lus",
-  "unreadStack": {
-    "label": "Messages privés non lus",
-    "agent": "{{name}} · messages non lus"
-  },
   "page": {
     "title": "Messages privés",
     "loadError": "Les messages privés n’ont pas pu être chargés.",
@@ -26,17 +22,6 @@
   "conversations": "Conversations",
   "openError": "Le message privé n’a pas pu être ouvert.",
   "agentFallback": "Agent",
-  "space": {
-    "profile": "Profil",
-    "about": "À propos",
-    "model": "Modèle",
-    "workspace": "Espace de travail",
-    "screen": "Voir son écran",
-    "settings": "Réglages de l’agent",
-    "personal": "Personnel",
-    "everywhere": "Tous les tiens",
-    "agent": "Agent"
-  },
   "greeting": "Bonjour {{name}}",
   "toAnswer_one": "une réponse à donner",
   "toAnswer_other": "{{count}} réponses à donner",

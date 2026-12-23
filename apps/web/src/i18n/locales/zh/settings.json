@@ -1,6 +1,5 @@
 {
   "appearance": {
-    "title": "外观",
     "theme": {
       "system": "系统",
       "light": "浅色",
@@ -46,7 +45,6 @@
     "mainAgentHow": "手机中间的按钮会打开与它的对话。"
   },
   "cat": {
-    "title": "我的猫",
     "hint": "你的猫会显示在你出现的所有地方。",
     "photoHint": "当前显示的是你的照片：在“个人资料”中移除照片即可显示你的猫。"
   },
@@ -91,7 +89,6 @@
     "done": "完成：你的账户已与此人关联。"
   },
   "security": {
-    "title": "安全",
     "signOut": "退出登录",
     "signOutFailed": "退出登录失败。",
     "passkeys": {
@@ -105,8 +102,6 @@
       "add": "添加 passkey",
       "hint": "可选：输入密码后，用 passkey 确认登录。",
       "cardHint": "可选，在密码之后",
-      "count_one": "{{count}} 个 passkey",
-      "count_other": "{{count}} 个 passkey",
       "addShort": "添加"
     },
     "sessions": {
@@ -123,7 +118,6 @@
     "current": "当前密码",
     "changed": "密码已更改。其他会话已关闭。",
     "change": "更改密码",
-    "accountLoadFailed": "无法加载账户状态。",
     "changeFailed": "密码未更改。",
     "active": "已启用",
     "changeShort": "更改"
@@ -218,11 +212,7 @@
     "manage": "管理"
   },
   "providersPage": {
-    "add": "+ 添加",
-    "empty": "还没有账户：添加一个密钥或订阅即可开始。",
-    "cap": "上限",
-    "usage": "本月",
-    "models": "模型"
+    "empty": "还没有账户：添加一个密钥或订阅即可开始。"
   },
   "quotaBar": {
     "session": "5 小时会话",
@@ -349,13 +339,6 @@
       "disk": "磁盘",
       "vmHours": "本月 VM 小时数"
     },
-    "columns": {
-      "project": "项目",
-      "machine": "机器",
-      "size": "规格",
-      "state": "状态",
-      "resources": "资源"
-    },
     "limits": {
       "title": "限额",
       "edit": "编辑",
@@ -383,7 +366,6 @@
       "keyRef": "Vault 中的密钥引用",
       "keyNote": "私钥保存在 Vault 中。",
       "connect": "连接",
-      "connecting": "正在连接…",
       "back": "返回",
       "confirm": "确认无误，添加",
       "stepSsh": "SSH 连接",
@@ -619,10 +601,6 @@
     }
   },
   "providerUsage": {
-    "cap": "{{value}} tokens / 月",
-    "used": "{{tokens}} tokens",
-    "usedCost": "{{tokens}} · ≈ {{cost}}",
-    "edit": "上限",
     "capField": "上限（tokens / 月）",
     "inputPrice": "输入（美元 / 百万 tokens）",
     "outputPrice": "输出（美元 / 百万 tokens）",
@@ -633,7 +611,6 @@
     "monthlyPrice": "每月价格（$）"
   },
   "vm": {
-    "title": "机器",
     "add": "添加账户",
     "empty": "还没有服务商账户：添加 Hetzner Cloud、DigitalOcean 或 boat.dev 即可租用机器。",
     "delete": "删除",
@@ -704,7 +681,6 @@
     "withdraw": "移除"
   },
   "webSearch": {
-    "title": "网页搜索",
     "add": "添加密钥",
     "intro": "智能体无需电脑即可搜索网络和阅读网页。它们按顺序尝试这些服务：某个达到上限时，就换下一个。",
     "delete": "删除",

@@ -35,8 +35,7 @@
   },
   "memberWhatsAppAgent": {
     "title": "Un agente en tu WhatsApp",
-    "hint": "WhatsApp está probando los agentes: creas uno en sus ajustes y felis le hace responder. Solo para ti.",
-    "add": "Añadir"
+    "hint": "WhatsApp está probando los agentes: creas uno en sus ajustes y felis le hace responder. Solo para ti."
   },
   "networks": {
     "telegram": {

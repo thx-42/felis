@@ -13,10 +13,6 @@
   "unmute": "Activar sonido",
   "unread_one": "{{count}} mensaje sin leer",
   "unread_other": "{{count}} mensajes sin leer",
-  "unreadStack": {
-    "label": "Mensajes privados sin leer",
-    "agent": "{{name}} · mensajes sin leer"
-  },
   "page": {
     "title": "Mensajes privados",
     "loadError": "No se pudieron cargar los mensajes privados.",
@@ -25,17 +21,6 @@
   "conversations": "Conversaciones",
   "openError": "No se pudo abrir el mensaje privado.",
   "agentFallback": "Agente",
-  "space": {
-    "profile": "Perfil",
-    "about": "Acerca de",
-    "model": "Modelo",
-    "workspace": "Workspace",
-    "screen": "Ver su pantalla",
-    "settings": "Ajustes del agente",
-    "personal": "Personal",
-    "everywhere": "Todos los tuyos",
-    "agent": "Agente"
-  },
   "unread_many": "{{count}} mensajes sin leer",
   "greeting": "Hola, {{name}}",
   "toAnswer_one": "una respuesta pendiente",

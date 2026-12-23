@@ -9,7 +9,6 @@
     "myCat": "我自己设计了你的猫。"
   },
   "composer": {
-    "placeholder": "{{label}}…",
     "replyPlaceholder": "或用自己的话回答…",
     "explain": "说明拒绝原因",
     "refusalPlaceholder": "或说明你拒绝的理由…",
@@ -174,8 +173,6 @@
     "loading": "正在加载消息…",
     "retry": "重试",
     "messagesLabel": "来自 {{title}} 的消息",
-    "members": "成员",
-    "closeMembers": "关闭成员",
     "info": "查看 {{name}} 的资料"
   },
   "markdown": {
@@ -396,9 +393,6 @@
     },
     "demo": {
       "you": "你",
-      "time": "18:25",
-      "room": "综合",
-      "workspace": "月亮工作室",
       "group": "产品",
       "todo": "待办",
       "doing": "进行中",
@@ -468,7 +462,6 @@
     "confirmSummary": "保留此前的摘要并压缩新的交流？历史记录仍然可见。此操作会消耗令牌。",
     "recap": "摘要",
     "none": "没有对话。",
-    "all": "在资料库中查看全部",
     "age": {
       "today": "今天",
       "week": "本周",
@@ -488,7 +481,6 @@
     "allTitle": "所有对话",
     "allText": "这里以及来自你的通讯应用",
     "everyone": "查看所有代理的对话",
-    "untitled": "此对话",
     "unread": "未读",
     "allOf": "全部",
     "startedOn": "此对话始于该应用，你可以在这里继续。"
@@ -577,7 +569,6 @@
     "mainHint": "它的头像始终位于手机底部中央。",
     "settings": "{{name}} 的设置",
     "room": "房间设置",
-    "roomHint": "名称、权限、成员、主要智能体",
-    "inRoom": "房间成员"
+    "roomHint": "名称、权限、成员、主要智能体"
   }
 }

@@ -14,10 +14,7 @@
     "retired": "Eliminado"
   },
   "createMenu": {
-    "label": "Crear",
-    "room": "Nueva sala",
-    "agent": "Nuevo agente",
-    "category": "Nueva categoría de sala"
+    "agent": "Nuevo agente"
   },
   "form": {
     "cancel": "Cancelar",
@@ -142,7 +139,6 @@
       "assignees": {
         "title": "Asignado a",
         "teamHint": "el jefe reparte el trabajo",
-        "team": "equipo",
         "others": "{{count}} más"
       },
       "description": {
@@ -588,7 +584,6 @@
         "rename": "Renombrar la ficha",
         "save": "Guardar",
         "cancel": "Cancelar",
-        "read": "Lo que se leyó en el archivo",
         "other": "Otros",
         "due": "Antes del {{date}}",
         "showText": "Ver el texto leído",
@@ -611,7 +606,6 @@
           "readBy": "Leído por",
           "method": "Leído desde"
         },
-        "readAgain": "Volver a leer el archivo",
         "readAgainHint": "El agente vuelve a leer el archivo y reescribe lo que anotó.",
         "tabs": {
           "label": "Partes de la ficha",
@@ -710,7 +704,6 @@
         "invalid": "Revisa el nombre y la descripción antes de guardar.",
         "deleteConfirm": "¿Eliminar la skill «{{name}}»?"
       },
-      "use": "Cuándo usarla",
       "restoreIt": "Restaurar"
     },
     "knowledge": {
@@ -746,7 +739,6 @@
         "value": "Direcciones, teléfonos…"
       },
       "question": "{{party}}: ¿{{relation}} de {{name}}?",
-      "no": "No",
       "deadline": "{{title}} · antes del {{date}}",
       "conflict": {
         "phone": "Dos teléfonos distintos para {{name}}",
@@ -759,7 +751,6 @@
       "previous": "Elementos anteriores",
       "next": "Elementos siguientes",
       "noticed": "Visto en tus archivos",
-      "search": "Buscar en el mapa",
       "searchHint": "Una persona, una dirección, un archivo…",
       "rebuild": "Recalcular",
       "rebuildHint": "felis lo relee todo y rehace los enlaces entre archivos, personas y lugares.",

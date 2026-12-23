@@ -10,58 +10,6 @@ import { LineIcon } from "../ui/line-icon.tsx";
 /** Rows of a settings page, one under the other in one frame. */
 export const cardGrid = "m-box";
 
-/** A frame of a settings page; a button when it opens something. */
-export function SetCard({
-  onOpen,
-  label,
-  className,
-  children,
-}: {
-  /** Makes the whole card a button. */
-  onOpen?: (() => void) | undefined;
-  label?: string | undefined;
-  className?: string | undefined;
-  children: ReactNode;
-}) {
-  const shell = cn("m-pan m-stp", className);
-  return onOpen ? (
-    <button type="button" aria-label={label} onClick={onOpen} className={shell}>
-      {children}
-    </button>
-  ) : (
-    <div className={shell}>{children}</div>
-  );
-}
-
-/** The top of a card: its face, its name and a line under it, then what sits at the right. */
-export function CardTop({
-  face,
-  title,
-  subtitle,
-  aside,
-}: {
-  face: ReactNode;
-  title: ReactNode;
-  subtitle?: ReactNode;
-  aside?: ReactNode;
-}) {
-  return (
-    <span className="m-row">
-      {face}
-      <span className="m-tx">
-        {title}
-        {subtitle ? <p>{subtitle}</p> : null}
-      </span>
-      {aside}
-    </span>
-  );
-}
-
-/** The foot of a card: state, people, figures. */
-export function CardFoot({ children }: { children: ReactNode }) {
-  return <span className="m-stf">{children}</span>;
-}
-
 /** A line that adds something. */
 export function AddTile({
   face,

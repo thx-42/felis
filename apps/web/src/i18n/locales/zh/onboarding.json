@@ -12,7 +12,6 @@
     "localeLabel": "语言",
     "timezoneLabel": "时区",
     "nameLabel": "工作区名称",
-    "createFailed": "创建失败。",
     "photo": "工作区照片"
   },
   "agent": {

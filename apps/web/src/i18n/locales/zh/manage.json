@@ -27,7 +27,6 @@
     "timezone": "时区",
     "nameless": "工作区需要一个名称。",
     "noPhoto": "请选择一张照片或其他图标。",
-    "identity": "工作区",
     "ingest": {
       "title": "资料库",
       "run": "重新导入",
@@ -358,7 +357,6 @@
     "yesterday": "昨天",
     "for": "为 {{name}}",
     "noRequest": "无请求",
-    "seeDetail": "查看详情",
     "before": "之前：{{value}}",
     "after": "之后：{{value}}",
     "empty": "此筛选条件下没有内容。",

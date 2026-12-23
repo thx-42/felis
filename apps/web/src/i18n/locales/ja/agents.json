@@ -63,15 +63,6 @@
     "online_other": "{{count}} エージェントがオンライン",
     "newWhere": "どこにエージェントを作りますか？"
   },
-  "profilePanel": {
-    "label": "エージェントプロフィール",
-    "noDescription": "説明はまだありません。",
-    "model": "モデル",
-    "workspace": "ワークスペース",
-    "memberSince": "参加日",
-    "open": "プロフィールを表示",
-    "close": "プロフィールを閉じる"
-  },
   "tabs": {
     "label": "タブ",
     "settingsLabel": "エージェント設定",
@@ -127,8 +118,7 @@
     "none": "接続されているプロバイダーはありません。"
   },
   "activity": {
-    "title": "現在の状況",
-    "quiet": "静かです"
+    "title": "現在の状況"
   },
   "scope": {
     "all": "すべて",

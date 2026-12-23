@@ -9,7 +9,6 @@
     "myCat": "He compuesto tu gato yo mismo."
   },
   "composer": {
-    "placeholder": "{{label}}…",
     "replyPlaceholder": "O responde con tus propias palabras…",
     "explain": "Explicar mi rechazo",
     "refusalPlaceholder": "O explica por qué te niegas…",
@@ -176,8 +175,6 @@
     "loading": "Cargando mensajes…",
     "retry": "Inténtalo de nuevo",
     "messagesLabel": "Mensajes de {{title}}",
-    "members": "Miembros",
-    "closeMembers": "Cerrar miembros",
     "info": "Ver la ficha de {{name}}"
   },
   "markdown": {
@@ -400,9 +397,6 @@
     },
     "demo": {
       "you": "Tú",
-      "time": "18:25",
-      "room": "general",
-      "workspace": "Estudio Luna",
       "group": "Producto",
       "todo": "Por hacer",
       "doing": "En curso",
@@ -472,7 +466,6 @@
     "confirmSummary": "¿Condensar los nuevos intercambios conservando los resúmenes anteriores? El historial sigue visible. Esta operación consume tokens.",
     "recap": "Resumen",
     "none": "Ninguna conversación.",
-    "all": "Ver todas en la Biblioteca",
     "age": {
       "today": "Hoy",
       "week": "Esta semana",
@@ -492,7 +485,6 @@
     "allTitle": "Todas las conversaciones",
     "allText": "Aquí y desde tus mensajerías",
     "everyone": "Ver las de todos los agentes",
-    "untitled": "Esta conversación",
     "unread": "Sin leer",
     "allOf": "Todas",
     "startedOn": "La conversación empezó allí. Puedes seguir aquí."
@@ -581,7 +573,6 @@
     "mainHint": "Su cara queda en el centro, abajo en el teléfono.",
     "settings": "Ajustes de {{name}}",
     "room": "Ajustar la sala",
-    "roomHint": "Nombre, acceso, personas, agente principal",
-    "inRoom": "En esta sala"
+    "roomHint": "Nombre, acceso, personas, agente principal"
   }
 }

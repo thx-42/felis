@@ -9,7 +9,6 @@
     "myCat": "I dressed your cat myself."
   },
   "composer": {
-    "placeholder": "{{label}}…",
     "replyPlaceholder": "Or answer in your own words…",
     "explain": "Explain my refusal",
     "refusalPlaceholder": "Or explain why you refuse…",
@@ -174,8 +173,6 @@
     "loading": "Loading messages…",
     "retry": "Try again",
     "messagesLabel": "Messages from {{title}}",
-    "members": "Members",
-    "closeMembers": "Close members",
     "info": "About {{name}}"
   },
   "markdown": {
@@ -396,9 +393,6 @@
     },
     "demo": {
       "you": "You",
-      "time": "6:25 PM",
-      "room": "general",
-      "workspace": "Moon Studio",
       "group": "Product",
       "todo": "To do",
       "doing": "In progress",
@@ -468,7 +462,6 @@
     "confirmSummary": "Condense the new exchanges while keeping previous summaries? The history stays visible. This operation uses tokens.",
     "recap": "Summary",
     "none": "No conversation.",
-    "all": "See all in the Library",
     "age": {
       "today": "Today",
       "week": "This week",
@@ -488,7 +481,6 @@
     "allTitle": "All the conversations",
     "allText": "Here, and from your messaging apps",
     "everyone": "See those of all the agents",
-    "untitled": "This conversation",
     "unread": "Unread",
     "allOf": "All",
     "startedOn": "This conversation started there. You can go on here."
@@ -577,7 +569,6 @@
     "mainHint": "Its face stays in the middle, at the bottom of the phone.",
     "settings": "{{name}}’s settings",
     "room": "Room settings",
-    "roomHint": "Name, access, people, main agent",
-    "inRoom": "In this room"
+    "roomHint": "Name, access, people, main agent"
   }
 }

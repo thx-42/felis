@@ -27,7 +27,6 @@
     "timezone": "タイムゾーン",
     "nameless": "ワークスペースには名前が必要です。",
     "noPhoto": "写真か、ほかのアイコンを選んでください。",
-    "identity": "ワークスペース",
     "ingest": {
       "title": "ライブラリ",
       "run": "取り込みをやり直す",
@@ -358,7 +357,6 @@
     "yesterday": "昨日",
     "for": "{{name}} のために",
     "noRequest": "依頼なし",
-    "seeDetail": "詳細を見る",
     "before": "変更前：{{value}}",
     "after": "変更後：{{value}}",
     "empty": "このフィルターに一致するものはありません。",

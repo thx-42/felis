@@ -1,10 +1,7 @@
 {
   "goal": "Objectif",
-  "objective": "Objectif",
   "reachedWhen": "Atteint quand",
   "met": "Rempli",
-  "givenTo": "Confié à",
-  "maxTurns": "Tours au plus",
   "turns": "{{used}}/{{max}} tours",
   "alone": "{{name}} seul",
   "launch": "Lancer",

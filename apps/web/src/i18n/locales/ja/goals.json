@@ -1,10 +1,7 @@
 {
   "goal": "ゴール",
-  "objective": "目的",
   "reachedWhen": "達成の条件",
   "met": "満たしています",
-  "givenTo": "担当",
-  "maxTurns": "最大ターン数",
   "turns": "{{used}}/{{max}} ターン",
   "alone": "{{name}} のみ",
   "launch": "開始",

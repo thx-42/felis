@@ -8,11 +8,6 @@
       "warnings_many": "{{count}} 件に注意",
       "warnings_other": "{{count}} 件に注意"
     },
-    "popoverLabel": "問題",
-    "close": "閉じる",
-    "viewAll": "全体の状態を見る",
-    "see": "表示",
-    "ask": "{{name}}に聞く",
     "one": "{{name}}に問題があります"
   },
   "page": {

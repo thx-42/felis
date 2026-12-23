@@ -48,14 +48,6 @@ export function shiftCursor(view: View, cursor: Date, step: number): Date {
   return addDays(cursor, view === "week" ? step * 7 : step);
 }
 
-/** A day's single items, placed on the hours, and its series (D-134), shown above them. */
-export function splitSeries(items: readonly AgendaItem[]) {
-  return {
-    timed: items.filter((item) => item.count === 1),
-    series: items.filter((item) => item.count > 1),
-  };
-}
-
 /** What runs by itself: routines, heartbeats and runs, folded per day (D-134). */
 const automationKinds: ReadonlySet<AgendaItem["kind"]> = new Set([
   "routine",
