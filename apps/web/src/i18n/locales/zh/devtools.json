@@ -1,45 +1,40 @@
 {
   "title": "Devtools",
-  "close": "关闭 · Esc",
+  "close": "关闭",
   "window": "窗口",
-  "exportButton": "导出为文本",
+  "exportButton": "导出",
   "loading": "正在加载追踪…",
   "empty": "此会话没有已记录的条目。",
   "untraced": "{{agents}} 的模型调用未被记录（CLI 引擎）。",
   "tabs": {
     "history": "历史",
-    "live": "实时",
-    "liveCount": "实时 · {{count}}"
+    "live": "实时"
   },
   "live": {
-    "running": "进行中",
-    "phases": {
-      "waiting": "等待首个 token",
-      "thinking": "思考中",
-      "writing": "输出中",
-      "calling": "准备调用",
-      "tool": "工具运行中"
-    },
     "stop": "停止",
     "waiting": "正在等待首个 token…",
     "toolRunning": "{{tool}} 正在运行…",
     "writingArgs": "正在写入参数",
     "argsComplete": "已完成",
-    "follow": "自动跟随流末尾 · 向上滚动阅读时会暂停跟随",
-    "historyNote": "已完成的步骤会进入历史记录",
     "firstToken": "首个 token",
-    "speed": "速度",
     "tokensPerSecond": "tokens/s",
     "tokensOut": "输出 token",
     "step": "步骤",
-    "speedCaption": "每秒接收的 token",
     "modelInput": "发送给模型的内容",
     "windowUsage": "{{used}} / {{window}} tokens · {{percent}}",
     "openHistory": "在历史记录中打开",
     "empty": "此实例上没有正在运行的任务",
     "emptyHint": "一旦有代理调用模型，其流就会显示在这里。",
     "last": "上次请求：{{agent}} · 步骤 {{step}} · {{time}} · {{title}}",
-    "error": "实时流不可用。正在重新连接…"
+    "error": "实时流不可用。正在重新连接…",
+    "requestLine": "请求 {{index}}",
+    "phases": {
+      "waiting": "等待首个 token",
+      "thinking": "思考中",
+      "writing": "输出中",
+      "calling": "准备调用",
+      "tool": "工具运行中"
+    }
   },
   "categories": {
     "system": "系统",
@@ -93,80 +88,81 @@
     "authDenied": "操作被 authorize() 拒绝。",
     "toolError": "工具失败或被拒绝。",
     "error": "本轮报告了错误。",
-    "requestError": "模型调用失败：{{detail}}"
+    "requestError": "模型调用失败：{{detail}}",
+    "badge": "问题"
   },
   "timeline": {
-    "contextNow": "当前上下文",
-    "contextAt": "#{{index}} 时的上下文",
-    "windowLine": "{{tokens}} 窗口",
     "compactLine": "90% 自动总结",
-    "prev": "上一条",
-    "next": "下一条",
-    "present": "回到当前",
-    "position": "#{{index}} · {{time}}",
-    "columnTitle": "#{{index}} {{type}} · {{title}}",
+    "prev": "上一步",
+    "next": "下一步",
+    "present": "回到现在",
     "totals": {
       "entries_one": "{{entries}} 条记录",
       "entries_other": "{{entries}} 条记录",
       "requests_one": "{{requests}} 次请求",
       "requests_other": "{{requests}} 次请求",
-      "tokensSent": "共发送 {{tokens}} 个 token",
-      "duration": "耗时 {{duration}}"
-    }
+      "tokensSent": "共发送 {{tokens}} 个 token"
+    },
+    "now": "现在",
+    "step": "第 {{index}} 步，{{time}}",
+    "label": "窗口填充，逐步显示",
+    "stepLabel": "第 {{index}} 步，{{title}}"
   },
   "filters": {
-    "search": "筛选",
+    "search": "筛选步骤",
     "all": "全部",
-    "problems": "问题 · {{problems}}"
+    "problems": "问题 {{problems}}",
+    "requests": "请求",
+    "tools": "工具",
+    "auth": "授权",
+    "label": "筛选"
   },
   "list": {
-    "columns": {
-      "type": "类型",
-      "entry": "条目",
-      "source": "来源",
-      "tokens": "Token",
-      "context": "上下文",
-      "duration": "耗时",
-      "cascade": "瀑布图"
-    },
-    "number": "#",
     "empty": "此筛选没有条目",
-    "returnTo": "▲ 返回 #{{index}} · 之后的条目当时还不存在",
-    "select": "选择条目 #{{index}}"
+    "label": "步骤",
+    "turn": "第 {{turn}} 轮",
+    "start": "开始时"
   },
   "detail": {
     "tabs": {
       "content": "内容",
-      "context": "当时的上下文",
+      "context": "上下文",
       "raw": "原始"
     },
-    "time": "时间",
-    "tokens": "Token",
-    "inputOutput": "输入 → 输出",
-    "duration": "耗时",
-    "contextAfter": "之后的上下文",
     "empty": "此条目没有内容。",
-    "content": "内容",
     "arguments": "参数",
     "decision": "决定",
     "data": "数据",
-    "composition": "发送给模型的内容 · {{tokens}} 个 token，其中 {{cached}} 个来自缓存",
+    "composition": "组成",
     "thinkNote": "推理不会返回给模型：它不计入窗口。",
-    "alive_one": "当时窗口内 · {{pieces}} 个片段，按发送顺序",
-    "alive_other": "当时窗口内 · {{pieces}} 个片段，按发送顺序",
-    "aliveEmpty": "当时窗口内没有内容。"
+    "aliveEmpty": "当时窗口内没有内容。",
+    "tabsLabel": "详情标签",
+    "position": "{{type}} {{index}}/{{total}}，{{time}}",
+    "copy": "复制",
+    "copied": "已复制",
+    "cached": "缓存",
+    "sent": "已发送",
+    "cachedShare": "已缓存",
+    "written": "已写入",
+    "sentToModel": "发送给模型的内容",
+    "pieces_one": "{{count}} 个片段，按发送顺序",
+    "pieces_other": "{{count}} 个片段，按发送顺序",
+    "cellTitle": "{{title}}，{{tokens}} 个 token",
+    "windowFill": "窗口已填充 {{percent}}%",
+    "ofWindow": "{{used}} / {{window}}",
+    "atStep": "，第 {{index}} 步",
+    "cellHint": "每个方块约 {{tokens}} 个 token。点击打开该片段。"
   },
   "export": {
-    "title": "导出对话",
+    "title": "导出",
     "text": "文本",
     "json": "JSON",
     "all": "全部",
     "upTo": "到 #{{index}}",
-    "hint": "每条记录的完整内容。其中绝不含密钥：只有引用。",
+    "hint": "其中绝不会包含密钥，只有它们的名称。",
     "copy": "复制",
     "download": "下载 .{{format}}",
     "copied": "已复制到剪贴板",
-    "copyFailed": "剪贴板拒绝写入。请选中文本手动复制。",
     "downloaded": "已下载",
     "fileTitle": "felis devtools · export",
     "conversation": "对话：{{title}}（{{channel}}）",
@@ -181,6 +177,24 @@
     "context": "ctx {{tokens}} ({{percent}})",
     "prefixHash": "前缀 {{hash}}",
     "contextInSystem": "包含在 SYSTEM 中的子块，不会重复发送",
-    "contextInMessages": "包含在 <felis-context> 中的子块，只计算一次"
+    "contextInMessages": "包含在 <felis-context> 中的子块，只计算一次",
+    "content": "内容",
+    "format": "格式"
+  },
+  "back": "返回",
+  "entryTypes": {
+    "SYSTEM": "系统",
+    "TOOLS": "工具",
+    "CONTEXT": "上下文",
+    "USER": "消息",
+    "AGENT": "智能体",
+    "REQUEST": "请求",
+    "THINK": "思考",
+    "RESPONSE": "回复",
+    "CALL": "调用",
+    "AUTH": "授权",
+    "RESULT": "结果",
+    "IMAGE": "图像",
+    "ERROR": "错误"
   }
 }

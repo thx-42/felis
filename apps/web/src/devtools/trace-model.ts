@@ -8,35 +8,38 @@ import {
 
 export const compactAt = 0.9;
 export const largeResultTokens = 8000;
+export const durationScaleMs = 4800;
 
-export const categoryColors: Record<ContextCategory, string> = {
-  system: "var(--c-system)",
-  tools: "var(--c-tools)",
-  context: "var(--c-context)",
-  messages: "var(--c-messages)",
-  results: "var(--c-results)",
-  images: "var(--c-images)",
+/** Hue per context category, as the mockup paints them. */
+export const categoryHues: Record<ContextCategory, number> = {
+  system: 275,
+  tools: 200,
+  context: 305,
+  messages: 140,
+  results: 50,
+  images: 345,
 };
 
-export const typeColors: Record<DevtoolsEntryType, string> = {
-  SYSTEM: "var(--c-system)",
-  TOOLS: "var(--c-tools)",
-  CONTEXT: "var(--c-context)",
-  USER: "var(--c-messages)",
-  AGENT: "var(--c-agent)",
-  REQUEST: "var(--ink)",
-  THINK: "var(--ink-3)",
-  RESPONSE: "var(--c-response)",
-  CALL: "var(--c-call)",
-  AUTH: "var(--ok)",
-  RESULT: "var(--c-results)",
-  IMAGE: "var(--c-images)",
-  ERROR: "var(--danger)",
+/** Hue per entry type; a denied accord is red like an error. */
+export const typeHues: Record<DevtoolsEntryType, number> = {
+  SYSTEM: 275,
+  TOOLS: 200,
+  CONTEXT: 305,
+  USER: 140,
+  AGENT: 140,
+  REQUEST: 255,
+  THINK: 0,
+  RESPONSE: 140,
+  CALL: 200,
+  AUTH: 75,
+  RESULT: 50,
+  IMAGE: 345,
+  ERROR: 25,
 };
 
-export function entryColor(entry: DevtoolsEntry): string {
-  if (entry.type === "AUTH" && entry.verdict === "deny") return "var(--danger)";
-  return typeColors[entry.type];
+export function entryHue(entry: DevtoolsEntry): number {
+  if (entry.type === "AUTH" && entry.verdict === "deny") return 25;
+  return typeHues[entry.type];
 }
 
 export type FullComposition = Record<ContextCategory, number>;
@@ -242,38 +245,6 @@ export function buildTrace(
     durationMs: Math.max(0, endedAt - startedAt),
     problemCount: points.filter((point) => point.issues.length > 0).length,
   };
-}
-
-export function stackedAreas(
-  points: readonly TracePoint[],
-  windowTokens: number,
-) {
-  const n = points.length;
-  if (n === 0) return [];
-  const scale = Math.max(windowTokens, 1);
-  const y = (value: number) => 100 - (value / scale) * 100;
-  let bottoms = points.map(() => 0);
-  const paths: { category: ContextCategory; d: string }[] = [];
-  for (const category of contextCategories) {
-    const tops = points.map(
-      (point, index) => (bottoms[index] ?? 0) + point.composition[category],
-    );
-    let d = "";
-    for (const [index, value] of tops.entries()) {
-      const x0 = (index / n) * 1000;
-      const x1 = ((index + 1) / n) * 1000;
-      d += `${index === 0 ? "M" : "L"}${x0},${y(value)}L${x1},${y(value)}`;
-    }
-    for (let index = n - 1; index >= 0; index -= 1) {
-      const x0 = (index / n) * 1000;
-      const x1 = ((index + 1) / n) * 1000;
-      const bottom = y(bottoms[index] ?? 0);
-      d += `L${x1},${bottom}L${x0},${bottom}`;
-    }
-    paths.push({ category, d: `${d}Z` });
-    bottoms = tops;
-  }
-  return paths;
 }
 
 export function severityOf(point: TracePoint): "warn" | "error" | undefined {

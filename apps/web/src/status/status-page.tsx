@@ -1,21 +1,62 @@
 import type { AgentSummary, HealthItem, HealthReport } from "@felis/shared";
-import { type CSSProperties, type ReactNode, useEffect, useState } from "react";
+import { Link } from "@tanstack/react-router";
+import { type ReactNode, useEffect, useState } from "react";
 import { useTranslation } from "react-i18next";
+import { Icon } from "../kit/icon.tsx";
+import { Page, PageHead } from "../kit/page.tsx";
 import { ApiError } from "../lib/api.ts";
-import { Button } from "../ui/button.tsx";
-import { toneColor, toneOf } from "./format.ts";
+import { SpacePage } from "../shell/space-page.tsx";
+import { LineIcon } from "../ui/line-icon.tsx";
+import { toneOf } from "./format.ts";
 import { useAskPersonal, useHealth, usePersonalAgent } from "./queries.ts";
-import { GroupColumns } from "./status-groups.tsx";
-import { Counts, Hero, StatusHeader } from "./status-summary.tsx";
-import "./status.css";
+import { StatusGroups } from "./status-groups.tsx";
+import { StatusSummary } from "./status-summary.tsx";
 
-function PageMessage({ children }: { children: ReactNode }) {
+const refreshIcon = "M20 11a8 8 0 1 0-2 6M20 5v6h-6";
+
+function StatePage({ children }: { children: ReactNode }) {
   return (
-    <div className="relative flex min-h-full flex-col">
-      <div className="mx-auto flex w-full max-w-[1120px] flex-col gap-4 px-4 py-4 md:px-10 md:py-10">
-        {children}
-      </div>
-    </div>
+    <Page hue={275}>
+      <div className="m-set m-stg m-sts">{children}</div>
+    </Page>
+  );
+}
+
+function RefreshButton({
+  refreshing,
+  onRefresh,
+}: {
+  refreshing: boolean;
+  onRefresh: () => void;
+}) {
+  const { t } = useTranslation("status");
+  return (
+    <button
+      type="button"
+      className="m-bt m-sm m-sts-refresh"
+      disabled={refreshing}
+      aria-label={t("page.refresh")}
+      title={t("page.refresh")}
+      onClick={onRefresh}
+    >
+      <LineIcon d={refreshIcon} className="size-4" />
+      <span className="m-sts-refresh-text">{t("page.refresh")}</span>
+    </button>
+  );
+}
+
+function BackLink({ workspaceId }: { workspaceId: string }) {
+  const { t } = useTranslation("status");
+  return (
+    <Link
+      to="/w/$workspaceId"
+      params={{ workspaceId }}
+      className="m-ws m-sts-back"
+      aria-label={t("page.back")}
+    >
+      <Icon name="back" />
+      {t("page.back")}
+    </Link>
   );
 }
 
@@ -47,41 +88,30 @@ function StatusReport({
   const { t } = useTranslation("status");
   const items = report.items;
   const tone = toneOf(items);
-  const count = (status: HealthItem["status"]) =>
-    items.filter((item) => item.status === status).length;
-  const title =
-    tone === "err"
-      ? t("alert.summary.errors", { count: count("err") })
-      : tone === "warn"
-        ? t("alert.summary.warnings", { count: count("warn") })
-        : t("page.allGood");
   return (
-    <div className="relative flex min-h-full flex-col">
-      <div
-        aria-hidden="true"
-        className="fade fade-down long o-25"
-        style={{ "--fade": toneColor(tone) } as CSSProperties}
-      />
-      <div className="relative z-[1] mx-auto flex w-full max-w-[1120px] flex-col gap-5 px-4 py-4 pb-[60px] md:gap-[26px] md:px-10 md:py-10 md:pb-20">
-        <StatusHeader
-          workspaceId={workspaceId}
-          refreshing={refreshing}
-          onRefresh={onRefresh}
+    <SpacePage workspaceId={workspaceId}>
+      <div className="m-set m-stg m-sts">
+        <BackLink workspaceId={workspaceId} />
+        <PageHead
+          title={t("page.title")}
+          action={
+            <RefreshButton refreshing={refreshing} onRefresh={onRefresh} />
+          }
         />
-        <Hero tone={tone} title={title} checkedAt={report.checkedAt} />
-        <Counts
-          items={items}
+        <StatusSummary
           tone={tone}
+          checkedAt={report.checkedAt}
+          items={items}
           agent={agent}
           asking={asking}
           onAsk={onAsk}
         />
         {askError === undefined ? null : (
-          <p role="alert" className="text-sm text-danger">
+          <p role="alert" className="m-err-text">
             {askError}
           </p>
         )}
-        <GroupColumns
+        <StatusGroups
           items={items}
           workspaceId={workspaceId}
           openId={openId}
@@ -90,9 +120,9 @@ function StatusReport({
           asking={asking}
           onAsk={onAskItem}
         />
-        <p className="text-[13px] text-ink-3">{t("page.footnote")}</p>
+        <p className="m-hint2 m-sts-foot">{t("page.footnote")}</p>
       </div>
-    </div>
+    </SpacePage>
   );
 }
 
@@ -119,36 +149,37 @@ export function StatusPage({
   }, [openId]);
   if (health.isPending) {
     return (
-      <PageMessage>
-        <p className="text-sm text-ink-3">{t("page.loading")}</p>
-      </PageMessage>
+      <StatePage>
+        <p className="m-hint2" style={{ textAlign: "left" }}>
+          {t("page.loading")}
+        </p>
+      </StatePage>
     );
   }
   if (health.isError) {
     return (
-      <PageMessage>
-        <p role="alert" className="text-sm text-danger">
+      <StatePage>
+        <p role="alert" className="m-err-text">
           {t("page.loadFailed")}
         </p>
-        <Button
-          variant="secondary"
-          size="sm"
-          className="self-start"
+        <button
+          type="button"
+          className="m-bt m-sm"
           onClick={() => void health.refetch()}
         >
           {t("page.refresh")}
-        </Button>
-      </PageMessage>
+        </button>
+      </StatePage>
     );
   }
   const report = health.data;
   if (report === null) {
     return (
-      <PageMessage>
-        <p role="alert" className="text-sm text-ink-2">
+      <StatePage>
+        <p role="alert" className="m-err-text">
           {t("page.noAccess")}
         </p>
-      </PageMessage>
+      </StatePage>
     );
   }
   const askFor = (bodyMd: string) => {

@@ -16,11 +16,11 @@
     "one": "{{name}} ne va pas bien"
   },
   "page": {
-    "title": "État de felis",
+    "title": "État",
     "back": "Retour",
     "refresh": "Tout revérifier",
     "verifiedAt": "Vérifié à {{time}}",
-    "allGood": "Tout fonctionne",
+    "allGood": "Tout va bien",
     "askWhy": "Demander à {{name}} pourquoi",
     "footnote": "Cette page marche même quand les modèles sont en panne. Tu vois ce que tu peux réparer : l’instance si tu l’administres, le reste si tu gères le workspace. Les messages d’erreur ne montrent jamais une clé ni un mot de passe.",
     "noAccess": "Tu ne peux pas voir l’état de felis : seuls les administrateurs y ont accès.",
@@ -66,7 +66,10 @@
     "watch": "À surveiller",
     "recent": "Erreurs récentes",
     "ask": "Demander à {{name}}",
-    "openSettings": "Ouvrir les réglages"
+    "openSettings": "Ouvrir les réglages",
+    "askText": "Il vérifie et explique.",
+    "askAction": "Demander",
+    "settings": "Réglages"
   },
   "facts": {
     "network": "Messagerie",

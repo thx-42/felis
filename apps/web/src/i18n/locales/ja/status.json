@@ -16,11 +16,11 @@
     "one": "{{name}}に問題があります"
   },
   "page": {
-    "title": "felis の状態",
+    "title": "状態",
     "back": "戻る",
     "refresh": "すべて再確認",
     "verifiedAt": "{{time}} に確認",
-    "allGood": "すべて正常です",
+    "allGood": "すべて順調です",
     "askWhy": "{{name}}に理由を聞く",
     "footnote": "このページはモデルが止まっていても動きます。直せるものだけ表示されます：インスタンスは管理者、それ以外はワークスペースの管理者向けです。エラーメッセージに鍵やパスワードは出ません。",
     "noAccess": "felis の状態を見る権限がありません：管理者だけが見られます。",
@@ -66,7 +66,10 @@
     "watch": "注意点",
     "recent": "最近のエラー",
     "ask": "{{name}}に聞く",
-    "openSettings": "設定を開く"
+    "openSettings": "設定を開く",
+    "askText": "確認して説明します。",
+    "askAction": "聞く",
+    "settings": "設定"
   },
   "facts": {
     "network": "メッセージアプリ",

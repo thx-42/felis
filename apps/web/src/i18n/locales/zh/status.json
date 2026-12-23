@@ -16,7 +16,7 @@
     "one": "{{name}} 出现问题"
   },
   "page": {
-    "title": "felis 状态",
+    "title": "状态",
     "back": "返回",
     "refresh": "重新检查全部",
     "verifiedAt": "检查于 {{time}}",
@@ -66,7 +66,10 @@
     "watch": "需要留意",
     "recent": "最近错误",
     "ask": "询问 {{name}}",
-    "openSettings": "打开设置"
+    "openSettings": "打开设置",
+    "askText": "它会检查并解释。",
+    "askAction": "询问",
+    "settings": "设置"
   },
   "facts": {
     "network": "消息应用",

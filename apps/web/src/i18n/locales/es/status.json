@@ -16,11 +16,11 @@
     "one": "{{name}} tiene un problema"
   },
   "page": {
-    "title": "Estado de felis",
+    "title": "Estado",
     "back": "Volver",
     "refresh": "Comprobar todo",
     "verifiedAt": "Comprobado a las {{time}}",
-    "allGood": "Todo funciona",
+    "allGood": "Todo va bien",
     "askWhy": "Preguntar a {{name}} por qué",
     "footnote": "Esta página funciona incluso cuando los modelos fallan. Ves lo que puedes arreglar: la instancia si la administras, el resto si gestionas el espacio de trabajo. Los mensajes de error nunca muestran una clave ni una contraseña.",
     "noAccess": "No puedes ver el estado de felis: solo los administradores tienen acceso.",
@@ -66,7 +66,10 @@
     "watch": "A vigilar",
     "recent": "Errores recientes",
     "ask": "Preguntar a {{name}}",
-    "openSettings": "Abrir los ajustes"
+    "openSettings": "Abrir los ajustes",
+    "askText": "Lo comprueba y lo explica.",
+    "askAction": "Preguntar",
+    "settings": "Ajustes"
   },
   "facts": {
     "network": "Mensajería",

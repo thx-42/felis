@@ -16,11 +16,11 @@
     "one": "Problem mit {{name}}"
   },
   "page": {
-    "title": "Felis-Zustand",
+    "title": "Status",
     "back": "Zurück",
     "refresh": "Alles neu prüfen",
     "verifiedAt": "Geprüft um {{time}}",
-    "allGood": "Alles funktioniert",
+    "allGood": "Alles in Ordnung",
     "askWhy": "{{name}} fragen, warum",
     "footnote": "Diese Seite funktioniert auch, wenn Modelle ausgefallen sind. Du siehst, was du reparieren kannst: die Instanz, wenn du sie verwaltest, den Rest, wenn du den Workspace verwaltest. Fehlermeldungen zeigen nie einen Schlüssel oder ein Passwort.",
     "noAccess": "Du kannst den Felis-Zustand nicht sehen: Nur Administratoren haben Zugriff.",
@@ -66,7 +66,10 @@
     "watch": "Im Blick behalten",
     "recent": "Letzte Fehler",
     "ask": "{{name}} fragen",
-    "openSettings": "Einstellungen öffnen"
+    "openSettings": "Einstellungen öffnen",
+    "askText": "Prüft und erklärt.",
+    "askAction": "Fragen",
+    "settings": "Einstellungen"
   },
   "facts": {
     "network": "Messenger",

@@ -16,11 +16,11 @@
     "one": "{{name}} has a problem"
   },
   "page": {
-    "title": "Felis status",
+    "title": "Status",
     "back": "Back",
     "refresh": "Check everything",
     "verifiedAt": "Checked at {{time}}",
-    "allGood": "Everything works",
+    "allGood": "All good",
     "askWhy": "Ask {{name}} why",
     "footnote": "This page works even when models are down. You see what you can fix: the instance if you administer it, the rest if you manage the workspace. Error messages never show a key or a password.",
     "noAccess": "You cannot see the felis status: only administrators can.",
@@ -66,7 +66,10 @@
     "watch": "To watch",
     "recent": "Recent errors",
     "ask": "Ask {{name}}",
-    "openSettings": "Open settings"
+    "openSettings": "Open settings",
+    "askText": "Checks and explains.",
+    "askAction": "Ask",
+    "settings": "Settings"
   },
   "facts": {
     "network": "Messaging app",
