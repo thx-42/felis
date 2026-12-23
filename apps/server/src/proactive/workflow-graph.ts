@@ -3,7 +3,8 @@ import type { WorkflowEdge, WorkflowGraph, WorkflowNode } from "@felis/shared";
 /** What one node left for the others: `{{ node.field }}` reads it. */
 export type NodeValues = ReadonlyMap<string, Readonly<Record<string, string>>>;
 
-const reference = /\{\{\s*([a-z][a-z0-9_]*)\.([a-z][a-z0-9_.]*)\s*\}\}/g;
+/** `{{ node.field }}`, wherever a node may read what an earlier one left. */
+export const reference = /\{\{\s*([a-z][a-z0-9_]*)\.([a-z][a-z0-9_.]*)\s*\}\}/g;
 
 /**
  * Replaces each `{{ node.field }}` with the value that node left; an unknown

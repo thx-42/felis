@@ -88,25 +88,3 @@ export function useAnswerChange(workspaceId: string) {
     },
   });
 }
-
-/** Moves an agent under someone else (or nobody), the rest of its place kept. */
-export function useMoveAgent() {
-  const queryClient = useQueryClient();
-  return useMutation({
-    mutationFn: ({
-      agentId,
-      hierarchy,
-    }: {
-      agentId: string;
-      hierarchy: AgentHierarchy;
-    }) =>
-      api(
-        `/api/agents/${encodeURIComponent(agentId)}/hierarchy`,
-        agentHierarchySchema,
-        { method: "PUT", body: hierarchy },
-      ),
-    onSuccess: (saved, { agentId }) => {
-      queryClient.setQueryData(hierarchyKey(agentId), saved);
-    },
-  });
-}

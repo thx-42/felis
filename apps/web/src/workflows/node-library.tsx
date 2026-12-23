@@ -9,6 +9,7 @@ import {
 } from "react";
 import { useTranslation } from "react-i18next";
 import { cn } from "../lib/cn.ts";
+import { isComposing } from "../lib/composing.ts";
 import type { NodeFamily } from "./flow-model.ts";
 import { familyGlyph, Glyph, NodeIcon } from "./node-icon.tsx";
 
@@ -99,7 +100,7 @@ export function NodeLibrary({
       className={cn("flow-library", floating && "flow-library-floating")}
       style={style}
       onKeyDown={(event) => {
-        if (event.key === "Escape" && onClose) {
+        if (event.key === "Escape" && !isComposing(event) && onClose) {
           event.preventDefault();
           onClose();
         }
@@ -114,6 +115,11 @@ export function NodeLibrary({
           placeholder={t("library.search")}
           value={query}
           onChange={(event) => setQuery(event.target.value)}
+          onKeyDown={(event) => {
+            if (event.key === "Enter" && isComposing(event)) {
+              event.preventDefault();
+            }
+          }}
         />
       </form>
       {shown.length === 0 ? (

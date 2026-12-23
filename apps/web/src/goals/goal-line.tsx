@@ -4,6 +4,7 @@ import { useTranslation } from "react-i18next";
 import { activityText } from "../chat/activity-line.tsx";
 import { currentLocale } from "../i18n/i18n.ts";
 import { cn } from "../lib/cn.ts";
+import { errorText } from "../settings/errors.ts";
 import { PixLoader } from "../ui/pix-loader.tsx";
 import { Faces, GoalStateLabel, TurnsBar } from "./goal-bits.tsx";
 import { useGoalAction } from "./goal-queries.ts";
@@ -79,27 +80,37 @@ function Hold({ workspaceId, goal }: Omit<Props, "members">) {
   if (!goal.mayManage || !isGoing(goal.status)) return <span />;
   const held = goal.paused !== null;
   return (
-    <button
-      type="button"
-      className="icon-btn relative z-[1]"
-      aria-label={t(held ? "resumeGoal" : "pauseGoal", { title: goal.title })}
-      disabled={action.isPending}
-      onClick={() => action.mutate({ kind: held ? "resume" : "pause" })}
-    >
-      <svg
-        width="16"
-        height="16"
-        viewBox="0 0 24 24"
-        fill="none"
-        stroke="currentColor"
-        strokeWidth="1.8"
-        strokeLinecap="round"
-        strokeLinejoin="round"
-        aria-hidden="true"
+    <>
+      <button
+        type="button"
+        className="icon-btn relative z-[1]"
+        aria-label={t(held ? "resumeGoal" : "pauseGoal", { title: goal.title })}
+        disabled={action.isPending}
+        onClick={() => action.mutate({ kind: held ? "resume" : "pause" })}
       >
-        <path d={held ? "M8 5l11 7-11 7z" : "M9 6v12M15 6v12"} />
-      </svg>
-    </button>
+        <svg
+          width="16"
+          height="16"
+          viewBox="0 0 24 24"
+          fill="none"
+          stroke="currentColor"
+          strokeWidth="1.8"
+          strokeLinecap="round"
+          strokeLinejoin="round"
+          aria-hidden="true"
+        >
+          <path d={held ? "M8 5l11 7-11 7z" : "M9 6v12M15 6v12"} />
+        </svg>
+      </button>
+      {action.error ? (
+        <p
+          role="alert"
+          className="col-span-full text-right text-[13px] text-danger"
+        >
+          {errorText(action.error)}
+        </p>
+      ) : null}
+    </>
   );
 }
 

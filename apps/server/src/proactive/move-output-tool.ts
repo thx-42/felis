@@ -12,6 +12,7 @@ import { enteredRun } from "../guard/entered.ts";
 import { translate } from "../i18n/i18n.ts";
 import { workspaceLocale } from "../i18n/workspace-locale.ts";
 import { authorize } from "../permissions/authorize.ts";
+import { planningIn } from "../runs/plan.ts";
 import { workspaceIssues } from "./workflow-checks.ts";
 
 export function moveOutputInputFor(locale: Locale) {
@@ -55,7 +56,9 @@ export function moveOutputTool(where: Where, input: unknown): Answer {
   const locale = workspaceLocale(db, workspaceId);
   const self = { actorMemberId: agentMemberId, targetMemberId: agentMemberId };
   const humanAsked = !enteredRun(db, where).noHuman;
-  if (authorize({ ...self, action: "workflow.move", humanAsked }) !== "allow") {
+  const planning = planningIn(db, where.threadId);
+  const move = { ...self, action: "workflow.move" as const };
+  if (authorize({ ...move, humanAsked, planning }) !== "allow") {
     return fail(translate(locale, "runs:model.workflow.moveNeedsHuman"));
   }
   const { workflowId, nodeId, destination } =

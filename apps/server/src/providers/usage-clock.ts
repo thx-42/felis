@@ -50,9 +50,16 @@ export function addDays(from: Civil, days: number): Civil {
   };
 }
 
-/** The instant a day begins in `timezone` (twice adjusted, for summer time). */
+/** The instant a day begins in `timezone`. */
 export function dayStart(day: Civil, timezone: string): Date {
-  const target = Date.UTC(day.year, day.month, day.day);
+  return instantAt(Date.UTC(day.year, day.month, day.day), timezone);
+}
+
+/**
+ * The instant a clock in `timezone` shows what a clock in UTC shows at
+ * `target` (twice adjusted, for summer time).
+ */
+export function instantAt(target: number, timezone: string): Date {
   let guess = target;
   for (let pass = 0; pass < 2; pass += 1) {
     const wall = wallOf(new Date(guess), timezone);

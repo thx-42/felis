@@ -188,3 +188,38 @@ export async function cloudFileFailureCase(): Promise<void> {
     ),
   ).rejects.toMatchObject({ code: "GATEWAY_SEND_FAILED" });
 }
+
+export async function cloudDuplicateCase(): Promise<void> {
+  const made = await createTestContext(cloudOptions);
+  const adapter = createWhatsAppCloudAdapter(made.context);
+  await adapter.start();
+  const body = inboundBody();
+  expect((await adapter.handleWebhook?.(signedRequest(body)))?.status).toBe(
+    200,
+  );
+  expect((await adapter.handleWebhook?.(signedRequest(body)))?.status).toBe(
+    200,
+  );
+  expect(made.messages).toHaveLength(1);
+  expect(made.messages[0]?.externalMessageId).toBe("wamid.1");
+}
+
+export async function cloudFailedMessageCase(): Promise<void> {
+  const made = await createTestContext(cloudOptions);
+  const { onMessage } = made.context.callbacks;
+  let failures = 1;
+  made.context.callbacks.onMessage = async (message) => {
+    if (failures-- > 0) throw new Error("database is locked");
+    await onMessage(message);
+  };
+  const adapter = createWhatsAppCloudAdapter(made.context);
+  await adapter.start();
+  const body = inboundBody();
+  await expect(adapter.handleWebhook?.(signedRequest(body))).rejects.toThrow(
+    "database is locked",
+  );
+  await adapter.handleWebhook?.(signedRequest(body));
+  expect(made.messages.map((one) => one.externalMessageId)).toEqual([
+    "wamid.1",
+  ]);
+}

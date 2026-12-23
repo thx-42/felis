@@ -7,6 +7,7 @@ import { useEffect, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { roomOf } from "../app-views/present.ts";
 import { useSidebar } from "../app-views/queries.ts";
+import { copyText } from "../lib/clipboard.ts";
 import { cn } from "../lib/cn.ts";
 import { Button } from "../ui/button.tsx";
 import { useChangeArtifact } from "./queries.ts";
@@ -26,6 +27,22 @@ function useChoices(artifact: ArtifactSummary): ArtifactVisibility[] {
   );
 }
 
+function useCopyLink(link: string) {
+  const [copied, setCopied] = useState(false);
+  const [error, setError] = useState<string>();
+  const copy = async () => {
+    const result = await copyText(link);
+    if (!result.ok) {
+      setCopied(false);
+      setError(result.error);
+      return;
+    }
+    setError(undefined);
+    setCopied(true);
+  };
+  return { copied, error, copy };
+}
+
 /** Who may open the artifact: only a human chooses (D-121). */
 export function SharePopover({
   artifact,
@@ -36,8 +53,8 @@ export function SharePopover({
 }) {
   const { t } = useTranslation("artifacts");
   const change = useChangeArtifact(artifact.id);
-  const [copied, setCopied] = useState(false);
   const link = publicLink(artifact.slug);
+  const { copied, error: copyError, copy } = useCopyLink(link);
   const choices = useChoices(artifact);
   // Shown at once; the server's answer, or its refusal, has the last word.
   const [current, setCurrent] = useState(artifact.visibility);
@@ -94,16 +111,17 @@ export function SharePopover({
             variant="secondary"
             size="sm"
             className="h-[34px]"
-            onClick={() =>
-              void navigator.clipboard
-                .writeText(link)
-                .then(() => setCopied(true))
-            }
+            onClick={() => void copy()}
           >
             {copied ? t("share.copied") : t("share.copy")}
           </Button>
         </div>
       )}
+      {copyError ? (
+        <p role="alert" className="px-2.5 text-xs text-danger">
+          {copyError}
+        </p>
+      ) : null}
       {change.error ? (
         <small className="px-2.5 text-xs text-danger">
           {change.error.message}

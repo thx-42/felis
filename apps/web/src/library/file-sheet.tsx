@@ -96,15 +96,25 @@ function ReadAgain({ scope, doc }: { scope: string; doc: DocumentDetail }) {
   const { t } = useTranslation("rooms");
   const retry = useRetryDocument(scope, doc.path);
   return (
-    <Button
-      variant="ghost"
-      size="sm"
-      disabled={retry.isPending}
-      onClick={() => retry.mutate()}
-      title={t("library.files.sheet.readAgainHint")}
-    >
-      {t("library.files.sheet.readAgain")}
-    </Button>
+    <>
+      <Button
+        variant="ghost"
+        size="sm"
+        disabled={retry.isPending}
+        onClick={() => retry.mutate()}
+        title={t("library.files.sheet.readAgainHint")}
+      >
+        {t("library.files.sheet.readAgain")}
+      </Button>
+      {retry.error ? (
+        <span
+          role="alert"
+          className="block max-w-44 text-right text-xs text-danger"
+        >
+          {errorText(retry.error)}
+        </span>
+      ) : null}
+    </>
   );
 }
 

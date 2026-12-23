@@ -9,6 +9,7 @@ import { channel, sensor, workflow, workflowProposal } from "../db/schema.ts";
 import { translate } from "../i18n/i18n.ts";
 import { workspaceLocale } from "../i18n/workspace-locale.ts";
 import { authorize } from "../permissions/authorize.ts";
+import { planningIn } from "../runs/plan.ts";
 import { workspaceIssues } from "./workflow-checks.ts";
 import { laidOut } from "./workflow-layout.ts";
 
@@ -46,7 +47,12 @@ export function proposeWorkflowInputFor(locale: Locale) {
   });
 }
 
-type Where = { db: Database; workspaceId: string; agentMemberId: string };
+type Where = {
+  db: Database;
+  workspaceId: string;
+  agentMemberId: string;
+  threadId?: string | undefined;
+};
 type Answer = { text: string; failed: boolean };
 
 const json = (value: unknown): Answer => ({
@@ -59,6 +65,7 @@ function allowed(where: Where, action: "workflow.read" | "workflow.draft") {
     actorMemberId: where.agentMemberId,
     targetMemberId: where.agentMemberId,
     action,
+    planning: planningIn(where.db, where.threadId),
   });
   return verdict === "allow";
 }

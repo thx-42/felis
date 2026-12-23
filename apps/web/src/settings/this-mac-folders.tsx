@@ -50,6 +50,12 @@ async function openFolder(
   try {
     input.onChanged(await input.bridge.attachFolder(picked.ticket, project.id));
   } catch {
+    // Without its folder the project is of no use: it goes, or says why not.
+    try {
+      await input.deleteProject(project.id);
+    } catch (failure) {
+      return errorText(failure);
+    }
     return i18n.t("settings:mac.folders.attachFailed");
   }
   // Opened means running: the code space shows its terminal at once. A failed

@@ -328,7 +328,8 @@
       "empty": "将智能体拖到这里。第一个将成为负责人。",
       "delete": "删除分组",
       "makeChief": "♛ 负责人",
-      "all": "全部设置"
+      "all": "全部设置",
+      "deleteConfirm": "删除分组“{{name}}”？"
     },
     "colors": {
       "blue": "蓝色",
@@ -456,7 +457,8 @@
       "sure": "置信度：确定",
       "likely": "置信度：可能",
       "guess": "置信度：猜测"
-    }
+    },
+    "forgetConfirm": "忘记这条记忆？"
   },
   "notes": {
     "searchLabel": "全文搜索",

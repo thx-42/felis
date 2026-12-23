@@ -2,6 +2,7 @@ import type { PersonCode, Role } from "@felis/shared";
 import { useState } from "react";
 import { useTranslation } from "react-i18next";
 import { FormDialog } from "../app-views/form-dialog.tsx";
+import { copyText } from "../lib/clipboard.ts";
 import { networkName } from "../settings/gateway/helpers.ts";
 import { GatewayDialog } from "../settings/gateway/modal.tsx";
 import { NetworkBadge } from "../settings/gateway/network-badge.tsx";
@@ -37,6 +38,7 @@ export function PersonCodeDialog({
 }) {
   const { t } = useTranslation("manage");
   const [copied, setCopied] = useState(false);
+  const [copyError, setCopyError] = useState<string>();
   const reach = code.reach;
   const message = t("addPerson.copyMessage", {
     name,
@@ -44,14 +46,14 @@ export function PersonCodeDialog({
     where: whereOf(reach, t("addPerson.anywhere")),
   });
   async function copy() {
-    const clipboard = navigator.clipboard;
-    if (!clipboard) return;
-    try {
-      await clipboard.writeText(message);
-      setCopied(true);
-    } catch {
+    const result = await copyText(message);
+    if (!result.ok) {
       setCopied(false);
+      setCopyError(result.error);
+      return;
     }
+    setCopyError(undefined);
+    setCopied(true);
   }
   return (
     <GatewayDialog
@@ -92,6 +94,11 @@ export function PersonCodeDialog({
           </>
         )}
         <p className="t2 text-sm">{t("addPerson.expiry")}</p>
+        {copyError ? (
+          <p role="alert" className="text-sm text-danger">
+            {copyError}
+          </p>
+        ) : null}
         <div className="flex flex-wrap items-center justify-end gap-2 pt-1">
           <Button variant="secondary" onClick={() => void copy()}>
             {copied ? t("addPerson.copied") : t("addPerson.copy")}

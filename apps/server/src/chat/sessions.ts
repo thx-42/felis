@@ -1,5 +1,5 @@
 import { oneLine, type Session } from "@felis/shared";
-import { and, asc, eq, isNull } from "drizzle-orm";
+import { and, asc, desc, eq, isNotNull, isNull, sql } from "drizzle-orm";
 import { retired } from "../agents/retired.ts";
 import { requireMember } from "../api/session.ts";
 import type { Database } from "../db/database.ts";
@@ -14,6 +14,7 @@ import {
 import { readsThread } from "./access.ts";
 
 const excerptMax = 140;
+const listMax = 100;
 
 const excerpt = (text: string) => oneLine(text).slice(0, excerptMax);
 
@@ -81,39 +82,61 @@ function agentOf(db: Database, memberId: string | null): string | null {
 
 type Place = ReturnType<typeof candidates>[number];
 
-/** One conversation as listed; nothing when it does not match the search. */
-function described(
-  db: Database,
-  place: Place,
-  query: string,
-): Session | undefined {
-  const said = db
-    .select({
-      body: message.bodyMd,
-      at: message.createdAt,
-      userId: member.userId,
-    })
+/** What was said in a conversation, blank messages left out. */
+function spoken(db: Database, threadId: string, ofHumans = false) {
+  return db
+    .select({ body: message.bodyMd, at: message.createdAt })
     .from(message)
     .innerJoin(member, eq(member.id, message.authorMemberId))
     .where(
-      and(eq(message.threadId, place.thread.id), eq(message.hidden, false)),
-    )
+      and(
+        eq(message.threadId, threadId),
+        eq(message.hidden, false),
+        sql`trim(${message.bodyMd}, char(32, 9, 10, 13)) <> ''`,
+        ofHumans ? isNotNull(member.userId) : undefined,
+      ),
+    );
+}
+
+function allSaid(db: Database, threadId: string): string[] {
+  return spoken(db, threadId)
     .orderBy(asc(message.id))
     .all()
-    .filter((row) => row.body.trim() !== "");
-  const last = said.at(-1);
-  // A conversation nothing was said in is only worth listing as a room's own.
-  if (!last && !place.thread.isMain) return undefined;
-  // The room's own conversation has no title of its own: what was first
-  // asked in it names it.
-  const first = said.find((row) => row.userId !== null);
-  const title =
-    place.thread.isMain && !place.thread.titled && first
-      ? excerpt(first.body).slice(0, 60)
-      : place.thread.title;
+    .map((row) => row.body);
+}
+
+type Listed = Place & { last: { body: string; at: Date } | undefined };
+
+function withLast(db: Database, place: Place): Listed {
+  const last = spoken(db, place.thread.id)
+    .orderBy(desc(message.id))
+    .limit(1)
+    .get();
+  return { ...place, last };
+}
+
+const lastAt = ({ last, thread }: Listed) => last?.at ?? thread.createdAt;
+
+/** The room's own conversation has no title: what was first asked names it. */
+function titleOf(db: Database, { thread }: Place): string {
+  if (!thread.isMain || thread.titled) return thread.title;
+  const first = spoken(db, thread.id, true)
+    .orderBy(asc(message.id))
+    .limit(1)
+    .get();
+  return first ? excerpt(first.body).slice(0, 60) : thread.title;
+}
+
+/** One conversation as listed; nothing when it does not match the search. */
+function described(
+  db: Database,
+  place: Listed,
+  query: string,
+): Session | undefined {
+  const title = titleOf(db, place);
   const { summary } = place.thread;
   const found = query
-    ? [title, summary ?? "", ...said.map((row) => row.body)].find((text) =>
+    ? [title, summary ?? "", ...allSaid(db, place.thread.id)].find((text) =>
         text.toLowerCase().includes(query),
       )
     : undefined;
@@ -129,8 +152,8 @@ function described(
     isMain: place.thread.isMain,
     origin: sessionOriginOf(db, place.thread.id),
     summary,
-    excerpt: found ? around(found, query) : excerpt(last?.body ?? ""),
-    lastAt: (last?.at ?? place.thread.createdAt).toISOString(),
+    excerpt: found ? around(found, query) : excerpt(place.last?.body ?? ""),
+    lastAt: lastAt(place).toISOString(),
   };
 }
 
@@ -150,12 +173,20 @@ export function listSessions(
 ): Session[] {
   const reader = requireMember(db, userId, workspaceId).id;
   const query = filter.query?.trim().toLowerCase() ?? "";
-  return candidates(db, workspaceId, filter.channelId)
+  const places = candidates(db, workspaceId, filter.channelId)
     .filter(
       (place) => readsThread(db, place, reader) && withItsAgent(db, place),
     )
-    .map((place) => described(db, place, query))
-    .filter((session) => session !== undefined)
-    .sort((a, b) => b.lastAt.localeCompare(a.lastAt))
-    .slice(0, 100);
+    .map((place) => withLast(db, place))
+    // One nothing was said in is only worth listing as a room's own.
+    .filter(({ last, thread }) => last !== undefined || thread.isMain)
+    .sort((a, b) => lastAt(b).getTime() - lastAt(a).getTime());
+  // Only the ones shown are read further: a workspace may hold thousands.
+  const sessions: Session[] = [];
+  for (const place of places) {
+    const session = described(db, place, query);
+    if (session) sessions.push(session);
+    if (sessions.length === listMax) break;
+  }
+  return sessions;
 }

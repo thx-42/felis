@@ -4,6 +4,7 @@ import type { ComputerAccess } from "../../computers/access.ts";
 import type { Database } from "../../db/database.ts";
 import { AppError } from "../../errors.ts";
 import { type AgentAction, authorize } from "../../permissions/authorize.ts";
+import { scriptWithValues } from "../script-values.ts";
 import type { NodeOutcome, NodeRun } from "../workflow-run.ts";
 import { memberByHandle } from "./member-lookup.ts";
 
@@ -63,7 +64,7 @@ export async function runBashNode(
     "computer.exec",
   );
   const result = await computers.exec(memberId, {
-    command: run.fill(config.script),
+    command: scriptWithValues(config.script, run.values),
     timeoutMs: config.timeoutSeconds * 1000,
   });
   const output = [result.stdout, result.stderr].filter(Boolean).join("\n");

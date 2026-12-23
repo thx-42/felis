@@ -314,7 +314,8 @@
       "host": "SMTP 服务器",
       "port": "端口",
       "secure": "加密连接"
-    }
+    },
+    "removeConfirm": "删除传感器“{{name}}”？"
   },
   "messages": {
     "title": "消息",
@@ -708,7 +709,8 @@
       "tinyfish": "TinyFish"
     },
     "obtain": "获取密钥",
-    "deleteNamed": "删除 {{name}}"
+    "deleteNamed": "删除 {{name}}",
+    "deleteConfirm": "删除 {{name}} 的密钥？"
   },
   "providerTabs": {
     "usage": "用量",

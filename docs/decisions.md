@@ -5533,6 +5533,55 @@ L’abonnement ChatGPT refuse toute la demande si un seul champ du format de ré
 depuis D-378, il ne lisait donc plus aucun fichier. Chaque champ facultatif lui est demandé et peut
 valoir null ; les autres fournisseurs gardent le format court. Vérifié avec un vrai appel.
 
+## D-388 — Un script de workflow reçoit les valeurs en variables (2026-12-23)
+
+`{{ node.field }}` était collé tel quel dans le script : le texte d’un mail ou d’une page pouvait y
+devenir une commande. La valeur est maintenant donnée au shell comme une variable, à l’endroit où elle
+est écrite, entre guillemets, entre apostrophes ou sans rien ; les scripts existants ne changent pas.
+Limite : dans un here-document à délimiteur cité (`<<'EOF'`), le shell ne lit aucune variable.
+Au-delà des exécutions simultanées permises, ce qui se déclenche (mail, webhook, horaire, reprise)
+est enregistré et attend son tour ; seul un lancement par l’API directe est encore refusé.
+
+## D-389 — Un agent personnel ne reçoit rien d’un autre que son propriétaire (2026-12-23)
+
+Serveurs MCP, projets et souvenirs : seul le propriétaire en donne à son agent personnel, même quand
+un autre possède le workspace ; qui gère le projet peut toujours retirer le droit. Les autres voient
+qu’un changement a été demandé, pas son texte. Deux agents personnels de propriétaires différents se
+demandent l’accord comme le ferait un agent du workspace. Tout changement d’un fichier d’agent part
+de ce que le fichier dit à cet instant (`changeAgentFile`), et une proposition acceptée ne touche que
+ce qu’elle changeait : si ce point a bougé depuis, elle est refusée. Fermer un salon n’en sort pas une
+personne dont le rôle est au-dessus. Retirer un serveur MCP retire les droits donnés sous son nom.
+
+## D-390 — Un contenu venu d’ailleurs est lu avec des limites (2026-12-23)
+
+- Un fichier reçu par mail ou par messagerie est présenté au modèle comme une donnée, où qu’il soit
+  rangé ; les pages web comptent comme du texte extérieur pour le garde (D-096).
+- Un fichier Office est refusé au-delà de 150 Mio une fois déplié (`fflate`, déjà tiré par
+  `officeparser` ; `mammoth` n’a aucune limite), une image au-delà de 100 millions de pixels.
+- Une seule règle dit quelles adresses sont publiques (`net/egress.ts`) ; `ipaddr.js` est retiré.
+- Une personne sans compte n’est pas « personne » : un compte prêté réservé à son propriétaire ne la
+  sert pas (D-213). La lecture seule d’un salon vaut aussi depuis une messagerie (D-230).
+- Un secret donné en argument d’un serveur MCP va au coffre, comme dans `env`.
+
+## D-391 — Un texte ouvert avant un changement n’écrase plus ce changement (2026-12-23)
+
+Un élément du coffre, une note ou un skill s’enregistre avec la version d’où part le formulaire : la
+date de modification, ou pour un skill (qui n’en a pas) son texte d’origine. Si l’élément a changé
+depuis, l’enregistrement est refusé et la saisie reste à l’écran. Le champ est facultatif : les
+agents et les autres clients de l’API gardent leurs appels. Le tableau, lui, montre chaque clic tout
+de suite et envoie les changements l’un après l’autre.
+
+## D-392 — Une lecture retardée n’est pas un fichier abîmé (2026-12-23)
+
+- Un abonnement (ChatGPT, Claude) arrivé à son quota met la lecture en attente comme les autres
+  fournisseurs (D-363) ; un « réessaie dans 0 seconde » attend quand même trente secondes.
+- Si le moteur de lecture des images ne démarre pas, le fichier n’est plus dit abîmé : sa lecture se
+  relance, et les scans et pièces jointes sont repris d’eux-mêmes.
+- « Aujourd’hui » et la limite par jour suivent le fuseau du workspace.
+- Celui qui a déposé un fichier répond à la question qu’on lui pose (D-306), même sans voir la fiche
+  (D-299) : la question ne dit que ce qui vient de son fichier.
+- Une relecture qui ne demande plus rien retire la proposition encore ouverte.
+
 ## D-393 — L’éditeur du Mac écoute sur un fichier, et un projet qui travaille ne s’arrête pas (2026-12-23)
 
 - **Éditeur en mode dossier** (complète D-174) : code-server n’écoute plus sur un port de la machine
