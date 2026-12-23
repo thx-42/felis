@@ -20,6 +20,11 @@
     "answersOthersHint": "取消勾选后，其他人无法给它发消息或提及它，通过其他智能体也不行。它绝不会替别人动用你的保险库。"
   },
   "instructions": {
+    "versions": "以前的版本",
+    "versionsHint": "之前的指令，最近三十条。",
+    "noVersions": "没有以前的版本：指令未曾更改。",
+    "until": "截至 {{date}}",
+    "restore": "恢复",
     "label": "其 .md 文件：角色、性格、指令"
   },
   "effort": {

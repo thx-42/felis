@@ -20,6 +20,11 @@
     "answersOthersHint": "Décoché, personne d’autre ne peut lui écrire ni le mentionner, même par un autre agent. Il ne touche jamais à ton coffre pour quelqu’un d’autre."
   },
   "instructions": {
+    "versions": "Versions précédentes",
+    "versionsHint": "Les consignes d’avant, les trente dernières.",
+    "noVersions": "Aucune version précédente : les consignes n’ont pas changé.",
+    "until": "Jusqu’au {{date}}",
+    "restore": "Reprendre",
     "label": "Son fichier .md : rôle, personnalité, consignes"
   },
   "effort": {

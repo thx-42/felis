@@ -20,6 +20,11 @@
     "answersOthersHint": "Sin marcar, nadie más puede escribirle ni mencionarlo, ni siquiera a través de otro agente. Nunca toca tu caja fuerte para otra persona."
   },
   "instructions": {
+    "versions": "Versiones anteriores",
+    "versionsHint": "Las treinta últimas instrucciones anteriores.",
+    "noVersions": "Ninguna versión anterior: las instrucciones no han cambiado.",
+    "until": "Hasta el {{date}}",
+    "restore": "Recuperar",
     "label": "Su archivo .md: rol, personalidad, instrucciones"
   },
   "effort": {

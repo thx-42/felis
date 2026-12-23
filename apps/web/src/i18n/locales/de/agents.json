@@ -20,6 +20,11 @@
     "answersOthersHint": "Ohne Haken kann ihm niemand sonst schreiben oder ihn erwähnen, auch nicht über einen anderen Agenten. Er greift nie für jemand anderen auf deinen Tresor zu."
   },
   "instructions": {
+    "versions": "Frühere Versionen",
+    "versionsHint": "Die letzten dreißig früheren Anweisungen.",
+    "noVersions": "Keine frühere Version: Die Anweisungen wurden nicht geändert.",
+    "until": "Bis {{date}}",
+    "restore": "Übernehmen",
     "label": "Seine .md-Datei: Rolle, Persönlichkeit, Anweisungen"
   },
   "effort": {

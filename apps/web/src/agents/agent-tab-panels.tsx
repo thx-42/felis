@@ -11,6 +11,7 @@ import { DeleteAgent } from "./delete-agent.tsx";
 import { EffortRows } from "./effort-picker.tsx";
 import type { AgentForm } from "./form.ts";
 import { IdleReviewPicker } from "./idle-review-picker.tsx";
+import { InstructionHistory } from "./instruction-history.tsx";
 import { ModelRows } from "./model-picker.tsx";
 import { PersonalSettings } from "./personal-settings.tsx";
 
@@ -54,7 +55,7 @@ function ProfilePanel({ detail, form, update }: FieldsProps) {
   );
 }
 
-function InstructionsPanel({ form, update }: FieldsProps) {
+function InstructionsPanel({ detail, form, update }: FieldsProps) {
   const { t } = useTranslation("agents");
   return (
     <div>
@@ -68,6 +69,10 @@ function InstructionsPanel({ form, update }: FieldsProps) {
         maxLength={20000}
         rows={18}
         className="m-fld m-gta min-h-[60vh]! py-3!"
+      />
+      <InstructionHistory
+        agentId={detail.id}
+        onPick={(body) => update({ body })}
       />
     </div>
   );

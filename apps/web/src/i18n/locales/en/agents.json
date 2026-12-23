@@ -20,6 +20,11 @@
     "answersOthersHint": "Unchecked, nobody else can write to or mention it, even through another agent. It never touches your vault for anyone else."
   },
   "instructions": {
+    "versions": "Previous versions",
+    "versionsHint": "The instructions from before, the last thirty.",
+    "noVersions": "No previous version: the instructions have not changed.",
+    "until": "Until {{date}}",
+    "restore": "Take back",
     "label": "Its .md file: role, personality, instructions"
   },
   "effort": {

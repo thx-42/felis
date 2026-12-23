@@ -14,6 +14,7 @@ import {
   loadAgentForUser,
   updateAgent,
 } from "../agents/create-agent.ts";
+import { instructionVersions } from "../agents/instruction-versions.ts";
 import { removeAgent } from "../agents/remove-agent.ts";
 import { placesOf } from "../agents/work-places.ts";
 import { inChannel, readsThread } from "../chat/access.ts";
@@ -236,6 +237,13 @@ export function agentRoutes(db: Database, dataDir: string, runs: RunService) {
         await agentDetail(db, context.var.userId, context.req.param("id")),
       ),
     )
+    .get("/agents/:id/instructions", async (context) => {
+      const id = context.req.param("id");
+      const row = loadAgentForUser(db, context.var.userId, id);
+      return context.json({
+        versions: await instructionVersions(row.filePath),
+      });
+    })
     .put("/agents/:id", jsonBody(updateAgentSchema), async (context) =>
       context.json(
         await updateAgent(

@@ -82,6 +82,7 @@ export * from "./devtools-live.ts";
 export * from "./dossiers.ts";
 export * from "./grapheme.ts";
 export * from "./host-screen.ts";
+export * from "./instruction-version.ts";
 export * from "./intake.ts";
 export * from "./knowledge.ts";
 export * from "./memory.ts";
