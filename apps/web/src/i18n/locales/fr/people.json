@@ -1,12 +1,12 @@
 {
-  "title": "Personnes",
-  "intro": "Une fiche pour chaque personne et chaque entreprise que l’agent connaît, rangées par cercle. L’agent range chaque nouvelle fiche dans le bon cercle ; tu peux la déplacer.",
-  "toVerify_one": "{{count}} fiche à vérifier.",
-  "toVerify_many": "{{count}} fiches à vérifier.",
-  "toVerify_other": "{{count}} fiches à vérifier.",
+  "title": "Contacts",
+  "intro": "Les gens qu’ils connaissent",
+  "toVerify_one": "{{count}} fiche à vérifier",
+  "toVerify_many": "{{count}} fiches à vérifier",
+  "toVerify_other": "{{count}} fiches à vérifier",
   "newCircle": "Nouveau cercle",
-  "newCard": "Nouvelle fiche",
-  "allCircles": "Tous les cercles",
+  "newCard": "Ajouter",
+  "allCircles": "Tous",
   "circlesLabel": "Cercles",
   "loading": "Chargement…",
   "empty": "Aucune fiche pour l’instant.",
@@ -15,31 +15,23 @@
     "member": "Membre",
     "person": "Personne",
     "company": "Entreprise",
-    "agent": "Agent",
-    "human": "Humain"
+    "agent": "Agent"
   },
   "list": {
     "fromDocument": "D’après « {{doc}} »"
   },
   "card": {
-    "back": "Personnes",
     "circle": "Cercle",
     "addedBy": "Ajoutée par {{name}}",
     "someone": "quelqu’un",
     "me": "moi",
-    "actionsLabel": "Actions pour {{name}}",
     "confirm": "C’est bon",
-    "merge": "Fusionner avec…",
+    "merge": "Fusionner avec une autre fiche",
     "delete": "Supprimer",
     "edit": "Modifier",
-    "tabsLabel": "Parties de la fiche",
     "tabs": {
-      "info": "Infos",
-      "notes": "Notes · {{count}}",
-      "names": "Comment l’appeler",
-      "documents": "Documents · {{count}}",
-      "links": "Liens",
-      "sources": "Sources · {{count}}"
+      "notes": "Notes",
+      "links": "Liens"
     },
     "emptyTitle": "Pas encore grand-chose",
     "emptyBody": "L’agent complétera la fiche de {{name}} au fil des conversations et des documents. Tu peux aussi l’écrire toi-même.",
@@ -68,9 +60,15 @@
     "documentsAll": "Tous",
     "documentTypes": "Types de document",
     "documentUntyped": "Document",
-    "linksTitle": "À quoi sert ce graphe",
     "linksHint": "Les personnes, entreprises et documents liés à {{name}}. L’agent s’en sert pour savoir qui prévenir et quoi relire.",
-    "linksGraphLabel": "{{name}} et ses liens"
+    "linksGraphLabel": "{{name}} et ses liens",
+    "circleLine": "{{kind}}, cercle {{circle}}",
+    "know": "Ce que tes agents savent",
+    "factCheck": "{{confidence}} %, vrai ?",
+    "documentsTitle": "Documents",
+    "nameWith": "avec {{name}}",
+    "nameOutside": "avec les gens de l’extérieur",
+    "nameOther": "Un autre nom selon à qui il parle"
   },
   "dialogs": {
     "newCircleTitle": "Nouveau cercle",
@@ -94,8 +92,7 @@
     "deleteSubmit": "Supprimer"
   },
   "errors": {
-    "forbidden": "Seuls les administrateurs du workspace peuvent faire cela.",
-    "save": "Ce changement n’a pas pu être enregistré."
+    "forbidden": "Seuls les administrateurs du workspace peuvent faire cela."
   },
   "questions": {
     "title": "Je note ça ?",
@@ -125,7 +122,6 @@
     "mailDraft": "Envoyer ce brouillon à {{address}}"
   },
   "sources": {
-    "empty": "Aucune source pour l’instant.",
     "open": "Ouvrir",
     "sure": "Sûr"
   },
@@ -142,8 +138,9 @@
   },
   "verify": "À vérifier",
   "connect": {
-    "button": "Connecter à un agent",
     "title": "Connecter {{name}} à un agent",
-    "hint": "{{name}} devient membre du workspace avec ce rôle, sans compte felis. Tu reçois un code qu’elle envoie à l’agent depuis sa messagerie."
+    "hint": "{{name}} devient membre du workspace avec ce rôle, sans compte felis. Tu reçois un code qu’elle envoie à l’agent depuis sa messagerie.",
+    "row": "Relier à une messagerie",
+    "rowHint": "Un code à lui envoyer, et il peut écrire à tes agents."
   }
 }
