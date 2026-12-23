@@ -155,18 +155,15 @@ async function consumeMessages(
   messages: AsyncIterable<[Space, Message]>,
   rememberSpace: (space: Space) => void,
   onMessage: (update: ImessagePhotonInbound) => void,
-  onError: ((error: unknown) => void) | undefined,
 ): Promise<void> {
-  try {
-    for await (const [space, message] of messages) {
-      rememberSpace(space);
-      const update = inboundOf(space, message);
-      if (update) onMessage(update);
-    }
-  } catch (error) {
-    if (onError) onError(error);
-    else throw error;
+  for await (const [space, message] of messages) {
+    rememberSpace(space);
+    const update = inboundOf(space, message);
+    if (update) onMessage(update);
   }
+  throw new AppError("GATEWAY_STREAM_CLOSED", "common:errors.internal", {
+    cause: new Error("Photon message stream ended"),
+  });
 }
 
 type Running = {
@@ -210,12 +207,16 @@ export function createDefaultImessagePhotonPort(
         await app.send(await spaceFor(chatId), content);
       };
       running = { send, sendFile, stop: () => app.stop() };
+      const session = running;
       void consumeMessages(
         app.messages,
         (space) => spaces.set(space.id, space),
         onMessage,
-        reportError,
-      );
+      ).catch((error: unknown) => {
+        if (running !== session) return;
+        if (reportError) reportError(error);
+        else throw error;
+      });
     },
     async stop() {
       const active = running;

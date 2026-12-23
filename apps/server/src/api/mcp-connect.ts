@@ -8,12 +8,14 @@ import {
   testMcpSchema,
 } from "@felis/shared";
 import { type Context, Hono } from "hono";
+import { loadAgentToChange } from "../agents/create-agent.ts";
+import { ownerOfAgent } from "../agents/personal-guard.ts";
 import type { Database } from "../db/database.ts";
 import { AppError } from "../errors.ts";
 import { readTools } from "../mcp/activate.ts";
 import type { McpAccess } from "../mcp/agent-access.ts";
 import { afterSignIn, type CardDeps, mcpCardAt } from "../mcp/card-flow.ts";
-import { agentAccess, setGrants } from "../mcp/grants.ts";
+import { agentAccess, setGrants, workspaceAgents } from "../mcp/grants.ts";
 import { serverStatus, serverStatuses } from "../mcp/status.ts";
 import { findServer, listServers } from "../mcp/store.ts";
 import { requireSettings } from "../roles/role-guard.ts";
@@ -146,7 +148,11 @@ async function callback(deps: Deps, context: Context<SessionEnv>) {
 
 async function listAccess(deps: Deps, context: Context<SessionEnv>) {
   const workspaceId = workspaceOf(deps.db, context);
-  const agents = await agentAccess(deps.db, workspaceId);
+  // Someone else's personal agent is not shown, nor given anything here.
+  const agents = (await agentAccess(deps.db, workspaceId)).filter((row) => {
+    const owner = ownerOfAgent(deps.db, row.agentId);
+    return owner === null || owner === context.var.userId;
+  });
   return context.json(mcpAccessSchema.parse({ agents }));
 }
 
@@ -198,6 +204,12 @@ export function mcpConnectRoutes(cards: CardDeps) {
         const workspaceId = workspaceOf(db, context);
         const memberId = param(context, "member");
         const { mcp: grants } = context.req.valid("json");
+        const found = workspaceAgents(db, workspaceId).find(
+          (row) => row.memberId === memberId,
+        );
+        // What it may use is its power zone: the same right as its other
+        // settings.
+        loadAgentToChange(db, context.var.userId, found?.agentId ?? "");
         await setGrants(db, { workspaceId, memberId, mcp: grants });
         await readNew(
           deps,

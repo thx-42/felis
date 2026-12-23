@@ -134,6 +134,7 @@ export function ArtifactContent({
       ) : null}
       <OlderNote view={view} />
       <ProblemsBar
+        key={`${artifact.id}:${view.version}`}
         artifactId={artifact.id}
         version={view.version}
         problems={problems}

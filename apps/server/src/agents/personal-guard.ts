@@ -25,17 +25,15 @@ export function ownerOfMember(db: Database, memberId: string): string | null {
 }
 
 /**
- * A workspace agent never edits or retires a personal agent unasked: the
- * owner must say yes first. A personal agent may act on a workspace's.
+ * No agent edits or retires a personal agent unasked, except another of the
+ * same owner: the owner must say yes first (D-112).
  */
 export function needsOwnerApproval(
   db: Database,
   input: { actorMemberId: string; targetAgentId: string },
 ): boolean {
-  return (
-    ownerOfAgent(db, input.targetAgentId) !== null &&
-    ownerOfMember(db, input.actorMemberId) === null
-  );
+  const owner = ownerOfAgent(db, input.targetAgentId);
+  return owner !== null && ownerOfMember(db, input.actorMemberId) !== owner;
 }
 
 /** The human a run works for: who spoke last, or who a peer passed on; none if nobody. */

@@ -271,7 +271,11 @@ export function createRunService(given: RunServiceDeps) {
       if (queue.runningIn(previous.threadId) || previous.status === "done") {
         throw new AppError("RUN_NOT_RETRYABLE", "runs:errors.runNotRetryable");
       }
-      return queue.start(previous.threadId, previous.agentMemberId);
+      return queue.start(
+        previous.threadId,
+        previous.agentMemberId,
+        previous.requester,
+      );
     },
     recover(): void {
       recover(deps, queue);

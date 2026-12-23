@@ -262,5 +262,12 @@ export function AgentEditPage({
       </p>
     );
   }
-  return <AgentEditForm detail={query.data} tab={tab} note={note} />;
+  return (
+    <AgentEditForm
+      key={query.data.id}
+      detail={query.data}
+      tab={tab}
+      note={note}
+    />
+  );
 }

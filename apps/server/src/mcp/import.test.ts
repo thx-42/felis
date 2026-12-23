@@ -159,3 +159,37 @@ test("keeps a header that already cites the vault around other text", () => {
   });
   expect(server?.secrets).toEqual([]);
 });
+
+test("moves a secret given as an argument to the vault, like one in env", () => {
+  const server = parseMcpImport(
+    JSON.stringify({
+      mcpServers: {
+        db: {
+          command: "npx",
+          args: [
+            "-y",
+            "db-mcp",
+            "--api-key",
+            "sk-1",
+            "--token=t=2",
+            "--port=8",
+          ],
+        },
+      },
+    }),
+  )[0];
+  expect(server?.config).toMatchObject({
+    args: [
+      "-y",
+      "db-mcp",
+      "--api-key",
+      "{{vault:mcp-db_api-key}}",
+      "--token={{vault:mcp-db_token}}",
+      "--port=8",
+    ],
+  });
+  expect(server?.secrets).toEqual([
+    { name: "mcp-db_api-key", value: "sk-1" },
+    { name: "mcp-db_token", value: "t=2" },
+  ]);
+});

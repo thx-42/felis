@@ -97,6 +97,12 @@ export function CalendarCard({
     tokens: n.compact(calendar.total),
   }[metric];
   const unknown = metric === "lines" && !activity.linesKnown;
+  const lowDay = activity.days.find(
+    (day) => measureOf(day, metric) === calendar.lowest,
+  );
+  const highDay = activity.days.find(
+    (day) => measureOf(day, metric) === calendar.highest,
+  );
   return (
     <div className="card flex min-w-0 flex-col gap-2 p-[18px]">
       <div className="flex flex-wrap items-center justify-between gap-2">
@@ -145,8 +151,8 @@ export function CalendarCard({
       />
       <Legend
         metric={metric}
-        low={text(calendar.lowest, undefined)}
-        high={text(calendar.highest, undefined)}
+        low={text(calendar.lowest, lowDay)}
+        high={text(calendar.highest, highDay)}
         workers={activity.workers.map((worker, index) => ({
           name: names(worker.memberId),
           color: workerColors[index] ?? chartColor.muted,

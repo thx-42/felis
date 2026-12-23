@@ -15,7 +15,8 @@
     "reload": "Reload",
     "notFoundTitle": "Page not found",
     "notFoundBody": "This address does not match any page.",
-    "home": "Back to home"
+    "home": "Back to home",
+    "clipboard": "Clipboard refused the write. Select the text and copy it by hand."
   },
   "language": "Language",
   "choose": "Choose…",

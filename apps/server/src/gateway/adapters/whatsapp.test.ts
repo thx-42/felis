@@ -14,6 +14,8 @@ import {
   baileysWrappedCase,
 } from "./cases/whatsapp-baileys.ts";
 import {
+  cloudDuplicateCase,
+  cloudFailedMessageCase,
   cloudFileCase,
   cloudFileFailureCase,
   cloudInboundCase,
@@ -36,6 +38,8 @@ test("baileys: socket config announces felis", baileysBrowserCase);
 test("baileys: native file sends a document payload", baileysDocumentCase);
 test("cloud: verifies the webhook challenge", cloudVerifyCase);
 test("cloud: checks the HMAC signature and reads messages", cloudInboundCase);
+test("cloud: ignores a webhook message already received", cloudDuplicateCase);
+test("cloud: takes a message again after a failure", cloudFailedMessageCase);
 test("cloud: sends text through the Graph API", cloudOutboundCase);
 test("cloud: uploads media and sends a document", cloudFileCase);
 test("cloud: reports a failed media upload", cloudFileFailureCase);

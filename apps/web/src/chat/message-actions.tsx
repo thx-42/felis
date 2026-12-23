@@ -19,6 +19,7 @@ import {
   type MenuEntry,
   RightClickMenu,
 } from "../app-views/menu.tsx";
+import { isComposing } from "../lib/composing.ts";
 import { Button } from "../ui/button.tsx";
 import { SpeakButton } from "../voice/speak-button.tsx";
 import { useReadAloud } from "../voice/use-read-aloud.ts";
@@ -82,12 +83,9 @@ function Editor({
         rows={3}
         onChange={(event) => setBody(event.target.value)}
         onKeyDown={(event) => {
+          if (isComposing(event)) return;
           if (event.key === "Escape") onCancel();
-          if (
-            event.key === "Enter" &&
-            !event.shiftKey &&
-            !event.nativeEvent.isComposing
-          ) {
+          if (event.key === "Enter" && !event.shiftKey) {
             event.preventDefault();
             event.currentTarget.form?.requestSubmit();
           }

@@ -48,7 +48,8 @@
     "sessionBranchCurrent": "La rama {{branch}} es la del proyecto: abre la conversación en la rama actual.",
     "fileTooLarge": "Este archivo es demasiado grande para guardarlo desde el editor: solo se leyó una parte. Modifícalo en el terminal.",
     "sessionHeadMoved": "La carpeta de la sesión ya no está en la rama {{branch}}: su revisión actual no se fusionaría. Vuelve a {{branch}} en el terminal de la sesión y luego fusiona.",
-    "sessionLocalData": "La carpeta de la sesión contiene archivos ignorados por Git que la fusión eliminaría: {{files}}. Muévelos fuera de la carpeta y luego fusiona."
+    "sessionLocalData": "La carpeta de la sesión contiene archivos ignorados por Git que la fusión eliminaría: {{files}}. Muévelos fuera de la carpeta y luego fusiona.",
+    "personalAgent": "Este agente es personal: solo la persona a la que pertenece puede abrirle este proyecto."
   },
   "preview": {
     "expired": "Esta vista previa ha caducado. Ábrela de nuevo desde el navegador del proyecto en Felis.",

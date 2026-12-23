@@ -5,7 +5,8 @@ import {
 } from "@felis/shared";
 import { and, eq } from "drizzle-orm";
 import { Hono } from "hono";
-import { readAgentFile, writeAgentFile } from "../agents/agent-store.ts";
+import { readAgentFile } from "../agents/agent-store.ts";
+import { changeAgentFile } from "../agents/change-agent-file.ts";
 import type { Database } from "../db/database.ts";
 import { handle, member } from "../db/schema.ts";
 import { AppError } from "../errors.ts";
@@ -75,15 +76,15 @@ export function hierarchyRoutes(db: Database) {
           context.req.param("id"),
         );
         const input = context.req.valid("json");
-        const file = await readAgentFile(target.filePath);
         if (
           input.directLine &&
           !humanNamed(db, target.workspaceId, input.directLine)?.userId
         ) {
           throw refuse(input.directLine);
         }
-        const next = withHierarchy(file, input);
-        await writeAgentFile(target.filePath, next);
+        const next = await changeAgentFile(target.filePath, (file) =>
+          withHierarchy(file, input),
+        );
         followHeartbeat(db, target, input.heartbeat);
         return context.json(view(next));
       },

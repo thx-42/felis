@@ -4,7 +4,7 @@ import {
   type UpdateGoal,
 } from "@felis/shared";
 import { eq } from "drizzle-orm";
-import { readAgentFile, writeAgentFile } from "../agents/agent-store.ts";
+import { changeAgentFile } from "../agents/change-agent-file.ts";
 import { mayAnswer } from "../agents/personal-guard.ts";
 import { retired } from "../agents/retired.ts";
 import { handleOfMember } from "../board/board-tool-people.ts";
@@ -106,11 +106,10 @@ export async function launchAlways(
   const found = trustable(db, row, userId);
   if (!found) throw new AppError("FORBIDDEN", "goals:errors.notTrustable");
   assertUnlocked(db, row.workspaceId, row.launcherMemberId ?? "");
-  const file = await readAgentFile(found.path);
-  await writeAgentFile(found.path, {
+  await changeAgentFile(found.path, (file) => ({
     ...file,
     header: { ...file.header, launchGoals: true },
-  });
+  }));
 }
 
 /** Reached or stopped, the human wants more: the same agents go on. */

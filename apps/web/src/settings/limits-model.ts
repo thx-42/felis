@@ -31,7 +31,8 @@ export function parseGigabytes(text: string): number | null | undefined {
 export function fieldText(value: number | null, locale: string): string {
   if (value === null) return "";
   return new Intl.NumberFormat(locale, {
-    maximumFractionDigits: 2,
+    // Enough to save back what was read: a price may be 0.075.
+    maximumFractionDigits: 6,
     useGrouping: false,
   }).format(value);
 }

@@ -86,9 +86,12 @@ test("an account lent to its owner alone sends others to their own", () => {
   expect(accountFor(database.db, lent, "teo").id).toBe("teo-gpt");
   // Work nobody asked for runs on the owner's account (D-213).
   expect(accountFor(database.db, lent, undefined).id).toBe("teo-gpt");
-  expect(() => accountFor(database.db, lent, "lea")).toThrow(
-    expect.objectContaining({ code: "PROVIDER_PRIVATE" }),
-  );
+  // Someone without an account, from a messaging app, is not nobody.
+  for (const other of ["lea", null]) {
+    expect(() => accountFor(database.db, lent, other)).toThrow(
+      expect.objectContaining({ code: "PROVIDER_PRIVATE" }),
+    );
+  }
   connect("lea-gpt", "lea-space");
   expect(accountFor(database.db, lent, "lea").id).toBe("lea-gpt");
 });

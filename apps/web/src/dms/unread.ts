@@ -15,12 +15,3 @@ export function unreadByWorkspace(
 export function totalUnread(dms: readonly Dm[]): number {
   return dms.reduce((total, dm) => total + (dm.muted ? 0 : dm.unread), 0);
 }
-
-export function unreadForWorkspace(
-  dms: readonly Dm[],
-  workspaceId: string,
-): number {
-  return dms
-    .filter((dm) => dm.workspaceId === workspaceId && !dm.muted)
-    .reduce((total, dm) => total + dm.unread, 0);
-}

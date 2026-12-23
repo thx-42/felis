@@ -35,7 +35,8 @@
     "badValue": "Este valor no se acepta.",
     "noTweak": "No existe ese ajuste: {{name}}.",
     "busy": "Esta aplicación recibe demasiadas llamadas en este momento. Inténtalo de nuevo en un minuto.",
-    "noServer": "Esta aplicación no tiene servidor: necesita un archivo «server.ts»."
+    "noServer": "Esta aplicación no tiene servidor: necesita un archivo «server.ts».",
+    "callTooLarge": "Esta página envía demasiados datos a la vez. Mantén cada llamada por debajo de 2 MiB."
   },
   "model": {
     "create": "Crea un artefacto: una app web (“app”) o un diseño (“design”) que vive aparte de la conversación, con sus versiones, que la persona abre junto al chat y puede compartir por enlace. Solo cuando se pida una app, una herramienta, una página, un sitio, un mockup o un diseño. Siempre en este orden: begin_artifact (una vez por conversación) y después create_artifact siguiendo las reglas que te dio. Si se rechaza una llamada, corrígela y vuelve a llamar de inmediato, en el mismo turno, sin esperar a la persona. Antes de publicar, cada página se lee como lo haría un navegador: un error de sintaxis o un recurso prohibido o ausente hace que se rechace, con la lista que hay que corregir. No puedes compartir el artefacto: dile a la persona que lo hace con “Compartir”.",

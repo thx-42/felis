@@ -91,6 +91,12 @@ test("the app is served compiled, without its sources, and keeps shared data", a
   expect(await mine("add", { title: "Pain" })).toEqual({ value: null });
   expect(await mine("list")).toEqual({ value: [{ title: "Pain" }] });
 
+  // Anyone may call a public page: a huge body is refused unread.
+  const heavy = await server.browser.post(address, {
+    name: "x".repeat(3 * 1024 * 1024),
+  });
+  expect(heavy.status).toBe(413);
+
   const visits = (name: string) =>
     server.app.request(address, {
       method: "POST",

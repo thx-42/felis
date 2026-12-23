@@ -314,7 +314,8 @@
       "host": "SMTP サーバー",
       "port": "ポート",
       "secure": "暗号化接続"
-    }
+    },
+    "removeConfirm": "センサー「{{name}}」を削除しますか？"
   },
   "messages": {
     "title": "メッセージ",
@@ -708,7 +709,8 @@
       "tinyfish": "TinyFish"
     },
     "obtain": "キーを取得",
-    "deleteNamed": "{{name}}を削除"
+    "deleteNamed": "{{name}}を削除",
+    "deleteConfirm": "{{name}} のキーを削除しますか？"
   },
   "providerTabs": {
     "usage": "使用量",

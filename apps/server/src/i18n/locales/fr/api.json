@@ -48,6 +48,7 @@
     "safeBadPassword": "Mot de passe incorrect : vérifie-le, puis réessaie.",
     "safeBadCode": "Code refusé : saisis le code affiché maintenant par ton application, ou un code de secours.",
     "safeBadTotp": "La clé A2F de cet élément est illisible : corrige-la dans le coffre-fort.",
+    "safeItemStale": "Cet élément a été modifié entre-temps. Copie ce que tu as changé, rouvre-le, puis recommence.",
     "safeFieldsRequired": "Un nouvel élément a besoin de ses champs : remplis-les, puis enregistre.",
     "safePasskeyFixed": "Une passkey ne se modifie pas : seuls son nom, son usage, ses sites et ses agents changent.",
     "safeItemExists": "Un élément s’appelle déjà « {{name}} » dans ce workspace : choisis un autre nom.",

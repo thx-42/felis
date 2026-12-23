@@ -142,6 +142,7 @@ type LoopState = {
   diskAccess: boolean | undefined;
   timer: ReturnType<typeof setInterval> | undefined;
   running: boolean;
+  pendingAcks: Map<string, ImessageBridgeAck>;
 };
 
 function ensureOk(response: Response, path: string): void {
@@ -163,10 +164,27 @@ async function postBridge(
   ensureOk(response, path);
 }
 
+async function postAck(
+  state: LoopState,
+  ack: ImessageBridgeAck,
+): Promise<void> {
+  try {
+    await postBridge(state, "ack", imessageBridgeAckSchema.parse(ack));
+    state.pendingAcks.delete(ack.id);
+  } catch (error) {
+    logger.warn({ err: error, itemId: ack.id }, "iMessage bridge ack failed");
+  }
+}
+
 async function deliverOutbox(
   state: LoopState,
   item: ImessageBridgeOutboxItem,
 ): Promise<void> {
+  const decided = state.pendingAcks.get(item.id);
+  if (decided) {
+    await postAck(state, decided);
+    return;
+  }
   let ack: ImessageBridgeAck;
   try {
     const files = item.attachments.flatMap((attachment) => {
@@ -184,7 +202,8 @@ async function deliverOutbox(
     const detail = error instanceof Error ? error.message : String(error);
     ack = { id: item.id, status: "failed", error: detail.slice(0, 2000) };
   }
-  await postBridge(state, "ack", imessageBridgeAckSchema.parse(ack));
+  state.pendingAcks.set(item.id, ack);
+  await postAck(state, ack);
 }
 
 async function tickBridge(state: LoopState): Promise<void> {
@@ -259,6 +278,7 @@ export function createImessageBridgeLoop(config: {
     diskAccess: undefined,
     timer: undefined,
     running: false,
+    pendingAcks: new Map(),
   };
   return {
     start() {

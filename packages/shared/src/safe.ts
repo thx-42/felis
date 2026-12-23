@@ -135,6 +135,8 @@ export const saveSafeItemSchema = z.strictObject({
   sites: z.array(siteSchema).max(10),
   ...agentAccess,
   fields: typedFieldsSchema.optional(),
+  /** The `updatedAt` of the item as it was opened: a newer one is kept. */
+  unchangedSince: z.iso.datetime().optional(),
 });
 export type SaveSafeItem = z.infer<typeof saveSafeItemSchema>;
 

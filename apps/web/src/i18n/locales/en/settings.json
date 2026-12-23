@@ -314,7 +314,8 @@
       "host": "SMTP server",
       "port": "Port",
       "secure": "Encrypted connection"
-    }
+    },
+    "removeConfirm": "Remove the sensor “{{name}}”?"
   },
   "messages": {
     "title": "Messages",
@@ -708,7 +709,8 @@
       "tinyfish": "TinyFish"
     },
     "obtain": "Get a key",
-    "deleteNamed": "Remove {{name}}"
+    "deleteNamed": "Remove {{name}}",
+    "deleteConfirm": "Remove the {{name}} key?"
   },
   "providerTabs": {
     "usage": "Usage",

@@ -35,7 +35,8 @@
     "badValue": "This value is not accepted.",
     "noTweak": "No such setting: {{name}}.",
     "busy": "This app is getting too many calls right now. Try again in a minute.",
-    "noServer": "This app has no server: it needs a “server.ts” file."
+    "noServer": "This app has no server: it needs a “server.ts” file.",
+    "callTooLarge": "This page sends too much data at once. Keep what it saves under 2 MiB per call."
   },
   "model": {
     "create": "Creates an artifact: a web app (“app”) or a design (“design”) that lives apart from the conversation, with its versions, which the human opens beside the chat and can share by link. Only when asked for an app, a tool, a page, a site, a mockup or a design. Always in this order: begin_artifact (once per conversation), then create_artifact following the rules it gave you. If a call is refused, fix it and call again at once, in the same turn, without waiting for the human. Before publishing, each page is read as a browser would: a syntax error, a forbidden or missing resource gets it refused, with the list to fix. You cannot share the artifact: tell the human they do it with “Share”.",

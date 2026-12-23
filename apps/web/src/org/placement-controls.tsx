@@ -1,6 +1,7 @@
 import type { Org, SidebarMember } from "@felis/shared";
 import { useTranslation } from "react-i18next";
 import { AgentSelect } from "../picker/agent-select.tsx";
+import { errorText } from "../settings/errors.ts";
 import { useChangeOrg } from "./org-queries.ts";
 
 /** Keyboard- and touch-accessible controls for an agent's team and manager. */
@@ -63,6 +64,11 @@ export function PlacementControls({
           })
         }
       />
+      {place.error ? (
+        <p role="alert" className="text-sm text-danger">
+          {errorText(place.error)}
+        </p>
+      ) : null}
     </div>
   );
 }

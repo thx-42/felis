@@ -1,8 +1,4 @@
-import type {
-  HandoverOutcome,
-  SidebarMember,
-  ThreadState,
-} from "@felis/shared";
+import type { SidebarMember, ThreadState } from "@felis/shared";
 import { type ComponentProps, type ReactNode, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { MemberAvatar } from "../avatar/member-avatar.tsx";
@@ -22,9 +18,9 @@ import {
   MessageList,
   ThreadOrigin,
 } from "./message-list.tsx";
-import { openHandover } from "./open-cards.ts";
 import { usePinnedScroll } from "./pinned-scroll.ts";
 import { useReplying } from "./reply.tsx";
+import { useCardActions, useStable } from "./stable-actions.ts";
 import { ThreadContexts } from "./thread-contexts.tsx";
 import { TemporaryNote, useOpeningFor } from "./thread-opening.tsx";
 import { useUploadFile } from "./uploads.ts";
@@ -70,6 +66,12 @@ function ThreadBody({
   cards: CardActions;
 }) {
   const { t } = useTranslation("chat");
+  const onRetry = useStable((runId: string) =>
+    runAction(() => thread.retry(runId)),
+  );
+  const messageCards = useCardActions(state, cards, (outcome) =>
+    runAction(() => thread.handover(outcome)),
+  );
   const docked =
     write && state?.toolCalls.find((call) => call.status === "pending");
   if (
@@ -100,10 +102,8 @@ function ThreadBody({
               : state.toolCalls
           }
           members={members}
-          onRetry={(runId) => runAction(() => thread.retry(runId))}
-          cards={cardActions(state, cards, (outcome) =>
-            runAction(() => thread.handover(outcome)),
-          )}
+          onRetry={onRetry}
+          cards={messageCards}
         />
       </>
     );
@@ -123,17 +123,6 @@ function ThreadBody({
       </Button>
     </div>
   );
-}
-
-/** What a card may do; the hand-over still open answers from its message. */
-function cardActions(
-  state: ThreadState,
-  base: CardActions,
-  answer: (outcome: HandoverOutcome) => Promise<void>,
-): CardActions {
-  const handover = openHandover(state);
-  if (handover === undefined) return base;
-  return { ...base, handover: { messageId: handover.messageId, answer } };
 }
 
 /** In place of the field, for someone who may only read the room (D-230). */
@@ -267,7 +256,7 @@ function ConversationBody({
   });
   const { scrollRef, contentRef, onScroll } = usePinnedScroll();
   const { actionError, runAction } = useActionError();
-  const replying = useReplying(members);
+  const replying = useReplying(members, threadId);
   const shared = { write: rights.write, state, members, thread, runAction };
   const column = (
     <section className="flex min-h-0 min-w-0 flex-1 flex-col bg-bg">

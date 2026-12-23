@@ -35,6 +35,8 @@ const bodySchema = z.strictObject({
   body: z.string().max(200_000),
   /** A new note: an existing one must not be replaced. */
   create: z.boolean().optional(),
+  /** The `updatedAt` of the note as it was opened: a newer one is kept. */
+  unchangedSince: z.iso.datetime().optional(),
 });
 const renameSchema = z.strictObject({
   from: notePathSchema,
@@ -129,12 +131,18 @@ function mountLibrary(
     .route("/", readRoutes(db, dataDir, prefix, resolve))
     .put(`${prefix}/note`, jsonBody(bodySchema), async (context) => {
       const target = resolve(context);
-      const saved = await writeNote(dataDir, target, {
-        path: pathOf(context),
-        body: context.req.valid("json").body,
-        create: context.req.valid("json").create === true,
-        by: handleOf(db, context.var.userId),
-      });
+      const { body, create, unchangedSince } = context.req.valid("json");
+      const saved = await writeNote(
+        dataDir,
+        target,
+        {
+          path: pathOf(context),
+          body,
+          create: create === true,
+          by: handleOf(db, context.var.userId),
+        },
+        unchangedSince,
+      );
       return context.json(noteSummarySchema.parse(saved));
     })
     .post(`${prefix}/rename`, jsonBody(renameSchema), async (context) => {

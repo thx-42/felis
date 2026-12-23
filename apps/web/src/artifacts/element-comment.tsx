@@ -34,7 +34,7 @@ export function ElementComment({
             element: { id: picked.id, scope },
             text: text.trim(),
           },
-          { onSuccess: () => setText("") },
+          { onSuccess: () => setText((now) => (now === text ? "" : now)) },
         );
       }}
     >

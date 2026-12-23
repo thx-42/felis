@@ -145,7 +145,12 @@ export function GoalAsk({
           withReason
         />
       ) : (
-        <Question thread={thread} busy={busy} run={run} />
+        <Question
+          key={state.messages.at(-1)?.id}
+          thread={thread}
+          busy={busy}
+          run={run}
+        />
       )}
       {error === undefined ? null : (
         <p role="alert" className="text-[13px] text-danger">

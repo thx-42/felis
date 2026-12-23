@@ -8,7 +8,7 @@ import { eq } from "drizzle-orm";
 import type { Database } from "../db/database.ts";
 import { agent, member } from "../db/schema.ts";
 import { authorize } from "../permissions/authorize.ts";
-import { readAgentFile, writeAgentFile } from "./agent-store.ts";
+import { changeAgentFile } from "./change-agent-file.ts";
 
 /** Only the traits named change; the rest of the cat stays. */
 export function changedLook(
@@ -45,11 +45,10 @@ export async function tryOn(
     action: "self.edit",
   });
   if (!row || verdict !== "allow") return;
-  const file = await readAgentFile(row.filePath);
-  if (!file.header.nascent) return;
-  const appearance = changedLook(file.header.appearance, card.appearance);
-  await writeAgentFile(row.filePath, {
-    ...file,
-    header: { ...file.header, appearance },
+  const { appearance: change } = card;
+  await changeAgentFile(row.filePath, (file) => {
+    if (!file.header.nascent) return file;
+    const appearance = changedLook(file.header.appearance, change);
+    return { ...file, header: { ...file.header, appearance } };
   });
 }

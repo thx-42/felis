@@ -2,6 +2,7 @@ import type { ProjectSession } from "@felis/shared";
 import { useState } from "react";
 import { useTranslation } from "react-i18next";
 import { FormDialog, fieldClass } from "../app-views/form-dialog.tsx";
+import { errorText } from "../settings/errors.ts";
 import {
   useCommitSession,
   useMergeReview,
@@ -15,8 +16,9 @@ type Ids = { workspaceId: string; session: ProjectSession };
 function CommitDialog({
   workspaceId,
   session,
+  onCommitted,
   onClose,
-}: Ids & { onClose: () => void }) {
+}: Ids & { onCommitted: () => void; onClose: () => void }) {
   const { t } = useTranslation("projects");
   const [message, setMessage] = useState("");
   const commit = useCommitSession(workspaceId, session);
@@ -27,7 +29,14 @@ function CommitDialog({
       canSubmit={message.trim() !== ""}
       state={commit}
       onClose={onClose}
-      onSubmit={() => commit.mutate(message.trim(), { onSuccess: onClose })}
+      onSubmit={() =>
+        commit.mutate(message.trim(), {
+          onSuccess: () => {
+            onClose();
+            onCommitted();
+          },
+        })
+      }
     >
       <label className="flex flex-col gap-1.5 text-sm">
         <span className="label">{t("code.git.message")}</span>
@@ -175,10 +184,16 @@ export function SessionActions({ workspaceId, session }: Ids) {
           </button>
         </>
       )}
+      {push.error ? (
+        <p role="alert" className="text-xs text-danger">
+          {errorText(push.error)}
+        </p>
+      ) : null}
       {dialog === "commit" ? (
         <CommitDialog
           workspaceId={workspaceId}
           session={session}
+          onCommitted={push.reset}
           onClose={close}
         />
       ) : null}

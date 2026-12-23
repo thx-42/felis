@@ -4,6 +4,7 @@ import {
   type Skill,
   type SkillSummary,
 } from "@felis/shared";
+import type { Logger } from "pino";
 import { z } from "zod";
 import type { Database } from "../db/database.ts";
 import { AppError } from "../errors.ts";
@@ -36,6 +37,7 @@ type Where = {
   db: Database;
   /** The conversation that loaded the skill, when there is one. */
   threadId?: string | null | undefined;
+  logger?: Pick<Logger, "warn"> | undefined;
 };
 
 function whereLocale(where: Where): Locale {
@@ -47,7 +49,11 @@ export async function workspaceSkills(where: Where): Promise<SkillSummary[]> {
   const locale = whereLocale(where);
   const builtin = await builtinSkills(locale);
   if (where.dataDir === undefined) return builtin;
-  const workspace = await listSkills(where.dataDir, where.workspaceId);
+  const workspace = await listSkills(
+    where.dataDir,
+    where.workspaceId,
+    where.logger,
+  );
   // A workspace with its own skills/felis/ folder must not shadow the builtin.
   const own = workspace.filter((skill) => !isBuiltinSkill(skill.name));
   return [...builtin, ...own];

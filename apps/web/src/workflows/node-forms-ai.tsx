@@ -4,8 +4,8 @@ import { useTranslation } from "react-i18next";
 import { HandleSelect } from "../picker/handle-select.tsx";
 import {
   type ConfigOf,
+  type FocusBinding,
   Hint,
-  type RegisterFocus,
   SwitchField,
   TextAreaField,
   TextField,
@@ -19,7 +19,7 @@ export function AgentForm({
 }: {
   config: ConfigOf<"agent">;
   onChange: (config: ConfigOf<"agent">) => void;
-  register: RegisterFocus;
+  register: FocusBinding;
   agents: readonly string[];
 }): JSX.Element {
   const { t } = useTranslation("workflows");
@@ -37,16 +37,14 @@ export function AgentForm({
         label={t("forms.agent.input")}
         value={config.input}
         rows={2}
-        onFocus={register((input) => onChange({ ...config, input }))}
+        onFocus={register}
         onChange={(input) => onChange({ ...config, input })}
       />
       <TextAreaField
         label={t("forms.agent.instructions")}
         value={config.instructions}
         rows={4}
-        onFocus={register((instructions) =>
-          onChange({ ...config, instructions }),
-        )}
+        onFocus={register}
         onChange={(instructions) => onChange({ ...config, instructions })}
       />
       <SwitchField

@@ -175,7 +175,7 @@ async function extraFor(
     ...(dataDir === undefined
       ? []
       : await filesText({ ...where, dataDir }, mentions.files)),
-    ...artifactsText(where, mentions.artifacts),
+    ...artifactsText({ ...where, threadId }, mentions.artifacts),
     ...cardsText(where, mentions.cards),
     ...projectsText(where, mentions.projects ?? []),
     ...(dataDir === undefined

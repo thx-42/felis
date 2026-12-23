@@ -96,9 +96,15 @@ function startTurn(work: GoalWork, root: GoalRow, row: GoalRow): void {
   } catch (error) {
     work.logger?.warn({ err: error, goalId: row.id }, "Goal turn not started");
     // The turn did not happen: its credit and its due mark come back, so the
-    // goal resumes with the turn it was about to take, once.
+    // goal resumes with the turn it was about to take, once. What it was to
+    // read there is still unread.
     patchGoal(db, root.id, { turnsUsed: root.turnsUsed });
-    patchGoal(db, row.id, { due: true, runId: null });
+    patchGoal(db, row.id, {
+      due: true,
+      runId: null,
+      news: row.news,
+      readMessageId: row.readMessageId,
+    });
     hold(work, root, "error", reasonOf(work, row, error));
   }
 }

@@ -33,6 +33,10 @@ import {
   telegramStreamingGroupCase,
   telegramTextCase,
 } from "./cases/telegram.ts";
+import {
+  telegramPollingRetryCase,
+  telegramStreamingRaceCase,
+} from "./cases/telegram-recovery.ts";
 import { cleanupTestContexts } from "./testing.ts";
 
 afterEach(cleanupTestContexts);
@@ -47,6 +51,14 @@ test("telegram: registers slash commands and survives failures", async () => {
   await telegramCommandFailureCase();
 });
 test("telegram: inline approval callback and ack", telegramApprovalCase);
+test(
+  "telegram: retries polling after a transient failure",
+  telegramPollingRetryCase,
+);
+test(
+  "telegram streaming: the final text waits for an update still being sent",
+  telegramStreamingRaceCase,
+);
 test(
   "telegram streaming: drafts are throttled and the final text persists",
   telegramStreamingCase,

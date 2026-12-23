@@ -58,3 +58,24 @@ test("a restored card whose place was taken still lets a card in between", () =>
     .all();
   expect(new Set(keys.map((row) => row.position)).size).toBe(4);
 });
+
+test("a card moved and restored at once keeps the place asked for", () => {
+  const boardId = boardsOf(db, ws)[0]?.id ?? "";
+  const [todo, doing] = readBoard(db, ws, boardId, false).columns;
+  if (!todo || !doing) throw new Error("missing default columns");
+  const add = (title: string, columnId: string) =>
+    createCard(db, ws, seat, { columnId, title }).id;
+  add("A", todo.id);
+  const b = add("B", todo.id);
+  const c = add("C", doing.id);
+  const d = add("D", doing.id);
+  updateCard(db, ws, seat, b, { archived: true });
+  updateCard(db, ws, seat, b, {
+    archived: false,
+    move: { columnId: doing.id, index: 0 },
+  });
+  const cards = readBoard(db, ws, boardId, false).cards.filter(
+    (card) => card.columnId === doing.id,
+  );
+  expect(cards.map((card) => card.id)).toEqual([b, c, d]);
+});

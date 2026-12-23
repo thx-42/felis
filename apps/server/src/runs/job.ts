@@ -35,7 +35,7 @@ export function createJob(
   db: Database,
   threadId: string,
   agent: string,
-  requester?: string | null,
+  requester?: string | null | Speaker,
 ): Job {
   const { workspace } = threadContext(db, threadId);
   const runId = newId();
@@ -62,8 +62,10 @@ function requesterOf(
   db: Database,
   workspaceId: string,
   threadId: string,
-  requester: string | null | undefined,
+  requester: string | null | Speaker | undefined,
 ): Speaker {
+  // A run started again keeps the one it was for, account or not (D-297).
+  if (typeof requester === "object" && requester !== null) return requester;
   if (requester === undefined) {
     const speaker = speakerMemberIn(db, threadId);
     if (!speaker) return { userId: null, memberId: null };
@@ -86,5 +88,16 @@ export function jobOf(db: Database, runId: string) {
   if (!row) throw new AppError("NOT_FOUND", "runs:errors.runNotFound");
   const { workspace } = threadContext(db, row.threadId);
   const { threadId, agentMemberId, status } = row;
-  return { runId, threadId, agentMemberId, workspaceId: workspace.id, status };
+  const requester: Speaker = {
+    userId: row.requesterUserId,
+    memberId: row.requesterMemberId,
+  };
+  return {
+    runId,
+    threadId,
+    agentMemberId,
+    workspaceId: workspace.id,
+    status,
+    requester,
+  };
 }

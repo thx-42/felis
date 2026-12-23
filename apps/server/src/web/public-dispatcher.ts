@@ -5,31 +5,15 @@ import {
   lookup,
 } from "node:dns";
 import { isIP } from "node:net";
-import ipaddr from "ipaddr.js";
 import { Agent, buildConnector } from "undici";
 import { AppError } from "../errors.ts";
+import { bareAddress, isPublicAddress } from "../net/egress.ts";
 
 type LookupCallback = (
   error: NodeJS.ErrnoException | null,
   address: string | LookupAddress[],
   family?: number,
 ) => void;
-
-function bareAddress(address: string): string {
-  const unbracketed =
-    address.startsWith("[") && address.endsWith("]")
-      ? address.slice(1, -1)
-      : address;
-  const zone = unbracketed.indexOf("%");
-  return zone === -1 ? unbracketed : unbracketed.slice(0, zone);
-}
-
-/** True only for a globally reachable unicast IP address. */
-export function isPublicAddress(ip: string): boolean {
-  const bare = bareAddress(ip);
-  if (!ipaddr.isValid(bare)) return false;
-  return ipaddr.process(bare).range() === "unicast";
-}
 
 function privateAddress(host: string): AppError {
   return new AppError("WEB_FETCH_PRIVATE", "runs:web.privateAddress", {

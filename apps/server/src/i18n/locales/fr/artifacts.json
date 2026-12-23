@@ -35,7 +35,8 @@
     "badValue": "Cette valeur n’est pas acceptée.",
     "noTweak": "Ce réglage n’existe pas : {{name}}.",
     "busy": "Cette application reçoit trop d'appels en ce moment. Réessaie dans une minute.",
-    "noServer": "Cette application n'a pas de serveur : il faut un fichier « server.ts »."
+    "noServer": "Cette application n'a pas de serveur : il faut un fichier « server.ts ».",
+    "callTooLarge": "Cette page envoie trop de données à la fois. Réduis ce qu’elle enregistre à 2 Mio par appel."
   },
   "model": {
     "create": "Crée un artefact : une application web (« app ») ou un design (« design ») qui vit à part de la conversation, avec ses versions, et que l'humain ouvre à côté du chat puis peut partager par un lien. Seulement si on te demande une application, un outil, une page, un site, une maquette ou un design. Toujours dans cet ordre : begin_artifact (une fois par conversation), puis create_artifact en suivant les règles qu'il t'a données. Si un appel est refusé, corrige et rappelle-le aussitôt, dans le même tour, sans attendre l'humain. Avant publication, chaque page est lue comme par un navigateur : une erreur de syntaxe, une ressource interdite ou absente la fait refuser, avec la liste à corriger. Tu ne peux pas partager l'artefact : dis à l'humain qu'il le fait par « Partager ».",

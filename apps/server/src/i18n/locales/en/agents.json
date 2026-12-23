@@ -36,7 +36,8 @@
     "changeAgentGone": "This agent no longer exists: the change cannot apply.",
     "ownerOnly": "This agent is personal: only the person it belongs to can accept or undo this change.",
     "cardApplied": "This agent was already created from this card.",
-    "changeNotFound": "This change does not exist or was already handled. Reload the org chart."
+    "changeNotFound": "This change does not exist or was already handled. Reload the org chart.",
+    "changeStale": "The agent has changed since this proposal. Decline it, then ask for a new one."
   },
   "defaults": {
     "description": "Workspace agent",

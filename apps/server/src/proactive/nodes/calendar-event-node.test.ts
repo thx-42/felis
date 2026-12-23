@@ -82,6 +82,30 @@ test("the calendar_event node writes the filled title and date", async () => {
   expect(result).toEqual({ status: "done", output: { uid: "uid-1" } });
 });
 
+test("an hour without a zone is read on the workspace's clock", async () => {
+  const { ws, node } = await setUp();
+  const starts: string[] = [];
+  const deps = {
+    db: server.db,
+    vault: server.vault,
+    addEvent: async (_: CaldavConnection, event: NewCalendarEvent) => {
+      starts.push(event.start.toISOString());
+      return { uid: "uid" };
+    },
+  };
+  for (const start of ["2026-12-06T09:00", "2026-07-06 09:00:00"]) {
+    await runCalendarEventNode(deps, {
+      ...runFor(node, start),
+      workspaceId: ws,
+    });
+  }
+  // Paris, in winter then in summer.
+  expect(starts).toEqual([
+    "2026-12-06T08:00:00.000Z",
+    "2026-07-06T07:00:00.000Z",
+  ]);
+});
+
 test("an invalid filled date is a clear error", async () => {
   const { ws, node } = await setUp();
   const run = { ...runFor(node, "pas une date"), workspaceId: ws };

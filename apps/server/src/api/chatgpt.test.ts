@@ -6,7 +6,9 @@ import {
   subscriptionStatusSchema,
   workspaceSchema,
 } from "@felis/shared";
+import { eq } from "drizzle-orm";
 import { afterEach, expect, test } from "vitest";
+import { member, user } from "../db/schema.ts";
 import { subscriptionDir } from "../providers/subscriptions.ts";
 import { hideOwner } from "./chatgpt.ts";
 import { createSignedInApp } from "./testing.ts";
@@ -80,6 +82,18 @@ test("connects ChatGPT by device code, then shows account, quotas and models", a
     {},
   );
   expect(again.status).toBe(409);
+  // Another member may see it, not sign everyone out of it.
+  const lea = await server.signInSecondAccount();
+  const userId =
+    server.db.select().from(user).where(eq(user.handle, "lea")).get()?.id ?? "";
+  server.db
+    .insert(member)
+    .values({ id: "lea-seat", workspaceId, userId, role: "member" })
+    .run();
+  for (const action of ["login", "logout"]) {
+    const path = `/api/providers/${providerId}/subscription/${action}`;
+    expect((await lea.post(path, {})).status).toBe(403);
+  }
   const out = await server.browser.post(
     `/api/providers/${providerId}/subscription/logout`,
     {},

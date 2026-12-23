@@ -5,7 +5,7 @@ import {
 } from "@felis/shared";
 import { eq } from "drizzle-orm";
 import { Hono } from "hono";
-import { readAgentFile, writeAgentFile } from "../agents/agent-store.ts";
+import { changeAgentFile } from "../agents/change-agent-file.ts";
 import { createAgent } from "../agents/create-agent.ts";
 import { readCard } from "../chat/card.ts";
 import { threadWriter } from "../chat/threads.ts";
@@ -58,15 +58,14 @@ async function givePowers(
     .where(eq(agent.handle, body.handle))
     .get();
   if (!row) return;
-  const file = await readAgentFile(row.filePath);
-  await writeAgentFile(row.filePath, {
+  await changeAgentFile(row.filePath, (file) => ({
     ...file,
     header: {
       ...file.header,
       ...(body.computer && { computer: true as const }),
       ...(body.computer && body.access === "ask" && { access: "ask" as const }),
     },
-  });
+  }));
   if (body.computer) await grantBrowser(db, vault, workspaceId, row.filePath);
 }
 

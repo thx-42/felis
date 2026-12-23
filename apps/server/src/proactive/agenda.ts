@@ -1,5 +1,7 @@
 import type { AgendaItem, AgentHeartbeat } from "@felis/shared";
 import { and, eq, gte, inArray, isNull, lte, ne } from "drizzle-orm";
+import { ownerOfMember } from "../agents/personal-guard.ts";
+import { readsThread, threadPlace } from "../chat/access.ts";
 import type { Database } from "../db/database.ts";
 import {
   agent,
@@ -80,12 +82,31 @@ function agentHandles(db: Database, ids: string[]) {
   );
 }
 
+type Viewer = { memberId: string; userId: string };
+
+/**
+ * A reminder's note comes from a conversation: only its readers see it, and a
+ * personal agent's are its owner's.
+ */
+function seesReminder(
+  db: Database,
+  viewer: Viewer,
+  row: typeof schedule.$inferSelect,
+): boolean {
+  const owner = ownerOfMember(db, row.refId);
+  if (owner !== null) return owner === viewer.userId;
+  const from = row.payload?.threadId;
+  const place = from === undefined ? undefined : threadPlace(db, from);
+  return !place || readsThread(db, place, viewer.memberId);
+}
+
 /** What is planned: routines and visits repeated over the range, reminders once. */
 function planned(
   db: Database,
   workspaceId: string,
   range: Range,
   heartbeatOf: (memberId: string) => AgentHeartbeat | undefined,
+  viewer: Viewer,
 ): AgendaItem[] {
   const rows = db
     .select()
@@ -107,7 +128,8 @@ function planned(
       const inside =
         handles.has(row.refId) &&
         row.nextAt >= range.from &&
-        row.nextAt <= range.to;
+        row.nextAt <= range.to &&
+        seesReminder(db, viewer, row);
       return inside
         ? [
             item(
@@ -198,10 +220,11 @@ export function agendaItems(
   workspaceId: string,
   range: Range,
   heartbeatOf: (memberId: string) => AgentHeartbeat | undefined,
+  viewer: Viewer,
 ): AgendaItem[] {
   const all = [
     ...events(db, workspaceId, range),
-    ...planned(db, workspaceId, range, heartbeatOf),
+    ...planned(db, workspaceId, range, heartbeatOf, viewer),
     ...written(db, workspaceId, range),
     ...ran(db, workspaceId, range),
   ].sort((a, b) => a.start.localeCompare(b.start));

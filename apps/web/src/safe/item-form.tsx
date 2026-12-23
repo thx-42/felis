@@ -70,6 +70,15 @@ function Actions(props: {
   );
 }
 
+/** What the item holds, or a blank of its kind; a passkey has nothing to type. */
+function startingFields(
+  kind: NewKind | "passkey",
+  known: SafeItemDetail | undefined,
+): TypedFields | undefined {
+  if (kind === "passkey") return undefined;
+  return known && known.fields.kind !== "passkey" ? known.fields : blank[kind];
+}
+
 function Form({
   props,
   kind,
@@ -83,6 +92,8 @@ function Form({
   const save = useSaveItem(props.workspaceId);
   const writable = props.safes.filter((safe) => safe.role !== "read");
   const [safeId, setSafeId] = useState(known?.safeId ?? writable[0]?.id ?? "");
+  // The version these fields were filled from, whatever is reloaded since.
+  const [openedAt] = useState(known?.updatedAt);
   const [name, setName] = useState(known?.name ?? "");
   const [description, setDescription] = useState(known?.description ?? "");
   const [sites, setSites] = useState(known?.sites.join(", ") ?? "");
@@ -90,13 +101,7 @@ function Form({
     allAgents: known?.allAgents ?? false,
     agentIds: known?.agentIds ?? [],
   });
-  const [fields, setFields] = useState<TypedFields | undefined>(
-    kind === "passkey"
-      ? undefined
-      : known && known.fields.kind !== "passkey"
-        ? known.fields
-        : blank[kind],
-  );
+  const [fields, setFields] = useState(() => startingFields(kind, known));
   function submit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
     const data = {
@@ -106,6 +111,7 @@ function Form({
       sites: sites.split(/[\s,]+/).filter(Boolean),
       ...agents,
       ...(fields ? { fields } : {}),
+      ...(openedAt ? { unchangedSince: openedAt } : {}),
     };
     save.mutate(
       { id: known?.id, data },
