@@ -1,6 +1,6 @@
 import { eq } from "drizzle-orm";
 import { afterEach, expect, test } from "vitest";
-import { message, upload } from "../db/schema.ts";
+import { gatewayChat, message, upload } from "../db/schema.ts";
 import { betaLimitSecretsCase, betaVisibilityCase } from "./cases/beta.ts";
 import {
   commandsInfoCase,
@@ -149,5 +149,41 @@ test("a « yes » sent with a file decides the ask and keeps the file", async ()
   // It never stands as an answer to another ask waiting in the thread.
   expect(s.calls.respond.slice(before)).toEqual([
     { threadId, agents: [s.ids.mokaMemberId] },
+  ]);
+});
+
+test("a file sent with a command is kept as its own message", async () => {
+  const s = await createScene();
+  const { connection, chat } = await startedChat(s);
+  const before = s.calls.respond.length;
+  await send(s, connection.id, {
+    bodyText: "/new",
+    files: [
+      {
+        name: "devis.txt",
+        mimeType: "text/plain",
+        download: async () => new TextEncoder().encode("Devis D-8"),
+      },
+    ],
+  });
+  const moved = s.db
+    .select()
+    .from(gatewayChat)
+    .where(eq(gatewayChat.id, chat.id))
+    .get();
+  expect(moved?.threadId).not.toBe(chat.threadId);
+  const kept = s.db.select().from(upload).all();
+  expect(kept.map((row) => row.name)).toEqual(["devis.txt"]);
+  const said = s.db
+    .select()
+    .from(message)
+    .where(eq(message.threadId, moved?.threadId ?? ""))
+    .all()
+    .filter((row) => row.bodyMd === "");
+  expect(said.map((row) => row.mentions)).toMatchObject([
+    { files: [kept[0]?.id] },
+  ]);
+  expect(s.calls.respond.slice(before)).toEqual([
+    { threadId: moved?.threadId, agents: [s.ids.mokaMemberId] },
   ]);
 });

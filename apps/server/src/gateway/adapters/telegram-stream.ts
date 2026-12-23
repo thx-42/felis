@@ -95,7 +95,7 @@ async function updateEdit(
   entry: EditEntry,
   text: string,
 ): Promise<void> {
-  if (!throttle(entry, text)) return;
+  if (!port.editMessageText || !throttle(entry, text)) return;
   await applyEdit(port, message, entry, text);
 }
 
@@ -132,39 +132,64 @@ function createEntry(
   };
 }
 
+function enqueue<T>(
+  tails: Map<string, Promise<void>>,
+  streamId: string,
+  task: () => Promise<T>,
+): Promise<T> {
+  const previous = tails.get(streamId) ?? Promise.resolve();
+  const result = previous.then(task, task);
+  // The caller receives `result`, including its rejection. The tail only
+  // settles so the next update or the final text still runs after a failure.
+  const settled = result.then(
+    () => undefined,
+    () => undefined,
+  );
+  tails.set(streamId, settled);
+  void settled.then(() => {
+    if (tails.get(streamId) === settled) tails.delete(streamId);
+  });
+  return result;
+}
+
 export function createTelegramStreams(): TelegramStreams {
   const entries = new Map<string, StreamEntry>();
+  const tails = new Map<string, Promise<void>>();
   return {
-    async update(port, message) {
-      const text = message.bodyText.trim();
-      if (!text) return;
-      let entry = entries.get(message.streamId);
-      if (!entry) {
-        entry = createEntry(port, message);
-        entries.set(message.streamId, entry);
-      }
-      if (entry.mode === "draft") {
-        await updateDraft(port, message, entry, text);
-      } else {
-        await updateEdit(port, message, entry, text);
-      }
+    update(port, message) {
+      return enqueue(tails, message.streamId, async () => {
+        const text = message.bodyText.trim();
+        if (!text) return;
+        let entry = entries.get(message.streamId);
+        if (!entry) {
+          entry = createEntry(port, message);
+          entries.set(message.streamId, entry);
+        }
+        if (entry.mode === "draft") {
+          await updateDraft(port, message, entry, text);
+        } else {
+          await updateEdit(port, message, entry, text);
+        }
+      });
     },
-    async finish(port, message) {
-      const entry = entries.get(message.streamId);
-      entries.delete(message.streamId);
-      const text = message.bodyText.trim();
-      if (!text) return;
-      if (entry?.mode === "draft") {
-        await finishDraft(port, message, text);
-        return;
-      }
-      const editEntry: EditEntry = entry ?? {
-        mode: "edit",
-        chunks: [],
-        lastText: "",
-        lastAt: Number.NEGATIVE_INFINITY,
-      };
-      await applyEdit(port, message, editEntry, text);
+    finish(port, message) {
+      return enqueue(tails, message.streamId, async () => {
+        const entry = entries.get(message.streamId);
+        entries.delete(message.streamId);
+        const text = message.bodyText.trim();
+        if (!text) return;
+        if (entry?.mode === "draft") {
+          await finishDraft(port, message, text);
+          return;
+        }
+        const editEntry: EditEntry = entry ?? {
+          mode: "edit",
+          chunks: [],
+          lastText: "",
+          lastAt: Number.NEGATIVE_INFINITY,
+        };
+        await applyEdit(port, message, editEntry, text);
+      });
     },
     reset() {
       entries.clear();

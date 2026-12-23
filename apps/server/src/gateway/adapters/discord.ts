@@ -1,4 +1,3 @@
-import { AppError } from "../../errors.ts";
 import type { GatewayAdapter, GatewayAdapterContext } from "../types.ts";
 import {
   createDefaultDiscordPort,
@@ -13,6 +12,7 @@ import {
   chunkText,
   logFailure,
   parseApprovalButton,
+  requirePort,
   threadIdOf,
 } from "./shared.ts";
 
@@ -27,13 +27,6 @@ type DiscordState = {
   botUserId?: string | undefined;
 };
 
-function requireDiscordPort(state: DiscordState): DiscordPort {
-  if (!state.port) {
-    throw new AppError("GATEWAY_NOT_STARTED", "common:errors.internal");
-  }
-  return state.port;
-}
-
 async function handleMessage(
   context: GatewayAdapterContext,
   state: DiscordState,
@@ -42,7 +35,7 @@ async function handleMessage(
   if (update.authorIsBot) return;
   const files = update.attachments ?? [];
   if (update.content.trim().length === 0 && files.length === 0) return;
-  const port = requireDiscordPort(state);
+  const port = requirePort(state.port);
   const isGroup = update.guildId !== null;
   const chatId = update.isThread
     ? (update.parentId ?? update.channelId)
@@ -182,7 +175,7 @@ export function createDiscordAdapter(
       await active?.destroy();
     },
     async send(message) {
-      const active = requireDiscordPort(state);
+      const active = requirePort(state.port);
       const channelId =
         threadIdOf(message.externalThreadId) ?? message.externalChatId;
       for (const chunk of chunkText(message.bodyText, MAX_MESSAGE_LENGTH)) {
@@ -190,7 +183,7 @@ export function createDiscordAdapter(
       }
     },
     async sendApproval(prompt) {
-      const active = requireDiscordPort(state);
+      const active = requirePort(state.port);
       await active.sendMessage(
         threadIdOf(prompt.externalThreadId) ?? prompt.externalChatId,
         prompt.summary,
@@ -216,7 +209,7 @@ export function createDiscordAdapter(
       );
     },
     async sendFile(target, file) {
-      const active = requireDiscordPort(state);
+      const active = requirePort(state.port);
       await active.sendFile(
         threadIdOf(target.externalThreadId) ?? target.externalChatId,
         file,
