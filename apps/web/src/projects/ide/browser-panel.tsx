@@ -90,6 +90,17 @@ function usePreviewSession(workspaceId: string, projectId: string) {
   };
 }
 
+function sendPreview(
+  frame: HTMLIFrameElement | null,
+  origin: string | undefined,
+  command: Command,
+): boolean {
+  const target = frame?.contentWindow;
+  if (!target || origin === undefined) return false;
+  target.postMessage({ source: "felis", type: command }, origin);
+  return true;
+}
+
 function usePreview(
   workspaceId: string,
   projectId: string,
@@ -102,11 +113,8 @@ function usePreview(
   const frame = useRef<HTMLIFrameElement>(null);
   const { origin } = session;
 
-  const send = (command: Command) => {
-    const target = frame.current?.contentWindow;
-    if (target === null || target === undefined || origin === undefined) return;
-    target.postMessage({ source: "felis", type: command }, origin);
-  };
+  const send = (command: Command): boolean =>
+    sendPreview(frame.current, origin, command);
   const go = (next: string) => {
     if (origin === undefined || !next.startsWith("/")) return;
     session.setPath(next);
@@ -150,7 +158,7 @@ function usePreview(
     },
   });
   const pick = () => {
-    send(picking ? "cancelPick" : "pick");
+    if (!send(picking ? "cancelPick" : "pick")) return;
     setPicking(!picking);
   };
   return {

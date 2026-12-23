@@ -9,6 +9,7 @@ import { translate } from "../i18n/i18n.ts";
 import { workspaceLocale } from "../i18n/workspace-locale.ts";
 import { type AgentAction, authorize } from "../permissions/authorize.ts";
 import { refusalText } from "../permissions/requester.ts";
+import { planningIn } from "../runs/plan.ts";
 import {
   createEvent,
   deleteEvent,
@@ -198,6 +199,7 @@ export function eventTool(where: Where, name: string, input: unknown): Answer {
     actorMemberId: where.agentMemberId,
     targetMemberId: where.agentMemberId,
     action: action ?? "event.read",
+    planning: planningIn(where.db, where.threadId),
   });
   if (verdict !== "allow" || !action || !handler) {
     return {

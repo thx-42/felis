@@ -117,6 +117,9 @@ export async function storeUpload(
   return summary(row);
 }
 
+const listMax = 50;
+const pageSize = 200;
+
 /** The workspace's files, latest first, filtered by name for #. */
 export function listUploads(
   db: Database,
@@ -131,15 +134,21 @@ export function listUploads(
         like(upload.name, `%${query.trim().replace(/[%_]/g, "")}%`),
       )
     : eq(upload.workspaceId, workspaceId);
-  return db
-    .select()
-    .from(upload)
-    .where(filter)
-    .orderBy(desc(upload.createdAt))
-    .limit(50)
-    .all()
-    .filter((row) => readsFile(db, row, reader.id))
-    .map(summary);
+  const found: Row[] = [];
+  // The files the reader may not open do not count among those shown.
+  for (let offset = 0; found.length < listMax; offset += pageSize) {
+    const page = db
+      .select()
+      .from(upload)
+      .where(filter)
+      .orderBy(desc(upload.createdAt), desc(upload.id))
+      .limit(pageSize)
+      .offset(offset)
+      .all();
+    found.push(...page.filter((row) => readsFile(db, row, reader.id)));
+    if (page.length < pageSize) break;
+  }
+  return found.slice(0, listMax).map(summary);
 }
 
 /** One file's bytes, for a member of its workspace. */

@@ -217,6 +217,10 @@ async function answerGoal(where: GoalWhere, raw: unknown): Promise<GoalAnswer> {
   const verdict = await setVerdict(where, row.ownerMemberId, false);
   if (verdict === "deny")
     return say(where, "runs:model.refusedByRule", {}, true);
+  // Stopped or answered while the rule was being read: it stays so.
+  if (requireGoal(db, workspaceId, row.id).status !== "proposed") {
+    return say(where, "goals:model.notProposed", {}, true);
+  }
   if (!input.accept) {
     refuseGoal(db, row);
     return say(where, "goals:model.refused", told);

@@ -121,7 +121,10 @@ function SensorFooter({
         variant="ghost"
         size="sm"
         disabled={remove.isPending}
-        onClick={() => remove.mutate(sensor.id)}
+        onClick={() =>
+          window.confirm(t("sensors.removeConfirm", { name: sensor.name })) &&
+          remove.mutate(sensor.id)
+        }
       >
         {t("sensors.remove")}
       </Button>

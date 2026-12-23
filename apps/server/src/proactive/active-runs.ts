@@ -9,6 +9,8 @@ export type ActiveRun = {
 export type ActiveRunRegistry = {
   /** Starts tracking a run, or returns undefined when a limit is reached. */
   tryStart(workflowId: string): ActiveRun | undefined;
+  /** Tracks a run already recorded, and resolves when its turn comes. */
+  enter(run: ActiveRun): Promise<void>;
   release(run: ActiveRun): void;
   /** Stops every run of one workflow, freeing their slots at once. */
   abortWorkflow(workflowId: string): void;
@@ -33,38 +35,56 @@ export function createActiveRuns(
   const maxPerWorkflow = limits.maxPerWorkflow ?? defaultPerWorkflow;
   const maxTotal = limits.maxTotal ?? defaultTotal;
   const active = new Set<ActiveRun>();
+  /** Recorded runs without a place yet, first come first served. */
+  const waiting = new Map<ActiveRun, () => void>();
 
-  const countOf = (workflowId: string): number => {
-    let count = 0;
-    for (const run of active) {
-      if (run.workflowId === workflowId) count += 1;
+  const hasRoom = (workflowId: string): boolean =>
+    active.size < maxTotal &&
+    [...active].filter((run) => run.workflowId === workflowId).length <
+      maxPerWorkflow;
+
+  const release = (run: ActiveRun): void => {
+    active.delete(run);
+    for (const [next, go] of waiting) {
+      if (!hasRoom(next.workflowId)) continue;
+      waiting.delete(next);
+      active.add(next);
+      go();
     }
-    return count;
   };
 
   const abort = (run: ActiveRun): void => {
-    active.delete(run);
     run.controller.abort();
+    // One that waits is let go: it sees it was stopped, and records it.
+    waiting.get(run)?.();
+    waiting.delete(run);
+    release(run);
   };
+
+  const tracked = () => [...active, ...waiting.keys()];
 
   return {
     tryStart: (workflowId) => {
-      if (active.size >= maxTotal) return undefined;
-      if (countOf(workflowId) >= maxPerWorkflow) return undefined;
+      if (!hasRoom(workflowId)) return undefined;
       const run = { workflowId, controller: new AbortController() };
       active.add(run);
       return run;
     },
-    release: (run) => {
-      active.delete(run);
+    enter: async (run) => {
+      if (hasRoom(run.workflowId)) {
+        active.add(run);
+        return;
+      }
+      await new Promise<void>((go) => waiting.set(run, go));
     },
+    release,
     abortWorkflow: (workflowId) => {
-      for (const run of [...active]) {
+      for (const run of tracked()) {
         if (run.workflowId === workflowId) abort(run);
       }
     },
     abortAll: () => {
-      for (const run of [...active]) abort(run);
+      for (const run of tracked()) abort(run);
     },
   };
 }

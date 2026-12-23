@@ -63,6 +63,28 @@ test("its author hurries a message kept for the end of the task", async () => {
   expect(fetchMock.mock.calls[0]?.[0]).toBe("/api/messages/m1/now");
 });
 
+test("a refused hurry shows the server's error", async () => {
+  vi.stubGlobal(
+    "fetch",
+    vi.fn(
+      async (_path: string) =>
+        new Response(
+          JSON.stringify({ code: "FORBIDDEN", message: "Pas maintenant." }),
+          { status: 403 },
+        ),
+    ),
+  );
+  const root = show("me", "later");
+  const hurry = root.querySelector("button");
+  expect(hurry).toBeDefined();
+  await act(async () => hurry?.click());
+  await vi.waitFor(() =>
+    expect(root.querySelector('[role="alert"]')?.textContent).toContain(
+      "Pas maintenant.",
+    ),
+  );
+});
+
 test("no hurry button on someone else's message, nor on one already read at the next step", () => {
   expect(show("someone", "later").querySelector("button")).toBeNull();
   const next = show("me", "now");

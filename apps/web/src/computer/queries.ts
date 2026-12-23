@@ -114,6 +114,7 @@ export function useAgentControl(agentId: string | undefined) {
   const computerId = useComputer(agentId).data?.computerId;
   const control = useSeatControl();
   return {
+    ...control,
     mutate({ action }: ComputerControlInput) {
       if (agentId !== undefined && computerId) {
         control.mutate({ computerId, agentId, action });

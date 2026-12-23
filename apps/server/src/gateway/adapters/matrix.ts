@@ -1,4 +1,3 @@
-import { AppError } from "../../errors.ts";
 import type { GatewayAdapter, GatewayAdapterContext } from "../types.ts";
 import { outboundFileKind } from "./file-kind.ts";
 import {
@@ -14,6 +13,7 @@ import {
   logFailure,
   readOptionalSecret,
   requiredString,
+  requirePort,
   threadIdOf,
 } from "./shared.ts";
 
@@ -28,13 +28,6 @@ type MatrixState = {
   userId?: string | undefined;
   startedAt: number;
 };
-
-function requireMatrixPort(state: MatrixState): MatrixPort {
-  if (!state.port) {
-    throw new AppError("GATEWAY_NOT_STARTED", "common:errors.internal");
-  }
-  return state.port;
-}
 
 function matrixInputOf(context: GatewayAdapterContext): MatrixPortInput {
   const config = connectionConfig(context);
@@ -61,7 +54,7 @@ async function handleMatrixMessage(
   if (update.ts < state.startedAt) return;
   const files = update.files ?? [];
   if (update.body.trim().length === 0 && files.length === 0) return;
-  const port = requireMatrixPort(state);
+  const port = requirePort(state.port);
   const isGroup = update.joinedMembers > 2;
   const mentioned =
     state.userId !== undefined &&
@@ -134,7 +127,7 @@ export function createMatrixAdapter(
       active?.stop();
     },
     async send(message) {
-      const active = requireMatrixPort(state);
+      const active = requirePort(state.port);
       const threadId = threadIdOf(message.externalThreadId);
       for (const chunk of chunkText(message.bodyText, MAX_MESSAGE_LENGTH)) {
         await active.sendMessage(message.externalChatId, chunk, threadId);
@@ -146,7 +139,7 @@ export function createMatrixAdapter(
       await active.sendTyping(target.externalChatId);
     },
     async sendFile(target, file) {
-      const active = requireMatrixPort(state);
+      const active = requirePort(state.port);
       await active.sendFile(
         target.externalChatId,
         file,

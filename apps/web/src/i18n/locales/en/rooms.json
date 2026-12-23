@@ -328,7 +328,8 @@
       "empty": "Drag agents here. The first one becomes the chief.",
       "delete": "Delete the group",
       "makeChief": "♛ Chief",
-      "all": "All settings"
+      "all": "All settings",
+      "deleteConfirm": "Delete the group “{{name}}”?"
     },
     "colors": {
       "blue": "Blue",
@@ -456,7 +457,8 @@
       "sure": "Confidence: sure",
       "likely": "Confidence: likely",
       "guess": "Confidence: guess"
-    }
+    },
+    "forgetConfirm": "Forget this memory?"
   },
   "notes": {
     "searchLabel": "Full-text search",

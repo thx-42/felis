@@ -1,6 +1,8 @@
 {
   "errors": {
     "discordOffline": "Connexion Discord impossible. Vérifie le jeton du bot et active Message Content Intent dans le portail Discord, puis réessaie.",
+    "telegramUnauthorized": "Telegram a refusé le jeton du bot. Vérifie-le dans BotFather, puis reconnecte la connexion.",
+    "photonStreamFailed": "Le flux iMessage Photon s’est arrêté. Vérifie le projet Photon puis reconnecte la connexion.",
     "connectionNotFound": "Cette connexion Gateway n’existe pas ou a été supprimée.",
     "forbidden": "Seuls les administrateurs du workspace gèrent les connexions Gateway. Tu peux seulement relier ton compte ou gérer ton Agent WhatsApp personnel.",
     "agentNotFound": "L’agent choisi pour répondre n’existe pas dans ce workspace : choisis-en un autre.",

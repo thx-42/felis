@@ -37,6 +37,25 @@ export function safeEqual(left: string, right: string): boolean {
   return timingSafeEqual(leftHash, rightHash);
 }
 
+/** Remembers recent external event ids; false when the key was already seen. */
+export function rememberEvent(seen: Set<string>, key: string): boolean {
+  if (seen.has(key)) return false;
+  seen.add(key);
+  if (seen.size > 500) {
+    const oldest = seen.values().next().value;
+    if (oldest !== undefined) seen.delete(oldest);
+  }
+  return true;
+}
+
+/** Rejects operations before the adapter has a live port. */
+export function requirePort<T>(port: T | undefined): T {
+  if (!port) {
+    throw new AppError("GATEWAY_NOT_STARTED", "common:errors.internal");
+  }
+  return port;
+}
+
 export type ApprovalButton = { toolCallId: string; allow: boolean };
 
 /** Reads a `gw:allow:<id>` or `gw:deny:<id>` button payload. */

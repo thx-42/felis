@@ -1,7 +1,13 @@
 import { gatewaySlackCommands } from "@felis/shared";
-import { AppError } from "../../errors.ts";
 import type { GatewayAdapter, GatewayAdapterContext } from "../types.ts";
-import { catchAndLog, chunkText, logFailure, threadIdOf } from "./shared.ts";
+import {
+  catchAndLog,
+  chunkText,
+  logFailure,
+  rememberEvent,
+  requirePort,
+  threadIdOf,
+} from "./shared.ts";
 import {
   createDefaultSlackPort,
   type SlackActionUpdate,
@@ -37,23 +43,6 @@ type SlackState = {
   seenEvents: Set<string>;
 };
 
-function rememberEvent(seen: Set<string>, key: string): boolean {
-  if (seen.has(key)) return false;
-  seen.add(key);
-  if (seen.size > 500) {
-    const oldest = seen.values().next().value;
-    if (oldest !== undefined) seen.delete(oldest);
-  }
-  return true;
-}
-
-function requireSlackPort(state: SlackState): SlackPort {
-  if (!state.port) {
-    throw new AppError("GATEWAY_NOT_STARTED", "common:errors.internal");
-  }
-  return state.port;
-}
-
 async function handleSlackEvent(
   context: GatewayAdapterContext,
   state: SlackState,
@@ -75,7 +64,7 @@ async function handleSlackEvent(
     !isGroup ||
     (state.botUserId !== undefined &&
       update.text.includes(`<@${state.botUserId}>`));
-  const port = requireSlackPort(state);
+  const port = requirePort(state.port);
   await context.callbacks.onMessage({
     externalMessageId: update.ts,
     externalChatId: update.channelId,
@@ -194,7 +183,7 @@ export function createSlackAdapter(
       await active?.stop();
     },
     async send(message) {
-      const active = requireSlackPort(state);
+      const active = requirePort(state.port);
       const threadTs = threadIdOf(message.externalThreadId);
       for (const chunk of chunkText(message.bodyText, MAX_MESSAGE_LENGTH)) {
         await active.postMessage({
@@ -205,7 +194,7 @@ export function createSlackAdapter(
       }
     },
     async sendApproval(prompt) {
-      const active = requireSlackPort(state);
+      const active = requirePort(state.port);
       await active.postApproval({
         channelId: prompt.externalChatId,
         summary: prompt.summary,
@@ -227,7 +216,7 @@ export function createSlackAdapter(
       });
     },
     async sendFile(target, file) {
-      const active = requireSlackPort(state);
+      const active = requirePort(state.port);
       await active.postFile({
         channelId: target.externalChatId,
         file,

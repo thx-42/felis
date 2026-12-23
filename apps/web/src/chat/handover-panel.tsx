@@ -8,6 +8,7 @@ import {
   useComputer,
 } from "../computer/queries.ts";
 import { Screen } from "../computer/screen.tsx";
+import { errorText } from "../settings/errors.ts";
 import { Button } from "../ui/button.tsx";
 import type { HandoverCard } from "./open-cards.ts";
 
@@ -73,13 +74,19 @@ export function HandoverPanel({
   const navigate = useNavigate();
   const control = useAgentControl(agentId);
   const [busy, setBusy] = useState(false);
+  const [error, setError] = useState<unknown>(undefined);
   const page = pageName(card);
+  const failure = error ?? control.error;
 
   async function answer(outcome: HandoverOutcome): Promise<void> {
     setBusy(true);
+    setError(undefined);
+    control.reset();
     try {
       if (agentId !== undefined) control.mutate({ action: "give" });
       await onAnswer(outcome);
+    } catch (failure) {
+      setError(failure);
     } finally {
       setBusy(false);
     }
@@ -87,6 +94,8 @@ export function HandoverPanel({
 
   function take(): void {
     if (agentId === undefined) return;
+    setError(undefined);
+    control.reset();
     control.mutate({ action: "take" });
     void navigate({
       to: ".",
@@ -110,6 +119,11 @@ export function HandoverPanel({
       {page === undefined ? null : (
         <p className="t3 truncate text-xs">{t("handover.page", { page })}</p>
       )}
+      {failure ? (
+        <p role="alert" className="text-sm text-danger">
+          {errorText(failure)}
+        </p>
+      ) : null}
       <div className="flex flex-wrap gap-2">
         {agentId === undefined ? null : (
           <Button variant="accent" disabled={busy} onClick={take}>
