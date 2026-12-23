@@ -1,6 +1,7 @@
 import type { ModelChoice, Provider } from "@felis/shared";
 import { useTranslation } from "react-i18next";
 import { Box, IconButton } from "../kit/bits.tsx";
+import { Switch } from "../kit/controls.tsx";
 import { Row } from "../kit/row.tsx";
 import { BrandLogo } from "../models/brand-logo.tsx";
 import { prettyModel } from "../models/model-name.ts";
@@ -110,6 +111,39 @@ function AddRelay({
   );
 }
 
+/** The accounts that take over, in their order. */
+function Line({
+  relay,
+  able,
+  disabled,
+  onChange: set,
+}: {
+  relay: readonly ModelChoice[];
+  able: readonly Provider[];
+  disabled: boolean;
+  onChange: (next: ModelChoice[]) => void;
+}) {
+  return relay.map((choice, index) => {
+    const provider = able.find((one) => one.name === choice.provider);
+    if (!provider) return null;
+    return (
+      <Relay
+        key={choice.provider}
+        provider={provider}
+        model={choice.model}
+        first={index === 0}
+        last={index === relay.length - 1}
+        disabled={disabled}
+        onModel={(model) =>
+          set(relay.map((one) => (one === choice ? { ...one, model } : one)))
+        }
+        onMove={(by) => set(moved(relay, index, by))}
+        onRemove={() => set(relay.filter((one) => one !== choice))}
+      />
+    );
+  });
+}
+
 /** What happens when an account has nothing left: wait, or the next one answers. */
 export function RelaySection({
   workspaceId,
@@ -135,33 +169,26 @@ export function RelaySection({
   return (
     <section>
       <Box title={t("relay.title")}>
-        {relay.map((choice, index) => {
-          const provider = able.find((one) => one.name === choice.provider);
-          if (!provider) return null;
-          return (
-            <Relay
-              key={choice.provider}
-              provider={provider}
-              model={choice.model}
-              first={index === 0}
-              last={index === relay.length - 1}
-              disabled={disabled}
-              onModel={(model) =>
-                set(
-                  relay.map((one) =>
-                    one === choice ? { ...one, model } : one,
-                  ),
-                )
-              }
-              onMove={(by) => set(moved(relay, index, by))}
-              onRemove={() => set(relay.filter((one) => one !== choice))}
-            />
-          );
-        })}
+        <Line relay={relay} able={able} disabled={disabled} onChange={set} />
         <Row
           title={relay.length === 0 ? t("relay.wait") : t("relay.next")}
           text={able.length < 2 ? t("relay.none") : t("relay.hint")}
         />
+        {relay.length === 0 ? null : (
+          <Row
+            title={t("relay.warn")}
+            aside={
+              <Switch
+                label={t("relay.warn")}
+                checked={settings.warnSwitch}
+                disabled={disabled}
+                onChange={(warnSwitch) =>
+                  save.mutate({ ...settings, warnSwitch })
+                }
+              />
+            }
+          />
+        )}
         {!canEdit || able.length < 2 || rest.length === 0 ? null : (
           <Row
             className="flex-wrap"

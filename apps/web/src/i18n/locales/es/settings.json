@@ -716,7 +716,8 @@
     "accounts": "Cuentas",
     "machines": "Máquinas alquiladas",
     "search": "Búsqueda web",
-    "models": "Modelos"
+    "models": "Modelos",
+    "limits": "Límites"
   },
   "usage": {
     "total": "Total",
@@ -805,6 +806,10 @@
     "usage": {
       "name": "Consumo",
       "words": "tokens coste gasto"
+    },
+    "limits": {
+      "name": "Límites",
+      "words": "tope gasto presupuesto protección bucle subagentes"
     },
     "gateway": {
       "name": "Mensajería",
@@ -902,7 +907,8 @@
     "model": "Modelo de {{name}}",
     "remove": "Quitar {{name}}",
     "add": "Añadir un relevo",
-    "none": "Añade una segunda cuenta para poder pasar de una a otra."
+    "none": "Añade una segunda cuenta para poder pasar de una a otra.",
+    "warn": "Avisarme al cambiar"
   },
   "models": {
     "defaults": "Por defecto",
@@ -923,5 +929,22 @@
     "custom": "{{tokens}}",
     "used": "{{tokens}} tokens usados",
     "limitsHint": "Al llegar a su límite, el agente termina su respuesta y espera al mes siguiente."
+  },
+  "limits": {
+    "month": "Este mes",
+    "spent": "Gasto real",
+    "spentHint": "Las cuentas de pago por uso. Una suscripción siempre cuesta lo mismo.",
+    "of": "de {{cap}} permitidos",
+    "cap": "Tope",
+    "capHint": "Al superarlo, las cuentas de pago por uso se detienen hasta que lo subas.",
+    "none": "Ninguno",
+    "warn": "Avisarme al 80 %",
+    "safeguards": "Protecciones",
+    "turns": "Turnos sin respuesta tuya",
+    "turnsHint": "Cuando los agentes se responden entre ellos en una conversación.",
+    "unlimited": "Sin límite",
+    "subAgents": "Subagentes a la vez",
+    "loops": "Cortar un bucle que se repite",
+    "loopsHint": "Se detiene a un agente que repite sin fin la misma acción."
   }
 }

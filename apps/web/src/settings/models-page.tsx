@@ -8,19 +8,16 @@ import {
 import { useState } from "react";
 import { useTranslation } from "react-i18next";
 import { ModelRows } from "../agents/model-picker.tsx";
-import { useAgents } from "../agents/queries.ts";
 import { Box } from "../kit/bits.tsx";
 import { Switch } from "../kit/controls.tsx";
 import { Row } from "../kit/row.tsx";
 import { ModelIcon } from "../models/model-label.tsx";
 import { prettyModel } from "../models/model-name.ts";
 import { useModels, useProviders } from "../onboarding/queries.ts";
-import { Face } from "../shell/faces.tsx";
 import { Select } from "../ui/select.tsx";
 import { useAiSettings, useSaveAiSettings } from "./ai-queries.ts";
 import { errorText } from "./errors.ts";
 import { accountName } from "./relay-section.tsx";
-import { tokensText } from "./usage/format.ts";
 
 type PartProps = {
   workspaceId: string;
@@ -167,72 +164,7 @@ function VisibleModels({
   );
 }
 
-const caps = { medium: 20_000_000, light: 5_000_000 } as const;
-
-function AgentLimits({
-  workspaceId,
-  settings,
-  disabled,
-  used,
-  onChange,
-}: PartProps & { used: Readonly<Record<string, number>> }) {
-  const { t } = useTranslation("settings");
-  const agents = (useAgents().data?.agents ?? []).filter(
-    (one) => one.workspaceId === workspaceId && !one.personal,
-  );
-  if (agents.length === 0) return null;
-  const set = (id: string, cap: number) => {
-    const { [id]: _old, ...rest } = settings.agentCaps;
-    onChange({ agentCaps: cap === 0 ? rest : { ...rest, [id]: cap } });
-  };
-  return (
-    <>
-      <Box title={t("models.limits")}>
-        {agents.map((agent) => {
-          const cap = settings.agentCaps[agent.id] ?? 0;
-          const usual = [0, caps.medium, caps.light] as number[];
-          return (
-            <Row
-              key={agent.id}
-              lead={<Face who={agent} size={36} />}
-              title={agent.name}
-              text={t("models.used", {
-                tokens: tokensText(used[agent.id] ?? 0),
-              })}
-              aside={
-                <Select
-                  className="m-stsel"
-                  label={agent.name}
-                  value={String(cap)}
-                  disabled={disabled}
-                  options={[
-                    { id: "0", label: t("models.free") },
-                    { id: String(caps.medium), label: t("models.medium") },
-                    { id: String(caps.light), label: t("models.light") },
-                    ...(usual.includes(cap)
-                      ? []
-                      : [
-                          {
-                            id: String(cap),
-                            label: t("models.custom", {
-                              tokens: tokensText(cap),
-                            }),
-                          },
-                        ]),
-                  ]}
-                  onChange={(id) => set(agent.id, Number(id))}
-                />
-              }
-            />
-          );
-        })}
-      </Box>
-      <p className="m-hint2">{t("models.limitsHint")}</p>
-    </>
-  );
-}
-
-/** What agents think with by default, what the menus show, and how much each may use. */
+/** What agents think with by default, and what the menus show. */
 export function ModelsPage({ workspaceId }: { workspaceId: string }) {
   const { t } = useTranslation(["settings", "common"]);
   const view = useAiSettings(workspaceId);
@@ -247,7 +179,7 @@ export function ModelsPage({ workspaceId }: { workspaceId: string }) {
       </p>
     );
   if (!view.data) return <p className="m-emp">{t("common:loading")}</p>;
-  const { settings, canEdit, usedByAgent } = view.data;
+  const { settings, canEdit } = view.data;
   const shared = {
     workspaceId,
     settings,
@@ -263,7 +195,6 @@ export function ModelsPage({ workspaceId }: { workspaceId: string }) {
         </p>
       ) : null}
       <Defaults {...shared} />
-      <AgentLimits {...shared} used={usedByAgent} />
       {providers.length === 0 ? null : (
         <section>
           <h3 className="m-sub">{t("models.visible")}</h3>

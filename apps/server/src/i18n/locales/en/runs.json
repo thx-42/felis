@@ -73,7 +73,9 @@
     "roleDecidesOwner": "This request waits for a yes from those who manage the workspace: only they can decide it.",
     "alreadyVoted": "You already answered this request.",
     "askExpired": "This request has expired: nobody answered it within 7 days, so it is refused.",
-    "agentCap": "The agent reached its monthly limit ({{cap}} tokens). Raise it in Settings › AI providers › Models, or wait until next month."
+    "agentCap": "The agent reached its monthly limit ({{cap}} tokens). Raise it in Settings › Limits, or wait until next month.",
+    "spendCap": "The space’s spending cap (${{cap}} this month) is reached: accounts billed by use start no new turn. Raise it in Settings › Limits, or wait for next month.",
+    "repeats": "Stopped: the agent kept repeating the same action ({{tool}}). Tell it what blocks, or change this safeguard in Settings › Limits."
   },
   "model": {
     "skippedAnswer": "The human skipped your question without answering. Continue without their answer, or do it another way.",
@@ -354,7 +356,8 @@
         "DOCKER_OFFLINE": "Docker does not answer on this Mac: isolated projects cannot start (open Docker Desktop).",
         "DATABASE_UNREACHABLE": "the database does not answer."
       }
-    }
+    },
+    "repeats": "Refused: you just made this exact call several times, with the same result. Change your approach, or say what blocks you."
   },
   "tools": {
     "askChoices": "Ask a question with checkable answers, shown under your message. The question shows in a box of its own: do not repeat it in your text.",
@@ -699,7 +702,11 @@
     "approvalAllowed": "Decided by {{name}}: allowed",
     "approvalRefused": "Decided by {{name}}: refused",
     "eventReminder": "Reminder: {{title}}",
-    "eventReminderBody": "Starts {{when}}."
+    "eventReminderBody": "Starts {{when}}.",
+    "switched": "{{to}} takes over",
+    "switchedBody": "The {{from}} account is full for now.",
+    "spendNear": "This month’s spending: ${{spent}} of ${{cap}}",
+    "spendNearBody": "At this cap, accounts billed by use stop. You can raise it."
   },
   "memory": {
     "guide": "Your memory. Use `remember` for what will serve later: permanent (confirmed lasting preference or fact), mentioned (said in passing), inferred (deduced, with confidence), temporary (valid for a while, with expiresInDays). Write the fact as stated without over-generalizing: “I am in X” does not mean “lives in X” (use temporary for 1 day, never permanent). Correct with `update_memory` instead of duplicating; erase with `forget_memory` when wrong or asked. Never remember passwords or secrets. Long knowledge goes in the library (`search_library`, `write_note`, linked with [[Title]]), not here. Never claim you remembered something without calling `remember` in that same turn. Write one short sentence without the person’s name or @handle. Only store what will change a future answer, never what follows from the current thread or an existing memory. Never put another agent’s mission or one-off details in your own memory.",

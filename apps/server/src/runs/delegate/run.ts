@@ -9,6 +9,7 @@ import { accountFor, payerIn } from "../../providers/account.ts";
 import type { ExecuteDeps, Job } from "../execute.ts";
 import { cut, plain, type ToolOutcome } from "../tool-outcome.ts";
 import { subActor } from "./act.ts";
+import { withSlot } from "./slots.ts";
 import { delegateInput } from "./spec.ts";
 import type { SubAgent } from "./types.ts";
 
@@ -68,7 +69,9 @@ export async function runDelegation(
   };
   const run = await engineOf(sub.source.preset);
   try {
-    const report = await run({ ...sub, act: subActor(sub, call.id) });
+    const report = await withSlot(deps.db, job, call.signal, () =>
+      run({ ...sub, act: subActor(sub, call.id) }),
+    );
     if (!report) return plain(translate(locale, "runs:model.noReport"), true);
     return {
       forModel: report,

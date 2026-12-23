@@ -118,3 +118,26 @@ test("an agent at its own cap starts no new turn", async () => {
   const turn = await say("Encore");
   expect(turn).toMatchObject({ status: "error", asked: [] });
 });
+
+test("at the space's spending cap, only accounts billed by use stop", async () => {
+  const { say, settle, own } = await setup();
+  await say("Bonjour");
+  server.db
+    .update(provider)
+    .set({ inputPricePerMillion: 1000, outputPricePerMillion: 1000 })
+    .where(eq(provider.id, own.id))
+    .run();
+  const view = await settle({ spendCap: 0.0001 });
+  expect(view.spent).toBeGreaterThan(0.0001);
+  expect(await say("Encore")).toMatchObject({ status: "error", asked: [] });
+  server.db
+    .update(provider)
+    .set({ monthlyPrice: 20 })
+    .where(eq(provider.id, "backup-id"))
+    .run();
+  await settle({ spendCap: 0.0001, relay });
+  expect(await say("Et là")).toMatchObject({
+    status: "done",
+    model: "small-one",
+  });
+});

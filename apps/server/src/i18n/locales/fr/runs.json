@@ -73,7 +73,9 @@
     "roleDecidesOwner": "Cette demande attend l’accord de ceux qui gèrent l’espace : seuls eux peuvent la trancher.",
     "alreadyVoted": "Tu as déjà donné ta réponse à cette demande.",
     "askExpired": "Cette demande a expiré : personne n’y a répondu en 7 jours, elle est refusée.",
-    "agentCap": "L’agent a atteint sa limite du mois ({{cap}} jetons). Augmente-la dans Réglages › Fournisseurs d’IA › Modèles, ou attends le mois prochain."
+    "agentCap": "L’agent a atteint sa limite du mois ({{cap}} jetons). Augmente-la dans Réglages › Limites, ou attends le mois prochain.",
+    "spendCap": "Le plafond de dépense de l’espace ({{cap}} $ ce mois-ci) est atteint : les comptes payés à l’usage ne démarrent plus de tour. Relève-le dans Réglages › Limites, ou attends le mois prochain.",
+    "repeats": "Arrêté : l’agent refaisait sans fin la même action ({{tool}}). Dis-lui ce qui bloque, ou change ce garde-fou dans Réglages › Limites."
   },
   "model": {
     "skippedAnswer": "L’humain a passé ta question sans répondre. Continue sans sa réponse, ou fais autrement.",
@@ -354,7 +356,8 @@
         "DOCKER_OFFLINE": "Docker ne répond pas sur ce Mac : les projets isolés ne peuvent pas démarrer (ouvrir Docker Desktop).",
         "DATABASE_UNREACHABLE": "la base de données ne répond pas."
       }
-    }
+    },
+    "repeats": "Refusé : tu viens de faire exactement cet appel plusieurs fois, avec le même résultat. Change d’approche, ou dis ce qui te bloque."
   },
   "tools": {
     "askChoices": "Pose une question avec des réponses à cocher, affichées sous ton message. La question s’affiche dans un encadré à part : ne la répète pas dans ton texte.",
@@ -700,7 +703,11 @@
     "approvalAllowed": "Tranché par {{name}} : accepté",
     "approvalRefused": "Tranché par {{name}} : refusé",
     "eventReminder": "Rappel : {{title}}",
-    "eventReminderBody": "Commence le {{when}}."
+    "eventReminderBody": "Commence le {{when}}.",
+    "switched": "{{to}} prend le relais",
+    "switchedBody": "Le compte {{from}} est plein pour le moment.",
+    "spendNear": "Dépense du mois : {{spent}} $ sur {{cap}} $",
+    "spendNearBody": "À ce plafond, les comptes payés à l’usage s’arrêtent. Tu peux le relever."
   },
   "memory": {
     "guide": "Ta mémoire. Retiens avec `remember` ce qui servira plus tard : permanent (fait ou préférence durable confirmé), mentioned (dit en passant), inferred (déduit, avec confidence), temporary (valable un temps, avec expiresInDays). Écris le fait tel qu’il a été dit, sans généraliser : « je suis à X » ne veut pas dire « j’habite à X » (utilise temporary 1 jour, jamais permanent). Corrige avec `update_memory` au lieu d’ajouter un doublon, efface avec `forget_memory` quand c’est faux ou qu’on te le demande. Ne retiens jamais de mot de passe ni de secret. Les longs savoirs vont dans la bibliothèque (`search_library`, `write_note`, liés par [[Titre]]), pas ici. Ne dis jamais que tu retiens quelque chose sans avoir appelé `remember` dans ce même tour. Écris chaque souvenir en une phrase courte sans nom ni @handle. Ne retiens que ce qui changera une réponse future, jamais ce qui se déduit du fil ou d’un souvenir déjà là. Ne mets jamais dans ta mémoire own la mission d’un autre agent ni un détail ponctuel.",

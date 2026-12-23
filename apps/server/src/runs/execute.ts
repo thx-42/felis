@@ -20,11 +20,10 @@ import type { GoalEngine } from "../goals/goal-engine.ts";
 import type { MacScreen } from "../mac/mac-screen.ts";
 import type { McpAccess, McpUnreachable } from "../mcp/agent-access.ts";
 import { accountFor, payerIn } from "../providers/account.ts";
-import { requireAgentAllowed } from "../providers/agent-cap.ts";
 import type { CodexPool } from "../providers/codex/pool.ts";
 import { apiKeyRefOf, conversationHeaders } from "../providers/presets.ts";
 import type { Pricing } from "../providers/pricing.ts";
-import { requireTurnAllowed } from "../providers/token-cap.ts";
+import { requireWithinLimits } from "../providers/turn-allowed.ts";
 import type { SecretRegistry } from "../secret-registry.ts";
 import type { createVault } from "../vault/vault.ts";
 import { effortFor } from "./effort.ts";
@@ -111,8 +110,7 @@ export async function startRun(
     });
   }
   const source = accountFor(db, named, payerIn(db, job.threadId));
-  requireAgentAllowed(db, job.runId, job.agentMemberId);
-  requireTurnAllowed(db, job.runId, named);
+  requireWithinLimits(deps, job, named);
   db.update(run)
     .set({ providerId: named.id, model: modelId })
     .where(eq(run.id, job.runId))

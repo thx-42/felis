@@ -20,12 +20,26 @@ export const aiSettingsSchema = z.strictObject({
   hiddenModels: z.array(modelChoiceSchema).max(500).default([]),
   /** Tokens a calendar month, by agent id; an agent left out is free. */
   agentCaps: z.record(z.string(), z.int().positive()).default({}),
+  /** Dollars a calendar month, for the accounts billed by use; null: no cap. */
+  spendCap: z.number().positive().max(100_000).nullable().default(null),
+  /** Tells those who keep the accounts, at 80 % of that cap. */
+  warnSpend: z.boolean().default(true),
+  /** Tells them when a full account hands over to the next. */
+  warnSwitch: z.boolean().default(true),
+  /** How many times agents may wake each other before a human speaks; null: no limit. */
+  agentTurns: z.int().min(1).max(100).nullable().default(4),
+  /** How many sub-agents one agent may run at once. */
+  subAgents: z.int().min(1).max(8).default(4),
+  /** Stops an agent that makes the same call over and over. */
+  cutLoops: z.boolean().default(true),
 });
 
 export const aiSettingsViewSchema = z.object({
   settings: aiSettingsSchema,
   /** Tokens used this month, by agent id. */
   usedByAgent: z.record(z.string(), z.int().nonnegative()),
+  /** What the accounts billed by use cost this month, in dollars. */
+  spent: z.number().nonnegative(),
   canEdit: z.boolean(),
 });
 

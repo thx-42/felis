@@ -15,6 +15,7 @@ export type MenuTarget =
 export type MenuKey =
   | "providers"
   | "usage"
+  | "limits"
   | "gateway"
   | "sensors"
   | "mcp"
@@ -54,6 +55,7 @@ export type MenuContext = {
 const icons: Record<MenuKey, IconName> = {
   providers: "bolt",
   usage: "list",
+  limits: "half",
   gateway: "msg",
   sensors: "cal",
   mcp: "all",
@@ -123,6 +125,7 @@ export function menuEntries(context: MenuContext): MenuEntry[] {
   const drafts: Draft[] = [
     ["providers", "models", models(context, "accounts")],
     ["usage", "models", models(context, "usage")],
+    ["limits", "models", models(context, "limits")],
     ["gateway", "linked", shared(context, "gateway")],
     ["sensors", "linked", shared(context, "sensors")],
     ["mcp", "linked", shared(context, "mcp")],
@@ -157,7 +160,8 @@ export function menuKey(
   section: SettingsSection | WorkspaceSection,
   tab: ProviderTab | undefined,
 ): MenuKey {
-  if (section === "providers") return tab === "usage" ? "usage" : "providers";
+  if (section === "providers")
+    return tab === "usage" || tab === "limits" ? tab : "providers";
   if (section === "mac" || section === "computers") return "machines";
   if (section === "chat") return "profile";
   if (section === "preferences") return "appearance";

@@ -23,6 +23,11 @@ export function markFull(providerId: string, now = Date.now()): void {
   fullUntil.set(providerId, now + retryMs);
 }
 
+/** The space changed its limits: every account is asked again. */
+export function forgetFull(): void {
+  fullUntil.clear();
+}
+
 function isFull(db: Database, row: ProviderRow, now: Date): boolean {
   if ((fullUntil.get(row.id) ?? 0) > now.getTime()) return true;
   if (row.monthlyTokenCap === null) return false;
@@ -33,7 +38,9 @@ function isFull(db: Database, row: ProviderRow, now: Date): boolean {
 /** The refusal of an account that has nothing left, and not a passing trouble. */
 export function saysFull(error: unknown): boolean {
   const cause = RetryError.isInstance(error) ? error.lastError : error;
-  if (cause instanceof AppError) return cause.code === "QUOTA_REACHED";
+  if (cause instanceof AppError) {
+    return cause.code === "QUOTA_REACHED" || cause.code === "SPEND_CAP";
+  }
   return (
     APICallError.isInstance(cause) &&
     (cause.statusCode === 402 || cause.statusCode === 429)

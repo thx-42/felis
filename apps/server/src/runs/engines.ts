@@ -3,6 +3,7 @@ import { homeOf } from "../agents/seat.ts";
 import { provider, run } from "../db/schema.ts";
 import { AppError } from "../errors.ts";
 import { forRequester, mayTalk } from "../permissions/requester.ts";
+import { aiSettingsOf } from "../providers/ai-settings.ts";
 import { requesterOf } from "../roles/requester-of.ts";
 import { runClaude } from "./claude-run.ts";
 import { runCodex } from "./codex-run.ts";
@@ -58,6 +59,32 @@ async function answerWith(
   return runLoop(deps, job, signal, answer);
 }
 
+/** The account that refused: the turn's own, or the one it could not start with. */
+async function accountOf(deps: ExecuteDeps, job: Job) {
+  const started = deps.db
+    .select({ id: run.providerId })
+    .from(run)
+    .where(eq(run.id, job.runId))
+    .get();
+  const { header } = await runFileOf(deps.db, job);
+  return deps.db
+    .select({
+      id: provider.id,
+      name: provider.name,
+      workspaceId: provider.workspaceId,
+    })
+    .from(provider)
+    .where(
+      started?.id
+        ? eq(provider.id, started.id)
+        : and(
+            eq(provider.workspaceId, homeOf(deps.db, job.agentMemberId)),
+            eq(provider.name, header.provider),
+          ),
+    )
+    .get();
+}
+
 /** Answers, and starts over with the next account when one says it is full. */
 async function runWith(
   deps: ExecuteDeps,
@@ -70,12 +97,7 @@ async function runWith(
     return await answerWith(deps, job, signal, answer);
   } catch (error) {
     if (signal.aborted || !saysFull(error)) throw error;
-    const full = deps.db
-      .select({ id: provider.id, name: provider.name })
-      .from(run)
-      .innerJoin(provider, eq(provider.id, run.providerId))
-      .where(eq(run.id, job.runId))
-      .get();
+    const full = await accountOf(deps, job);
     if (!full) throw error;
     markFull(full.id);
     if (!untouched(deps.db, job.runId)) throw error;
@@ -86,6 +108,13 @@ async function runWith(
       { runId: job.runId, from: full.name, to: next },
       "account full: another one answers",
     );
+    if (aiSettingsOf(deps.db, full.workspaceId).warnSwitch) {
+      deps.notices?.account?.(full.workspaceId, {
+        kind: "switched",
+        from: full.name,
+        to: next,
+      });
+    }
     return runWith(deps, job, signal, answer, past);
   }
 }

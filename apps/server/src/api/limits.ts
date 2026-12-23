@@ -22,10 +22,12 @@ import {
 import { agentMonthTokens } from "../providers/agent-cap.ts";
 import { aiSettingsOf, saveAiSettings } from "../providers/ai-settings.ts";
 import type { Pricing } from "../providers/pricing.ts";
+import { spendView } from "../providers/spend.ts";
 import { providerUsage, setProviderLimits } from "../providers/token-cap.ts";
 import { usageReport } from "../providers/usage-report.ts";
 import { readRoleBook } from "../roles/role-book.ts";
 import { requireRight } from "../roles/role-guard.ts";
+import { forgetFull } from "../runs/relay.ts";
 import { requireMember, type SessionEnv } from "./session.ts";
 import { jsonBody } from "./validate.ts";
 
@@ -79,7 +81,12 @@ function usageList(db: Database, workspaceId: string, canEdit: boolean) {
 }
 
 /** What the space decided of its accounts, and what its own agents used. */
-function aiView(db: Database, workspaceId: string, canEdit: boolean) {
+function aiView(
+  db: Database,
+  workspaceId: string,
+  canEdit: boolean,
+  pricing: Pricing,
+) {
   const now = new Date();
   const agents = db
     .select({ id: agent.id })
@@ -94,6 +101,7 @@ function aiView(db: Database, workspaceId: string, canEdit: boolean) {
     .all();
   return aiSettingsViewSchema.parse({
     settings: aiSettingsOf(db, workspaceId),
+    ...spendView(db, workspaceId, pricing),
     usedByAgent: Object.fromEntries(
       agents.map(({ id }) => [id, agentMonthTokens(db, id, now)]),
     ),
@@ -131,12 +139,13 @@ export function limitRoutes(db: Database, pricing: Pricing) {
     })
     .get("/workspaces/:ws/ai-settings", (context) => {
       const { workspaceId, canEdit } = membership(db, context);
-      return context.json(aiView(db, workspaceId, canEdit));
+      return context.json(aiView(db, workspaceId, canEdit, pricing));
     })
     .put("/workspaces/:ws/ai-settings", jsonBody(aiSettingsSchema), (c) => {
       const workspaceId = requireEditor(db, c);
       saveAiSettings(db, workspaceId, c.req.valid("json"));
-      return c.json(aiView(db, workspaceId, true));
+      forgetFull();
+      return c.json(aiView(db, workspaceId, true, pricing));
     })
     .put(
       "/workspaces/:ws/providers/:id/limits",

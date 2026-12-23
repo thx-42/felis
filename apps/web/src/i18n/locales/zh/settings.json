@@ -712,7 +712,8 @@
     "accounts": "账户",
     "machines": "租用机器",
     "search": "网页搜索",
-    "models": "模型"
+    "models": "模型",
+    "limits": "限额"
   },
   "usage": {
     "total": "合计",
@@ -795,6 +796,10 @@
     "usage": {
       "name": "用量",
       "words": "令牌 费用 花费"
+    },
+    "limits": {
+      "name": "限额",
+      "words": "上限 支出 预算 保护 循环 子智能体"
     },
     "gateway": {
       "name": "消息应用",
@@ -891,7 +896,8 @@
     "model": "{{name}} 的模型",
     "remove": "移除 {{name}}",
     "add": "添加接替账户",
-    "none": "再添加一个账户，才能在它们之间切换。"
+    "none": "再添加一个账户，才能在它们之间切换。",
+    "warn": "切换时通知我"
   },
   "models": {
     "defaults": "默认",
@@ -912,5 +918,22 @@
     "custom": "{{tokens}}",
     "used": "已用 {{tokens}} 个令牌",
     "limitsHint": "达到上限后，智能体会完成当前回复，然后等到下个月。"
+  },
+  "limits": {
+    "month": "本月",
+    "spent": "实际支出",
+    "spentHint": "按用量计费的账户。订阅的费用始终不变。",
+    "of": "共允许 {{cap}}",
+    "cap": "上限",
+    "capHint": "超过后，按用量计费的账户会停止，直到你提高上限。",
+    "none": "无",
+    "warn": "到 80% 时通知我",
+    "safeguards": "保护措施",
+    "turns": "没有你回复时的轮次",
+    "turnsHint": "当智能体在对话中互相回复时。",
+    "unlimited": "不限",
+    "subAgents": "同时运行的子智能体",
+    "loops": "切断重复的循环",
+    "loopsHint": "不断重复同一操作的智能体会被停止。"
   }
 }

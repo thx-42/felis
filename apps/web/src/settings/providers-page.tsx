@@ -1,6 +1,7 @@
 import { useTranslation } from "react-i18next";
 import { SettingsPane } from "../manage/frame.tsx";
 import { AccountsPage } from "./accounts-page.tsx";
+import { LimitsPage } from "./limits-page.tsx";
 import { ModelsPage } from "./models-page.tsx";
 import { ProviderTabs } from "./page-tabs.tsx";
 import type { ProviderTab } from "./provider-tabs.ts";
@@ -30,6 +31,8 @@ export function ProvidersPage({
         onBack={onBack}
       />
     );
+  if (tab === "limits")
+    return <LimitsPage workspaceId={workspaceId} onBack={onBack} />;
   return (
     <SettingsPane
       title={t("menu.providers.name")}

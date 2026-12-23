@@ -73,7 +73,9 @@
     "roleDecidesOwner": "Diese Anfrage wartet auf die Zustimmung derer, die den Workspace verwalten: Nur sie können sie entscheiden.",
     "alreadyVoted": "Du hast diese Anfrage bereits beantwortet.",
     "askExpired": "Diese Anfrage ist abgelaufen: Niemand hat innerhalb von 7 Tagen geantwortet, sie ist abgelehnt.",
-    "agentCap": "Der Agent hat sein Monatslimit erreicht ({{cap}} Token). Erhöhe es unter Einstellungen › KI-Anbieter › Modelle oder warte bis zum nächsten Monat."
+    "agentCap": "Der Agent hat sein Monatslimit erreicht ({{cap}} Token). Erhöhe es unter Einstellungen › Grenzen oder warte bis zum nächsten Monat.",
+    "spendCap": "Die Ausgabengrenze des Bereichs ({{cap}} $ in diesem Monat) ist erreicht: Konten mit Abrechnung nach Verbrauch starten keinen neuen Zug. Erhöhe sie unter Einstellungen › Grenzen oder warte bis zum nächsten Monat.",
+    "repeats": "Angehalten: Der Agent hat dieselbe Aktion ({{tool}}) endlos wiederholt. Sag ihm, was blockiert, oder ändere diese Schutzgrenze unter Einstellungen › Grenzen."
   },
   "model": {
     "skippedAnswer": "Der Mensch hat deine Frage übersprungen, ohne zu antworten. Mach ohne die Antwort weiter oder mach es auf andere Weise.",
@@ -354,7 +356,8 @@
         "DOCKER_OFFLINE": "Docker antwortet auf diesem Mac nicht: isolierte Projekte können nicht starten (Docker Desktop öffnen).",
         "DATABASE_UNREACHABLE": "die Datenbank antwortet nicht."
       }
-    }
+    },
+    "repeats": "Abgelehnt: Du hast genau diesen Aufruf gerade mehrmals gemacht, mit demselben Ergebnis. Geh anders vor oder sag, was dich blockiert."
   },
   "tools": {
     "askChoices": "Stelle eine Frage mit auswählbaren Antworten, die unter deiner Nachricht angezeigt werden. Die Frage erscheint in einem eigenen Kasten: wiederhole sie nicht in deinem Text.",
@@ -699,7 +702,11 @@
     "approvalAllowed": "Entschieden von {{name}}: erlaubt",
     "approvalRefused": "Entschieden von {{name}}: abgelehnt",
     "eventReminder": "Erinnerung: {{title}}",
-    "eventReminderBody": "Beginnt am {{when}}."
+    "eventReminderBody": "Beginnt am {{when}}.",
+    "switched": "{{to}} übernimmt",
+    "switchedBody": "Das Konto {{from}} ist vorerst ausgeschöpft.",
+    "spendNear": "Ausgaben des Monats: {{spent}} $ von {{cap}} $",
+    "spendNearBody": "Bei dieser Grenze stoppen Konten mit Abrechnung nach Verbrauch. Du kannst sie erhöhen."
   },
   "memory": {
     "guide": "Dein Gedächtnis. Nutze `remember` für Dinge, die später helfen: permanent (bestätigte dauerhafte Vorliebe oder Tatsache), mentioned (beiläufig erwähnt), inferred (abgeleitet, mit confidence), temporary (zeitlich begrenzt, mit expiresInDays). Notiere Fakten wie gesagt, ohne zu verallgemeinern: „ich bin in X“ heißt nicht „wohnt in X“ (nutze temporary für 1 Tag, niemals permanent). Korrigiere mit `update_memory` statt Duplikate anzulegen; lösche mit `forget_memory`, wenn etwas falsch ist oder gewünscht wird. Speichere niemals Passwörter oder Geheimnisse. Ausführliches Wissen gehört in die Bibliothek (`search_library`, `write_note`, verknüpft mit [[Titel]]), nicht hierher. Behaupte nie, etwas gespeichert zu haben, ohne `remember` im selben Zug aufzurufen. Schreibe einen kurzen Satz ohne Namen oder @handle. Speichere nur, was künftige Antworten ändert, nie was sich aus dem Thread oder vorhandenen Erinnerungen ergibt. Packe niemals die Aufgabe eines anderen Agenten oder einmalige Details in dein eigenes Gedächtnis.",

@@ -714,7 +714,8 @@
     "accounts": "Comptes",
     "machines": "Machines louées",
     "search": "Recherche web",
-    "models": "Modèles"
+    "models": "Modèles",
+    "limits": "Limites"
   },
   "usage": {
     "total": "Total",
@@ -803,6 +804,10 @@
     "usage": {
       "name": "Consommation",
       "words": "jetons coût dépense"
+    },
+    "limits": {
+      "name": "Limites",
+      "words": "plafond dépense budget garde-fou boucle sous-agents"
     },
     "gateway": {
       "name": "Messageries",
@@ -900,7 +905,8 @@
     "model": "Modèle de {{name}}",
     "remove": "Retirer {{name}}",
     "add": "Ajouter un relais",
-    "none": "Ajoute un second compte pour pouvoir passer de l’un à l’autre."
+    "none": "Ajoute un second compte pour pouvoir passer de l’un à l’autre.",
+    "warn": "Me prévenir au changement"
   },
   "models": {
     "defaults": "Par défaut",
@@ -921,5 +927,22 @@
     "custom": "{{tokens}}",
     "used": "{{tokens}} jetons utilisés",
     "limitsHint": "Une fois sa limite atteinte, l’agent finit sa réponse puis attend le mois suivant."
+  },
+  "limits": {
+    "month": "Ce mois-ci",
+    "spent": "Dépense réelle",
+    "spentHint": "Les comptes payés à l’usage. Un abonnement coûte toujours pareil.",
+    "of": "sur {{cap}} autorisés",
+    "cap": "Plafond",
+    "capHint": "Au-delà, les comptes payés à l’usage s’arrêtent jusqu’à ce que tu le relèves.",
+    "none": "Aucun",
+    "warn": "Me prévenir à 80 %",
+    "safeguards": "Garde-fous",
+    "turns": "Tours sans réponse de ta part",
+    "turnsHint": "Quand des agents se répondent entre eux dans une conversation.",
+    "unlimited": "Sans limite",
+    "subAgents": "Sous-agents en même temps",
+    "loops": "Couper une boucle qui se répète",
+    "loopsHint": "Un agent qui refait sans fin la même action est arrêté."
   }
 }

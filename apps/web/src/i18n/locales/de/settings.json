@@ -712,7 +712,8 @@
     "accounts": "Konten",
     "machines": "Gemietete Maschinen",
     "search": "Websuche",
-    "models": "Modelle"
+    "models": "Modelle",
+    "limits": "Grenzen"
   },
   "usage": {
     "total": "Gesamt",
@@ -798,6 +799,10 @@
     "usage": {
       "name": "Verbrauch",
       "words": "Token Kosten Ausgaben"
+    },
+    "limits": {
+      "name": "Grenzen",
+      "words": "Obergrenze Ausgaben Budget Schutz Schleife Unteragenten"
     },
     "gateway": {
       "name": "Messenger",
@@ -894,7 +899,8 @@
     "model": "Modell von {{name}}",
     "remove": "{{name}} entfernen",
     "add": "Ersatzkonto hinzufügen",
-    "none": "Füge ein zweites Konto hinzu, um wechseln zu können."
+    "none": "Füge ein zweites Konto hinzu, um wechseln zu können.",
+    "warn": "Beim Wechsel Bescheid geben"
   },
   "models": {
     "defaults": "Standard",
@@ -915,5 +921,22 @@
     "custom": "{{tokens}}",
     "used": "{{tokens}} Token verbraucht",
     "limitsHint": "Am Limit beendet der Agent seine Antwort und wartet dann auf den nächsten Monat."
+  },
+  "limits": {
+    "month": "Diesen Monat",
+    "spent": "Echte Ausgaben",
+    "spentHint": "Konten mit Abrechnung nach Verbrauch. Ein Abo kostet immer gleich viel.",
+    "of": "von {{cap}} erlaubt",
+    "cap": "Obergrenze",
+    "capHint": "Darüber stoppen Konten mit Abrechnung nach Verbrauch, bis du sie erhöhst.",
+    "none": "Keine",
+    "warn": "Bei 80 % Bescheid geben",
+    "safeguards": "Schutzgrenzen",
+    "turns": "Züge ohne Antwort von dir",
+    "turnsHint": "Wenn Agenten sich in einer Unterhaltung gegenseitig antworten.",
+    "unlimited": "Unbegrenzt",
+    "subAgents": "Unteragenten gleichzeitig",
+    "loops": "Endlosschleifen abbrechen",
+    "loopsHint": "Ein Agent, der dieselbe Aktion endlos wiederholt, wird angehalten."
   }
 }

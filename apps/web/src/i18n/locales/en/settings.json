@@ -712,7 +712,8 @@
     "accounts": "Accounts",
     "machines": "Rented machines",
     "search": "Web search",
-    "models": "Models"
+    "models": "Models",
+    "limits": "Limits"
   },
   "usage": {
     "total": "Total",
@@ -798,6 +799,10 @@
     "usage": {
       "name": "Usage",
       "words": "tokens cost spending"
+    },
+    "limits": {
+      "name": "Limits",
+      "words": "cap spending budget safeguard loop sub-agents"
     },
     "gateway": {
       "name": "Messaging apps",
@@ -894,7 +899,8 @@
     "model": "Model of {{name}}",
     "remove": "Remove {{name}}",
     "add": "Add a relay",
-    "none": "Add a second account to move from one to the other."
+    "none": "Add a second account to move from one to the other.",
+    "warn": "Tell me when it switches"
   },
   "models": {
     "defaults": "By default",
@@ -915,5 +921,22 @@
     "custom": "{{tokens}}",
     "used": "{{tokens}} tokens used",
     "limitsHint": "Once at its limit, an agent finishes its answer, then waits for the next month."
+  },
+  "limits": {
+    "month": "This month",
+    "spent": "Real spending",
+    "spentHint": "Accounts billed by use. A subscription always costs the same.",
+    "of": "of {{cap}} allowed",
+    "cap": "Cap",
+    "capHint": "Past it, accounts billed by use stop until you raise it.",
+    "none": "None",
+    "warn": "Tell me at 80%",
+    "safeguards": "Safeguards",
+    "turns": "Turns without an answer from you",
+    "turnsHint": "When agents answer each other in a conversation.",
+    "unlimited": "No limit",
+    "subAgents": "Sub-agents at once",
+    "loops": "Cut a loop that repeats",
+    "loopsHint": "An agent that keeps redoing the same action is stopped."
   }
 }
