@@ -11,6 +11,7 @@ import {
 } from "node:fs/promises";
 import { basename, dirname, join } from "node:path";
 import { type Skill, type SkillSummary, skillNameSchema } from "@felis/shared";
+import type { Logger } from "pino";
 import { z } from "zod";
 import { AppError } from "../errors.ts";
 import { isBuiltinSkill } from "./builtin-skills.ts";
@@ -127,9 +128,13 @@ async function listDirectories(directory: string): Promise<Dirent[]> {
   }
 }
 
+const unlisted = ["SKILL_NOT_FOUND", "SKILL_FILE_INVALID"];
+
+/** The skills that can be read: a damaged file never hides the others. */
 export async function listSkills(
   dataDir: string,
   workspaceId: string,
+  logger?: Pick<Logger, "warn">,
 ): Promise<SkillSummary[]> {
   const directory = skillsDirectory(dataDir, workspaceId);
   const entries = await listDirectories(directory);
@@ -143,9 +148,10 @@ export async function listSkills(
       const skill = await loadSkill(join(directory, name, "SKILL.md"), name);
       skills.push({ name: skill.name, description: skill.description });
     } catch (cause) {
-      if (cause instanceof AppError && cause.code === "SKILL_NOT_FOUND")
-        continue;
-      throw cause;
+      if (!(cause instanceof AppError) || !unlisted.includes(cause.code))
+        throw cause;
+      if (cause.code === "SKILL_FILE_INVALID")
+        logger?.warn({ err: cause, workspaceId, name }, "skill file skipped");
     }
   }
   return skills;

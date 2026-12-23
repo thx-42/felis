@@ -39,6 +39,47 @@ function flipped(entry: MemoryView): SaveMemory {
   return { ownerMemberId, type, confidence, text, expiresAt, pinned: !pinned };
 }
 
+function Actions({
+  entry,
+  save,
+  forget,
+  onEdit,
+}: {
+  entry: MemoryView;
+  save: ReturnType<typeof useSaveMemory>;
+  forget: ReturnType<typeof useForgetMemory>;
+  onEdit: () => void;
+}) {
+  const { t } = useTranslation("rooms");
+  const togglePin = () => save.mutate({ id: entry.id, data: flipped(entry) });
+  return (
+    <div className="mt-2 flex gap-1.5">
+      <Button
+        variant="ghost"
+        className={small}
+        aria-pressed={entry.pinned}
+        disabled={save.isPending}
+        onClick={togglePin}
+      >
+        {entry.pinned ? t("memory.unpin") : t("memory.pin")}
+      </Button>
+      <Button variant="ghost" className={small} onClick={onEdit}>
+        {t("memory.edit")}
+      </Button>
+      <Button
+        variant="ghost"
+        className={small}
+        disabled={forget.isPending}
+        onClick={() =>
+          window.confirm(t("memory.forgetConfirm")) && forget.mutate(entry.id)
+        }
+      >
+        {t("memory.forget")}
+      </Button>
+    </div>
+  );
+}
+
 /** Where it came from, who wrote it, and when. */
 function Origin({
   workspaceId,
@@ -115,7 +156,6 @@ export function MemoryEntry({
     );
   }
   const hints = hintsOf(entry, t, date);
-  const togglePin = () => save.mutate({ id: entry.id, data: flipped(entry) });
   const dot =
     entry.type !== "inferred" || entry.confidence === "sure"
       ? "bg-ok"
@@ -139,32 +179,12 @@ export function MemoryEntry({
           date={date(entry.updatedAt)}
         />
         <small className="t3 mt-1 block text-xs">{hints.join(" · ")}</small>
-        <div className="mt-2 flex gap-1.5">
-          <Button
-            variant="ghost"
-            className={small}
-            aria-pressed={entry.pinned}
-            disabled={save.isPending}
-            onClick={togglePin}
-          >
-            {entry.pinned ? t("memory.unpin") : t("memory.pin")}
-          </Button>
-          <Button
-            variant="ghost"
-            className={small}
-            onClick={() => setEditing(true)}
-          >
-            {t("memory.edit")}
-          </Button>
-          <Button
-            variant="ghost"
-            className={small}
-            disabled={forget.isPending}
-            onClick={() => forget.mutate(entry.id)}
-          >
-            {t("memory.forget")}
-          </Button>
-        </div>
+        <Actions
+          entry={entry}
+          save={save}
+          forget={forget}
+          onEdit={() => setEditing(true)}
+        />
         {save.error || forget.error ? (
           <p role="alert" className="mt-1 text-xs text-danger">
             {errorText(save.error ?? forget.error)}

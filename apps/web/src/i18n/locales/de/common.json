@@ -15,7 +15,8 @@
     "reload": "Neu laden",
     "notFoundTitle": "Seite nicht gefunden",
     "notFoundBody": "Diese Adresse entspricht keiner Seite.",
-    "home": "Zur Startseite"
+    "home": "Zur Startseite",
+    "clipboard": "Die Zwischenablage hat das Schreiben verweigert. Markiere den Text und kopiere ihn von Hand."
   },
   "language": "Sprache",
   "choose": "Auswählen…",

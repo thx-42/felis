@@ -129,7 +129,7 @@ type StreamingAdapter = GatewayAdapter & {
   finishStream: NonNullable<GatewayAdapter["finishStream"]>;
 };
 
-async function streamingAdapter(fake = fakeTelegram()): Promise<{
+export async function streamingAdapter(fake = fakeTelegram()): Promise<{
   adapter: StreamingAdapter;
   fake: ReturnType<typeof fakeTelegram>;
 }> {

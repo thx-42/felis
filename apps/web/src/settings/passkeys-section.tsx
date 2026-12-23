@@ -216,7 +216,13 @@ export function Passkeys() {
       <PasskeysList
         list={list}
         meta={query.data === undefined ? undefined : list.length}
-        error={query.isError ? errorText(query.error) : undefined}
+        error={
+          query.isError
+            ? errorText(query.error)
+            : add.error
+              ? errorText(add.error)
+              : undefined
+        }
         message={message}
         busy={remove.isPending}
         onRemove={(passkey) => void removePasskey(passkey)}

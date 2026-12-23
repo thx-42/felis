@@ -25,7 +25,6 @@ export function useSessions(
         `/api/workspaces/${encoded(workspaceId)}/sessions?${search}`,
         sessionsSchema,
       ),
-    placeholderData: (previous) => previous,
   });
 }
 

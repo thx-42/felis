@@ -88,6 +88,32 @@ test("a message leaves at once with the message it answers", async () => {
   expect(replies).toEqual([undefined]);
 });
 
+test("Enter during an IME composition neither sends nor gives up the reply", async () => {
+  const { field, sent, replies } = render();
+  type(field, "にほんご");
+  await act(async () => {
+    field.dispatchEvent(
+      new KeyboardEvent("keydown", {
+        key: "Enter",
+        bubbles: true,
+        cancelable: true,
+        isComposing: true,
+      }),
+    );
+    field.dispatchEvent(
+      new KeyboardEvent("keydown", {
+        key: "Escape",
+        bubbles: true,
+        cancelable: true,
+        isComposing: true,
+      }),
+    );
+  });
+  expect(sent).toEqual([]);
+  expect(replies).toEqual([]);
+  expect(field.value).toBe("にほんご");
+});
+
 test("a refused message comes back into the field with its reply", async () => {
   const { field, sent, replies } = render(true);
   type(field, "Oups");

@@ -20,6 +20,18 @@ type PendingLogin = {
   release: () => void;
 };
 
+/** Two clicks ask for one code: the second waits for the first's. */
+function shared(ask: (providerId: string) => Promise<ChatgptLogin>) {
+  const asking = new Map<string, Promise<ChatgptLogin>>();
+  return (providerId: string): Promise<ChatgptLogin> => {
+    const known = asking.get(providerId);
+    if (known) return known;
+    const asked = ask(providerId).finally(() => asking.delete(providerId));
+    asking.set(providerId, asked);
+    return asked;
+  };
+}
+
 /** Follows device-code logins per provider while keeping their app-server alive. */
 export function createLoginTracker(
   acquire: (providerId: string) => Promise<Link>,
@@ -27,7 +39,7 @@ export function createLoginTracker(
   const pending = new Map<string, PendingLogin>();
   const states = new Map<string, LoginState>();
 
-  async function login(providerId: string): Promise<ChatgptLogin> {
+  const login = shared(async (providerId) => {
     const current = pending.get(providerId);
     if (current) return current.login;
     const link = await acquire(providerId);
@@ -53,7 +65,7 @@ export function createLoginTracker(
       link.release();
       throw cause;
     }
-  }
+  });
 
   function completed(
     providerId: string,

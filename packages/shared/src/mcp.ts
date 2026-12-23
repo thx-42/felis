@@ -186,12 +186,6 @@ export type RegistryEntry = z.infer<typeof registryEntrySchema>;
 export type RegistrySearch = z.infer<typeof registrySearchSchema>;
 export type ToolPermission = z.infer<typeof toolPermissionSchema>;
 
-/** `<server> · <tool>`, as a line of the conversation shows it. */
-export function mcpToolLabel(name: string): string {
-  const [server, ...tool] = name.split("__");
-  return tool.length > 0 ? `${server} · ${tool.join("__")}` : name;
-}
-
 /** The tool that calls, by name, one found with `find_tools`. */
 export const foundToolCaller = "call_found_tool";
 

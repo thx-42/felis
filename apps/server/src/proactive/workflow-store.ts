@@ -116,6 +116,13 @@ export function decideProposal(
   now: Date,
 ) {
   const proposal = pendingProposal(db, input.workspaceId, input.proposalId);
+  // Edited since the agent drew it: accepting would undo that edit.
+  if (accepted && proposal.workflowId !== null) {
+    const current = workflowIn(db, input.workspaceId, proposal.workflowId);
+    if (current.updatedAt > proposal.createdAt) {
+      throw new AppError("WORKFLOW_STALE", "runs:errors.proposalStale");
+    }
+  }
   const saved = accepted
     ? saveWorkflow(
         db,
