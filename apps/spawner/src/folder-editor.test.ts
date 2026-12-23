@@ -1,9 +1,9 @@
 import type { ChildProcess } from "node:child_process";
-import { chmod, mkdtemp, rm, writeFile } from "node:fs/promises";
+import { chmod, mkdtemp, rm, stat, writeFile } from "node:fs/promises";
 import { tmpdir } from "node:os";
-import { join } from "node:path";
+import { dirname, join } from "node:path";
 import { afterEach, beforeEach, expect, test } from "vitest";
-import { createFolderEditors } from "./folder-editor.ts";
+import { createFolderEditors, editorSocket } from "./folder-editor.ts";
 import { killGroup } from "./folder-exec.ts";
 
 let dir: string;
@@ -13,9 +13,8 @@ const children = new Set<ChildProcess>();
 /** A stand-in code-server: answers /healthz on the address it is given. */
 const fake = `#!${process.execPath}
 const http = require("node:http");
-const at = process.argv[process.argv.indexOf("--bind-addr") + 1];
-const [host, port] = at.split(":");
-http.createServer((_, reply) => reply.end("ok")).listen(Number(port), host);
+const at = process.argv[process.argv.indexOf("--socket") + 1];
+http.createServer((_, reply) => reply.end("ok")).listen(at);
 `;
 
 beforeEach(async () => {
@@ -32,7 +31,7 @@ afterEach(async () => {
   await rm(dir, { recursive: true, force: true });
 });
 
-test("starts one editor per project, once, on a port of its own", async () => {
+test("starts one editor per project, once, where no other account can reach it", async () => {
   const editors = createFolderEditors(dir);
   const started = async (projectId: string) => {
     const result = await editors.start({ projectId, folder: dir, children });
@@ -45,8 +44,10 @@ test("starts one editor per project, once, on a port of its own", async () => {
   expect(again.port).toBe(one.port);
   expect(one.root).toBe(dir);
   expect(other.port).not.toBe(one.port);
-  const reply = await fetch(`http://127.0.0.1:${one.port}/healthz`);
-  expect(await reply.text()).toBe("ok");
+  await expect(fetch(`http://127.0.0.1:${one.port}/healthz`)).rejects.toThrow();
+  const socket = editorSocket(one.port) ?? "";
+  expect((await stat(dirname(socket))).mode & 0o077).toBe(0);
+  expect(editorSocket(other.port)).not.toBe(socket);
   expect(children.size).toBe(2);
 });
 

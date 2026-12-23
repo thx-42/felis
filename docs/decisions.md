@@ -5532,3 +5532,17 @@ suivante, et le nom d’une fiche privée n’est jamais écrit sur une fiche qu
 L’abonnement ChatGPT refuse toute la demande si un seul champ du format de réponse est facultatif :
 depuis D-378, il ne lisait donc plus aucun fichier. Chaque champ facultatif lui est demandé et peut
 valoir null ; les autres fournisseurs gardent le format court. Vérifié avec un vrai appel.
+
+## D-393 — L’éditeur du Mac écoute sur un fichier, et un projet qui travaille ne s’arrête pas (2026-12-23)
+
+- **Éditeur en mode dossier** (complète D-174) : code-server n’écoute plus sur un port de la machine
+  mais sur une socket Unix dans un dossier réservé au compte. Le numéro de port échangé avec le
+  serveur reste, il désigne cette socket : le protocole ne change pas.
+- **Inactivité** (complète D-137) : un projet dont un agent est en train de répondre n’est pas
+  arrêté. Un agent qui attend une réponse humaine ne le retient pas.
+- **Démarrer et arrêter** : ce qui a été demandé en dernier l’emporte. Un démarrage demandé pendant
+  un arrêt passe après lui.
+- **Taille** : elle s’applique au prochain démarrage, sans refaire le conteneur.
+- **Processus** : un serveur laissé en arrière-plan s’arrête avec son projet, et un serveur MCP local
+  avec sa connexion. Ce dernier se retrouve par une variable d’environnement qui porte l’identifiant
+  de session.
