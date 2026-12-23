@@ -1,43 +1,54 @@
 import type { ProjectSession } from "@felis/shared";
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { cn } from "../lib/cn.ts";
 import { BrowserView } from "../projects/ide/browser-panel.tsx";
 import { ProjectOff } from "./project-off.tsx";
 import { SessionDiff } from "./session-diff.tsx";
 import { SessionEditor } from "./session-editor.tsx";
+import { SessionGit } from "./session-git.tsx";
 import { SessionTerminal } from "./session-terminal.tsx";
 
-type Panel = "diff" | "preview" | "editor" | "terminal";
-const panels: readonly Panel[] = ["diff", "preview", "editor", "terminal"];
+export type Panel = "diff" | "preview" | "editor" | "terminal" | "git";
+const panels: readonly Panel[] = [
+  "diff",
+  "preview",
+  "editor",
+  "terminal",
+  "git",
+];
 
-/** The tabs of the right column; a phone has the review and the page only. */
+/** The tabs a session's side panel offers: changes, page, editor, terminal. */
+export function offeredPanels(review: boolean): Panel[] {
+  return panels.filter(
+    (panel) => review || (panel !== "diff" && panel !== "git"),
+  );
+}
+
+/** The tabs of the right panel: changes, page, VS Code, terminal. */
 function PanelTabs({
   shown,
-  phone,
   review,
+  tabs,
   onShow,
 }: {
   shown: Panel;
-  phone: boolean;
-  /** The review tab needs a session. */
   review: boolean;
+  tabs: boolean;
   onShow: (panel: Panel) => void;
 }) {
   const { t } = useTranslation("projects");
-  const offered = panels.filter(
-    (p) =>
-      (review || p !== "diff") && (!phone || p === "diff" || p === "preview"),
-  );
+  if (!tabs) return null;
   return (
-    <div className="flex h-11 flex-none items-center gap-2 border-b border-line px-3">
-      <div className="seg">
-        {offered.map((panel) => (
+    <div className="m-ctb">
+      <div className="m-sgm" role="tablist" aria-label={t("code.panels.label")}>
+        {offeredPanels(review).map((panel) => (
           <button
             key={panel}
             type="button"
-            aria-pressed={shown === panel}
-            className={cn(shown === panel && "on")}
+            role="tab"
+            aria-selected={shown === panel}
+            className={cn(shown === panel && "m-on")}
             onClick={() => onShow(panel)}
           >
             {t(`code.panels.${panel}`)}
@@ -48,70 +59,85 @@ function PanelTabs({
   );
 }
 
-/** Which panel is shown, and which have been shown: those stay mounted. */
-function usePanelState(first: Panel) {
-  const [shown, setShown] = useState<Panel>(first);
-  const [seen, setSeen] = useState<Set<Panel>>(new Set([first]));
-  const show = (panel: Panel) => {
-    setShown(panel);
-    if (!seen.has(panel)) setSeen(new Set([...seen, panel]));
-  };
-  return { shown, seen, show };
+function ReviewPanes({
+  workspaceId,
+  session,
+  running,
+  shown,
+  seen,
+}: {
+  workspaceId: string;
+  session: ProjectSession;
+  running: boolean;
+  shown: Panel;
+  seen: ReadonlySet<Panel>;
+}) {
+  return (
+    <>
+      <div
+        className={cn(
+          "m-code-pane flex min-h-0 flex-1 flex-col",
+          shown !== "diff" && "hidden",
+        )}
+      >
+        <SessionDiff
+          workspaceId={workspaceId}
+          session={session}
+          active={shown === "diff"}
+        />
+      </div>
+      <div
+        className={cn(
+          "m-code-pane flex min-h-0 flex-1 flex-col",
+          seen.has("git") && shown === "git" ? "" : "hidden",
+        )}
+      >
+        {seen.has("git") ? (
+          <SessionGit
+            workspaceId={workspaceId}
+            session={session}
+            running={running}
+          />
+        ) : null}
+      </div>
+    </>
+  );
 }
 
-/**
- * What sits beside a session: the project's page (pointable) and its
- * terminal. Each mounts on its first showing and then stays, so the page
- * and the shell keep their state while the other is shown.
- */
-export function SessionPanels({
+function PaneBody({
   workspaceId,
   projectId,
   session,
   running,
-  phone = false,
+  shown,
+  seen,
   onElement,
 }: {
   workspaceId: string;
   projectId: string;
-  /** Absent on the project's own conversation: nothing to review there. */
   session: ProjectSession | undefined;
   running: boolean;
-  /** On a phone: the review and the page only, no editor or terminal. */
-  phone?: boolean;
+  shown: Panel;
+  seen: ReadonlySet<Panel>;
   onElement: (text: string, label: string) => void;
 }) {
-  const { shown, seen, show } = usePanelState(
-    session === undefined ? "preview" : "diff",
-  );
   return (
-    <aside className="flex h-full min-h-0 flex-col bg-panel">
-      <PanelTabs
-        shown={shown}
-        phone={phone}
-        review={session !== undefined}
-        onShow={show}
-      />
+    <div className="m-cpb">
       {session === undefined ? null : (
-        <div
-          className={cn(
-            "flex min-h-0 flex-1 flex-col",
-            shown !== "diff" && "hidden",
-          )}
-        >
-          <SessionDiff
-            workspaceId={workspaceId}
-            session={session}
-            active={shown === "diff"}
-          />
-        </div>
+        <ReviewPanes
+          workspaceId={workspaceId}
+          session={session}
+          running={running}
+          shown={shown}
+          seen={seen}
+        />
       )}
-      {shown === "diff" ? null : running ? (
+      {shown === "diff" || shown === "git" ? null : running ? (
         <div className="relative min-h-0 flex-1">
           {seen.has("preview") ? (
             <div
               className={cn(
-                "absolute inset-0 flex flex-col",
+                "m-code-pane absolute inset-0 flex min-h-0 flex-col",
                 shown !== "preview" && "hidden",
               )}
             >
@@ -124,7 +150,10 @@ export function SessionPanels({
           ) : null}
           {seen.has("editor") ? (
             <div
-              className={cn("absolute inset-0", shown !== "editor" && "hidden")}
+              className={cn(
+                "m-code-pane absolute inset-0",
+                shown !== "editor" && "hidden",
+              )}
             >
               <SessionEditor
                 workspaceId={workspaceId}
@@ -136,7 +165,7 @@ export function SessionPanels({
           {seen.has("terminal") ? (
             <div
               className={cn(
-                "absolute inset-0",
+                "m-code-pane absolute inset-0",
                 shown !== "terminal" && "hidden",
               )}
             >
@@ -151,6 +180,62 @@ export function SessionPanels({
       ) : (
         <ProjectOff workspaceId={workspaceId} projectId={projectId} />
       )}
-    </aside>
+    </div>
+  );
+}
+
+/**
+ * What sits beside a session: the project's page (pointable) and its
+ * terminal. Each mounts on its first showing and then stays, so the page
+ * and the shell keep their state while the other is shown.
+ */
+export function SessionPanels({
+  workspaceId,
+  projectId,
+  session,
+  running,
+  panel,
+  onPanel,
+  tabs = true,
+  onElement,
+}: {
+  workspaceId: string;
+  projectId: string;
+  /** Absent on the project's own conversation: nothing to review there. */
+  session: ProjectSession | undefined;
+  running: boolean;
+  /** A controlled choice, from the phone's top tabs. */
+  panel?: Panel | undefined;
+  onPanel?: ((panel: Panel) => void) | undefined;
+  tabs?: boolean;
+  onElement: (text: string, label: string) => void;
+}) {
+  const review = session !== undefined;
+  const first = panel ?? (review ? "diff" : "preview");
+  const [inner, setInner] = useState<Panel>(first);
+  const shown = panel ?? inner;
+  const [seen, setSeen] = useState<Set<Panel>>(() => new Set([first]));
+  // A controlled panel shown for the first time stays mounted after.
+  useEffect(() => {
+    setSeen((now) => (now.has(shown) ? now : new Set([...now, shown])));
+  }, [shown]);
+  const show = (next: Panel) => {
+    if (onPanel !== undefined) onPanel(next);
+    else setInner(next);
+    setSeen((now) => (now.has(next) ? now : new Set([...now, next])));
+  };
+  return (
+    <div className="m-cpa m-code-panels">
+      <PanelTabs shown={shown} review={review} tabs={tabs} onShow={show} />
+      <PaneBody
+        workspaceId={workspaceId}
+        projectId={projectId}
+        session={session}
+        running={running}
+        shown={shown}
+        seen={seen}
+        onElement={onElement}
+      />
+    </div>
   );
 }

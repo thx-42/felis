@@ -21,18 +21,18 @@ export function SessionTerminal({
   const sender = useRef<TerminalSender | null>(null);
   const tasks = useProjectTasks(workspaceId, projectId, visible).data ?? [];
   return (
-    <div className="flex h-full flex-col">
+    <div className="m-code-term">
       {tasks.length === 0 ? null : (
         <div
           role="toolbar"
           aria-label={t("code.actions")}
-          className="flex flex-none flex-wrap gap-1.5 border-b border-line px-2 py-1.5"
+          className="m-flx m-code-termbar"
         >
           {tasks.map((task) => (
             <button
               key={task.name}
               type="button"
-              className="chip h-6 text-[12px]"
+              className="m-bt m-sm m-mono"
               title={task.description || task.command}
               onClick={() => sender.current?.(`${task.command}\n`)}
             >
@@ -41,7 +41,7 @@ export function SessionTerminal({
           ))}
         </div>
       )}
-      <div className="min-h-0 flex-1">
+      <div className="m-code-termhost">
         <TerminalView
           workspaceId={workspaceId}
           projectId={projectId}

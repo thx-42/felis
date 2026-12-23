@@ -1,5 +1,4 @@
 {
-  "title": "Proyectos",
   "new": "Nuevo proyecto",
   "empty": "Aún no hay proyectos aquí.",
   "filters": {
@@ -14,10 +13,6 @@
     "stopping": "Deteniendo",
     "archived": "Archivado",
     "error": "Error"
-  },
-  "source": {
-    "empty": "Vacío",
-    "clone": "Clonado"
   },
   "sizeLine": "{{cpus}} CPU · {{memory}} · {{disk}} GB",
   "machine": {
@@ -35,7 +30,7 @@
   },
   "form": {
     "title": "Nuevo proyecto",
-    "create": "Crear",
+    "create": "Crear el proyecto",
     "name": "Nombre",
     "namePlaceholder": "kumo-web",
     "nameHint": "Letras minúsculas, dígitos y guiones.",
@@ -80,7 +75,10 @@
       "vue-ts": "Vue + TypeScript: Vite",
       "react-ts": "React + TypeScript: Vite",
       "node": "Node.js: servidor sencillo"
-    }
+    },
+    "origin": "De dónde viene",
+    "where": "Dónde se ejecuta",
+    "size": "Tamaño"
   },
   "power": {
     "start": "Iniciar",
@@ -96,9 +94,8 @@
     "delete": "Eliminar"
   },
   "settings": {
-    "title": "Ajustes del proyecto",
     "save": "Guardar",
-    "general": "General",
+    "general": "Ajustes",
     "resources": "Recursos",
     "network": "Red",
     "localNetwork": "Red local",
@@ -309,22 +306,24 @@
     "agentLabel": "Quién trabaja",
     "noEditor": "Ningún agente puede editar este proyecto: dale ese permiso en los ajustes del proyecto.",
     "ownBranchHint": "Sus cambios quedan aparte de los de las demás sesiones hasta que los fusiones.",
-    "pick": "Elige una conversación a la izquierda.",
     "openAsChat": "Abrir como conversación",
     "stopped": "El proyecto está apagado.",
     "state": {
       "merged": "fusionada",
       "closed": "cerrada",
-      "waiting": "en espera"
+      "waiting": "en espera",
+      "working": "Trabaja",
+      "idle": "Listo"
     },
     "panels": {
-      "diff": "Diff",
+      "diff": "Cambios",
       "preview": "Vista previa",
       "terminal": "Terminal",
-      "editor": "VS Code"
+      "editor": "VS Code",
+      "label": "Paneles",
+      "file": "Hilo",
+      "git": "Git"
     },
-    "foldInbox": "Plegar o abrir las conversaciones (Ctrl+B)",
-    "manage": "Todos los proyectos",
     "diff": {
       "binary": "Archivo binario: no hay líneas que mostrar.",
       "over": "La sesión ha terminado: su carpeta ya no existe.",
@@ -341,7 +340,9 @@
       "commentNote": "Comentario en {{path}}, línea {{line}} («{{code}}»): {{comment}}",
       "restoreTitle": "¿Volver al turno {{n}}?",
       "restoreBody": "La carpeta de la sesión vuelve al estado del final del turno {{n}}. Se borra todo lo cambiado desde entonces, incluidas tus modificaciones. Los commits se conservan.",
-      "restoreConfirm": "Volver"
+      "restoreConfirm": "Volver",
+      "scopes": "Alcance",
+      "commentPlaceholder": "Di qué debe cambiar aquí"
     },
     "who": {
       "title": "Quién responde",
@@ -385,7 +386,11 @@
       "pushed": "Push hecho.",
       "working": "…",
       "cancel": "Cancelar",
-      "uncommitted": "Trabajo sin confirmar en la sesión: {{files}}. Confírmalo antes de fusionar."
+      "uncommitted": "Trabajo sin confirmar en la sesión: {{files}}. Confírmalo antes de fusionar.",
+      "actions": "Acciones de la sesión",
+      "base": "Base",
+      "state": "Estado",
+      "summary": "Fusión"
     },
     "editor": {
       "starting": "VS Code se está iniciando…",
@@ -399,18 +404,13 @@
       "linked": "Tarjeta vinculada a esta sesión"
     },
     "actions": "Acciones del proyecto",
-    "phone": {
-      "sessions": "Conversaciones",
-      "chat": "Chat",
-      "review": "Revisar"
-    },
     "projectChat": "Conversación del proyecto",
     "back": "Volver",
     "fold": "Plegar o desplegar {{name}}",
     "newSession": "Nueva conversación",
     "noSession": "Todavía no hay conversaciones.",
     "draft": {
-      "heading": "¿Qué hay que hacer?",
+      "heading": "¿Qué vamos a crear?",
       "hint": "Describe la tarea: la conversación se abre y se nombra sola.",
       "label": "Mensaje para enviar",
       "send": "Enviar",
@@ -476,22 +476,46 @@
         "title": "Explorar el código",
         "text": "Entender antes de tocar"
       }
-    }
+    },
+    "title": "Código",
+    "subtitle": "Tus proyectos, con un agente",
+    "newProject": "Proyecto",
+    "make": {
+      "title": "¿Qué vamos a crear?",
+      "hint": "{{name}}, rama nueva. El proyecto se enciende solo al enviar.",
+      "power": "El proyecto se enciende al enviar."
+    },
+    "conversations": "Conversaciones",
+    "projects": "Proyectos",
+    "project": {
+      "short": {
+        "running": "encendido",
+        "stopped": "dormido",
+        "starting": "arrancando",
+        "stopping": "deteniendo",
+        "archived": "archivado",
+        "error": "error"
+      },
+      "status": {
+        "running": "En línea",
+        "stopped": "Dormido",
+        "starting": "Arrancando",
+        "stopping": "Deteniendo",
+        "archived": "Archivado",
+        "error": "Error"
+      }
+    },
+    "atelier": "Taller"
   },
   "newHint": "Repositorio Git o carpeta vacía",
   "search": "Buscar un proyecto",
-  "sessionCount_one": "{{count}} sesión",
-  "sessionCount_other": "{{count}} sesiones",
-  "waitingCount_one": "{{count}} te espera",
-  "waitingCount_other": "{{count}} te esperan",
   "stats": {
     "seconds": "{{seconds}} s",
     "minutes": "{{minutes}} min",
     "hours": "{{hours}} h {{minutes}}"
   },
   "overview": {
-    "newSession": "Nueva sesión",
-    "chat": "Conversación"
+    "newSession": "Nueva sesión"
   },
   "env": {
     "title": "Máquina",
@@ -560,7 +584,5 @@
     "messages_many": "{{count}} mensajes",
     "turns_many": "{{count}} turnos",
     "emptyLine": "La actividad (mensajes, líneas, turnos, tokens) aparecerá aquí tras la primera sesión."
-  },
-  "sessionCount_many": "{{count}} sesiones",
-  "waitingCount_many": "{{count}} te esperan"
+  }
 }

@@ -104,10 +104,10 @@ export function TerminalView({
     >
       <div ref={host} className="absolute inset-0 px-3.5 pt-1" />
       {ended ? (
-        <div className="absolute inset-0 grid place-items-center text-ink-2 text-sm">
+        <div className="m-code-reconnect">
           <button
             type="button"
-            className="underline"
+            className="m-bt m-sm"
             onClick={() => setAttempt((n) => n + 1)}
           >
             {t("ide.terminal.reconnect")}

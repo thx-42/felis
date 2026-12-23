@@ -19,10 +19,10 @@ const scopes: readonly SessionDiffScope[] = [
 ];
 
 const lineClass = {
-  add: "bg-ok/10 text-ok",
-  del: "bg-danger/10 text-danger",
-  hunk: "bg-raised text-ink-3",
-  context: "text-ink-2",
+  add: "m-pl",
+  del: "m-mi",
+  hunk: "m-code-hunk",
+  context: "",
 } as const;
 
 const mark = { add: "+", del: "−", hunk: " ", context: " " } as const;
@@ -43,23 +43,24 @@ function LineComment({
   const inbox = useInbox();
   const [text, setText] = useState("");
   return (
-    <div className="mx-3 my-1 flex flex-col gap-1.5 rounded-md border border-line-2 bg-raised p-2 font-sans">
+    <div className="m-cln m-code-comment">
       <textarea
         // biome-ignore lint/a11y/noAutofocus: the person just asked to comment this line
         autoFocus
         rows={2}
         value={text}
+        placeholder={t("code.diff.commentPlaceholder")}
         aria-label={t("code.diff.commentLabel", { path, line })}
         onChange={(event) => setText(event.target.value)}
-        className="input min-h-14 text-[13px]"
+        className="m-fld m-gta"
       />
-      <div className="flex justify-end gap-1.5">
-        <button type="button" className="btn btn-ghost btn-sm" onClick={onDone}>
+      <div className="m-flx">
+        <button type="button" className="m-bt m-sm" onClick={onDone}>
           {t("code.git.cancel")}
         </button>
         <button
           type="button"
-          className="btn btn-accent btn-sm"
+          className="m-bt m-go m-sm"
           disabled={text.trim() === "" || inbox === undefined}
           onClick={() => {
             inbox?.attach({
@@ -99,43 +100,41 @@ function Lines({
   const [commenting, setCommenting] = useState<number | undefined>(undefined);
   if (lines.data === undefined) return null;
   if (lines.data.binary) {
-    return <p className="t3 px-3 py-2 text-sm">{t("code.diff.binary")}</p>;
+    return <p className="m-emp m-code-diff-msg">{t("code.diff.binary")}</p>;
   }
   return (
-    <div className="mono overflow-x-auto border-t border-line py-1 text-[12px] leading-5">
+    <div className="m-code-lines">
       {lines.data.lines.map((line, index) => {
         const number = line.newLine ?? line.oldLine;
+        const canComment = line.kind !== "hunk" && number !== null;
+        const label = canComment
+          ? t("code.diff.commentLabel", { path, line: number })
+          : undefined;
         return (
           // A diff has no stable ids: the order is its identity.
           // biome-ignore lint/suspicious/noArrayIndexKey: see above
           <div key={index}>
-            <div
-              className={cn(
-                "group flex whitespace-pre px-3",
-                lineClass[line.kind],
-              )}
-            >
-              <span className="w-9 flex-none select-none pr-2 text-right text-ink-3">
-                {number ?? ""}
-              </span>
-              <span className="w-4 flex-none select-none">
-                {mark[line.kind]}
-              </span>
-              <span className="flex-1">{line.text}</span>
-              {line.kind === "hunk" || number === null ? null : (
-                <button
-                  type="button"
-                  className="icon-btn size-5 flex-none opacity-0 focus-visible:opacity-100 group-hover:opacity-100"
-                  aria-label={t("code.diff.commentLabel", {
-                    path,
-                    line: number,
-                  })}
-                  onClick={() => setCommenting(index)}
-                >
-                  +
-                </button>
-              )}
-            </div>
+            {canComment ? (
+              <button
+                type="button"
+                className={cn("m-dl", lineClass[line.kind])}
+                aria-label={label}
+                title={label}
+                onClick={() => setCommenting(index)}
+              >
+                <s>{number}</s>
+                <u>{mark[line.kind]}</u>
+                <span>{line.text}</span>
+              </button>
+            ) : (
+              <div
+                className={cn("m-dl m-code-dl-static", lineClass[line.kind])}
+              >
+                <s>{number ?? ""}</s>
+                <u>{mark[line.kind]}</u>
+                <span>{line.text}</span>
+              </div>
+            )}
             {commenting === index && number !== null ? (
               <LineComment
                 path={path}
@@ -169,7 +168,7 @@ function RestoreTurn({
     <>
       <button
         type="button"
-        className="btn btn-ghost btn-sm"
+        className="m-bt m-sm"
         disabled={restore.isPending}
         onClick={() => setAsked(turn)}
       >
@@ -222,17 +221,20 @@ export function SessionDiff({
     active && live,
   );
   const files = diff.data?.files ?? [];
-  if (!live) return <p className="t3 p-4 text-sm">{t("code.diff.over")}</p>;
+  const current = files.find((file) => file.path === open) ?? files[0];
+  if (!live) {
+    return <p className="m-emp m-code-diff-msg">{t("code.diff.over")}</p>;
+  }
   return (
-    <div className="flex min-h-0 flex-1 flex-col overflow-y-auto">
-      <div className="flex flex-wrap items-center gap-2 border-b border-line p-2">
-        <div className="seg">
+    <div className="m-code-diff">
+      <div className="m-code-diffbar">
+        <fieldset className="m-sgm" aria-label={t("code.diff.scopes")}>
           {scopes.map((name) => (
             <button
               key={name}
               type="button"
               aria-pressed={scope === name}
-              className={cn(scope === name && "on")}
+              className={cn(scope === name && "m-on")}
               onClick={() => {
                 setScope(name);
                 setOpen(undefined);
@@ -241,7 +243,7 @@ export function SessionDiff({
               {t(`code.diff.scope.${name}`)}
             </button>
           ))}
-        </div>
+        </fieldset>
         {scope === "turn" && last > 1 ? (
           <RestoreTurn
             workspaceId={workspaceId}
@@ -250,32 +252,41 @@ export function SessionDiff({
           />
         ) : null}
       </div>
-      {files.length === 0 ? (
-        <p className="t3 p-4 text-sm">{t("code.diff.empty")}</p>
-      ) : null}
-      {files.map((file) => (
-        <div key={file.path} className="flex flex-col">
-          <button
-            type="button"
-            aria-expanded={open === file.path}
-            onClick={() => setOpen(open === file.path ? undefined : file.path)}
-            className="flex h-8 items-center gap-2 px-3 text-left text-[13px] hover:bg-hover"
-          >
-            <span className="mono min-w-0 flex-1 truncate">{file.path}</span>
-            <span className="num text-ok">+{file.added}</span>
-            <span className="num text-danger">−{file.removed}</span>
-          </button>
-          {open === file.path ? (
+      {current === undefined ? (
+        <p className="m-emp m-code-diff-msg">{t("code.diff.empty")}</p>
+      ) : (
+        <div className="m-cdf">
+          <div className="m-cfl">
+            {files.map((file) => (
+              <button
+                key={file.path}
+                type="button"
+                aria-pressed={current.path === file.path}
+                className={cn(current.path === file.path && "m-on")}
+                onClick={() => setOpen(file.path)}
+              >
+                <span>{file.path}</span>
+                <span className="m-ad">
+                  <b className="m-plus">+{file.added}</b>
+                  <b className="m-mns">−{file.removed}</b>
+                </span>
+              </button>
+            ))}
+          </div>
+          <div className="m-cdl">
+            <div className="m-flx m-cdh">
+              <b className="m-mono m-gr">{current.path}</b>
+            </div>
             <Lines
               workspaceId={workspaceId}
               session={session}
               scope={scope}
               turn={last}
-              path={file.path}
+              path={current.path}
             />
-          ) : null}
+          </div>
         </div>
-      ))}
+      )}
     </div>
   );
 }

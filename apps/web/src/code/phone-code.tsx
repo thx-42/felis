@@ -1,97 +1,198 @@
 import { useState } from "react";
 import { useTranslation } from "react-i18next";
+import { useCardIndex } from "../board/board-queries.ts";
 import {
   ComposerInboxContext,
   createComposerInbox,
 } from "../chat/composer-inbox.ts";
+import { Icon } from "../kit/icon.tsx";
+import { Sheet } from "../kit/sheet.tsx";
+import { Studio } from "../kit/studio.tsx";
 import { cn } from "../lib/cn.ts";
-import { CodeMain } from "./code-main.tsx";
-import { SessionInbox } from "./session-inbox.tsx";
-import { SessionPanels } from "./session-panels.tsx";
+import { ProjectActions } from "../projects/overview/project-actions.tsx";
+import { CodeBack, SessionLinks, StudioTitle } from "./frame-parts.tsx";
+import { ProjectOverview } from "./project-overview.tsx";
+import { SessionActions } from "./session-actions.tsx";
+import { SessionMiddle, sessionOf } from "./session-middle.tsx";
+import { offeredPanels, type Panel, SessionPanels } from "./session-panels.tsx";
 import type { CodeNav, Target } from "./target.ts";
 
-type Pane = "sessions" | "chat" | "review";
-const panes: readonly Pane[] = ["sessions", "chat", "review"];
+type Tab = "file" | Panel;
 
-/**
- * The code space on a phone: one pane at a time, projects and sessions, what
- * is open, then the review and the page. No editor and no terminal (D-185).
- */
-export function PhoneCode({
+/** The tabs above the phone's atelier: the thread, then the side panels. */
+function PhoneTabs({
+  tab,
+  review,
+  onTab,
+}: {
+  tab: Tab;
+  review: boolean;
+  onTab: (tab: Tab) => void;
+}) {
+  const { t } = useTranslation("projects");
+  const tabs: Tab[] = ["file", ...offeredPanels(review)];
+  return (
+    <div className="m-dps m-code-phone-tabs">
+      <div className="m-sgm" role="tablist" aria-label={t("code.panels.label")}>
+        {tabs.map((one) => (
+          <button
+            key={one}
+            type="button"
+            role="tab"
+            aria-selected={tab === one}
+            className={cn(tab === one && "m-on")}
+            onClick={() => onTab(one)}
+          >
+            {t(one === "file" ? "code.panels.file" : `code.panels.${one}`)}
+          </button>
+        ))}
+      </div>
+    </div>
+  );
+}
+
+function PhoneActions({
   workspaceId,
   target,
   nav,
 }: {
   workspaceId: string;
-  target: Target | undefined;
+  target: Target;
   nav: CodeNav;
 }) {
   const { t } = useTranslation("projects");
-  const [shown, setShown] = useState<Pane>(
-    target === undefined ? "sessions" : "chat",
+  const [open, setOpen] = useState(false);
+  const session = sessionOf(target);
+  const card = useCardIndex(workspaceId).data?.cards.find(
+    (entry) => entry.id === session?.cardId,
   );
+  if (session === undefined) {
+    return (
+      <ProjectActions
+        workspaceId={workspaceId}
+        project={target.project}
+        nav={nav}
+      />
+    );
+  }
+  return (
+    <>
+      <button
+        type="button"
+        className="m-bt m-go m-sm m-code-gitbtn"
+        aria-label={t("code.git.actions")}
+        title={t("code.git.actions")}
+        aria-expanded={open}
+        onClick={() => setOpen(true)}
+      >
+        <Icon name="git" />
+      </button>
+      {open ? (
+        <Sheet title={t("code.git.actions")} onClose={() => setOpen(false)}>
+          <div className="m-code-sheetactions">
+            <SessionActions workspaceId={workspaceId} session={session} />
+            <SessionLinks
+              workspaceId={workspaceId}
+              session={session}
+              cardTitle={card?.title}
+            />
+          </div>
+        </Sheet>
+      ) : null}
+    </>
+  );
+}
+
+function PhoneBody({
+  workspaceId,
+  target,
+  nav,
+}: {
+  workspaceId: string;
+  target: Target;
+  nav: CodeNav;
+}) {
+  const [tab, setTab] = useState<Tab>("file");
+  const [panel, setPanel] = useState<Panel>(
+    target.view === "session" ? "diff" : "preview",
+  );
+  const [seenPanel, setSeenPanel] = useState(false);
   const [inbox] = useState(createComposerInbox);
-  // Whatever is picked is then shown.
-  const picked: CodeNav = {
-    onOpen: (next) => {
-      nav.onOpen(next);
-      setShown("chat");
-    },
-    onProject: (next) => {
-      nav.onProject(next);
-      setShown("chat");
-    },
-    onChat: (next) => {
-      nav.onChat(next);
-      setShown("chat");
-    },
-    onNew: (next, cardId, starter) => {
-      nav.onNew(next, cardId, starter);
-      setShown("chat");
-    },
+  const session = sessionOf(target);
+  const project = target.project;
+  const pick = (next: Tab) => {
+    setTab(next);
+    if (next !== "file") {
+      setPanel(next);
+      setSeenPanel(true);
+    }
   };
   return (
     <ComposerInboxContext.Provider value={inbox}>
-      <div className="flex min-h-0 flex-1 flex-col">
-        <div className="seg m-2 self-stretch">
-          {panes.map((pane) => (
-            <button
-              key={pane}
-              type="button"
-              aria-pressed={shown === pane}
-              className={cn("flex-1 justify-center", shown === pane && "on")}
-              onClick={() => setShown(pane)}
-            >
-              {t(`code.phone.${pane}`)}
-            </button>
-          ))}
-        </div>
-        <div className="flex min-h-0 flex-1 flex-col">
-          {shown === "sessions" ? (
-            <SessionInbox
+      <div className="m-code-phone">
+        <PhoneTabs tab={tab} review={session !== undefined} onTab={pick} />
+        <div className="m-code-phone-body">
+          <div className={cn("m-code-phone-fil", tab !== "file" && "hidden")}>
+            <SessionMiddle
               workspaceId={workspaceId}
               target={target}
-              {...picked}
+              nav={nav}
             />
-          ) : shown === "chat" ? (
-            <CodeMain workspaceId={workspaceId} target={target} nav={picked} />
-          ) : target === undefined ||
-            target.view === "overview" ||
-            target.view === "new" ? (
-            <p className="t3 p-6 text-sm">{t("code.pick")}</p>
-          ) : (
-            <SessionPanels
-              key={target.session?.id ?? target.project.id}
-              workspaceId={workspaceId}
-              projectId={target.project.id}
-              session={target.session}
-              running={target.project.state === "running"}
-              phone
-              onElement={(text, label) => inbox.attach({ label, text })}
-            />
-          )}
+          </div>
+          {seenPanel ? (
+            <div
+              className={cn("m-code-phone-panel", tab === "file" && "hidden")}
+            >
+              <SessionPanels
+                workspaceId={workspaceId}
+                projectId={project.id}
+                session={session}
+                running={project.state === "running"}
+                panel={panel}
+                onPanel={pick}
+                tabs={false}
+                onElement={(text, label) => inbox.attach({ text, label })}
+              />
+            </div>
+          ) : null}
         </div>
       </div>
     </ComposerInboxContext.Provider>
+  );
+}
+
+/** The studio on a phone: the thread and every panel, one tab at a time. */
+export function PhoneFrame({
+  workspaceId,
+  target,
+  nav,
+  title,
+  sub,
+}: {
+  workspaceId: string;
+  target: Target;
+  nav: CodeNav;
+  title: string;
+  sub: string;
+}) {
+  return (
+    <Studio
+      hue={200}
+      back={<CodeBack workspaceId={workspaceId} />}
+      title={<StudioTitle title={title} sub={sub} />}
+      actions={
+        <PhoneActions workspaceId={workspaceId} target={target} nav={nav} />
+      }
+    >
+      {target.view === "overview" ? (
+        <ProjectOverview
+          workspaceId={workspaceId}
+          project={target.project}
+          nav={nav}
+        />
+      ) : (
+        <PhoneBody workspaceId={workspaceId} target={target} nav={nav} />
+      )}
+    </Studio>
   );
 }

@@ -29,7 +29,7 @@ const session: ProjectSession = {
   createdAt: "2026-12-08T10:00:00.000Z",
 };
 
-function tabs(phone: boolean, withSession = true): string[] {
+function tabs(withSession = true): string[] {
   const root = document.createElement("div");
   document.body.append(root);
   act(() => {
@@ -40,25 +40,26 @@ function tabs(phone: boolean, withSession = true): string[] {
           projectId="p1"
           session={withSession ? session : undefined}
           running={false}
-          phone={phone}
           onElement={() => undefined}
         />
       </QueryClientProvider>,
     );
   });
-  return [...root.querySelectorAll(".seg button")].map(
+  return [...root.querySelectorAll(".m-sgm button")].map(
     (b) => b.textContent ?? "",
   );
 }
 
-test("a desktop offers the review, the page, VS Code and the terminal; a phone only the first two", () => {
-  expect(tabs(false)).toEqual(["Diff", "Aperçu", "VS Code", "Terminal"]);
-  document.body.replaceChildren();
-  expect(tabs(true)).toEqual(["Diff", "Aperçu"]);
+test("the side panel offers the changes, the page, VS Code and the terminal", () => {
+  expect(tabs()).toEqual([
+    "Changements",
+    "Aperçu",
+    "VS Code",
+    "Terminal",
+    "Git",
+  ]);
 });
 
-test("the project's own conversation has nothing to review: no Diff tab", () => {
-  expect(tabs(false, false)).toEqual(["Aperçu", "VS Code", "Terminal"]);
-  document.body.replaceChildren();
-  expect(tabs(true, false)).toEqual(["Aperçu"]);
+test("the project's own conversation has nothing to review: no changes or Git tab", () => {
+  expect(tabs(false)).toEqual(["Aperçu", "VS Code", "Terminal"]);
 });

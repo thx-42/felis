@@ -1,5 +1,4 @@
 {
-  "title": "项目",
   "new": "新建项目",
   "empty": "这里还没有项目。",
   "filters": {
@@ -14,10 +13,6 @@
     "stopping": "停止中",
     "archived": "已归档",
     "error": "错误"
-  },
-  "source": {
-    "empty": "空",
-    "clone": "已克隆"
   },
   "sizeLine": "{{cpus}} CPU · {{memory}} · {{disk}} GB",
   "machine": {
@@ -35,7 +30,7 @@
   },
   "form": {
     "title": "新建项目",
-    "create": "创建",
+    "create": "创建项目",
     "name": "名称",
     "namePlaceholder": "kumo-web",
     "nameHint": "小写字母、数字和短横线。",
@@ -80,7 +75,10 @@
       "vue-ts": "Vue + TypeScript：Vite",
       "react-ts": "React + TypeScript：Vite",
       "node": "Node.js：简单服务器"
-    }
+    },
+    "origin": "来自哪里",
+    "where": "在哪里运行",
+    "size": "大小"
   },
   "power": {
     "start": "启动",
@@ -96,9 +94,8 @@
     "delete": "删除"
   },
   "settings": {
-    "title": "项目设置",
     "save": "保存",
-    "general": "常规",
+    "general": "设置",
     "resources": "资源",
     "network": "网络",
     "localNetwork": "本地网络",
@@ -306,22 +303,24 @@
     "agentLabel": "谁来工作",
     "noEditor": "没有智能体可以编辑此项目：请在项目设置中授予该权限。",
     "ownBranchHint": "在合并之前，它的改动与其他会话保持隔离。",
-    "pick": "请在左侧选择一个对话。",
     "openAsChat": "以对话方式打开",
     "stopped": "项目已关闭。",
     "state": {
       "merged": "已合并",
       "closed": "已关闭",
-      "waiting": "等待中"
+      "waiting": "等待中",
+      "working": "工作中",
+      "idle": "就绪"
     },
     "panels": {
-      "diff": "差异",
+      "diff": "更改",
       "preview": "预览",
       "terminal": "终端",
-      "editor": "VS Code"
+      "editor": "VS Code",
+      "label": "面板",
+      "file": "对话",
+      "git": "Git"
     },
-    "foldInbox": "折叠或展开对话列表（Ctrl+B）",
-    "manage": "全部项目",
     "diff": {
       "binary": "二进制文件：没有可显示的行。",
       "over": "会话已结束：其文件夹已不存在。",
@@ -338,7 +337,9 @@
       "commentNote": "关于 {{path}} 第 {{line}} 行（“{{code}}”）的评论：{{comment}}",
       "restoreTitle": "返回到第 {{n}} 回合？",
       "restoreBody": "会话文件夹将恢复到第 {{n}} 回合结束时的状态。此后更改的所有内容都会被删除，包括你自己的修改。提交会保留。",
-      "restoreConfirm": "返回"
+      "restoreConfirm": "返回",
+      "scopes": "范围",
+      "commentPlaceholder": "说说这里要改什么"
     },
     "who": {
       "title": "谁来回答",
@@ -382,7 +383,11 @@
       "pushed": "已推送。",
       "working": "…",
       "cancel": "取消",
-      "uncommitted": "会话中有未提交的工作：{{files}}。请在合并前提交。"
+      "uncommitted": "会话中有未提交的工作：{{files}}。请在合并前提交。",
+      "actions": "会话操作",
+      "base": "基础分支",
+      "state": "状态",
+      "summary": "合并"
     },
     "editor": {
       "starting": "VS Code 正在启动…",
@@ -396,18 +401,13 @@
       "linked": "卡片已关联到此会话"
     },
     "actions": "项目操作",
-    "phone": {
-      "sessions": "对话",
-      "chat": "对话",
-      "review": "审查"
-    },
     "projectChat": "项目对话",
     "back": "返回",
     "fold": "折叠或展开 {{name}}",
     "newSession": "新对话",
     "noSession": "还没有对话。",
     "draft": {
-      "heading": "要做什么？",
+      "heading": "我们在做什么？",
       "hint": "描述任务：对话会自动打开并命名。",
       "label": "要发送的消息",
       "send": "发送",
@@ -473,20 +473,46 @@
         "title": "探索代码",
         "text": "先理解再修改"
       }
-    }
+    },
+    "title": "代码",
+    "subtitle": "你的项目，与智能体一起",
+    "newProject": "项目",
+    "make": {
+      "title": "我们在做什么？",
+      "hint": "{{name}}，新分支。发送时项目会自动启动。",
+      "power": "发送时项目会启动。"
+    },
+    "conversations": "对话",
+    "projects": "项目",
+    "project": {
+      "short": {
+        "running": "已开启",
+        "stopped": "休眠",
+        "starting": "启动中",
+        "stopping": "停止中",
+        "archived": "已归档",
+        "error": "错误"
+      },
+      "status": {
+        "running": "在线",
+        "stopped": "休眠",
+        "starting": "启动中",
+        "stopping": "停止中",
+        "archived": "已归档",
+        "error": "错误"
+      }
+    },
+    "atelier": "工作台"
   },
   "newHint": "Git 仓库或空文件夹",
   "search": "搜索项目",
-  "sessionCount_other": "{{count}} 个会话",
-  "waitingCount_other": "{{count}} 个在等你",
   "stats": {
     "seconds": "{{seconds}} 秒",
     "minutes": "{{minutes}} 分钟",
     "hours": "{{hours}} 小时 {{minutes}} 分"
   },
   "overview": {
-    "newSession": "新会话",
-    "chat": "对话"
+    "newSession": "新会话"
   },
   "env": {
     "title": "机器",

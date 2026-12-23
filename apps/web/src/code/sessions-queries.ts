@@ -6,7 +6,12 @@ import {
   type SessionResponder,
   z,
 } from "@felis/shared";
-import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
+import {
+  useMutation,
+  useQueries,
+  useQuery,
+  useQueryClient,
+} from "@tanstack/react-query";
 import { api } from "../lib/api.ts";
 
 const listSchema = z.object({ sessions: z.array(projectSessionSchema) });
@@ -29,6 +34,25 @@ export function useProjectSessions(workspaceId: string, projectId: string) {
     enabled: workspaceId !== "" && projectId !== "",
     refetchInterval: 20_000,
   });
+}
+
+/** Every project's sessions in one list, newest first, for the code page. */
+export function useWorkspaceSessions(
+  workspaceId: string,
+  projectIds: readonly string[],
+) {
+  const results = useQueries({
+    queries: projectIds.map((projectId) => ({
+      queryKey: key(workspaceId, projectId),
+      queryFn: async () =>
+        (await api(base(workspaceId, projectId), listSchema)).sessions,
+      enabled: workspaceId !== "" && projectId !== "",
+      refetchInterval: 20_000,
+    })),
+  });
+  return results
+    .flatMap((result) => result.data ?? [])
+    .toSorted((a, b) => b.createdAt.localeCompare(a.createdAt));
 }
 
 /** Opens a session; the list refreshes and the new one is the answer. */

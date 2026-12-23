@@ -7,9 +7,9 @@ import { useProjects } from "../projects/queries.ts";
 import { MenuSelect } from "../ui/menu-select.tsx";
 
 const dot = {
-  active: "bg-accent",
-  merged: "bg-ok",
-  closed: "bg-ink-3",
+  active: "m-code-dot-active",
+  merged: "m-code-dot-merged",
+  closed: "m-code-dot-closed",
 } as const;
 
 /**
@@ -35,30 +35,32 @@ export function CardSessions({
   );
   if (projects.length === 0 && card.sessions.length === 0) return null;
   return (
-    <section className="flex flex-col gap-2">
-      <h3 className="eyebrow">{t("code.card.title")}</h3>
+    <section className="m-code-cardsessions">
+      <h3 className="m-sub">{t("code.card.title")}</h3>
       {card.sessions.map((session) => (
         <Link
           key={session.id}
           to="/w/$workspaceId/code"
           params={{ workspaceId }}
           search={{ project: session.projectId, session: session.id }}
-          className="flex h-8 items-center gap-2 rounded-md px-2 text-sm hover:bg-hover"
+          className="m-row m-code-cardlink"
         >
           <span
             aria-hidden="true"
-            className={cn("size-[7px] rounded-full", dot[session.state])}
+            className={cn("m-dot", dot[session.state])}
           />
-          <span className="min-w-0 flex-1 truncate">{session.title}</span>
-          <span className="t3 text-xs">{session.projectName}</span>
+          <span className="m-tx">
+            <b>{session.title}</b>
+            <p>{session.projectName}</p>
+          </span>
         </Link>
       ))}
       {project === undefined ? null : (
-        <div className="flex items-center gap-2">
+        <div className="m-flx m-code-cardnew">
           <MenuSelect
             label={t("code.card.project")}
             side="bottom"
-            className="min-w-0 flex-1 border border-line-2 bg-raised"
+            className="m-code-pick m-code-pjpick"
             value={project.id}
             onChange={setChosen}
             options={projects.map((entry) => ({
@@ -68,7 +70,7 @@ export function CardSessions({
           />
           <button
             type="button"
-            className="btn btn-sm"
+            className="m-bt m-sm"
             onClick={() =>
               void navigate({
                 to: "/w/$workspaceId/code",

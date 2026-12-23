@@ -1,5 +1,4 @@
 {
-  "title": "Projects",
   "new": "New project",
   "empty": "No projects here yet.",
   "filters": {
@@ -14,10 +13,6 @@
     "stopping": "Stopping",
     "archived": "Archived",
     "error": "Error"
-  },
-  "source": {
-    "empty": "Empty",
-    "clone": "Cloned"
   },
   "sizeLine": "{{cpus}} CPU · {{memory}} · {{disk}} GB",
   "machine": {
@@ -35,7 +30,7 @@
   },
   "form": {
     "title": "New project",
-    "create": "Create",
+    "create": "Create project",
     "name": "Name",
     "namePlaceholder": "kumo-web",
     "nameHint": "Lowercase letters, digits and dashes.",
@@ -80,7 +75,10 @@
       "vue-ts": "Vue + TypeScript: Vite",
       "react-ts": "React + TypeScript: Vite",
       "node": "Node.js: simple server"
-    }
+    },
+    "origin": "Where it comes from",
+    "where": "Where it runs",
+    "size": "Size"
   },
   "power": {
     "start": "Start",
@@ -96,9 +94,8 @@
     "delete": "Delete"
   },
   "settings": {
-    "title": "Project settings",
     "save": "Save",
-    "general": "General",
+    "general": "Settings",
     "resources": "Resources",
     "network": "Network",
     "localNetwork": "Local network",
@@ -306,22 +303,24 @@
     "agentLabel": "Who works",
     "noEditor": "No agent may edit this project: give it that right in the project settings.",
     "ownBranchHint": "Its changes stay apart from other sessions' until you merge them.",
-    "pick": "Pick a conversation on the left.",
     "openAsChat": "Open as a conversation",
     "stopped": "The project is off.",
     "state": {
       "merged": "merged",
       "closed": "closed",
-      "waiting": "waiting"
+      "waiting": "waiting",
+      "working": "Working",
+      "idle": "Ready"
     },
     "panels": {
-      "diff": "Diff",
+      "diff": "Changes",
       "preview": "Preview",
       "terminal": "Terminal",
-      "editor": "VS Code"
+      "editor": "VS Code",
+      "label": "Panels",
+      "file": "Thread",
+      "git": "Git"
     },
-    "foldInbox": "Fold or open the conversations (Ctrl+B)",
-    "manage": "All projects",
     "diff": {
       "binary": "Binary file: no lines to show.",
       "over": "The session is over: its folder is gone.",
@@ -338,7 +337,9 @@
       "commentNote": "Comment on {{path}}, line {{line}} (“{{code}}”): {{comment}}",
       "restoreTitle": "Go back to turn {{n}}?",
       "restoreBody": "The session's folder returns to how it was at the end of turn {{n}}. Everything changed since then is deleted, your own edits included. Commits stay.",
-      "restoreConfirm": "Go back"
+      "restoreConfirm": "Go back",
+      "scopes": "Scope",
+      "commentPlaceholder": "Say what should change here"
     },
     "who": {
       "title": "Who answers",
@@ -382,7 +383,11 @@
       "pushed": "Pushed.",
       "working": "…",
       "cancel": "Cancel",
-      "uncommitted": "Uncommitted work in the session: {{files}}. Commit it before merging."
+      "uncommitted": "Uncommitted work in the session: {{files}}. Commit it before merging.",
+      "actions": "Session actions",
+      "base": "Base",
+      "state": "State",
+      "summary": "Merge"
     },
     "editor": {
       "starting": "VS Code is starting…",
@@ -396,18 +401,13 @@
       "linked": "Card linked to this session"
     },
     "actions": "Project actions",
-    "phone": {
-      "sessions": "Conversations",
-      "chat": "Chat",
-      "review": "Review"
-    },
     "projectChat": "Project conversation",
     "back": "Back",
     "fold": "Fold or unfold {{name}}",
     "newSession": "New conversation",
     "noSession": "No conversation yet.",
     "draft": {
-      "heading": "What needs doing?",
+      "heading": "What are we making?",
       "hint": "Describe the task: the conversation opens and names itself.",
       "label": "Message to send",
       "send": "Send",
@@ -473,22 +473,46 @@
         "title": "Explore the code",
         "text": "Understand before touching"
       }
-    }
+    },
+    "title": "Code",
+    "subtitle": "Your projects, with an agent",
+    "newProject": "Project",
+    "make": {
+      "title": "What are we making?",
+      "hint": "{{name}}, new branch. The project wakes up on its own when you send.",
+      "power": "The project starts when you send."
+    },
+    "conversations": "Conversations",
+    "projects": "Projects",
+    "project": {
+      "short": {
+        "running": "on",
+        "stopped": "asleep",
+        "starting": "starting",
+        "stopping": "stopping",
+        "archived": "archived",
+        "error": "error"
+      },
+      "status": {
+        "running": "Online",
+        "stopped": "Asleep",
+        "starting": "Starting",
+        "stopping": "Stopping",
+        "archived": "Archived",
+        "error": "Error"
+      }
+    },
+    "atelier": "Atelier"
   },
   "newHint": "A Git repository or an empty folder",
   "search": "Search projects",
-  "sessionCount_one": "{{count}} session",
-  "sessionCount_other": "{{count}} sessions",
-  "waitingCount_one": "{{count}} waiting for you",
-  "waitingCount_other": "{{count}} waiting for you",
   "stats": {
     "seconds": "{{seconds}} s",
     "minutes": "{{minutes}} min",
     "hours": "{{hours}} h {{minutes}}"
   },
   "overview": {
-    "newSession": "New session",
-    "chat": "Conversation"
+    "newSession": "New session"
   },
   "env": {
     "title": "Machine",
