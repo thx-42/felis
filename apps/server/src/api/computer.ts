@@ -6,7 +6,8 @@ import {
 } from "@felis/shared";
 import { and, eq } from "drizzle-orm";
 import { Hono } from "hono";
-import { readAgentFile, writeAgentFile } from "../agents/agent-store.ts";
+import { readAgentFile } from "../agents/agent-store.ts";
+import { changeAgentFile } from "../agents/change-agent-file.ts";
 import { loadAgentForUser } from "../agents/create-agent.ts";
 import { agentInComputer } from "../computers/agent-view.ts";
 import { allowedComputers } from "../computers/rights.ts";
@@ -148,7 +149,8 @@ async function switchComputers(
     workspaceId: agent.workspaceId,
     memberId: agent.memberId,
     path: agent.filePath,
-    computers: agent.enabled ? workspaceComputerIds(db, agent.workspaceId) : [],
+    computers: () =>
+      agent.enabled ? workspaceComputerIds(db, agent.workspaceId) : [],
   });
 }
 
@@ -174,13 +176,14 @@ export function computerRoutes(
         );
         const { enabled, access } = context.req.valid("json");
         if (enabled) requireComputers(computers);
-        const file = await readAgentFile(agent.filePath);
-        const { access: _access, ...rest } = file.header;
-        await writeAgentFile(agent.filePath, {
-          ...file,
-          header: { ...rest, ...(access === "ask" && { access }) },
+        const { header } = await changeAgentFile(agent.filePath, (file) => {
+          const { access: _access, ...rest } = file.header;
+          return {
+            ...file,
+            header: { ...rest, ...(access === "ask" && { access }) },
+          };
         });
-        if (enabled !== (file.header.computer === true)) {
+        if (enabled !== (header.computer === true)) {
           await switchComputers(
             { db, vault, computers },
             { ...agent, enabled },
@@ -201,13 +204,14 @@ export function computerRoutes(
         );
         const { delegates } = context.req.valid("json");
         assertProviders(db, agent.workspaceId, delegates);
-        const file = await readAgentFile(agent.filePath);
-        const { delegates: _previous, ...rest } = file.header;
-        const header = {
-          ...rest,
-          ...(delegates.length > 0 && { delegates }),
-        };
-        await writeAgentFile(agent.filePath, { ...file, header });
+        await changeAgentFile(agent.filePath, (file) => {
+          const { delegates: _previous, ...rest } = file.header;
+          const header = {
+            ...rest,
+            ...(delegates.length > 0 && { delegates }),
+          };
+          return { ...file, header };
+        });
         return context.json({ delegates });
       },
     );
