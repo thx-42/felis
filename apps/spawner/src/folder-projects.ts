@@ -8,10 +8,16 @@ import {
   writeFile,
 } from "node:fs/promises";
 import { dirname } from "node:path";
+import { setTimeout as sleep } from "node:timers/promises";
 import type { SpawnerResult } from "@felis/shared";
 import { DriverError } from "./docker-runtime.ts";
 import { createFolderEditors } from "./folder-editor.ts";
-import { type ExecInput, killGroup, runCommand } from "./folder-exec.ts";
+import {
+  type ExecInput,
+  groupAlive,
+  killGroup,
+  runCommand,
+} from "./folder-exec.ts";
 import { hostPath } from "./folder-paths.ts";
 import type { FolderRoots } from "./folder-roots.ts";
 import {
@@ -44,12 +50,9 @@ const killDelayMs = 2000;
 
 function escalateKill(child: ChildProcess): void {
   const timer = setTimeout(() => {
-    if (child.exitCode === null && child.signalCode === null) {
-      killGroup(child, "SIGKILL");
-    }
+    if (groupAlive(child)) killGroup(child, "SIGKILL");
   }, killDelayMs);
   timer.unref();
-  child.once("close", () => clearTimeout(timer));
 }
 
 function killProject(context: FolderContext, projectId: string): void {
@@ -72,26 +75,12 @@ async function shutdownProjects(context: FolderContext): Promise<void> {
   context.running.clear();
   if (children.size === 0) return;
   for (const child of children) killGroup(child, "SIGTERM");
-  const closed = Promise.all(
-    [...children].map((child) =>
-      child.exitCode !== null || child.signalCode !== null
-        ? Promise.resolve()
-        : new Promise<void>((resolve) => child.once("close", () => resolve())),
-    ),
-  );
-  let grace: NodeJS.Timeout | undefined;
-  await Promise.race([
-    closed,
-    new Promise<void>((resolve) => {
-      grace = setTimeout(resolve, killDelayMs);
-      grace.unref();
-    }),
-  ]);
-  if (grace !== undefined) clearTimeout(grace);
+  const until = Date.now() + killDelayMs;
+  while (Date.now() < until && [...children].some(groupAlive)) {
+    await sleep(50);
+  }
   for (const child of children) {
-    if (child.exitCode === null && child.signalCode === null) {
-      killGroup(child, "SIGKILL");
-    }
+    if (groupAlive(child)) killGroup(child, "SIGKILL");
   }
 }
 
@@ -136,8 +125,9 @@ async function stopProject(
 ): Promise<SpawnerResult<"project.stop">> {
   const states = await context.states.read();
   if (states[projectId] === undefined) throw projectNotFound(projectId);
-  killProject(context, projectId);
+  // The state first: a command asked meanwhile is refused, not left behind.
   await context.states.change(projectId, "stopped");
+  killProject(context, projectId);
   return { state: "stopped" };
 }
 
