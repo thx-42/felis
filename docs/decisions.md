@@ -5595,3 +5595,14 @@ de suite et envoie les changements l’un après l’autre.
 - **Processus** : un serveur laissé en arrière-plan s’arrête avec son projet, et un serveur MCP local
   avec sa connexion. Ce dernier se retrouve par une variable d’environnement qui porte l’identifiant
   de session.
+
+## D-398 — Une seule référence pour l’interface (2026-12-23)
+
+- Teo a validé la maquette « Felis, plus simple » (`docs/maquettes/simple/`). Elle devient la
+  référence visuelle et remplace l’apparence des maquettes précédentes, dont celle de l’atelier de
+  code (tranche 33) ; le travail serveur de la tranche 33 est gardé.
+- `docs/interface.md` en tire les règles. Sa lecture est obligatoire avant toute modification
+  d’interface (`AGENTS.md`), pour les humains comme pour les agents.
+- Un groupe d’agents, ou un salon à plusieurs agents, a toujours un chef. Le serveur l’applique, et un
+  chef est nommé dans les groupes existants qui n’en ont pas.
+- L’intégration se fait par lots dans la tranche 35, chaque lot utilisable seul.

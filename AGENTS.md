@@ -2,6 +2,8 @@
 
 felis est une plateforme auto-hébergée d'agents IA proactifs. Avant toute tâche, lis
 `docs/charpente.md` (décisions de fond) et `docs/tranches/<n>.md` (la tranche en cours).
+**Avant de toucher à l'interface** (écran, composant visible, texte affiché, animation), lis aussi
+`docs/interface.md`.
 
 Ce fichier est **la seule source des règles** pour tous les agents : Claude Code, Codex,
 Antigravity, OpenCode. Chacun le lit (directement ou par `CLAUDE.md` et `GEMINI.md`, qui n'y
@@ -74,6 +76,9 @@ La machine (8 Go) ne supporte pas une suite complète à chaque tour d'agent. R�
 6. **Seul le `spawner` parle à Docker.**
 7. **N'imite jamais un client officiel** (en-têtes, user-agent, identifiant OAuth, nom de client,
    prompt système d'un autre produit). On s'annonce toujours comme `felis`.
+8. **Toute interface suit `docs/interface.md`** et sa référence, `docs/maquettes/simple/`. On passe sa
+   liste de contrôle avant de proposer l'écran. Un écart se maquette et se fait valider par Teo, puis
+   le guide est mis à jour dans la même PR.
 
 ## Normes de code (appliquées par l'outillage)
 
