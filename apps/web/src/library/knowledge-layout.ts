@@ -23,7 +23,7 @@ export const shareKinds = new Set<Link["kind"]>([
   "reference",
 ]);
 
-function shapeOf(point: Point, edges: Link[]): Shape {
+export function shapeOf(point: Point, edges: Link[]): Shape {
   if (point.self) return "self";
   if (point.kind !== "value") return point.kind;
   const edge = edges.find((e) => e.to === point.id || e.from === point.id);
@@ -70,21 +70,18 @@ export function layout(graph: Knowledge, view: MapView = "links"): Placed[] {
     .map((e) => ({ source: e.from, target: e.to, kind: e.kind }));
   const centers = circleCenters(graph);
   const center = (n: Point) =>
-    n.circleId ? centers.get(n.circleId) : undefined;
-  const pull = view === "circles" ? 0.3 : 0;
+    view === "circles" && n.circleId ? centers.get(n.circleId) : undefined;
+  // Without circles, a light pull keeps what nothing links from drifting away.
+  const pull = view === "circles" ? 0.3 : 0.07;
   forceSimulation(nodes)
     .stop()
     .force(
       "circleX",
-      forceX<(typeof nodes)[number]>((n) => center(n)?.x ?? 0).strength((n) =>
-        center(n) ? pull : 0,
-      ),
+      forceX<(typeof nodes)[number]>((n) => center(n)?.x ?? 0).strength(pull),
     )
     .force(
       "circleY",
-      forceY<(typeof nodes)[number]>((n) => center(n)?.y ?? 0).strength((n) =>
-        center(n) ? pull : 0,
-      ),
+      forceY<(typeof nodes)[number]>((n) => center(n)?.y ?? 0).strength(pull),
     )
     .force(
       "links",

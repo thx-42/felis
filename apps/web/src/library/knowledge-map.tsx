@@ -13,10 +13,8 @@ import {
 } from "./knowledge-layout.ts";
 import { Edges, Legend, Zones, ZoomControls } from "./knowledge-map-parts.tsx";
 import { type Family, familyOf, KnowledgePoint } from "./knowledge-point.tsx";
-import { PointCard } from "./knowledge-point-card.tsx";
 
 type Props = {
-  workspaceId: string;
   graph: Knowledge;
   focus: string;
   onFocus: (id: string) => void;
@@ -80,8 +78,8 @@ function useZoom(
     const [top, bottom] = [Math.min(...ys), Math.max(...ys)];
     const scale = Math.min(
       1.2,
-      width / (right - left + 220),
-      height / (bottom - top + 200),
+      width / (right - left + 120),
+      height / (bottom - top + 130),
     );
     const x = width / 2 - ((left + right) / 2) * scale;
     const y = height / 2 - ((top + bottom) / 2) * scale;
@@ -120,14 +118,10 @@ export default function KnowledgeMap(props: Props) {
   const box = useRef<HTMLDivElement>(null);
   const { transform, fit, by } = useZoom(box, all);
   useBlur(box, onFocus);
-  const chosen = byId.get(focus);
-  const [cardX, cardY] = chosen
-    ? transform.apply([chosen.x, chosen.y])
-    : [0, 0];
   return (
     <div
       ref={box}
-      className="absolute inset-0 cursor-grab touch-none overflow-hidden bg-[radial-gradient(circle_at_1px_1px,var(--line)_1px,transparent_0)] bg-[length:22px_22px] active:cursor-grabbing"
+      className="m-map cursor-grab touch-none active:cursor-grabbing"
     >
       <div
         key={view}
@@ -153,16 +147,6 @@ export default function KnowledgeMap(props: Props) {
           />
         ))}
       </div>
-      {chosen ? (
-        <PointCard
-          workspaceId={props.workspaceId}
-          point={chosen}
-          graph={graph}
-          x={cardX}
-          y={cardY}
-          onFocus={onFocus}
-        />
-      ) : null}
       <Legend />
       <ZoomControls by={by} fit={fit} />
     </div>
@@ -179,8 +163,7 @@ function useBlur(
     if (!element) return;
     const blur = (event: MouseEvent) => {
       const target = event.target;
-      if (target instanceof Element && !target.closest("button, a, section"))
-        onFocus("");
+      if (target instanceof Element && !target.closest("button")) onFocus("");
     };
     const onKey = (event: KeyboardEvent) => {
       if (event.key === "Escape") onFocus("");

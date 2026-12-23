@@ -422,27 +422,21 @@
   "memory": {
     "scopes": "Recuerdos",
     "shared": "Memoria compartida",
-    "agents": "Agentes",
-    "of": "Memoria de {{name}}",
-    "add": "+ Añadir un recuerdo",
-    "budget": "En el prompt: {{used}} / {{budget}} tokens",
+    "add": "Añadir un recuerdo",
     "type": "Tipo",
-    "allTypes": "Todos los tipos",
+    "allTypes": "Todo",
     "empty": "Sin recuerdos.",
     "text": "Recuerdo",
     "confidence": "Confianza",
     "expires": "Caduca el",
     "save": "Guardar",
     "cancel": "Cancelar",
-    "pinned": "Fijado",
-    "injected": "En el prompt",
     "notInjected": "Se busca a demanda",
     "expiresOn": "Caduca el {{date}}",
     "expired": "Caducó el {{date}}",
     "source": "Abrir la conversación",
     "manual": "Añadido a mano",
     "pin": "Fijar",
-    "unpin": "Dejar de fijar",
     "edit": "Editar",
     "forget": "Olvidar",
     "types": {
@@ -452,18 +446,23 @@
       "temporary": "Temporal"
     },
     "confidences": {
-      "sure": "Confianza: segura",
-      "likely": "Confianza: probable",
-      "guess": "Confianza: suposición"
+      "sure": "Seguro",
+      "likely": "Probable",
+      "guess": "Suposición"
     },
-    "forgetConfirm": "¿Olvidar este recuerdo?"
+    "forgetConfirm": "¿Olvidar este recuerdo?",
+    "search": "Buscar un recuerdo",
+    "from": "Viene de",
+    "by": "Anotado por",
+    "room": "Recuerdos a la vista",
+    "roomHint": "{{used}} tokens de {{budget}}. El resto se busca cuando hace falta.",
+    "pinHint": "Siempre a la vista.",
+    "untrue": "Ya no es cierto"
   },
   "notes": {
-    "searchLabel": "Búsqueda de texto completo",
     "scopes": "Notas",
     "ownSpace": "Mi espacio",
-    "agents": "Agentes",
-    "searchPlaceholder": "Buscar…",
+    "searchPlaceholder": "Buscar en las notas",
     "searchEmpty": "Ninguna nota coincide.",
     "treeLabel": "Árbol de notas",
     "new": "Nueva nota",
@@ -472,10 +471,8 @@
     "invalidPath": "Ruta no válida: carpetas separadas por “/”, sin caracteres reservados.",
     "missingNote": "La nota “{{target}}” aún no existe.",
     "createIt": "Crearla",
-    "treeEmpty": "No hay notas.",
     "emptyTitle": "Aún no hay notas",
     "emptyBody": "Los agentes escriben aquí lo que aprenden, y tú puedes crear una nota para empezar.",
-    "pick": "Elige una nota en el árbol.",
     "modifiedBy": "modificada por <author/> el {{date}}",
     "modified": "modificada el {{date}}",
     "edit": "Editar",
@@ -486,13 +483,9 @@
     "delete": "Eliminar",
     "deleteWarning": "La nota se enviará a la papelera.",
     "bodyLabel": "Cuerpo de la nota",
-    "backlinks": "Enlaces entrantes",
-    "noBacklinks": "Aún no hay enlaces entrantes.",
-    "graph": "Grafo de enlaces",
+    "backlinks": "Citada en",
+    "graph": "Mapa",
     "graphLabel": "{{title}} y sus vecinos",
-    "links_one": "{{count}} enlace",
-    "links_many": "{{count}} enlaces",
-    "links_other": "{{count}} enlaces",
     "openNote": "Abrir {{title}}",
     "createNote": "Crear {{title}}",
     "newName": "Nombre",
@@ -524,7 +517,7 @@
     "openPerson": "Abrir la ficha de {{name}}"
   },
   "library": {
-    "title": "Biblioteca",
+    "title": "Archivos",
     "tabsLabel": "Contenido de la biblioteca",
     "tabs": {
       "notes": "Notas",
@@ -537,7 +530,7 @@
       "dossiers": "Expedientes"
     },
     "files": {
-      "add": "Añadir archivos",
+      "add": "Añadir",
       "adding": "Añadiendo…",
       "empty": "Aún no hay archivos. Añade un PDF, una foto o un documento: el agente lo lee y lo vuelve a encontrar por su contenido.",
       "layout": {
@@ -557,8 +550,7 @@
       },
       "retry": "Releer",
       "retrying": "Releyendo…",
-      "searchLabel": "Buscar en los archivos",
-      "searchPlaceholder": "Busca un dato: un importe, una fecha, un nombre…",
+      "searchPlaceholder": "Un importe, un nombre, una fecha…",
       "stage": {
         "queued": "En espera",
         "queuedAt": "En espera · n.º {{position}}",
@@ -581,8 +573,6 @@
       "title": "Archivos",
       "results_one": "{{count}} resultado",
       "results_other": "{{count}} resultados",
-      "all_one": "{{count}} archivo",
-      "all_other": "{{count}} archivos",
       "filters": {
         "label": "Filtros",
         "person": "Persona",
@@ -606,7 +596,6 @@
         "open": "Abrir «{{name}}»"
       },
       "attention": {
-        "question": "Una pregunta antes de ocuparse",
         "reading_one": "{{count}} archivo en lectura",
         "reading_other": "{{count}} archivos en lectura",
         "reading_many": "{{count}} archivos en lectura"
@@ -614,7 +603,6 @@
       "comments": {
         "count_one": "{{count}} comentario",
         "count_other": "{{count}} comentarios",
-        "title": "Comentarios",
         "label": "Comentar este archivo",
         "placeholder": "Comentar…",
         "send": "Enviar",
@@ -625,10 +613,8 @@
         "rename": "Renombrar la ficha",
         "save": "Guardar",
         "cancel": "Cancelar",
-        "readBy": "Lo que {{name}} leyó en el archivo",
         "read": "Lo que se leyó en el archivo",
         "other": "Otros",
-        "parties": "A quién concierne",
         "due": "Antes del {{date}}",
         "showText": "Ver el texto leído",
         "method": {
@@ -655,32 +641,37 @@
         "tabs": {
           "label": "Partes de la ficha",
           "summary": "Resumen",
-          "read": "Lo leído",
+          "read": "Datos",
           "people_one": "Personas · {{count}}",
           "people_many": "Personas · {{count}}",
           "people_other": "Personas · {{count}}",
-          "comments_one": "Comentarios · {{count}}",
-          "comments_many": "Comentarios · {{count}}",
-          "comments_other": "Comentarios · {{count}}",
+          "comments_one": "Notas · {{count}}",
+          "comments_many": "Notas · {{count}}",
+          "comments_other": "Notas · {{count}}",
           "file": "Archivo",
           "links": "Enlaces"
         },
         "pdfLoading": "Abriendo el PDF…",
         "pdfFailed": "El PDF no se puede mostrar aquí. Ábrelo con el enlace de abajo.",
         "pdfMore": "Se muestran las primeras {{count}} de {{total}} páginas.",
-        "openFile": "Abrir el archivo original"
+        "openFile": "Abrir el archivo original",
+        "added": "Añadido por {{name}}, {{date}}",
+        "talk": "Hablar de esto",
+        "talkDraft": "Sobre {{name}}: ",
+        "noFacts": "Aún no se ha leído nada."
       },
       "peopleEditTitle": "Personas y empresas de {{name}}",
       "results_many": "{{count}} resultados",
-      "all_many": "{{count}} archivos",
       "waiting": "Por clasificar",
-      "unclassified": "Sin clasificar",
       "ingestion": {
-        "label": "Clasificación",
+        "label": "Lectura de archivos nuevos",
         "auto": "Automática",
         "batch": "En lotes de 5",
         "manual": "Manual",
-        "run": "Clasificar ahora ({{count}})"
+        "run": "Leer ahora",
+        "waiting_one": "{{count}} archivo espera ser leído.",
+        "waiting_other": "{{count}} archivos esperan ser leídos.",
+        "waiting_many": "{{count}} archivos esperan ser leídos."
       },
       "showMore": "Mostrar más ({{remaining}} restantes)",
       "uncategorized": "Sin clasificar",
@@ -688,10 +679,8 @@
       "otherPeople": "Otras fichas"
     },
     "skills": {
-      "listLabel": "Lista de habilidades",
-      "searchLabel": "Buscar habilidades",
       "searchPlaceholder": "Busca por nombre o descripción…",
-      "new": "+ Nueva habilidad",
+      "new": "Nueva habilidad",
       "empty": "Crea tu primera habilidad con un agente o escríbela tú mismo.",
       "assist": "Crear con un agente",
       "request": "¿Qué quieres enseñarle a tu agente?",
@@ -699,9 +688,7 @@
       "prompt": "Ayúdame a crear una habilidad en este espacio de trabajo. Esta es mi idea: {{idea}}. Hazme las preguntas necesarias y propónme el contenido antes de guardarlo.",
       "searchEmpty": "Ninguna habilidad coincide.",
       "pick": "Elige una habilidad en la lista.",
-      "by": "por {{name}}",
       "unknownAuthor": "autor desconocido",
-      "modified": "modificada {{date}}",
       "uses_one": "{{count}} uso",
       "uses_many": "{{count}} de usos",
       "uses_other": "{{count}} usos",
@@ -714,7 +701,6 @@
       "usedTimes_many": "Usada {{count}} de veces (último uso el {{date}}).",
       "usedTimes_other": "Usada {{count}} veces (último uso el {{date}}).",
       "usedBy": "Quién la usa",
-      "usedByEmpty": "Ningún agente la usa todavía.",
       "usesCount_one": "{{count}} uso",
       "usesCount_many": "{{count}} de usos",
       "usesCount_other": "{{count}} usos",
@@ -748,7 +734,9 @@
         "delete": "Eliminar",
         "invalid": "Revisa el nombre y la descripción antes de guardar.",
         "deleteConfirm": "¿Eliminar la skill «{{name}}»?"
-      }
+      },
+      "use": "Cuándo usarla",
+      "restoreIt": "Restaurar"
     },
     "knowledge": {
       "empty": "Sin enlaces",
@@ -774,17 +762,8 @@
       "fit": "Ver todo",
       "sure": "Seguro",
       "toConfirm": "Por confirmar",
-      "factGuess": "Por confirmar · {{source}}",
-      "you": "Tú",
       "close": "Cerrar",
-      "openFile": "Abrir el archivo",
       "openCard": "Abrir la ficha",
-      "family": {
-        "person": "Persona",
-        "company": "Empresa",
-        "file": "Archivo",
-        "value": "Valor compartido"
-      },
       "families": {
         "person": "Personas",
         "company": "Empresas",
@@ -792,8 +771,6 @@
         "value": "Direcciones, teléfonos…"
       },
       "question": "{{party}}: ¿{{relation}} de {{name}}?",
-      "confidence": "Confianza {{confidence}} %",
-      "yes": "Sí",
       "no": "No",
       "deadline": "{{title}} · antes del {{date}}",
       "conflict": {
@@ -809,23 +786,20 @@
       "noticed": "Visto en tus archivos",
       "search": "Buscar en el mapa",
       "searchHint": "Una persona, una dirección, un archivo…",
-      "stats": "Archivos {{files}} · Fichas {{cards}} · Vínculos {{links}}",
       "rebuild": "Recalcular",
-      "rebuildHint": "Recalcula todos los vínculos a partir de lo ya leído, sin llamar al modelo",
+      "rebuildHint": "felis lo relee todo y rehace los enlaces entre archivos, personas y lugares.",
       "views": {
-        "links": "Vínculos",
         "circles": "Círculos"
       },
-      "viewLabel": "Vista",
       "linkCount_one": "{{count}} vínculo",
       "linkCount_many": "{{count}} vínculos",
-      "linkCount_other": "{{count}} vínculos"
+      "linkCount_other": "{{count}} vínculos",
+      "open": "Abrir",
+      "rebuildTitle": "Cómo se enlaza",
+      "score": "{{score}} %"
     },
     "dossiers": {
-      "filterLabel": "Filtrar expedientes",
       "filterPlaceholder": "Buscar un emisor, una referencia, un extracto…",
-      "shown": "{{shown}} de {{total}} expedientes",
-      "listLabel": "Lista de expedientes",
       "empty": "Todavía no hay expedientes. Los documentos analizados y sus eventos aparecerán aquí.",
       "noMatch": "Ningún expediente coincide con este filtro.",
       "detailLabel": "Expediente {{issuer}} · {{reference}}",
@@ -833,7 +807,6 @@
       "noEvents": "Ningún evento.",
       "confidence": "Confianza {{confidence}} %",
       "confirmed": "Confirmado",
-      "unconfirmed": "Por revisar",
       "openSource": "Abrir {{name}}",
       "importedSource": "Fuente importada · {{name}}",
       "kinds": {
@@ -851,7 +824,6 @@
         "delivery": "Entrega"
       },
       "balances": {
-        "title": "Saldos",
         "invoiced": "Facturado",
         "credited": "Abonado",
         "paid": "Pagado",
@@ -859,7 +831,6 @@
       },
       "metrics": {
         "title": "Métricas mensuales",
-        "empty": "Ningún ciclo facturado en el periodo.",
         "month": "Mes",
         "count": "Ciclos",
         "open": "Abiertos",
@@ -882,11 +853,6 @@
         "incompleteCircuit": "Circuito incompleto",
         "duplicate": "Posible duplicado"
       },
-      "anomalies": {
-        "title": "Anomalías",
-        "empty": "No se detectaron anomalías.",
-        "evidenceCount": "Pruebas: {{value}}"
-      },
       "actions": {
         "confirm": "Confirmar",
         "reject": "Rechazar",
@@ -899,8 +865,13 @@
         "invalid": "Revisa la fecha, el importe y la moneda.",
         "save": "Guardar",
         "cancel": "Cancelar"
-      }
-    }
+      },
+      "steps_one": "{{count}} paso",
+      "steps_other": "{{count}} pasos",
+      "steps_many": "{{count}} pasos",
+      "toCheck": "Por revisar"
+    },
+    "private": "Solo tú los ves"
   },
   "face": {
     "title": "Icono del workspace",

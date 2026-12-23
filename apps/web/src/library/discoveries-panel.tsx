@@ -3,7 +3,8 @@ import { useQueryClient } from "@tanstack/react-query";
 import { Link as RouterLink } from "@tanstack/react-router";
 import { useState } from "react";
 import { useTranslation } from "react-i18next";
-import { cn } from "../lib/cn.ts";
+import { Pill } from "../kit/bits.tsx";
+import { Icon } from "../kit/icon.tsx";
 import { useUndoable, YesNo } from "../people/undoable.tsx";
 import { verify } from "../people/verify.ts";
 import { errorText } from "../settings/errors.ts";
@@ -24,7 +25,7 @@ function FileLink({
 }) {
   return (
     <RouterLink
-      className="t3 text-xs no-underline hover:text-ink"
+      className="text-ink-2 no-underline hover:text-ink wrap-anywhere"
       params={{ workspaceId }}
       to="/w/$workspaceId/library"
       search={{ tab: "files", file: path }}
@@ -68,35 +69,43 @@ function Question({
         relation: item.relation,
         name: item.name,
       });
+  const why = [
+    t(match ? "library.links.similarity" : "library.links.modelEstimate", {
+      score: item.confidence,
+    }),
+    item.threshold
+      ? t("library.links.currentThreshold", { threshold: item.threshold })
+      : null,
+  ]
+    .filter(Boolean)
+    .join(" ");
   return (
-    <article className="flex flex-col gap-2 rounded-xl border border-accent/30 bg-accent-soft p-3 wrap-anywhere">
-      <p className="m-0 text-sm font-medium leading-normal">{title}</p>
-      {!match && item.evidence ? (
-        <p className="m-0 text-xs text-ink-2">{item.evidence}</p>
-      ) : null}
-      <p className="m-0 text-xs text-accent">
-        {match
-          ? t("library.links.similarity", { score: item.confidence })
-          : t("library.links.modelEstimate", { score: item.confidence })}{" "}
-        {item.threshold
-          ? t("library.links.currentThreshold", { threshold: item.threshold })
-          : null}
-      </p>
-      <div className="flex items-center justify-between gap-2">
+    <article className="m-pan wrap-anywhere">
+      <div className="m-flx">
+        <span className="m-gr">{title}</span>
+        <span title={why}>
+          <Pill tone="ask">
+            {t("library.links.score", { score: item.confidence })}
+          </Pill>
+        </span>
+      </div>
+      {!match && item.evidence ? <p>{item.evidence}</p> : null}
+      <p>
         <FileLink
           workspaceId={workspaceId}
           path={item.path}
           title={item.documentTitle}
         />
-        <YesNo
-          name={title}
-          waiting={waiting[id]}
-          onChoose={(yes) => choose(id, yes)}
-          onUndo={() => undo(id)}
-        />
-      </div>
+      </p>
+      <YesNo
+        keys
+        name={title}
+        waiting={waiting[id]}
+        onChoose={(yes) => choose(id, yes)}
+        onUndo={() => undo(id)}
+      />
       {error ? (
-        <p role="alert" className="text-xs text-danger">
+        <p role="alert" className="text-danger">
           {errorText(error)}
         </p>
       ) : null}
@@ -113,22 +122,21 @@ function Deadline({
 }) {
   const { t, i18n } = useTranslation("rooms");
   return (
-    <div className="flex flex-col gap-1 rounded-lg border border-line bg-raised p-3">
-      <span className="flex items-center gap-2 text-sm">
-        <span className="dot warn" />
+    <div className="m-rmk">
+      <span>
         {t("library.links.deadline", {
           title: item.title,
           date: documentDate(item.due, i18n.language),
         })}
       </span>
-      {item.question ? (
-        <span className="t2 text-xs">{item.question}</span>
-      ) : null}
-      <FileLink
-        workspaceId={workspaceId}
-        path={item.path}
-        title={item.documentTitle}
-      />
+      {item.question ? <p>{item.question}</p> : null}
+      <p>
+        <FileLink
+          workspaceId={workspaceId}
+          path={item.path}
+          title={item.documentTitle}
+        />
+      </p>
     </div>
   );
 }
@@ -142,78 +150,57 @@ function Conflict({
 }) {
   const { t } = useTranslation("rooms");
   return (
-    <div className="flex flex-col gap-1.5 rounded-lg border border-line bg-raised p-3">
-      <span className="text-sm">
+    <div className="m-rmk">
+      <span>
         {t(`library.links.conflict.${item.field}`, { name: item.name })}
       </span>
       {item.values.map((value) => (
-        <span key={value.value} className="t3 text-xs wrap-anywhere">
-          {value.label} · {value.source.split("/").at(-1)}
-        </span>
+        <p key={value.value}>
+          {value.label}, {value.source.split("/").at(-1)}
+        </p>
       ))}
-      <RouterLink
-        className="text-xs text-accent no-underline"
-        params={{ workspaceId }}
-        to="/w/$workspaceId/people"
-        search={{ card: item.cardId }}
-      >
-        {t("library.links.openCard")}
-      </RouterLink>
+      <div className="m-two">
+        <RouterLink
+          className="m-bt no-underline"
+          params={{ workspaceId }}
+          to="/w/$workspaceId/people"
+          search={{ card: item.cardId }}
+        >
+          {t("library.links.openCard")}
+        </RouterLink>
+      </div>
     </div>
   );
 }
 
-/** "Merlin noticed": links to confirm, near deadlines, details that disagree. */
-export function DiscoveriesPanel({
-  workspaceId,
-  className,
-}: {
-  workspaceId: string;
-  className?: string | undefined;
-}) {
+/** What stands out in the files: links to confirm, near deadlines, details that disagree. */
+export function DiscoveriesPanel({ workspaceId }: { workspaceId: string }) {
   const { t } = useTranslation("rooms");
-  const query = useDiscoveries(workspaceId);
-  const [open, setOpen] = useState(true);
-  const items = query.data ?? [];
+  const items = useDiscoveries(workspaceId).data ?? [];
   const [offset, setOffset] = useState(0);
   const start = Math.min(
     offset,
     Math.max(0, Math.floor((items.length - 1) / 2) * 2),
   );
   if (!items.length) return null;
+  const page = items.slice(start, start + 2);
+  const remarks = page.filter((item) => item.kind !== "question");
   return (
-    <section
-      aria-label={t("library.links.noticed")}
-      className={cn(
-        "pop absolute z-10 flex flex-col gap-3 p-3.5 max-md:inset-x-2 max-md:bottom-2 max-md:max-h-[45vh] md:right-4 md:top-4 md:max-h-[calc(100%-96px)] md:w-[330px]",
-        className,
+    <section aria-label={t("library.links.noticed")}>
+      {page.map((item) =>
+        item.kind === "question" ? (
+          <Question
+            key={item.questionId}
+            workspaceId={workspaceId}
+            item={item}
+          />
+        ) : null,
       )}
-    >
-      <button
-        type="button"
-        aria-expanded={open}
-        className="flex items-center gap-2.5 text-left"
-        onClick={() => setOpen(!open)}
-      >
-        <span className="eyebrow flex-1">{t("library.links.noticed")}</span>
-        <span className="chip accent num">{items.length}</span>
-      </button>
-      <div
-        className={cn(
-          "flex flex-col gap-2.5 overflow-y-auto",
-          !open && "hidden",
-        )}
-      >
-        {items
-          .slice(start, start + 2)
-          .map((item) =>
-            item.kind === "question" ? (
-              <Question
-                key={item.questionId}
-                workspaceId={workspaceId}
-                item={item}
-              />
-            ) : item.kind === "deadline" ? (
+      {remarks.length ? (
+        <div className="m-pan">
+          <h3>{t("library.links.noticed")}</h3>
+          {remarks.map((item) =>
+            item.kind === "deadline" ? (
               <Deadline
                 key={`${item.path}:${item.due}`}
                 workspaceId={workspaceId}
@@ -227,8 +214,9 @@ export function DiscoveriesPanel({
               />
             ),
           )}
-      </div>
-      {open && items.length > 2 ? (
+        </div>
+      ) : null}
+      {items.length > 2 ? (
         <Pager start={start} total={items.length} setOffset={setOffset} />
       ) : null}
     </section>
@@ -246,27 +234,27 @@ function Pager({
 }) {
   const { t } = useTranslation("rooms");
   return (
-    <div className="flex items-center justify-between text-xs text-accent">
+    <div className="flex items-center justify-between text-sm text-ink-2">
       <button
         type="button"
-        className="icon-btn"
+        className="m-ig"
         disabled={!start}
         aria-label={t("library.links.previous")}
         onClick={() => setOffset(start - 2)}
       >
-        ←
+        <Icon name="back" />
       </button>
       <span aria-live="polite" className="num">
         {start + 1}–{Math.min(total, start + 2)} / {total}
       </span>
       <button
         type="button"
-        className="icon-btn"
+        className="m-ig"
         disabled={start + 2 >= total}
         aria-label={t("library.links.next")}
         onClick={() => setOffset(start + 2)}
       >
-        →
+        <Icon name="go" />
       </button>
     </div>
   );

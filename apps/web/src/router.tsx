@@ -93,7 +93,7 @@ function LibraryRoute() {
   return workspaceId === undefined ? null : (
     <LibraryPage
       workspaceId={workspaceId}
-      tab={tab ?? "notes"}
+      tab={tab ?? (note ? "notes" : skill ? "skills" : "files")}
       note={note}
       file={file}
       agent={agent}

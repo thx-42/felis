@@ -421,27 +421,21 @@
   "memory": {
     "scopes": "Memories",
     "shared": "Shared memory",
-    "agents": "Agents",
-    "of": "{{name}}’s memory",
-    "add": "+ Add a memory",
-    "budget": "In the prompt: {{used}} / {{budget}} tokens",
+    "add": "Add a memory",
     "type": "Type",
-    "allTypes": "All types",
+    "allTypes": "All",
     "empty": "No memory.",
     "text": "Memory",
     "confidence": "Confidence",
     "expires": "Expires on",
     "save": "Save",
     "cancel": "Cancel",
-    "pinned": "Pinned",
-    "injected": "In the prompt",
     "notInjected": "Searched on demand",
     "expiresOn": "Expires on {{date}}",
     "expired": "Expired on {{date}}",
     "source": "Open the conversation",
     "manual": "Added by hand",
     "pin": "Pin",
-    "unpin": "Unpin",
     "edit": "Edit",
     "forget": "Forget",
     "types": {
@@ -451,18 +445,23 @@
       "temporary": "Temporary"
     },
     "confidences": {
-      "sure": "Confidence: sure",
-      "likely": "Confidence: likely",
-      "guess": "Confidence: guess"
+      "sure": "Sure",
+      "likely": "Likely",
+      "guess": "Guess"
     },
-    "forgetConfirm": "Forget this memory?"
+    "forgetConfirm": "Forget this memory?",
+    "search": "Search memories",
+    "from": "Comes from",
+    "by": "Noted by",
+    "room": "Memories in sight",
+    "roomHint": "{{used}} tokens of {{budget}}. The rest is looked up when needed.",
+    "pinHint": "Always in sight.",
+    "untrue": "No longer true"
   },
   "notes": {
-    "searchLabel": "Full-text search",
     "scopes": "Notes",
     "ownSpace": "My space",
-    "agents": "Agents",
-    "searchPlaceholder": "Search…",
+    "searchPlaceholder": "Search notes",
     "searchEmpty": "No matching note.",
     "treeLabel": "Notes tree",
     "new": "New note",
@@ -471,10 +470,8 @@
     "invalidPath": "Invalid path: folders separated by “/”, without reserved characters.",
     "missingNote": "The note “{{target}}” does not exist yet.",
     "createIt": "Create it",
-    "treeEmpty": "No notes.",
     "emptyTitle": "No notes yet",
     "emptyBody": "Agents write what they learn here, and you can create a note to get started.",
-    "pick": "Pick a note in the tree.",
     "modifiedBy": "modified by <author/> on {{date}}",
     "modified": "modified on {{date}}",
     "edit": "Edit",
@@ -485,13 +482,9 @@
     "delete": "Delete",
     "deleteWarning": "The note goes to the trash.",
     "bodyLabel": "Note body",
-    "backlinks": "Backlinks",
-    "noBacklinks": "No backlinks yet.",
-    "graph": "Link graph",
+    "backlinks": "Mentioned in",
+    "graph": "Map",
     "graphLabel": "{{title}} and its neighbours",
-    "links_one": "{{count}} link",
-    "links_many": "{{count}} links",
-    "links_other": "{{count}} links",
     "openNote": "Open {{title}}",
     "createNote": "Create {{title}}",
     "newName": "Name",
@@ -523,7 +516,7 @@
     "openPerson": "Open the card of {{name}}"
   },
   "library": {
-    "title": "Library",
+    "title": "Files",
     "tabsLabel": "Library content",
     "tabs": {
       "notes": "Notes",
@@ -536,7 +529,7 @@
       "dossiers": "Dossiers"
     },
     "files": {
-      "add": "Add files",
+      "add": "Add",
       "adding": "Adding…",
       "empty": "No files yet. Add a PDF, a photo or a document: the agent reads it and finds it again by its content.",
       "layout": {
@@ -556,8 +549,7 @@
       },
       "retry": "Retry",
       "retrying": "Retrying…",
-      "searchLabel": "Search files",
-      "searchPlaceholder": "Look for something: an amount, a date, a name…",
+      "searchPlaceholder": "An amount, a name, a date…",
       "stage": {
         "queued": "Waiting",
         "queuedAt": "Waiting · no. {{position}}",
@@ -580,8 +572,6 @@
       "title": "Files",
       "results_one": "{{count}} result",
       "results_other": "{{count}} results",
-      "all_one": "{{count}} file",
-      "all_other": "{{count}} files",
       "filters": {
         "label": "Filters",
         "person": "Person",
@@ -605,14 +595,12 @@
         "open": "Open “{{name}}”"
       },
       "attention": {
-        "question": "A question before taking it on",
         "reading_one": "{{count}} file being read",
         "reading_other": "{{count}} files being read"
       },
       "comments": {
         "count_one": "{{count}} comment",
         "count_other": "{{count}} comments",
-        "title": "Comments",
         "label": "Comment on this file",
         "placeholder": "Comment…",
         "send": "Send",
@@ -622,10 +610,8 @@
         "rename": "Rename the sheet",
         "save": "Save",
         "cancel": "Cancel",
-        "readBy": "What {{name}} read in the file",
         "read": "What was read in the file",
         "other": "Other",
-        "parties": "Who it concerns",
         "due": "Before {{date}}",
         "showText": "See the read text",
         "method": {
@@ -652,7 +638,7 @@
         "tabs": {
           "label": "Parts of the sheet",
           "summary": "Summary",
-          "read": "What was read",
+          "read": "Facts",
           "people_one": "People · {{count}}",
           "people_other": "People · {{count}}",
           "comments_one": "Comments · {{count}}",
@@ -663,17 +649,22 @@
         "pdfLoading": "Opening the PDF…",
         "pdfFailed": "The PDF can’t be shown here. Open it with the link below.",
         "pdfMore": "Showing the first {{count}} of {{total}} pages.",
-        "openFile": "Open the original file"
+        "openFile": "Open the original file",
+        "added": "Added by {{name}}, {{date}}",
+        "talk": "Talk about it",
+        "talkDraft": "About {{name}}: ",
+        "noFacts": "Nothing read yet."
       },
       "peopleEditTitle": "People and companies of {{name}}",
       "waiting": "To classify",
-      "unclassified": "Not classified",
       "ingestion": {
-        "label": "Classification",
+        "label": "Reading new files",
         "auto": "Automatic",
         "batch": "In batches of 5",
         "manual": "Manual",
-        "run": "Classify now ({{count}})"
+        "run": "Read now",
+        "waiting_one": "{{count}} file is waiting to be read.",
+        "waiting_other": "{{count}} files are waiting to be read."
       },
       "showMore": "Show more ({{remaining}} remaining)",
       "uncategorized": "Uncategorized",
@@ -681,10 +672,8 @@
       "otherPeople": "Other cards"
     },
     "skills": {
-      "listLabel": "Skills list",
-      "searchLabel": "Search skills",
       "searchPlaceholder": "Search by name or description…",
-      "new": "+ New skill",
+      "new": "New skill",
       "empty": "Create your first skill with an agent or write it yourself.",
       "assist": "Create with an agent",
       "request": "What do you want to teach your agent?",
@@ -692,9 +681,7 @@
       "prompt": "Help me create a skill in this workspace. Here is my idea: {{idea}}. Ask me any useful questions and suggest the content before saving it.",
       "searchEmpty": "No matching skill.",
       "pick": "Pick a skill in the list.",
-      "by": "by {{name}}",
       "unknownAuthor": "unknown author",
-      "modified": "modified {{date}}",
       "uses_one": "{{count}} use",
       "uses_many": "{{count}} uses",
       "uses_other": "{{count}} uses",
@@ -707,7 +694,6 @@
       "usedTimes_many": "Used {{count}} times (last use on {{date}}).",
       "usedTimes_other": "Used {{count}} times (last use on {{date}}).",
       "usedBy": "Who uses it",
-      "usedByEmpty": "No agent uses it yet.",
       "usesCount_one": "{{count}} use",
       "usesCount_many": "{{count}} uses",
       "usesCount_other": "{{count}} uses",
@@ -741,7 +727,9 @@
         "delete": "Delete",
         "invalid": "Check the name and description before saving.",
         "deleteConfirm": "Delete the skill “{{name}}”?"
-      }
+      },
+      "use": "When to use it",
+      "restoreIt": "Restore"
     },
     "knowledge": {
       "empty": "No links found",
@@ -767,17 +755,8 @@
       "fit": "Show all",
       "sure": "Sure",
       "toConfirm": "To confirm",
-      "factGuess": "To confirm · {{source}}",
-      "you": "You",
       "close": "Close",
-      "openFile": "Open the file",
       "openCard": "Open the card",
-      "family": {
-        "person": "Person",
-        "company": "Company",
-        "file": "File",
-        "value": "Shared value"
-      },
       "families": {
         "person": "People",
         "company": "Companies",
@@ -785,8 +764,6 @@
         "value": "Addresses, phones…"
       },
       "question": "{{party}}: {{relation}} of {{name}}?",
-      "confidence": "Confidence {{confidence}}%",
-      "yes": "Yes",
       "no": "No",
       "deadline": "{{title}} · by {{date}}",
       "conflict": {
@@ -802,23 +779,20 @@
       "noticed": "Noticed in your files",
       "search": "Search the map",
       "searchHint": "A person, an address, a file…",
-      "stats": "Files {{files}} · Cards {{cards}} · Links {{links}}",
       "rebuild": "Recompute",
-      "rebuildHint": "Recomputes every link from what was already read, without calling the model",
+      "rebuildHint": "felis reads everything again and redraws the links between files, people and places.",
       "views": {
-        "links": "Links",
         "circles": "Circles"
       },
-      "viewLabel": "View",
       "linkCount_one": "{{count}} link",
       "linkCount_many": "{{count}} links",
-      "linkCount_other": "{{count}} links"
+      "linkCount_other": "{{count}} links",
+      "open": "Open",
+      "rebuildTitle": "How links are made",
+      "score": "{{score}}%"
     },
     "dossiers": {
-      "filterLabel": "Filter dossiers",
       "filterPlaceholder": "Search an issuer, a reference, an excerpt…",
-      "shown": "{{shown}} of {{total}} dossiers",
-      "listLabel": "Dossier list",
       "empty": "No dossier yet. Analysed documents and their events will appear here.",
       "noMatch": "No dossier matches this filter.",
       "detailLabel": "Dossier {{issuer}} · {{reference}}",
@@ -826,7 +800,6 @@
       "noEvents": "No event.",
       "confidence": "Confidence {{confidence}}%",
       "confirmed": "Confirmed",
-      "unconfirmed": "To review",
       "openSource": "Open {{name}}",
       "importedSource": "Imported source · {{name}}",
       "kinds": {
@@ -844,7 +817,6 @@
         "delivery": "Delivery"
       },
       "balances": {
-        "title": "Balances",
         "invoiced": "Invoiced",
         "credited": "Credited",
         "paid": "Paid",
@@ -852,7 +824,6 @@
       },
       "metrics": {
         "title": "Monthly metrics",
-        "empty": "No invoiced cycle in this period.",
         "month": "Month",
         "count": "Cycles",
         "open": "Open",
@@ -875,11 +846,6 @@
         "incompleteCircuit": "Incomplete circuit",
         "duplicate": "Likely duplicate"
       },
-      "anomalies": {
-        "title": "Anomalies",
-        "empty": "No anomaly detected.",
-        "evidenceCount": "Evidence: {{value}}"
-      },
       "actions": {
         "confirm": "Confirm",
         "reject": "Reject",
@@ -892,8 +858,12 @@
         "invalid": "Check the date, amount and currency.",
         "save": "Save",
         "cancel": "Cancel"
-      }
-    }
+      },
+      "steps_one": "{{count}} step",
+      "steps_other": "{{count}} steps",
+      "toCheck": "To check"
+    },
+    "private": "Only you can see them"
   },
   "face": {
     "title": "Workspace icon",

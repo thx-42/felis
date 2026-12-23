@@ -1,54 +1,34 @@
 import { useTranslation } from "react-i18next";
+import { Row } from "../kit/row.tsx";
 import { errorText } from "../settings/errors.ts";
 import { Button } from "../ui/button.tsx";
-import { useKnowledge, useRebuildKnowledge } from "./knowledge-queries.ts";
-import { LibraryHeaderPortal } from "./library-header.tsx";
+import { useRebuildKnowledge } from "./knowledge-queries.ts";
 import { LinksView } from "./links-view.tsx";
 
-function Actions({ workspaceId }: { workspaceId: string }) {
-  const { t } = useTranslation("rooms");
-  const graph = useKnowledge(workspaceId).data;
-  const rebuild = useRebuildKnowledge(workspaceId);
-  const files = graph?.nodes.filter((n) => n.kind === "file").length ?? 0;
-  const cards =
-    graph?.nodes.filter((n) => n.kind === "person" || n.kind === "company")
-      .length ?? 0;
-  const error = rebuild.error;
-  return (
-    <LibraryHeaderPortal>
-      {graph ? (
-        <span className="t3 text-[13px] max-md:hidden">
-          {t("library.links.stats", {
-            files,
-            cards,
-            links: graph.edges.length,
-          })}
-        </span>
-      ) : null}
-      {error ? (
-        <span role="alert" className="text-xs text-danger">
-          {errorText(error)}
-        </span>
-      ) : null}
-      <Button
-        size="sm"
-        variant="ghost"
-        disabled={rebuild.isPending}
-        title={t("library.links.rebuildHint")}
-        onClick={() => rebuild.mutate()}
-      >
-        {t("library.links.rebuild")}
-      </Button>
-    </LibraryHeaderPortal>
-  );
-}
-
-/** The library's links, full screen (D-311). */
+/** How the space's files, people and places are linked (D-311). */
 export function LinksTab({ workspaceId }: { workspaceId: string }) {
+  const { t } = useTranslation("rooms");
+  const rebuild = useRebuildKnowledge(workspaceId);
   return (
-    <div className="flex min-h-0 flex-1 flex-col">
-      <Actions workspaceId={workspaceId} />
+    <>
       <LinksView workspaceId={workspaceId} />
-    </div>
+      <Row
+        title={t("library.links.rebuildTitle")}
+        text={
+          rebuild.error
+            ? errorText(rebuild.error)
+            : t("library.links.rebuildHint")
+        }
+        aside={
+          <Button
+            variant="secondary"
+            disabled={rebuild.isPending}
+            onClick={() => rebuild.mutate()}
+          >
+            {t("library.links.rebuild")}
+          </Button>
+        }
+      />
+    </>
   );
 }

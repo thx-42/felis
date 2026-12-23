@@ -421,27 +421,21 @@
   "memory": {
     "scopes": "记忆",
     "shared": "共享记忆",
-    "agents": "智能体",
-    "of": "{{name}} 的记忆",
-    "add": "+ 添加记忆",
-    "budget": "提示词中：{{used}} / {{budget}} 个 token",
+    "add": "添加记忆",
     "type": "类型",
-    "allTypes": "所有类型",
+    "allTypes": "全部",
     "empty": "暂无记忆。",
     "text": "记忆",
     "confidence": "置信度",
     "expires": "过期时间",
     "save": "保存",
     "cancel": "取消",
-    "pinned": "已固定",
-    "injected": "提示词中",
     "notInjected": "按需检索",
     "expiresOn": "于 {{date}} 过期",
     "expired": "已于 {{date}} 过期",
     "source": "打开对话",
     "manual": "手动添加",
     "pin": "置顶",
-    "unpin": "取消置顶",
     "edit": "编辑",
     "forget": "忘记",
     "types": {
@@ -451,18 +445,23 @@
       "temporary": "临时"
     },
     "confidences": {
-      "sure": "置信度：确定",
-      "likely": "置信度：可能",
-      "guess": "置信度：猜测"
+      "sure": "确定",
+      "likely": "很可能",
+      "guess": "猜测"
     },
-    "forgetConfirm": "忘记这条记忆？"
+    "forgetConfirm": "忘记这条记忆？",
+    "search": "搜索记忆",
+    "from": "来源",
+    "by": "记录者",
+    "room": "随时可见的记忆",
+    "roomHint": "{{budget}} 个 token 中已用 {{used}}。其余在需要时检索。",
+    "pinHint": "始终可见。",
+    "untrue": "已不再属实"
   },
   "notes": {
-    "searchLabel": "全文搜索",
     "scopes": "笔记",
     "ownSpace": "我的空间",
-    "agents": "智能体",
-    "searchPlaceholder": "搜索…",
+    "searchPlaceholder": "搜索笔记",
     "searchEmpty": "没有匹配的笔记。",
     "treeLabel": "笔记树",
     "new": "新建笔记",
@@ -471,10 +470,8 @@
     "invalidPath": "路径无效：文件夹用“/”分隔，不能包含保留字符。",
     "missingNote": "笔记“{{target}}”尚不存在。",
     "createIt": "创建它",
-    "treeEmpty": "暂无笔记。",
     "emptyTitle": "还没有笔记",
     "emptyBody": "Agent 会在这里记录所学内容，你也可以创建一条笔记开始。",
-    "pick": "在树中选择一条笔记。",
     "modifiedBy": "由 <author/> 于 {{date}} 修改",
     "modified": "于 {{date}} 修改",
     "edit": "编辑",
@@ -485,13 +482,9 @@
     "delete": "删除",
     "deleteWarning": "笔记将移入回收站。",
     "bodyLabel": "笔记正文",
-    "backlinks": "反向链接",
-    "noBacklinks": "暂无反向链接。",
-    "graph": "链接图",
+    "backlinks": "被引用于",
+    "graph": "图谱",
     "graphLabel": "{{title}} 及其相邻节点",
-    "links_one": "{{count}} 个链接",
-    "links_many": "{{count}} 个链接",
-    "links_other": "{{count}} 个链接",
     "openNote": "打开 {{title}}",
     "createNote": "创建 {{title}}",
     "newName": "名称",
@@ -523,7 +516,7 @@
     "openPerson": "打开 {{name}} 的卡片"
   },
   "library": {
-    "title": "库",
+    "title": "文件",
     "tabsLabel": "库内容",
     "tabs": {
       "notes": "笔记",
@@ -536,7 +529,7 @@
       "dossiers": "案卷"
     },
     "files": {
-      "add": "添加文件",
+      "add": "添加",
       "adding": "添加中…",
       "empty": "还没有文件。添加一个 PDF、照片或文档：智能体会读取它，之后按内容就能找到。",
       "layout": {
@@ -556,8 +549,7 @@
       },
       "retry": "重新读取",
       "retrying": "正在重新读取…",
-      "searchLabel": "搜索文件",
-      "searchPlaceholder": "查找信息：金额、日期、名字…",
+      "searchPlaceholder": "金额、姓名、日期…",
       "stage": {
         "queued": "等待中",
         "queuedAt": "等待中 · 第 {{position}} 位",
@@ -580,8 +572,6 @@
       "title": "文件",
       "results_one": "{{count}} 个结果",
       "results_other": "{{count}} 个结果",
-      "all_one": "{{count}} 个文件",
-      "all_other": "{{count}} 个文件",
       "filters": {
         "label": "筛选",
         "person": "人员",
@@ -605,14 +595,12 @@
         "open": "打开“{{name}}”"
       },
       "attention": {
-        "question": "处理之前的一个问题",
         "reading_one": "{{count}} 个文件正在读取",
         "reading_other": "{{count}} 个文件正在读取"
       },
       "comments": {
         "count_one": "{{count}} 条评论",
         "count_other": "{{count}} 条评论",
-        "title": "评论",
         "label": "评论此文件",
         "placeholder": "评论…",
         "send": "发送",
@@ -622,10 +610,8 @@
         "rename": "重命名卡片",
         "save": "保存",
         "cancel": "取消",
-        "readBy": "{{name}} 从文件中读到的内容",
         "read": "从文件中读到的内容",
         "other": "其他",
-        "parties": "涉及谁",
         "due": "{{date}} 之前",
         "showText": "查看读取的文本",
         "method": {
@@ -652,26 +638,32 @@
         "tabs": {
           "label": "卡片各部分",
           "summary": "概要",
-          "read": "读到的信息",
+          "read": "信息",
           "people_other": "相关人员 · {{count}}",
           "comments_other": "评论 · {{count}}",
           "file": "文件",
-          "links": "关联"
+          "links": "关联",
+          "comments_one": "评论 · {{count}}"
         },
         "pdfLoading": "正在打开 PDF…",
         "pdfFailed": "此处无法显示该 PDF。请用下面的链接打开。",
         "pdfMore": "显示 {{total}} 页中的前 {{count}} 页。",
-        "openFile": "打开原始文件"
+        "openFile": "打开原始文件",
+        "added": "由 {{name}} 添加，{{date}}",
+        "talk": "聊聊它",
+        "talkDraft": "关于 {{name}}：",
+        "noFacts": "尚未读取任何内容。"
       },
       "peopleEditTitle": "{{name}} 的人员与公司",
       "waiting": "待归类",
-      "unclassified": "未归类",
       "ingestion": {
-        "label": "归类",
+        "label": "读取新文件",
         "auto": "自动",
         "batch": "每 5 个一批",
         "manual": "手动",
-        "run": "立即归类（{{count}}）"
+        "run": "立即读取",
+        "waiting_one": "{{count}} 个文件等待读取。",
+        "waiting_other": "{{count}} 个文件等待读取。"
       },
       "showMore": "显示更多（剩余 {{remaining}} 个）",
       "uncategorized": "未分类",
@@ -679,10 +671,8 @@
       "otherPeople": "其他卡片"
     },
     "skills": {
-      "listLabel": "技能列表",
-      "searchLabel": "搜索技能",
       "searchPlaceholder": "按名称或描述搜索…",
-      "new": "+ 新建技能",
+      "new": "新技能",
       "empty": "与智能体一起创建你的第一个技能，或自行编写。",
       "assist": "与智能体一起创建",
       "request": "你想让智能体学会什么？",
@@ -690,9 +680,7 @@
       "prompt": "帮我在此工作区中创建一个技能。我的想法是：{{idea}}。请向我提出有用的问题，并在保存前把内容建议给我。",
       "searchEmpty": "没有匹配的技能。",
       "pick": "在列表中选择一个技能。",
-      "by": "作者 {{name}}",
       "unknownAuthor": "未知作者",
-      "modified": "修改于 {{date}}",
       "uses_one": "{{count}} 次使用",
       "uses_many": "{{count}} 次使用",
       "uses_other": "{{count}} 次使用",
@@ -705,7 +693,6 @@
       "usedTimes_many": "已使用 {{count}} 次（上次使用于 {{date}}）。",
       "usedTimes_other": "已使用 {{count}} 次（上次使用于 {{date}}）。",
       "usedBy": "使用方",
-      "usedByEmpty": "尚无 Agent 使用。",
       "usesCount_one": "{{count}} 次使用",
       "usesCount_many": "{{count}} 次使用",
       "usesCount_other": "{{count}} 次使用",
@@ -739,7 +726,9 @@
         "delete": "删除",
         "invalid": "保存前请检查名称和描述。",
         "deleteConfirm": "删除技能“{{name}}”？"
-      }
+      },
+      "use": "何时使用",
+      "restoreIt": "恢复"
     },
     "knowledge": {
       "empty": "未找到关联",
@@ -765,17 +754,8 @@
       "fit": "显示全部",
       "sure": "确定",
       "toConfirm": "待确认",
-      "factGuess": "待确认 · {{source}}",
-      "you": "你",
       "close": "关闭",
-      "openFile": "打开文件",
       "openCard": "打开卡片",
-      "family": {
-        "person": "人物",
-        "company": "公司",
-        "file": "文件",
-        "value": "共同值"
-      },
       "families": {
         "person": "人物",
         "company": "公司",
@@ -783,8 +763,6 @@
         "value": "地址、电话…"
       },
       "question": "{{party}}：{{name}}的{{relation}}？",
-      "confidence": "置信度 {{confidence}}%",
-      "yes": "是",
       "no": "否",
       "deadline": "{{title}} · {{date}}前",
       "conflict": {
@@ -800,23 +778,20 @@
       "noticed": "从你的文件中发现",
       "search": "在地图中搜索",
       "searchHint": "人物、地址、文件…",
-      "stats": "文件 {{files}} · 卡片 {{cards}} · 关联 {{links}}",
       "rebuild": "重新计算",
-      "rebuildHint": "根据已读取的内容重新计算所有关联，不调用模型",
+      "rebuildHint": "felis 会重新阅读所有内容，并重建文件、人物和地点之间的关联。",
       "views": {
-        "links": "关联",
         "circles": "圈子"
       },
-      "viewLabel": "视图",
       "linkCount_one": "{{count}} 个关联",
       "linkCount_many": "{{count}} 个关联",
-      "linkCount_other": "{{count}} 个关联"
+      "linkCount_other": "{{count}} 个关联",
+      "open": "打开",
+      "rebuildTitle": "如何建立关联",
+      "score": "{{score}}%"
     },
     "dossiers": {
-      "filterLabel": "筛选案卷",
       "filterPlaceholder": "搜索开票方、编号、摘录…",
-      "shown": "共 {{total}} 个案卷，显示 {{shown}} 个",
-      "listLabel": "案卷列表",
       "empty": "还没有案卷。已分析的文件及其事件会显示在这里。",
       "noMatch": "没有案卷符合此筛选。",
       "detailLabel": "案卷 {{issuer}} · {{reference}}",
@@ -824,7 +799,6 @@
       "noEvents": "没有事件。",
       "confidence": "置信度 {{confidence}} %",
       "confirmed": "已确认",
-      "unconfirmed": "待核对",
       "openSource": "打开 {{name}}",
       "importedSource": "导入来源 · {{name}}",
       "kinds": {
@@ -842,7 +816,6 @@
         "delivery": "交付"
       },
       "balances": {
-        "title": "余额",
         "invoiced": "已开票",
         "credited": "已抵扣",
         "paid": "已付款",
@@ -850,7 +823,6 @@
       },
       "metrics": {
         "title": "月度指标",
-        "empty": "该期间没有开票周期。",
         "month": "月份",
         "count": "周期",
         "open": "进行中",
@@ -873,11 +845,6 @@
         "incompleteCircuit": "流程不完整",
         "duplicate": "疑似重复"
       },
-      "anomalies": {
-        "title": "异常",
-        "empty": "未检测到异常。",
-        "evidenceCount": "证据：{{value}}"
-      },
       "actions": {
         "confirm": "确认",
         "reject": "拒绝",
@@ -890,8 +857,12 @@
         "invalid": "请检查日期、金额和币种。",
         "save": "保存",
         "cancel": "取消"
-      }
-    }
+      },
+      "steps_one": "{{count}} 步",
+      "steps_other": "{{count}} 步",
+      "toCheck": "待核对"
+    },
+    "private": "仅你可见"
   },
   "face": {
     "title": "工作区图标",

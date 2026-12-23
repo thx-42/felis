@@ -256,4 +256,8 @@
     filter: drop-shadow(0 0 0.6px light-dark(#fff, #c9d0f5))
       drop-shadow(0 0 0.8px light-dark(#fff, #c9d0f5));
   }
+  .m-d .m-body > .m-tabs {
+    width: fit-content;
+    margin-left: max(0px, calc((100% - 1180px) / 2));
+  }
 }

@@ -3,6 +3,7 @@ import { useNavigate } from "@tanstack/react-router";
 import { useEffect, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { useFollowUps } from "../dms/follow-up-queries.ts";
+import { SearchField } from "../kit/controls.tsx";
 import { errorText } from "../settings/errors.ts";
 import { Button } from "../ui/button.tsx";
 import { isReading, useDocuments } from "./document-queries.ts";
@@ -20,7 +21,6 @@ import { FileSheet } from "./file-sheet.tsx";
 import {
   AnswerCard,
   AttentionCards,
-  FilesBanner,
   LayoutSwitch,
 } from "./files-home-parts.tsx";
 import { IngestionControls } from "./ingestion-controls.tsx";
@@ -67,6 +67,7 @@ function ShownFiles({
       {remaining > 0 ? (
         <Button
           variant="secondary"
+          className="self-start"
           onClick={() => setCount((before) => before + pageSize)}
         >
           {t("library.files.showMore", { remaining })}
@@ -105,59 +106,56 @@ function FilesHome({
   );
   const reading = all.filter((doc) => isReading(doc.stage));
   return (
-    <div className="flex min-h-0 flex-1 flex-col overflow-y-auto">
-      <FilesBanner scope={scope} query={query} onQuery={onQuery} />
-      <div className="mx-auto flex w-full max-w-[880px] flex-col gap-5 px-3 pb-10 md:px-8">
-        <FileFilterBar
-          documents={all}
-          filters={filters}
-          onFilters={onFilters}
-        />
-        {documents.error ? (
-          <p role="alert" className="text-sm text-danger">
-            {errorText(documents.error)}
-          </p>
-        ) : null}
-        {searching ? (
-          <AnswerCard documents={shown} query={settled} onOpen={onOpen} />
-        ) : (
-          <AttentionCards
-            questions={questions}
-            reading={reading}
-            onOpen={onOpen}
-          />
-        )}
-        <div className="flex flex-wrap items-center gap-3">
-          <span className="eyebrow mr-auto">
-            {searching || hasFilters(filters)
-              ? t("library.files.results", { count: shown.length })
-              : t("library.files.all", { count: shown.length })}
-          </span>
-          <IngestionControls scope={scope} reading={reading.length > 0} />
-          <LayoutSwitch layout={layout} onLayout={setLayout} />
-        </div>
-        {documents.data === undefined && !documents.error ? (
-          <p className="t3 text-sm">{t("common:loading")}</p>
-        ) : null}
-        {documents.data !== undefined && shown.length === 0 ? (
-          <p className="t2 text-sm">
-            {searching
-              ? t("library.files.noResults", { query: settled.trim() })
-              : hasFilters(filters)
-                ? t("library.files.filters.empty")
-                : t("library.files.empty")}
-          </p>
-        ) : null}
-        <ShownFiles
-          key={JSON.stringify([settled, filters])}
-          scope={scope}
-          documents={shown}
-          layout={layout}
-          query={settled}
+    <>
+      <SearchField
+        placeholder={t("library.files.searchPlaceholder")}
+        value={query}
+        onChange={onQuery}
+      />
+      <FileFilterBar documents={all} filters={filters} onFilters={onFilters}>
+        <LayoutSwitch layout={layout} onLayout={setLayout} />
+      </FileFilterBar>
+      {documents.error ? (
+        <p role="alert">{errorText(documents.error)}</p>
+      ) : null}
+      {searching ? (
+        <AnswerCard documents={shown} query={settled} onOpen={onOpen} />
+      ) : (
+        <AttentionCards
+          questions={questions}
+          reading={reading}
           onOpen={onOpen}
         />
-      </div>
-    </div>
+      )}
+      {searching || hasFilters(filters) ? (
+        <p className="py-2 text-sm text-ink-3">
+          {t("library.files.results", { count: shown.length })}
+        </p>
+      ) : null}
+      {documents.data === undefined && !documents.error ? (
+        <p className="m-emp">{t("common:loading")}</p>
+      ) : null}
+      {documents.data !== undefined && shown.length === 0 ? (
+        <p className="m-emp">
+          {searching
+            ? t("library.files.noResults", { query: settled.trim() })
+            : hasFilters(filters)
+              ? t("library.files.filters.empty")
+              : t("library.files.empty")}
+        </p>
+      ) : null}
+      <ShownFiles
+        key={JSON.stringify([settled, filters])}
+        scope={scope}
+        documents={shown}
+        layout={layout}
+        query={settled}
+        onOpen={onOpen}
+      />
+      {searching ? null : (
+        <IngestionControls scope={scope} reading={reading.length > 0} />
+      )}
+    </>
   );
 }
 

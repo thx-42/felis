@@ -131,9 +131,11 @@ test("a search puts what the agent found first, with the searched word marked", 
   const search = root.querySelector<HTMLInputElement>('input[type="search"]');
   if (search === null) throw new Error("missing search field");
   await typeInto(search, "820");
-  await waitFor(() => root.querySelector(".glow") !== null);
-  expect(root.querySelector(".glow")?.textContent).toContain("Moka a trouvé");
-  expect(root.querySelector(".glow mark")?.textContent).toBe("820");
+  await waitFor(() => root.querySelector(".m-found") !== null);
+  expect(root.querySelector(".m-found")?.textContent).toContain(
+    "Moka a trouvé",
+  );
+  expect(root.querySelector(".m-found mark")?.textContent).toBe("820");
 });
 
 test("the sheet shows its title, key figures by theme, each party's part and an agent's comment; renaming posts the title", async () => {
@@ -145,7 +147,7 @@ test("the sheet shows its title, key figures by theme, each party's part and an 
   await waitFor(
     () => root.textContent?.includes("Devis salle de bains") ?? false,
   );
-  expect(root.querySelector(".glow")?.textContent).toContain("4 820 €");
+  expect(root.textContent).toContain("4 820 €");
   expect(root.textContent).toContain("Répondre à MK BAT");
   const tab = async (name: string, shows: string) => {
     const button = [
@@ -156,13 +158,12 @@ test("the sheet shows its title, key figures by theme, each party's part and an 
       shows,
     );
   };
-  await tab("Infos lues", "Ce que Moka a lu dans le fichier");
-  expect(root.textContent).toContain("Le devis");
+  await tab("Infos", "Le devis");
+  expect(root.textContent).toContain("MK BAT DEVIS N°2026-68.pdf");
   await tab("Personnes", "Émetteur");
   expect(root.textContent).toContain("Entreprise du bâtiment");
-  await tab("Commentaires", "Il manque la peinture.");
-  expect(root.querySelector(".av-cat svg")).not.toBeNull();
-  await tab("Fichier", "MK BAT DEVIS N°2026-68.pdf");
+  await tab("Avis", "Il manque la peinture.");
+  expect(root.querySelector(".m-av svg")).not.toBeNull();
 
   await act(async () =>
     root

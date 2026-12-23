@@ -88,6 +88,11 @@ const kept = new Map<
   { text: string; attached: Upload[]; picks: Pick[] }
 >();
 
+/** Begins a message for the user, to be finished once its conversation opens. */
+export function startDraft(key: string, text: string): void {
+  kept.set(key, { text, attached: [], picks: [] });
+}
+
 function useAttachments(initial: Upload[] = []) {
   const [attached, setAttachedState] = useState<Upload[]>(initial);
   const attachedRef = useRef<Upload[]>(initial);

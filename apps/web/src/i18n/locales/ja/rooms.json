@@ -421,27 +421,21 @@
   "memory": {
     "scopes": "メモリー",
     "shared": "共有メモリー",
-    "agents": "エージェント",
-    "of": "{{name}} のメモリー",
-    "add": "+ メモリーを追加",
-    "budget": "プロンプト内：{{used}} / {{budget}} トークン",
+    "add": "記憶を追加",
     "type": "種類",
-    "allTypes": "すべての種類",
+    "allTypes": "すべて",
     "empty": "メモリーはありません。",
     "text": "メモリー",
     "confidence": "信頼度",
     "expires": "有効期限",
     "save": "保存",
     "cancel": "キャンセル",
-    "pinned": "ピン留め",
-    "injected": "プロンプト内",
     "notInjected": "オンデマンドで検索",
     "expiresOn": "{{date}} に有効期限",
     "expired": "{{date}} に期限切れ",
     "source": "会話を開く",
     "manual": "手動で追加",
     "pin": "ピン留め",
-    "unpin": "ピン留めを解除",
     "edit": "編集",
     "forget": "忘れる",
     "types": {
@@ -451,18 +445,23 @@
       "temporary": "一時的"
     },
     "confidences": {
-      "sure": "確信度: 確実",
-      "likely": "確信度: 高い",
-      "guess": "確信度: 推測"
+      "sure": "確実",
+      "likely": "たぶん",
+      "guess": "推測"
     },
-    "forgetConfirm": "この記憶を忘れますか？"
+    "forgetConfirm": "この記憶を忘れますか？",
+    "search": "記憶を検索",
+    "from": "出どころ",
+    "by": "記録した人",
+    "room": "常に参照する記憶",
+    "roomHint": "{{budget}} トークン中 {{used}}。残りは必要なときに検索します。",
+    "pinHint": "常に参照されます。",
+    "untrue": "もう正しくない"
   },
   "notes": {
-    "searchLabel": "全文検索",
     "scopes": "ノート",
     "ownSpace": "マイスペース",
-    "agents": "エージェント",
-    "searchPlaceholder": "検索…",
+    "searchPlaceholder": "ノートを検索",
     "searchEmpty": "一致するノートはありません。",
     "treeLabel": "ノートツリー",
     "new": "新しいノート",
@@ -471,10 +470,8 @@
     "invalidPath": "無効なパスです。フォルダは“/”で区切り、予約文字は使用できません。",
     "missingNote": "ノート“{{target}}”はまだ存在しません。",
     "createIt": "作成する",
-    "treeEmpty": "ノートはありません。",
     "emptyTitle": "ノートはまだありません",
     "emptyBody": "エージェントは学んだことをここに書き込みます。ノートを作成して始めることもできます。",
-    "pick": "ツリーからノートを選択してください。",
     "modifiedBy": "<author/> が {{date}} に変更",
     "modified": "{{date}} に変更",
     "edit": "編集",
@@ -485,13 +482,9 @@
     "delete": "削除",
     "deleteWarning": "ノートはゴミ箱に移動します。",
     "bodyLabel": "ノート本文",
-    "backlinks": "バックリンク",
-    "noBacklinks": "バックリンクはまだありません。",
-    "graph": "リンクグラフ",
+    "backlinks": "引用元",
+    "graph": "マップ",
     "graphLabel": "{{title}} とその隣接ノート",
-    "links_one": "{{count}} 件のリンク",
-    "links_many": "{{count}} 件のリンク",
-    "links_other": "{{count}} 件のリンク",
     "openNote": "{{title}} を開く",
     "createNote": "{{title}} を作成",
     "newName": "名前",
@@ -523,7 +516,7 @@
     "openPerson": "{{name}} のカードを開く"
   },
   "library": {
-    "title": "ライブラリ",
+    "title": "ファイル",
     "tabsLabel": "ライブラリの内容",
     "tabs": {
       "notes": "ノート",
@@ -536,7 +529,7 @@
       "dossiers": "案件"
     },
     "files": {
-      "add": "ファイルを追加",
+      "add": "追加",
       "adding": "追加中…",
       "empty": "まだファイルはありません。PDF、写真、文書を追加すると、エージェントが読み取り、内容から後で見つけられます。",
       "layout": {
@@ -556,8 +549,7 @@
       },
       "retry": "読み直す",
       "retrying": "読み直し中…",
-      "searchLabel": "ファイルを検索",
-      "searchPlaceholder": "金額、日付、名前などを探す…",
+      "searchPlaceholder": "金額、名前、日付…",
       "stage": {
         "queued": "待機中",
         "queuedAt": "待機中 · {{position}} 番目",
@@ -580,8 +572,6 @@
       "title": "ファイル",
       "results_one": "{{count}} 件",
       "results_other": "{{count}} 件",
-      "all_one": "{{count}} ファイル",
-      "all_other": "{{count}} ファイル",
       "filters": {
         "label": "絞り込み",
         "person": "人",
@@ -605,14 +595,12 @@
         "open": "「{{name}}」を開く"
       },
       "attention": {
-        "question": "対応する前の質問",
         "reading_one": "{{count}} ファイルを読んでいます",
         "reading_other": "{{count}} ファイルを読んでいます"
       },
       "comments": {
         "count_one": "コメント {{count}} 件",
         "count_other": "コメント {{count}} 件",
-        "title": "コメント",
         "label": "このファイルにコメント",
         "placeholder": "コメント…",
         "send": "送信",
@@ -622,10 +610,8 @@
         "rename": "シートの名前を変更",
         "save": "保存",
         "cancel": "キャンセル",
-        "readBy": "{{name}} がファイルから読み取ったこと",
         "read": "ファイルから読み取ったこと",
         "other": "その他",
-        "parties": "関係者",
         "due": "{{date}} まで",
         "showText": "読み取ったテキストを見る",
         "method": {
@@ -652,26 +638,32 @@
         "tabs": {
           "label": "シートの項目",
           "summary": "概要",
-          "read": "読み取った情報",
+          "read": "情報",
           "people_other": "関係者 · {{count}}",
           "comments_other": "コメント · {{count}}",
           "file": "ファイル",
-          "links": "リンク"
+          "links": "リンク",
+          "comments_one": "コメント · {{count}}"
         },
         "pdfLoading": "PDF を開いています…",
         "pdfFailed": "ここでは PDF を表示できません。下のリンクから開いてください。",
         "pdfMore": "{{total}} ページ中、最初の {{count}} ページを表示しています。",
-        "openFile": "元のファイルを開く"
+        "openFile": "元のファイルを開く",
+        "added": "{{name}} が追加（{{date}}）",
+        "talk": "相談する",
+        "talkDraft": "{{name}} について：",
+        "noFacts": "まだ何も読み取られていません。"
       },
       "peopleEditTitle": "{{name}} の人と企業",
       "waiting": "分類待ち",
-      "unclassified": "未分類",
       "ingestion": {
-        "label": "分類",
+        "label": "新しいファイルの読み取り",
         "auto": "自動",
         "batch": "5件ずつ",
         "manual": "手動",
-        "run": "今すぐ分類（{{count}}）"
+        "run": "今すぐ読む",
+        "waiting_one": "{{count}} 件のファイルが読み取り待ちです。",
+        "waiting_other": "{{count}} 件のファイルが読み取り待ちです。"
       },
       "showMore": "さらに表示 (残り {{remaining}} 件)",
       "uncategorized": "未分類",
@@ -679,10 +671,8 @@
       "otherPeople": "その他のカード"
     },
     "skills": {
-      "listLabel": "スキル一覧",
-      "searchLabel": "スキルを検索",
       "searchPlaceholder": "名前または説明で検索…",
-      "new": "+ 新しいスキル",
+      "new": "新しいスキル",
       "empty": "エージェントと一緒に最初のスキルを作成するか、自分で書いてみましょう。",
       "assist": "エージェントと作成",
       "request": "エージェントに何を身につけさせたいですか？",
@@ -690,9 +680,7 @@
       "prompt": "このワークスペースでスキルを作成するのを手伝ってください。アイデアはこちらです：{{idea}}。有益な質問をして、保存する前に内容を提案してください。",
       "searchEmpty": "一致するスキルはありません。",
       "pick": "リストからスキルを選択してください。",
-      "by": "{{name}} 作",
       "unknownAuthor": "不明な作成者",
-      "modified": "{{date}} に変更",
       "uses_one": "{{count}} 回使用",
       "uses_many": "{{count}} 回使用",
       "uses_other": "{{count}} 回使用",
@@ -705,7 +693,6 @@
       "usedTimes_many": "{{count}} 回使用（最終使用: {{date}}）。",
       "usedTimes_other": "{{count}} 回使用（最終使用: {{date}}）。",
       "usedBy": "使用しているエージェント",
-      "usedByEmpty": "まだどのエージェントも使用していません。",
       "usesCount_one": "{{count}} 回使用",
       "usesCount_many": "{{count}} 回使用",
       "usesCount_other": "{{count}} 回使用",
@@ -739,7 +726,9 @@
         "delete": "削除",
         "invalid": "保存する前に名前と説明を確認してください。",
         "deleteConfirm": "スキル「{{name}}」を削除しますか？"
-      }
+      },
+      "use": "使うとき",
+      "restoreIt": "復元"
     },
     "knowledge": {
       "empty": "リンクなし",
@@ -765,17 +754,8 @@
       "fit": "全体を表示",
       "sure": "確実",
       "toConfirm": "要確認",
-      "factGuess": "要確認 · {{source}}",
-      "you": "あなた",
       "close": "閉じる",
-      "openFile": "ファイルを開く",
       "openCard": "カードを開く",
-      "family": {
-        "person": "人物",
-        "company": "会社",
-        "file": "ファイル",
-        "value": "共通の値"
-      },
       "families": {
         "person": "人物",
         "company": "会社",
@@ -783,8 +763,6 @@
         "value": "住所・電話…"
       },
       "question": "{{party}}：{{name}}の{{relation}}？",
-      "confidence": "確度 {{confidence}}%",
-      "yes": "はい",
       "no": "いいえ",
       "deadline": "{{title}} · {{date}}まで",
       "conflict": {
@@ -800,23 +778,20 @@
       "noticed": "ファイルから気づいたこと",
       "search": "マップを検索",
       "searchHint": "人物、住所、ファイル…",
-      "stats": "ファイル {{files}} · カード {{cards}} · つながり {{links}}",
       "rebuild": "再計算",
-      "rebuildHint": "読み取り済みの内容からすべてのつながりを再計算します（モデルは呼びません）",
+      "rebuildHint": "felis がすべて読み直し、ファイル・人・場所のつながりを作り直します。",
       "views": {
-        "links": "つながり",
         "circles": "サークル"
       },
-      "viewLabel": "表示",
       "linkCount_one": "{{count}}件のつながり",
       "linkCount_many": "{{count}}件のつながり",
-      "linkCount_other": "{{count}}件のつながり"
+      "linkCount_other": "{{count}}件のつながり",
+      "open": "開く",
+      "rebuildTitle": "つながりの作り方",
+      "score": "{{score}}%"
     },
     "dossiers": {
-      "filterLabel": "案件を絞り込む",
       "filterPlaceholder": "発行元、参照番号、抜粋を検索…",
-      "shown": "{{total}}件中{{shown}}件の案件",
-      "listLabel": "案件一覧",
       "empty": "案件はまだありません。分析された書類とその出来事がここに表示されます。",
       "noMatch": "このフィルターに一致する案件はありません。",
       "detailLabel": "案件 {{issuer}} · {{reference}}",
@@ -824,7 +799,6 @@
       "noEvents": "出来事はありません。",
       "confidence": "信頼度 {{confidence}} %",
       "confirmed": "確認済み",
-      "unconfirmed": "要確認",
       "openSource": "{{name}}を開く",
       "importedSource": "取り込んだソース · {{name}}",
       "kinds": {
@@ -842,7 +816,6 @@
         "delivery": "納品"
       },
       "balances": {
-        "title": "残高",
         "invoiced": "請求額",
         "credited": "貸方額",
         "paid": "支払済",
@@ -850,7 +823,6 @@
       },
       "metrics": {
         "title": "月別指標",
-        "empty": "この期間に請求サイクルはありません。",
         "month": "月",
         "count": "サイクル",
         "open": "進行中",
@@ -873,11 +845,6 @@
         "incompleteCircuit": "不完全なフロー",
         "duplicate": "重複の可能性"
       },
-      "anomalies": {
-        "title": "異常",
-        "empty": "異常は検出されませんでした。",
-        "evidenceCount": "証拠: {{value}}"
-      },
       "actions": {
         "confirm": "確認",
         "reject": "却下",
@@ -890,8 +857,12 @@
         "invalid": "日付、金額、通貨を確認してください。",
         "save": "保存",
         "cancel": "キャンセル"
-      }
-    }
+      },
+      "steps_one": "{{count}} ステップ",
+      "steps_other": "{{count}} ステップ",
+      "toCheck": "要確認"
+    },
+    "private": "自分だけに表示されます"
   },
   "face": {
     "title": "ワークスペースのアイコン",

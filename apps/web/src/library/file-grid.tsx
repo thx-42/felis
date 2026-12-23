@@ -1,9 +1,14 @@
 import type { DocumentSummary } from "@felis/shared";
 import { useTranslation } from "react-i18next";
+import { Dither } from "../kit/bits.tsx";
+import { hueFor } from "../kit/hash-hue.ts";
+import { skin } from "../kit/hue.ts";
 import { documentFileUrl } from "./document-queries.ts";
 import { titleOf } from "./file-filters.ts";
-import { StageChip } from "./file-progress.tsx";
+import { documentDate } from "./file-format.ts";
+import { StageMark } from "./file-progress.tsx";
 import { fileLine } from "./file-rows.tsx";
+import { Paper } from "./paper.tsx";
 import type { LibraryScope } from "./queries.ts";
 
 function fileExtension(doc: DocumentSummary): string {
@@ -28,28 +33,26 @@ function Vignette({
 }) {
   if (doc.mediaType.startsWith("image/")) {
     return (
-      <div className="h-[120px] flex-none overflow-hidden bg-panel">
+      <span className="m-pv">
         <img
           loading="lazy"
           src={documentFileUrl(scope, doc.path)}
           alt={titleOf(doc)}
-          className="h-[120px] w-full object-cover"
+          className="size-full object-cover"
         />
-      </div>
+      </span>
     );
   }
   return (
-    <div className="flex h-[120px] flex-none items-center justify-center bg-panel p-4">
-      <div className="flex h-full w-[86px] items-center justify-center rounded-sm border border-line bg-surface shadow-soft">
-        <span className="text-base font-semibold tracking-wide text-ink-2">
-          {fileExtension(doc)}
-        </span>
-      </div>
-    </div>
+    <span className="m-pv" style={skin({ h: hueFor(doc.type ?? "") })}>
+      <Dither />
+      <Paper type={doc.type} />
+      <span className="m-ext">{fileExtension(doc)}</span>
+    </span>
   );
 }
 
-/** The Grid layout: cards with a small thumbnail, opening the file's sheet. */
+/** The files as cards with a small picture. */
 export function FileGrid({
   scope,
   documents,
@@ -61,21 +64,18 @@ export function FileGrid({
 }) {
   const { i18n } = useTranslation("rooms");
   return (
-    <div className="grid grid-cols-[repeat(auto-fill,minmax(180px,1fr))] gap-3">
+    <div className="m-gridf">
       {documents.map((doc) => (
-        <button
-          key={doc.path}
-          type="button"
-          onClick={() => onOpen(doc.path)}
-          className="card flex w-full min-w-0 flex-col overflow-hidden text-left transition-colors hover:bg-hover"
-        >
+        <button key={doc.path} type="button" onClick={() => onOpen(doc.path)}>
           <Vignette scope={scope} doc={doc} />
-          <span className="flex min-w-0 flex-col gap-1 p-2.5">
-            <span className="truncate text-sm font-medium">{titleOf(doc)}</span>
-            <span className="t3 truncate text-xs">
-              {fileLine(doc, i18n.language)}
-            </span>
-            <StageChip
+          <span className="m-tt">
+            {titleOf(doc)}
+            <small>
+              {[doc.type, documentDate(doc.date, i18n.language)]
+                .filter(Boolean)
+                .join(", ") || fileLine(doc)}
+            </small>
+            <StageMark
               stage={doc.stage}
               position={doc.position}
               waiting={doc.status === "waiting"}

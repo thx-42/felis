@@ -1,4 +1,4 @@
-import { type ReactNode, useId } from "react";
+import { type ReactNode, useEffect, useId, useRef } from "react";
 import { cn } from "../lib/cn.ts";
 import { Icon } from "./icon.tsx";
 
@@ -14,8 +14,17 @@ type ChoiceProps<T extends string> = {
 
 /** The parts of one page, side by side. */
 export function Tabs<T extends string>(props: ChoiceProps<T>) {
+  const list = useRef<HTMLDivElement>(null);
+  // Many tabs scroll sideways: the open one stays in sight.
+  // biome-ignore lint/correctness/useExhaustiveDependencies: when it changes.
+  useEffect(() => {
+    list.current
+      ?.querySelector('[aria-selected="true"]')
+      ?.scrollIntoView({ block: "nearest", inline: "center" });
+  }, [props.value]);
   return (
     <div
+      ref={list}
       className={cn("m-tabs", props.className)}
       role="tablist"
       aria-label={props.label}

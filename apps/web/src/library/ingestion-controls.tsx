@@ -6,6 +6,7 @@ import {
 } from "@felis/shared";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { useTranslation } from "react-i18next";
+import { Row } from "../kit/row.tsx";
 import { api } from "../lib/api.ts";
 import { errorText } from "../settings/errors.ts";
 import { Button } from "../ui/button.tsx";
@@ -49,34 +50,40 @@ export function IngestionControls({
   const { mode, waiting, canChange } = state.data;
   const failure = state.error ?? setMode.error ?? run.error;
   return (
-    <div className="flex flex-wrap items-center gap-2">
-      {failure ? (
-        <p role="alert" className="text-xs text-danger">
-          {errorText(failure)}
-        </p>
-      ) : null}
+    <>
+      {failure ? <p role="alert">{errorText(failure)}</p> : null}
       {waiting > 0 ? (
-        <Button
-          variant="secondary"
-          disabled={run.isPending}
-          onClick={() => run.mutate()}
-        >
-          {t("library.files.ingestion.run", { count: waiting })}
-        </Button>
+        <div className="m-pan m-flx">
+          <span className="m-gr">
+            {t("library.files.ingestion.waiting", { count: waiting })}
+          </span>
+          <Button
+            variant="secondary"
+            disabled={run.isPending}
+            onClick={() => run.mutate()}
+          >
+            {t("library.files.ingestion.run")}
+          </Button>
+        </div>
       ) : null}
       {canChange ? (
-        <Select
-          className="w-44"
-          label={t("library.files.ingestion.label")}
-          value={mode}
-          options={ingestionModes.map((id) => ({
-            id,
-            label: t(`library.files.ingestion.${id}`),
-          }))}
-          disabled={setMode.isPending}
-          onChange={(id) => setMode.mutate(ingestionModeSchema.parse(id))}
+        <Row
+          title={t("library.files.ingestion.label")}
+          aside={
+            <Select
+              className="w-44"
+              label={t("library.files.ingestion.label")}
+              value={mode}
+              options={ingestionModes.map((id) => ({
+                id,
+                label: t(`library.files.ingestion.${id}`),
+              }))}
+              disabled={setMode.isPending}
+              onChange={(id) => setMode.mutate(ingestionModeSchema.parse(id))}
+            />
+          }
         />
       ) : null}
-    </div>
+    </>
   );
 }
