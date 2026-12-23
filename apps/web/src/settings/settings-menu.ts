@@ -20,6 +20,7 @@ export type MenuKey =
   | "gateway"
   | "sensors"
   | "mcp"
+  | "code"
   | "machines"
   | "profile"
   | "security"
@@ -61,6 +62,7 @@ const icons: Record<MenuKey, IconName> = {
   gateway: "msg",
   sensors: "cal",
   mcp: "all",
+  code: "code",
   machines: "screen",
   profile: "ppl",
   security: "lock",
@@ -98,6 +100,13 @@ function models(context: MenuContext, tab: ProviderTab) {
     : undefined;
 }
 
+/** The code settings of a workspace, for those who may change its AI settings. */
+function codeSpace(context: MenuContext): MenuTarget | undefined {
+  return !context.own && context.sections.includes("code")
+    ? { kind: "space", section: "code" }
+    : undefined;
+}
+
 /** The machines' page: the first of its parts the reader may open. */
 function machines(context: MenuContext): MenuTarget | undefined {
   if (context.isAdmin) return { kind: "own", section: "machines" };
@@ -131,6 +140,7 @@ export function menuEntries(context: MenuContext): MenuEntry[] {
     ["gateway", "linked", shared(context, "gateway")],
     ["sensors", "linked", shared(context, "sensors")],
     ["mcp", "linked", shared(context, "mcp")],
+    ["code", "linked", codeSpace(context)],
     ["machines", "linked", machines(context)],
     ...you.map((key): Draft => [key, "you", { kind: "own", section: key }]),
     ...ofSpace.map(

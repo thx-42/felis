@@ -19,7 +19,8 @@
     "sensors": "メールとカレンダー",
     "resources": "リソース",
     "activity": "記録",
-    "intake": "ファイルの取り込み"
+    "intake": "ファイルの取り込み",
+    "code": "コード"
   },
   "general": {
     "face": "写真と色",

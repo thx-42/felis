@@ -28,6 +28,7 @@ import { usageReport } from "../providers/usage-report.ts";
 import { readRoleBook } from "../roles/role-book.ts";
 import { requireRight } from "../roles/role-guard.ts";
 import { forgetFull } from "../runs/relay.ts";
+import { codeSettingsRoutes } from "./code-settings.ts";
 import { requireMember, type SessionEnv } from "./session.ts";
 import { jsonBody } from "./validate.ts";
 
@@ -156,5 +157,6 @@ export function limitRoutes(db: Database, pricing: Pricing) {
         setProviderLimits(db, row.id, context.req.valid("json"));
         return context.json(usageList(db, workspaceId, true));
       },
-    );
+    )
+    .route("/", codeSettingsRoutes(db));
 }

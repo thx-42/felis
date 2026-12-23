@@ -19,7 +19,8 @@
     "sensors": "E-Mails und Kalender",
     "resources": "Ressourcen",
     "activity": "Protokoll",
-    "intake": "Eingehende Dateien"
+    "intake": "Eingehende Dateien",
+    "code": "Code"
   },
   "general": {
     "face": "Foto und Farbe",

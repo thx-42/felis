@@ -879,6 +879,10 @@
     "interfaces": {
       "name": "Agent interfaces",
       "words": "style components rules pages house style design"
+    },
+    "code": {
+      "name": "Code",
+      "words": "agents models claude codex account branch prefix merge mode shortcuts git"
     }
   },
   "menuGroups": {
@@ -943,5 +947,63 @@
     "subAgents": "Sub-agents at once",
     "loops": "Cut a loop that repeats",
     "loopsHint": "An agent that keeps redoing the same action is stopped."
+  },
+  "code": {
+    "tabs": {
+      "label": "Code settings",
+      "tools": "Tools",
+      "git": "Git",
+      "shortcuts": "Shortcuts"
+    },
+    "tools": {
+      "agents": "Workspace agents",
+      "noAgents": "No agent in this workspace.",
+      "loading": "Loading…",
+      "ready": "Ready",
+      "agentsFailed": "Agents could not be read: reload the page.",
+      "harnesses": "Tools and connected accounts",
+      "harnessHint": "Connect your {{name}} account in AI providers so it can answer in code.",
+      "linked": "Connected",
+      "unlinked": "Not connected",
+      "account": "Connected account",
+      "providersFailed": "Accounts could not be read: reload the page.",
+      "start": "Starting a conversation",
+      "checking": "Checking…"
+    },
+    "fields": {
+      "mode": "Starting mode",
+      "modeHint": "What a new conversation may do without asking you.",
+      "modeAuto": "Automatic, by computer",
+      "responder": "Starting responder",
+      "responderHint": "Who answers in a new conversation.",
+      "responderAgent": "The conversation’s agent",
+      "responderModel": "Model",
+      "newBranch": "New conversation",
+      "newBranchHint": "Where a new conversation works.",
+      "newBranchOwn": "Its own branch",
+      "newBranchCurrent": "The current branch",
+      "prefix": "Branch prefix",
+      "prefixHint": "The start of every new branch name. Default: session/",
+      "prefixInvalid": "This prefix is not valid: avoid spaces, “..” and characters Git forbids.",
+      "dropBranch": "Delete the branch after merging",
+      "dropBranchHint": "Pre-checks this choice when you merge a conversation."
+    },
+    "git": {
+      "branches": "Branches"
+    },
+    "shortcuts": {
+      "title": "Shortcuts",
+      "search": "Search everything",
+      "searchHint": "Opens search anywhere in Felis.",
+      "changes": "Changes",
+      "changesHint": "Opens changes in the code studio, on a computer.",
+      "terminal": "Terminal",
+      "terminalHint": "Opens the terminal in the code studio, on a computer.",
+      "authorize": "Allow",
+      "authorizeHint": "Allows the approval request that is waiting.",
+      "escape": "Close or skip",
+      "escapeHint": "Skips a waiting question or closes a card.",
+      "escapeKey": "Esc"
+    }
   }
 }

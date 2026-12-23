@@ -7,6 +7,8 @@ export const workspaceSections = [
   { id: "members", right: "roles" },
   { id: "roles", right: "roles" },
   { id: "providers", right: "workspace" },
+  // What a conversation of code starts with, and the shortcuts that work.
+  { id: "code", right: "workspace" },
   { id: "computers", right: "workspace" },
   // Every member may choose where agents notify them, link their account and
   // add a personal WhatsApp Agent.

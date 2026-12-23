@@ -2,6 +2,7 @@ import type { ProjectSession } from "@felis/shared";
 import { useState } from "react";
 import { useTranslation } from "react-i18next";
 import { FormDialog } from "../app-views/form-dialog.tsx";
+import { useCodeSettings } from "../settings/code-queries.ts";
 import { errorText } from "../settings/errors.ts";
 import {
   useCommitSession,
@@ -51,6 +52,13 @@ function CommitDialog({
   );
 }
 
+/** The merge dialog's checkbox starts from the space's code settings. */
+function useDropBranch(workspaceId: string) {
+  const saved = useCodeSettings(workspaceId).data?.settings.dropBranchOnMerge;
+  const [chosen, setChosen] = useState<boolean | undefined>(undefined);
+  return [chosen ?? saved ?? true, setChosen] as const;
+}
+
 function MergeDialog({
   workspaceId,
   session,
@@ -59,7 +67,7 @@ function MergeDialog({
   const { t } = useTranslation("projects");
   const review = useMergeReview(workspaceId, session, true);
   const merge = useMergeSession(workspaceId, session);
-  const [drop, setDrop] = useState(true);
+  const [drop, setDrop] = useDropBranch(workspaceId);
   const found = review.data;
   const conflicts = found?.conflicts ?? [];
   const uncommitted = found?.uncommitted ?? [];

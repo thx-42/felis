@@ -3,6 +3,7 @@ import { useNavigate, useSearch } from "@tanstack/react-router";
 import type { ReactNode } from "react";
 import { useTranslation } from "react-i18next";
 import { useMe } from "../onboarding/queries.ts";
+import { CodePage } from "../settings/code-page.tsx";
 import { ComputersPage } from "../settings/computers-page.tsx";
 import { GatewayPage } from "../settings/gateway/gateway-page.tsx";
 import { McpPage } from "../settings/mcp/mcp-page.tsx";
@@ -30,6 +31,7 @@ type PageProps = {
 const framed: Partial<
   Record<WorkspaceSection, (props: PageProps) => ReactNode>
 > = {
+  code: CodePage,
   members: MembersPage,
   computers: ComputersPage,
   gateway: GatewayPage,

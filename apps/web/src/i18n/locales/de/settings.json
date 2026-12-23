@@ -879,6 +879,10 @@
     "interfaces": {
       "name": "Oberflächen der Agenten",
       "words": "Stil Komponenten Regeln Seiten Design"
+    },
+    "code": {
+      "name": "Code",
+      "words": "Agenten Modelle Claude Codex Konto Branch Präfix zusammenführen Modus Tastenkürzel Git"
     }
   },
   "menuGroups": {
@@ -943,5 +947,63 @@
     "subAgents": "Unteragenten gleichzeitig",
     "loops": "Endlosschleifen abbrechen",
     "loopsHint": "Ein Agent, der dieselbe Aktion endlos wiederholt, wird angehalten."
+  },
+  "code": {
+    "tabs": {
+      "label": "Code-Einstellungen",
+      "tools": "Werkzeuge",
+      "git": "Git",
+      "shortcuts": "Tastenkürzel"
+    },
+    "tools": {
+      "agents": "Agenten des Bereichs",
+      "noAgents": "Kein Agent in diesem Bereich.",
+      "loading": "Wird geladen…",
+      "ready": "Bereit",
+      "agentsFailed": "Agenten konnten nicht gelesen werden: lade die Seite neu.",
+      "harnesses": "Werkzeuge und verbundene Konten",
+      "harnessHint": "Verbinde dein {{name}}-Konto unter KI-Anbieter, damit es im Code antworten kann.",
+      "linked": "Verbunden",
+      "unlinked": "Nicht verbunden",
+      "account": "Verbundenes Konto",
+      "providersFailed": "Konten konnten nicht gelesen werden: lade die Seite neu.",
+      "start": "Start einer Unterhaltung",
+      "checking": "Wird geprüft…"
+    },
+    "fields": {
+      "mode": "Startmodus",
+      "modeHint": "Was eine neue Unterhaltung ohne Rückfrage darf.",
+      "modeAuto": "Automatisch, je nach Computer",
+      "responder": "Start-Antwortender",
+      "responderHint": "Wer in einer neuen Unterhaltung antwortet.",
+      "responderAgent": "Der Agent der Unterhaltung",
+      "responderModel": "Modell",
+      "newBranch": "Neue Unterhaltung",
+      "newBranchHint": "Wo eine neue Unterhaltung arbeitet.",
+      "newBranchOwn": "Eigener Branch",
+      "newBranchCurrent": "Der aktuelle Branch",
+      "prefix": "Branch-Präfix",
+      "prefixHint": "Der Anfang jedes neuen Branch-Namens. Standard: session/",
+      "prefixInvalid": "Dieses Präfix ist ungültig: vermeide Leerzeichen, „..“ und von Git verbotene Zeichen.",
+      "dropBranch": "Branch nach dem Zusammenführen löschen",
+      "dropBranchHint": "Setzt diese Wahl beim Zusammenführen einer Unterhaltung vorab."
+    },
+    "git": {
+      "branches": "Branches"
+    },
+    "shortcuts": {
+      "title": "Tastenkürzel",
+      "search": "Alles durchsuchen",
+      "searchHint": "Öffnet die Suche überall in Felis.",
+      "changes": "Änderungen",
+      "changesHint": "Öffnet die Änderungen im Code-Studio am Computer.",
+      "terminal": "Terminal",
+      "terminalHint": "Öffnet das Terminal im Code-Studio am Computer.",
+      "authorize": "Erlauben",
+      "authorizeHint": "Erlaubt die wartende Freigabeanfrage.",
+      "escape": "Schließen oder überspringen",
+      "escapeHint": "Überspringt eine wartende Frage oder schließt eine Karte.",
+      "escapeKey": "Esc"
+    }
   }
 }

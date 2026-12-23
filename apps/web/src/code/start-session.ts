@@ -5,7 +5,7 @@ import {
   type SessionResponder,
 } from "@felis/shared";
 import { useMutation } from "@tanstack/react-query";
-import { useRef, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { stillHere } from "../app-views/present.ts";
 import { useSidebar } from "../app-views/queries.ts";
 import { sendFile } from "../chat/uploads.ts";
@@ -15,8 +15,14 @@ import {
   useProjectLead,
 } from "../projects/agent-queries.ts";
 import { useStartProject } from "../projects/queries.ts";
+import { useCodeSettings } from "../settings/code-queries.ts";
 import type { BranchChoice } from "./draft-box.tsx";
-import { agentDraft, responderOf } from "./responder-picker.tsx";
+import {
+  agentDraft,
+  draftOf,
+  type ResponderDraft,
+  responderOf,
+} from "./responder-picker.tsx";
 import { useCreateSession } from "./sessions-queries.ts";
 
 const savedDrafts = new Map<string, string>();
@@ -65,7 +71,7 @@ export function useEditors(workspaceId: string, projectId: string) {
 export type Draft = {
   text: string;
   agentMemberId: string;
-  ownBranch: boolean;
+  ownBranch?: boolean;
   branch?: string;
   responder?: SessionResponder;
   files: File[];
@@ -117,10 +123,35 @@ export function useStartSession(workspaceId: string, projectId: string) {
 }
 
 /** What is picked around the message: where, with what, and who answers. */
-export function useChoices() {
-  const [branch, setBranch] = useState<BranchChoice>({ kind: "new" });
+export function useChoices(workspaceId: string) {
+  const code = useCodeSettings(workspaceId).data?.settings;
+  const [branch, setBranchState] = useState<BranchChoice>({ kind: "new" });
   const [files, setFiles] = useState<File[]>([]);
-  const [who, setWho] = useState(agentDraft);
+  const [who, setWhoState] = useState(agentDraft);
+  const touched = useRef({ branch: false, who: false });
+  const applied = useRef(false);
+  useEffect(() => {
+    if (code === undefined || applied.current) return;
+    applied.current = true;
+    if (!touched.current.branch)
+      setBranchState(
+        code.newSessionBranch === "current"
+          ? { kind: "current" }
+          : { kind: "new" },
+      );
+    if (!touched.current.who)
+      setWhoState(draftOf(code.defaultResponder ?? { kind: "agent" }));
+  }, [code]);
+  const setBranch = (next: BranchChoice) => {
+    touched.current.branch = true;
+    setBranchState(next);
+  };
+  const setWho = (next: ResponderDraft) => {
+    touched.current.who = true;
+    setWhoState(next);
+  };
+  const responder = responderOf(who);
+  const known = code !== undefined;
   return {
     branch,
     setBranch,
@@ -128,7 +159,11 @@ export function useChoices() {
     setFiles,
     who,
     setWho,
-    responder: responderOf(who),
+    responder,
+    ownBranch:
+      touched.current.branch || known ? branch.kind !== "current" : undefined,
+    // Untouched, the server applies the space's own choice.
+    responderToSend: touched.current.who ? responder : undefined,
   };
 }
 
@@ -136,18 +171,21 @@ export function buildStartBody(input: {
   text: string;
   agentMemberId: string;
   branch: BranchChoice;
+  ownBranch?: boolean | undefined;
   files: File[];
   cardId: string | undefined;
   responder: SessionResponder | undefined;
 }) {
+  const ownBranch =
+    input.ownBranch ?? (input.branch.kind === "existing" ? true : undefined);
   return {
     text: input.text.trim(),
     agentMemberId: input.agentMemberId,
-    ownBranch: input.branch.kind !== "current",
+    ...(ownBranch === undefined ? {} : { ownBranch }),
     ...(input.branch.kind === "existing" && { branch: input.branch.name }),
     files: input.files,
     cardId: input.cardId,
-    ...(input.responder?.kind === "model" && { responder: input.responder }),
+    ...(input.responder !== undefined && { responder: input.responder }),
   };
 }
 

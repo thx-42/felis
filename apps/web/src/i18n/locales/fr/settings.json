@@ -885,6 +885,10 @@
     "interfaces": {
       "name": "Interfaces des agents",
       "words": "style composants règles pages charte design"
+    },
+    "code": {
+      "name": "Code",
+      "words": "agents modèles claude codex compte branche préfixe fusion mode raccourcis git"
     }
   },
   "menuGroups": {
@@ -949,5 +953,63 @@
     "subAgents": "Sous-agents en même temps",
     "loops": "Couper une boucle qui se répète",
     "loopsHint": "Un agent qui refait sans fin la même action est arrêté."
+  },
+  "code": {
+    "tabs": {
+      "label": "Réglages du code",
+      "tools": "Outils",
+      "git": "Git",
+      "shortcuts": "Raccourcis"
+    },
+    "tools": {
+      "agents": "Agents de l’espace",
+      "noAgents": "Aucun agent dans cet espace.",
+      "loading": "Chargement…",
+      "ready": "Prêt",
+      "agentsFailed": "Les agents n’ont pas pu être lus : recharge la page.",
+      "harnesses": "Outils et comptes connectés",
+      "harnessHint": "Relie ton compte {{name}} dans Fournisseurs d’IA pour qu’il réponde dans le code.",
+      "linked": "Relié",
+      "unlinked": "Non relié",
+      "account": "Compte connecté",
+      "providersFailed": "Les comptes n’ont pas pu être lus : recharge la page.",
+      "start": "Démarrage d’une conversation",
+      "checking": "Vérification…"
+    },
+    "fields": {
+      "mode": "Mode de départ",
+      "modeHint": "Ce que la nouvelle conversation peut faire sans te demander.",
+      "modeAuto": "Automatique, selon la machine",
+      "responder": "Répondant de départ",
+      "responderHint": "Qui répond dans une nouvelle conversation.",
+      "responderAgent": "L’agent de la conversation",
+      "responderModel": "Modèle",
+      "newBranch": "Nouvelle conversation",
+      "newBranchHint": "Où travaille une nouvelle conversation.",
+      "newBranchOwn": "Sa propre branche",
+      "newBranchCurrent": "La branche courante",
+      "prefix": "Préfixe des branches",
+      "prefixHint": "Le début du nom de chaque branche créée. Par défaut : session/",
+      "prefixInvalid": "Ce préfixe n’est pas valide : évite les espaces, « .. » et les caractères interdits par Git.",
+      "dropBranch": "Supprimer la branche après fusion",
+      "dropBranchHint": "Pré-coche ce choix quand tu fusionnes une conversation."
+    },
+    "git": {
+      "branches": "Branches"
+    },
+    "shortcuts": {
+      "title": "Raccourcis",
+      "search": "Tout chercher",
+      "searchHint": "Ouvre la recherche partout dans Felis.",
+      "changes": "Changements",
+      "changesHint": "Ouvre les changements dans l’atelier de code, sur ordinateur.",
+      "terminal": "Terminal",
+      "terminalHint": "Ouvre le terminal dans l’atelier de code, sur ordinateur.",
+      "authorize": "Autoriser",
+      "authorizeHint": "Autorise la demande d’accord qui attend.",
+      "escape": "Fermer ou passer",
+      "escapeHint": "Passe une question en attente ou ferme une fiche.",
+      "escapeKey": "Échap"
+    }
   }
 }

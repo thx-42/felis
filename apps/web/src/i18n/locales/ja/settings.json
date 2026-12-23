@@ -876,6 +876,10 @@
     "interfaces": {
       "name": "エージェントの画面",
       "words": "スタイル 部品 決まり ページ デザイン"
+    },
+    "code": {
+      "name": "コード",
+      "words": "エージェント モデル Claude Codex アカウント ブランチ 接頭辞 マージ モード ショートカット git"
     }
   },
   "menuGroups": {
@@ -940,5 +944,63 @@
     "subAgents": "同時に動くサブエージェント",
     "loops": "繰り返しのループを止める",
     "loopsHint": "同じ操作を延々と繰り返すエージェントを停止します。"
+  },
+  "code": {
+    "tabs": {
+      "label": "コード設定",
+      "tools": "ツール",
+      "git": "Git",
+      "shortcuts": "ショートカット"
+    },
+    "tools": {
+      "agents": "スペースのエージェント",
+      "noAgents": "このスペースにエージェントはいません。",
+      "loading": "読み込み中…",
+      "ready": "準備完了",
+      "agentsFailed": "エージェントを読み込めませんでした。ページを再読み込みしてください。",
+      "harnesses": "ツールと接続済みアカウント",
+      "harnessHint": "AI プロバイダーで {{name}} アカウントを接続すると、コードで応答できます。",
+      "linked": "接続済み",
+      "unlinked": "未接続",
+      "account": "接続済みアカウント",
+      "providersFailed": "アカウントを読み込めませんでした。ページを再読み込みしてください。",
+      "start": "会話の開始",
+      "checking": "確認中…"
+    },
+    "fields": {
+      "mode": "開始モード",
+      "modeHint": "新しい会話が確認なしでできること。",
+      "modeAuto": "自動（コンピューターに応じて）",
+      "responder": "開始時の応答者",
+      "responderHint": "新しい会話で応答する人。",
+      "responderAgent": "会話のエージェント",
+      "responderModel": "モデル",
+      "newBranch": "新しい会話",
+      "newBranchHint": "新しい会話が作業する場所。",
+      "newBranchOwn": "専用のブランチ",
+      "newBranchCurrent": "現在のブランチ",
+      "prefix": "ブランチ接頭辞",
+      "prefixHint": "新しいブランチ名の先頭。既定: session/",
+      "prefixInvalid": "この接頭辞は無効です。空白、「..」、Git が禁止する文字を避けてください。",
+      "dropBranch": "マージ後にブランチを削除",
+      "dropBranchHint": "会話をマージするとき、この選択を先にチェックします。"
+    },
+    "git": {
+      "branches": "ブランチ"
+    },
+    "shortcuts": {
+      "title": "ショートカット",
+      "search": "すべて検索",
+      "searchHint": "Felis のどこからでも検索を開きます。",
+      "changes": "変更",
+      "changesHint": "コンピューターのコードスタジオで変更を開きます。",
+      "terminal": "ターミナル",
+      "terminalHint": "コンピューターのコードスタジオでターミナルを開きます。",
+      "authorize": "許可",
+      "authorizeHint": "待機中の承認リクエストを許可します。",
+      "escape": "閉じる・スキップ",
+      "escapeHint": "待機中の質問をスキップするか、カードを閉じます。",
+      "escapeKey": "Esc"
+    }
   }
 }

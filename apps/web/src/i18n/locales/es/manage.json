@@ -19,7 +19,8 @@
     "sensors": "Correos y agendas",
     "resources": "Recursos",
     "activity": "Registro",
-    "intake": "Entrada de archivos"
+    "intake": "Entrada de archivos",
+    "code": "Código"
   },
   "general": {
     "face": "Foto y color",

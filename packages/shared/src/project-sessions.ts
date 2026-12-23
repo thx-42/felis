@@ -54,7 +54,8 @@ export const projectSessionSchema = z.object({
 /** Creating a session: the agent, where it works, its first words. */
 export const createProjectSessionSchema = z.strictObject({
   agentMemberId: z.string().min(1),
-  ownBranch: z.boolean().default(true),
+  /** Absent: the space's code settings decide; own branch when not set there. */
+  ownBranch: z.boolean().optional(),
   /** An existing branch to work on, in a worktree of its own; absent: a new one (D-224). */
   branch: z.string().min(1).max(200).optional(),
   title: z.string().trim().min(1).max(120),

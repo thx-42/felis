@@ -19,7 +19,8 @@
     "sensors": "邮件与日历",
     "resources": "资源",
     "activity": "日志",
-    "intake": "文件来源"
+    "intake": "文件来源",
+    "code": "代码"
   },
   "general": {
     "face": "照片和颜色",

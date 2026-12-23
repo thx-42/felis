@@ -127,8 +127,8 @@ export function QuickStart({
     project.id,
   );
   const { typed, setTyped, clear } = useSavedDraft(`${project.id}:quick`);
-  const { branch, setBranch, files, setFiles, who, setWho, responder } =
-    useChoices();
+  const { branch, setBranch, files, setFiles, who, setWho, ...choice } =
+    useChoices(workspaceId);
   const { busy, failure, submit } = useStartWithPower(
     workspaceId,
     project,
@@ -137,7 +137,7 @@ export function QuickStart({
   const race = useStartRace(workspaceId, project, onCreated);
   const text = typed ?? "";
   const onRace = useRaceSubmit(race, { text, files, agentMemberId, clear });
-  const ready = readyToStart(agentMemberId, responder, text);
+  const ready = readyToStart(agentMemberId, choice.responder, text);
   const send = () => {
     if (!ready || agentMemberId === undefined) return;
     submit(
@@ -145,9 +145,10 @@ export function QuickStart({
         text,
         agentMemberId,
         branch,
+        ownBranch: choice.ownBranch,
         files,
         cardId: undefined,
-        responder,
+        responder: choice.responderToSend,
       }),
       clear,
     );

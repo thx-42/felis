@@ -49,8 +49,8 @@ function useNewSessionForm(input: {
   const { typed, setTyped, clear } = useSavedDraft(
     `${project.id}:${cardId ?? starter ?? ""}`,
   );
-  const { branch, setBranch, files, setFiles, who, setWho, responder } =
-    useChoices();
+  const { branch, setBranch, files, setFiles, who, setWho, ...choice } =
+    useChoices(workspaceId);
   const { busy, failure, submit } = useStartWithPower(
     workspaceId,
     project,
@@ -66,11 +66,19 @@ function useNewSessionForm(input: {
     clear,
     cardId,
   });
-  const ready = readyToStart(agentMemberId, responder, text);
+  const ready = readyToStart(agentMemberId, choice.responder, text);
   const send = () => {
     if (!ready || agentMemberId === undefined) return;
     submit(
-      buildStartBody({ text, agentMemberId, branch, files, cardId, responder }),
+      buildStartBody({
+        text,
+        agentMemberId,
+        branch,
+        ownBranch: choice.ownBranch,
+        files,
+        cardId,
+        responder: choice.responderToSend,
+      }),
       clear,
     );
   };

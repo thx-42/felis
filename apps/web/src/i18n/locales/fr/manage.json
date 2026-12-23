@@ -19,7 +19,8 @@
     "sensors": "E-mails et agendas",
     "resources": "Ressources",
     "activity": "Journal",
-    "intake": "Entrées de fichiers"
+    "intake": "Entrées de fichiers",
+    "code": "Code"
   },
   "general": {
     "face": "Photo et couleur",
