@@ -170,6 +170,7 @@
     "roleNoted": "已记录你的回答。"
   },
   "conversation": {
+    "read": "已读",
     "readOnly": "你可以阅读此房间，但不能在其中发言。",
     "actionFailed": "操作失败。请检查网络连接后重试。",
     "responder": "{{name}} 会在这里回复你",

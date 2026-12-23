@@ -172,6 +172,7 @@
     "roleNoted": "Ta réponse est notée."
   },
   "conversation": {
+    "read": "Lu",
     "readOnly": "Tu peux lire ce salon, pas y écrire.",
     "actionFailed": "L’action a échoué. Vérifie ta connexion puis réessaie.",
     "responder": "{{name}} te répond ici",

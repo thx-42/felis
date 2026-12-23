@@ -1,5 +1,6 @@
 {
   "errors": {
+    "turnsUsed": "{{count}} turns are already used: choose at least that many.",
     "notFound": "This goal no longer exists: open the one you want from the Goals page.",
     "noAgent": "This agent is no longer available: hand the goal to another one.",
     "noChief": "This group has no chief: pick one in the org chart, or hand the goal to an agent.",
@@ -30,6 +31,7 @@
     "asks": "@{{handle}} needs you for a goal"
   },
   "model": {
+    "changedByHuman": "I changed the goal: read it again, with its criteria, before going on.",
     "card": "Proposed goal (id {{id}}): “{{title}}”\n{{objective}}\nReached when:\n{{criteria}}\nThe agent it is proposed to answers with `answer_goal`. `read_goal` says where it stands.",
     "requestNote": "(The human is asking you for a goal: work you carry through to the end, over several turns, without them prompting you again. Do nothing now. Call `set_goal` with a clear objective and two to five checkable criteria. If it takes teamwork and you lead a group, hand it to that group. If a piece of information is missing without which the criteria make no sense, ask for it first.)",
     "part": "- {{title}} (id {{id}}): {{owner}}, {{status}}",

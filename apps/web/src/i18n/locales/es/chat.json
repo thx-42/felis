@@ -172,6 +172,7 @@
     "roleNoted": "Tu respuesta está anotada."
   },
   "conversation": {
+    "read": "Leído",
     "readOnly": "Puedes leer esta sala, pero no escribir en ella.",
     "actionFailed": "La acción falló. Comprueba tu conexión e inténtalo de nuevo.",
     "responder": "{{name}} te responde aquí",

@@ -123,7 +123,6 @@ function DesktopBody({
   grid: boolean;
   inbox: ReturnType<typeof createComposerInbox>;
 }) {
-  const { t } = useTranslation("projects");
   const project = target.project;
   const session = sessionOf(target);
   if (target.view === "overview") {

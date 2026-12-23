@@ -170,6 +170,7 @@
     "roleNoted": "回答を記録しました。"
   },
   "conversation": {
+    "read": "既読",
     "readOnly": "このルームは読めますが、書き込めません。",
     "actionFailed": "アクションに失敗しました。接続を確認して、もう一度お試しください。",
     "responder": "{{name}} がここで返信します",

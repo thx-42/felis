@@ -1,5 +1,6 @@
 {
   "errors": {
+    "turnsUsed": "Es wurden bereits {{count}} Runden verbraucht: Wähle mindestens so viele.",
     "notFound": "Dieses Goal gibt es nicht mehr: Öffne das gewünschte auf der Seite Goals.",
     "noAgent": "Dieser Agent ist nicht mehr verfügbar: Übergib das Goal einem anderen.",
     "noChief": "Diese Gruppe hat keinen Chef: Wähle im Organigramm einen, oder übergib das Goal einem Agenten.",
@@ -30,6 +31,7 @@
     "asks": "@{{handle}} braucht dich für ein Goal"
   },
   "model": {
+    "changedByHuman": "Ich habe das Ziel geändert: Lies es mit seinen Kriterien noch einmal, bevor du weitermachst.",
     "card": "Vorgeschlagenes Goal (ID {{id}}): „{{title}}“\n{{objective}}\nErreicht, wenn:\n{{criteria}}\nDer Agent, dem es vorgeschlagen wird, antwortet mit `answer_goal`. `read_goal` sagt, wo es steht.",
     "requestNote": "(Die Person bittet dich um ein Goal: eine Arbeit, die du bis zum Ende führst, über mehrere Turns, ohne dass sie dich erneut anstößt. Führe jetzt nichts aus. Rufe `set_goal` mit einem klaren Ziel und zwei bis fünf prüfbaren Kriterien auf. Wenn Teamarbeit nötig ist und du eine Gruppe leitest, übergib es dieser Gruppe. Fehlt eine Information, ohne die die Kriterien keinen Sinn ergeben, frag zuerst danach.)",
     "part": "- {{title}} (ID {{id}}): {{owner}}, {{status}}",

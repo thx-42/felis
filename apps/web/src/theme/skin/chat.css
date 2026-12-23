@@ -193,6 +193,13 @@
   .m-own .m-medit {
     align-self: flex-end;
   }
+  .m-read {
+    align-self: flex-end;
+    padding: 3px 4px 0;
+    font-family: var(--font-mono);
+    font-size: 12px;
+    color: var(--ink-2);
+  }
   .m-kept {
     font-size: 13px;
     color: var(--ok);

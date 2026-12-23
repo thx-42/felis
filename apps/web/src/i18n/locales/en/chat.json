@@ -170,6 +170,7 @@
     "roleNoted": "Your answer is recorded."
   },
   "conversation": {
+    "read": "Read",
     "readOnly": "You can read this room, not write in it.",
     "actionFailed": "The action failed. Check your connection and try again.",
     "responder": "{{name}} replies here",

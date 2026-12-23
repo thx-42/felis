@@ -46,14 +46,27 @@ export function successor(
   return to;
 }
 
-/** A human changes a goal before launching it. */
+/**
+ * A human changes a goal, launched or not. Under way it keeps who is in charge
+ * (that is handed over), what is already reached, and its team is told.
+ */
 export function changeGoal(
   db: Database,
   row: GoalRow,
   input: UpdateGoal,
-  userId: string,
+  { memberId: by, userId }: { memberId: string; userId: string },
 ): void {
-  if (row.status !== "approval") throw notNow();
+  const going = isLaunched(row) && !isClosed(row);
+  // While its result is checked, the judge reads the criteria as they were.
+  if (going ? row.status === "checking" : row.status !== "approval") {
+    throw notNow();
+  }
+  if (going && input.assignee) throw notNow();
+  if (going && (input.maxTurns ?? row.maxTurns) < row.turnsUsed) {
+    throw new AppError("INVALID_REQUEST", "goals:errors.turnsUsed", {
+      params: { count: row.turnsUsed },
+    });
+  }
   const inCharge =
     input.assignee && inChargeOf(db, row.workspaceId, input.assignee);
   if (inCharge && !mayAnswer(db, inCharge.memberId, userId)) {
@@ -69,6 +82,13 @@ export function changeGoal(
       ownerMemberId: inCharge?.memberId ?? row.ownerMemberId,
       groupId: inCharge ? inCharge.groupId : row.groupId,
     });
+    if (going) {
+      const text = translate(
+        workspaceLocale(db, row.workspaceId),
+        "goals:model.changedByHuman",
+      );
+      sayToTeam(db, row.id, { by, text, to: [row.ownerMemberId] });
+    }
   });
 }
 

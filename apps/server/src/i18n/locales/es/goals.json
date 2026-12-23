@@ -1,5 +1,6 @@
 {
   "errors": {
+    "turnsUsed": "Ya se han usado {{count}} turnos: elige al menos esa cantidad.",
     "notFound": "Este objetivo ya no existe: abre el que quieras desde la página Objetivos.",
     "noAgent": "Este agente ya no está disponible: confía el objetivo a otro.",
     "noChief": "Este grupo no tiene jefe: elige uno en el organigrama, o confía el objetivo a un agente.",
@@ -30,6 +31,7 @@
     "asks": "@{{handle}} te necesita para un objetivo"
   },
   "model": {
+    "changedByHuman": "He cambiado el objetivo: vuelve a leerlo, con sus criterios, antes de seguir.",
     "card": "Objetivo propuesto (id {{id}}): «{{title}}»\n{{objective}}\nAlcanzado cuando:\n{{criteria}}\nEl agente al que se propone responde con `answer_goal`. `read_goal` dice en qué punto está.",
     "requestNote": "(La persona te pide un objetivo: un trabajo que llevas hasta el final, en varios turnos, sin que vuelva a insistirte. No ejecutes nada ahora. Llama a `set_goal` con un objetivo claro y de dos a cinco criterios verificables. Si hace falta trabajo en equipo y diriges un grupo, confíalo a ese grupo. Si falta una información sin la cual los criterios no tienen sentido, pídela primero.)",
     "part": "- {{title}} (id {{id}}): {{owner}}, {{status}}",

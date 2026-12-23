@@ -1,5 +1,6 @@
 {
   "errors": {
+    "turnsUsed": "Déjà {{count}} tours utilisés : choisis au moins ce nombre.",
     "notFound": "Ce goal n’existe pas ou plus : ouvre celui que tu veux depuis la page Goals.",
     "noAgent": "Cet agent n’est plus disponible : confie le goal à un autre.",
     "noChief": "Ce groupe n’a pas de chef : choisis-en un dans l’organigramme, ou confie le goal à un agent.",
@@ -30,6 +31,7 @@
     "asks": "@{{handle}} a besoin de toi pour un goal"
   },
   "model": {
+    "changedByHuman": "J’ai modifié l’objectif : relis-le, avec ses critères, avant de continuer.",
     "card": "Goal proposé (id {{id}}) : « {{title}} »\n{{objective}}\nAtteint quand :\n{{criteria}}\nL’agent à qui il est proposé répond avec `answer_goal`. `read_goal` dit où il en est.",
     "requestNote": "(L’humain te demande un goal : un travail que tu mènes jusqu’au bout, en plusieurs tours, sans qu’il te relance. N’exécute rien maintenant. Appelle `set_goal` avec un objectif clair et deux à cinq critères vérifiables. S’il faut un travail d’équipe et que tu diriges un groupe, confie-le à ce groupe. S’il manque une information sans laquelle les critères n’ont pas de sens, demande-la d’abord.)",
     "part": "- {{title}} (id {{id}}) : {{owner}}, {{status}}",

@@ -140,7 +140,7 @@ function agreementRoutes(deps: Deps) {
     })
     .patch(one, jsonBody(updateGoalSchema), (context) => {
       const { row, viewer } = managed(deps, context);
-      changeGoal(db, row, context.req.valid("json"), viewer.userId);
+      changeGoal(db, row, context.req.valid("json"), viewer);
       return context.json(answer(deps, row, viewer));
     })
     .post(`${one}/launch`, jsonBody(launchGoalSchema), async (context) => {

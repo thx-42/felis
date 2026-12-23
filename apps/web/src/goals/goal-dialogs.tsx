@@ -7,9 +7,9 @@ import { GoalFields } from "./goal-fields.tsx";
 import { criterion, type GoalForm, goalBody } from "./goal-form.ts";
 import { assigneeOf, inChargeOf, useGoalPeople } from "./goal-people.tsx";
 import { useCreateGoal, useDraftGoal, useGoalAction } from "./goal-queries.ts";
-import { rootPart } from "./goal-state.ts";
+import { isGoing, rootPart } from "./goal-state.ts";
 
-/** Changes a goal before it is launched. */
+/** Changes a goal, launched or not; under way, another agent takes it over first. */
 export function EditGoalDialog({
   workspaceId,
   goal,
@@ -31,6 +31,19 @@ export function EditGoalDialog({
     inCharge: inChargeOf(goal),
   }));
   const body = goalBody(form);
+  const save = async () => {
+    if (body === undefined) return;
+    const { assignee, ...rest } = body;
+    const going = isGoing(part.status);
+    if (going && form.inCharge !== inChargeOf(goal)) {
+      await action.mutateAsync({
+        kind: "handOver",
+        body: { from: part.memberId, assignee },
+      });
+    }
+    await action.mutateAsync({ kind: "change", body: going ? rest : body });
+    onClose();
+  };
   return (
     <FormDialog
       single
@@ -38,9 +51,8 @@ export function EditGoalDialog({
       submitLabel={t("form.save")}
       canSubmit={body !== undefined}
       state={action}
-      onSubmit={() =>
-        body && action.mutate({ kind: "change", body }, { onSuccess: onClose })
-      }
+      // A refusal shows in the dialog, through the action's own state.
+      onSubmit={() => void save().catch(() => undefined)}
       onClose={onClose}
     >
       <GoalFields
@@ -50,6 +62,26 @@ export function EditGoalDialog({
         onChange={(patch) => setForm((now) => ({ ...now, ...patch }))}
       />
     </FormDialog>
+  );
+}
+
+/** Opens the same form as before the launch, from the page of a goal under way. */
+export function EditGoal(props: { workspaceId: string; goal: GoalDetail }) {
+  const { t } = useTranslation("goals");
+  const [open, setOpen] = useState(false);
+  return (
+    <>
+      <button
+        type="button"
+        className="m-bt w-full"
+        onClick={() => setOpen(true)}
+      >
+        {t("edit")}
+      </button>
+      {open ? (
+        <EditGoalDialog {...props} onClose={() => setOpen(false)} />
+      ) : null}
+    </>
   );
 }
 

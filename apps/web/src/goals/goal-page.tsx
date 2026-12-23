@@ -21,6 +21,7 @@ import {
   memberHue,
 } from "./goal-bits.tsx";
 import { GoalDeals } from "./goal-deals.tsx";
+import { EditGoal } from "./goal-dialogs.tsx";
 import { GoalResult } from "./goal-done.tsx";
 import { PauseButton } from "./goal-pan.tsx";
 import { useGoal, useGoalAction } from "./goal-queries.ts";
@@ -151,15 +152,24 @@ function Body(props: Props) {
 }
 
 /** What is done to a goal more rarely, out of the way. */
-function More({ title, action }: { title: string; action: Action }) {
+function More({
+  workspaceId,
+  goal,
+  action,
+}: {
+  workspaceId: string;
+  goal: GoalDetail;
+  action: Action;
+}) {
   const { t } = useTranslation("goals");
   const [open, setOpen] = useState(false);
   return (
     <>
       <IconButton name="gear" label={t("more")} onClick={() => setOpen(true)} />
       {open ? (
-        <Sheet title={title} onClose={() => setOpen(false)}>
+        <Sheet title={rootPart(goal).title} onClose={() => setOpen(false)}>
           <p className="mb-4 text-ink-2">{t("stopText")}</p>
+          <EditGoal workspaceId={workspaceId} goal={goal} />
           <StopGoal action={action} className="m-bt w-full" />
         </Sheet>
       ) : null}
@@ -167,7 +177,7 @@ function More({ title, action }: { title: string; action: Action }) {
   );
 }
 
-function Actions({ goal, action }: Props) {
+function Actions({ workspaceId, goal, action }: Props) {
   const desktop = useDesktop();
   const root = rootPart(goal);
   const held = goal.paused === "turns" || goal.paused === "error";
@@ -187,7 +197,9 @@ function Actions({ goal, action }: Props) {
           className="m-bt"
         />
       ) : null}
-      {steered ? <More title={root.title} action={action} /> : null}
+      {steered ? (
+        <More workspaceId={workspaceId} goal={goal} action={action} />
+      ) : null}
     </>
   );
 }

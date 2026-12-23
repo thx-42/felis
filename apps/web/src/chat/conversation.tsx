@@ -20,6 +20,7 @@ import {
   ThreadOrigin,
 } from "./message-list.tsx";
 import { usePinnedScroll } from "./pinned-scroll.ts";
+import { readWithoutReply } from "./read-mark.ts";
 import { useReplying } from "./reply.tsx";
 import { useCardActions, useStable } from "./stable-actions.ts";
 import { ThreadContexts } from "./thread-contexts.tsx";
@@ -109,6 +110,9 @@ function ThreadBody({
           onRetry={onRetry}
           cards={messageCards}
         />
+        {readWithoutReply(state) ? (
+          <p className="m-read">{t("conversation.read")}</p>
+        ) : null}
       </ThreadLook.Provider>
     );
   }

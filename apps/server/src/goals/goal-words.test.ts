@@ -11,7 +11,7 @@ import { hiddenThread } from "../proactive/hidden-thread.ts";
 import { speakerIn } from "../providers/account.ts";
 import { turnAsk } from "./goal-ask.ts";
 import { changeGoal, reopenGoal, tellGoal } from "./goal-human.ts";
-import { goalOf, patchGoal } from "./goal-rows.ts";
+import { criteriaOf, goalOf, markCriterion, patchGoal } from "./goal-rows.ts";
 import { aim, db, giveAway, start } from "./goal-scene.ts";
 import { insertGoal, sayToTeam } from "./goal-store.ts";
 import { goalThread } from "./goal-thread.ts";
@@ -69,10 +69,18 @@ test("a word to an agent whose part is over reaches the chief", async () => {
 });
 
 test("changed before its launch, it goes to whoever is chosen", async () => {
-  const { seats, userId, make, now } = await scene();
+  const { seats, human, userId, make, now } = await scene();
   const { id } = make();
   const assignee = { kind: "member" as const, memberId: seats.milo };
-  changeGoal(db(), now(id), { title: "Autre titre", assignee }, userId);
+  changeGoal(
+    db(),
+    now(id),
+    { title: "Autre titre", assignee },
+    {
+      memberId: human.id,
+      userId,
+    },
+  );
   expect(now(id)).toMatchObject({
     title: "Autre titre",
     ownerMemberId: seats.milo,
@@ -108,4 +116,30 @@ test("its turns run for whoever launched it, in threads of their own", async () 
   const input = { userId, humanMemberId: human.id, agentId };
   const { id } = hiddenThread(db(), { ...input, locale: "fr" });
   expect(id).not.toBe(own.id);
+});
+
+test("changed under way, it keeps what is reached and tells its team", async () => {
+  const { human, userId, seats, make, now } = await scene();
+  const viewer = { memberId: human.id, userId };
+  const { id } = make({ status: "active", criteria: ["Un", "Deux"] });
+  const [first] = criteriaOf(db(), id);
+  markCriterion(db(), first?.id ?? "", true, "fait");
+  patchGoal(db(), id, { turnsUsed: 5 });
+  changeGoal(db(), now(id), { criteria: ["Un", "Trois"] }, viewer);
+  expect(
+    criteriaOf(db(), id).map(({ text, met, note }) => ({ text, met, note })),
+  ).toEqual([
+    { text: "Un", met: true, note: "fait" },
+    { text: "Trois", met: false, note: null },
+  ]);
+  const { request } = splitWorkflowInput(turnAsk(db(), now(id)));
+  expect(request).toContain("J’ai modifié l’objectif");
+  const refused = (input: Parameters<typeof changeGoal>[2]) => () =>
+    changeGoal(db(), now(id), input, viewer);
+  expect(refused({ maxTurns: 4 })).toThrow(/5/);
+  expect(
+    refused({ assignee: { kind: "member", memberId: seats.milo } }),
+  ).toThrow();
+  patchGoal(db(), id, { status: "checking" });
+  expect(refused({ title: "Trop tard" })).toThrow();
 });
