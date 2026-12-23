@@ -2,6 +2,7 @@ import { z } from "@felis/shared";
 import {
   type AnyRoute,
   createRoute,
+  useNavigate,
   useParams,
   useSearch,
 } from "@tanstack/react-router";
@@ -9,10 +10,28 @@ import { ArtifactsPage } from "./artifacts-page.tsx";
 import { MakingPage } from "./making-page.tsx";
 import { PublicArtifactPage } from "./public-artifact-page.tsx";
 
+const artifactsSearchSchema = z.object({
+  artifact: z.string().optional().catch(undefined),
+});
+
 function ArtifactsRoute() {
   const { workspaceId } = useParams({ strict: false });
+  const { artifact } = useSearch({ strict: false });
+  const navigate = useNavigate();
   if (workspaceId === undefined) return null;
-  return <ArtifactsPage workspaceId={workspaceId} />;
+  return (
+    <ArtifactsPage
+      workspaceId={workspaceId}
+      artifact={artifact}
+      onCloseArtifact={() =>
+        void navigate({
+          to: "/w/$workspaceId/artifacts",
+          params: { workspaceId },
+          search: {},
+        })
+      }
+    />
+  );
 }
 
 /** `artifact`: the one shown, when its conversation made several. */
@@ -47,6 +66,7 @@ export function artifactsRoute<Parent extends AnyRoute>(parent: Parent) {
   return createRoute({
     getParentRoute: () => parent,
     path: "/w/$workspaceId/artifacts",
+    validateSearch: (search) => artifactsSearchSchema.parse(search),
     component: ArtifactsRoute,
   });
 }

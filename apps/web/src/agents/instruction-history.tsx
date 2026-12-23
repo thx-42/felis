@@ -76,13 +76,11 @@ export function InstructionHistory(props: {
   const [open, setOpen] = useState(false);
   return (
     <>
-      <Box>
-        <RowButton
-          title={t("instructions.versions")}
-          text={t("instructions.versionsHint")}
-          onClick={() => setOpen(true)}
-        />
-      </Box>
+      <RowButton
+        title={t("instructions.versions")}
+        text={t("instructions.versionsHint")}
+        onClick={() => setOpen(true)}
+      />
       {open ? (
         <Sheet
           title={t("instructions.versions")}

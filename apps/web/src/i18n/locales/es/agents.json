@@ -25,7 +25,10 @@
     "noVersions": "Ninguna versión anterior: las instrucciones no han cambiado.",
     "until": "Hasta el {{date}}",
     "restore": "Recuperar",
-    "label": "Su archivo .md: rol, personalidad, instrucciones"
+    "label": "Su archivo .md: rol, personalidad, instrucciones",
+    "help": "Ayuda",
+    "page": "Su página",
+    "pageHint": "Una página que dibuja y mantiene al día: su trabajo, sus cifras."
   },
   "effort": {
     "label": "Esfuerzo de razonamiento",
@@ -202,5 +205,33 @@
     "dnd": "No molestar",
     "note": "Mensaje",
     "notePlaceholder": "Ordeno las facturas"
+  },
+  "page": {
+    "title": "La página de {{name}}",
+    "back": "Volver",
+    "empty": "{{name}} aún no tiene página: pídele que la dibuje.",
+    "loadError": "No se pudo cargar esta página.",
+    "askChange": "Pedirle un cambio",
+    "askDraw": "Pedirle que la dibuje",
+    "ask": "Pedir",
+    "changeDraft": "Cambia tu página.",
+    "drawDraft": "Dibuja tu página: tu trabajo y tus cifras.",
+    "code": "Ver el código",
+    "codeHint": "HTML aislado, sin red.",
+    "open": "Abrir",
+    "visibleBy": "Visible para",
+    "private": "Mí",
+    "workspace": "El espacio",
+    "stats": {
+      "tasksDone_one": "tarea terminada este mes",
+      "tasksDone_many": "tareas terminadas este mes",
+      "tasksDone_other": "tareas terminadas este mes",
+      "tasksInProgress_one": "tarea en curso",
+      "tasksInProgress_many": "tareas en curso",
+      "tasksInProgress_other": "tareas en curso",
+      "answers_one": "respuesta dada este mes",
+      "answers_many": "respuestas dadas este mes",
+      "answers_other": "respuestas dadas este mes"
+    }
   }
 }

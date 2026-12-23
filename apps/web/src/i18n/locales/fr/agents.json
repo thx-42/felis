@@ -25,7 +25,10 @@
     "noVersions": "Aucune version précédente : les consignes n’ont pas changé.",
     "until": "Jusqu’au {{date}}",
     "restore": "Reprendre",
-    "label": "Son fichier .md : rôle, personnalité, consignes"
+    "label": "Son fichier .md : rôle, personnalité, consignes",
+    "help": "Aide",
+    "page": "Sa page",
+    "pageHint": "Une page qu’il dessine et tient à jour : son travail, ses chiffres."
   },
   "effort": {
     "label": "Effort de réflexion",
@@ -200,5 +203,33 @@
     "dnd": "Ne pas déranger",
     "note": "Message",
     "notePlaceholder": "Je classe les factures"
+  },
+  "page": {
+    "title": "La page de {{name}}",
+    "back": "Retour",
+    "empty": "{{name}} n’a pas encore de page : demande-lui de la dessiner.",
+    "loadError": "Cette page n’a pas pu être chargée.",
+    "askChange": "Lui demander un changement",
+    "askDraw": "Lui demander de la dessiner",
+    "ask": "Demander",
+    "changeDraft": "Change ta page.",
+    "drawDraft": "Dessine ta page : ton travail et tes chiffres.",
+    "code": "Voir le code",
+    "codeHint": "HTML isolé, sans réseau.",
+    "open": "Ouvrir",
+    "visibleBy": "Visible par",
+    "private": "Moi",
+    "workspace": "L’espace",
+    "stats": {
+      "tasksDone_one": "tâche terminée ce mois",
+      "tasksDone_many": "tâches terminées ce mois",
+      "tasksDone_other": "tâches terminées ce mois",
+      "tasksInProgress_one": "tâche en cours",
+      "tasksInProgress_many": "tâches en cours",
+      "tasksInProgress_other": "tâches en cours",
+      "answers_one": "réponse donnée ce mois",
+      "answers_many": "réponses données ce mois",
+      "answers_other": "réponses données ce mois"
+    }
   }
 }

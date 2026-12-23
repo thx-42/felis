@@ -7,7 +7,6 @@ import {
   updateAgentSchema,
 } from "@felis/shared";
 import { and, asc, eq, isNotNull, isNull, or, sql } from "drizzle-orm";
-import { Hono } from "hono";
 import { readAgentFile } from "../agents/agent-store.ts";
 import {
   createAgent,
@@ -31,9 +30,10 @@ import { toAvatarUrl } from "../profile/avatar.ts";
 import { requireRight } from "../roles/role-guard.ts";
 import type { RunService } from "../runs/service.ts";
 import { workingIn } from "../runs/working.ts";
+import { agentPageRoutes } from "./agent-page.ts";
 import { idleReviewRoutes } from "./idle-review.ts";
 import { personalAgentRoutes } from "./personal-agents.ts";
-import { requireMember, type SessionEnv } from "./session.ts";
+import { requireMember } from "./session.ts";
 import { memberRows, sinceOf } from "./sidebar-members.ts";
 import { jsonBody } from "./validate.ts";
 
@@ -224,7 +224,7 @@ export async function agentDetail(
 }
 
 export function agentRoutes(db: Database, dataDir: string, runs: RunService) {
-  return new Hono<SessionEnv>()
+  return agentPageRoutes(db)
     .route("/", personalAgentRoutes(db))
     .route("/", idleReviewRoutes(db, runs))
     .get("/agents", async (context) =>

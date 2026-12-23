@@ -40,6 +40,9 @@ export const AgentTalksPage = lazy(() =>
     default: m.AgentTalksPage,
   })),
 );
+export const AgentPage = lazy(() =>
+  import("./agents/agent-page.tsx").then((m) => ({ default: m.AgentPage })),
+);
 export const AgentEditPage = lazy(() =>
   import("./agents/agent-edit-page.tsx").then((m) => ({
     default: m.AgentEditPage,

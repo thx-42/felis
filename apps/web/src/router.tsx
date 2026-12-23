@@ -9,6 +9,7 @@ import {
 } from "@tanstack/react-router";
 import { type ReactNode, Suspense } from "react";
 import { z } from "zod";
+import { agentPageRoute } from "./agents/agent-page-route.tsx";
 import { agentSearchSchema } from "./agents/agent-tabs.tsx";
 import { AppLayout } from "./app-views/app-layout.tsx";
 import { NotFoundScreen, RouteErrorScreen } from "./app-views/error-screen.tsx";
@@ -273,6 +274,7 @@ const routeTree = rootRoute.addChildren([
     todayRoute(appRoute),
     agentsListRoute(appRoute),
     agentDetailRoute,
+    agentPageRoute(appRoute),
     settingsRoute,
     ...manageRoutes(appRoute),
     deviceRoute(appRoute),

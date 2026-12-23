@@ -46,6 +46,7 @@
     "title": "Le titre, court, tel que l'humain le nommerait (« Quittances de loyer »)",
     "kind": "« app » pour une application ou une page, « design » pour des plans posés sur un canevas",
     "files": "Les fichiers : chemin et contenu texte. Une application commence par « src/main.tsx » (React et TypeScript, compilée par Felis), ou par « index.html » pour une page simple ; « server.ts » et « migrations/*.sql » lui donnent un serveur et une base. Un design a « canvas.json » et un HTML par plan.",
+    "myPage": "`true` : cette création devient ta page, celle que tu dessines et tiens à jour pour ton humain (son travail, ses chiffres). Un agent ne peut pas faire la page d’un autre.",
     "which": "L'identifiant de l'artefact (le slug donné à sa création ou par list_artifacts)",
     "baseVersion": "La version que tu modifies, telle que lue",
     "edits": "Remplacements, appliqués dans l'ordre : chemin du fichier, texte exact à remplacer, texte nouveau",

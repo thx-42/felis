@@ -25,7 +25,10 @@
     "noVersions": "No previous version: the instructions have not changed.",
     "until": "Until {{date}}",
     "restore": "Take back",
-    "label": "Its .md file: role, personality, instructions"
+    "label": "Its .md file: role, personality, instructions",
+    "help": "Help",
+    "page": "Its page",
+    "pageHint": "A page it draws and keeps up to date: its work, its numbers."
   },
   "effort": {
     "label": "Reasoning effort",
@@ -198,5 +201,30 @@
     "dnd": "Do not disturb",
     "note": "Message",
     "notePlaceholder": "Filing the invoices"
+  },
+  "page": {
+    "title": "{{name}}’s page",
+    "back": "Back",
+    "empty": "{{name}} has no page yet: ask it to draw one.",
+    "loadError": "This page could not be loaded.",
+    "askChange": "Ask it for a change",
+    "askDraw": "Ask it to draw its page",
+    "ask": "Ask",
+    "changeDraft": "Change your page.",
+    "drawDraft": "Draw your page: your work and your numbers.",
+    "code": "See the code",
+    "codeHint": "Isolated HTML, no network.",
+    "open": "Open",
+    "visibleBy": "Visible to",
+    "private": "Me",
+    "workspace": "The workspace",
+    "stats": {
+      "tasksDone_one": "task finished this month",
+      "tasksDone_other": "tasks finished this month",
+      "tasksInProgress_one": "task in progress",
+      "tasksInProgress_other": "tasks in progress",
+      "answers_one": "answer given this month",
+      "answers_other": "answers given this month"
+    }
   }
 }

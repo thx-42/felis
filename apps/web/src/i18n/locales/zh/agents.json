@@ -25,7 +25,10 @@
     "noVersions": "没有以前的版本：指令未曾更改。",
     "until": "截至 {{date}}",
     "restore": "恢复",
-    "label": "其 .md 文件：角色、性格、指令"
+    "label": "其 .md 文件：角色、性格、指令",
+    "help": "帮助",
+    "page": "它的页面",
+    "pageHint": "它自己绘制并持续更新的页面：它的工作、它的数字。"
   },
   "effort": {
     "label": "推理强度",
@@ -196,5 +199,27 @@
     "dnd": "请勿打扰",
     "note": "留言",
     "notePlaceholder": "正在整理发票"
+  },
+  "page": {
+    "title": "{{name}} 的页面",
+    "back": "返回",
+    "empty": "{{name}} 还没有页面：请它画一个。",
+    "loadError": "无法加载此页面。",
+    "askChange": "请它修改",
+    "askDraw": "请它画一个页面",
+    "ask": "请它做",
+    "changeDraft": "修改你的页面。",
+    "drawDraft": "画出你的页面：你的工作和数字。",
+    "code": "查看代码",
+    "codeHint": "隔离的 HTML，无网络。",
+    "open": "打开",
+    "visibleBy": "可见范围",
+    "private": "仅自己",
+    "workspace": "工作区",
+    "stats": {
+      "tasksDone_other": "本月完成的任务",
+      "tasksInProgress_other": "进行中的任务",
+      "answers_other": "本月给出的回复"
+    }
   }
 }

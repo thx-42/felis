@@ -46,6 +46,7 @@
     "title": "The title, short, as the human would name it (\"Rent receipts\")",
     "kind": "\"app\" for an app or a page, \"design\" for boards laid on a canvas",
     "files": "The files: path and text content. An app starts at \"src/main.tsx\" (React and TypeScript, compiled by Felis), or at \"index.html\" for a simple page; \"server.ts\" and \"migrations/*.sql\" give it a server and a database. A design has \"canvas.json\" and one HTML per board.",
+    "myPage": "`true`: this artifact becomes your page, the one you draw and keep up to date for your human (their work, their numbers). An agent cannot make another agent’s page.",
     "which": "The artifact's id (the slug given when it was created or by list_artifacts)",
     "baseVersion": "The version you are changing, as read",
     "edits": "Replacements, applied in order: file path, exact text to replace, new text",

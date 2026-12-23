@@ -1,8 +1,9 @@
 import type { AgentDetail } from "@felis/shared";
+import { useNavigate } from "@tanstack/react-router";
 import { useTranslation } from "react-i18next";
 import { ComputerSettings } from "../computer/computer-settings.tsx";
 import { Box } from "../kit/bits.tsx";
-import { FieldRow } from "../kit/row.tsx";
+import { FieldRow, RowButton } from "../kit/row.tsx";
 import { AgentTools } from "../settings/mcp/agent-tools.tsx";
 import { AgentBannerRow, AgentHeader } from "./agent-identity.tsx";
 import type { AgentTab } from "./agent-tabs.tsx";
@@ -58,6 +59,7 @@ function ProfilePanel({ detail, form, update }: FieldsProps) {
 
 function InstructionsPanel({ detail, form, update }: FieldsProps) {
   const { t } = useTranslation("agents");
+  const navigate = useNavigate();
   return (
     <div>
       <label htmlFor="agent-edit-body" className="m-lb">
@@ -71,10 +73,23 @@ function InstructionsPanel({ detail, form, update }: FieldsProps) {
         rows={18}
         className="m-fld m-gta min-h-[60vh]! py-3!"
       />
-      <InstructionHistory
-        agentId={detail.id}
-        onPick={(body) => update({ body })}
-      />
+      <h3 className="m-sub">{t("instructions.help")}</h3>
+      <Box>
+        <InstructionHistory
+          agentId={detail.id}
+          onPick={(body) => update({ body })}
+        />
+        <RowButton
+          title={t("instructions.page")}
+          text={t("instructions.pageHint")}
+          onClick={() =>
+            void navigate({
+              to: "/agents/$agentId/page",
+              params: { agentId: detail.id },
+            })
+          }
+        />
+      </Box>
     </div>
   );
 }

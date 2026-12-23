@@ -25,7 +25,10 @@
     "noVersions": "以前のバージョンはありません。指示は変更されていません。",
     "until": "{{date}} まで",
     "restore": "元に戻す",
-    "label": ".md ファイル：役割、性格、指示"
+    "label": ".md ファイル：役割、性格、指示",
+    "help": "ヘルプ",
+    "page": "このエージェントのページ",
+    "pageHint": "仕事と数字を、自分で描いて更新し続けるページ。"
   },
   "effort": {
     "label": "推論の強さ",
@@ -196,5 +199,27 @@
     "dnd": "取り込み中",
     "note": "メッセージ",
     "notePlaceholder": "請求書を整理中"
+  },
+  "page": {
+    "title": "{{name}} のページ",
+    "back": "戻る",
+    "empty": "{{name}} にはまだページがありません。描くよう頼んでください。",
+    "loadError": "このページを読み込めませんでした。",
+    "askChange": "変更を頼む",
+    "askDraw": "ページを描くよう頼む",
+    "ask": "頼む",
+    "changeDraft": "ページを変更して。",
+    "drawDraft": "ページを描いて：仕事と数字を。",
+    "code": "コードを見る",
+    "codeHint": "隔離された HTML、ネットワークなし。",
+    "open": "開く",
+    "visibleBy": "公開範囲",
+    "private": "自分のみ",
+    "workspace": "スペース",
+    "stats": {
+      "tasksDone_other": "タスク完了（今月）",
+      "tasksInProgress_other": "タスク進行中",
+      "answers_other": "返答（今月）"
+    }
   }
 }

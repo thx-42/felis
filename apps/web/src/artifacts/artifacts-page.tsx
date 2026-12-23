@@ -10,15 +10,13 @@ import { RowButton } from "../kit/row.tsx";
 import { errorText } from "../settings/errors.ts";
 import { SpacePage } from "../shell/space-page.tsx";
 import { ToolsBack } from "../shell/tool-page.tsx";
-import { TemplatesSheet } from "./artifact-templates.tsx";
 import { ArtifactTile, MakingTile } from "./artifact-tile.tsx";
-import { CreateArtifact } from "./create-artifact.tsx";
 import {
   type GalleryFilter,
   galleryFilters,
   matchesFilter,
 } from "./gallery-filter.ts";
-import { GalleryVersions } from "./gallery-versions.tsx";
+import { GalleryLayers } from "./gallery-layers.tsx";
 import { useArtifacts } from "./queries.ts";
 
 /** Asked for, without an artifact yet. */
@@ -176,7 +174,16 @@ function GalleryPrompt({
 }
 
 /** Creations: apps and designs, the filters in chips, and the way to ask for one. */
-export function ArtifactsPage({ workspaceId }: { workspaceId: string }) {
+export function ArtifactsPage({
+  workspaceId,
+  artifact,
+  onCloseArtifact,
+}: {
+  workspaceId: string;
+  /** An artifact opened from outside, over the gallery. */
+  artifact?: string | undefined;
+  onCloseArtifact?: (() => void) | undefined;
+}) {
   const [filter, setFilter] = useState<GalleryFilter>("all");
   const [search, setSearch] = useState("");
   const [searching, setSearching] = useState(false);
@@ -225,32 +232,23 @@ export function ArtifactsPage({ workspaceId }: { workspaceId: string }) {
           onClick={() => setVersions(true)}
         />
       </div>
-      {versions ? (
-        <GalleryVersions
-          workspaceId={workspaceId}
-          artifacts={artifacts}
-          making={making}
-          onClose={() => setVersions(false)}
-        />
-      ) : null}
-      {templates ? (
-        <TemplatesSheet
-          workspaceId={workspaceId}
-          onClose={() => setTemplates(false)}
-          onIdea={(text) => {
-            setTemplates(false);
-            openCreate(text);
-          }}
-        />
-      ) : null}
-      {create ? (
-        <CreateArtifact
-          key={create.key}
-          workspaceId={workspaceId}
-          initialText={create.text}
-          onClose={() => setCreate(undefined)}
-        />
-      ) : null}
+      <GalleryLayers
+        workspaceId={workspaceId}
+        artifacts={artifacts}
+        making={making}
+        versions={versions}
+        onVersions={setVersions}
+        templates={templates}
+        onTemplates={setTemplates}
+        create={create}
+        onCreate={setCreate}
+        onIdea={(text) => {
+          setTemplates(false);
+          openCreate(text);
+        }}
+        artifact={artifact}
+        onCloseArtifact={onCloseArtifact}
+      />
     </SpacePage>
   );
 }

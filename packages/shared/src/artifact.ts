@@ -277,3 +277,19 @@ export const newDesignSchema = z.strictObject({
   title: z.string().trim().min(1).max(artifactLimits.titleLength),
   format: boardFormatSchema,
 });
+
+/** Figures an agent's page shows, computed from its real work. */
+export const agentPageStatsSchema = z.object({
+  tasksDoneThisMonth: z.number().int().nonnegative(),
+  tasksInProgress: z.number().int().nonnegative(),
+  answersThisMonth: z.number().int().nonnegative(),
+});
+export type AgentPageStats = z.infer<typeof agentPageStatsSchema>;
+
+/** The page an agent draws and keeps up to date; `artifactId` null without access. */
+export const agentPageSchema = z.object({
+  artifactId: z.string().nullable(),
+  title: z.string(),
+  stats: agentPageStatsSchema,
+});
+export type AgentPage = z.infer<typeof agentPageSchema>;

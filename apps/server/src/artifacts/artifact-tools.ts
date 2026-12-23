@@ -20,6 +20,7 @@ import { runText } from "../runs/journal.ts";
 import { planningIn } from "../runs/plan.ts";
 import { artifactModeIn } from "../runs/step-cap.ts";
 import { agentReaches, bornVisible } from "./access.ts";
+import { setAgentPage } from "./agent-page.ts";
 import { checkedBuild, saveBuild } from "./app/app-builds.ts";
 import { artifactSpecs } from "./artifact-specs.ts";
 import {
@@ -172,6 +173,7 @@ async function create(where: Ready, raw: unknown): Promise<Answer> {
     ...birthplace(where.db, where.threadId),
   });
   if (build) saveBuild(where.db, found.id, found.version, build);
+  if (input.my_page) setAgentPage(where.db, where.agentMemberId, found.id);
   return published(where, found);
 }
 

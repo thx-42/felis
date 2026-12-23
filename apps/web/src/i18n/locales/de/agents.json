@@ -25,7 +25,10 @@
     "noVersions": "Keine frühere Version: Die Anweisungen wurden nicht geändert.",
     "until": "Bis {{date}}",
     "restore": "Übernehmen",
-    "label": "Seine .md-Datei: Rolle, Persönlichkeit, Anweisungen"
+    "label": "Seine .md-Datei: Rolle, Persönlichkeit, Anweisungen",
+    "help": "Hilfe",
+    "page": "Seine Seite",
+    "pageHint": "Eine Seite, die er für dich zeichnet und aktuell hält: seine Arbeit, seine Zahlen."
   },
   "effort": {
     "label": "Reasoning-Aufwand",
@@ -198,5 +201,30 @@
     "dnd": "Nicht stören",
     "note": "Nachricht",
     "notePlaceholder": "Ich sortiere die Rechnungen"
+  },
+  "page": {
+    "title": "Die Seite von {{name}}",
+    "back": "Zurück",
+    "empty": "{{name}} hat noch keine Seite: Bitte darum, dass er sie zeichnet.",
+    "loadError": "Diese Seite konnte nicht geladen werden.",
+    "askChange": "Ihn um eine Änderung bitten",
+    "askDraw": "Ihn bitten, sie zu zeichnen",
+    "ask": "Bitten",
+    "changeDraft": "Ändere deine Seite.",
+    "drawDraft": "Zeichne deine Seite: deine Arbeit und deine Zahlen.",
+    "code": "Code ansehen",
+    "codeHint": "Isoliertes HTML, ohne Netzwerk.",
+    "open": "Öffnen",
+    "visibleBy": "Sichtbar für",
+    "private": "Mich",
+    "workspace": "Den Arbeitsbereich",
+    "stats": {
+      "tasksDone_one": "Aufgabe diesen Monat erledigt",
+      "tasksDone_other": "Aufgaben diesen Monat erledigt",
+      "tasksInProgress_one": "Aufgabe in Bearbeitung",
+      "tasksInProgress_other": "Aufgaben in Bearbeitung",
+      "answers_one": "Antwort diesen Monat gegeben",
+      "answers_other": "Antworten diesen Monat gegeben"
+    }
   }
 }
