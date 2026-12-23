@@ -19,6 +19,7 @@ export function ThreadActions({
   channelId,
   agent,
   members,
+  name,
   sessions,
 }: {
   workspaceId: string;
@@ -27,6 +28,8 @@ export function ThreadActions({
   agent: SidebarMember | undefined;
   /** Who is in the room; absent in a private chat. */
   members: SidebarMember[] | undefined;
+  /** With whom, or in which room. */
+  name: string;
   /** Opening a session or summing this one up: not where one only reads. */
   sessions: boolean;
 }) {
@@ -76,6 +79,8 @@ export function ThreadActions({
             workspaceId={workspaceId}
             channelId={channelId}
             threadId={threadId}
+            name={name}
+            writes={sessions}
           />
         </>
       )}

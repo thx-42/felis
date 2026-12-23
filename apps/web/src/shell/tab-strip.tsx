@@ -2,8 +2,6 @@ import { type KeyboardEvent, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { cn } from "../lib/cn.ts";
 import { CloseIcon } from "../ui/close-icon.tsx";
-import { Glyph } from "./glyphs.tsx";
-import { shortcutLabel } from "./shortcut.ts";
 import { useTabFace } from "./tab-label.tsx";
 import { type Tab, tabNameLength } from "./tabs-model.ts";
 import { useTabs } from "./use-tabs.tsx";
@@ -123,9 +121,11 @@ function TabNameInput({
 }
 
 /** The open tabs across the top, on a computer (vision.html, "Onglets et recherche"). */
-export function TabStrip({ onSearch }: { onSearch: () => void }) {
+export function TabStrip() {
   const { t } = useTranslation("shell");
   const { state, cycle, duplicate } = useTabs();
+  // One page open: nothing to say, except in the Mac app, whose window it moves.
+  if (state.tabs.length < 2 && window.felisDesktop === undefined) return null;
   const onKeyDown = (event: KeyboardEvent<HTMLDivElement>) => {
     const delta = { ArrowRight: 1, ArrowLeft: -1 }[event.key];
     if (delta === undefined) return;
@@ -164,15 +164,6 @@ export function TabStrip({ onSearch }: { onSearch: () => void }) {
         className="icon-btn flex-none"
       >
         +
-      </button>
-      <button
-        type="button"
-        onClick={onSearch}
-        className="ml-auto flex h-8 w-44 lg:w-72 flex-none items-center gap-2 rounded-sm border border-line bg-raised px-3 text-[13px] text-ink-3 hover:bg-hover"
-      >
-        <Glyph name="search" />
-        {t("search.open")}
-        <kbd className="ml-auto">{shortcutLabel("K")}</kbd>
       </button>
     </div>
   );

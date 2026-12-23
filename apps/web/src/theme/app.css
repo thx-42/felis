@@ -1,6 +1,7 @@
 @import "tailwindcss";
 @import "./tokens.css";
 @import "./ds.css";
+@import "./skin/index.css";
 @import "streamdown/styles.css";
 
 /* Streamdown ships Tailwind classes inside its compiled chunks. */
@@ -78,7 +79,7 @@ body {
   margin: 0;
   background: var(--bg);
   color: var(--ink);
-  font: 14px / 1.45 var(--font-text);
+  font: 16px / 1.45 var(--font-text);
   -webkit-font-smoothing: antialiased;
 }
 

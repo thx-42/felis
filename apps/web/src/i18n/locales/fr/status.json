@@ -12,7 +12,8 @@
     "close": "Fermer",
     "viewAll": "Voir l’état de tout",
     "see": "Voir",
-    "ask": "Demander à {{name}}"
+    "ask": "Demander à {{name}}",
+    "one": "{{name}} ne va pas bien"
   },
   "page": {
     "title": "État de felis",

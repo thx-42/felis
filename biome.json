@@ -61,6 +61,26 @@
           }
         }
       }
+    },
+    {
+      "includes": ["**/theme/skin/*.css"],
+      "linter": {
+        "rules": {
+          "style": {
+            "noDescendingSpecificity": "off"
+          },
+          "suspicious": {
+            "noDuplicateProperties": "off",
+            "noShorthandPropertyOverrides": "off"
+          },
+          "a11y": {
+            "useGenericFontNames": "off"
+          },
+          "complexity": {
+            "noImportantStyles": "off"
+          }
+        }
+      }
     }
   ]
 }

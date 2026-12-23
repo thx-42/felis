@@ -12,7 +12,8 @@
     "close": "关闭",
     "viewAll": "查看全部状态",
     "see": "查看",
-    "ask": "询问 {{name}}"
+    "ask": "询问 {{name}}",
+    "one": "{{name}} 出现问题"
   },
   "page": {
     "title": "felis 状态",

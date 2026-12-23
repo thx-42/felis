@@ -451,15 +451,15 @@
   "sessions": {
     "title": "Sitzungen",
     "nameNeeded": "Gib einen Namen an: /rename gefolgt vom neuen Namen.",
-    "new": "Neue Sitzung",
-    "search": "Sitzungen durchsuchen",
+    "new": "Neue Unterhaltung",
+    "search": "Ein Wort, ein Name, ein Satz…",
     "summarize": "Verdichten",
     "summarizing": "Wird verdichtet…",
     "summaryProgress": "Neuer Text: {{current}} / {{minimum}} Zeichen",
     "lastSummary": "Zuletzt verdichtet am {{date}}",
     "confirmSummary": "Die neuen Nachrichten verdichten und dabei die bisherigen Zusammenfassungen behalten? Der Verlauf bleibt sichtbar. Diese Aktion verbraucht Tokens.",
     "recap": "Zusammenfassung",
-    "none": "Keine Sitzung.",
+    "none": "Keine Unterhaltung.",
     "all": "Alle in der Bibliothek ansehen",
     "age": {
       "today": "Heute",
@@ -473,7 +473,13 @@
     },
     "current": "offen",
     "more": "Aktionen der Unterhaltung",
-    "origin": "Von {{network}} · {{name}}"
+    "origin": "Von {{network}} · {{name}}",
+    "from": "Herkunft",
+    "here": "In Felis",
+    "with": "Mit {{name}}",
+    "allTitle": "Alle Unterhaltungen",
+    "allText": "Hier und aus deinen Messengern",
+    "everyone": "Die aller Agenten ansehen"
   },
   "agentCard": {
     "title": "Neuer Agent: {{name}}",

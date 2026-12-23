@@ -12,7 +12,8 @@
     "close": "Schließen",
     "viewAll": "Gesamten Zustand ansehen",
     "see": "Ansehen",
-    "ask": "{{name}} fragen"
+    "ask": "{{name}} fragen",
+    "one": "Problem mit {{name}}"
   },
   "page": {
     "title": "Felis-Zustand",

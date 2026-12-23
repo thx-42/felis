@@ -99,5 +99,103 @@
     "install": "インストール",
     "installing": "インストール中…",
     "dismiss": "このメッセージを隠す"
+  },
+  "dock": {
+    "main": "メインエージェントの{{name}}に書く",
+    "messages": "メッセージ",
+    "today": "今日",
+    "library": "ファイル",
+    "tools": "ツール"
+  },
+  "spaces": {
+    "title": "あなたのスペース",
+    "search": "スペースを検索",
+    "rooms_one": "ルーム{{count}}件",
+    "rooms_other": "ルーム{{count}}件",
+    "alone": "あなたと{{name}}",
+    "switch": "スペース {{name}}、切り替える",
+    "elsewhere": "別のスペースに新着があります",
+    "settings": "このスペースの設定"
+  },
+  "agents": {
+    "title": "すべてのエージェント",
+    "see_one": "エージェントを見る",
+    "see_other": "{{count}}人のエージェントを見る",
+    "search": "名前や役割…",
+    "all": "すべて",
+    "free": "待機中",
+    "busy": "作業中",
+    "working": "作業中…",
+    "yours": "あなた専属",
+    "none": "該当するエージェントはいません。",
+    "new": "新しいエージェント",
+    "manage": "エージェントを管理"
+  },
+  "messages": {
+    "search": "エージェントやルームを検索…"
+  },
+  "mine": {
+    "agent": "私のエージェント",
+    "privately": "個別チャット",
+    "only": "話せるのはあなただけ",
+    "shared": "ほかの人にも答えます",
+    "follows": "どのスペースでも一緒です。",
+    "memory": "記憶",
+    "write": "話しかける"
+  },
+  "tools": {
+    "title": "ツール",
+    "search": "ツールを検索",
+    "shown": "列に表示するツール",
+    "agenda": {
+      "name": "予定表",
+      "text": "あなたの予定",
+      "news_one": "今日 {{count}}件",
+      "news_other": "今日 {{count}}件"
+    },
+    "library": {
+      "name": "ファイル",
+      "text": "文書とノート"
+    },
+    "tasks": {
+      "name": "タスク",
+      "text": "目標とやること",
+      "news_one": "{{count}}件が返事待ち",
+      "news_other": "{{count}}件が返事待ち"
+    },
+    "workflows": {
+      "name": "自動化",
+      "text": "自動でやること",
+      "news_one": "{{count}}件が有効",
+      "news_other": "{{count}}件が有効"
+    },
+    "org": {
+      "name": "チーム",
+      "text": "エージェント、グループ、役割",
+      "news_one": "エージェント{{count}}人",
+      "news_other": "エージェント{{count}}人"
+    },
+    "people": {
+      "name": "連絡先",
+      "text": "知っている人たち"
+    },
+    "safe": {
+      "name": "パスワード",
+      "text": "使うだけで読まない"
+    },
+    "artifacts": {
+      "name": "作品",
+      "text": "アプリとデザイン",
+      "news_one": "{{count}}件",
+      "news_other": "{{count}}件"
+    },
+    "code": {
+      "name": "コード",
+      "text": "エージェントと進めるプロジェクト"
+    },
+    "computers": {
+      "name": "コンピューター",
+      "text": "画面を見る"
+    }
   }
 }

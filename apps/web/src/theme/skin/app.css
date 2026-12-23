@@ -1,0 +1,229 @@
+/* How the skin sits in the real app: no device frame, native dialogs, safe areas. */
+@layer components {
+  .m-dev {
+    flex: 1;
+    min-height: 0;
+  }
+  .m-d .m-dev {
+    display: grid;
+    grid-template-columns: 300px minmax(0, 1fr);
+    grid-template-rows: minmax(0, 1fr);
+  }
+  .m-d .m-dev:has(> .m-main > .m-stu, > .m-main > .m-solo) {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .m-main {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    min-width: 0;
+    min-height: 0;
+    height: 100%;
+  }
+  /* A page not redrawn yet scrolls on its own, inside the frame. */
+  .m-main > .m-old {
+    flex: 1;
+    min-height: 0;
+    overflow-y: auto;
+  }
+  .m-p .m-main:has(+ .m-dock) > .m-old {
+    padding-bottom: var(--dock-clearance);
+  }
+  .m-d .m-scr,
+  .m-d .m-side {
+    height: 100%;
+  }
+  .m-p .m-mast,
+  .m-p .m-hd {
+    padding-top: max(10px, env(safe-area-inset-top));
+  }
+  .m-dock {
+    bottom: max(14px, env(safe-area-inset-bottom));
+  }
+  .m-body {
+    max-width: 100%;
+  }
+  .m-d .m-body > * {
+    width: 100%;
+    max-width: 1180px;
+    margin-inline: auto;
+  }
+  a.m-row,
+  .m-side a,
+  .m-dock a,
+  a.m-bt {
+    color: inherit;
+    text-decoration: none;
+  }
+  .m-row > svg.m-go {
+    width: 16px;
+    height: 16px;
+    color: var(--ink-3);
+  }
+
+  /* Sheets are native dialogs: the veil is their backdrop. */
+  dialog.m-sheet {
+    position: fixed;
+    inset: auto 0 0;
+    width: 100%;
+    max-width: none;
+    margin: 0;
+    border: 0;
+    color: var(--ink);
+  }
+  dialog.m-sheet::backdrop {
+    background: rgb(0 0 0 / 0.4);
+    animation: m-fade 0.2s;
+  }
+  .m-d dialog.m-sheet {
+    inset: 50% auto auto 50%;
+    width: min(440px, calc(100vw - 32px));
+    max-height: min(720px, calc(100dvh - 48px));
+  }
+  .m-d dialog.m-sheet.m-wide {
+    width: min(760px, calc(100vw - 32px));
+  }
+
+  /* A page already redrawn brings its own frame. */
+  .m-main > .m-old:has(> .m-scr) {
+    padding: 0;
+    overflow: hidden;
+  }
+  .m-main > .m-old {
+    display: flex;
+    flex-direction: column;
+  }
+  .m-app body {
+    line-height: 1.4;
+  }
+
+  /* Oneself, and the dot that says how one is. */
+  .m-account {
+    position: relative;
+    display: flex;
+    align-items: center;
+  }
+  .m-account .m-acc {
+    flex: 1;
+    min-width: 0;
+  }
+  .m-mystatus {
+    display: grid;
+    flex: none;
+    place-items: center;
+    width: 28px;
+    height: 28px;
+    border-radius: 8px;
+  }
+  .m-round + .m-mystatus {
+    position: absolute;
+    right: -6px;
+    bottom: -4px;
+  }
+
+  /* A photo fills the face's square. */
+  .m-av .m-photo {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    border-radius: 27%;
+  }
+  .m-in-tile {
+    border-radius: inherit;
+  }
+
+  /* A line with a menu: its « ⋯ » shows on hover, a long press opens it on a phone. */
+  .m-hasmenu {
+    position: relative;
+  }
+  .m-more3 {
+    display: none;
+    color: var(--ink-2);
+  }
+  .m-p .m-cat .m-more3 {
+    display: grid;
+    place-items: center;
+    width: 36px;
+    height: 36px;
+  }
+  .m-d .m-more3 {
+    position: absolute;
+    top: 50%;
+    right: 6px;
+    display: grid;
+    place-items: center;
+    width: 26px;
+    height: 26px;
+    border-radius: 8px;
+    background: var(--panel);
+    color: var(--ink-2);
+    translate: 0 -50%;
+    opacity: 0;
+  }
+  .m-d .m-cat .m-more3 {
+    right: 32px;
+  }
+  .m-d .m-hasmenu:hover > .m-more3,
+  .m-more3:focus-visible,
+  .m-more3[data-state="open"] {
+    opacity: 1;
+  }
+
+  /* Rooms are list items here: the thin line sits between them. */
+  .m-rooms:empty {
+    display: none;
+  }
+  .m-rooms li + li .m-row::before {
+    content: "";
+    position: absolute;
+    top: 0;
+    right: 0;
+    left: 43px;
+    border-top: 1px solid var(--line);
+  }
+  .m-side .m-rooms {
+    padding: 0;
+    border: 0;
+    border-radius: 0;
+    background: none;
+  }
+  .m-side .m-rooms li + li .m-row::before {
+    display: none;
+  }
+  .m-side .m-hash {
+    display: none;
+  }
+  .m-seeall {
+    color: var(--accent);
+  }
+  .m-side .m-grid a {
+    min-width: 0;
+  }
+  .m-toolcards {
+    grid-template-columns: repeat(auto-fill, minmax(160px, 1fr));
+    margin-top: 14px;
+  }
+  .m-d .m-toolcards {
+    grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+  }
+  .m-al8[data-tone="warn"] i {
+    background: var(--warn);
+  }
+  a.m-al8 {
+    color: inherit;
+    text-decoration: none;
+  }
+
+  dialog.m-sheet:focus {
+    outline: none;
+  }
+  .m-row .m-tx,
+  .m-srw {
+    min-width: 0;
+  }
+  a.m-bt {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+  }
+}

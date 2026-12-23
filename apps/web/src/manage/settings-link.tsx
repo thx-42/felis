@@ -11,9 +11,14 @@ import { sectionsFor } from "./workspace-sections.ts";
 export function WorkspaceSettingsButton({
   workspaceId,
   className,
+  onOpen,
+  children,
 }: {
   workspaceId: string;
   className?: string;
+  onOpen?: () => void;
+  /** Words in place of the gear. */
+  children?: ReactNode;
 }) {
   const { t } = useTranslation("manage");
   const people = usePeople(workspaceId);
@@ -24,12 +29,12 @@ export function WorkspaceSettingsButton({
     <Link
       to="/w/$workspaceId/settings"
       params={{ workspaceId }}
-      data-tour="workspace-settings"
       aria-label={t("workspaceTitle")}
+      {...(onOpen && { onClick: onOpen })}
       title={t("workspaceTitle")}
       className={className ?? "icon-btn"}
     >
-      <LineIcon d={icons.settings} className="size-[18px]" />
+      {children ?? <LineIcon d={icons.settings} className="size-[18px]" />}
     </Link>
   );
 }

@@ -60,6 +60,7 @@ import {
   messagesRoute,
   todayRoute,
 } from "./shell/list-routes.tsx";
+import { toolRoutes } from "./shell/tool-routes.tsx";
 import { statusRoute } from "./status/routes.tsx";
 
 function AgentDetailRoute() {
@@ -267,6 +268,7 @@ const routeTree = rootRoute.addChildren([
     goalRoute,
     libraryRoute,
     peopleRoute(appRoute),
+    ...toolRoutes(appRoute),
     statusRoute(appRoute),
     artifactsRoute(appRoute),
     makingRoute(appRoute),

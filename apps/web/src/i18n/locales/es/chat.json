@@ -454,15 +454,15 @@
   "sessions": {
     "title": "Sesiones",
     "nameNeeded": "Indica un nombre: /rename seguido del nuevo nombre.",
-    "new": "Nueva sesión",
-    "search": "Buscar en las sesiones",
+    "new": "Nueva conversación",
+    "search": "Una palabra, un nombre, una frase…",
     "summarize": "Compactar",
     "summarizing": "Compactando…",
     "summaryProgress": "Texto nuevo: {{current}} / {{minimum}} caracteres",
     "lastSummary": "Última compactación el {{date}}",
     "confirmSummary": "¿Condensar los nuevos intercambios conservando los resúmenes anteriores? El historial sigue visible. Esta operación consume tokens.",
     "recap": "Resumen",
-    "none": "Ninguna sesión.",
+    "none": "Ninguna conversación.",
     "all": "Ver todas en la Biblioteca",
     "age": {
       "today": "Hoy",
@@ -476,7 +476,13 @@
     },
     "current": "abierta",
     "more": "Acciones de la conversación",
-    "origin": "Desde {{network}} · {{name}}"
+    "origin": "Desde {{network}} · {{name}}",
+    "from": "Procedencia",
+    "here": "En Felis",
+    "with": "Con {{name}}",
+    "allTitle": "Todas las conversaciones",
+    "allText": "Aquí y desde tus mensajerías",
+    "everyone": "Ver las de todos los agentes"
   },
   "agentCard": {
     "title": "Nuevo agente: {{name}}",

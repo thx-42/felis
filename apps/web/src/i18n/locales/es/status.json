@@ -12,7 +12,8 @@
     "close": "Cerrar",
     "viewAll": "Ver todo el estado",
     "see": "Ver",
-    "ask": "Preguntar a {{name}}"
+    "ask": "Preguntar a {{name}}",
+    "one": "{{name}} tiene un problema"
   },
   "page": {
     "title": "Estado de felis",

@@ -451,15 +451,15 @@
   "sessions": {
     "title": "会话",
     "nameNeeded": "请提供名称：/rename 后面加上新名称。",
-    "new": "新会话",
-    "search": "搜索会话",
+    "new": "新对话",
+    "search": "一个词、名字、一句话…",
     "summarize": "压缩",
     "summarizing": "正在压缩…",
     "summaryProgress": "新文本：{{current}} / {{minimum}} 个字符",
     "lastSummary": "上次压缩：{{date}}",
     "confirmSummary": "保留此前的摘要并压缩新的交流？历史记录仍然可见。此操作会消耗令牌。",
     "recap": "摘要",
-    "none": "没有会话。",
+    "none": "没有对话。",
     "all": "在资料库中查看全部",
     "age": {
       "today": "今天",
@@ -473,7 +473,13 @@
     },
     "current": "当前",
     "more": "对话操作",
-    "origin": "来自 {{network}} · {{name}}"
+    "origin": "来自 {{network}} · {{name}}",
+    "from": "来源",
+    "here": "在 Felis 中",
+    "with": "与 {{name}}",
+    "allTitle": "所有对话",
+    "allText": "这里以及来自你的通讯应用",
+    "everyone": "查看所有代理的对话"
   },
   "agentCard": {
     "title": "新智能体：{{name}}",

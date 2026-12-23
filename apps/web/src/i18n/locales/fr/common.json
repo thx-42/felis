@@ -25,5 +25,6 @@
     "body": "Cette action n’est pas disponible dans la démo : ici, rien n’est enregistré. Installe Felis pour la faire pour de vrai.",
     "install": "Installer Felis",
     "close": "Continuer la démo"
-  }
+  },
+  "close": "Fermer"
 }

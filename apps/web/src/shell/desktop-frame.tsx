@@ -3,6 +3,7 @@ import { UpdateProgress } from "../updates/update-progress.tsx";
 import { CommandPalette } from "./command-palette.tsx";
 import { DesktopIntegrationBanner } from "./desktop-integration-banner.tsx";
 import { DockerBanner } from "./docker-banner.tsx";
+import { SearchProvider } from "./search-window.tsx";
 import { commandHeld } from "./shortcut.ts";
 import { TabStrip } from "./tab-strip.tsx";
 import { TabsProvider } from "./use-tabs.tsx";
@@ -19,11 +20,15 @@ function Framed({ children }: { children: ReactNode }) {
     return () => window.removeEventListener("keydown", onKey);
   }, []);
   return (
-    <div className="flex h-dvh flex-col bg-bg pt-[env(safe-area-inset-top)] text-ink">
-      <TabStrip onSearch={() => setSearching(true)} />
+    <div className="flex h-dvh flex-col bg-bg text-ink">
+      <TabStrip />
       <DockerBanner />
       <DesktopIntegrationBanner />
-      <div className="flex min-h-0 flex-1 flex-col">{children}</div>
+      <div className="flex min-h-0 flex-1 flex-col">
+        <SearchProvider open={() => setSearching(true)}>
+          {children}
+        </SearchProvider>
+      </div>
       <CommandPalette open={searching} onClose={() => setSearching(false)} />
     </div>
   );

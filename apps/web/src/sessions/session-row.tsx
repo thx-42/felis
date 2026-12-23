@@ -1,114 +1,120 @@
 import type {
+  AgentSummary,
   Session,
   SessionOrigin as SessionOriginInfo,
 } from "@felis/shared";
-import { Command } from "cmdk";
+import { useState } from "react";
 import { useTranslation } from "react-i18next";
 import type { RoomDialogRequest } from "../app-views/room-dialog.tsx";
-import { NetworkBadge } from "../settings/gateway/network-badge.tsx";
+import { Pill } from "../kit/bits.tsx";
+import { hueOf, skin } from "../kit/hue.ts";
+import { Icon } from "../kit/icon.tsx";
+import { networkColor } from "../settings/gateway/network-badge.tsx";
+import { Face } from "../shell/faces.tsx";
 import { whenSaid } from "./session-list.tsx";
 
-const actions = {
-  rename: "M4 20h4L19 9l-4-4L4 16zM13.5 6.5l4 4",
-  delete: "M5 7h14M10 7V5h4v2M7 7l1 12h8l1-12",
-};
-
-/** Where a conversation came from: its network's icon and connection name. */
+/** The messaging app a conversation came from, and whose. */
 export function SessionOrigin({ origin }: { origin: SessionOriginInfo }) {
   const { t } = useTranslation(["chat", "gateway"]);
-  const label = t("sessions.origin", {
-    network: t(`gateway:networks.${origin.network}.name`),
-    name: origin.connectionName,
-  });
+  const network = t(`gateway:networks.${origin.network}.name`);
+  const label = t("sessions.origin", { network, name: origin.connectionName });
   return (
     <span
       role="img"
       aria-label={label}
       title={label}
-      className="flex min-w-0 max-w-48 items-center gap-1 text-xs text-ink-3"
+      className="m-orn"
+      style={skin({ h: hueOf(networkColor(origin.network)) })}
     >
-      <NetworkBadge network={origin.network} size={16} />
-      <span className="truncate" aria-hidden="true">
-        {origin.connectionName}
-      </span>
+      <Icon name="msg" />
+      {network}
     </span>
   );
 }
 
-/** One session of the window: its name, what it came to, and its two actions. */
-export function SessionRow({
+/** Rename or delete, under the line whose « … » was pressed. */
+function LineActions({
   session,
-  current,
-  onOpen,
   ask,
 }: {
   session: Session;
-  current: boolean;
-  onOpen: () => void;
   ask: (request: RoomDialogRequest) => void;
 }) {
-  const { t } = useTranslation(["chat", "rooms"]);
+  const { t } = useTranslation("rooms");
   const target = {
     type: "thread" as const,
     id: session.threadId,
     name: session.title,
   };
   return (
-    <Command.Item
-      value={session.threadId}
-      onSelect={onOpen}
-      className="group flex cursor-pointer items-center gap-3 rounded-md px-3 py-2.5 data-[selected=true]:bg-hover"
-    >
-      <span className="min-w-0 flex-1">
-        <span className="flex items-center gap-2">
-          <span className="truncate text-sm font-semibold text-ink">
-            {session.title}
+    <div className="m-flx m-sac">
+      {(["rename", "delete"] as const).map((kind) => (
+        <button
+          key={kind}
+          type="button"
+          className="m-bt m-sm"
+          onClick={() => ask({ kind, target })}
+        >
+          {t(kind === "rename" ? "entries.rename" : "entries.remove")}
+        </button>
+      ))}
+    </div>
+  );
+}
+
+/** One conversation of the list: its name, what it came to, and its actions. */
+export function SessionLine({
+  session,
+  agent,
+  current,
+  onOpen,
+  ask,
+}: {
+  session: Session;
+  /** Whom it is with, where several agents are listed together. */
+  agent?: AgentSummary | undefined;
+  current: boolean;
+  onOpen: () => void;
+  ask: (request: RoomDialogRequest) => void;
+}) {
+  const { t } = useTranslation("chat");
+  const [acting, setActing] = useState(false);
+  return (
+    <>
+      <div className="m-srw">
+        <button type="button" className="m-row" onClick={onOpen}>
+          {agent === undefined ? null : <Face who={agent} size={36} />}
+          <span className="m-tx">
+            <b className="block truncate">{session.title}</b>
+            <p>
+              {session.origin ? (
+                <>
+                  <SessionOrigin origin={session.origin} />{" "}
+                </>
+              ) : null}
+              {session.summary ?? session.excerpt}
+            </p>
           </span>
-          {session.origin ? <SessionOrigin origin={session.origin} /> : null}
           {current ? (
-            <span className="chip flex-none">{t("sessions.current")}</span>
-          ) : null}
-        </span>
-        <span className="t3 block truncate text-xs">
-          {session.summary ?? session.excerpt}
-        </span>
-      </span>
-      <span className="t3 flex-none text-xs group-data-[selected=true]:hidden">
-        {whenSaid(session.lastAt)}
-      </span>
-      <span className="hidden flex-none gap-0.5 group-data-[selected=true]:flex">
+            <span className="m-tag">{t("sessions.current")}</span>
+          ) : (
+            <Pill>{whenSaid(session.lastAt)}</Pill>
+          )}
+        </button>
         {/* The conversation of the room or chat itself cannot go. */}
-        {(session.isMain ? [] : (["rename", "delete"] as const)).map((kind) => (
+        {session.isMain ? null : (
           <button
-            key={kind}
             type="button"
-            aria-label={t(
-              kind === "rename"
-                ? "rooms:entries.rename"
-                : "rooms:entries.remove",
-            )}
-            // The row opens the session; these act on it instead.
-            onClick={(event) => {
-              event.stopPropagation();
-              ask({ kind, target });
-            }}
-            className="icon-btn size-7"
+            className="m-ig"
+            aria-label={t("sessions.more")}
+            aria-expanded={acting}
+            onClick={() => setActing(!acting)}
           >
-            <svg
-              viewBox="0 0 24 24"
-              aria-hidden="true"
-              className="size-4"
-              fill="none"
-              stroke="currentColor"
-              strokeWidth={1.7}
-              strokeLinecap="round"
-              strokeLinejoin="round"
-            >
-              <path d={actions[kind]} />
-            </svg>
+            <Icon name="dots" />
           </button>
-        ))}
-      </span>
-    </Command.Item>
+        )}
+      </div>
+      {acting ? <LineActions session={session} ask={ask} /> : null}
+    </>
   );
 }

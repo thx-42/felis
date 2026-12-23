@@ -210,14 +210,8 @@ function ThreadLoading({ back }: { back: ReactNode }) {
   );
 }
 
-export function ThreadView({
-  workspaceId,
-  threadId,
-}: {
-  workspaceId: string;
-  threadId: string;
-}) {
-  const { t } = useTranslation("rooms");
+/** The room or the private conversation a thread belongs to. */
+function useThreadPlace(workspaceId: string, threadId: string) {
   const { data } = useSidebar(workspaceId);
   const dms = useDms();
   const agents = useAgents();
@@ -230,19 +224,35 @@ export function ThreadView({
     (candidate) => candidate.id === dm?.agentId,
   );
   const dmThread = dm?.threads.find((entry) => entry.id === threadId);
+  const loaded = data !== undefined && dms.data !== undefined;
+  return { data, loaded, room, thread, dm, dmAgent, dmThread };
+}
+
+export function ThreadView({
+  workspaceId,
+  threadId,
+}: {
+  workspaceId: string;
+  threadId: string;
+}) {
+  const { t } = useTranslation("rooms");
+  const { data, loaded, room, thread, dm, dmAgent, dmThread } = useThreadPlace(
+    workspaceId,
+    threadId,
+  );
   const { title, subtitle } = heading(room, thread, dmAgent?.name, dmThread);
   const { screen, artifact, full } = useSearch({ strict: false });
   const temporary = Boolean(thread?.temporary ?? dmThread?.temporary);
   useTemporaryThread(workspaceId, threadId, temporary);
   const present = presentIn(room, data?.members ?? []);
   const people = participants(room, present, dm?.agentId);
-  const loaded = data !== undefined && dms.data !== undefined;
   const channelId = dm?.channelId ?? room?.id;
   const summary = useSummaryOf(workspaceId, channelId, threadId);
 
   if (loaded && room === undefined && dm === undefined)
     return <ThreadElsewhere workspaceId={workspaceId} threadId={threadId} />;
 
+  const to = room ? `# ${room.name ?? t("unnamed")}` : (dmAgent?.name ?? title);
   const back = <BackLink workspaceId={workspaceId} dm={dm !== undefined} />;
   return (
     <div className="flex min-h-0 flex-1 flex-col">
@@ -264,9 +274,7 @@ export function ThreadView({
           threadId={threadId}
           title={title}
           noteScope={noteScopeOf(dmAgent, workspaceId)}
-          to={
-            room ? `# ${room.name ?? t("unnamed")}` : (dmAgent?.name ?? title)
-          }
+          to={to}
           {...(summary ? { lead: <SessionRecap summary={summary} /> } : {})}
           members={data?.members ?? []}
           actions={
@@ -274,6 +282,7 @@ export function ThreadView({
               workspaceId={workspaceId}
               threadId={threadId}
               channelId={channelId}
+              name={to}
               agent={dm ? people.responder : undefined}
               members={room === undefined ? undefined : present}
               sessions={!temporary && room?.mayWrite !== false}

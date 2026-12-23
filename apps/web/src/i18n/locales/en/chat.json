@@ -451,15 +451,15 @@
   "sessions": {
     "title": "Sessions",
     "nameNeeded": "Give a name: /rename followed by the new name.",
-    "new": "New session",
-    "search": "Search sessions",
+    "new": "New conversation",
+    "search": "A word, a name, a sentence…",
     "summarize": "Compact",
     "summarizing": "Compacting…",
     "summaryProgress": "New text: {{current}} / {{minimum}} characters",
     "lastSummary": "Last compacted on {{date}}",
     "confirmSummary": "Condense the new exchanges while keeping previous summaries? The history stays visible. This operation uses tokens.",
     "recap": "Summary",
-    "none": "No session.",
+    "none": "No conversation.",
     "all": "See all in the Library",
     "age": {
       "today": "Today",
@@ -473,7 +473,13 @@
     },
     "current": "open",
     "more": "Conversation actions",
-    "origin": "From {{network}} · {{name}}"
+    "origin": "From {{network}} · {{name}}",
+    "from": "Where from",
+    "here": "In Felis",
+    "with": "With {{name}}",
+    "allTitle": "All the conversations",
+    "allText": "Here, and from your messaging apps",
+    "everyone": "See those of all the agents"
   },
   "agentCard": {
     "title": "New agent: {{name}}",

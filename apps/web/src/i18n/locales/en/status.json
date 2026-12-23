@@ -12,7 +12,8 @@
     "close": "Close",
     "viewAll": "See the whole status",
     "see": "View",
-    "ask": "Ask {{name}}"
+    "ask": "Ask {{name}}",
+    "one": "{{name}} has a problem"
   },
   "page": {
     "title": "Felis status",
