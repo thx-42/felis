@@ -71,8 +71,8 @@ function FactForm({
       },
       {
         onSuccess: (result) => {
-          setKey("");
-          setValue("");
+          setKey((now) => (now === key ? "" : now));
+          setValue((now) => (now === value ? "" : now));
           setAsked(result.kind === "question");
         },
       },

@@ -83,6 +83,15 @@ async function save(
       params: { name },
     });
   }
+  if (input.before && existed) {
+    const now = await readSkill(dataDir, workspaceId, name);
+    const { description, body } = input.before;
+    if (now.description !== description || now.body !== body) {
+      throw new AppError("SKILL_STALE", "skills:errors.stale", {
+        params: { name },
+      });
+    }
+  }
   const skill = { name, description: input.description, body: input.body };
   await writeSkill(dataDir, workspaceId, skill);
   recordRevision(db, {

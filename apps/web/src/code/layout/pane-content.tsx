@@ -55,7 +55,12 @@ export function PaneContent({
     return session === undefined ? (
       <p className="t3 p-4 text-sm">{t("code.layout.noReview")}</p>
     ) : (
-      <SessionDiff workspaceId={workspaceId} session={session} active />
+      <SessionDiff
+        key={session.id}
+        workspaceId={workspaceId}
+        session={session}
+        active
+      />
     );
   }
   if (project.state !== "running") {

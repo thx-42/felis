@@ -107,3 +107,16 @@ test("automations step aside while the real events keep their chips", () => {
   ]);
   expect(countAutomations([run, event, heart])).toBe(73);
 });
+
+test("an event sits at its hour on the day the clocks change", () => {
+  const zone = process.env.TZ;
+  process.env.TZ = "Europe/Paris";
+  try {
+    const day = new Date(2026, 2, 29);
+    const [placed] = layoutDay(day, [at(new Date(2026, 2, 29, 10), "a", 60)]);
+    expect(placed).toMatchObject({ top: 600, height: 60 });
+  } finally {
+    if (zone === undefined) delete process.env.TZ;
+    else process.env.TZ = zone;
+  }
+});

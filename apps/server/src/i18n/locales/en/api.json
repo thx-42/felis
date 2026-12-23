@@ -48,6 +48,7 @@
     "safeBadPassword": "Wrong password: check it, then try again.",
     "safeBadCode": "Code refused: type the code your app shows now, or a backup code.",
     "safeBadTotp": "This item's 2FA key cannot be read: fix it in the vault.",
+    "safeItemStale": "This item was changed in the meantime. Copy what you changed, open it again, then redo it.",
     "safeFieldsRequired": "A new item needs its fields: fill them in, then save.",
     "safePasskeyFixed": "A passkey cannot be edited: only its name, use, sites and agents change.",
     "safeItemExists": "An item is already called “{{name}}” in this workspace: choose another name.",

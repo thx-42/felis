@@ -9,7 +9,7 @@ import {
 } from "./node-forms-action.tsx";
 import { AgentForm, QuarantineForm } from "./node-forms-ai.tsx";
 import {
-  type RegisterFocus,
+  type FocusBinding,
   type RoomOption,
   useFocusedField,
 } from "./node-forms-fields.tsx";
@@ -81,7 +81,7 @@ function triggerBody(node: TriggerNode, onChange: Emit): JSX.Element {
 function actionBody(
   node: ActionNode,
   onChange: Emit,
-  register: RegisterFocus,
+  register: FocusBinding,
 ): JSX.Element {
   switch (node.type) {
     case "bash":
@@ -116,7 +116,7 @@ function actionBody(
 function logicBody(
   node: LogicNode,
   onChange: Emit,
-  register: RegisterFocus,
+  register: FocusBinding,
   agents: readonly string[],
 ): JSX.Element {
   switch (node.type) {
@@ -138,7 +138,7 @@ function aiBody(
   node: AiNode,
   shared: Shared,
   onChange: Emit,
-  register: RegisterFocus,
+  register: FocusBinding,
 ): JSX.Element {
   switch (node.type) {
     case "agent":
@@ -165,7 +165,7 @@ function outputBody(
   node: OutputNode,
   shared: Shared,
   onChange: Emit,
-  register: RegisterFocus,
+  register: FocusBinding,
 ): JSX.Element {
   switch (node.type) {
     case "message":
@@ -203,7 +203,7 @@ function formBody(
   node: WorkflowNode,
   shared: Shared,
   onChange: Emit,
-  register: RegisterFocus,
+  register: FocusBinding,
 ): JSX.Element {
   switch (node.type) {
     case "schedule":

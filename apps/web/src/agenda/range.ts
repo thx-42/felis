@@ -132,6 +132,14 @@ export type Placed = {
   lanes: number;
 };
 
+/** Minutes on the clock, not elapsed: a day may last 23 or 25 hours. */
+function minuteOf(at: number, day: Date): number {
+  if (at <= day.getTime()) return 0;
+  if (at >= addDays(day, 1).getTime()) return dayMinutes;
+  const date = new Date(at);
+  return date.getHours() * 60 + date.getMinutes() + date.getSeconds() / 60;
+}
+
 /** Where each item of a day sits on the hour grid; overlapping ones share the width. */
 export function layoutDay(day: Date, items: readonly AgendaItem[]): Placed[] {
   const placed: Placed[] = [];
@@ -145,11 +153,9 @@ export function layoutDay(day: Date, items: readonly AgendaItem[]): Placed[] {
   };
   for (const item of items) {
     const { from, to, point } = spanOn(item, day);
-    const top = Math.min(
-      dayMinutes - minimumMinutes,
-      Math.max(0, (from - day.getTime()) / 60_000),
-    );
-    const length = point ? 0 : (to - from) / 60_000;
+    const start = minuteOf(from, day);
+    const top = Math.min(dayMinutes - minimumMinutes, start);
+    const length = point ? 0 : minuteOf(to, day) - start;
     const height = Math.min(dayMinutes - top, Math.max(minimumMinutes, length));
     if (cluster.length > 0 && top >= clusterEnd) flush();
     let lane = 0;

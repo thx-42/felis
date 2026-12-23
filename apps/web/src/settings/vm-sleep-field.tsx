@@ -1,5 +1,5 @@
 import type { VmAccount } from "@felis/shared";
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { Input } from "../ui/input.tsx";
 import { errorText } from "./errors.ts";
@@ -17,6 +17,10 @@ export function VmSleepField({
   const { t } = useTranslation("settings");
   const update = useUpdateVmAccount(workspaceId);
   const [text, setText] = useState(String(account.sleepAfterHours));
+  useEffect(
+    () => setText(String(account.sleepAfterHours)),
+    [account.sleepAfterHours],
+  );
   const parsed = parseWhole(text);
   const valid = typeof parsed === "number" && parsed <= 720;
   const commit = () => {

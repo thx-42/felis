@@ -320,6 +320,7 @@ export function PeoplePage({ workspaceId }: { workspaceId: string }) {
   if (search.card !== undefined && search.card !== "") {
     return (
       <PersonCard
+        key={search.card}
         workspaceId={workspaceId}
         cardId={search.card}
         circle={search.circle}

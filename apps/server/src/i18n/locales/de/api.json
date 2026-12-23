@@ -48,6 +48,7 @@
     "safeBadPassword": "Falsches Passwort: Prüfe es und versuche es dann erneut.",
     "safeBadCode": "Code abgelehnt: Gib den Code ein, den deine App jetzt anzeigt, oder einen Backup-Code.",
     "safeBadTotp": "Der 2FA-Schlüssel dieses Eintrags kann nicht gelesen werden: Korrigiere ihn im Tresor.",
+    "safeItemStale": "Dieser Eintrag wurde inzwischen geändert. Kopiere deine Änderung, öffne ihn neu und nimm sie erneut vor.",
     "safeFieldsRequired": "Ein neuer Eintrag braucht seine Felder: Fülle sie aus und speichere dann.",
     "safePasskeyFixed": "Ein Passkey kann nicht bearbeitet werden: Nur Name, Verwendung, Seiten und Agenten ändern sich.",
     "safeItemExists": "Ein Eintrag heißt bereits „{{name}}“ in diesem Workspace: Wähle einen anderen Namen.",

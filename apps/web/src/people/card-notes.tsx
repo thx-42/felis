@@ -47,7 +47,10 @@ export function CardNotes({
     event.preventDefault();
     const trimmed = body.trim();
     if (trimmed === "" || add.isPending) return;
-    add.mutate({ body: trimmed }, { onSuccess: () => setBody("") });
+    add.mutate(
+      { body: trimmed },
+      { onSuccess: () => setBody((now) => (now === body ? "" : now)) },
+    );
   };
   return (
     <div className="flex max-w-[720px] flex-col gap-2.5">

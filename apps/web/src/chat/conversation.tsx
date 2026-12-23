@@ -256,7 +256,7 @@ function ConversationBody({
   });
   const { scrollRef, contentRef, onScroll } = usePinnedScroll();
   const { actionError, runAction } = useActionError();
-  const replying = useReplying(members);
+  const replying = useReplying(members, threadId);
   const shared = { write: rights.write, state, members, thread, runAction };
   const column = (
     <section className="flex min-h-0 min-w-0 flex-1 flex-col bg-bg">

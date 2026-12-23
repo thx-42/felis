@@ -129,6 +129,13 @@ export function saveItem(
   if (!known && !input.fields) {
     throw new AppError("SAFE_FIELDS_REQUIRED", "api:errors.safeFieldsRequired");
   }
+  if (
+    known &&
+    input.unchangedSince !== undefined &&
+    input.unchangedSince !== known.updatedAt.toISOString()
+  ) {
+    throw new AppError("SAFE_ITEM_STALE", "api:errors.safeItemStale");
+  }
   if (known?.kind === "passkey" && input.fields) {
     throw new AppError("SAFE_PASSKEY_FIXED", "api:errors.safePasskeyFixed");
   }
