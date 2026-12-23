@@ -216,19 +216,15 @@ export function useDraft(
   const bodyMd = bodyOf(picked, text, files.attached, chips);
   useKeep(key, text, files.attached, picks);
 
-  function fill(draft: { text: string; ticked: string[]; picks: Pick[] }) {
-    setText(draft.text);
-    setTicked(draft.ticked);
-    setPicks(draft.picks);
-  }
-
   function send(written: string, body: string): Promise<void> {
     return run({
       body,
       mentions: mentionsOf(written, picks, files.attached),
       uploading: files.uploading,
       clear: () => {
-        fill({ text: "", ticked: [], picks: [] });
+        setText("");
+        setTicked([]);
+        setPicks([]);
         files.setAttached([]);
         setChips([]);
       },
@@ -267,6 +263,9 @@ export function useDraft(
     setError,
     ready,
     submit: () => send(text, bodyMd),
+    /** One press on an answer sends it, with what is already written. */
+    answer: (option: string) =>
+      send(text, bodyOf([option], text, files.attached, chips)),
     submitDictation,
   };
 }

@@ -7,10 +7,15 @@ import type {
 import type { KeyboardEvent, ReactNode, RefObject } from "react";
 import { useTranslation } from "react-i18next";
 import { i18n } from "../i18n/i18n.ts";
+import { cn } from "../lib/cn.ts";
 import { isComposing } from "../lib/composing.ts";
 import { useDictation } from "../voice/use-dictation.ts";
 import { ComposerAbove } from "./composer-above.tsx";
-import { ComposerActions, DictationError } from "./composer-actions.tsx";
+import {
+  DictationError,
+  PlusButton,
+  SendOrSpeak,
+} from "./composer-actions.tsx";
 import { ComposerField } from "./composer-field.tsx";
 import { useComposerInbox } from "./composer-inbox.ts";
 import { useInput } from "./composer-input.ts";
@@ -22,14 +27,13 @@ import { type Reply, type SendWith, useSendFlow } from "./send-flow.tsx";
 import { useDraft } from "./use-draft.ts";
 
 function placeholder(
-  label: string,
   choices: ChoicesCard | undefined,
   approving: boolean,
 ): string {
   if (approving) return i18n.t("chat:composer.refusalPlaceholder");
   return choices
     ? i18n.t("chat:composer.replyPlaceholder")
-    : i18n.t("chat:composer.placeholder", { label });
+    : i18n.t("chat:composer.message");
 }
 
 /** What the form around the field does with a submit or dropped files. */
@@ -93,18 +97,6 @@ type ComposerProps = {
   hint?: ReactNode;
 };
 
-function formStyle(embedded: boolean | undefined) {
-  return embedded
-    ? "flex min-w-0 flex-col gap-1 px-2 pb-2"
-    : "mx-auto flex w-full max-w-[808px] flex-none flex-col gap-1 px-2.5 pt-1 pb-[calc(12px+env(safe-area-inset-bottom))] md:px-6 md:pb-5";
-}
-
-function boxStyle(embedded: boolean | undefined) {
-  return embedded
-    ? "relative"
-    : "relative [[data-collapsed=true]+&]:hidden rounded-lg border border-line-2 bg-surface [[data-strip]+&]:rounded-t-none p-1.5 md:p-2.5 transition-colors focus-within:border-accent/60";
-}
-
 export function Composer({
   embedded,
   label,
@@ -143,7 +135,8 @@ export function Composer({
   });
   const handlers = formHandlers(submit, attach, onAttach);
   return (
-    <form className={formStyle(embedded)} {...handlers}>
+    <form className={cn("m-cmpf", embedded && "m-emb")} {...handlers}>
+      {approval ? null : activity}
       <ComposerAbove
         draft={draft}
         approval={approval}
@@ -152,28 +145,32 @@ export function Composer({
       />
       {approval ? (
         <RefusalToggle ready={draft.ready}>{activity}</RefusalToggle>
-      ) : (
-        activity
+      ) : null}
+      {choices === undefined || approval ? null : (
+        <QuestionPanel
+          card={choices}
+          asker={asker}
+          picked={draft.picked}
+          onPick={draft.setTicked}
+          onSkip={onSkip}
+          onAnswer={draft.answer}
+          send={flow.send}
+        />
       )}
-      <div data-tour="composer" className={boxStyle(embedded)}>
+      {tools ? <div className="m-flx m-ctools">{tools}</div> : null}
+      <div data-tour="composer" className="m-cmp">
         {mention.menu}
-        {choices === undefined || approval ? null : (
-          <QuestionPanel
-            card={choices}
-            asker={asker}
-            picked={draft.picked}
-            onPick={draft.setTicked}
-            onSkip={onSkip}
-            send={flow.send}
+        {onAttach || onTemporary ? (
+          <PlusButton
+            onPick={onAttach ? attach : undefined}
+            onTemporary={onTemporary}
+            onWrite={(text) => {
+              draft.setText(text);
+              field.current?.focus();
+            }}
           />
-        )}
-        <ComposerActions
-          attach={attach}
-          onAttach={onAttach}
-          dictation={dictation}
-          ready={draft.ready}
-          tools={tools}
-        >
+        ) : null}
+        <div className="m-fld">
           <ComposerField
             field={field}
             draft={draft}
@@ -182,9 +179,10 @@ export function Composer({
             attach={attach}
             members={suggest?.members ?? []}
             label={label}
-            placeholder={placeholder(label, choices, approval !== undefined)}
+            placeholder={placeholder(choices, approval !== undefined)}
           />
-        </ComposerActions>
+          <SendOrSpeak dictation={dictation} ready={draft.ready} />
+        </div>
       </div>
       <ComposerStatus
         error={dictation.error}
@@ -221,9 +219,7 @@ function ComposerStatus({
     <>
       <DictationError message={error} />
       {uploading ? (
-        <output className="text-xs text-ink-3">
-          {t("composer.uploading")}
-        </output>
+        <output className="m-note">{t("composer.uploading")}</output>
       ) : null}
       {hint}
     </>

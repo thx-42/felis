@@ -25,3 +25,6 @@ function subscribe(onChange: () => void): () => void {
 export function useDesktop(): boolean {
   return useSyncExternalStore(subscribe, () => wide()?.matches !== false);
 }
+
+/** For what happens on a tap, without drawing anything again when the window changes. */
+export const onPhone = () => wide()?.matches === false;

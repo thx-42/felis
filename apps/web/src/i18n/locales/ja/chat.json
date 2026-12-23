@@ -26,7 +26,8 @@
     "skip": "質問をスキップ",
     "skipTitle": "質問をスキップ（Escape）",
     "createFailed": "スレッドを作成できませんでした。もう一度お試しください。",
-    "tooManyFiles": "添付できるファイルは最大{{max}}件です。"
+    "tooManyFiles": "添付できるファイルは最大{{max}}件です。",
+    "message": "メッセージ"
   },
   "dictation": {
     "start": "音声入力",
@@ -88,14 +89,16 @@
     "editHint": "編集版は新しいスレッドに入ります。このメッセージは残ります。",
     "cancel": "キャンセル",
     "sendInThread": "スレッドで送信",
-    "edit": "編集",
-    "fork": "フォーク",
+    "edit": "編集して再送信",
+    "fork": "ここからやり直す",
     "delete": "削除",
     "menuLabel": "メッセージの操作",
     "deleteTitle": "このメッセージを削除しますか？",
     "deleteConfirm": "削除",
     "deleteBody": "完全に削除されます。このメッセージから開いたスレッドは残ります。",
-    "reply": "返信"
+    "reply": "返信",
+    "sheet": "メッセージ",
+    "copy": "コピー"
   },
   "activity": {
     "unknownAgent": "エージェント",
@@ -172,7 +175,8 @@
     "retry": "もう一度試す",
     "messagesLabel": "{{title}}からのメッセージ",
     "members": "メンバー",
-    "closeMembers": "メンバーを閉じる"
+    "closeMembers": "メンバーを閉じる",
+    "info": "{{name}} の詳細"
   },
   "markdown": {
     "imageFallback": "画像",
@@ -198,7 +202,9 @@
     "label": "元のメッセージ"
   },
   "temporaryNote": {
-    "body": "一時スレッド: 離れるとすぐに消去されます。エージェントがそのコンピューター上で行ったことは残ります。"
+    "body": "何も保存されません。",
+    "title": "一時的な会話",
+    "leave": "終了"
   },
   "tool": {
     "using": "使用中",
@@ -262,7 +268,9 @@
     "web": {
       "searched": "ウェブを検索：{{text}}",
       "read": "ページを読む：{{text}}"
-    }
+    },
+    "many_one": "{{count}} 件の操作",
+    "many_other": "{{count}} 件の操作"
   },
   "cardView": {
     "applied": "プロフィールを適用しました: {{name}}（@{{handle}}）。"
@@ -479,7 +487,11 @@
     "with": "{{name}}との会話",
     "allTitle": "すべての会話",
     "allText": "ここと、連携したメッセージアプリ",
-    "everyone": "全エージェントの会話を見る"
+    "everyone": "全エージェントの会話を見る",
+    "untitled": "この会話",
+    "unread": "未読",
+    "allOf": "すべて",
+    "startedOn": "この会話はそこで始まりました。ここで続けられます。"
   },
   "agentCard": {
     "title": "新しいエージェント：{{name}}",
@@ -539,5 +551,33 @@
     "stopOffers": "今後表示しない",
     "declinedOnce": "提案を却下しました。",
     "declinedForever": "今後はこの提案をしません。"
+  },
+  "plus": {
+    "title": "追加",
+    "photo": "写真",
+    "file": "ファイル",
+    "note": "スペースのノートやファイル",
+    "goal": "目標",
+    "goalHint": "達成するまで取り組みます",
+    "plan": "まず計画",
+    "planHint": "実行前に手順を示します",
+    "slash": "メッセージで / を入力しても同じことができます。"
+  },
+  "info": {
+    "files": "ファイル",
+    "mute": "ミュート",
+    "unmute": "ミュート解除",
+    "screen": "画面",
+    "conversations": "会話",
+    "newHint": "この会話は一覧に残ります。",
+    "temporary": "一時的な会話",
+    "temporaryHint": "何も保存・記憶されません。",
+    "setMain": "メインのエージェントにする",
+    "isMain": "メインのエージェントです",
+    "mainHint": "スマートフォン下部の中央に常に表示されます。",
+    "settings": "{{name}} の設定",
+    "room": "ルームの設定",
+    "roomHint": "名前、アクセス、メンバー、メインエージェント",
+    "inRoom": "このルームのメンバー"
   }
 }

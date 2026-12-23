@@ -26,7 +26,8 @@
     "skip": "Skip the question",
     "skipTitle": "Skip the question (Escape)",
     "createFailed": "The thread could not be created. Try again.",
-    "tooManyFiles": "No more than {{max}} attached files."
+    "tooManyFiles": "No more than {{max}} attached files.",
+    "message": "Message"
   },
   "dictation": {
     "start": "Dictate",
@@ -88,14 +89,16 @@
     "editHint": "The edited version goes into a new thread; this message stays.",
     "cancel": "Cancel",
     "sendInThread": "Send in a thread",
-    "edit": "Edit",
-    "fork": "Fork",
+    "edit": "Edit and send again",
+    "fork": "Start again from here",
     "delete": "Delete",
     "menuLabel": "Message actions",
     "deleteTitle": "Delete this message?",
     "deleteConfirm": "Delete",
     "deleteBody": "It is permanently erased. Threads opened from this message remain.",
-    "reply": "Reply"
+    "reply": "Reply",
+    "sheet": "Message",
+    "copy": "Copy"
   },
   "activity": {
     "unknownAgent": "An agent",
@@ -172,7 +175,8 @@
     "retry": "Try again",
     "messagesLabel": "Messages from {{title}}",
     "members": "Members",
-    "closeMembers": "Close members"
+    "closeMembers": "Close members",
+    "info": "About {{name}}"
   },
   "markdown": {
     "imageFallback": "Image",
@@ -198,7 +202,9 @@
     "label": "Original message"
   },
   "temporaryNote": {
-    "body": "Temporary thread: erased as soon as you leave it. What the agent does on its computer remains."
+    "body": "Nothing is kept.",
+    "title": "Temporary conversation",
+    "leave": "Leave"
   },
   "tool": {
     "using": "Using",
@@ -262,7 +268,9 @@
     "web": {
       "searched": "Searches the web: {{text}}",
       "read": "Reads the page: {{text}}"
-    }
+    },
+    "many_one": "{{count}} action",
+    "many_other": "{{count}} actions"
   },
   "cardView": {
     "applied": "Profile applied: {{name}} (@{{handle}})."
@@ -479,7 +487,11 @@
     "with": "With {{name}}",
     "allTitle": "All the conversations",
     "allText": "Here, and from your messaging apps",
-    "everyone": "See those of all the agents"
+    "everyone": "See those of all the agents",
+    "untitled": "This conversation",
+    "unread": "Unread",
+    "allOf": "All",
+    "startedOn": "This conversation started there. You can go on here."
   },
   "agentCard": {
     "title": "New agent: {{name}}",
@@ -539,5 +551,33 @@
     "stopOffers": "Don’t offer again",
     "declinedOnce": "Proposal declined.",
     "declinedForever": "I won’t offer this again."
+  },
+  "plus": {
+    "title": "Add",
+    "photo": "Photo",
+    "file": "File",
+    "note": "Note or file of the space",
+    "goal": "A goal",
+    "goalHint": "It works on it until it is reached",
+    "plan": "Plan first",
+    "planHint": "It shows its steps before acting",
+    "slash": "Type / in the message for the same things."
+  },
+  "info": {
+    "files": "Files",
+    "mute": "Mute",
+    "unmute": "Unmute",
+    "screen": "Screen",
+    "conversations": "Conversations",
+    "newHint": "This one stays in the list.",
+    "temporary": "Temporary conversation",
+    "temporaryHint": "Nothing is kept or remembered.",
+    "setMain": "Make it my main agent",
+    "isMain": "This is your main agent",
+    "mainHint": "Its face stays in the middle, at the bottom of the phone.",
+    "settings": "{{name}}’s settings",
+    "room": "Room settings",
+    "roomHint": "Name, access, people, main agent",
+    "inRoom": "In this room"
   }
 }

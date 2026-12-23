@@ -16,15 +16,12 @@ export function RefusalToggle({
   const { t } = useTranslation("chat");
   if (ready && !open) setOpen(true);
   return (
-    <div
-      data-collapsed={!open && !ready}
-      className="flex flex-wrap items-center justify-between gap-1 rounded-md bg-surface/60 px-1"
-    >
+    <div data-collapsed={!open && !ready} className="m-rfs">
       <button
         type="button"
         hidden={ready}
         aria-expanded={open}
-        className="min-h-11 rounded-sm px-2 text-[13px] text-ink-2 hover:bg-hover hover:text-ink"
+        className="m-skp"
         onClick={() => setOpen(!open)}
       >
         {t("composer.explain")}

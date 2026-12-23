@@ -6,8 +6,8 @@ import {
 } from "@felis/shared";
 import { useState } from "react";
 import { useTranslation } from "react-i18next";
-import { cn } from "../lib/cn.ts";
-import { Button } from "../ui/button.tsx";
+import { Dither, IconTile } from "../kit/bits.tsx";
+import { skin } from "../kit/hue.ts";
 import { ToolArguments } from "./tool-arguments.tsx";
 import { toolView } from "./tool-view.ts";
 
@@ -25,7 +25,7 @@ type Decide = (decision: ToolDecision["decision"]) => Promise<void>;
 function RoleWaiting({ role }: { role: Role }) {
   const { t } = useTranslation("chat");
   return (
-    <div className="grid gap-1 border-t border-line pt-3 text-sm text-ink-2">
+    <div className="grid gap-1 mt-2 text-sm text-ink-2">
       <p>{t("approval.roleAsked")}</p>
       {role.mode === "all" ? (
         <p>
@@ -51,35 +51,32 @@ function DecisionButtons({
   always: boolean;
 }) {
   const { t } = useTranslation("chat");
-  const deny = (
-    <Button
-      className="max-md:flex-1"
-      variant={call.guard === undefined ? "secondary" : "primary"}
-      disabled={busy}
-      onClick={() => void decide("deny")}
-    >
-      {t("approval.deny")}
-    </Button>
-  );
+  const doubted = call.guard !== undefined;
   return (
-    <div className="flex flex-wrap items-center gap-2 border-t border-line pt-3">
-      {call.guard !== undefined && deny}
-      <Button
-        className="max-md:flex-1"
-        variant={call.guard === undefined ? "accent" : "secondary"}
-        disabled={busy}
-        onClick={() => void decide("allow")}
-      >
-        {t(call.guard === undefined ? "approval.allow" : "approval.anyway")}
-      </Button>
-      {call.guard === undefined && deny}
-
+    <>
+      <div className="m-two">
+        <button
+          type="button"
+          className="m-bt"
+          disabled={busy}
+          onClick={() => void decide("deny")}
+        >
+          {t("approval.deny")}
+        </button>
+        <button
+          type="button"
+          className={doubted ? "m-bt" : "m-bt m-go"}
+          disabled={busy}
+          onClick={() => void decide("allow")}
+        >
+          {t(doubted ? "approval.anyway" : "approval.allow")}
+        </button>
+      </div>
       {/* A doubt of the guard is judged each time: "always" is not offered. */}
-      {always && call.guard === undefined ? (
-        <Button
-          className="md:ml-auto max-md:w-full text-ink-2 hover:text-ink"
-          variant="ghost"
-          size="sm"
+      {always && !doubted ? (
+        <button
+          type="button"
+          className="m-skp"
           disabled={busy}
           onClick={() => void decide("always")}
         >
@@ -88,9 +85,9 @@ function DecisionButtons({
               ? "approval.alwaysTool"
               : "approval.always",
           )}
-        </Button>
+        </button>
       ) : null}
-    </div>
+    </>
   );
 }
 
@@ -112,11 +109,7 @@ function ApprovalActions({
       return <RoleWaiting role={role} />;
     }
     if (role.voted.includes(selfMemberId)) {
-      return (
-        <p className="border-t border-line pt-3 text-sm text-ok">
-          {t("approval.roleNoted")}
-        </p>
-      );
+      return <p className="mt-2 text-sm text-ok">{t("approval.roleNoted")}</p>;
     }
   }
   return (
@@ -154,19 +147,18 @@ export function Approval({
   return (
     <section
       aria-label={t("approval.label")}
-      className={cn(
-        "mb-1 grid grid-cols-1 gap-3 rounded-lg border p-3 md:p-4",
-        call.guard === undefined
-          ? "border-line-2 bg-surface"
-          : "border-warn/45 bg-warn/5",
-      )}
+      className="m-crd m-cd8 m-apr"
+      style={skin({ h: call.guard === undefined ? undefined : 40 })}
     >
-      <p className="flex items-center gap-2 text-sm font-semibold wrap-anywhere">
-        <span className="dot warn" aria-hidden="true" />
-        {isComputerToolName(call.toolName)
-          ? t(`approval.ask.${call.toolName}`, { name: agentName })
-          : t("approval.ask.mcp", { name: agentName, tool: toolLabel(call) })}
-      </p>
+      <Dither />
+      <div className="m-flx">
+        <IconTile name="hand" />
+        <h3 className="m-gr">
+          {isComputerToolName(call.toolName)
+            ? t(`approval.ask.${call.toolName}`, { name: agentName })
+            : t("approval.ask.mcp", { name: agentName, tool: toolLabel(call) })}
+        </h3>
+      </div>
 
       {call.guard === undefined ? null : (
         <div className="grid gap-1 rounded-lg bg-warn/10 p-3 text-sm text-warn">

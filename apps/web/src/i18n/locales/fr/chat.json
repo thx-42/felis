@@ -26,7 +26,8 @@
     "skip": "Passer la question",
     "skipTitle": "Passer la question (Échap)",
     "createFailed": "Le fil n’a pas pu être créé. Réessaie.",
-    "tooManyFiles": "Pas plus de {{max}} fichiers joints."
+    "tooManyFiles": "Pas plus de {{max}} fichiers joints.",
+    "message": "Message"
   },
   "dictation": {
     "start": "Dicter",
@@ -88,14 +89,16 @@
     "editHint": "La version modifiée part dans un nouveau fil ; ce message reste.",
     "cancel": "Annuler",
     "sendInThread": "Envoyer dans un fil",
-    "edit": "Modifier",
-    "fork": "Forker",
+    "edit": "Modifier et renvoyer",
+    "fork": "Repartir d’ici",
     "delete": "Supprimer",
     "menuLabel": "Actions du message",
     "deleteTitle": "Supprimer ce message ?",
     "deleteConfirm": "Supprimer",
     "deleteBody": "Il est effacé définitivement. Les fils ouverts depuis ce message restent.",
-    "reply": "Répondre"
+    "reply": "Répondre",
+    "sheet": "Message",
+    "copy": "Copier"
   },
   "activity": {
     "unknownAgent": "Un agent",
@@ -174,7 +177,8 @@
     "retry": "Réessayer",
     "messagesLabel": "Messages de {{title}}",
     "members": "Membres",
-    "closeMembers": "Fermer les membres"
+    "closeMembers": "Fermer les membres",
+    "info": "Voir la fiche de {{name}}"
   },
   "markdown": {
     "imageFallback": "Image",
@@ -200,7 +204,9 @@
     "label": "Message d’origine"
   },
   "temporaryNote": {
-    "body": "Fil temporaire : effacé dès que tu le quittes. Ce que l’agent fait sur son ordinateur reste."
+    "body": "Rien n’est gardé.",
+    "title": "Conversation temporaire",
+    "leave": "Quitter"
   },
   "tool": {
     "using": "Utilise",
@@ -264,7 +270,10 @@
     "web": {
       "searched": "Cherche sur internet : {{text}}",
       "read": "Lit la page : {{text}}"
-    }
+    },
+    "many_one": "{{count}} action",
+    "many_other": "{{count}} actions",
+    "many_many": "{{count}} actions"
   },
   "cardView": {
     "applied": "Profil appliqué : {{name}} (@{{handle}})."
@@ -481,7 +490,11 @@
     "with": "Avec {{name}}",
     "allTitle": "Toutes les conversations",
     "allText": "Ici, et depuis tes messageries",
-    "everyone": "Voir celles de tous les agents"
+    "everyone": "Voir celles de tous les agents",
+    "untitled": "Cette conversation",
+    "unread": "À lire",
+    "allOf": "Toutes",
+    "startedOn": "La conversation a commencé là-bas. Tu peux continuer ici."
   },
   "agentCard": {
     "title": "Nouvel agent : {{name}}",
@@ -541,5 +554,33 @@
     "stopOffers": "Ne plus proposer",
     "declinedOnce": "Proposition refusée.",
     "declinedForever": "Je ne te le proposerai plus."
+  },
+  "plus": {
+    "title": "Ajouter",
+    "photo": "Photo",
+    "file": "Fichier",
+    "note": "Note ou fichier de l’espace",
+    "goal": "Un objectif",
+    "goalHint": "Il y travaille jusqu’au bout",
+    "plan": "Plan d’abord",
+    "planHint": "Il montre ses étapes avant d’agir",
+    "slash": "Tape / dans le message pour les mêmes choses."
+  },
+  "info": {
+    "files": "Fichiers",
+    "mute": "Silence",
+    "unmute": "Réactiver",
+    "screen": "Écran",
+    "conversations": "Conversations",
+    "newHint": "Celle-ci reste dans la liste.",
+    "temporary": "Conversation temporaire",
+    "temporaryHint": "Rien n’est gardé ni retenu.",
+    "setMain": "En faire mon agent principal",
+    "isMain": "C’est ton agent principal",
+    "mainHint": "Son visage reste au centre, en bas du téléphone.",
+    "settings": "Réglages de {{name}}",
+    "room": "Régler le salon",
+    "roomHint": "Nom, accès, personnes, agent principal",
+    "inRoom": "Dans ce salon"
   }
 }

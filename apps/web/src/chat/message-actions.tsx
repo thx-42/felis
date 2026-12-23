@@ -19,10 +19,14 @@ import {
   type MenuEntry,
   RightClickMenu,
 } from "../app-views/menu.tsx";
+import { onPhone } from "../kit/device.ts";
+import { Icon, type IconName } from "../kit/icon.tsx";
 import { isComposing } from "../lib/composing.ts";
 import { Button } from "../ui/button.tsx";
 import { SpeakButton } from "../voice/speak-button.tsx";
 import { useReadAloud } from "../voice/use-read-aloud.ts";
+import { timeOf } from "./message-frame.tsx";
+import { MessageSheet } from "./message-sheet.tsx";
 import { ReplyContext } from "./reply.tsx";
 
 /** In this conversation: writing, and removing what others wrote. */
@@ -40,19 +44,31 @@ export const MessageActionsContext = createContext<
   | undefined
 >(undefined);
 
+/** What a message is drawn with, besides its own words. */
+export type MessageParts = {
+  /** In place of its text while it is rewritten. */
+  editor: ReactNode;
+  /** Beside it: when it was said, and what can be done with it. */
+  tools: ReactNode;
+  /** A tap on a phone opens the same. */
+  onTap: ((event: MouseEvent) => void) | undefined;
+};
+
 type Place = NonNullable<React.ContextType<typeof MessageActionsContext>>;
 
-const dotsClass =
-  "grid size-[var(--touch)] place-items-center rounded-sm text-ink-3 hover:bg-hover hover:text-ink focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent md:size-7";
+const dotsClass = "m-ig";
 
-function keepNativeMenu(event: MouseEvent): void {
+/** A link, a field or selected text: the pointer means it, not the message. */
+function onNative(event: MouseEvent): boolean {
   const [target] = event.nativeEvent.composedPath();
   const native =
     target instanceof Element &&
-    target.closest("input, textarea, select, a, img, video") !== null;
-  if (native || window.getSelection()?.isCollapsed === false) {
-    event.stopPropagation();
-  }
+    target.closest("input, textarea, select, a, button, img, video") !== null;
+  return native || window.getSelection()?.isCollapsed === false;
+}
+
+function keepNativeMenu(event: MouseEvent): void {
+  if (onNative(event)) event.stopPropagation();
 }
 
 /** The message rewritten in place; sending it forks the conversation. */
@@ -71,7 +87,7 @@ function Editor({
   const [body, setBody] = useState(message.bodyMd);
   return (
     <form
-      className="flex flex-col gap-2"
+      className="m-medit"
       onSubmit={(event) => {
         event.preventDefault();
         if (body.trim() !== "" && !pending) onSend(body);
@@ -120,6 +136,75 @@ function useActions(place: Place) {
   return { branch, removal };
 }
 
+/** What the reader may do with a message. */
+function useEntries(
+  place: Place,
+  message: Message,
+  aloud: ReturnType<typeof useReadAloud>,
+  on: { edit: () => void; fork: () => void; remove: () => void },
+): MenuEntry[] {
+  const { t } = useTranslation("chat");
+  const replying = useContext(ReplyContext);
+  const own = message.authorMemberId === place.selfMemberId;
+  const writes = own && place.rights.write;
+  const text = message.bodyMd;
+  const entry = (
+    name: "reply" | "edit" | "fork" | "copy" | "delete",
+    icon: IconName,
+    onSelect: () => void,
+  ) => ({ label: t(`messageActions.${name}`), icon, onSelect });
+  const entries: (MenuEntry | false)[] = [
+    replying !== undefined &&
+      entry("reply", "msg", () => replying.onReply(message)),
+    writes && entry("edit", "pen", on.edit),
+    writes && entry("fork", "art", on.fork),
+    aloud !== undefined && {
+      label: aloud.label,
+      icon: "mic",
+      onSelect: aloud.toggle,
+    },
+    text !== "" &&
+      entry("copy", "note", () => void navigator.clipboard.writeText(text)),
+    (own || place.rights.moderate) && {
+      ...entry("delete", "trash", on.remove),
+      danger: true,
+    },
+  ];
+  return entries.filter((one) => one !== false);
+}
+
+/** Beside a message: its time, the speaker and the « ⋯ » menu. */
+function Tools({
+  message,
+  aloud,
+  entries,
+}: {
+  message: Message;
+  aloud: ReturnType<typeof useReadAloud>;
+  entries: MenuEntry[];
+}) {
+  const { t } = useTranslation("chat");
+  return (
+    <span className="m-mtools">
+      <time className="m-n2" dateTime={message.createdAt}>
+        {timeOf(message.createdAt)}
+      </time>
+      {aloud === undefined ? null : (
+        <SpeakButton aloud={aloud} className={dotsClass} />
+      )}
+      {entries.length === 0 ? null : (
+        <ButtonMenu
+          label={t("messageActions.menuLabel")}
+          entries={entries}
+          className={dotsClass}
+        >
+          <Icon name="dots" />
+        </ButtonMenu>
+      )}
+    </span>
+  );
+}
+
 function Menu({
   place,
   message,
@@ -127,43 +212,20 @@ function Menu({
 }: {
   place: Place;
   message: Message;
-  children: (editor: ReactNode) => ReactNode;
+  children: (parts: MessageParts) => ReactNode;
 }) {
   const { t } = useTranslation("chat");
   const [editing, setEditing] = useState(false);
   const [deleting, setDeleting] = useState(false);
+  const [tapped, setTapped] = useState(false);
   const aloud = useReadAloud(message.bodyMd);
   const { branch, removal } = useActions(place);
   const own = message.authorMemberId === place.selfMemberId;
-  const mine: MenuEntry[] = [
-    { label: t("messageActions.edit"), onSelect: () => setEditing(true) },
-    {
-      label: t("messageActions.fork"),
-      onSelect: () => branch.mutate(() => forkMessage(message.id)),
-    },
-  ];
-  const replying = useContext(ReplyContext);
-  const entries: MenuEntry[] = [
-    ...(replying
-      ? [
-          {
-            label: t("messageActions.reply"),
-            onSelect: () => replying.onReply(message),
-          },
-        ]
-      : []),
-    ...(own && place.rights.write ? mine : []),
-    ...(aloud ? [{ label: aloud.label, onSelect: aloud.toggle }] : []),
-    ...(own || place.rights.moderate
-      ? [
-          {
-            label: t("messageActions.delete"),
-            danger: true,
-            onSelect: () => setDeleting(true),
-          },
-        ]
-      : []),
-  ];
+  const entries = useEntries(place, message, aloud, {
+    edit: () => setEditing(true),
+    fork: () => branch.mutate(() => forkMessage(message.id)),
+    remove: () => setDeleting(true),
+  });
   const editor = editing ? (
     <Editor
       message={message}
@@ -172,30 +234,35 @@ function Menu({
       onSend={(body) => branch.mutate(() => forkMessage(message.id, body))}
     />
   ) : null;
+  const tools = (
+    <Tools
+      message={message}
+      aloud={own ? undefined : aloud}
+      entries={entries}
+    />
+  );
   return (
     <>
       <RightClickMenu entries={entries}>
-        <div className="group relative">
-          {/* Fields, links and selected text keep the browser's own menu. */}
-          {/* biome-ignore lint/a11y/noStaticElementInteractions: only filters the right click; the "⋯" button is the accessible way */}
-          <div onContextMenu={keepNativeMenu}>{children(editor)}</div>
-          {/* Quiet until hovered or focused: a long press opens the same menu on touch. */}
-          <div className="pointer-events-none absolute -top-1 right-0 flex opacity-0 focus-within:pointer-events-auto focus-within:opacity-100 md:group-hover:pointer-events-auto md:group-hover:opacity-100">
-            {own || !aloud ? null : (
-              <SpeakButton aloud={aloud} className={dotsClass} />
-            )}
-            {entries.length === 0 ? null : (
-              <ButtonMenu
-                label={t("messageActions.menuLabel")}
-                entries={entries}
-                className={dotsClass}
-              >
-                ⋯
-              </ButtonMenu>
-            )}
-          </div>
+        {/* Fields, links and selected text keep the browser's own menu. */}
+        {/* biome-ignore lint/a11y/noStaticElementInteractions: only filters the right click; the "⋯" button is the accessible way */}
+        <div className="m-mwrap" onContextMenu={keepNativeMenu}>
+          {children({
+            editor,
+            tools,
+            onTap: (event) => {
+              if (onPhone() && !onNative(event)) setTapped(true);
+            },
+          })}
         </div>
       </RightClickMenu>
+      {tapped ? (
+        <MessageSheet
+          text={message.bodyMd}
+          entries={entries}
+          onClose={() => setTapped(false)}
+        />
+      ) : null}
       {branch.error === null ? null : (
         <p role="alert" className="text-xs text-danger">
           {branch.error.message}
@@ -217,17 +284,22 @@ function Menu({
   );
 }
 
+const noParts: MessageParts = {
+  editor: null,
+  tools: null,
+  onTap: undefined,
+};
+
 /** A message's content with its "⋯" menu, where the context allows it. */
 export function MessageActions({
   message,
   children,
 }: {
   message: Message;
-  /** The message, or its editor in place of its text. */
-  children: (editor: ReactNode) => ReactNode;
+  children: (parts: MessageParts) => ReactNode;
 }) {
   const place = useContext(MessageActionsContext);
-  if (place === undefined) return children(null);
+  if (place === undefined) return children(noParts);
   return (
     <Menu place={place} message={message}>
       {children}

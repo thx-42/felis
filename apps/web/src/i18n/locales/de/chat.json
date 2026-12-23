@@ -26,7 +26,8 @@
     "skip": "Frage überspringen",
     "skipTitle": "Frage überspringen (Escape)",
     "createFailed": "Der Thread konnte nicht erstellt werden. Versuche es erneut.",
-    "tooManyFiles": "Höchstens {{max}} Dateien anhängen."
+    "tooManyFiles": "Höchstens {{max}} Dateien anhängen.",
+    "message": "Nachricht"
   },
   "dictation": {
     "start": "Diktieren",
@@ -88,14 +89,16 @@
     "editHint": "Die bearbeitete Version kommt in einen neuen Thread; diese Nachricht bleibt erhalten.",
     "cancel": "Abbrechen",
     "sendInThread": "In einem Thread senden",
-    "edit": "Bearbeiten",
-    "fork": "Fork",
+    "edit": "Ändern und erneut senden",
+    "fork": "Von hier neu beginnen",
     "delete": "Löschen",
     "menuLabel": "Nachrichtenaktionen",
     "deleteTitle": "Diese Nachricht löschen?",
     "deleteConfirm": "Löschen",
     "deleteBody": "Sie wird endgültig gelöscht. Aus dieser Nachricht geöffnete Threads bleiben bestehen.",
-    "reply": "Antworten"
+    "reply": "Antworten",
+    "sheet": "Nachricht",
+    "copy": "Kopieren"
   },
   "activity": {
     "unknownAgent": "Ein Agent",
@@ -172,7 +175,8 @@
     "retry": "Erneut versuchen",
     "messagesLabel": "Nachrichten von {{title}}",
     "members": "Mitglieder",
-    "closeMembers": "Mitglieder schließen"
+    "closeMembers": "Mitglieder schließen",
+    "info": "Über {{name}}"
   },
   "markdown": {
     "imageFallback": "Bild",
@@ -198,7 +202,9 @@
     "label": "Ursprüngliche Nachricht"
   },
   "temporaryNote": {
-    "body": "Temporärer Thread: gelöscht, sobald du ihn verlässt. Was der Agent auf seinem Computer tut, bleibt bestehen."
+    "body": "Nichts wird behalten.",
+    "title": "Temporäre Unterhaltung",
+    "leave": "Verlassen"
   },
   "tool": {
     "using": "Verwendet",
@@ -262,7 +268,9 @@
     "web": {
       "searched": "Sucht im Internet: {{text}}",
       "read": "Liest die Seite: {{text}}"
-    }
+    },
+    "many_one": "{{count}} Aktion",
+    "many_other": "{{count}} Aktionen"
   },
   "cardView": {
     "applied": "Profil angewendet: {{name}} (@{{handle}})."
@@ -479,7 +487,11 @@
     "with": "Mit {{name}}",
     "allTitle": "Alle Unterhaltungen",
     "allText": "Hier und aus deinen Messengern",
-    "everyone": "Die aller Agenten ansehen"
+    "everyone": "Die aller Agenten ansehen",
+    "untitled": "Diese Unterhaltung",
+    "unread": "Ungelesen",
+    "allOf": "Alle",
+    "startedOn": "Die Unterhaltung begann dort. Du kannst hier weitermachen."
   },
   "agentCard": {
     "title": "Neuer Agent: {{name}}",
@@ -539,5 +551,33 @@
     "stopOffers": "Nicht mehr vorschlagen",
     "declinedOnce": "Vorschlag abgelehnt.",
     "declinedForever": "Ich schlage das nicht mehr vor."
+  },
+  "plus": {
+    "title": "Hinzufügen",
+    "photo": "Foto",
+    "file": "Datei",
+    "note": "Notiz oder Datei des Bereichs",
+    "goal": "Ein Ziel",
+    "goalHint": "Er arbeitet daran, bis es erreicht ist",
+    "plan": "Erst planen",
+    "planHint": "Er zeigt seine Schritte, bevor er handelt",
+    "slash": "Tippe / in die Nachricht für dasselbe."
+  },
+  "info": {
+    "files": "Dateien",
+    "mute": "Stumm",
+    "unmute": "Laut",
+    "screen": "Bildschirm",
+    "conversations": "Unterhaltungen",
+    "newHint": "Diese bleibt in der Liste.",
+    "temporary": "Temporäre Unterhaltung",
+    "temporaryHint": "Nichts wird behalten oder gemerkt.",
+    "setMain": "Zu meinem Hauptagenten machen",
+    "isMain": "Das ist dein Hauptagent",
+    "mainHint": "Sein Gesicht bleibt unten in der Mitte des Telefons.",
+    "settings": "Einstellungen von {{name}}",
+    "room": "Raum einstellen",
+    "roomHint": "Name, Zugriff, Personen, Hauptagent",
+    "inRoom": "In diesem Raum"
   }
 }

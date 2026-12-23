@@ -26,7 +26,8 @@
     "skip": "Omitir la pregunta",
     "skipTitle": "Omitir la pregunta (Escape)",
     "createFailed": "No se pudo crear el hilo. Inténtalo de nuevo.",
-    "tooManyFiles": "No se pueden adjuntar más de {{max}} archivos."
+    "tooManyFiles": "No se pueden adjuntar más de {{max}} archivos.",
+    "message": "Mensaje"
   },
   "dictation": {
     "start": "Dictar",
@@ -88,14 +89,16 @@
     "editHint": "La versión editada va a un hilo nuevo; este mensaje se queda.",
     "cancel": "Cancelar",
     "sendInThread": "Enviar en un hilo",
-    "edit": "Editar",
-    "fork": "Bifurcar",
+    "edit": "Editar y reenviar",
+    "fork": "Volver a partir de aquí",
     "delete": "Eliminar",
     "menuLabel": "Acciones del mensaje",
     "deleteTitle": "¿Eliminar este mensaje?",
     "deleteConfirm": "Eliminar",
     "deleteBody": "Se borra de forma permanente. Los hilos abiertos desde este mensaje se mantienen.",
-    "reply": "Responder"
+    "reply": "Responder",
+    "sheet": "Mensaje",
+    "copy": "Copiar"
   },
   "activity": {
     "unknownAgent": "Un agente",
@@ -174,7 +177,8 @@
     "retry": "Inténtalo de nuevo",
     "messagesLabel": "Mensajes de {{title}}",
     "members": "Miembros",
-    "closeMembers": "Cerrar miembros"
+    "closeMembers": "Cerrar miembros",
+    "info": "Ver la ficha de {{name}}"
   },
   "markdown": {
     "imageFallback": "Imagen",
@@ -200,7 +204,9 @@
     "label": "Mensaje original"
   },
   "temporaryNote": {
-    "body": "Hilo temporal: se borra en cuanto lo abandonas. Lo que el agente hace en su equipo permanece."
+    "body": "No se guarda nada.",
+    "title": "Conversación temporal",
+    "leave": "Salir"
   },
   "tool": {
     "using": "Usando",
@@ -264,7 +270,10 @@
     "web": {
       "searched": "Busca en internet: {{text}}",
       "read": "Lee la página: {{text}}"
-    }
+    },
+    "many_one": "{{count}} acción",
+    "many_other": "{{count}} acciones",
+    "many_many": "{{count}} acciones"
   },
   "cardView": {
     "applied": "Perfil aplicado: {{name}} (@{{handle}})."
@@ -482,7 +491,11 @@
     "with": "Con {{name}}",
     "allTitle": "Todas las conversaciones",
     "allText": "Aquí y desde tus mensajerías",
-    "everyone": "Ver las de todos los agentes"
+    "everyone": "Ver las de todos los agentes",
+    "untitled": "Esta conversación",
+    "unread": "Sin leer",
+    "allOf": "Todas",
+    "startedOn": "La conversación empezó allí. Puedes seguir aquí."
   },
   "agentCard": {
     "title": "Nuevo agente: {{name}}",
@@ -542,5 +555,33 @@
     "stopOffers": "No volver a proponer",
     "declinedOnce": "Propuesta rechazada.",
     "declinedForever": "No te lo volveré a proponer."
+  },
+  "plus": {
+    "title": "Añadir",
+    "photo": "Foto",
+    "file": "Archivo",
+    "note": "Nota o archivo del espacio",
+    "goal": "Un objetivo",
+    "goalHint": "Trabaja en ello hasta lograrlo",
+    "plan": "Primero un plan",
+    "planHint": "Muestra sus pasos antes de actuar",
+    "slash": "Escribe / en el mensaje para lo mismo."
+  },
+  "info": {
+    "files": "Archivos",
+    "mute": "Silenciar",
+    "unmute": "Reactivar",
+    "screen": "Pantalla",
+    "conversations": "Conversaciones",
+    "newHint": "Esta queda en la lista.",
+    "temporary": "Conversación temporal",
+    "temporaryHint": "No se guarda ni se recuerda nada.",
+    "setMain": "Hacerlo mi agente principal",
+    "isMain": "Es tu agente principal",
+    "mainHint": "Su cara queda en el centro, abajo en el teléfono.",
+    "settings": "Ajustes de {{name}}",
+    "room": "Ajustar la sala",
+    "roomHint": "Nombre, acceso, personas, agente principal",
+    "inRoom": "En esta sala"
   }
 }

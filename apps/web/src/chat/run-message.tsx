@@ -1,5 +1,6 @@
 import type { Run, SidebarMember } from "@felis/shared";
-import { Markdown } from "./markdown.tsx";
+import { Bubble } from "./bubble.tsx";
+import { Markdown, saidClass } from "./markdown.tsx";
 import { MessageFrame } from "./message-frame.tsx";
 import { RunNotice } from "./run-notice.tsx";
 import { useSmoothText } from "./use-smooth-text.ts";
@@ -13,12 +14,14 @@ export function RunMessage({
   retryable,
   onRetry,
   continued,
+  last,
 }: {
   run: Run;
   member: SidebarMember | undefined;
   retryable: boolean;
   onRetry: Retry;
   continued: boolean;
+  last: boolean;
 }) {
   const streaming = run.status === "running";
   const text = useSmoothText(run.text, streaming);
@@ -28,10 +31,13 @@ export function RunMessage({
       run={run}
       at={run.startedAt}
       continued={continued}
+      last={last}
       writing={streaming}
     >
       {text.length === 0 ? null : (
-        <Markdown text={text} streaming={streaming} className="text-[15.5px]" />
+        <Bubble place={{ first: !continued, last, mine: false }}>
+          <Markdown text={text} streaming={streaming} className={saidClass} />
+        </Bubble>
       )}
       <RunNotice
         run={run}

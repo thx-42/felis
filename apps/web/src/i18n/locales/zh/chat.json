@@ -26,7 +26,8 @@
     "skip": "跳过此问题",
     "skipTitle": "跳过此问题（Escape）",
     "createFailed": "无法创建话题。请重试。",
-    "tooManyFiles": "最多只能附加 {{max}} 个文件。"
+    "tooManyFiles": "最多只能附加 {{max}} 个文件。",
+    "message": "消息"
   },
   "dictation": {
     "start": "听写",
@@ -88,14 +89,16 @@
     "editHint": "编辑后的版本会进入一个新话题；此消息保留。",
     "cancel": "取消",
     "sendInThread": "在话题中发送",
-    "edit": "编辑",
-    "fork": "分叉",
+    "edit": "编辑并重新发送",
+    "fork": "从这里重新开始",
     "delete": "删除",
     "menuLabel": "消息操作",
     "deleteTitle": "删除这条消息？",
     "deleteConfirm": "删除",
     "deleteBody": "它将永久删除。从此消息打开的话题会保留。",
-    "reply": "回复"
+    "reply": "回复",
+    "sheet": "消息",
+    "copy": "复制"
   },
   "activity": {
     "unknownAgent": "某个智能体",
@@ -172,7 +175,8 @@
     "retry": "重试",
     "messagesLabel": "来自 {{title}} 的消息",
     "members": "成员",
-    "closeMembers": "关闭成员"
+    "closeMembers": "关闭成员",
+    "info": "查看 {{name}} 的资料"
   },
   "markdown": {
     "imageFallback": "图片",
@@ -198,7 +202,9 @@
     "label": "原始消息"
   },
   "temporaryNote": {
-    "body": "临时会话：离开后立即清除。智能体在其计算机上的操作会保留。"
+    "body": "不会保留任何内容。",
+    "title": "临时对话",
+    "leave": "离开"
   },
   "tool": {
     "using": "正在使用",
@@ -262,7 +268,9 @@
     "web": {
       "searched": "搜索网络：{{text}}",
       "read": "阅读页面：{{text}}"
-    }
+    },
+    "many_one": "{{count}} 个操作",
+    "many_other": "{{count}} 个操作"
   },
   "cardView": {
     "applied": "已应用资料：{{name}}（@{{handle}}）。"
@@ -479,7 +487,11 @@
     "with": "与 {{name}}",
     "allTitle": "所有对话",
     "allText": "这里以及来自你的通讯应用",
-    "everyone": "查看所有代理的对话"
+    "everyone": "查看所有代理的对话",
+    "untitled": "此对话",
+    "unread": "未读",
+    "allOf": "全部",
+    "startedOn": "此对话始于该应用，你可以在这里继续。"
   },
   "agentCard": {
     "title": "新智能体：{{name}}",
@@ -539,5 +551,33 @@
     "stopOffers": "不再提议",
     "declinedOnce": "已拒绝该提议。",
     "declinedForever": "我不会再提议这个了。"
+  },
+  "plus": {
+    "title": "添加",
+    "photo": "照片",
+    "file": "文件",
+    "note": "空间中的笔记或文件",
+    "goal": "目标",
+    "goalHint": "持续工作直到达成",
+    "plan": "先列计划",
+    "planHint": "行动前先展示步骤",
+    "slash": "在消息中输入 / 也可以。"
+  },
+  "info": {
+    "files": "文件",
+    "mute": "静音",
+    "unmute": "取消静音",
+    "screen": "屏幕",
+    "conversations": "对话",
+    "newHint": "当前对话仍在列表中。",
+    "temporary": "临时对话",
+    "temporaryHint": "不保留也不记忆任何内容。",
+    "setMain": "设为我的主要智能体",
+    "isMain": "这是你的主要智能体",
+    "mainHint": "它的头像始终位于手机底部中央。",
+    "settings": "{{name}} 的设置",
+    "room": "房间设置",
+    "roomHint": "名称、权限、成员、主要智能体",
+    "inRoom": "房间成员"
   }
 }

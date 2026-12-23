@@ -7,6 +7,7 @@ import {
   useCallback,
   useState,
 } from "react";
+import type { IconName } from "../kit/icon.tsx";
 import { cn } from "../lib/cn.ts";
 import { LineIcon } from "../ui/line-icon.tsx";
 
@@ -23,6 +24,8 @@ export type MenuEntry =
       /** A tooltip: why it cannot be chosen. */
       title?: string | undefined;
       hint?: string;
+      /** Drawn where the list is a sheet; a menu stays words only. */
+      icon?: IconName | undefined;
     }
   | { label: string; entries: MenuEntry[] }
   /** A line between two groups, under its own key. */
