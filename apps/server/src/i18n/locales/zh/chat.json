@@ -38,7 +38,8 @@
     "roomNoManage": "你不能修改此房间。",
     "grantSubjectNotFound": "列表中的某个人、智能体或角色在此工作区中不存在。",
     "grantsLockOut": "这些设置会让你无法管理此房间：请为你自己或你拥有的角色保留管理权。",
-    "grantSubjectAbove": "你不能更改位于你之上的角色或成员的权限。"
+    "grantSubjectAbove": "你不能更改位于你之上的角色或成员的权限。",
+    "entryAbove": "角色高于你的人将无法再进入此房间。请将其保留在访问列表中。"
   },
   "cards": {
     "actionLine": "- {{key}}: {{value}}",

@@ -38,7 +38,8 @@
     "roomNoManage": "No puedes modificar esta sala.",
     "grantSubjectNotFound": "Una persona, un agente o un rol de la lista no existe en este espacio de trabajo.",
     "grantsLockOut": "Estos ajustes te quitarían la gestión de esta sala: consérvala para ti o para un rol que tengas.",
-    "grantSubjectAbove": "No puedes cambiar los permisos de un rol o de un miembro situado por encima de ti."
+    "grantSubjectAbove": "No puedes cambiar los permisos de un rol o de un miembro situado por encima de ti.",
+    "entryAbove": "Alguien con un rol superior al tuyo perdería el acceso a esta sala. Mantenlo en la lista de acceso."
   },
   "cards": {
     "actionLine": "- {{key}}: {{value}}",

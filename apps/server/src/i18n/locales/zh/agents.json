@@ -36,7 +36,8 @@
     "changeAgentGone": "该智能体已不存在：此变更无法应用。",
     "ownerOnly": "此智能体是个人的：只有其所有者可以接受或撤销此变更。",
     "cardApplied": "已经从此卡片创建了该智能体。",
-    "changeNotFound": "此变更不存在或已处理。请重新加载组织架构图。"
+    "changeNotFound": "此变更不存在或已处理。请重新加载组织架构图。",
+    "changeStale": "自该提议以来，智能体已发生变化。请拒绝它，然后请求新的提议。"
   },
   "defaults": {
     "description": "工作区智能体",

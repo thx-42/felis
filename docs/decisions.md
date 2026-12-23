@@ -5532,3 +5532,13 @@ suivante, et le nom d’une fiche privée n’est jamais écrit sur une fiche qu
 L’abonnement ChatGPT refuse toute la demande si un seul champ du format de réponse est facultatif :
 depuis D-378, il ne lisait donc plus aucun fichier. Chaque champ facultatif lui est demandé et peut
 valoir null ; les autres fournisseurs gardent le format court. Vérifié avec un vrai appel.
+
+## D-389 — Un agent personnel ne reçoit rien d’un autre que son propriétaire (2026-12-23)
+
+Serveurs MCP, projets et souvenirs : seul le propriétaire en donne à son agent personnel, même quand
+un autre possède le workspace ; qui gère le projet peut toujours retirer le droit. Les autres voient
+qu’un changement a été demandé, pas son texte. Deux agents personnels de propriétaires différents se
+demandent l’accord comme le ferait un agent du workspace. Tout changement d’un fichier d’agent part
+de ce que le fichier dit à cet instant (`changeAgentFile`), et une proposition acceptée ne touche que
+ce qu’elle changeait : si ce point a bougé depuis, elle est refusée. Fermer un salon n’en sort pas une
+personne dont le rôle est au-dessus. Retirer un serveur MCP retire les droits donnés sous son nom.
