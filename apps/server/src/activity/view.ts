@@ -207,7 +207,8 @@ function toolItems(
           : { type: "rule" },
       before: maskDeep(registry, row.input),
       after:
-        row.result === null ? null : registry.mask(row.result.slice(0, 4000)),
+        // Masked first: a secret cut in two would no longer be recognized.
+        row.result === null ? null : registry.mask(row.result).slice(0, 4000),
     };
   });
 }

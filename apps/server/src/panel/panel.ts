@@ -182,13 +182,16 @@ function openCard(db: Database, faces: Faces, found: Found, userId: string) {
   ];
 }
 
-async function nextPlanned(db: Database, seats: Seat[]) {
+async function nextPlanned(db: Database, seats: Seat[], userId: string) {
   const now = new Date();
   const range = { from: now, to: new Date(now.getTime() + dayMs) };
   const planned = await Promise.all(
-    seats.map(async ({ workspaceId }) => {
+    seats.map(async ({ workspaceId, id: memberId }) => {
       const beats = await heartbeats(db, workspaceId);
-      return agendaItems(db, workspaceId, range, (id) => beats.get(id))
+      return agendaItems(db, workspaceId, range, (id) => beats.get(id), {
+        memberId,
+        userId,
+      })
         .filter((item) => item.kind !== "run" && new Date(item.start) > now)
         .map(({ title, start }) => ({ title, start, workspaceId }));
     }),
@@ -280,6 +283,6 @@ export async function readPanel(
     needs,
     working,
     done: doneOf(faces, found),
-    next: await nextPlanned(db, seats),
+    next: await nextPlanned(db, seats, userId),
   };
 }

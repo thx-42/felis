@@ -17,6 +17,10 @@ test("blocks local, private, link-local, reserved and mapped addresses", () => {
     "fd12:3456::1",
     "::ffff:127.0.0.1",
     "::ffff:10.0.0.1",
+    "100.64.0.1",
+    "64:ff9b::7f00:1",
+    "fe80::1%en0",
+    "[::1]",
   ]) {
     expect(isPublicAddress(address)).toBe(false);
   }

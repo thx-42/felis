@@ -19,7 +19,7 @@ import { AppError } from "../errors.ts";
 import type { GoalEngine } from "../goals/goal-engine.ts";
 import type { MacScreen } from "../mac/mac-screen.ts";
 import type { McpAccess, McpUnreachable } from "../mcp/agent-access.ts";
-import { accountFor, speakerIn } from "../providers/account.ts";
+import { accountFor, payerIn } from "../providers/account.ts";
 import type { CodexPool } from "../providers/codex/pool.ts";
 import { apiKeyRefOf, conversationHeaders } from "../providers/presets.ts";
 import type { Pricing } from "../providers/pricing.ts";
@@ -109,7 +109,7 @@ export async function startRun(
       params: { name: providerName },
     });
   }
-  const source = accountFor(db, named, speakerIn(db, job.threadId));
+  const source = accountFor(db, named, payerIn(db, job.threadId));
   requireTurnAllowed(db, job.runId, named);
   db.update(run)
     .set({ providerId: named.id, model: modelId })

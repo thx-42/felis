@@ -6,7 +6,7 @@ import { setTimeout as sleep } from "node:timers/promises";
 import pLimit from "p-limit";
 import { createWorker, type Worker } from "tesseract.js";
 import { AppError } from "../errors.ts";
-import { enlarged } from "./ocr-scale.ts";
+import { assertDecodable, enlarged } from "./ocr-scale.ts";
 
 type LanguagePack = {
   code: string;
@@ -113,7 +113,10 @@ export function recognize(
   bytes: Uint8Array,
   timeoutMs = IMAGE_TIMEOUT_MS,
 ): Promise<string> {
-  const run = engines(() => readInTime(bytes, timeoutMs));
+  const run = engines(() => {
+    assertDecodable(bytes);
+    return readInTime(bytes, timeoutMs);
+  });
   const settled = run.catch(() => undefined);
   running.add(settled);
   void settled.then(() => running.delete(settled));

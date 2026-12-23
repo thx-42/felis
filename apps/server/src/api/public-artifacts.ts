@@ -1,4 +1,5 @@
 import { Hono } from "hono";
+import { bodyLimit } from "hono/body-limit";
 import { csrf } from "hono/csrf";
 import { z } from "zod";
 import { reachOf, readsAsMember } from "../artifacts/access.ts";
@@ -17,6 +18,17 @@ const storageBodySchema = z.intersection(
   z.object({ scope: z.enum(["me", "shared"]) }),
   storageCallSchema,
 );
+
+/** Anyone reaches these routes: nothing larger is read, let alone parsed. */
+const callLimit = bodyLimit({
+  maxSize: 2 * 1024 * 1024,
+  onError: () => {
+    throw new AppError(
+      "ARTIFACT_CALL_TOO_LARGE",
+      "artifacts:errors.callTooLarge",
+    );
+  },
+});
 
 /** The signed-in user, if any: a public page opens without an account. */
 export async function viewerOf(
@@ -116,6 +128,7 @@ export function publicArtifactRoutes(deps: PublicDeps) {
   const { db, auth, key } = deps;
   return new Hono()
     .use("/api/public/artifacts/*", csrf({ origin: deps.origin }))
+    .use("/api/public/artifacts/*", callLimit)
     .route("/api/public/artifacts/:slug", bridgeRoutes(deps))
     .get("/api/public/artifacts/:slug", async (context) => {
       const found = getArtifactBySlug(db, context.req.param("slug"));
