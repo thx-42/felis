@@ -5532,3 +5532,12 @@ suivante, et le nom d’une fiche privée n’est jamais écrit sur une fiche qu
 L’abonnement ChatGPT refuse toute la demande si un seul champ du format de réponse est facultatif :
 depuis D-378, il ne lisait donc plus aucun fichier. Chaque champ facultatif lui est demandé et peut
 valoir null ; les autres fournisseurs gardent le format court. Vérifié avec un vrai appel.
+
+## D-388 — Un script de workflow reçoit les valeurs en variables (2026-12-23)
+
+`{{ node.field }}` était collé tel quel dans le script : le texte d’un mail ou d’une page pouvait y
+devenir une commande. La valeur est maintenant donnée au shell comme une variable, à l’endroit où elle
+est écrite, entre guillemets, entre apostrophes ou sans rien ; les scripts existants ne changent pas.
+Limite : dans un here-document à délimiteur cité (`<<'EOF'`), le shell ne lit aucune variable.
+Au-delà des exécutions simultanées permises, ce qui se déclenche (mail, webhook, horaire, reprise)
+est enregistré et attend son tour ; seul un lancement par l’API directe est encore refusé.

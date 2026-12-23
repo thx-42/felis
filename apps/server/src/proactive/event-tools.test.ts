@@ -10,6 +10,7 @@ import { createSecretRegistry } from "../secret-registry.ts";
 import { eventTool } from "./event-tools.ts";
 import { createEvent, eventsOf, findEvent } from "./planned-events.ts";
 import { workspaceWithMoka } from "./testing.ts";
+import { wakeupTool } from "./wakeup-tool.ts";
 
 let server: Awaited<ReturnType<typeof createSignedInApp>>;
 afterEach(() => server.cleanup());
@@ -60,6 +61,15 @@ async function setUp() {
   };
   return { ws, humanId, mokaId, where, speak };
 }
+
+test("a planning turn writes nothing, neither an event nor a reminder", async () => {
+  const { humanId, where, speak } = await setUp();
+  await speak("/plan Organise la revue.");
+  const { agentMemberId: _, ...event } = input(soon());
+  expect(eventTool(where, "create_event", event).failed).toBe(true);
+  expect(wakeupTool(where, { inMinutes: 5, note: "Revue" }).failed).toBe(true);
+  expect(eventsOf(server.db, humanId)).toEqual([]);
+});
 
 test("an event created by the agent is written in its human's name", async () => {
   const { humanId, mokaId, where, speak } = await setUp();

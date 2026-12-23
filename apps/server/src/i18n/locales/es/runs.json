@@ -51,6 +51,7 @@
     "workflowStopped": "Ejecución detenida: el flujo de trabajo se eliminó o desactivó, o el servidor se está apagando.",
     "workflowBusy": "Ya hay demasiadas ejecuciones de este flujo de trabajo en curso: espera a que terminen y vuelve a lanzarlo.",
     "workflowChanged": "Ejecución interrumpida por un reinicio del servidor, y el workflow se modificó desde entonces: no se reanuda. Vuelve a lanzarlo si hace falta.",
+    "proposalStale": "Este workflow se modificó después de esta propuesta: pídesela de nuevo al agente para no perder esos cambios.",
     "workflowStale": "Este workflow se modificó en otro lugar mientras tanto. Vuelve a cargarlo y repite tu cambio.",
     "modelSilent": "El proveedor del modelo no envió nada durante varios minutos: la tarea se detuvo. Inténtalo de nuevo o elige otro modelo si suele ir lento.",
     "nodeVisitorDm": "Un agente personal no escribe en privado desde un espacio de trabajo distinto del suyo: elige una sala.",

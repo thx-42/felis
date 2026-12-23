@@ -44,32 +44,33 @@ function errorCode(error: unknown): string {
   return error instanceof AppError ? error.code : "INTERNAL";
 }
 
-/** Starts every listener without waiting, and keeps a failed launch visible. */
+/** Records a run per listener, and starts it; one that fails holds no other. */
 function launchListeners(
   workflows: WorkflowService,
   workspaceId: string,
   listeners: ReturnType<typeof sensorListeners>,
   body: string,
   logger: Pick<Logger, "error"> | undefined,
-): void {
-  const launches = listeners.map((listener) =>
-    workflows.launch({
-      workspaceId,
-      workflowId: listener.workflowId,
-      nodeId: listener.nodeId,
-      output: { body },
-    }),
-  );
-  void Promise.allSettled(launches).then((results) => {
-    for (const result of results) {
-      if (result.status === "rejected") {
-        logger?.error(
-          { code: errorCode(result.reason) },
-          "webhook workflow launch failed",
-        );
-      }
+): number {
+  let launched = 0;
+  for (const listener of listeners) {
+    try {
+      const start = workflows.begin({
+        workspaceId,
+        workflowId: listener.workflowId,
+        nodeId: listener.nodeId,
+        output: { body },
+      });
+      start();
+      launched += 1;
+    } catch (error) {
+      logger?.error(
+        { code: errorCode(error) },
+        "webhook workflow launch failed",
+      );
     }
-  });
+  }
+  return launched;
 }
 
 async function receive(
@@ -97,20 +98,27 @@ async function receive(
     );
   }
 
+  const body = await context.req.text();
+  if (body.length > maxExternalChars) {
+    throw new AppError("WEBHOOK_TOO_LARGE", "api:errors.webhookTooLarge");
+  }
+
+  // Once the body is here: a delivery cut on the way may be sent again.
   const admission = guard.admit(row.id, deliveryKey(context), Date.now());
   if (admission === "limited") {
     throw new AppError("WEBHOOK_RATE_LIMITED", "api:errors.webhookRateLimited");
   }
   if (admission === "duplicate") return context.json({ launched: 0 }, 202);
 
-  const body = await context.req.text();
-  if (body.length > maxExternalChars) {
-    throw new AppError("WEBHOOK_TOO_LARGE", "api:errors.webhookTooLarge");
-  }
-
   const listeners = sensorListeners(db, row.workspaceId, "webhook", row.id);
-  launchListeners(workflows, row.workspaceId, listeners, body, logger);
-  return context.json({ launched: listeners.length }, 202);
+  const launched = launchListeners(
+    workflows,
+    row.workspaceId,
+    listeners,
+    body,
+    logger,
+  );
+  return context.json({ launched }, 202);
 }
 
 /**

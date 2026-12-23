@@ -3,6 +3,7 @@ import { and, eq, isNull } from "drizzle-orm";
 import { afterEach, expect, test } from "vitest";
 import { createSignedInApp } from "../api/testing.ts";
 import { member, message, thread } from "../db/schema.ts";
+import { maxExternalChars } from "../proactive/quarantine.ts";
 import { workspaceWithMoka } from "../proactive/testing.ts";
 import { jsonModel } from "../runs/testing.ts";
 import { hookRoutes, maxWebhookBytes } from "./hooks.ts";
@@ -184,6 +185,18 @@ test("repeated delivery ids are deduplicated and excess requests are rate limite
   const refused = await appHook();
   expect(refused.status).toBe(429);
   expect(await refused.json()).toMatchObject({ code: "WEBHOOK_RATE_LIMITED" });
+});
+
+test("a delivery refused as too long may be sent again, shortened", async () => {
+  const { id, secret } = await createHook();
+  const send = (body: string) =>
+    server.app.request(`/hooks/${id}`, {
+      method: "POST",
+      headers: { authorization: `Bearer ${secret}`, "x-felis-delivery": "d1" },
+      body,
+    });
+  expect((await send("x".repeat(maxExternalChars + 1))).status).toBe(413);
+  expect(await (await send("hello")).json()).toEqual({ launched: 1 });
 });
 
 test("an unknown webhook answers 404", async () => {
