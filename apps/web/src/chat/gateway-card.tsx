@@ -9,7 +9,6 @@ import { type FormEvent, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { api } from "../lib/api.ts";
 import { usePeople } from "../manage/queries.ts";
-import { errorText } from "../settings/errors.ts";
 import { gatewayKey, useGatewayOverview } from "../settings/gateway/api.ts";
 import { LinkStep } from "../settings/gateway/link-step.tsx";
 import { NetworkBadge } from "../settings/gateway/network-badge.tsx";
@@ -20,7 +19,7 @@ import {
 } from "../settings/gateway/wizard-model.ts";
 import { buildNetworkSteps } from "../settings/gateway/wizard-steps.tsx";
 import { Button } from "../ui/button.tsx";
-import { Card, CardTitle } from "../ui/card.tsx";
+import { CardError, CardPan } from "./card-pan.tsx";
 
 type Props = {
   card: GatewayCard;
@@ -79,29 +78,23 @@ function Steps({
     if (secrets) accept.mutate({ secrets });
   };
   return (
-    <form className="flex flex-col gap-4" onSubmit={submit}>
-      <ol className="flex flex-col gap-4">
+    <form onSubmit={submit}>
+      <ol className="m-wst">
         {steps.map((step, index) => (
-          <li key={step.id} className="flex gap-3">
-            <span className="mono t3 w-5 shrink-0 pt-0.5 text-sm">
-              {index + 1}
-            </span>
-            <div className="flex min-w-0 flex-1 flex-col gap-2 text-sm">
-              <p className="font-medium">{step.title}</p>
+          <li key={step.id}>
+            <i aria-hidden="true">{index + 1}</i>
+            <div>
+              <b>{step.title}</b>
               {step.content}
             </div>
           </li>
         ))}
       </ol>
-      {accept.error ? (
-        <p role="alert" className="text-sm text-danger">
-          {errorText(accept.error)}
-        </p>
-      ) : null}
+      <CardError error={accept.error} />
       <Button
         type="submit"
         variant="accent"
-        className="self-start"
+        className="justify-self-start"
         disabled={accept.isPending || missing}
       >
         {accept.isPending ? t("card.connecting") : t("card.connect")}
@@ -125,33 +118,27 @@ function Pairing({
     (one) => one.id === connectionId,
   );
   if (!connection) {
-    return <p className="t3 text-sm">{t("card.gone")}</p>;
+    return <p>{t("card.gone")}</p>;
   }
   const linked = connection.links.some(
     (link) => link.memberId === overview.selfMemberId,
   );
   if (linked) {
-    return (
-      <p role="status" className="text-sm">
-        {t("card.linked", { name: connection.name })}
-      </p>
-    );
+    return <p role="status">{t("card.linked", { name: connection.name })}</p>;
   }
   if (connection.status === "error") {
     return (
-      <p role="alert" className="text-sm text-danger">
+      <p role="alert" className="text-danger!">
         {t("card.failed")}
       </p>
     );
   }
   return (
-    <div className="flex flex-col gap-2 text-sm">
-      <LinkStep
-        workspaceId={workspaceId}
-        connection={connection}
-        overview={overview}
-      />
-    </div>
+    <LinkStep
+      workspaceId={workspaceId}
+      connection={connection}
+      overview={overview}
+    />
   );
 }
 
@@ -161,17 +148,14 @@ export function GatewayCardView(props: Props) {
   const { card, workspaceId } = props;
   const overview = useGatewayOverview(workspaceId);
   return (
-    <Card className="mt-2 flex max-w-2xl flex-col gap-3 p-4">
-      <div className="flex items-center gap-3">
-        <NetworkBadge network={card.network} />
-        <CardTitle className="text-sm font-semibold">
-          {t("card.title", {
-            network: t(`networks.${card.network}.name`),
-            agent: props.agentName,
-          })}
-        </CardTitle>
-      </div>
-      {card.reason ? <p className="text-sm">{card.reason}</p> : null}
+    <CardPan
+      lead={<NetworkBadge network={card.network} />}
+      title={t("card.title", {
+        network: t(`networks.${card.network}.name`),
+        agent: props.agentName,
+      })}
+      text={card.reason}
+    >
       {overview.data === undefined ? null : card.applied ? (
         <Pairing
           connectionId={card.applied}
@@ -181,6 +165,6 @@ export function GatewayCardView(props: Props) {
       ) : (
         <Steps {...props} overview={overview.data} />
       )}
-    </Card>
+    </CardPan>
   );
 }

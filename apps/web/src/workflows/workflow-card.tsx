@@ -2,9 +2,7 @@ import type { WorkflowCard } from "@felis/shared";
 import { useState } from "react";
 import { useTranslation } from "react-i18next";
 import { useSidebar } from "../app-views/queries.ts";
-import { errorText } from "../settings/errors.ts";
-import { Button } from "../ui/button.tsx";
-import { Card, CardTitle } from "../ui/card.tsx";
+import { CardError, CardPan } from "../chat/card-pan.tsx";
 import { useDecideProposal, useProposal } from "./queries.ts";
 import { WorkflowPreview } from "./workflow-preview.tsx";
 
@@ -23,40 +21,43 @@ export function WorkflowCardView({
   const members = useSidebar(workspaceId).data?.members;
   const data = proposal.data;
   if (!data) {
-    return proposal.error ? (
-      <p role="alert" className="mt-1 text-sm text-danger">
-        {errorText(proposal.error)}
-      </p>
-    ) : null;
+    return <CardError error={proposal.error} />;
   }
   const pending = data.status === "pending";
   const accept = () => decide.mutate("accept");
   return (
-    <Card className="mt-2 flex max-w-2xl flex-col gap-2">
-      <small className="eyebrow">{t("workflowCard.label")}</small>
-      <CardTitle>{data.name}</CardTitle>
-      {data.description ? <p className="text-sm">{data.description}</p> : null}
-      <p className="text-sm text-ink-3">
+    <CardPan
+      icon="bolt"
+      label={t("workflowCard.label")}
+      title={data.name}
+      text={data.description}
+    >
+      <p className="text-[13px]! text-ink-3!">
         {t("workflowCard.steps", { count: data.graph.nodes.length })}
       </p>
-      {decide.error ? (
-        <p role="alert" className="text-sm text-danger">
-          {errorText(decide.error)}
-        </p>
-      ) : null}
+      <CardError error={decide.error} />
       {pending ? (
-        <div className="flex flex-wrap gap-2">
-          <Button variant="secondary" onClick={() => setPreviewing(true)}>
+        <div className="m-two">
+          <button
+            type="button"
+            className="m-bt"
+            onClick={() => setPreviewing(true)}
+          >
             {t("workflowCard.preview")}
-          </Button>
-          <Button onClick={accept} disabled={decide.isPending}>
+          </button>
+          <button
+            type="button"
+            className="m-bt m-go"
+            onClick={accept}
+            disabled={decide.isPending}
+          >
             {decide.isPending
               ? t("workflowCard.accepting")
               : t("workflowCard.accept")}
-          </Button>
+          </button>
         </div>
       ) : (
-        <p role="status" className="text-sm text-ink-3">
+        <p role="status">
           {t(
             data.status === "accepted"
               ? "workflowCard.acceptedBy"
@@ -83,6 +84,6 @@ export function WorkflowCardView({
           onClose={() => setPreviewing(false)}
         />
       ) : null}
-    </Card>
+    </CardPan>
   );
 }

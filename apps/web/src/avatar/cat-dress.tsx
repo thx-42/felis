@@ -154,7 +154,7 @@ function HueBand({
     gap(hue) < gap(best) ? hue : best,
   );
   return (
-    <fieldset className="m-hband m-0 border-0 p-0" aria-label={label}>
+    <fieldset className="m-hband m-0 min-w-0 border-0 p-0" aria-label={label}>
       {hues.map((hue) => (
         <button
           key={hue}

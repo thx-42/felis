@@ -60,6 +60,9 @@
   .m-dress:not(.m-dresspage) .m-hband button {
     flex: 1;
   }
+  .m-dress .m-hband {
+    min-width: 0;
+  }
   .m-dress .m-hband button {
     min-width: 0;
     min-height: 0;

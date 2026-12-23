@@ -92,6 +92,9 @@
   .m-named .m-rnote,
   .m-named .m-pend,
   .m-named .m-qte,
+  .m-named > .m-pan,
+  .m-named > .m-plc,
+  .m-named > .m-cdone,
   .m-named .m-ask {
     margin-left: 38px;
   }
@@ -570,5 +573,171 @@
     font-size: 15px;
     text-overflow: ellipsis;
     white-space: nowrap;
+  }
+  /* What an agent proposes, in the thread. */
+  .m-pan.m-cpn {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: 12px;
+    width: min(100%, 520px);
+    margin-top: 4px;
+    margin-bottom: 0;
+  }
+  .m-pan.m-cpn.m-wide {
+    width: min(100%, 680px);
+  }
+  .m-cpn h3 {
+    margin: 0;
+    font-size: 17px;
+    line-height: 1.25;
+    overflow-wrap: anywhere;
+  }
+  .m-cpn > p,
+  .m-cpn form > p {
+    margin: 0;
+    font-size: 15px;
+    overflow-wrap: anywhere;
+  }
+  .m-cpn > form {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: 12px;
+  }
+  .m-cpn .m-box {
+    margin: 0;
+  }
+  .m-cpn .m-box {
+    padding: 2px 14px;
+  }
+  .m-cpn .m-box .m-row {
+    padding: 9px 0;
+  }
+  .m-cpn .m-fdr .m-tx {
+    flex: 1 0 84px;
+  }
+  .m-cpn .m-fdr input {
+    flex: 0 1 56%;
+    width: 0;
+  }
+  .m-cpn .m-tabs button {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 7px;
+  }
+  .m-cpn .m-tabs svg {
+    flex: none;
+    width: 17px;
+    height: 17px;
+  }
+  .m-pts {
+    display: grid;
+    gap: 7px;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+    font-size: 14px;
+    line-height: 1.35;
+  }
+  .m-pts li {
+    display: flex;
+    gap: 8px;
+  }
+  .m-pts svg {
+    flex: none;
+    width: 16px;
+    height: 16px;
+    margin-top: 1px;
+    color: var(--ok);
+  }
+  .m-cpn .m-two {
+    margin-top: 0;
+  }
+  .m-cks {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 8px;
+  }
+  .m-cdone {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 4px 10px;
+    margin: 4px 0 0;
+    color: var(--ink-2);
+    font-size: 14px;
+  }
+  .m-cdone a {
+    color: var(--accent);
+    font-weight: 500;
+  }
+  .m-wst {
+    display: grid;
+    gap: 14px;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+  .m-wst > li {
+    display: flex;
+    gap: 11px;
+  }
+  .m-wst > li > i {
+    display: grid;
+    flex: none;
+    place-items: center;
+    width: 24px;
+    height: 24px;
+    border-radius: 7px;
+    background: var(--raised);
+    color: var(--ink-2);
+    font: 500 13px var(--font-code);
+  }
+  .m-wst > li > div {
+    display: grid;
+    flex: 1;
+    gap: 8px;
+    min-width: 0;
+    font-size: 15px;
+  }
+  .m-wst b {
+    font-weight: 600;
+    line-height: 24px;
+  }
+  .m-rr8 {
+    display: grid;
+    flex: none;
+    place-items: center;
+    width: 64px;
+    height: 64px;
+    border-radius: 14px;
+  }
+  .m-rr8:hover {
+    background: var(--hover);
+  }
+  .m-plc {
+    width: min(100%, 440px);
+    margin-top: 4px;
+  }
+  .m-named > :is(.m-pan, .m-plc) {
+    max-width: calc(100% - 38px);
+  }
+  .m-pvw {
+    display: grid;
+    align-content: center;
+    gap: 6px;
+    min-height: 208px;
+    pointer-events: none;
+    user-select: none;
+  }
+  .m-pvw .m-box .m-row {
+    min-height: 44px;
+    padding: 7px 12px;
+    font-size: 15px;
+  }
+  .m-pvw .m-b {
+    max-width: 88%;
+    font-size: 14px;
   }
 }

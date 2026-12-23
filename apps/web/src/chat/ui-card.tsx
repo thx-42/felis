@@ -12,7 +12,7 @@ import { useTranslation } from "react-i18next";
 import { ApiError, api } from "../lib/api.ts";
 import { Markdown } from "./markdown.tsx";
 import "@material-symbols/font-400/outlined.css";
-import { CardHeader } from "./card-header.tsx";
+import { CardPan } from "./card-pan.tsx";
 import "./ui-card.css";
 
 // The React package's own prop type avoids the zod 3 / zod 4 type clash.
@@ -84,16 +84,10 @@ export function UiCardView({
 
   const sent = sentAction ?? card.answer?.action ?? null;
 
+  const title = card.title === undefined ? undefined : plainLabel(card.title);
   if (processor === null) {
     return (
-      <section className="card mt-2 max-w-2xl p-4">
-        {card.title === undefined ? null : (
-          <div className="mb-2">
-            <CardHeader icon="ask">{plainLabel(card.title)}</CardHeader>
-          </div>
-        )}
-        <p className="t3 text-sm">{t("uiCard.renderFailed")}</p>
-      </section>
+      <CardPan wide icon="rect" title={title} text={t("uiCard.renderFailed")} />
     );
   }
 
@@ -104,23 +98,18 @@ export function UiCardView({
     | undefined;
 
   return (
-    <section aria-busy={busy} className="card mt-2 max-w-2xl p-4">
-      {card.title === undefined ? null : (
-        <div className="mb-3">
-          <CardHeader icon="ask">{plainLabel(card.title)}</CardHeader>
-        </div>
-      )}
+    <CardPan wide busy={busy} icon="rect" title={title}>
       <MarkdownComponentContext.Provider value={UiMarkdown}>
         {surface === undefined ? null : <A2uiSurface surface={surface} />}
       </MarkdownComponentContext.Provider>
       {error === null ? null : (
-        <p role="alert" className="mt-1 text-sm text-danger">
+        <p role="alert" className="text-danger!">
           {error}
         </p>
       )}
       {sent === null ? null : (
-        <p className="t3 mt-2 text-xs">{t("uiCard.sent")}</p>
+        <p className="text-[13px]!">{t("uiCard.sent")}</p>
       )}
-    </section>
+    </CardPan>
   );
 }

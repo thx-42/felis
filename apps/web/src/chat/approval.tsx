@@ -185,7 +185,7 @@ export function Approval({
       {call.confirmation === undefined ? null : (
         <div className="grid gap-1 text-sm">
           <p>{t("approval.serverAsks")}</p>
-          <p className="t3 max-h-32 overflow-auto whitespace-pre-wrap">
+          <p className="text-ink-3 max-h-32 overflow-auto whitespace-pre-wrap">
             {call.confirmation}
           </p>
         </div>
