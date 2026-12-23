@@ -421,6 +421,7 @@
     "editFile": "Ersetzt einen exakten Abschnitt einer Textdatei. Der Abschnitt darf nur einmal vorkommen, es sei denn, replaceAll ist gesetzt.",
     "python": "Führt Python-3-Code auf deinem Computer aus, bei jedem Aufruf in einem neuen Interpreter. Gibt die Ausgabe des Codes und den Exit-Code zurück.",
     "lsp": "Fragt einen Language Server (TypeScript, JavaScript, Python) ab: Fehler (Diagnose), Definition, Referenzen, Hover und Symbole einer Datei.",
+    "readCut": "… (hier abgeschnitten: mit offset und limit weiterlesen)",
     "lineRange": "(Zeilen {{first}} bis {{last}} von {{total}}.)",
     "editUnreadable": "{{path}} ist zu groß oder kein Text: Ändere es auf andere Weise.",
     "editMissing": "Abschnitt in {{path}} nicht gefunden. Lies die Datei erneut und kopiere ihn exakt.",

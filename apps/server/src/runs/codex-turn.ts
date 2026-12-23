@@ -143,6 +143,9 @@ function follow(hooks: CodexHooks, link: CodexLink, threadId: string) {
       },
     });
   });
+  // Codex may stop before anyone waits for the end of the turn: unheard, that
+  // refusal would take the whole server down. Whoever awaits it still gets it.
+  ended.catch(() => undefined);
   return {
     ended,
     usage,

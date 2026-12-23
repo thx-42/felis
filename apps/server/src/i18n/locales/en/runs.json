@@ -421,6 +421,7 @@
     "editFile": "Replaces an exact passage of a text file. The passage must appear only once, unless replaceAll is set.",
     "python": "Runs Python 3 code on your computer, in a fresh interpreter at each call. Returns what the code prints and the exit code.",
     "lsp": "Asks a language server (TypeScript, JavaScript, Python): errors (diagnostics), definition, references, hover, symbols of a file.",
+    "readCut": "… (cut here: read on with offset and limit)",
     "lineRange": "(Lines {{first}} to {{last}} of {{total}}.)",
     "editUnreadable": "{{path}} is too large or not text: change it another way.",
     "editMissing": "Passage not found in {{path}}. Read the file again and copy it exactly.",
