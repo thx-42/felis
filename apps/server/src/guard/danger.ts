@@ -2,7 +2,7 @@ import type { Locale } from "@felis/shared";
 import { z } from "zod";
 import { AppError } from "../errors.ts";
 import { translate } from "../i18n/i18n.ts";
-import { speakerIn } from "../providers/account.ts";
+import { payerIn } from "../providers/account.ts";
 import { askWithoutTools, type ToollessDeps } from "../runs/toolless.ts";
 import { type Entered, guardCut } from "./entered.ts";
 
@@ -65,7 +65,7 @@ export async function opinionOn(
     const raw = await askWithoutTools(deps, {
       workspaceId: job.workspaceId,
       agentMemberId: job.agentMemberId,
-      userId: speakerIn(deps.db, job.threadId),
+      userId: payerIn(deps.db, job.threadId),
       instructions,
       message,
       schema: dangerAnswerSchema,

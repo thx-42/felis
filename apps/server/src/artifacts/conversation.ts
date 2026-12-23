@@ -1,6 +1,6 @@
 import type { ArtifactSummary } from "@felis/shared";
 import { and, eq } from "drizzle-orm";
-import { readsThread, threadPlace } from "../chat/access.ts";
+import { readsThread, threadPlace, writesIn } from "../chat/access.ts";
 import { insertThread } from "../chat/branch.ts";
 import { openDm } from "../chat/dms.ts";
 import { artifact } from "../db/artifact-schema.ts";
@@ -52,6 +52,9 @@ export function artifactConversation(
   if (own !== null && threadPlace(db, own)) return reads(own) ? own : null;
   const source = placeFor(db, found, userId);
   if (source === undefined || !reads(source)) return null;
+  // Who only reads the room starts nothing there (D-230).
+  const room = threadPlace(db, source)?.channel;
+  if (!room || !writesIn(db, room, reader.id)) return null;
   const { id } = insertThread(db, source, {
     memberId: reader.id,
     title: found.title,

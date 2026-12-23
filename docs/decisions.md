@@ -5532,3 +5532,14 @@ suivante, et le nom d’une fiche privée n’est jamais écrit sur une fiche qu
 L’abonnement ChatGPT refuse toute la demande si un seul champ du format de réponse est facultatif :
 depuis D-378, il ne lisait donc plus aucun fichier. Chaque champ facultatif lui est demandé et peut
 valoir null ; les autres fournisseurs gardent le format court. Vérifié avec un vrai appel.
+
+## D-390 — Un contenu venu d’ailleurs est lu avec des limites (2026-12-23)
+
+- Un fichier reçu par mail ou par messagerie est présenté au modèle comme une donnée, où qu’il soit
+  rangé ; les pages web comptent comme du texte extérieur pour le garde (D-096).
+- Un fichier Office est refusé au-delà de 150 Mio une fois déplié (`fflate`, déjà tiré par
+  `officeparser` ; `mammoth` n’a aucune limite), une image au-delà de 100 millions de pixels.
+- Une seule règle dit quelles adresses sont publiques (`net/egress.ts`) ; `ipaddr.js` est retiré.
+- Une personne sans compte n’est pas « personne » : un compte prêté réservé à son propriétaire ne la
+  sert pas (D-213). La lecture seule d’un salon vaut aussi depuis une messagerie (D-230).
+- Un secret donné en argument d’un serveur MCP va au coffre, comme dans `env`.
