@@ -1,6 +1,8 @@
 {
   "errors": {
     "discordOffline": "无法连接 Discord。请检查机器人令牌并在 Discord 门户中启用 Message Content Intent，然后重试。",
+    "telegramUnauthorized": "Telegram 拒绝了机器人令牌。请在 BotFather 中检查，然后重新连接该连接。",
+    "photonStreamFailed": "Photon iMessage 流已停止。请检查 Photon 项目，然后重新连接该连接。",
     "connectionNotFound": "此 Gateway 连接不存在或已被删除。",
     "forbidden": "只有工作区管理员可以管理 Gateway 连接。你仍然可以关联自己的账号或管理你的个人 WhatsApp 智能体。",
     "agentNotFound": "所选负责回复的智能体在此工作区中不存在：请另选一个。",
