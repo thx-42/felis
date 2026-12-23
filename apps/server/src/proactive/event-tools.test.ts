@@ -63,12 +63,12 @@ async function setUp() {
 }
 
 test("a planning turn writes nothing, neither an event nor a reminder", async () => {
-  const { humanId, where, speak } = await setUp();
+  const { where, speak } = await setUp();
   await speak("/plan Organise la revue.");
   const { agentMemberId: _, ...event } = input(soon());
   expect(eventTool(where, "create_event", event).failed).toBe(true);
   expect(wakeupTool(where, { inMinutes: 5, note: "Revue" }).failed).toBe(true);
-  expect(eventsOf(server.db, humanId)).toEqual([]);
+  expect(eventsOf(where.db, where.workspaceId)).toEqual([]);
 });
 
 test("an event created by the agent is written in its human's name", async () => {
