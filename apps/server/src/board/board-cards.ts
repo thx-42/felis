@@ -223,7 +223,9 @@ export function updateCard(
       moveCard(db, workspaceId, card, input.move, by);
     }
     if (input.archived !== undefined) {
-      setArchived(db, card, input.archived, by);
+      // Read again: a move just above changed its column.
+      const moved = findCard(db, workspaceId, cardId);
+      setArchived(db, moved, input.archived, by);
     }
     if (input.title !== undefined || input.description !== undefined) {
       db.update(boardCard)
