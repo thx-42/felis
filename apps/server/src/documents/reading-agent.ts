@@ -3,6 +3,7 @@ import { and, asc, desc, eq, isNull, sql } from "drizzle-orm";
 import type { Logger } from "pino";
 import type { Database } from "../db/database.ts";
 import { agent, member } from "../db/schema.ts";
+import { workspaceToday } from "../db/workspace-timezone.ts";
 import { prepareDraft } from "../follow-ups/draft.ts";
 import { translate } from "../i18n/i18n.ts";
 import { workspaceLocale } from "../i18n/workspace-locale.ts";
@@ -111,7 +112,7 @@ async function questionAbout(
             ? `<external-content-${nonce}>\n${input.name}\n${input.text}\n</external-content-${nonce}>`
             : input.text,
           context: known?.text ?? "",
-          today: new Date().toISOString().slice(0, 10),
+          today: workspaceToday(deps.db, seat.workspaceId),
         }),
       ),
     ),

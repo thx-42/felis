@@ -14,6 +14,7 @@ import { linkDocumentParties } from "../documents/link-parties.ts";
 import type { Relation } from "../documents/relations.ts";
 import { AppError } from "../errors.ts";
 import {
+  dropProposedFollowUps,
   type ReadingFollowUp,
   recordFollowUpForReading,
 } from "../follow-ups/store.ts";
@@ -256,6 +257,8 @@ export function applyDocumentReading(
         readerMemberId: reading.readerMemberId,
         documentDate: reading.date,
       });
+    } else if (reading.followUp === null) {
+      dropProposedFollowUps(deps.db, target, path);
     }
     return storedDocumentOf(path, { ...content, header });
   });

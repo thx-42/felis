@@ -91,6 +91,25 @@ export function entities(text: string, source: string, key = ""): Entity[] {
   return result;
 }
 
+/**
+ * "1.234,56" and "1,234.56" are the same amount: the last mark is the decimal
+ * one, unless it repeats or three digits follow it ("1.234", "1,234,567").
+ */
+function plainAmount(text: string): string {
+  return text.replace(/\d[\d.,]*\d/g, (number) => {
+    const at = Math.max(number.lastIndexOf("."), number.lastIndexOf(","));
+    if (at < 0) return number;
+    const whole = number.slice(0, at);
+    const rest = number.slice(at + 1);
+    const thousands =
+      rest.length === 3 &&
+      whole !== "0" &&
+      !/[.,]/.test(whole.replaceAll(number.charAt(at), ""));
+    const digits = whole.replace(/[.,]/g, "");
+    return thousands ? digits + rest : `${digits}.${rest}`;
+  });
+}
+
 function structured(
   result: Entity[],
   key: string,
@@ -116,9 +135,7 @@ function structured(
         kind: "money",
         label,
         source,
-        value: value
-          .replace(/\s/g, "")
-          .replace(",", ".")
+        value: plainAmount(value.replace(/\s/g, ""))
           .replace("€", "EUR")
           .toUpperCase(),
       });

@@ -3,6 +3,7 @@ import { eq } from "drizzle-orm";
 import { afterEach, expect, test } from "vitest";
 import { personQuestion } from "../db/schema.ts";
 import { idle } from "../documents/reading-queue.ts";
+import { listQuestions } from "../people/card-questions.ts";
 import { detailOf } from "./people-testing.ts";
 import {
   allCards,
@@ -77,4 +78,7 @@ test("a well-known body is described on its card, a sure one is confirmed, a gue
   expect(asked).toHaveLength(1);
   expect(asked[0]?.recipientIds).toContain(leaMemberId);
   expect(asked[0]?.question).toContain("Peut-être une entreprise de travaux");
+  // Léa does not see the card, but the paper is hers: the question reaches her.
+  const open = listQuestions(server.db, scene.ws, leaMemberId);
+  expect(open.map((one) => one.id)).toContain(asked[0]?.id);
 });

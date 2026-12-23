@@ -1,5 +1,6 @@
 {
   "errors": {
+    "ocrUnavailable": "Das Lesen von Bildern ist auf diesem Server nicht gestartet; an der Datei liegt es nicht. Lies sie gleich noch einmal; wenn es so bleibt, starte felis neu.",
     "documentUnreadable": "Diese Datei konnte nicht gelesen werden: Sie ist möglicherweise beschädigt oder geschützt. Versuche, sie erneut als PDF zu exportieren.",
     "documentTooLarge": "Die Datei ist größer als {{limit}} MB. Wähle eine kleinere Datei.",
     "documentInvalidPath": "Der Dateipfad „{{path}}“ ist ungültig. Verwende einen Pfad unter „documents/“, zum Beispiel „documents/rechnung.pdf“.",
