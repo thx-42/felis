@@ -38,7 +38,8 @@
     "roomNoManage": "Tu ne peux pas modifier ce salon.",
     "grantSubjectNotFound": "Une personne, un agent ou un rôle de la liste n’existe pas dans ce workspace.",
     "grantsLockOut": "Ces réglages t’enlèveraient la gestion de ce salon : garde-la pour toi ou pour un rôle que tu as.",
-    "grantSubjectAbove": "Tu ne peux pas changer les droits d’un rôle ou d’un membre placé plus haut que toi."
+    "grantSubjectAbove": "Tu ne peux pas changer les droits d’un rôle ou d’un membre placé plus haut que toi.",
+    "entryAbove": "Quelqu’un ayant un rôle au-dessus du tien n’aurait plus accès à ce salon. Laisse-le dans la liste d’accès."
   },
   "cards": {
     "actionLine": "- {{key}} : {{value}}",

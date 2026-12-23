@@ -36,7 +36,8 @@
     "changeAgentGone": "Dieser Agent existiert nicht mehr: Die Änderung kann nicht angewendet werden.",
     "ownerOnly": "Dieser Agent ist persönlich: nur die Person, der er gehört, kann diese Änderung annehmen oder rückgängig machen.",
     "cardApplied": "Dieser Agent wurde bereits aus dieser Karte erstellt.",
-    "changeNotFound": "Diese Änderung existiert nicht oder wurde bereits bearbeitet. Lade das Organigramm neu."
+    "changeNotFound": "Diese Änderung existiert nicht oder wurde bereits bearbeitet. Lade das Organigramm neu.",
+    "changeStale": "Der Agent hat sich seit diesem Vorschlag geändert. Lehne ihn ab und bitte um einen neuen."
   },
   "defaults": {
     "description": "Workspace-Agent",

@@ -117,10 +117,16 @@ async function listVoiceProviders(
   const providers: VoiceProvider[] = [];
   for (const row of rows) {
     if (!isVoicePreset(row.preset)) continue;
-    const account = accountFor(db, row, context.var.userId);
-    providers.push(
-      await voiceProvider(vault, logger, row, row.preset, account),
-    );
+    try {
+      const account = accountFor(db, row, context.var.userId);
+      providers.push(
+        await voiceProvider(vault, logger, row, row.preset, account),
+      );
+    } catch (error) {
+      // One account without its key, or kept to its owner, hides no other.
+      if (!(error instanceof AppError)) throw error;
+      logger?.warn({ err: error, provider: row.id }, "voice account skipped");
+    }
   }
   return context.json(providers);
 }

@@ -57,6 +57,18 @@ export async function readAgentFile(filePath: string): Promise<AgentFile> {
   return parseAgentFile(content);
 }
 
+/** A list of agents shows the others when one file is missing or damaged. */
+export async function readableAgentFile(
+  filePath: string,
+): Promise<AgentFile | undefined> {
+  try {
+    return await readAgentFile(filePath);
+  } catch (error) {
+    if (error instanceof AppError) return undefined;
+    throw error;
+  }
+}
+
 // Never hides the write error: a failed cleanup is attached to it.
 async function discardTempFile(
   filePath: string,

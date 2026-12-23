@@ -48,6 +48,7 @@
     "safeBadPassword": "Contraseña incorrecta: compruébala y vuelve a intentarlo.",
     "safeBadCode": "Código rechazado: introduce el código que muestra tu aplicación ahora o un código de respaldo.",
     "safeBadTotp": "No se puede leer la clave 2FA de este elemento: corrígela en la caja fuerte.",
+    "safeItemStale": "Este elemento se modificó mientras tanto. Copia tu cambio, vuelve a abrirlo y repítelo.",
     "safeFieldsRequired": "Un elemento nuevo necesita sus campos: rellénalos y guarda.",
     "safePasskeyFixed": "Una passkey no se puede editar: solo puedes cambiar su nombre, uso, sitios y agentes.",
     "safeItemExists": "Ya hay un elemento llamado “{{name}}” en este espacio de trabajo: elige otro nombre.",

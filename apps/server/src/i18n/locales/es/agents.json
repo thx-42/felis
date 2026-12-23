@@ -36,7 +36,8 @@
     "changeAgentGone": "Este agente ya no existe: el cambio no se puede aplicar.",
     "ownerOnly": "Este agente es personal: solo la persona a la que pertenece puede aceptar o deshacer este cambio.",
     "cardApplied": "Este agente ya se creó desde esta tarjeta.",
-    "changeNotFound": "Este cambio no existe o ya se gestionó. Recarga el organigrama."
+    "changeNotFound": "Este cambio no existe o ya se gestionó. Recarga el organigrama.",
+    "changeStale": "El agente ha cambiado desde esta propuesta. Recházala y pide una nueva."
   },
   "defaults": {
     "description": "Agente del workspace",

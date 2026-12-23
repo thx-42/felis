@@ -7,6 +7,7 @@
     "noteInvalidPath": "La ruta de la nota \"{{path}}\" no es válida. Usa una ruta relativa sin \".md\", con 1 a 8 carpetas y sin los caracteres reservados \\ : * ? \" < > | # ^ [ ].",
     "noteInvalidAuthor": "El autor de la nota \"{{path}}\" no es válido. Indica un nombre de 1 a 200 caracteres.",
     "noteUnreadable": "No se puede leer la nota \"{{path}}\". Comprueba que existe y que Felis puede leerla.",
+    "noteStale": "La nota \"{{path}}\" se modificó mientras tanto. Copia tu texto, cancela para ver la nueva versión y repite tu cambio.",
     "noteWriteFailed": "No se puede escribir la nota \"{{path}}\". Revisa los permisos de escritura de la carpeta y el espacio libre en disco.",
     "noteUnclosedHeader": "El encabezado YAML de la nota \"{{path}}\" no está cerrado. Añade una línea \"---\" después del encabezado o quítalo.",
     "noteInvalidYaml": "El encabezado YAML de la nota \"{{path}}\" no es válido: {{detail}}. Corrige la sintaxis entre las líneas \"---\".",

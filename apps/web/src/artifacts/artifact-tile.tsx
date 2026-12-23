@@ -19,7 +19,7 @@ const titleClass =
 
 /** Where it was made, when one can go there: a room, or one's own private thread. */
 function usePlace(sidebar: Sidebar | undefined, threadId: string | null) {
-  const { t } = useTranslation("artifacts");
+  const { t } = useTranslation(["artifacts", "rooms"]);
   const dms = useDms().data?.dms ?? [];
   if (threadId === null) return undefined;
   const room = sidebar?.rooms.find(
@@ -27,7 +27,7 @@ function usePlace(sidebar: Sidebar | undefined, threadId: string | null) {
       entry.mainThreadId === threadId ||
       entry.threads.some((thread) => thread.id === threadId),
   );
-  if (room) return { threadId, name: `# ${room.name}` };
+  if (room) return { threadId, name: `# ${room.name ?? t("rooms:unnamed")}` };
   const dm = dms.some((entry) =>
     entry.threads.some((thread) => thread.id === threadId),
   );

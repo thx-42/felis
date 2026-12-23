@@ -69,11 +69,19 @@ export function ReplyQuote({ replyToId }: { replyToId: string }) {
 }
 
 /** The message being answered in a thread, and who wrote it. */
-export function useReplying(members: readonly SidebarMember[]) {
-  const [message, setMessage] = useState<Message | undefined>(undefined);
+export function useReplying(
+  members: readonly SidebarMember[],
+  threadId: string,
+) {
+  const [picked, setPicked] = useState<{
+    message: Message | undefined;
+    threadId: string;
+  }>();
+  // The page stays from one thread to the next: a reply belongs to its own.
+  const message = picked?.threadId === threadId ? picked.message : undefined;
   const author = members.find((entry) => entry.id === message?.authorMemberId);
   return {
     reply: message && { message, name: author?.displayName ?? "" },
-    onReply: setMessage,
+    onReply: (message: Message | undefined) => setPicked({ message, threadId }),
   };
 }

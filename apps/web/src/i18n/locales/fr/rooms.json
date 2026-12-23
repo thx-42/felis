@@ -328,7 +328,8 @@
       "empty": "Glisse des agents ici. Le premier devient le chef.",
       "delete": "Supprimer le groupe",
       "makeChief": "♛ Chef",
-      "all": "Tous les réglages"
+      "all": "Tous les réglages",
+      "deleteConfirm": "Supprimer le groupe « {{name}} » ?"
     },
     "colors": {
       "blue": "Bleu",
@@ -456,7 +457,8 @@
       "sure": "Confiance : sûr",
       "likely": "Confiance : probable",
       "guess": "Confiance : hypothèse"
-    }
+    },
+    "forgetConfirm": "Oublier ce souvenir ?"
   },
   "notes": {
     "searchLabel": "Recherche plein texte",

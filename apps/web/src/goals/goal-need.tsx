@@ -84,6 +84,11 @@ function Held({
           ? t("heldTurns")
           : t("heldError", { error: detail.error ?? "" })}
       </p>
+      {action.error ? (
+        <p role="alert" className="px-4 pb-3 text-[13px] text-danger">
+          {errorText(action.error)}
+        </p>
+      ) : null}
       <footer className="flex items-center gap-2 border-t border-line px-4 py-3">
         <PauseButton goal={detail} action={action} />
         <OpenLink workspaceId={workspaceId} goal={goal} />

@@ -202,7 +202,16 @@ export function WebSearchSection({ workspaceId }: { workspaceId: string }) {
             color={providerColors[key.provider]}
             detail={t("webSearch.withKey")}
             onDelete={
-              keys.data?.canEdit ? () => remove.mutate(key.id) : undefined
+              keys.data?.canEdit
+                ? () => {
+                    const name = t(`webSearch.providers.${key.provider}`);
+                    if (
+                      window.confirm(t("webSearch.deleteConfirm", { name }))
+                    ) {
+                      remove.mutate(key.id);
+                    }
+                  }
+                : undefined
             }
             deleting={remove.isPending}
           />

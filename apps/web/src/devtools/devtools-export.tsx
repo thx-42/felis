@@ -1,6 +1,7 @@
 import type { DevtoolsTrace } from "@felis/shared";
 import { useMemo, useState } from "react";
 import { useTranslation } from "react-i18next";
+import { copyText } from "../lib/clipboard.ts";
 import { cn } from "../lib/cn.ts";
 import { Button } from "../ui/button.tsx";
 import { CloseIcon } from "../ui/close-icon.tsx";
@@ -140,12 +141,12 @@ export function DevtoolsExport({
       : exportText(trace, options);
   }, [kind, upToLast, selected, trace, windowTokens]);
   async function copy(): Promise<void> {
-    try {
-      await navigator.clipboard.writeText(preview);
-      setFeedback({ error: false, text: t("export.copied") });
-    } catch {
-      setFeedback({ error: true, text: t("export.copyFailed") });
-    }
+    const result = await copyText(preview);
+    setFeedback(
+      result.ok
+        ? { error: false, text: t("export.copied") }
+        : { error: true, text: t("export.copyFailed") },
+    );
   }
   function download(): void {
     const type = kind === "json" ? "application/json" : "text/plain";

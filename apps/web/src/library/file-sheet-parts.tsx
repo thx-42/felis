@@ -253,7 +253,10 @@ export function SheetComments({
     event.preventDefault();
     const trimmed = body.trim();
     if (trimmed !== "")
-      add.mutate({ body: trimmed }, { onSuccess: () => setBody("") });
+      add.mutate(
+        { body: trimmed },
+        { onSuccess: () => setBody((now) => (now === body ? "" : now)) },
+      );
   };
   return (
     <section className="flex flex-col gap-3">

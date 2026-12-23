@@ -36,7 +36,8 @@
     "changeAgentGone": "Cet agent n’existe plus : le changement ne peut pas s’appliquer.",
     "ownerOnly": "Cet agent est personnel : seule la personne à qui il appartient peut accepter ou annuler ce changement.",
     "cardApplied": "Cet agent a déjà été créé depuis cette carte.",
-    "changeNotFound": "Ce changement n’existe pas ou a déjà été traité. Recharge l’organigramme."
+    "changeNotFound": "Ce changement n’existe pas ou a déjà été traité. Recharge l’organigramme.",
+    "changeStale": "L’agent a changé depuis cette proposition. Refuse-la, puis demande-en une nouvelle."
   },
   "defaults": {
     "description": "Agent du workspace",

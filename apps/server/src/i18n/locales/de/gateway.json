@@ -1,6 +1,8 @@
 {
   "errors": {
     "discordOffline": "Discord-Verbindung fehlgeschlagen. Prüfe das Bot-Token und aktiviere Message Content Intent im Discord-Portal. Versuche es erneut.",
+    "telegramUnauthorized": "Telegram hat das Bot-Token abgelehnt. Prüfe es in BotFather und verbinde die Verbindung dann erneut.",
+    "photonStreamFailed": "Der Photon-iMessage-Stream wurde beendet. Prüfe das Photon-Projekt und verbinde die Verbindung dann erneut.",
     "connectionNotFound": "Diese Gateway-Verbindung existiert nicht oder wurde gelöscht.",
     "forbidden": "Nur Workspace-Administratoren verwalten Gateway-Verbindungen. Du kannst weiterhin dein Konto verknüpfen oder deinen persönlichen WhatsApp-Agenten verwalten.",
     "agentNotFound": "Der gewählte Agent für Antworten existiert in diesem Workspace nicht: wähle einen anderen.",

@@ -8,6 +8,8 @@ import { cut, plain, type ToolOutcome } from "./tool-outcome.ts";
 type Inputs = typeof computerToolInputs;
 
 const maxBytes = 1_000_000;
+/** What one reading gives the model: it is sent again at every later step. */
+const maxShown = 100_000;
 
 /** The lines asked for, saying which ones they are. */
 function range(
@@ -37,10 +39,13 @@ export async function runRead(
   locale: Locale,
 ): Promise<ToolOutcome> {
   const read = await access.readFile(agentId, { path: input.path, maxBytes });
-  const content = range(read.content, input, locale);
-  const note = read.truncated
-    ? `\n${translate(locale, "runs:tools.fileTruncated")}`
-    : "";
+  const asked = range(read.content, input, locale);
+  const content = asked.slice(0, maxShown);
+  const notes = [
+    asked.length > maxShown && translate(locale, "runs:tools.readCut"),
+    read.truncated && translate(locale, "runs:tools.fileTruncated"),
+  ].filter(Boolean);
+  const note = notes.map((line) => `\n${line}`).join("");
   return {
     forModel: `${content}${note}`,
     display: cut(content, locale),

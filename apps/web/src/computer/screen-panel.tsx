@@ -21,6 +21,15 @@ import { MoonIcon, NappingCat } from "./sleeping.tsx";
 
 type Agents = ReadonlyMap<string, AgentSummary>;
 
+function ControlError({ error }: { error: unknown }) {
+  if (!error) return null;
+  return (
+    <p role="alert" className="text-danger">
+      {errorText(error)}
+    </p>
+  );
+}
+
 /** The agents of the computer, one tab each. */
 function Tabs({
   seats,
@@ -119,10 +128,8 @@ function Stage({
   const wake = useSeatControl();
   const { agentId } = seat;
   const name = agents.get(agentId)?.name ?? "";
-  const asleep = seat.activity === null;
-  const cat = (closed: boolean) => (
-    <CatOf agents={agents} agentId={agentId} asleep={closed} size={112} />
-  );
+  const cat = (closed: boolean) =>
+    CatOf({ agents, agentId, asleep: closed, size: 112 });
   if (wake.isPending) {
     return (
       <Night cat={cat(false)} title={t("panel.waking", { name })}>
@@ -130,7 +137,7 @@ function Stage({
       </Night>
     );
   }
-  if (!asleep) {
+  if (seat.activity !== null) {
     return (
       <Screen
         url={screenUrl({ computerId, agentId })}
@@ -170,11 +177,7 @@ function Stage({
       >
         {t("actions.wake")}
       </Button>
-      {wake.error ? (
-        <p role="alert" className="text-danger text-sm">
-          {errorText(wake.error)}
-        </p>
-      ) : null}
+      <ControlError error={wake.error} />
     </Night>
   );
 }
@@ -225,6 +228,7 @@ function SeatActions({
           d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"
         />
       </button>
+      <ControlError error={control.error} />
     </>
   );
 }
@@ -255,6 +259,7 @@ function HeldFooter({
       >
         {t("panel.give")}
       </Button>
+      <ControlError error={control.error} />
     </footer>
   );
 }
@@ -288,7 +293,6 @@ export function ScreenPanel({
   const [tab, setTab] = useState(agentId);
   const { agents, computer, isPending } = useShown(agentId, computerId);
   const seat = computer?.agents.find((one) => one.agentId === tab);
-  const held = seat?.takenOver ?? false;
   useEffect(() => {
     if (dialog.current?.open === false) dialog.current.showModal();
   }, []);
@@ -299,7 +303,7 @@ export function ScreenPanel({
       // While the human holds the screen, Escape belongs to it.
       onCancel={(event) => {
         event.stopPropagation();
-        if (held) event.preventDefault();
+        if (seat?.takenOver === true) event.preventDefault();
       }}
       // A card may hold this dialog: closing it must not close the card.
       onClose={(event) => {
@@ -320,7 +324,7 @@ export function ScreenPanel({
         />
         <span className="flex-1 max-md:hidden" />
         {computer && seat ? (
-          <div className="flex items-center gap-2.5 max-md:order-3">
+          <div className="flex flex-wrap items-center gap-2.5 max-md:order-3">
             <SeatActions
               computerId={computer.id}
               seat={seat}
@@ -353,7 +357,7 @@ export function ScreenPanel({
           <p className="t3 m-auto">{t("panel.none")}</p>
         )}
       </div>
-      {computer && held ? (
+      {computer && seat?.takenOver === true ? (
         <HeldFooter
           computerId={computer.id}
           agentId={tab}

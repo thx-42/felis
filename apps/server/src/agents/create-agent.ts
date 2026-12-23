@@ -15,7 +15,8 @@ import { agent, channel, handle, member, provider } from "../db/schema.ts";
 import { AppError } from "../errors.ts";
 import { workspaceLocale } from "../i18n/workspace-locale.ts";
 import { assertMayChangeAgent } from "../roles/role-guard.ts";
-import { agentFilePath, readAgentFile, writeAgentFile } from "./agent-store.ts";
+import { agentFilePath, writeAgentFile } from "./agent-store.ts";
+import { changeAgentFile } from "./change-agent-file.ts";
 import { withReservedHandle } from "./reserve-handle.ts";
 import { insertSeat, workspacesOf } from "./seat.ts";
 
@@ -221,12 +222,12 @@ export async function updateAgent(
   input: UpdateAgent,
 ): Promise<AgentDetail> {
   const row = loadAgentToChange(db, userId, agentId);
-  const current = await readAgentFile(row.filePath);
-  // A provider since deleted must not stop the rest from being changed.
-  if (input.provider !== current.header.provider) {
-    assertProvider(db, row.workspaceId, input.provider);
-  }
-  const file = updatedFile(current, input);
-  await writeAgentFile(row.filePath, file);
+  const file = await changeAgentFile(row.filePath, (current) => {
+    // A provider since deleted must not stop the rest from being changed.
+    if (input.provider !== current.header.provider) {
+      assertProvider(db, row.workspaceId, input.provider);
+    }
+    return updatedFile(current, input);
+  });
   return { id: row.id, workspaceId: row.workspaceId, file };
 }

@@ -9,6 +9,7 @@ import { useTranslation } from "react-i18next";
 import { ButtonMenu } from "../app-views/menu.tsx";
 import { CatAvatar } from "../avatar/cat-avatar.tsx";
 import { cn } from "../lib/cn.ts";
+import { isComposing } from "../lib/composing.ts";
 import { Button } from "../ui/button.tsx";
 import { OwnCat } from "./cat-answer.tsx";
 import { mentionsOf } from "./use-draft.ts";
@@ -120,7 +121,12 @@ function Options({
 function useEscape(onSkip: (() => Promise<void>) | undefined) {
   useEffect(() => {
     const onKey = (event: globalThis.KeyboardEvent) => {
-      if (event.key !== "Escape" || event.defaultPrevented) return;
+      if (
+        event.key !== "Escape" ||
+        event.defaultPrevented ||
+        isComposing(event)
+      )
+        return;
       if (document.querySelector("dialog[open]")) return;
       void onSkip?.();
     };

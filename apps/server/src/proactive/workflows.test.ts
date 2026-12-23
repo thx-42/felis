@@ -17,6 +17,7 @@ import {
 import { sequenceModel } from "../runs/testing.ts";
 import { createSecretRegistry } from "../secret-registry.ts";
 import { workspaceWithMoka } from "./testing.ts";
+import { pausing, waitGraph } from "./testing-workflows.ts";
 import { createWorkflowService } from "./workflows.ts";
 
 let server: Awaited<ReturnType<typeof createSignedInApp>>;
@@ -147,32 +148,9 @@ test("an accepted proposal is scheduled, then runs by hand and on time", async (
   expect(row?.updatedByMemberId).toBe(humanId);
 });
 
-const waitGraph = workflowGraphSchema.parse({
-  nodes: [
-    { id: "go", type: "manual", config: {} },
-    { id: "pause", type: "wait", config: { minutes: 60 } },
-  ],
-  edges: [{ from: "go", to: "pause" }],
-});
-
-async function waitService(limits?: {
-  maxPerWorkflow?: number;
-  maxTotal?: number;
-}) {
+async function waitService(limits?: Parameters<typeof pausing>[1]) {
   server = await createSignedInApp();
-  const { ws, humanId } = await workspaceWithMoka(server);
-  const service = createWorkflowService({
-    ...server,
-    registry: createSecretRegistry(),
-    modelFactory: () => sequenceModel([{ text: "" }]).model,
-    logger: pino({ level: "silent" }),
-    ...(limits ? { limits } : {}),
-  });
-  const saved = service.save(
-    { workspaceId: ws, memberId: humanId },
-    { name: "Pause", description: "", graph: waitGraph, active: true },
-  );
-  return { ws, humanId, service, saved };
+  return pausing(server, limits);
 }
 
 test("too many in-flight runs are refused and deactivation stops the waiting one", async () => {

@@ -1,6 +1,7 @@
 import type { ChatgptLogin } from "@felis/shared";
 import { type ComponentProps, type FormEvent, useState } from "react";
 import { Trans, useTranslation } from "react-i18next";
+import { copyText } from "../lib/clipboard.ts";
 import { BrandLogo } from "../models/brand-logo.tsx";
 import { Button } from "../ui/button.tsx";
 import { Input } from "../ui/input.tsx";
@@ -19,15 +20,18 @@ function VerificationLink({ children, ...props }: ComponentProps<"a">) {
 /** A ChatGPT device-code login waiting for the person (D-041). */
 export function PendingLogin({ login }: { login: ChatgptLogin }) {
   const { t } = useTranslation("settings");
-  const [copyMessage, setCopyMessage] = useState<string>();
+  const [copyMessage, setCopyMessage] = useState<{
+    text: string;
+    error: boolean;
+  }>();
 
   async function copy() {
-    try {
-      await navigator.clipboard.writeText(login.userCode);
-      setCopyMessage(t("pendingLogin.copied"));
-    } catch (failure) {
-      setCopyMessage(errorText(failure));
-    }
+    const result = await copyText(login.userCode);
+    setCopyMessage(
+      result.ok
+        ? { text: t("pendingLogin.copied"), error: false }
+        : { text: result.error, error: true },
+    );
   }
 
   return (
@@ -66,7 +70,12 @@ export function PendingLogin({ login }: { login: ChatgptLogin }) {
         </Button>
       </div>
       {copyMessage === undefined ? null : (
-        <p className="t3 text-xs">{copyMessage}</p>
+        <p
+          role={copyMessage.error ? "alert" : undefined}
+          className={copyMessage.error ? "text-xs text-danger" : "t3 text-xs"}
+        >
+          {copyMessage.text}
+        </p>
       )}
       <p className="t3 flex items-center gap-2 text-sm">
         <BrandLogo brand="openai" />

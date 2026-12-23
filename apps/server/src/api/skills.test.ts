@@ -1,4 +1,5 @@
-import { readFile } from "node:fs/promises";
+import { mkdir, readFile, rm, writeFile } from "node:fs/promises";
+import { dirname } from "node:path";
 import {
   skillHistorySchema,
   skillListSchema,
@@ -107,6 +108,17 @@ test("creates, lists, reads and updates a skill on disk", async () => {
     description: "Compte rendu de la réunion",
     body,
   });
+});
+
+test("still lists the other skills when one file is damaged", async () => {
+  await saveSkill("saine", { description: "Lisible", body: "ok\n" });
+  const damaged = skillFilePath(server.dataDir, workspaceId, "abimee");
+  await mkdir(dirname(damaged), { recursive: true });
+  await writeFile(damaged, "---\nname: [\n");
+  const names = (await listedSkills()).skills.map((skill) => skill.name);
+  await rm(dirname(damaged), { recursive: true });
+  expect(names).toContain("saine");
+  expect(names).not.toContain("abimee");
 });
 
 test("deletes the whole skill folder, then answers 404", async () => {

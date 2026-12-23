@@ -16,7 +16,6 @@ import { planningIn } from "../runs/plan.ts";
 import { readAgentFile } from "./agent-store.ts";
 import { recordChange, reportAppearance } from "./chief-changes.ts";
 import { needsOwnerApproval } from "./personal-guard.ts";
-import { readSeatFile } from "./seat.ts";
 
 export const chiefToolNames = ["create_agent", "update_agent", "retire_agent"];
 
@@ -94,7 +93,8 @@ async function named(db: Database, workspaceId: string, value: string) {
     .where(and(eq(handle.handle, value), eq(member.workspaceId, workspaceId)))
     .get();
   if (!row) return undefined;
-  const file = row.filePath ? await readSeatFile(db, row.id) : undefined;
+  // Its real file, even for a visitor: a change must not cost it its powers.
+  const file = row.filePath ? await readAgentFile(row.filePath) : undefined;
   return { ...row, file };
 }
 

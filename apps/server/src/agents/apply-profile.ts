@@ -22,6 +22,7 @@ import { AppError } from "../errors.ts";
 import { translate } from "../i18n/i18n.ts";
 import { workspaceLocale } from "../i18n/workspace-locale.ts";
 import { agentFilePath, readAgentFile, writeAgentFile } from "./agent-store.ts";
+import { changingAgentFile } from "./change-agent-file.ts";
 import { loadAgentToChange } from "./create-agent.ts";
 import { withReservedHandle } from "./reserve-handle.ts";
 
@@ -192,26 +193,16 @@ async function write(
  * A human accepts an identity for an agent. This is the only way a handle
  * changes, and no agent can call it.
  */
-export function applyProfile(
+export async function applyProfile(
   db: Database,
   dataDir: string,
   input: Input,
 ): Promise<{ threadsToGreet: string[]; wasNascent: boolean }> {
   // One change per agent at a time: the next reads the proposal, the file
   // and the row the previous one left, and finds the proposal used.
-  const before = changing.get(input.agentId) ?? Promise.resolve();
-  const done = before.then(() => change(db, dataDir, input));
-  const settled = done.catch(() => undefined);
-  changing.set(input.agentId, settled);
-  void settled.then(() => {
-    if (changing.get(input.agentId) === settled) {
-      changing.delete(input.agentId);
-    }
-  });
-  return done;
+  const { filePath } = loadAgentToChange(db, input.userId, input.agentId);
+  return changingAgentFile(filePath, () => change(db, dataDir, input));
 }
-
-const changing = new Map<string, Promise<unknown>>();
 
 async function change(
   db: Database,

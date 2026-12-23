@@ -7,6 +7,7 @@
     "noteInvalidPath": "笔记路径 \"{{path}}\" 无效。请使用相对路径，不要包含 \".md\"，包含 1 到 8 个文件夹，且不含保留字符 \\ : * ? \" < > | # ^ [ ]。",
     "noteInvalidAuthor": "笔记 \"{{path}}\" 的作者无效。请提供 1 到 200 个字符的名称。",
     "noteUnreadable": "无法读取笔记 \"{{path}}\"。请确认它存在且 Felis 可以读取它。",
+    "noteStale": "笔记 \"{{path}}\" 在此期间已被修改。请复制你的文本，取消以查看新版本，然后再次修改。",
     "noteWriteFailed": "无法写入笔记 \"{{path}}\"。请检查文件夹的写入权限和可用磁盘空间。",
     "noteUnclosedHeader": "笔记 \"{{path}}\" 的 YAML 头未闭合。请在头之后添加一行 \"---\"，或将其删除。",
     "noteInvalidYaml": "笔记 \"{{path}}\" 的 YAML 头无效：{{detail}}。请修正 \"---\" 行之间的语法。",

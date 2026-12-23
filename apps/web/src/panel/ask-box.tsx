@@ -2,6 +2,7 @@ import type { agentsSchema, z } from "@felis/shared";
 import { type FormEvent, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { CatAvatar } from "../avatar/cat-avatar.tsx";
+import { isComposing } from "../lib/composing.ts";
 import { Select } from "../ui/select.tsx";
 import { DictateButton } from "../voice/dictate-button.tsx";
 import { useDictation } from "../voice/use-dictation.ts";
@@ -91,6 +92,7 @@ export function AskBox() {
         placeholder={t("ask", { name: agent.name })}
         onChange={(event) => setText(event.target.value)}
         onKeyDown={(event) => {
+          if (isComposing(event)) return;
           if (event.key !== "Enter" || event.shiftKey) return;
           event.preventDefault();
           send(text);

@@ -11,6 +11,7 @@ import type { Database } from "../db/database.ts";
 import { agent, idleReviewState, member, message } from "../db/schema.ts";
 import { AppError } from "../errors.ts";
 import { readAgentFile, writeAgentFile } from "./agent-store.ts";
+import { changingAgentFile } from "./change-agent-file.ts";
 import { loadAgentToChange } from "./create-agent.ts";
 
 function memberIdOf(db: Database, agentId: string): string {
@@ -52,8 +53,6 @@ function proposalOf(
   return card;
 }
 
-const changing = new Map<string, Promise<unknown>>();
-
 async function change(
   db: Database,
   userId: string,
@@ -84,20 +83,14 @@ async function change(
 }
 
 /** Applies a human-approved idle-review mode change to an agent's file. */
-export function applyIdleReview(
+export async function applyIdleReview(
   db: Database,
   userId: string,
   agentId: string,
   input: ApplyIdleReview,
 ): Promise<AgentDetail> {
-  const before = changing.get(agentId) ?? Promise.resolve();
-  const done = before.then(() => change(db, userId, agentId, input));
-  const settled = done.catch(() => undefined);
-  changing.set(agentId, settled);
-  void settled.then(() => {
-    if (changing.get(agentId) === settled) changing.delete(agentId);
-  });
-  return done;
+  const { filePath } = loadAgentToChange(db, userId, agentId);
+  return changingAgentFile(filePath, () => change(db, userId, agentId, input));
 }
 
 /**

@@ -7,6 +7,7 @@
     "noteInvalidPath": "Der Notizpfad „{{path}}“ ist ungültig. Verwende einen relativen Pfad ohne „.md“, mit 1 bis 8 Ordnern und ohne die reservierten Zeichen \\ : * ? \" < > | # ^ [ ].",
     "noteInvalidAuthor": "Der Autor der Notiz „{{path}}“ ist ungültig. Gib einen Namen mit 1 bis 200 Zeichen an.",
     "noteUnreadable": "Die Notiz „{{path}}“ kann nicht gelesen werden. Prüfe, ob sie existiert und ob Felis sie lesen kann.",
+    "noteStale": "Die Notiz „{{path}}“ wurde inzwischen geändert. Kopiere deinen Text, brich ab, um die neue Fassung zu sehen, und nimm deine Änderung erneut vor.",
     "noteWriteFailed": "Die Notiz „{{path}}“ kann nicht geschrieben werden. Prüfe die Schreibrechte des Ordners und den freien Speicherplatz.",
     "noteUnclosedHeader": "Der YAML-Header der Notiz „{{path}}“ ist nicht geschlossen. Füge nach dem Header eine Zeile „---“ hinzu oder entferne ihn.",
     "noteInvalidYaml": "Der YAML-Header der Notiz „{{path}}“ ist ungültig: {{detail}}. Korrigiere die Syntax zwischen den Zeilen „---“.",

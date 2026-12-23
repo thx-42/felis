@@ -38,7 +38,8 @@
     "roomNoManage": "You cannot change this room.",
     "grantSubjectNotFound": "A person, agent or role in the list does not exist in this workspace.",
     "grantsLockOut": "These settings would take away your right to manage this room: keep it for yourself or for a role you hold.",
-    "grantSubjectAbove": "You cannot change the rights of a role or member placed above you."
+    "grantSubjectAbove": "You cannot change the rights of a role or member placed above you.",
+    "entryAbove": "Someone with a role above yours would lose access to this room. Keep them in the access list."
   },
   "cards": {
     "actionLine": "- {{key}}: {{value}}",

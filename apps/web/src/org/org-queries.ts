@@ -63,7 +63,10 @@ export function useChangeOrg(workspaceId: string) {
     onSuccess: async (org) => {
       queryClient.setQueryData(orgKey(workspaceId), org);
       // A group is a role too, its members and its chief with it (D-244).
-      await queryClient.invalidateQueries({ queryKey: ["roles", workspaceId] });
+      await Promise.all([
+        queryClient.invalidateQueries({ queryKey: ["roles", workspaceId] }),
+        queryClient.invalidateQueries({ queryKey: ["sidebar", workspaceId] }),
+      ]);
     },
   });
 }

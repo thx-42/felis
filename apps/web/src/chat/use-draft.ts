@@ -92,6 +92,7 @@ function useAttachments(initial: Upload[] = []) {
   const [attached, setAttachedState] = useState<Upload[]>(initial);
   const attachedRef = useRef<Upload[]>(initial);
   const [uploading, setUploading] = useState(0);
+  const leaving = useRef(0);
   const setAttached = useCallback((list: Upload[]) => {
     attachedRef.current = list;
     setAttachedState(list);
@@ -101,14 +102,19 @@ function useAttachments(initial: Upload[] = []) {
     upload: (file: File) => Promise<Upload>,
     onError: (text: string) => void,
   ): Promise<void> {
-    const room = messageFilesMaxCount - attachedRef.current.length;
+    const room =
+      messageFilesMaxCount - attachedRef.current.length - leaving.current;
     if (files.length > room) {
       onError(
         i18n.t("chat:composer.tooManyFiles", { max: messageFilesMaxCount }),
       );
     }
     const accepted = room > 0 ? files.slice(0, room) : [];
-    setUploading((count) => count + accepted.length);
+    const count = (change: number) => {
+      leaving.current += change;
+      setUploading(leaving.current);
+    };
+    count(accepted.length);
     for (const file of accepted) {
       try {
         const sent = await upload(file);
@@ -116,7 +122,7 @@ function useAttachments(initial: Upload[] = []) {
       } catch (failure) {
         onError(errorMessage(failure));
       } finally {
-        setUploading((count) => count - 1);
+        count(-1);
       }
     }
   }

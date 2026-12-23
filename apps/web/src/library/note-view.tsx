@@ -153,11 +153,13 @@ function useNoteMode(note: Note) {
   // A note just created is empty: it opens ready to be written.
   const [mode, setMode] = useState<Mode>(note.body === "" ? "edit" : "view");
   const [draft, setDraft] = useState(note.body);
+  const [openedAt, setOpenedAt] = useState(note.updatedAt);
   const startEdit = () => {
     setDraft(note.body);
+    setOpenedAt(note.updatedAt);
     setMode("edit");
   };
-  return { mode, setMode, draft, setDraft, startEdit };
+  return { mode, setMode, draft, setDraft, openedAt, startEdit };
 }
 
 async function submitRename(
@@ -192,7 +194,8 @@ export function NoteView({
   const save = useSaveNote(scope);
   const rename = useRenameNote(scope);
   const remove = useRemoveNote(scope);
-  const { mode, setMode, draft, setDraft, startEdit } = useNoteMode(note);
+  const { mode, setMode, draft, setDraft, openedAt, startEdit } =
+    useNoteMode(note);
   return (
     <article className="mx-auto flex min-h-full w-full max-w-[720px] flex-col px-4 py-5 md:p-10">
       <header className="mb-5">
@@ -249,7 +252,7 @@ export function NoteView({
           onChange={setDraft}
           onSave={() =>
             save.mutate(
-              { path: note.path, body: draft },
+              { path: note.path, body: draft, unchangedSince: openedAt },
               { onSuccess: () => setMode("view") },
             )
           }

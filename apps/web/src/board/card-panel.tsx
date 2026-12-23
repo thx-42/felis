@@ -11,6 +11,7 @@ import { useTranslation } from "react-i18next";
 import { useSidebar } from "../app-views/queries.ts";
 import { CardSessions } from "../code/card-sessions.tsx";
 import { CardGoal } from "../goals/card-goal.tsx";
+import { isComposing } from "../lib/composing.ts";
 import { useOrg } from "../org/org-queries.ts";
 import { errorText } from "../settings/errors.ts";
 import { CloseIcon } from "../ui/close-icon.tsx";
@@ -58,6 +59,7 @@ function PanelHeader({
           onChange={(event) => setTitle(event.target.value)}
           onBlur={save}
           onKeyDown={(event) => {
+            if (isComposing(event)) return;
             if (event.key !== "Enter") return;
             event.preventDefault();
             event.currentTarget.blur();
@@ -273,7 +275,7 @@ export function CardPanel({
         aria-modal="true"
         aria-label={t("board.card.panel")}
         onKeyDown={(event) => {
-          if (event.key !== "Escape") return;
+          if (event.key !== "Escape" || isComposing(event)) return;
           event.stopPropagation();
           kept.onEscape();
         }}

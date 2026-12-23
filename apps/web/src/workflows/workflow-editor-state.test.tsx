@@ -16,13 +16,13 @@ const emptyGraph: WorkflowGraph = {
   drawings: [],
 };
 
-const detail = (updatedAt: string): WorkflowDetail => ({
+const detail = (updatedAt: string, graph = emptyGraph): WorkflowDetail => ({
   id: "wf-1",
   name: "Daily",
   description: "",
   active: true,
   updatedAt,
-  graph: emptyGraph,
+  graph,
 });
 
 afterEach(() => {
@@ -95,8 +95,17 @@ test("after a 409 refetch, saving again keeps the draft's original baseUpdatedAt
   await act(async () => {
     api?.saveDraft();
   });
-  // Simulate server refetch bringing a newer updatedAt while draft stays active.
-  await renderWith(detail("2026-12-15T10:05:00.000Z"));
+  // Changed by someone else: refused again, their graph is not replaced.
+  const theirs: WorkflowGraph = {
+    ...emptyGraph,
+    comments: [{ id: "c2", text: "theirs", position: { x: 0, y: 0 } }],
+  };
+  await renderWith(detail("2026-12-15T10:05:00.000Z", theirs));
+  await act(async () => {
+    api?.saveDraft();
+  });
+  // Only switched on or off: the graph edited is still the last one.
+  await renderWith(detail("2026-12-15T10:06:00.000Z"));
   await act(async () => {
     api?.saveDraft();
   });
@@ -104,6 +113,7 @@ test("after a 409 refetch, saving again keeps the draft's original baseUpdatedAt
   expect(sentBodies.map((entry) => entry.baseUpdatedAt)).toEqual([
     "2026-12-15T10:00:00.000Z",
     "2026-12-15T10:00:00.000Z",
+    "2026-12-15T10:06:00.000Z",
   ]);
   await act(async () => root.unmount());
 });

@@ -7,6 +7,7 @@
     "noteInvalidPath": "Le chemin de note « {{path}} » est invalide. Utilise un chemin relatif sans « .md », de 1 à 8 dossiers, sans les caractères réservés \\ : * ? \" < > | # ^ [ ].",
     "noteInvalidAuthor": "L'auteur de la note « {{path}} » est invalide. Indique un nom de 1 à 200 caractères.",
     "noteUnreadable": "Impossible de lire la note « {{path}} ». Vérifie qu'elle existe et que Felis a les droits de lecture.",
+    "noteStale": "La note « {{path}} » a été modifiée entre-temps. Copie ton texte, annule pour voir la nouvelle version, puis reprends ton changement.",
     "noteWriteFailed": "Impossible d'écrire la note « {{path}} ». Vérifie les droits d'écriture du dossier et l'espace disque disponible.",
     "noteUnclosedHeader": "L'en-tête YAML de la note « {{path}} » n'est pas fermé. Ajoute une ligne « --- » après l'en-tête ou supprime-le.",
     "noteInvalidYaml": "L'en-tête YAML de la note « {{path}} » est invalide : {{detail}}. Corrige la syntaxe entre les lignes « --- ».",

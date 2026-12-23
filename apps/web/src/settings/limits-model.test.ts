@@ -29,6 +29,7 @@ describe("limit fields", () => {
     expect(parseWhole("2.5")).toBeUndefined();
     expect(parseWhole("abc")).toBeUndefined();
     expect(fieldText(1.5, "fr")).toBe("1,5");
+    expect(fieldText(0.075, "fr")).toBe("0,075");
     expect(fieldText(null, "fr")).toBe("");
   });
 });

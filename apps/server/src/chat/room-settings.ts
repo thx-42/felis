@@ -130,6 +130,19 @@ function setEntry(
   db.insert(channelMember).values({ channelId, memberId: authorId }).run();
 }
 
+/** Nor keeps out of a room someone above them who was in it (D-244). */
+function assertKeepsAbove(
+  db: Database,
+  book: RoleBook,
+  input: { actorId: string; after: Room; seen: string[] },
+): void {
+  const own = rankOf(book, input.actorId);
+  const out = input.seen.some(
+    (id) => rankOf(book, id) < own && !rightsOf(db, input.after, id).view,
+  );
+  if (out) throw new AppError("FORBIDDEN", "chat:errors.entryAbove");
+}
+
 /** Who may enter and what each does there; its manager cannot lock itself out. */
 export function setRoomAccess(
   db: Database,
@@ -143,9 +156,13 @@ export function setRoomAccess(
     const book = readRoleBook(db, room.workspaceId);
     assertKnown(book, access.grants);
     assertNotAbove(book, actor.id, listGrants(db, id), access.grants);
+    const seen = book.members
+      .map((one) => one.id)
+      .filter((memberId) => rightsOf(db, room, memberId).view);
     setEntry(db, room, access.entry, actor.id);
     setGrants(db, id, access.grants);
     const now = { ...room, restricted: access.entry !== null };
+    assertKeepsAbove(db, book, { actorId: actor.id, after: now, seen });
     if (!rightsOf(db, now, actor.id).manage) {
       throw new AppError("INVALID_REQUEST", "chat:errors.grantsLockOut");
     }

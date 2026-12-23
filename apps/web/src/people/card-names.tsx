@@ -55,7 +55,7 @@ export function CardNames({
     if (!valid || save.isPending) return;
     save.mutate(
       { audience, value: value.trim() },
-      { onSuccess: () => setValue("") },
+      { onSuccess: () => setValue((now) => (now === value ? "" : now)) },
     );
   };
   return (

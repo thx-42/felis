@@ -3,6 +3,7 @@ import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { useContext } from "react";
 import { useTranslation } from "react-i18next";
 import { api } from "../lib/api.ts";
+import { errorText } from "../settings/errors.ts";
 import { MessageActionsContext } from "./message-actions.tsx";
 
 const okSchema = z.object({ ok: z.literal(true) });
@@ -27,15 +28,22 @@ function SendNow({
       queryClient.invalidateQueries({ queryKey: ["thread", threadId] }),
   });
   return (
-    <button
-      type="button"
-      disabled={now.isPending}
-      onClick={() => now.mutate()}
-      title={t("pending.sendNowTitle")}
-      className="btn btn-sm flex-none not-italic disabled:opacity-50"
-    >
-      {t("pending.sendNow")}
-    </button>
+    <span className="flex flex-col items-end gap-0.5">
+      <button
+        type="button"
+        disabled={now.isPending}
+        onClick={() => now.mutate()}
+        title={t("pending.sendNowTitle")}
+        className="btn btn-sm flex-none not-italic disabled:opacity-50"
+      >
+        {t("pending.sendNow")}
+      </button>
+      {now.error ? (
+        <span role="alert" className="not-italic text-xs text-danger">
+          {errorText(now.error)}
+        </span>
+      ) : null}
+    </span>
   );
 }
 
