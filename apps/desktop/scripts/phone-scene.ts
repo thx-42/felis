@@ -22,5 +22,5 @@ if (script === undefined) throw new Error("esbuild gave no script");
 const page = `<!doctype html><html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,user-scalable=no"><meta name="color-scheme" content="light dark"><style>html,body{margin:0;height:100%;overflow:hidden;background:light-dark(#f6f6f7,#0b0b0d)}canvas{display:block;width:100%;height:100%;image-rendering:pixelated}</style></head><body><canvas></canvas><script>${script}</script></body></html>`;
 await writeFile(
   here("../../mobile/src/scene/page.json"),
-  `${JSON.stringify({ html: page })}\n`,
+  `${JSON.stringify({ html: page }, null, 2)}\n`,
 );
