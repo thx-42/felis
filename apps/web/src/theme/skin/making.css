@@ -837,15 +837,6 @@
     color: var(--ink-3);
     font-size: 12px;
   }
-  .m-ok {
-    display: grid;
-    place-items: center;
-    color: var(--accent);
-  }
-  .m-ok svg {
-    width: 16px;
-    height: 16px;
-  }
   .m-lys .m-ly > .m-inp {
     flex: 1;
     margin: 4px 0;
@@ -872,15 +863,6 @@
   }
   .m-gridf > .m-tile:disabled {
     opacity: 0.5;
-  }
-}
-
-@layer components {
-  .m-mk0 {
-    min-width: 0;
-    margin: 0;
-    padding: 0;
-    border: 0;
   }
 }
 

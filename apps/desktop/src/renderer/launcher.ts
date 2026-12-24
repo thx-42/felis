@@ -95,13 +95,20 @@ const whereText = () =>
     ? i18next.t("launch.local")
     : i18next.t("launch.linked", { host: place.host });
 
+/** What the wait is for: a server to reach, or this computer's own to start. */
+function sayOpening(): void {
+  if (place.local) {
+    say(i18next.t("launch.waking"), i18next.t("launch.wakingHint"));
+  } else say(i18next.t("launch.opening"), place.host);
+}
+
 /** Loading the instance: the lamps are on, the cat waits at the door. */
 function connect(host: string, local: boolean): void {
   place = { host, local };
   connecting = true;
   turnTo("waking");
   if (local) {
-    say(i18next.t("launch.waking"));
+    say(i18next.t("launch.waking"), i18next.t("launch.wakingHint"));
     scene.show(views.waking);
   } else {
     say(i18next.t("launch.opening"), host);
@@ -141,7 +148,7 @@ function retry(): void {
   stopClock();
   connecting = true;
   turnTo("waking");
-  say(i18next.t("launch.opening"), place.host);
+  sayOpening();
   scene.show(opening(place.local));
   void api.retry();
 }
@@ -226,7 +233,7 @@ async function start(): Promise<void> {
   if (state.mode === "next") {
     connecting = true;
     turnTo("waking");
-    say(i18next.t("launch.opening"), place.local ? "" : place.host);
+    sayOpening();
     scene.show(opening(place.local), true);
     if (state.offline) nobody();
     else if (state.ready) welcome();

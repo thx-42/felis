@@ -74,10 +74,11 @@
     "choice": {
       "online": "Online",
       "idle": "Idle",
-      "dnd": "Do not disturb (silences notifications)",
+      "dnd": "Do not disturb",
       "invisible": "Invisible"
     },
-    "reviewing": "Reviewing"
+    "reviewing": "Reviewing",
+    "dndHint": "Silences notifications"
   },
   "dockerMissing": "Docker is missing or not running on this machine: the agents' computers and some projects will not work until it is started.",
   "desktopIntegration": {

@@ -1,13 +1,14 @@
 {
   "launch": {
-    "waking": "Felis is waking up",
-    "opening": "Heading home",
-    "building": "Building your house",
+    "waking": "Starting Felis",
+    "wakingHint": "A few seconds, then your conversation opens.",
+    "opening": "Connecting to your Felis",
+    "building": "Downloading Felis",
     "downloading": "{{done}} of {{total}} MB",
     "downloadingNoSize": "{{done}} MB received",
-    "lighting": "Turning on the lights",
-    "lightingHint": "Felis is starting and getting your account ready.",
-    "welcome": "Welcome home",
+    "lighting": "Starting Felis",
+    "lightingHint": "Everything is downloaded. It is getting your account ready.",
+    "welcome": "Felis is ready",
     "local": "Felis runs on this computer.",
     "linked": "Linked to {{host}}.",
     "nightly": "Nightly",
@@ -18,8 +19,8 @@
     "hint": "It’s where your cats live and your files are kept.",
     "here": "On this computer",
     "hereHint": "The app takes care of everything. Your cats work while it is on.",
-    "install": "Move in here",
-    "enter": "Go in",
+    "install": "Install here",
+    "enter": "Connect",
     "away": "Somewhere else",
     "awayHint": "On a server or another computer that stays on day and night.",
     "address": "Address of your Felis",
@@ -30,12 +31,12 @@
     "back": "Back"
   },
   "village": {
-    "title": "Which home?",
+    "title": "Which Felis do you want to open?",
     "local": "This computer",
     "signedIn": "Signed in",
     "signedOut": "Sign in again",
     "add": "Add",
-    "addHint": "Another house"
+    "addHint": "Another Felis"
   },
   "code": {
     "title": "Approve in your browser",
@@ -45,12 +46,12 @@
     "cancel": "Cancel"
   },
   "offline": {
-    "title": "Nobody answers",
+    "title": "Felis does not answer",
     "hint": "{{host}} may be off or offline.",
     "hintLocal": "Felis does not answer on this computer.",
     "again": "Trying again in {{time}}",
     "retry": "Try again",
-    "change": "Another house"
+    "change": "Another Felis"
   },
   "screen": {
     "consent": {

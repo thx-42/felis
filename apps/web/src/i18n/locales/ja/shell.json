@@ -74,10 +74,11 @@
     "choice": {
       "online": "オンライン",
       "idle": "アイドル",
-      "dnd": "取り込み中（通知をオフにします）",
+      "dnd": "取り込み中",
       "invisible": "オフライン表示"
     },
-    "reviewing": "確認中"
+    "reviewing": "確認中",
+    "dndHint": "通知をオフにします"
   },
   "dockerMissing": "このマシンでは Docker が見つからないか停止しています。起動するまで、エージェントのコンピューターと一部のプロジェクトは動きません。",
   "desktopIntegration": {

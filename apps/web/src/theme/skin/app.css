@@ -133,16 +133,40 @@
     flex: 1;
     min-width: 0;
   }
+  /* The status reads under the name, over the line that leads to the settings. */
+  .m-side .m-inline .m-acc {
+    min-height: 54px;
+    padding-bottom: 26px;
+  }
+  .m-side .m-inline .m-acc .m-av {
+    margin-bottom: -18px;
+  }
   .m-mystatus {
+    position: absolute;
+    bottom: 5px;
+    left: 56px;
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    max-width: calc(100% - 64px);
+    height: 22px;
+    padding: 0 6px;
+    border-radius: 7px;
+    font-size: 13px;
+    color: var(--ink-2);
+  }
+  .m-mystatus:hover,
+  .m-mystatus[data-state="open"] {
+    background: var(--hover);
+    color: var(--ink);
+  }
+  .m-mystatus.m-onface {
     display: grid;
-    flex: none;
     place-items: center;
     width: 28px;
     height: 28px;
-    border-radius: 8px;
-  }
-  .m-round + .m-mystatus {
-    position: absolute;
+    padding: 0;
+    left: auto;
     right: -6px;
     bottom: -4px;
   }

@@ -1,13 +1,14 @@
 {
   "launch": {
-    "waking": "Felis se despierta",
-    "opening": "Volvemos a casa",
-    "building": "Construimos tu casa",
+    "waking": "Iniciando Felis",
+    "wakingHint": "Unos segundos y se abre tu conversación.",
+    "opening": "Conectando con tu Felis",
+    "building": "Descargando Felis",
     "downloading": "{{done}} de {{total}} MB",
     "downloadingNoSize": "{{done}} MB recibidos",
-    "lighting": "Encendemos la luz",
-    "lightingHint": "Felis arranca y prepara tu cuenta.",
-    "welcome": "Ya estás en casa",
+    "lighting": "Iniciando Felis",
+    "lightingHint": "Todo está descargado. Está preparando tu cuenta.",
+    "welcome": "Felis está listo",
     "local": "Felis funciona en este equipo.",
     "linked": "Conectado a {{host}}.",
     "nightly": "Nightly",
@@ -18,8 +19,8 @@
     "hint": "Ahí viven tus gatos y se guardan tus archivos.",
     "here": "En este equipo",
     "hereHint": "La app se encarga de todo. Tus gatos trabajan mientras esté encendido.",
-    "install": "Instalarse aquí",
-    "enter": "Entrar",
+    "install": "Instalar aquí",
+    "enter": "Conectar",
     "away": "En otro sitio",
     "awayHint": "En un servidor u otro equipo encendido día y noche.",
     "address": "Dirección de tu Felis",
@@ -30,12 +31,12 @@
     "back": "Volver"
   },
   "village": {
-    "title": "¿A qué casa vamos?",
+    "title": "¿Qué Felis quieres abrir?",
     "local": "Este equipo",
     "signedIn": "Conectado",
     "signedOut": "Vuelve a conectarte",
     "add": "Añadir",
-    "addHint": "Otra casa"
+    "addHint": "Otro Felis"
   },
   "code": {
     "title": "Aprueba en tu navegador",
@@ -45,12 +46,12 @@
     "cancel": "Cancelar"
   },
   "offline": {
-    "title": "Nadie responde",
+    "title": "Felis no responde",
     "hint": "{{host}} puede estar apagado o sin conexión.",
     "hintLocal": "Felis no responde en este equipo.",
     "again": "Nuevo intento en {{time}}",
     "retry": "Reintentar",
-    "change": "Cambiar de casa"
+    "change": "Cambiar de Felis"
   },
   "screen": {
     "consent": {

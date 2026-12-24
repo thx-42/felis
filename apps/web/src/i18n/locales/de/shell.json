@@ -74,10 +74,11 @@
     "choice": {
       "online": "Online",
       "idle": "Abwesend",
-      "dnd": "Bitte nicht stören (schaltet Benachrichtigungen stumm)",
+      "dnd": "Bitte nicht stören",
       "invisible": "Unsichtbar"
     },
-    "reviewing": "Prüft"
+    "reviewing": "Prüft",
+    "dndHint": "Schaltet Benachrichtigungen stumm"
   },
   "dockerMissing": "Docker fehlt oder läuft nicht auf diesem Rechner: Die Computer der Agenten und einige Projekte funktionieren erst, wenn es gestartet ist.",
   "desktopIntegration": {

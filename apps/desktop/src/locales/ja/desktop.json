@@ -1,13 +1,14 @@
 {
   "launch": {
-    "waking": "Felis が目を覚ましています",
-    "opening": "おうちに帰ります",
-    "building": "おうちを建てています",
+    "waking": "Felis を起動しています",
+    "wakingHint": "数秒で会話が開きます。",
+    "opening": "Felis に接続しています",
+    "building": "Felis をダウンロードしています",
     "downloading": "{{done}}/{{total}} MB",
     "downloadingNoSize": "{{done}} MB 受信済み",
-    "lighting": "明かりをつけています",
-    "lightingHint": "Felis を起動し、アカウントを準備しています。",
-    "welcome": "おかえりなさい",
+    "lighting": "Felis を起動しています",
+    "lightingHint": "ダウンロードが完了しました。アカウントを準備しています。",
+    "welcome": "Felis の準備ができました",
     "local": "Felis はこのコンピューターで動いています。",
     "linked": "{{host}} に接続しました。",
     "nightly": "Nightly",
@@ -18,8 +19,8 @@
     "hint": "猫たちが暮らし、ファイルが保管される場所です。",
     "here": "このコンピューター",
     "hereHint": "すべてアプリにおまかせ。電源が入っている間、猫たちが働きます。",
-    "install": "ここに住む",
-    "enter": "入る",
+    "install": "ここにインストール",
+    "enter": "接続",
     "away": "別の場所",
     "awayHint": "昼も夜も動いているサーバーや別のコンピューター。",
     "address": "Felis のアドレス",
@@ -30,12 +31,12 @@
     "back": "戻る"
   },
   "village": {
-    "title": "どのおうちに帰りますか？",
+    "title": "どの Felis を開きますか？",
     "local": "このコンピューター",
     "signedIn": "サインイン済み",
     "signedOut": "再サインインが必要",
     "add": "追加",
-    "addHint": "別のおうち"
+    "addHint": "別の Felis"
   },
   "code": {
     "title": "ブラウザで承認してください",
@@ -45,12 +46,12 @@
     "cancel": "キャンセル"
   },
   "offline": {
-    "title": "応答がありません",
+    "title": "Felis が応答しません",
     "hint": "{{host}} の電源が切れているか、オフラインかもしれません。",
     "hintLocal": "このコンピューターの Felis が応答しません。",
     "again": "{{time}}後に再試行",
     "retry": "再試行",
-    "change": "別のおうちへ"
+    "change": "別の Felis へ"
   },
   "screen": {
     "consent": {

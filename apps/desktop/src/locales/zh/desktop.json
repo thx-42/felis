@@ -1,13 +1,14 @@
 {
   "launch": {
-    "waking": "Felis 正在醒来",
-    "opening": "正在回家",
-    "building": "正在建造你的家",
+    "waking": "正在启动 Felis",
+    "wakingHint": "几秒钟后会打开你的对话。",
+    "opening": "正在连接你的 Felis",
+    "building": "正在下载 Felis",
     "downloading": "{{done}}/{{total}} MB",
     "downloadingNoSize": "已接收 {{done}} MB",
-    "lighting": "正在点亮灯光",
-    "lightingHint": "Felis 正在启动并准备你的账户。",
-    "welcome": "欢迎回家",
+    "lighting": "正在启动 Felis",
+    "lightingHint": "下载已完成，正在准备你的账户。",
+    "welcome": "Felis 已就绪",
     "local": "Felis 正在这台电脑上运行。",
     "linked": "已连接到 {{host}}。",
     "nightly": "Nightly",
@@ -18,8 +19,8 @@
     "hint": "你的猫住在那里，文件也存放在那里。",
     "here": "这台电脑",
     "hereHint": "一切交给应用。电脑开着时，猫就会工作。",
-    "install": "住在这里",
-    "enter": "进入",
+    "install": "安装在这里",
+    "enter": "连接",
     "away": "其他地方",
     "awayHint": "日夜运行的服务器或另一台电脑。",
     "address": "你的 Felis 地址",
@@ -30,12 +31,12 @@
     "back": "返回"
   },
   "village": {
-    "title": "回哪个家？",
+    "title": "打开哪个 Felis？",
     "local": "这台电脑",
     "signedIn": "已登录",
     "signedOut": "需要重新登录",
     "add": "添加",
-    "addHint": "另一个家"
+    "addHint": "另一个 Felis"
   },
   "code": {
     "title": "在浏览器中批准",
@@ -45,12 +46,12 @@
     "cancel": "取消"
   },
   "offline": {
-    "title": "没有人应答",
+    "title": "Felis 没有响应",
     "hint": "{{host}} 可能已关机或离线。",
     "hintLocal": "这台电脑上的 Felis 没有响应。",
     "again": "{{time}}后重试",
     "retry": "重试",
-    "change": "换一个家"
+    "change": "换一个 Felis"
   },
   "screen": {
     "consent": {

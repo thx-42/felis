@@ -1,13 +1,14 @@
 {
   "launch": {
-    "waking": "Felis se réveille",
-    "opening": "On rentre à la maison",
-    "building": "On construit ta maison",
+    "waking": "Démarrage de Felis",
+    "wakingHint": "Quelques secondes, puis ta conversation s’ouvre.",
+    "opening": "Connexion à ton Felis",
+    "building": "Téléchargement de Felis",
     "downloading": "{{done}} sur {{total}} Mo",
     "downloadingNoSize": "{{done}} Mo reçus",
-    "lighting": "On allume la lumière",
-    "lightingHint": "Felis démarre et prépare ton compte.",
-    "welcome": "Bienvenue à la maison",
+    "lighting": "Démarrage de Felis",
+    "lightingHint": "Tout est téléchargé. Il prépare ton compte.",
+    "welcome": "Felis est prêt",
     "local": "Felis tourne sur cet ordinateur.",
     "linked": "Relié à {{host}}.",
     "nightly": "Nightly",
@@ -18,8 +19,8 @@
     "hint": "C’est là que tes chats vivent et que tes fichiers sont rangés.",
     "here": "Sur cet ordinateur",
     "hereHint": "L’app s’occupe de tout. Tes chats travaillent tant qu’il est allumé.",
-    "install": "S’installer ici",
-    "enter": "Entrer",
+    "install": "Installer ici",
+    "enter": "Se connecter",
     "away": "Ailleurs",
     "awayHint": "Sur un serveur ou un autre ordinateur, allumé jour et nuit.",
     "address": "Adresse de ton Felis",
@@ -30,12 +31,12 @@
     "back": "Retour"
   },
   "village": {
-    "title": "On rentre où ?",
+    "title": "Quel Felis ouvrir ?",
     "local": "Cet ordinateur",
     "signedIn": "Connecté",
     "signedOut": "À reconnecter",
     "add": "Ajouter",
-    "addHint": "Une autre maison"
+    "addHint": "Un autre Felis"
   },
   "code": {
     "title": "Approuve dans ton navigateur",
@@ -45,12 +46,12 @@
     "cancel": "Annuler"
   },
   "offline": {
-    "title": "Personne ne répond",
+    "title": "Felis ne répond pas",
     "hint": "{{host}} est peut-être éteint ou hors ligne.",
     "hintLocal": "Felis ne répond pas sur cet ordinateur.",
     "again": "Nouvel essai dans {{time}}",
     "retry": "Réessayer",
-    "change": "Changer de maison"
+    "change": "Changer de Felis"
   },
   "screen": {
     "consent": {

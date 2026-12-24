@@ -1,5 +1,6 @@
 {
   "title": "Devtools",
+  "lineHint": "每个智能体收到的内容、所做的事和费用",
   "close": "关闭",
   "window": "窗口",
   "exportButton": "导出",

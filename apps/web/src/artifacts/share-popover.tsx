@@ -62,7 +62,7 @@ export function SharePanel({ artifact }: { artifact: ArtifactSummary }) {
   };
   return (
     <div className="m-mk-card">
-      <fieldset className="m-set0 m-mk0 m-box">
+      <fieldset className="m-box min-w-0">
         <legend className="sr-only">{t("share.title")}</legend>
         {choices.map((visibility) => (
           <button
@@ -75,9 +75,7 @@ export function SharePanel({ artifact }: { artifact: ArtifactSummary }) {
           >
             <span className="m-tx">{t(`share.${visibility}`)}</span>
             {current === visibility ? (
-              <span className="m-ok">
-                <Icon name="ok" />
-              </span>
+              <Icon name="ok" className="text-accent" />
             ) : null}
           </button>
         ))}

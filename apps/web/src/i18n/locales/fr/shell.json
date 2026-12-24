@@ -74,10 +74,11 @@
     "choice": {
       "online": "En ligne",
       "idle": "Inactif",
-      "dnd": "Ne pas déranger (coupe les notifications)",
+      "dnd": "Ne pas déranger",
       "invisible": "Invisible"
     },
-    "reviewing": "Fait le point"
+    "reviewing": "Fait le point",
+    "dndHint": "Coupe les notifications"
   },
   "dockerMissing": "Docker est absent ou arrêté sur cette machine : les ordinateurs des agents et certains projets ne marcheront pas tant qu’il n’est pas lancé.",
   "desktopIntegration": {

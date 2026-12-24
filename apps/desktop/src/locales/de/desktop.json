@@ -1,13 +1,14 @@
 {
   "launch": {
-    "waking": "Felis wacht auf",
-    "opening": "Ab nach Hause",
-    "building": "Dein Haus wird gebaut",
+    "waking": "Felis wird gestartet",
+    "wakingHint": "Ein paar Sekunden, dann öffnet sich deine Unterhaltung.",
+    "opening": "Verbindung zu deinem Felis",
+    "building": "Felis wird heruntergeladen",
     "downloading": "{{done}} von {{total}} MB",
     "downloadingNoSize": "{{done}} MB empfangen",
-    "lighting": "Das Licht geht an",
-    "lightingHint": "Felis startet und bereitet dein Konto vor.",
-    "welcome": "Willkommen zu Hause",
+    "lighting": "Felis wird gestartet",
+    "lightingHint": "Alles ist heruntergeladen. Dein Konto wird vorbereitet.",
+    "welcome": "Felis ist bereit",
     "local": "Felis läuft auf diesem Computer.",
     "linked": "Verbunden mit {{host}}.",
     "nightly": "Nightly",
@@ -18,8 +19,8 @@
     "hint": "Dort leben deine Katzen und liegen deine Dateien.",
     "here": "Auf diesem Computer",
     "hereHint": "Die App kümmert sich um alles. Deine Katzen arbeiten, solange er an ist.",
-    "install": "Hier einziehen",
-    "enter": "Eintreten",
+    "install": "Hier installieren",
+    "enter": "Verbinden",
     "away": "Woanders",
     "awayHint": "Auf einem Server oder einem anderen Computer, der Tag und Nacht läuft.",
     "address": "Adresse deines Felis",
@@ -30,12 +31,12 @@
     "back": "Zurück"
   },
   "village": {
-    "title": "Wohin nach Hause?",
+    "title": "Welches Felis möchtest du öffnen?",
     "local": "Dieser Computer",
     "signedIn": "Angemeldet",
     "signedOut": "Erneut anmelden",
     "add": "Hinzufügen",
-    "addHint": "Ein weiteres Haus"
+    "addHint": "Ein weiteres Felis"
   },
   "code": {
     "title": "Bestätige im Browser",
@@ -45,12 +46,12 @@
     "cancel": "Abbrechen"
   },
   "offline": {
-    "title": "Niemand antwortet",
+    "title": "Felis antwortet nicht",
     "hint": "{{host}} ist vielleicht aus oder offline.",
     "hintLocal": "Felis antwortet auf diesem Computer nicht.",
     "again": "Neuer Versuch in {{time}}",
     "retry": "Erneut versuchen",
-    "change": "Anderes Haus"
+    "change": "Anderes Felis"
   },
   "screen": {
     "consent": {

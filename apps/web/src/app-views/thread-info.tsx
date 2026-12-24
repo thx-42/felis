@@ -12,6 +12,7 @@ import { useTranslation } from "react-i18next";
 import { type AgentTab, visibleAgentTabs } from "../agents/agent-tabs.tsx";
 import { DiscardButton } from "../birth/discard-button.tsx";
 import { useComputer } from "../computer/queries.ts";
+import { DevtoolsLine } from "../devtools/devtools-line.tsx";
 import { Dither } from "../kit/bits.tsx";
 import { hueFor } from "../kit/hash-hue.ts";
 import { skin } from "../kit/hue.ts";
@@ -290,6 +291,7 @@ export function AgentInfo({
       <Conversations {...place} />
       <AgentSettings agent={agent} />
       <Actions {...place} />
+      <DevtoolsLine threadId={place.threadId} onOpen={place.onClose} />
     </Sheet>
   );
 }
@@ -340,6 +342,7 @@ export function RoomInfo({
       <Conversations {...place} />
       <MembersList members={members} workspaceId={workspaceId} />
       <Actions {...place} />
+      <DevtoolsLine threadId={place.threadId} onOpen={place.onClose} />
       {settings ? (
         <RoomSettingsSheet
           workspaceId={workspaceId}

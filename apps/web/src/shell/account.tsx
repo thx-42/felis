@@ -1,31 +1,43 @@
-import { presenceChoiceSchema } from "@felis/shared";
+import { type PresenceChoice, presenceChoiceSchema } from "@felis/shared";
 import { Link } from "@tanstack/react-router";
 import { useTranslation } from "react-i18next";
 import { ButtonMenu } from "../app-views/menu.tsx";
+import { cn } from "../lib/cn.ts";
 import { useMe } from "../onboarding/queries.ts";
 import { useMyPresence } from "../presence/queries.ts";
-import { StatusDot } from "../presence/status-dot.tsx";
-import { useTour } from "../tour/tour-context.tsx";
+import { StatusDot, useStatusLabel } from "../presence/status-dot.tsx";
 import { Face } from "./faces.tsx";
 
-/** The dot on one's own face: the choice of statuses, and the tour again. */
-function MyStatus() {
-  const { t } = useTranslation(["shell", "onboarding"]);
-  const { start } = useTour();
+/** What others see of each choice. */
+const seenAs = {
+  online: "online",
+  idle: "idle",
+  dnd: "dnd",
+  invisible: "offline",
+} as const satisfies Record<PresenceChoice, string>;
+
+/** One's status, in words under the name or as a dot on a round face. */
+function MyStatus({ round }: { round: boolean }) {
+  const { t } = useTranslation("shell");
+  const label = useStatusLabel();
   const { mine, choose } = useMyPresence();
+  const status = mine?.status ?? "offline";
   return (
     <ButtonMenu
-      label={t("shell:status.change")}
-      className="m-mystatus"
-      entries={[
-        ...presenceChoiceSchema.options.map((choice) => ({
-          label: `${choice === mine?.choice ? "✓ " : ""}${t(`shell:status.choice.${choice}`)}`,
-          onSelect: () => choose.mutate(choice),
-        })),
-        { label: t("onboarding:tour.replay"), onSelect: start },
-      ]}
+      label={t("status.change")}
+      className={cn("m-mystatus", round && "m-onface")}
+      entries={presenceChoiceSchema.options.map((choice) => ({
+        label: t(`status.choice.${choice}`),
+        mark: (
+          <StatusDot status={seenAs[choice]} className="flex-none ring-0" />
+        ),
+        ...(choice === "dnd" ? { hint: t("status.dndHint") } : {}),
+        current: choice === mine?.choice,
+        onSelect: () => choose.mutate(choice),
+      }))}
     >
-      <StatusDot status={mine?.status ?? "offline"} />
+      <StatusDot status={status} className={round ? "" : "ring-0"} />
+      {round ? null : <span className="truncate">{label(status)}</span>}
     </ButtonMenu>
   );
 }
@@ -36,7 +48,7 @@ export function Account({ round = false }: { round?: boolean }) {
   const user = useMe().data?.user;
   if (user === undefined) return null;
   return (
-    <div className="m-account" data-tour="account">
+    <div className={cn("m-account", round || "m-inline")} data-tour="account">
       <Link
         to="/settings"
         title={t("user.settings")}
@@ -49,7 +61,7 @@ export function Account({ round = false }: { round?: boolean }) {
           <span className="min-w-0 truncate">{user.displayName}</span>
         )}
       </Link>
-      <MyStatus />
+      <MyStatus round={round} />
     </div>
   );
 }

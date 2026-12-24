@@ -74,10 +74,11 @@
     "choice": {
       "online": "在线",
       "idle": "空闲",
-      "dnd": "请勿打扰（静音通知）",
+      "dnd": "请勿打扰",
       "invisible": "隐身"
     },
-    "reviewing": "复盘中"
+    "reviewing": "复盘中",
+    "dndHint": "静音通知"
   },
   "dockerMissing": "此机器上没有 Docker 或未运行：在启动之前，智能体的电脑和部分项目将无法使用。",
   "desktopIntegration": {

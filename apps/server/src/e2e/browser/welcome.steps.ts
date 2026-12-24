@@ -67,15 +67,17 @@ export async function takesTheTour(world: World): Promise<void> {
   await page.waitForURL(start);
 }
 
-/** Seen again from the status menu, and left at once with Escape. */
+/** Seen again from the settings, and left at once with Escape. */
 export async function replaysTheTour(world: World): Promise<void> {
   const { page } = world;
-  await button(page, "Changer mon statut").click();
-  await page.getByRole("menuitem", { name: "Revoir la visite" }).click();
+  const start = page.url();
+  await page.goto(new URL("/settings", start).href);
+  await button(page, "Revoir la visite").click();
   const tour = page.getByRole("dialog", { name: "Visite" });
   await tour.getByText(tourTexts[0] ?? "").waitFor();
   await page.keyboard.press("Escape");
   await gone(tour);
+  await page.goto(start);
 }
 
 /** Asked where a setting is, the agent answers with a card that leads there. */

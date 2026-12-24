@@ -1,5 +1,6 @@
 {
   "title": "Devtools",
+  "lineHint": "Lo que cada agente recibió, hizo y costó",
   "close": "Cerrar",
   "window": "Ventana",
   "exportButton": "Exportar",

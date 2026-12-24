@@ -5808,3 +5808,15 @@ ne changent pas de décor, ils déplacent la caméra et le chat.
 - **De vraies maisons et de vraies mascottes** (retour de Teo du 2026-12-24) : plus d'oreilles sur les
   toits ni de fenêtres qui clignent. Le décor est peint à part puis agrandi, et les chats sont
   dessinés par-dessus à la résolution de l'écran (`scene/layers.ts`).
+
+## D-414 — L'heure et le menu à l'extérieur des bulles, les devtools à portée (2026-12-24)
+
+Retours de Teo après essai :
+
+- L'heure est hors de la bulle, au niveau de sa dernière ligne, visible sur la dernière bulle d'une
+  suite. Le haut-parleur et le « ⋯ » viennent à côté d'elle au survol ; sous le message quand un
+  tableau ou du code prend toute la largeur.
+- Le statut se lit sous son propre nom, et chaque choix du menu porte son point. La visite ne se
+  relance plus que depuis les réglages.
+- Les devtools (D-276) s'ouvrent aussi depuis la fiche de la conversation, toujours pour
+  l'administrateur d'une nightly seulement. `/devtools` reste.

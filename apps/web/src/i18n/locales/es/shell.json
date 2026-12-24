@@ -74,10 +74,11 @@
     "choice": {
       "online": "En línea",
       "idle": "Ausente",
-      "dnd": "No molestar (silencia las notificaciones)",
+      "dnd": "No molestar",
       "invisible": "Invisible"
     },
-    "reviewing": "Revisando"
+    "reviewing": "Revisando",
+    "dndHint": "Silencia las notificaciones"
   },
   "dockerMissing": "Docker no está instalado o no está en marcha en esta máquina: los computers de los agentes y algunos proyectos no funcionarán hasta que se inicie.",
   "desktopIntegration": {

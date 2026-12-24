@@ -67,9 +67,12 @@
     align-self: flex-end;
   }
   .m-d .m-brow {
-    max-width: 560px;
+    max-width: min(560px, calc(100% - 124px));
   }
-  .m-brow:has(pre, table) {
+  .m-d .m-named .m-brow {
+    max-width: min(560px, calc(100% - 162px));
+  }
+  .m-app .m-brow:has(pre, table) {
     max-width: 100%;
   }
   .m-brow > .m-b {
@@ -114,18 +117,20 @@
     bottom: 0;
   }
 
-  /* Beside a message one points at: when it was said, and its menu. */
+  /*
+   * Outside the bubble, level with its last line: when it was said, and what
+   * can be done with it while one points at it. The last bubble of a run keeps
+   * its time in sight.
+   */
   .m-mtools {
     position: absolute;
-    top: 50%;
+    bottom: 0;
     left: 100%;
     display: flex;
     align-items: center;
+    height: 30px;
     padding-left: 8px;
-    translate: 0 -50%;
-    opacity: 0;
     pointer-events: none;
-    transition: opacity 0.12s;
   }
   .m-own .m-mtools {
     right: 100%;
@@ -133,14 +138,34 @@
     flex-direction: row-reverse;
     padding: 0 8px 0 0;
   }
+  /* A table or code takes the whole width: they go under it. */
+  .m-brow:has(pre, table) .m-mtools {
+    position: static;
+    padding: 0 4px;
+  }
+  .m-mtools > * {
+    opacity: 0;
+    transition: opacity 0.12s;
+  }
   .m-mtools .m-ig {
     min-width: 30px;
     height: 30px;
   }
+  .m-mtools .m-n2 + .m-ig {
+    margin-inline: 4px 0;
+  }
+  .m-own .m-mtools .m-n2 + .m-ig {
+    margin-inline: 0 4px;
+  }
+  .m-last + .m-mtools > .m-n2,
+  .m-mtools:focus-within > *,
+  .m-d .m-mwrap:hover .m-mtools > *,
+  .m-mtools:has([data-state="open"]) > * {
+    opacity: 1;
+  }
   .m-mtools:focus-within,
   .m-d .m-mwrap:hover .m-mtools,
   .m-mtools:has([data-state="open"]) {
-    opacity: 1;
     pointer-events: auto;
   }
   .m-n2 {

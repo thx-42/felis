@@ -3,6 +3,7 @@ import { Link } from "@tanstack/react-router";
 import { type ReactNode, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { DevtoolsDialog } from "../devtools/devtools-dialog.tsx";
+import { showDevtools, useDevtoolsThread } from "../devtools/open-devtools.ts";
 import { ActivityLine } from "./activity-line.tsx";
 import { Approval } from "./approval.tsx";
 import { Composer } from "./composer.tsx";
@@ -119,11 +120,11 @@ export function ComposerArea({
   const { t } = useTranslation("chat");
   const [insight, setInsight] = useState<Insight | undefined>(undefined);
   const cancel = (runId: string) => runAction(() => thread.cancel(runId));
-  const [devtoolsOpen, setDevtoolsOpen] = useState(false);
+  const devtoolsOpen = useDevtoolsThread() === threadId;
   function onCommand(command: LocalCommand): void {
     if (command === "devtools") {
       setInsight(undefined);
-      setDevtoolsOpen(true);
+      showDevtools(threadId);
       return;
     }
     setInsight(command);
@@ -138,7 +139,7 @@ export function ComposerArea({
         insight={insight}
         onInsightClose={() => setInsight(undefined)}
         devtoolsOpen={devtoolsOpen}
-        onDevtoolsClose={() => setDevtoolsOpen(false)}
+        onDevtoolsClose={() => showDevtools(undefined)}
         state={state}
         threadId={threadId}
         workspaceId={workspaceId}

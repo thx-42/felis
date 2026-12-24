@@ -1,5 +1,6 @@
 {
   "title": "Devtools",
+  "lineHint": "各エージェントが受け取った内容、行ったこと、費用",
   "close": "閉じる",
   "window": "ウィンドウ",
   "exportButton": "エクスポート",

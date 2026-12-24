@@ -191,6 +191,8 @@ reste une vraie maison : seuls les chats ont des oreilles.
   personne ne répond, entre quand c'est prêt.
 - **On passe d'un écran à l'autre en déplaçant la caméra**, sans changer d'image.
 - Les mots et les boutons restent sous la ligne de sol, jamais dans le dessin.
+- **Les mots disent ce qui se passe, sans image** : « Démarrage de Felis », « Connexion à ton Felis »,
+  jamais « On rentre à la maison ». C'est le dessin qui raconte, pas le texte.
 - Rien n'est joué pour faire joli à la place d'une vraie information : progression, décompte et
   lumière suivent ce qui se passe.
 - Animations réduites : tout est déjà en place, et les textes suffisent seuls.
