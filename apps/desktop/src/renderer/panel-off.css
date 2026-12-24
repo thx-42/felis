@@ -12,19 +12,16 @@ main {
   text-align: center;
 }
 #cat {
-  padding: 8px 10px;
-  border-radius: 16px;
-  /* A black cat needs something lighter behind it to be seen. */
-  background: var(--line-2);
+  image-rendering: pixelated;
 }
 h1 {
   margin: 14px 0 4px;
-  font-size: 16px;
+  font-size: 19px;
   font-weight: 650;
 }
 p {
   color: var(--ink-2);
-  font-size: 12.5px;
+  font-size: 14px;
 }
 .actions {
   display: flex;

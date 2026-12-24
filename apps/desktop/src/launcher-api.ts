@@ -20,9 +20,9 @@ export const failureSchema = z.enum([
 export type Failure = z.infer<typeof failureSchema>;
 
 /**
- * first: nothing known yet, the intro then the address.
- * next: signed in, the short reconnection while the instance loads.
- * signin: back to the address, after a sign-out or to switch instance.
+ * first: nothing known yet, the arrival then where felis lives.
+ * next: signed in, the short way back in while the instance loads.
+ * signin: back to the known instances, after a sign-out or to switch.
  */
 export type LauncherState = {
   mode: "first" | "next" | "signin";
@@ -44,6 +44,8 @@ export type LauncherState = {
   failure?: Failure;
   /** The instance has already loaded behind the launcher. */
   ready: boolean;
+  /** It was asked for, and did not answer. */
+  offline: boolean;
 };
 
 export type DeviceCodeShown = {
@@ -63,8 +65,8 @@ export type LauncherApi = {
   cancel(): Promise<void>;
   openInstallGuide(): Promise<void>;
   left(): Promise<void>;
-  /** Where the title bar's cat sits. */
-  dock(): Promise<{ x: number; y: number }>;
+  /** Loads again the instance that did not answer. */
+  retry(): Promise<void>;
   onCode(listener: (code: DeviceCodeShown) => void): void;
   onFailed(listener: (failure: Failure) => void): void;
   onConnecting(listener: (host: string) => void): void;
@@ -73,6 +75,8 @@ export type LauncherApi = {
     listener: (progress: { done: number; total: number }) => void,
   ): void;
   onReady(listener: () => void): void;
+  /** The instance does not answer. */
+  onOffline(listener: () => void): void;
 };
 
 export const channels = {
@@ -84,10 +88,11 @@ export const channels = {
   cancel: "launcher:cancel",
   openInstallGuide: "launcher:install-guide",
   left: "launcher:left",
-  dock: "launcher:dock",
+  retry: "launcher:retry",
   code: "launcher:code",
   failed: "launcher:failed",
   connecting: "launcher:connecting",
   download: "launcher:download",
   ready: "launcher:ready",
+  offline: "launcher:offline",
 } as const;

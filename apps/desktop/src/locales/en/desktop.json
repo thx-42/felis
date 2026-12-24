@@ -1,56 +1,69 @@
 {
   "launch": {
-    "opening": "Opening {{host}}",
-    "secure": "Secure connection",
-    "syncing": "Syncing your spaces",
-    "reconnecting": "Reconnecting to {{host}}",
-    "reconnectingLocal": "Reconnecting to Felis on this computer",
-    "ready": "Ready",
-    "startingLocal": "Starting Felis on this computer",
-    "account": "Getting your account ready",
-    "downloading": "Downloading Felis · {{done}} of {{total}} MB",
-    "downloadingNoSize": "Downloading Felis · {{done}} MB",
+    "waking": "Felis is waking up",
+    "opening": "Heading home",
+    "building": "Building your house",
+    "downloading": "{{done}} of {{total}} MB",
+    "downloadingNoSize": "{{done}} MB received",
+    "lighting": "Turning on the lights",
+    "lightingHint": "Felis is starting and getting your account ready.",
+    "welcome": "Welcome home",
+    "local": "Felis runs on this computer.",
+    "linked": "Linked to {{host}}.",
     "nightly": "Nightly",
     "development": "Development"
   },
-  "address": {
-    "title": "Connect your instance",
-    "hint": "The address where you open Felis in your browser.",
-    "label": "Address",
+  "home": {
+    "title": "Where does your Felis live?",
+    "hint": "It’s where your cats live and your files are kept.",
+    "here": "On this computer",
+    "hereHint": "The app takes care of everything. Your cats work while it is on.",
+    "install": "Move in here",
+    "enter": "Go in",
+    "away": "Somewhere else",
+    "awayHint": "On a server or another computer that stays on day and night.",
+    "address": "Address of your Felis",
     "placeholder": "felis.example.com",
-    "found": "Felis found",
-    "checking": "Checking…",
-    "continue": "Continue",
-    "recent": "Already used on this computer",
+    "looking": "Looking…",
+    "found": "Felis is there",
+    "guide": "No server yet? See the guide",
+    "back": "Back"
+  },
+  "village": {
+    "title": "Which home?",
+    "local": "This computer",
     "signedIn": "Signed in",
     "signedOut": "Sign in again",
-    "noInstance": "No instance yet?",
-    "install": "Install Felis on a server",
-    "or": "or",
-    "local": "Use Felis on this computer",
-    "localHint": "No server: the app runs Felis itself.",
-    "localName": "This computer"
+    "add": "Add",
+    "addHint": "Another house"
   },
   "code": {
     "title": "Approve in your browser",
-    "hint": "It opened on {{host}}. Check that this code shows there.",
-    "waiting": "Waiting for your approval",
+    "hint": "It opened on {{host}}. Check that it shows this code.",
+    "left": "{{time}} left",
     "reopen": "Open the page again",
-    "cancel": "Cancel",
-    "expires": "The code expires in {{time}}."
+    "cancel": "Cancel"
+  },
+  "offline": {
+    "title": "Nobody answers",
+    "hint": "{{host}} may be off or offline.",
+    "hintLocal": "Felis does not answer on this computer.",
+    "again": "Trying again in {{time}}",
+    "retry": "Try again",
+    "change": "Another house"
   },
   "screen": {
     "consent": {
       "title": "{{agent}} wants to use your screen",
       "session": "Session “{{title}}” · {{workspace}}",
-      "see": "It will see what is on screen",
-      "move": "It will move the mouse and click",
-      "type": "It will type on the keyboard",
+      "see": "It sees what is displayed",
+      "move": "It moves the mouse and clicks",
+      "type": "It types on the keyboard",
       "where": "Where",
       "appOnly": "{{app}} only",
       "wholeScreen": "The whole screen",
       "refuse": "Refuse",
-      "grant": "Allow for this session",
+      "grant": "Allow this time",
       "stopHint": "You can stop everything at any time with"
     },
     "banner": {
@@ -123,17 +136,20 @@
   },
   "permissionGuide": {
     "title": {
-      "accessibility": "Allow Felis to click and type",
-      "screen": "Allow Felis to see the screen"
+      "accessibility": "Turn Felis on in the list",
+      "screen": "Turn Felis on in the list"
     },
     "find": {
-      "accessibility": "In the Accessibility list, turn on the switch next to Felis.",
-      "screen": "In the Screen Recording list, turn on the switch next to Felis."
+      "accessibility": "macOS wants your permission before a cat can click and type. It is in the Accessibility list.",
+      "screen": "macOS wants your permission before a cat can see the screen. It is in the Screen Recording list."
     },
     "missing": "Felis isn’t there? Drag this icon into the list.",
-    "dragMe": "Felis",
-    "relaunch": "Then accept when macOS offers to quit and reopen Felis.",
-    "done": "Allowed.",
+    "relaunch": "If the Mac offers to reopen Felis, accept.",
+    "done": "All set, thank you",
+    "doneHint": {
+      "accessibility": "Your cats can click and type when you let them.",
+      "screen": "Your cats can see the screen when you let them."
+    },
     "close": "Close"
   },
   "panel": {

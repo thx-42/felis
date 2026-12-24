@@ -252,6 +252,8 @@ async function start(): Promise<void> {
     send: (channel, value) => view.launcher?.webContents.send(channel, value),
     isLauncher: (sender) => view.launcher?.webContents === sender,
     isReady: () => shell.loaded,
+    isOffline: () => shell.failed,
+    retry: () => shell.retry(),
     signedIn: (origin, token) => shell.open(origin, token),
     localOrigin,
     secureStorage: persist,
@@ -267,7 +269,6 @@ async function start(): Promise<void> {
       return { origin, token: await localSession(origin, local.files, cipher) };
     },
     left: () => view.hideLauncher(),
-    dock: () => view.catCentre(),
   });
 
   const actions = windowActions(view, shell, launcher);

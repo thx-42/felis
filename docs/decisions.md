@@ -5783,3 +5783,25 @@ de suite et envoie les changements l’un après l’autre.
   n'attend donc plus les autres.
 - **La dictée attend une relecture** sur téléphone (choix de Teo), avec un réglage pour l'envoyer
   aussitôt. L'app Mac garde l'envoi direct.
+
+## D-413 — Un seul décor pour les apps Mac et téléphone (2026-12-24)
+
+Maquette validée par Teo : Felis est une maison à oreilles de chat, un chat y habite, et les écrans
+ne changent pas de décor, ils déplacent la caméra et le chat.
+
+- **Un moteur écrit une fois**, dans `apps/desktop/src/scene/` : un canvas, sans dépendance. Aucun
+  moteur de jeu ne se justifie pour un paysage et un chat ; le chat vient du dessin du web.
+- **Sur le téléphone, la même page dans une vue web**, derrière des écrans natifs. `node
+  scripts/phone-scene.ts` (dans `apps/desktop`) la construit en un fichier de 27 Ko commité dans
+  `felis-mobile`, dont le dépôt ne peut rien importer d'ici. À relancer quand le décor change.
+  Skia est écarté : plusieurs Mo et un second dessin à tenir à jour.
+- **Tout ce qui s'affiche est vrai** : la maison monte au rythme du téléchargement, la lumière
+  s'allume quand un Felis répond à l'adresse, l'essai suivant arrive bien à la fin du décompte.
+- **Une instance éteinte au lancement** a son écran (« Personne ne répond ») au lieu d'une attente
+  sans fin. Une instance encore connectée se rouvre sans nouveau code.
+- **Notifications du téléphone demandées à la fin de l'arrivée**, une fois leur usage expliqué, et
+  plus au premier affichage. Le téléphone relié est enregistré avant ces derniers écrans.
+- **Accès à l'écran du Mac** : un liseré de pixels entoure l'écran tant qu'un agent s'en sert. La
+  fenêtre est traversée par les clics et macOS est prié de la laisser hors des captures. Le chat
+  montré est celui de Felis, pas celui de l'agent : les messages entre le serveur et l'app refusent
+  tout champ inconnu, l'ajouter couperait les apps déjà installées.

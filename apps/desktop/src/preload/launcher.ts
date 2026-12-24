@@ -19,13 +19,14 @@ const api: LauncherApi = {
   cancel: () => ipcRenderer.invoke(channels.cancel),
   openInstallGuide: () => ipcRenderer.invoke(channels.openInstallGuide),
   left: () => ipcRenderer.invoke(channels.left),
-  dock: () => ipcRenderer.invoke(channels.dock),
+  retry: () => ipcRenderer.invoke(channels.retry),
   onCode: (listener) => on<DeviceCodeShown>(channels.code, listener),
   onFailed: (listener) => on<Failure>(channels.failed, listener),
   onConnecting: (listener) => on<string>(channels.connecting, listener),
   onDownload: (listener) =>
     on<{ done: number; total: number }>(channels.download, listener),
   onReady: (listener) => on<undefined>(channels.ready, () => listener()),
+  onOffline: (listener) => on<undefined>(channels.offline, () => listener()),
 };
 
 contextBridge.exposeInMainWorld("launcher", api);

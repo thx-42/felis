@@ -176,7 +176,23 @@ données à l'agent, contrôlées sur des exemples.
 Une page HTML libre, une mini-app ou un design suit les mêmes règles, sauf la 1 et la 7, avec les
 couleurs et les polices fournies par Felis.
 
-## 11. Avant de proposer un écran
+## 11. Le décor des apps
+
+Avant d'entrer dans Felis, sur Mac comme sur téléphone, il n'y a qu'un paysage en gros pixels
+(`apps/desktop/src/scene/`, D-413). Une maison à oreilles de chat est un Felis.
+
+- **La maison dit l'état** : fenêtres allumées quand Felis répond, tramées quand on attend,
+  éteintes hors ligne ; pointillés là où rien n'est construit ; antenne pour un serveur au loin,
+  cheminée pour cet ordinateur.
+- **Le chat dit où on en est** : il va vers ce qu'on regarde, attend devant la porte, dort quand
+  personne ne répond, entre quand c'est prêt.
+- **On passe d'un écran à l'autre en déplaçant la caméra**, sans changer d'image.
+- Les mots et les boutons restent sous la ligne de sol, jamais dans le dessin.
+- Rien n'est joué pour faire joli à la place d'une vraie information : progression, décompte et
+  lumière suivent ce qui se passe.
+- Animations réduites : tout est déjà en place, et les textes suffisent seuls.
+
+## 12. Avant de proposer un écran
 
 - [ ] J'ai ouvert l'écran le plus proche dans la maquette et repris ses briques.
 - [ ] J'ai listé les fonctions de l'écran actuel ; chacune a encore une place, et je dis où.

@@ -16,10 +16,7 @@ body {
   box-sizing: border-box;
 }
 #cat {
-  padding: 2px 3px;
-  border-radius: 5px;
-  /* A black cat needs something lighter behind it to be seen. */
-  background: var(--line-2);
+  image-rendering: pixelated;
 }
 #place {
   padding: 1px 7px;

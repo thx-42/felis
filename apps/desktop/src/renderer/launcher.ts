@@ -1,15 +1,29 @@
 import i18next from "i18next";
 import { setUpI18n } from "../i18n.ts";
-import type { Failure, LauncherApi } from "../launcher-api.ts";
-import { LaunchAnimation } from "./launch-animation.ts";
+import type { Failure, LauncherApi, LauncherState } from "../launcher-api.ts";
+import { Scene } from "../scene/scene.ts";
+import { forgetTyping, once, resetHome, wireHome } from "./launcher-home.ts";
 import {
   byId,
+  countdown,
+  type Screen,
   show,
   showCode,
-  showRecent,
+  showHouses,
+  showProgress,
+  status,
+  title,
   translatePage,
 } from "./launcher-screens.ts";
-import { drawCat } from "./pixel-art.ts";
+import {
+  entering,
+  offline,
+  opening,
+  pixelSize,
+  pointed,
+  views,
+  village,
+} from "./launcher-views.ts";
 
 declare global {
   interface Window {
@@ -18,172 +32,220 @@ declare global {
 }
 
 const api = window.launcher;
-const scene = byId<HTMLCanvasElement>("scene");
-let animation: LaunchAnimation | undefined;
-let stopCountdown: (() => void) | undefined;
-let busy = false;
+/** Tries an instance that does not answer again after this long. */
+const againMs = 15_000;
+
+const scene = new Scene(byId<HTMLCanvasElement>("scene"), {
+  pixel: pixelSize,
+  stride: 22,
+  hills: 1.5,
+  moon: { x: 0.86, y: 30 },
+  onEntered: () => void leave(),
+});
+let known: LauncherState["recent"] = [];
+let place = { host: "", local: false };
 let connecting = false;
-let host = "";
-let tag: string | undefined;
+let stopClock = () => {};
 
-function fail(failure: Failure): void {
-  byId("address-error").textContent = i18next.t(`errors.${failure}`, { host });
+/** Another screen: the clocks of the one before stop. */
+function turnTo(screen: Screen | undefined): void {
+  stopClock();
+  stopClock = () => {};
+  forgetTyping();
+  show(screen);
 }
 
-async function leave(): Promise<void> {
-  // Where the cat lands is cosmetic: a failed lookup must not keep the
-  // launcher over the app.
-  const dock = await api.dock().catch(() => ({ x: 40, y: 40 }));
-  animation?.ready(dock, () => void api.left());
+function say(words: string, detail = ""): void {
+  title(byId("waking-title"), words);
+  byId("waking-hint").textContent = detail;
 }
 
-/** Plays the cat with the connection lines, until the app is ready. */
-function connect(lines: string[], first: boolean): void {
-  animation?.stop();
-  animation = new LaunchAnimation(scene, first, tag);
-  animation.connecting(lines, i18next.t("launch.ready"));
-  connecting = true;
-  show(undefined);
+function goHome(cut = false): void {
+  connecting = false;
+  turnTo("home");
+  resetHome(known.length > 0);
+  scene.show(views.home, cut);
 }
 
-async function signIn(origin: string): Promise<void> {
-  if (busy) return;
-  busy = true;
-  byId<HTMLButtonElement>("continue").disabled = true;
-  byId("address-error").textContent = "";
-  try {
-    await api.signIn(origin);
-  } finally {
-    busy = false;
-    byId<HTMLButtonElement>("continue").disabled = false;
-  }
-}
-
-/** felis on this Mac: the app starts it and signs in by itself (D-201). */
-async function useLocal(): Promise<void> {
-  if (busy) return;
-  busy = true;
-  byId("address-error").textContent = "";
-  try {
-    await api.useLocal();
-  } finally {
-    busy = false;
-  }
-}
-
-async function submitAddress(event: SubmitEvent): Promise<void> {
-  event.preventDefault();
-  if (busy) return;
-  const input = byId<HTMLInputElement>("address-input");
-  byId("address-error").textContent = i18next.t("address.checking");
-  byId("found").hidden = true;
-  const probed = await api.probe(input.value);
-  if ("failure" in probed) {
-    fail(probed.failure);
+/** The first screen of whoever has been here before: one house per felis. */
+function goVillage(): void {
+  if (known.length === 0) {
+    goHome();
     return;
   }
-  byId("found").hidden = false;
-  await signIn(probed.origin);
+  connecting = false;
+  pointed.house = 0;
+  turnTo("village");
+  byId("village-status").textContent = "";
+  scene.show(village(known), true);
+}
+
+function fail(failure: Failure): void {
+  if (failure === "cancelled") return;
+  const text = i18next.t(`errors.${failure}`, { host: place.host });
+  if (!byId("village").hidden) byId("village-status").textContent = text;
+  else {
+    const local = failure === "local" || failure === "keyring";
+    status(local ? "local-status" : "address-status", text, "bad");
+  }
+}
+
+const whereText = () =>
+  place.local
+    ? i18next.t("launch.local")
+    : i18next.t("launch.linked", { host: place.host });
+
+/** Loading the instance: the lamps are on, the cat waits at the door. */
+function connect(host: string, local: boolean): void {
+  place = { host, local };
+  connecting = true;
+  turnTo("waking");
+  if (local) {
+    say(i18next.t("launch.waking"));
+    scene.show(views.waking);
+  } else {
+    say(i18next.t("launch.opening"), host);
+    scene.show(opening(false));
+  }
+}
+
+/** The instance is there: the door opens. */
+function welcome(): void {
+  if (!connecting) return;
+  connecting = false;
+  turnTo("waking");
+  say(i18next.t("launch.welcome"), whereText());
+  scene.show(entering(place.local));
+}
+
+/** The cat went in: the landscape opens on the app behind it. */
+async function leave(): Promise<void> {
+  await new Promise((done) => setTimeout(done, 450));
+  byId("screens").classList.add("gone");
+  byId("nightly").hidden = true;
+  await scene.open(0.7);
+  await api.left();
+}
+
+function nobody(): void {
+  connecting = false;
+  turnTo("offline");
+  byId("offline-hint").textContent = place.local
+    ? i18next.t("offline.hintLocal")
+    : i18next.t("offline.hint", { host: place.host });
+  scene.show(offline(place.local));
+  stopClock = countdown("again", "offline.again", Date.now() + againMs, retry);
+}
+
+function retry(): void {
+  stopClock();
+  connecting = true;
+  turnTo("waking");
+  say(i18next.t("launch.opening"), place.host);
+  scene.show(opening(place.local));
+  void api.retry();
 }
 
 function wire(): void {
-  byId("address-form").addEventListener(
-    "submit",
-    (event) => void submitAddress(event),
-  );
-  byId("address-input").addEventListener("input", () => {
-    byId("found").hidden = true;
+  wireHome(api, {
+    mine: known.some(({ local }) => local),
+    back: goVillage,
+    failed: fail,
+    chosen: (host) => {
+      place = { host, local: false };
+    },
   });
-  byId("install").addEventListener("click", (event) => {
-    event.preventDefault();
-    void api.openInstallGuide();
+  showHouses(known, {
+    choose: (item) =>
+      void once(async () => {
+        place = { host: item.host, local: item.local };
+        await (item.local ? api.useLocal() : api.signIn(item.origin));
+      }),
+    add: () => goHome(true),
+    point: (index) => {
+      pointed.house = index;
+    },
   });
-  byId("local").addEventListener("click", () => void useLocal());
   byId("reopen").addEventListener("click", () => void api.reopen());
   byId("cancel").addEventListener("click", () => void api.cancel());
+  byId("retry").addEventListener("click", retry);
+  byId("change").addEventListener("click", goVillage);
   api.onCode((code) => {
-    stopCountdown?.();
-    stopCountdown = showCode(code);
-    show("code");
+    turnTo("code");
+    showCode(code);
+    stopClock = countdown("expires", "code.left", code.expiresAt);
+    scene.show(views.code);
   });
   api.onFailed((failure) => {
-    stopCountdown?.();
-    show("address");
-    if (failure !== "cancelled") fail(failure);
+    if (known.length > 0) goVillage();
+    else goHome();
+    fail(failure);
   });
-  api.onConnecting((host) => {
-    stopCountdown?.();
-    // No host: this Mac's own instance is starting.
-    connect(
-      host === ""
-        ? [
-            i18next.t("launch.startingLocal"),
-            i18next.t("launch.account"),
-            i18next.t("launch.syncing"),
-          ]
-        : [
-            i18next.t("launch.opening", { host }),
-            i18next.t("launch.secure"),
-            i18next.t("launch.syncing"),
-          ],
-      false,
-    );
-  });
-  api.onDownload(({ done, total }) => {
-    const mb = (bytes: number) => Math.round(bytes / 1024 ** 2);
-    animation?.say(
-      total > 0
-        ? i18next.t("launch.downloading", { done: mb(done), total: mb(total) })
-        : i18next.t("launch.downloadingNoSize", { done: mb(done) }),
-    );
-  });
-  api.onReady(() => {
-    if (connecting) void leave();
-  });
+  // No host: this computer's own felis is starting.
+  api.onConnecting((host) => connect(host, host === ""));
+  api.onDownload(({ done, total }) => download(done, total));
+  api.onOffline(nobody);
+  api.onReady(welcome);
 }
 
-/** The cats of the screens. */
-function drawArt(): void {
-  drawCat(byId<HTMLCanvasElement>("side-cat"), 6.5);
-  drawCat(byId<HTMLCanvasElement>("code-cat"), 3);
+/** The house goes up as felis comes down. */
+function download(done: number, total: number): void {
+  if (!connecting) return;
+  if (total > 0 && done >= total) {
+    pointed.built = 1;
+    turnTo("waking");
+    say(i18next.t("launch.lighting"), i18next.t("launch.lightingHint"));
+    scene.celebrate({ x: innerWidth, up: 50 });
+    return;
+  }
+  // Without a size, the house stays a plan and only the count goes on.
+  pointed.built = total > 0 ? done / total : 0;
+  showProgress(done, total);
+  if (!byId("building").hidden) return;
+  turnTo("building");
+  scene.show(views.building);
+}
+
+function showNightly({ nightly, development }: LauncherState): void {
+  if (!nightly) return;
+  const chip = byId("nightly");
+  chip.textContent = i18next.t(
+    development ? "launch.development" : "launch.nightly",
+  );
+  chip.classList.toggle("development", development);
+  chip.hidden = false;
 }
 
 async function start(): Promise<void> {
   const state = await api.state();
   translatePage(await setUpI18n(state.locale));
+  known = state.recent;
+  place = { host: state.host ?? "", local: state.hostIsLocal === true };
   wire();
-  drawArt();
-  showRecent(state.recent, (item) =>
-    item.local ? void useLocal() : void signIn(item.origin),
-  );
-  host = state.host ?? "";
-  if (state.nightly) {
-    const key = state.development ? "development" : "nightly";
-    tag = i18next.t(`launch.${key}`);
-    const chip = byId("nightly");
-    chip.textContent = tag;
-    chip.classList.toggle("development", state.development);
-    chip.hidden = false;
-  }
-  if (state.failure !== undefined) fail(state.failure);
+  showNightly(state);
   if (state.mode === "next") {
-    connect(
-      [
-        state.hostIsLocal
-          ? i18next.t("launch.reconnectingLocal")
-          : i18next.t("launch.reconnecting", { host }),
-      ],
-      false,
-    );
-    if (state.ready) void leave();
+    connecting = true;
+    turnTo("waking");
+    say(i18next.t("launch.opening"), place.local ? "" : place.host);
+    scene.show(opening(place.local), true);
+    if (state.offline) nobody();
+    else if (state.ready) welcome();
     return;
   }
   if (state.mode === "signin") {
-    show("address");
+    if (known.length > 0) goVillage();
+    else goHome(true);
+    if (state.failure !== undefined) fail(state.failure);
     return;
   }
-  animation = new LaunchAnimation(scene, true, tag);
-  setTimeout(() => show("address"), animation.introLength * 1000 + 400);
+  // The very first time: a star falls and becomes the cat.
+  scene.arrive(views.open);
+  setTimeout(
+    () => {
+      if (!connecting) goHome();
+    },
+    scene.still ? 0 : 2600,
+  );
 }
 
 void start();

@@ -13,7 +13,6 @@ import { guardNavigation, prepareSession } from "./instance-session.ts";
 import { linuxIcon } from "./linux-desktop.ts";
 import { stripDragChannels } from "./strip-status.ts";
 
-const pointSchema = z.object({ x: z.number(), y: z.number() });
 const deltaSchema = z.tuple([z.number().finite(), z.number().finite()]);
 
 /** Height of the strip above the instance, with the window buttons. */
@@ -176,16 +175,6 @@ export class AppWindow {
     this.window.contentView.removeChildView(this.launcher);
     this.launcher.webContents.close();
     this.launcher = undefined;
-  }
-
-  /** Where the title bar's cat sits, for the launch animation to land on it. */
-  async catCentre(): Promise<{ x: number; y: number }> {
-    const centre: unknown = await this.strip.webContents.executeJavaScript(
-      `(() => { const box = document.getElementById("cat").getBoundingClientRect();
-        return { x: box.x + box.width / 2, y: box.y + box.height / 2 }; })()`,
-    );
-    const point = pointSchema.parse(centre);
-    return linux ? { x: point.x, y: point.y - stripHeight } : point;
   }
 
   show(): void {

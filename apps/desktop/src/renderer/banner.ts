@@ -59,7 +59,7 @@ function render(state: BannerState): void {
 }
 
 function start(): void {
-  drawCat(byId<HTMLCanvasElement>("cat"), 1.5);
+  drawCat(byId<HTMLCanvasElement>("cat"), 2.5);
   byId("stop").addEventListener("click", () => api.stop());
   api.onState(render);
 }

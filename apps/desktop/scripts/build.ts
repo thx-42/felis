@@ -92,11 +92,4 @@ await Promise.all([
       out(`${name}-latin.woff2`),
     ),
   ),
-  // The web app's dither masks, for the launcher's side panel and the permission guide.
-  ...["fade-down-160.png"].map((name) =>
-    copyFile(
-      join(root, "..", "web", "src", "theme", "dither", name),
-      out(name),
-    ),
-  ),
 ]);

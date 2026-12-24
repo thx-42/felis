@@ -1,56 +1,69 @@
 {
   "launch": {
-    "opening": "Ouverture de {{host}}",
-    "secure": "Connexion sécurisée",
-    "syncing": "Synchronisation de tes espaces",
-    "reconnecting": "Reconnexion à {{host}}",
-    "reconnectingLocal": "Reconnexion à Felis sur cet ordinateur",
-    "ready": "Prêt",
-    "startingLocal": "Démarrage de Felis sur cet ordinateur",
-    "account": "Préparation de ton compte",
-    "downloading": "Téléchargement de Felis · {{done}} sur {{total}} Mo",
-    "downloadingNoSize": "Téléchargement de Felis · {{done}} Mo",
+    "waking": "Felis se réveille",
+    "opening": "On rentre à la maison",
+    "building": "On construit ta maison",
+    "downloading": "{{done}} sur {{total}} Mo",
+    "downloadingNoSize": "{{done}} Mo reçus",
+    "lighting": "On allume la lumière",
+    "lightingHint": "Felis démarre et prépare ton compte.",
+    "welcome": "Bienvenue à la maison",
+    "local": "Felis tourne sur cet ordinateur.",
+    "linked": "Relié à {{host}}.",
     "nightly": "Nightly",
     "development": "Development"
   },
-  "address": {
-    "title": "Connecte ton instance",
-    "hint": "L’adresse où tu ouvres Felis dans ton navigateur.",
-    "label": "Adresse",
+  "home": {
+    "title": "Où habite ton Felis ?",
+    "hint": "C’est là que tes chats vivent et que tes fichiers sont rangés.",
+    "here": "Sur cet ordinateur",
+    "hereHint": "L’app s’occupe de tout. Tes chats travaillent tant qu’il est allumé.",
+    "install": "S’installer ici",
+    "enter": "Entrer",
+    "away": "Ailleurs",
+    "awayHint": "Sur un serveur ou un autre ordinateur, allumé jour et nuit.",
+    "address": "Adresse de ton Felis",
     "placeholder": "felis.exemple.fr",
-    "found": "Felis trouvé",
-    "checking": "Vérification…",
-    "continue": "Continuer",
-    "recent": "Déjà utilisées sur cet ordinateur",
-    "signedIn": "Connectée",
+    "looking": "On cherche…",
+    "found": "Felis est là",
+    "guide": "Pas encore de serveur ? Voir le guide",
+    "back": "Retour"
+  },
+  "village": {
+    "title": "On rentre où ?",
+    "local": "Cet ordinateur",
+    "signedIn": "Connecté",
     "signedOut": "À reconnecter",
-    "noInstance": "Pas encore d’instance ?",
-    "install": "Installer Felis sur un serveur",
-    "or": "ou",
-    "local": "Utiliser Felis sur cet ordinateur",
-    "localHint": "Sans serveur : l’app fait tourner Felis elle-même.",
-    "localName": "Cet ordinateur"
+    "add": "Ajouter",
+    "addHint": "Une autre maison"
   },
   "code": {
     "title": "Approuve dans ton navigateur",
-    "hint": "Il s’est ouvert sur {{host}}. Vérifie que ce code s’y affiche.",
-    "waiting": "En attente de ton accord",
+    "hint": "Il s’est ouvert sur {{host}}. Vérifie qu’il affiche ce code.",
+    "left": "Encore {{time}}",
     "reopen": "Rouvrir la page",
-    "cancel": "Annuler",
-    "expires": "Le code expire dans {{time}}."
+    "cancel": "Annuler"
+  },
+  "offline": {
+    "title": "Personne ne répond",
+    "hint": "{{host}} est peut-être éteint ou hors ligne.",
+    "hintLocal": "Felis ne répond pas sur cet ordinateur.",
+    "again": "Nouvel essai dans {{time}}",
+    "retry": "Réessayer",
+    "change": "Changer de maison"
   },
   "screen": {
     "consent": {
       "title": "{{agent}} veut utiliser ton écran",
       "session": "Session « {{title}} » · {{workspace}}",
-      "see": "Il verra ce qui est affiché",
-      "move": "Il déplacera la souris et cliquera",
-      "type": "Il tapera au clavier",
+      "see": "Il voit ce qui est affiché",
+      "move": "Il bouge la souris et clique",
+      "type": "Il tape au clavier",
       "where": "Où",
       "appOnly": "{{app}} seulement",
       "wholeScreen": "Tout l’écran",
       "refuse": "Refuser",
-      "grant": "Autoriser pour cette session",
+      "grant": "Autoriser cette fois",
       "stopHint": "Tu peux tout arrêter à tout moment avec"
     },
     "banner": {
@@ -123,17 +136,20 @@
   },
   "permissionGuide": {
     "title": {
-      "accessibility": "Autoriser Felis à cliquer et taper",
-      "screen": "Autoriser Felis à voir l’écran"
+      "accessibility": "Allume Felis dans la liste",
+      "screen": "Allume Felis dans la liste"
     },
     "find": {
-      "accessibility": "Dans la liste Accessibilité, active l’interrupteur de Felis.",
-      "screen": "Dans la liste Enregistrement de l’écran, active l’interrupteur de Felis."
+      "accessibility": "macOS veut ton accord pour qu’un chat puisse cliquer et taper. C’est dans la liste Accessibilité.",
+      "screen": "macOS veut ton accord pour qu’un chat puisse voir l’écran. C’est dans la liste Enregistrement de l’écran."
     },
     "missing": "Felis n’y est pas ? Fais glisser cette icône dans la liste.",
-    "dragMe": "Felis",
-    "relaunch": "Ensuite, accepte quand macOS propose de quitter et rouvrir Felis.",
-    "done": "C’est autorisé.",
+    "relaunch": "Si le Mac propose de rouvrir Felis, accepte.",
+    "done": "C’est bon, merci",
+    "doneHint": {
+      "accessibility": "Tes chats peuvent cliquer et taper quand tu le leur permets.",
+      "screen": "Tes chats peuvent voir l’écran quand tu le leur permets."
+    },
     "close": "Fermer"
   },
   "panel": {

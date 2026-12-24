@@ -1,56 +1,69 @@
 {
   "launch": {
-    "opening": "Abriendo {{host}}",
-    "secure": "Conexión segura",
-    "syncing": "Sincronizando tus espacios",
-    "reconnecting": "Reconectando con {{host}}",
-    "reconnectingLocal": "Reconectando con Felis en este equipo",
-    "ready": "Listo",
-    "startingLocal": "Iniciando Felis en este equipo",
-    "account": "Preparando tu cuenta",
-    "downloading": "Descargando Felis · {{done}} de {{total}} MB",
-    "downloadingNoSize": "Descargando Felis · {{done}} MB",
+    "waking": "Felis se despierta",
+    "opening": "Volvemos a casa",
+    "building": "Construimos tu casa",
+    "downloading": "{{done}} de {{total}} MB",
+    "downloadingNoSize": "{{done}} MB recibidos",
+    "lighting": "Encendemos la luz",
+    "lightingHint": "Felis arranca y prepara tu cuenta.",
+    "welcome": "Ya estás en casa",
+    "local": "Felis funciona en este equipo.",
+    "linked": "Conectado a {{host}}.",
     "nightly": "Nightly",
     "development": "Development"
   },
-  "address": {
-    "title": "Conecta tu instancia",
-    "hint": "La dirección donde abres Felis en tu navegador.",
-    "label": "Dirección",
+  "home": {
+    "title": "¿Dónde vive tu Felis?",
+    "hint": "Ahí viven tus gatos y se guardan tus archivos.",
+    "here": "En este equipo",
+    "hereHint": "La app se encarga de todo. Tus gatos trabajan mientras esté encendido.",
+    "install": "Instalarse aquí",
+    "enter": "Entrar",
+    "away": "En otro sitio",
+    "awayHint": "En un servidor u otro equipo encendido día y noche.",
+    "address": "Dirección de tu Felis",
     "placeholder": "felis.example.com",
-    "found": "Felis encontrado",
-    "checking": "Comprobando…",
-    "continue": "Continuar",
-    "recent": "Ya usado en este equipo",
-    "signedIn": "Sesión iniciada",
-    "signedOut": "Inicia sesión de nuevo",
-    "noInstance": "¿Aún no tienes una instancia?",
-    "install": "Instala Felis en un servidor",
-    "or": "o",
-    "local": "Usa Felis en este equipo",
-    "localHint": "Sin servidor: la app ejecuta Felis por sí misma.",
-    "localName": "Este equipo"
+    "looking": "Buscando…",
+    "found": "Felis está ahí",
+    "guide": "¿Aún sin servidor? Ver la guía",
+    "back": "Volver"
+  },
+  "village": {
+    "title": "¿A qué casa vamos?",
+    "local": "Este equipo",
+    "signedIn": "Conectado",
+    "signedOut": "Vuelve a conectarte",
+    "add": "Añadir",
+    "addHint": "Otra casa"
   },
   "code": {
     "title": "Aprueba en tu navegador",
-    "hint": "Se abrió en {{host}}. Comprueba que este código aparezca allí.",
-    "waiting": "Esperando tu aprobación",
-    "reopen": "Abre la página de nuevo",
-    "cancel": "Cancelar",
-    "expires": "El código caduca en {{time}}."
+    "hint": "Se ha abierto en {{host}}. Comprueba que muestra este código.",
+    "left": "Quedan {{time}}",
+    "reopen": "Volver a abrir la página",
+    "cancel": "Cancelar"
+  },
+  "offline": {
+    "title": "Nadie responde",
+    "hint": "{{host}} puede estar apagado o sin conexión.",
+    "hintLocal": "Felis no responde en este equipo.",
+    "again": "Nuevo intento en {{time}}",
+    "retry": "Reintentar",
+    "change": "Cambiar de casa"
   },
   "screen": {
     "consent": {
       "title": "{{agent}} quiere usar tu pantalla",
       "session": "Sesión «{{title}}» · {{workspace}}",
-      "see": "Verá lo que hay en la pantalla",
-      "move": "Moverá el ratón y hará clic",
-      "type": "Escribirá con el teclado",
+      "see": "Ve lo que se muestra",
+      "move": "Mueve el ratón y hace clic",
+      "type": "Escribe con el teclado",
       "where": "Dónde",
       "appOnly": "Solo {{app}}",
       "wholeScreen": "Toda la pantalla",
       "refuse": "Rechazar",
-      "grant": "Permitir para esta sesión",
+      "grant": "Permitir esta vez",
       "stopHint": "Puedes detenerlo todo en cualquier momento con"
     },
     "banner": {
@@ -123,17 +136,20 @@
   },
   "permissionGuide": {
     "title": {
-      "accessibility": "Permitir que Felis haga clic y escriba",
-      "screen": "Permitir que Felis vea la pantalla"
+      "accessibility": "Activa Felis en la lista",
+      "screen": "Activa Felis en la lista"
     },
     "find": {
-      "accessibility": "En la lista de Accesibilidad, activa el interruptor de Felis.",
-      "screen": "En la lista de Grabación de pantalla, activa el interruptor de Felis."
+      "accessibility": "macOS necesita tu permiso para que un gato pueda hacer clic y escribir. Está en la lista de Accesibilidad.",
+      "screen": "macOS necesita tu permiso para que un gato pueda ver la pantalla. Está en la lista de Grabación de pantalla."
     },
     "missing": "¿Felis no aparece? Arrastra este icono a la lista.",
-    "dragMe": "Felis",
-    "relaunch": "Después, acepta cuando macOS proponga salir y volver a abrir Felis.",
-    "done": "Permitido.",
+    "relaunch": "Si el Mac propone volver a abrir Felis, acepta.",
+    "done": "Listo, gracias",
+    "doneHint": {
+      "accessibility": "Tus gatos pueden hacer clic y escribir cuando se lo permites.",
+      "screen": "Tus gatos pueden ver la pantalla cuando se lo permites."
+    },
     "close": "Cerrar"
   },
   "panel": {

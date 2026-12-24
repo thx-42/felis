@@ -43,10 +43,12 @@ type Hooks = {
   startLocal(
     onBytes: (done: number, total: number) => void,
   ): Promise<{ origin: string; token: string }>;
-  /** The cat reached the app: remove the launcher. */
+  /** Whether it was asked for and did not answer. */
+  isOffline(): boolean;
+  /** Loads the current instance again. */
+  retry(): Promise<void>;
+  /** The cat went in: remove the launcher. */
   left(): void;
-  /** Where the launch animation ends. */
-  dock(): Promise<{ x: number; y: number }>;
 };
 
 /** Answers the launcher page: probe an address, sign in with a code, then hand over. */
@@ -88,6 +90,7 @@ export class LauncherController {
       nightly: channelOf(version) === "nightly",
       development: version === developmentVersion,
       ready: this.#hooks.isReady(),
+      offline: this.#hooks.isOffline(),
       recent,
       ...(this.#host === undefined ? {} : { host: this.#host }),
       ...(this.#host !== undefined &&
@@ -115,6 +118,9 @@ export class LauncherController {
 
   async #signIn(origin: string): Promise<void> {
     this.#login?.abort.abort();
+    // Still signed in there: its own page says so if that is no longer true.
+    const kept = await this.#store.token(origin);
+    if (kept !== undefined) return this.#enter(origin, kept);
     const abort = new AbortController();
     try {
       const code = await requestCode(origin);
@@ -129,15 +135,19 @@ export class LauncherController {
       this.#hooks.send(channels.code, shown);
       await shell.openExternal(target);
       const token = await waitForApproval(origin, code, abort.signal);
-      this.#hooks.send(channels.connecting, displayHost(origin));
-      await this.#store.signIn(origin, token);
-      await this.#hooks.signedIn(origin, token);
+      await this.#enter(origin, token);
     } catch (error) {
       if (!(error instanceof LoginError)) throw error;
       this.#hooks.send(channels.failed, failureSchema.parse(error.reason));
     } finally {
       if (this.#login?.abort === abort) this.#login = undefined;
     }
+  }
+
+  async #enter(origin: string, token: string): Promise<void> {
+    this.#hooks.send(channels.connecting, displayHost(origin));
+    await this.#store.signIn(origin, token);
+    await this.#hooks.signedIn(origin, token);
   }
 
   /** felis on this Mac: no address, no code to approve (D-201). */
@@ -196,7 +206,7 @@ export class LauncherController {
     handle(channels.openInstallGuide, () =>
       shell.openExternal(installGuideUrl),
     );
-    handle(channels.dock, () => this.#hooks.dock());
+    handle(channels.retry, () => this.#hooks.retry());
     handle(channels.left, () => this.#hooks.left());
   }
 }

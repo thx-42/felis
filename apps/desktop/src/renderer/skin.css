@@ -121,7 +121,7 @@ p {
 .btn-sm {
   min-height: 30px;
   padding: 0 11px;
-  font-size: 13px;
+  font-size: 14px;
   border-radius: 9px;
 }
 .btn-lg {
@@ -140,7 +140,8 @@ p {
   border-bottom-width: 2px;
   border-radius: 6px;
   color: var(--ink-3);
-  font: 500 11px / 1 var(--font-code);
+  font: 500 13px / 1 system-ui;
+  letter-spacing: 0.08em;
 }
 @media (prefers-reduced-motion: reduce) {
   .btn {

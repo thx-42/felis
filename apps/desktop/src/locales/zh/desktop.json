@@ -1,56 +1,69 @@
 {
   "launch": {
-    "opening": "正在打开 {{host}}",
-    "secure": "安全连接",
-    "syncing": "正在同步你的空间",
-    "reconnecting": "正在重新连接 {{host}}",
-    "reconnectingLocal": "正在重新连接这台设备上的 Felis",
-    "ready": "就绪",
-    "startingLocal": "正在此设备上启动 Felis",
-    "account": "正在准备你的账户",
-    "downloading": "正在下载 Felis · 已完成 {{done}}/{{total}} MB",
-    "downloadingNoSize": "正在下载 Felis · 已完成 {{done}} MB",
+    "waking": "Felis 正在醒来",
+    "opening": "正在回家",
+    "building": "正在建造你的家",
+    "downloading": "{{done}}/{{total}} MB",
+    "downloadingNoSize": "已接收 {{done}} MB",
+    "lighting": "正在点亮灯光",
+    "lightingHint": "Felis 正在启动并准备你的账户。",
+    "welcome": "欢迎回家",
+    "local": "Felis 正在这台电脑上运行。",
+    "linked": "已连接到 {{host}}。",
     "nightly": "Nightly",
     "development": "Development"
   },
-  "address": {
-    "title": "连接你的实例",
-    "hint": "你在浏览器中打开 Felis 所用的地址。",
-    "label": "地址",
+  "home": {
+    "title": "你的 Felis 住在哪里？",
+    "hint": "你的猫住在那里，文件也存放在那里。",
+    "here": "这台电脑",
+    "hereHint": "一切交给应用。电脑开着时，猫就会工作。",
+    "install": "住在这里",
+    "enter": "进入",
+    "away": "其他地方",
+    "awayHint": "日夜运行的服务器或另一台电脑。",
+    "address": "你的 Felis 地址",
     "placeholder": "felis.example.com",
-    "found": "已找到 Felis",
-    "checking": "正在检查…",
-    "continue": "继续",
-    "recent": "已在此设备 上使用过",
+    "looking": "正在寻找…",
+    "found": "找到 Felis 了",
+    "guide": "还没有服务器？查看指南",
+    "back": "返回"
+  },
+  "village": {
+    "title": "回哪个家？",
+    "local": "这台电脑",
     "signedIn": "已登录",
-    "signedOut": "重新登录",
-    "noInstance": "还没有实例？",
-    "install": "在服务器上安装 Felis",
-    "or": "或",
-    "local": "在此 设备 上使用 Felis",
-    "localHint": "无需服务器：应用会自行运行 Felis。",
-    "localName": "此 设备"
+    "signedOut": "需要重新登录",
+    "add": "添加",
+    "addHint": "另一个家"
   },
   "code": {
     "title": "在浏览器中批准",
-    "hint": "已在 {{host}} 上打开。请确认该处显示的是此代码。",
-    "waiting": "正在等待你的批准",
+    "hint": "已打开 {{host}}。请确认那里显示此代码。",
+    "left": "剩余 {{time}}",
     "reopen": "重新打开页面",
-    "cancel": "取消",
-    "expires": "代码将在 {{time}} 后过期。"
+    "cancel": "取消"
+  },
+  "offline": {
+    "title": "没有人应答",
+    "hint": "{{host}} 可能已关机或离线。",
+    "hintLocal": "这台电脑上的 Felis 没有响应。",
+    "again": "{{time}}后重试",
+    "retry": "重试",
+    "change": "换一个家"
   },
   "screen": {
     "consent": {
       "title": "{{agent}} 想使用你的屏幕",
       "session": "会话“{{title}}” · {{workspace}}",
-      "see": "它将看到屏幕上的内容",
-      "move": "它将移动鼠标并点击",
-      "type": "它将在键盘上输入",
+      "see": "它能看到屏幕内容",
+      "move": "它能移动鼠标并点击",
+      "type": "它能用键盘输入",
       "where": "范围",
       "appOnly": "仅 {{app}}",
       "wholeScreen": "整个屏幕",
       "refuse": "拒绝",
-      "grant": "允许本次会话",
+      "grant": "允许这一次",
       "stopHint": "你随时可以用此方式停止一切："
     },
     "banner": {
@@ -123,17 +136,20 @@
   },
   "permissionGuide": {
     "title": {
-      "accessibility": "允许 Felis 点击和输入",
-      "screen": "允许 Felis 查看屏幕"
+      "accessibility": "在列表中打开 Felis",
+      "screen": "在列表中打开 Felis"
     },
     "find": {
-      "accessibility": "在“辅助功能”列表中，打开 Felis 旁边的开关。",
-      "screen": "在“屏幕录制”列表中，打开 Felis 旁边的开关。"
+      "accessibility": "猫要点击和输入，需要 macOS 的许可，就在“辅助功能”列表中。",
+      "screen": "猫要看到屏幕，需要 macOS 的许可，就在“屏幕录制”列表中。"
     },
     "missing": "列表里没有 Felis？把这个图标拖进列表。",
-    "dragMe": "Felis",
-    "relaunch": "随后 macOS 会提示退出并重新打开 Felis：请接受。",
-    "done": "已允许。",
+    "relaunch": "如果 Mac 提示重新打开 Felis，请接受。",
+    "done": "好了，谢谢",
+    "doneHint": {
+      "accessibility": "经你允许后，猫可以点击和输入。",
+      "screen": "经你允许后，猫可以看到屏幕。"
+    },
     "close": "关闭"
   },
   "panel": {

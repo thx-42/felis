@@ -18,6 +18,8 @@ export class InstanceShell {
   readonly #isLocal: (origin: string) => Promise<boolean>;
   /** The instance page has finished loading since it was opened. */
   loaded = false;
+  /** The instance did not answer since it was opened. */
+  failed = false;
   /** The instance refused the token: the launcher asks to sign in again. */
   onSignedOut: (host: string) => void = () => {};
 
@@ -33,8 +35,12 @@ export class InstanceShell {
       this.#status(this.#online),
     );
     const contents = view.instance.webContents;
+    contents.on("did-start-navigation", ({ isMainFrame, isSameDocument }) => {
+      if (isMainFrame && !isSameDocument) this.failed = false;
+    });
     contents.on("did-finish-load", () => {
-      if (this.#origin === undefined) return;
+      // The error page of a failed load finishes loading too.
+      if (this.#origin === undefined || this.failed) return;
       this.loaded = true;
       this.#status(true);
       view.launcher?.webContents.send(channels.ready);
@@ -44,7 +50,9 @@ export class InstanceShell {
       (_event, code, description, url, mainFrame) => {
         if (!mainFrame || code === -3) return;
         logger.warn({ code, description, url }, "the instance did not load");
+        this.failed = true;
         this.#status(false);
+        view.launcher?.webContents.send(channels.offline);
       },
     );
     // The web app sends people to /login when the session is gone.
@@ -82,6 +90,7 @@ export class InstanceShell {
     this.#origin = origin;
     this.#token = token;
     this.loaded = false;
+    this.failed = false;
     const shown = await instanceLabel(origin, await this.#isLocal(origin));
     if (generation !== this.#generation || this.#origin !== origin) return;
     this.#shown = shown;
@@ -93,6 +102,12 @@ export class InstanceShell {
       .catch((error: unknown) => {
         logger.warn({ err: error, origin }, "loading the instance failed");
       });
+  }
+
+  /** Asks again an instance that did not answer. */
+  async retry(): Promise<void> {
+    const signed = this.signed;
+    if (signed !== undefined) await this.open(signed.origin, signed.token);
   }
 
   /** Opens a page of the instance, such as /settings. */
