@@ -411,16 +411,10 @@
       "times": "{{count}}×",
       "span": "{{kind}} · {{count}} times, from {{from}} to {{to}}"
     },
-    "weekOf": "{{from}} to {{to}}",
     "hour": "{{hour}}:00",
     "empty": "Nothing planned.",
     "count_one": "{{count}} event",
-    "count_other": "{{count}} events",
-    "advice": {
-      "freeDay": "Free day: a good moment for what matters to you.",
-      "freeUntil": "Nothing before {{time}}: a good moment for what matters to you.",
-      "next": "Next appointment at {{time}}: {{title}}."
-    }
+    "count_other": "{{count}} events"
   },
   "memory": {
     "scopes": "Memories",

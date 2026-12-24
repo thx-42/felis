@@ -7,7 +7,7 @@ import { IssueBanner } from "./issue-banner.tsx";
 import type { RoomOption } from "./node-forms.tsx";
 import { trialFinding } from "./trial-finding.ts";
 import { WorkflowCanvas } from "./workflow-canvas.tsx";
-import type { Editor, Look } from "./workflow-editor-model.ts";
+import type { Editor, Look, View } from "./workflow-editor-model.ts";
 import { WorkflowPhrase } from "./workflow-phrase.tsx";
 
 function PhraseSurface({
@@ -102,10 +102,54 @@ function trialNote(
   return editor.walk.result === undefined ? undefined : t("trial.nothingSent");
 }
 
-export function Surface({ editor, look }: { editor: Editor; look: Look }) {
+/** The automation as an agent would make it, only to look at. */
+function Proposed({
+  graph,
+  view,
+  look,
+}: {
+  graph: WorkflowGraph;
+  view: View;
+  look: Look;
+}) {
+  if (view === "canvas") {
+    return (
+      <div className="m-sce wf-canvas-sce">
+        <WorkflowCanvas graph={graph} className="min-h-0 flex-1" />
+      </div>
+    );
+  }
+  return (
+    <div className="m-sce m-cw wf-phrase-sce" inert>
+      <WorkflowPhrase
+        graph={graph}
+        members={look.members}
+        states={undefined}
+        onChange={() => undefined}
+        onEditNode={() => undefined}
+        selectedNodeId={undefined}
+        say={undefined}
+      />
+    </div>
+  );
+}
+
+export function Surface({
+  editor,
+  look,
+  proposed,
+}: {
+  editor: Editor;
+  look: Look;
+  /** What an agent would change it into, shown until one decides. */
+  proposed: WorkflowGraph | undefined;
+}) {
   const { t } = useTranslation(["workflows", "common"]);
   const { t: wfT } = useTranslation("workflows");
   const { detail, draft, view, states } = editor;
+  if (proposed !== undefined) {
+    return <Proposed graph={proposed} view={view} look={look} />;
+  }
   if (detail.isPending || draft.graph === undefined) {
     return (
       <div className="m-sce">

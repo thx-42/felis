@@ -463,7 +463,7 @@
     "title": "Sitzungen",
     "nameNeeded": "Gib einen Namen an: /rename gefolgt vom neuen Namen.",
     "new": "Neue Unterhaltung",
-    "search": "Ein Wort, ein Name, ein Satz…",
+    "search": "Unterhaltungen durchsuchen",
     "summarize": "Verdichten",
     "summarizing": "Wird verdichtet…",
     "summaryProgress": "Neuer Text: {{current}} / {{minimum}} Zeichen",
@@ -484,14 +484,11 @@
     "current": "offen",
     "more": "Aktionen der Unterhaltung",
     "origin": "Von {{network}} · {{name}}",
-    "from": "Herkunft",
-    "here": "In Felis",
     "with": "Mit {{name}}",
     "allTitle": "Alle Unterhaltungen",
     "allText": "Hier und aus deinen Messengern",
     "everyone": "Die aller Agenten ansehen",
     "unread": "Ungelesen",
-    "allOf": "Alle",
     "startedOn": "Die Unterhaltung begann dort. Du kannst hier weitermachen."
   },
   "agentCard": {

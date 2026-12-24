@@ -2,7 +2,7 @@ import { useMutation } from "@tanstack/react-query";
 import { useEffect, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { newThread, useEnterThread } from "../app-views/branch-api.ts";
-import { SessionsSheet } from "./sessions-sheet.tsx";
+import { SessionsWindow } from "./sessions-window.tsx";
 import { closeFinder, mountFinder, useSideView } from "./side-view.ts";
 
 /** The conversations of one room or agent, over the one on screen. */
@@ -34,7 +34,7 @@ export function SessionFinder({
     closeFinder();
   };
   return everyone ? (
-    <SessionsSheet
+    <SessionsWindow
       key="all"
       workspaceId={place.workspaceId}
       threadId={place.threadId}
@@ -42,7 +42,7 @@ export function SessionFinder({
       onClose={close}
     />
   ) : (
-    <SessionsSheet
+    <SessionsWindow
       key="one"
       {...place}
       title={t("sessions.with", { name })}

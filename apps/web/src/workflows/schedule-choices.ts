@@ -10,6 +10,7 @@ import {
   setMinutely,
   setMonthly,
   setTime,
+  setWeekdays,
   setWeekly,
   weekdayName,
 } from "./schedule-phrase.ts";
@@ -51,6 +52,12 @@ function whenChoices(
       label: t("schedule.choice.daily"),
       current: schedule.kind === "daily",
       onPick: () => pick(setDaily(cron)),
+    },
+    {
+      id: "weekdays",
+      label: t("schedule.choice.weekdays"),
+      current: schedule.kind === "weekdays",
+      onPick: () => pick(setWeekdays(cron)),
     },
     ...WEEK_ORDER.map((day) => ({
       id: `weekly-${day}`,
@@ -103,6 +110,7 @@ function timeChoices(
 ): PhraseChoice[] {
   const timed =
     schedule.kind === "daily" ||
+    schedule.kind === "weekdays" ||
     schedule.kind === "weekly" ||
     schedule.kind === "monthly";
   const current: readonly [number, number] = timed

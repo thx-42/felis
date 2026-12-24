@@ -182,8 +182,8 @@ export async function createsFromThePage(world: World): Promise<void> {
   // The step before leaves its window open over the app.
   await button(artifactWindow(page, "Visas"), "Fermer").click();
   await toPage();
-  await button(page, "Modèles").click();
-  await shot(page, "artifacts-templates");
+  await button(page, "Design").click();
+  await shot(page, "artifacts-blank-boards");
   await page.getByRole("button", { name: /^Téléphone Vierge/ }).click();
   await page.waitForURL(/\/artifacts\/[^/]+$/);
   const editor = page;
@@ -197,9 +197,8 @@ export async function createsFromThePage(world: World): Promise<void> {
   await button(page, "Retour aux créations").click();
   await sees(page, "Que veux-tu créer ?");
   fake.queue({ chunks: ["Combien de questions ?"] });
-  await button(page, "Modèles").click();
   await page.getByRole("button", { name: /^Quiz/ }).click();
-  const asking = page.getByRole("dialog", { name: "Que veux-tu créer ?" });
+  const asking = page.getByRole("region", { name: "Que veux-tu créer ?" });
   await picks(asking, "Créé par", /Pixel/);
   await shot(page, "artifacts-create-app");
   await asking

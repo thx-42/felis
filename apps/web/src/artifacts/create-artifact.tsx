@@ -9,10 +9,12 @@ import { stillHere } from "../app-views/present.ts";
 import { useSidebar } from "../app-views/queries.ts";
 import { MemberAvatar } from "../avatar/member-avatar.tsx";
 import { useNewAgent } from "../birth/new-agent.tsx";
+import { Dither } from "../kit/bits.tsx";
 import { Sheet } from "../kit/sheet.tsx";
 import { errorText } from "../settings/errors.ts";
 import { MenuSelect } from "../ui/menu-select.tsx";
-import { useAskForArtifact } from "./use-create-artifact.ts";
+import { AppIdeas, BlankBoards } from "./artifact-starters.tsx";
+import { useAskForArtifact, useBlankDesign } from "./use-create-artifact.ts";
 
 export type AgentOption = SidebarMember & { agentId: string };
 
@@ -78,86 +80,108 @@ function KindSwitch({
   );
 }
 
-type AskBoxProps = {
-  kind: ArtifactKind;
-  onKind: (kind: ArtifactKind) => void;
-  text: string;
-  onText: (text: string) => void;
-  field: RefObject<HTMLTextAreaElement | null>;
-  agents: readonly AgentOption[];
-  agent: AgentOption | undefined;
-  onAgent: (agentId: string) => void;
-  canSend: boolean;
-  onSend: () => void;
-  error: Error | null;
-};
+/** What is being asked for: the words, the kind, and the agent that makes it. */
+function useAskForm(
+  workspaceId: string,
+  initial: { kind: ArtifactKind; text: string },
+) {
+  const { members, agents } = useArtifactAgents(workspaceId);
+  const [kind, setKind] = useState(initial.kind);
+  const [text, setText] = useState(initial.text);
+  const [chosen, setChosen] = useState<string>();
+  const ask = useAskForArtifact(workspaceId);
+  const agent = agents.find((one) => one.agentId === chosen) ?? agents[0];
+  const canSend = agent !== undefined && text.trim() !== "" && !ask.isPending;
+  const send = () => {
+    if (canSend)
+      ask.mutate({ agentId: agent.agentId, kind, text: text.trim() });
+  };
+  return {
+    nobody: members !== undefined && agents.length === 0,
+    ...{ agents, agent, setChosen, kind, setKind, text, setText },
+    ...{ canSend, send, pending: ask.isPending, error: ask.error },
+  };
+}
+type AskForm = ReturnType<typeof useAskForm>;
+
+function AgentPick({ form }: { form: AskForm }) {
+  const { t } = useTranslation("artifacts");
+  if (form.agent === undefined) return null;
+  return (
+    <MenuSelect
+      label={t("create.agentLabel")}
+      heading={t("create.agentLabel")}
+      side="bottom"
+      inline
+      value={form.agent.agentId}
+      onChange={form.setChosen}
+      className="m-mk-pick"
+      options={form.agents.map((member) => ({
+        id: member.agentId,
+        label: member.displayName,
+        icon: <MemberAvatar member={member} size={20} />,
+      }))}
+    />
+  );
+}
 
 /** What to make, said in words, and the agent that makes it. */
-function AskBox(props: AskBoxProps) {
+function AskBox({
+  form,
+  field,
+}: {
+  form: AskForm;
+  field: RefObject<HTMLTextAreaElement | null>;
+}) {
   const { t } = useTranslation("artifacts");
-  const { kind, agents, agent, onSend, error } = props;
   return (
     <form
       onSubmit={(event) => {
         event.preventDefault();
-        onSend();
+        form.send();
       }}
-      className="m-mk-sheet-form"
+      className="m-mkask"
     >
       <textarea
-        ref={props.field}
+        ref={field}
         aria-label={t("create.fieldLabel")}
-        placeholder={t(`create.placeholder.${kind}`)}
-        rows={4}
+        placeholder={t(`create.placeholder.${form.kind}`)}
+        rows={3}
         maxLength={10_000}
-        value={props.text}
-        onChange={(event) => props.onText(event.target.value)}
+        value={form.text}
+        onChange={(event) => form.setText(event.target.value)}
         onKeyDown={(event) => {
           if (event.key !== "Enter" || event.shiftKey) return;
           if (event.nativeEvent.isComposing) return;
           event.preventDefault();
-          onSend();
+          form.send();
         }}
-        className="m-fld"
       />
-      <div className="m-flx flex-wrap">
-        <KindSwitch kind={kind} onKind={props.onKind} />
-        {agent ? (
-          <span className="m-mk-agent">
-            {t("create.agentLabel")}
-            <MenuSelect
-              label={t("create.agentLabel")}
-              heading={t("create.agentLabel")}
-              side="bottom"
-              inline
-              value={agent.agentId}
-              onChange={props.onAgent}
-              className="m-mk-pick"
-              options={agents.map((member) => ({
-                id: member.agentId,
-                label: member.displayName,
-                icon: <MemberAvatar member={member} size={20} />,
-              }))}
-            />
-          </span>
-        ) : null}
+      <div>
+        <KindSwitch kind={form.kind} onKind={form.setKind} />
+        <AgentPick form={form} />
+        <button
+          type="submit"
+          className="m-bt m-go m-sm"
+          disabled={!form.canSend}
+        >
+          {t("create.send")}
+        </button>
       </div>
-      {error === null ? null : (
-        <p role="alert" className="m-err-text">
-          {errorText(error)}
-        </p>
-      )}
-      <button type="submit" className="m-bt m-go" disabled={!props.canSend}>
-        {t("create.send")}
-      </button>
     </form>
   );
 }
 
-/**
- * Asking for an app or a design, from the gallery's field (D-236): one sheet
- * with the words, the kind and the agent that makes it.
- */
+function Failure({ error }: { error: Error | null }) {
+  if (error === null) return null;
+  return (
+    <p role="alert" className="m-err-text">
+      {errorText(error)}
+    </p>
+  );
+}
+
+/** Asking for an app or a design from elsewhere, over the page (D-236). */
 export function CreateArtifact({
   workspaceId,
   initialText = "",
@@ -170,36 +194,66 @@ export function CreateArtifact({
   onClose: () => void;
 }) {
   const { t } = useTranslation("artifacts");
-  const { members, agents } = useArtifactAgents(workspaceId);
-  const [kind, setKind] = useState(initialKind);
-  const [text, setText] = useState(initialText);
-  const [chosen, setChosen] = useState<string | undefined>(undefined);
   const field = useRef<HTMLTextAreaElement>(null);
-  const ask = useAskForArtifact(workspaceId);
-  const agent = agents.find((one) => one.agentId === chosen) ?? agents[0];
-  const canSend = agent !== undefined && text.trim() !== "" && !ask.isPending;
-  const send = () => {
-    if (!canSend) return;
-    ask.mutate({ agentId: agent.agentId, kind, text: text.trim() });
-  };
+  const form = useAskForm(workspaceId, {
+    kind: initialKind,
+    text: initialText,
+  });
   return (
     <Sheet title={t("create.heading")} onClose={onClose} wide>
-      {members !== undefined && agents.length === 0 ? (
-        <NoAgentPanel workspaceId={workspaceId} />
-      ) : null}
-      <AskBox
-        kind={kind}
-        onKind={setKind}
-        text={text}
-        onText={setText}
-        field={field}
-        agents={agents}
-        agent={agent}
-        onAgent={setChosen}
-        canSend={canSend}
-        onSend={send}
-        error={ask.error}
-      />
+      {form.nobody ? <NoAgentPanel workspaceId={workspaceId} /> : null}
+      <AskBox form={form} field={field} />
+      <Failure error={form.error} />
     </Sheet>
+  );
+}
+
+/**
+ * The top of the page: an app or a design is asked for in words, helped by an
+ * idea, or a design is started by hand on an empty board (D-236).
+ */
+export function CreateHere({
+  workspaceId,
+  onModels,
+}: {
+  workspaceId: string;
+  onModels: () => void;
+}) {
+  const { t } = useTranslation("artifacts");
+  const field = useRef<HTMLTextAreaElement>(null);
+  const form = useAskForm(workspaceId, { kind: "app", text: "" });
+  const blank = useBlankDesign(workspaceId);
+  const { agent } = form;
+  return (
+    <section aria-label={t("create.heading")} className="m-mkhero">
+      <Dither />
+      <div>
+        <h2>{t("create.heading")}</h2>
+        {form.nobody ? <NoAgentPanel workspaceId={workspaceId} /> : null}
+        <AskBox form={form} field={field} />
+        <Failure error={form.error ?? blank.error} />
+        {form.kind === "app" ? (
+          <AppIdeas
+            onIdea={(idea) => {
+              form.setText(idea);
+              field.current?.focus();
+            }}
+          />
+        ) : (
+          <>
+            <BlankBoards
+              disabled={agent === undefined || form.pending || blank.isPending}
+              onFormat={(format, title) => {
+                if (agent !== undefined)
+                  blank.mutate({ agentId: agent.agentId, format, title });
+              }}
+            />
+            <button type="button" className="m-mkmore" onClick={onModels}>
+              {t("list.templatesTitle")}
+            </button>
+          </>
+        )}
+      </div>
+    </section>
   );
 }

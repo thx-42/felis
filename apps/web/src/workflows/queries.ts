@@ -147,6 +147,10 @@ export function useDecideProposal(workspaceId: string, id: string) {
       await queryClient.invalidateQueries({
         queryKey: ["workflow-proposal", workspaceId, id],
       });
+      // The automation it changes, when it is on the screen.
+      await queryClient.invalidateQueries({
+        queryKey: ["workflow", workspaceId],
+      });
       await queryClient.invalidateQueries({
         queryKey: ["workflows", workspaceId],
       });

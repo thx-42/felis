@@ -7,14 +7,13 @@ import type { Board, OrgGroup, SidebarMember } from "@felis/shared";
 import { useCallback, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { useSidebar } from "../app-views/queries.ts";
-import { NewGoalDialog } from "../goals/goal-dialogs.tsx";
 import { useOrg } from "../org/org-queries.ts";
 import { errorText } from "../settings/errors.ts";
 import { AddTask } from "./add-task.tsx";
 import { CardGhost } from "./board-card-tile.tsx";
-import { BoardChips } from "./board-chips.tsx";
 import { BoardColumn } from "./board-column.tsx";
 import { boardCollisionDetection } from "./board-dnd.ts";
+import { BoardPick } from "./board-pick.tsx";
 import { useBoard } from "./board-queries.ts";
 import { useBoardSearch } from "./board-search.ts";
 import { useWorkspaceTimezone } from "./card-due.tsx";
@@ -154,7 +153,6 @@ function Shown({
 export function BoardPage({ workspaceId }: { workspaceId: string }) {
   const { t } = useTranslation("common");
   const { openCard, setOpenCard, ...choice } = useBoardSearch(workspaceId);
-  const [making, setMaking] = useState(false);
   const query = useBoard(workspaceId, choice.current?.id, false);
   const board = query.data;
   const dnd = useBoardDnd(workspaceId, board);
@@ -167,7 +165,16 @@ export function BoardPage({ workspaceId }: { workspaceId: string }) {
     <TasksFrame
       workspaceId={workspaceId}
       view="todo"
-      onNew={() => setMaking(true)}
+      board={
+        board && choice.current ? (
+          <BoardPick
+            workspaceId={workspaceId}
+            boards={choice.boards}
+            board={board}
+            onSelect={choice.setBoard}
+          />
+        ) : null
+      }
     >
       {error ? (
         <p role="alert" className="mb-3 text-sm text-danger">
@@ -175,15 +182,7 @@ export function BoardPage({ workspaceId }: { workspaceId: string }) {
         </p>
       ) : null}
       {board && choice.current ? (
-        <>
-          <BoardChips
-            workspaceId={workspaceId}
-            boards={choice.boards}
-            board={board}
-            onSelect={choice.setBoard}
-          />
-          <Shown {...{ workspaceId, board, dnd }} onOpen={setOpenCard} />
-        </>
+        <Shown {...{ workspaceId, board, dnd }} onOpen={setOpenCard} />
       ) : error ? null : (
         <p className="m-emp">{t("loading")}</p>
       )}
@@ -192,12 +191,6 @@ export function BoardPage({ workspaceId }: { workspaceId: string }) {
         cardId={openCard}
         onClose={() => setOpenCard(undefined)}
       />
-      {making ? (
-        <NewGoalDialog
-          workspaceId={workspaceId}
-          onClose={() => setMaking(false)}
-        />
-      ) : null}
     </TasksFrame>
   );
 }

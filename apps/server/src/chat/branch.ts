@@ -11,6 +11,7 @@ import {
   message,
   run,
   thread,
+  workflowChat,
 } from "../db/schema.ts";
 import { AppError } from "../errors.ts";
 import { translate } from "../i18n/i18n.ts";
@@ -88,6 +89,10 @@ export function insertThread(
           .where(eq(artifact[key], sourceThreadId))
           .run();
       }
+      tx.update(workflowChat)
+        .set({ threadId: id })
+        .where(eq(workflowChat.threadId, sourceThreadId))
+        .run();
     }
     tx.insert(event)
       .values({

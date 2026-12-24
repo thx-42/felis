@@ -663,6 +663,7 @@
     "unknownAuthor": "desconocido",
     "message": "@{{author}}: {{body}}",
     "aboutArtifact": "Esta es la conversación del artefacto «{{title}}» ({{slug}}): lo que se pide aquí se refiere a él. Lee sus archivos con read_artifact antes de modificarlo.",
+    "aboutWorkflow": "Esta conversación es la de la automatización «{{name}}» ({{id}}) y se muestra junto a ella en su pantalla: todo lo que se pide aquí la concierne, nunca preguntes cuál. Léela primero con read_workflow. Para cambiarla, dibuja la versión completa con draft_workflow indicando workflowId y luego muéstrala con propose_workflow: la persona la acepta ahí mismo. Responde en una o dos frases, sin describir el grafo.",
     "replyTo": "(en respuesta a @{{author}}: “{{excerpt}}”)",
     "steer": "(Mensajes recibidos mientras trabajabas: tenlos en cuenta de aquí en adelante.)",
     "mcpUnreachable": "Servidores MCP inaccesibles por ahora, faltan sus herramientas: {{servers}}. Avísale a la persona si tu tarea los necesita.",

@@ -1,6 +1,7 @@
 import { Link } from "@tanstack/react-router";
 import { useTranslation } from "react-i18next";
 import { Segmented, Switch } from "../kit/controls.tsx";
+import { useDesktop } from "../kit/device.ts";
 import { Icon } from "../kit/icon.tsx";
 import { Studio } from "../kit/studio.tsx";
 import { useOnce } from "../lib/use-once.ts";
@@ -8,9 +9,13 @@ import { errorText } from "../settings/errors.ts";
 import { UnsavedBar } from "../ui/unsaved-bar.tsx";
 import { NodeSheet } from "./node-sheet.tsx";
 import { PassagesSheet } from "./passages-sheet.tsx";
+import { ProposalBar } from "./proposal-bar.tsx";
+import { useProposalStage } from "./proposal-stage.tsx";
+import { useWorkflowTalk } from "./use-workflow-talk.ts";
 import { EditorFoot } from "./workflow-editor-foot.tsx";
 import type { Editor, Look, View } from "./workflow-editor-model.ts";
 import { Surface } from "./workflow-editor-surface.tsx";
+import { WorkflowTalkPanel } from "./workflow-talk.tsx";
 
 function EditorBack({ workspaceId }: { workspaceId: string }) {
   const { t } = useTranslation("workflows");
@@ -186,33 +191,61 @@ export function EditorChrome({
   const { t } = useTranslation(["workflows", "common"]);
   const { detail, draft, launch, save, saving } = editor;
   const error = launch.error ?? save.error;
+  const talk = useWorkflowTalk(workspaceId, id);
+  const proposal = useProposalStage()?.proposal;
+  const desktop = useDesktop();
+  const tools = (
+    <ToolsBar
+      view={editor.view}
+      onView={editor.setView}
+      active={detail.data?.active ?? false}
+      activeDisabled={detail.data === undefined || saving}
+      onActive={look.toggleActive}
+      onPassages={() => editor.setPassages(true)}
+      passagesDisabled={detail.data === undefined}
+      error={error === null ? undefined : errorText(error)}
+    />
+  );
   return (
     <Studio
       hue={look.hue}
       back={<EditorBack workspaceId={workspaceId} />}
       title={detail.data?.name ?? t("common:loading")}
-      actions={<HeaderActions editor={editor} />}
-      foot={<EditorFoot id={id} editor={editor} look={look} />}
+      actions={
+        <>
+          {desktop ? tools : null}
+          <HeaderActions editor={editor} />
+        </>
+      }
     >
-      <ToolsBar
-        view={editor.view}
-        onView={editor.setView}
-        active={detail.data?.active ?? false}
-        activeDisabled={detail.data === undefined || saving}
-        onActive={look.toggleActive}
-        onPassages={() => editor.setPassages(true)}
-        passagesDisabled={detail.data === undefined}
-        error={error === null ? undefined : errorText(error)}
-      />
-      <Surface editor={editor} look={look} />
-      <UnsavedBar
-        dirty={draft.dirty}
-        saving={draft.saving}
-        blocked={draft.issues.length > 0}
-        error={draft.error}
-        onReset={draft.reset}
-        onSave={draft.saveDraft}
-      />
+      <div className="wf-split">
+        <div className="wf-work">
+          {desktop ? null : tools}
+          {proposal === undefined ? null : (
+            <ProposalBar workspaceId={workspaceId} proposal={proposal} />
+          )}
+          <Surface editor={editor} look={look} proposed={proposal?.graph} />
+          {proposal === undefined ? (
+            <UnsavedBar
+              dirty={draft.dirty}
+              saving={draft.saving}
+              blocked={draft.issues.length > 0}
+              error={draft.error}
+              onReset={draft.reset}
+              onSave={draft.saveDraft}
+            />
+          ) : null}
+          <footer className="m-ftb">
+            <EditorFoot editor={editor} look={look} talk={talk} />
+          </footer>
+        </div>
+        <WorkflowTalkPanel
+          workspaceId={workspaceId}
+          name={detail.data?.name ?? ""}
+          members={look.members}
+          talk={talk}
+        />
+      </div>
       <EditorSheets
         workspaceId={workspaceId}
         id={id}

@@ -14,7 +14,10 @@ import {
 type Word = (key: string, hue: number) => ReactElement;
 
 function timedContent(
-  schedule: Extract<Schedule, { kind: "daily" | "weekly" | "monthly" }>,
+  schedule: Extract<
+    Schedule,
+    { kind: "daily" | "weekdays" | "weekly" | "monthly" }
+  >,
   t: TFunction<"workflows">,
   language: string,
   word: Word,
@@ -22,11 +25,11 @@ function timedContent(
   const when = word("when", 140);
   const time = word("time", 140);
   const clock = formatClock(schedule.hour, schedule.minute, t, language);
-  if (schedule.kind === "daily") {
+  if (schedule.kind === "daily" || schedule.kind === "weekdays") {
     return (
       <Trans
         t={t}
-        i18nKey="schedule.phrase.daily"
+        i18nKey={`schedule.phrase.${schedule.kind}`}
         values={{ time: clock }}
         components={{ when, time }}
       />
@@ -53,7 +56,10 @@ function timedContent(
 }
 
 function periodicContent(
-  schedule: Exclude<Schedule, { kind: "daily" | "weekly" | "monthly" }>,
+  schedule: Exclude<
+    Schedule,
+    { kind: "daily" | "weekdays" | "weekly" | "monthly" }
+  >,
   t: TFunction<"workflows">,
   word: Word,
 ): ReactNode {
@@ -104,6 +110,7 @@ function contentOf(
 ): ReactNode {
   if (
     schedule.kind === "daily" ||
+    schedule.kind === "weekdays" ||
     schedule.kind === "weekly" ||
     schedule.kind === "monthly"
   ) {

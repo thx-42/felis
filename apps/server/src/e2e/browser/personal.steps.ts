@@ -88,9 +88,7 @@ async function givesUpACreation(world: World): Promise<void> {
   await page.goto(world.server.origin);
   await openWorkspace(page);
   await page.waitForURL(/\/w\//);
-  await page.getByRole("button", { name: "Tous les agents" }).click();
-  const all = page.getByRole("dialog", { name: "Tous les agents" });
-  await button(all, "Nouvel agent").click();
+  await button(page, "Nouvel agent").click();
   const popup = page.getByRole("dialog", { name: "Un nouvel agent" });
   await picks(popup, "Fournisseur");
   await picks(popup, "Modèle", /demo/i);

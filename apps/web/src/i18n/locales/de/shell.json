@@ -116,7 +116,8 @@
     "yours": "deiner",
     "none": "Niemand mit diesem Namen.",
     "new": "Neuer Agent",
-    "manage": "Meine Agenten verwalten"
+    "manage": "Meine Agenten verwalten",
+    "add": "Neu"
   },
   "messages": {
     "search": "Agent oder Raum suchen…"

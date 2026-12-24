@@ -10,6 +10,7 @@ import {
   setMinutely,
   setMonthly,
   setTime,
+  setWeekdays,
   setWeekly,
 } from "./schedule-phrase.ts";
 
@@ -22,6 +23,11 @@ test("reads the common schedules, and anything else as cron", () => {
   });
   expect(describeCron("30 7 * * *")).toMatchObject({
     kind: "daily",
+    hour: 7,
+    minute: 30,
+  });
+  expect(describeCron(setWeekdays("30 7 * * 1"))).toMatchObject({
+    kind: "weekdays",
     hour: 7,
     minute: 30,
   });

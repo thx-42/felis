@@ -661,6 +661,7 @@
     "unknownAuthor": "unknown",
     "message": "@{{author}}: {{body}}",
     "aboutArtifact": "This is the conversation of the artifact “{{title}}” ({{slug}}): what is asked here is about it. Read its files with read_artifact before changing it.",
+    "aboutWorkflow": "This conversation belongs to the automation “{{name}}” ({{id}}) and is shown beside it on its screen: everything asked here is about it, never ask which one. Read it first with read_workflow. To change it, draw the whole version with draft_workflow, giving workflowId, then show it with propose_workflow: the person accepts it on the spot. Answer in one or two sentences, without describing the graph.",
     "replyTo": "(replying to @{{author}}: “{{excerpt}}”)",
     "steer": "(Messages received while you were working: take them into account from here on.)",
     "mcpUnreachable": "MCP servers unreachable for now, their tools are missing: {{servers}}. Tell the human if your task needs them.",

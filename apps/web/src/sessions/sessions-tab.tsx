@@ -8,7 +8,7 @@ import { Icon } from "../kit/icon.tsx";
 import { Face } from "../shell/faces.tsx";
 import { useSessions } from "./queries.ts";
 import { whenSaid } from "./session-list.tsx";
-import { SessionOrigin } from "./session-row.tsx";
+import { SessionOrigin } from "./session-origin.tsx";
 
 const kinds = ["all", "room", "dm"] as const;
 

@@ -9,7 +9,7 @@ import { ApiError } from "../lib/api.ts";
 import type { LibraryScope } from "../library/queries.ts";
 import { useOrg } from "../org/org-queries.ts";
 import { useProjects } from "../projects/queries.ts";
-import { SessionOrigin } from "../sessions/session-row.tsx";
+import { SessionOrigin } from "../sessions/session-origin.tsx";
 import { Button } from "../ui/button.tsx";
 import { ComposerArea } from "./composer-area.tsx";
 import { MentionsProvider } from "./mentions.tsx";

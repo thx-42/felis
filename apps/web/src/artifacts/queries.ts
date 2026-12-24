@@ -1,4 +1,5 @@
 import {
+  type ArtifactFile,
   type ArtifactVisibility,
   artifactFileSchema,
   artifactKindSchema,
@@ -21,6 +22,8 @@ const viewSchema = z.object({
     }),
   ),
   contentUrl: z.string(),
+  /** Whether the reader may change it. */
+  mayEdit: z.boolean(),
 });
 export type ArtifactView = z.infer<typeof viewSchema>;
 
@@ -159,6 +162,16 @@ export function useRestoreArtifact(id: string) {
       api(`/api/artifacts/${one(id)}/restore`, z.unknown(), {
         body: { version },
       }),
+    onSuccess: refresh,
+  });
+}
+
+/** Saves files rewritten by hand: a version, like an agent's. */
+export function useSaveFiles(id: string) {
+  const refresh = useRefresh();
+  return useMutation({
+    mutationFn: (change: { version: number; files: ArtifactFile[] }) =>
+      api(`/api/artifacts/${one(id)}/files`, z.unknown(), { body: change }),
     onSuccess: refresh,
   });
 }

@@ -5820,3 +5820,21 @@ Retours de Teo après essai :
   relance plus que depuis les réglages.
 - Les devtools (D-276) s'ouvrent aussi depuis la fiche de la conversation, toujours pour
   l'administrateur d'une nightly seulement. `/devtools` reste.
+
+## D-415 — Ce qu'on demande sur un écran s'y répond (2026-12-24)
+
+Retours de Teo après essai :
+
+- **Un automatisme a sa propre conversation**, ouverte à côté de sa phrase au premier message, une
+  par personne (`workflow_chat`). Elle réutilise les fils d'artefact (`for_artifact`) : hors de la
+  liste des messages, supprimée avec l'automatisme. L'agent sait lequel il modifie. Sa proposition
+  s'affiche à la place de la phrase, avec « Refuser » et « Adopter » ; rien ne change avant.
+- **La phrase dit « En semaine »** au lieu de l'expression cron `1-5`.
+- **Atelier d'une création** : taille « adaptée à la place » par défaut, vrai plein écran, frise des
+  versions seulement à partir de la deuxième et masquable. L'onglet Code montre les fichiers avec
+  leurs lignes ajoutées et retirées, et un éditeur : **CodeMirror 6** (MIT, chargé à la demande,
+  bien plus léger que Monaco). Enregistrer publie une nouvelle version, refusée si une autre est
+  arrivée entre-temps.
+- **Sessions** : une fenêtre de recherche avec le logo de la messagerie d'où vient chacune.
+- **En-têtes sur une ligne** : agenda, tâches (« Tâches / tableau ») et automatismes. Le trait sous
+  les événements de l'agenda et la phrase de conseil disparaissent.

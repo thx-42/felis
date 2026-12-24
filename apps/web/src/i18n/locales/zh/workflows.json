@@ -298,7 +298,12 @@
   "ask": {
     "label": "说说需要改什么…",
     "send": "发送",
-    "message": "关于自动化「{{name}}」（{{id}}）：{{request}}"
+    "open": "重新打开对话",
+    "close": "关闭对话",
+    "conversation": "关于此自动化的对话",
+    "proposal": "改完会是这样。目前还没有任何更改。",
+    "decline": "拒绝",
+    "accept": "采用"
   },
   "phrase": {
     "or": "或",
@@ -339,6 +344,7 @@
   "schedule": {
     "phrase": {
       "daily": "<when>每天</when> <time>{{time}}</time>",
+      "weekdays": "<when>工作日</when> <time>{{time}}</time>",
       "weekly": "<when>每{{day}}</when> <time>{{time}}</time>",
       "monthly": "<when>每月</when> <day>{{day}}日</day> <time>{{time}}</time>",
       "hourly": "<when>每小时</when> 第 <minute>{{minute}}</minute> 分钟",
@@ -348,6 +354,7 @@
     },
     "headline": {
       "daily": "每天 {{time}}",
+      "weekdays": "工作日 {{time}}",
       "weekly": "每{{day}} {{time}}",
       "monthly": "每月{{day}}日 {{time}}",
       "hourly": "每小时第 {{minute}} 分钟",
@@ -364,6 +371,7 @@
     },
     "choice": {
       "daily": "每天",
+      "weekdays": "工作日",
       "weekly": "每{{day}}",
       "monthly": "每月",
       "hourly": "每小时",

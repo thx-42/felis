@@ -1,5 +1,6 @@
 import {
   type ArtifactSummary,
+  artifactFileSchema,
   artifactLimits,
   artifactVisibilitySchema,
   newDesignSchema,
@@ -27,7 +28,7 @@ import {
   listMakingThreads,
   newMakingThread,
 } from "../artifacts/making.ts";
-import { restoreVersion } from "../artifacts/publish.ts";
+import { publishVersion, restoreVersion } from "../artifacts/publish.ts";
 import { signFiles } from "../artifacts/token.ts";
 import { threadWriter } from "../chat/threads.ts";
 import type { Database } from "../db/database.ts";
@@ -47,6 +48,11 @@ const restoreSchema = z.strictObject({
   version: z.number().int().positive(),
   /** The version the caller was looking at: refused if it moved since. */
   base: z.number().int().positive().optional(),
+});
+/** Files a human rewrote in the code editor, from the version they read. */
+const rewriteSchema = z.strictObject({
+  version: z.number().int().positive(),
+  files: z.array(artifactFileSchema).min(1).max(artifactLimits.files),
 });
 
 /** The relative address a frame loads a version from, granted for a while. */
@@ -142,6 +148,27 @@ function listed(
   }));
 }
 
+/** A version's code, read, and rewritten by hand. */
+function codeRoutes(db: Database) {
+  return new Hono<SessionEnv>()
+    .get("/artifacts/:id/files", (context) => {
+      const found = readable(db, context);
+      const files = readFiles(db, found.id, versionOf(context, found));
+      return context.json({ files });
+    })
+    .post("/artifacts/:id/files", jsonBody(rewriteSchema), (context) => {
+      const found = managed(db, context);
+      const { version, files } = context.req.valid("json");
+      const artifact = publishVersion(db, found.id, {
+        baseVersion: version,
+        authorMemberId: requireMember(db, context.var.userId, found.workspaceId)
+          .id,
+        files,
+      });
+      return context.json({ artifact });
+    });
+}
+
 /** Members' side: the list, a version to show, its code, sharing (D-121). */
 export function artifactRoutes(
   db: Database,
@@ -151,6 +178,7 @@ export function artifactRoutes(
 ) {
   return new Hono<SessionEnv>()
     .route("/", creationRoutes(db))
+    .route("/", codeRoutes(db))
     .get("/workspaces/:ws/artifacts", (context) => {
       const workspaceId = context.req.param("ws");
       requireMember(db, context.var.userId, workspaceId);
@@ -165,6 +193,7 @@ export function artifactRoutes(
         artifact: found,
         version,
         versions: listVersions(db, found.id),
+        mayEdit: reachOf(db, found, context.var.userId) === "manage",
         contentUrl: contentUrl(
           key,
           found,
@@ -178,11 +207,6 @@ export function artifactRoutes(
       const { userId } = context.var;
       const threadId = artifactConversation(db, found, userId);
       return context.json({ threadId });
-    })
-    .get("/artifacts/:id/files", (context) => {
-      const found = readable(db, context);
-      const files = readFiles(db, found.id, versionOf(context, found));
-      return context.json({ files });
     })
     .get("/artifacts/:id/data", (context) => {
       const found = readable(db, context);

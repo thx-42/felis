@@ -7,6 +7,9 @@ import { useSpaceAgents } from "../dms/use-space-agents.ts";
 import { Chips, SearchField } from "../kit/controls.tsx";
 import { Sheet } from "../kit/sheet.tsx";
 
+/** Under this many, one look is enough: nothing to filter. */
+const worthFiltering = 6;
+
 const states = ["all", "free", "busy"] as const;
 type State = (typeof states)[number];
 
@@ -24,7 +27,8 @@ export function AgentsSheet({
   const { mine, others } = useSpaceAgents(workspaceId);
   const newAgent = useNewAgent();
   const wanted = query.trim().toLowerCase();
-  const shown = [...(mine ? [mine] : []), ...others].filter(
+  const everyone = [...(mine ? [mine] : []), ...others];
+  const shown = everyone.filter(
     ({ agent }) =>
       `${agent.name} ${agent.title}`.toLowerCase().includes(wanted) &&
       (state === "all" || agent.busy === (state === "busy")),
@@ -36,13 +40,15 @@ export function AgentsSheet({
         value={query}
         onChange={setQuery}
       />
-      <Chips
-        label={t("agents.title")}
-        value={state}
-        options={states.map((id) => ({ id, label: t(`agents.${id}`) }))}
-        onChange={setState}
-      />
-      <div className="m-box">
+      {everyone.length < worthFiltering ? null : (
+        <Chips
+          label={t("agents.title")}
+          value={state}
+          options={states.map((id) => ({ id, label: t(`agents.${id}`) }))}
+          onChange={setState}
+        />
+      )}
+      <div className="m-box mt-3">
         {shown.map((entry) => (
           <AgentRow
             key={entry.agent.id}
@@ -55,23 +61,21 @@ export function AgentsSheet({
           <p className="m-emp">{t("agents.none")}</p>
         ) : null}
       </div>
-      <button
-        type="button"
-        className="m-bt w-full"
-        onClick={() => {
-          onClose();
-          newAgent(workspaceId);
-        }}
-      >
-        {t("agents.new")}
-      </button>
-      <Link
-        to="/agents"
-        className="m-bt mt-2 grid w-full place-items-center"
-        onClick={onClose}
-      >
-        {t("agents.manage")}
-      </Link>
+      <div className="flex gap-2">
+        <Link to="/agents" className="m-bt flex-1" onClick={onClose}>
+          {t("agents.manage")}
+        </Link>
+        <button
+          type="button"
+          className="m-bt m-go flex-1"
+          onClick={() => {
+            onClose();
+            newAgent(workspaceId);
+          }}
+        >
+          {t("agents.new")}
+        </button>
+      </div>
     </Sheet>
   );
 }

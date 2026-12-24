@@ -298,7 +298,12 @@
   "ask": {
     "label": "Sag, was sich ändern soll…",
     "send": "Senden",
-    "message": "Zur Automatisierung „{{name}}“ ({{id}}): {{request}}"
+    "open": "Unterhaltung wieder öffnen",
+    "close": "Unterhaltung schließen",
+    "conversation": "Unterhaltung über diese Automatisierung",
+    "proposal": "So sähe es aus. Noch ist nichts geändert.",
+    "decline": "Ablehnen",
+    "accept": "Übernehmen"
   },
   "phrase": {
     "or": "oder",
@@ -339,6 +344,7 @@
   "schedule": {
     "phrase": {
       "daily": "<when>Jeden Tag</when> um <time>{{time}}</time>",
+      "weekdays": "<when>An Werktagen</when> um <time>{{time}}</time>",
       "weekly": "<when>Jeden {{day}}</when> um <time>{{time}}</time>",
       "monthly": "<when>Jeden Monat</when> am <day>{{day}}.</day> um <time>{{time}}</time>",
       "hourly": "<when>Jede Stunde</when> zur Minute <minute>{{minute}}</minute>",
@@ -348,6 +354,7 @@
     },
     "headline": {
       "daily": "Jeden Tag um {{time}}",
+      "weekdays": "An Werktagen um {{time}}",
       "weekly": "Jeden {{day}} um {{time}}",
       "monthly": "Jeden Monat am {{day}}. um {{time}}",
       "hourly": "Jede Stunde zur Minute {{minute}}",
@@ -364,6 +371,7 @@
     },
     "choice": {
       "daily": "Jeden Tag",
+      "weekdays": "An Werktagen",
       "weekly": "Jeden {{day}}",
       "monthly": "Jeden Monat",
       "hourly": "Jede Stunde",

@@ -109,18 +109,10 @@
     "private": "message privé",
     "search": "Rechercher une création",
     "noMatch": "Aucune création ne correspond.",
-    "subtitle": "Apps et designs",
-    "closeSearch": "Fermer la recherche",
-    "empty": "Aucune création pour l'instant. Décris en une phrase ce que tu veux créer.",
-    "templates": "Modèles",
     "templatesTitle": "Partir d'un modèle",
-    "templatesApps": "Applications",
-    "templatesDesigns": "Designs",
     "documents": "Documents",
     "noDocuments": "Aucun document pour l'instant. Demande-en un juste au-dessus.",
-    "templatesBlank": "Vierges",
     "versions": "Versions précédentes",
-    "versionsHint": "Chaque création garde les siennes",
     "models": {
       "poster": {
         "title": "Affiche",
@@ -146,7 +138,10 @@
         "title": "Document",
         "hint": "A4, à envoyer"
       }
-    }
+    },
+    "recent": "Récentes",
+    "seeAll": "Tout voir",
+    "collapse": "Réduire"
   },
   "public": {
     "signIn": "Cette création est réservée aux membres de son espace.",
@@ -376,15 +371,19 @@
     "current": "Actuelle",
     "loading": "Chargement des versions…",
     "unavailable": "Versions indisponibles.",
-    "empty": "Aucune création pour l'instant."
+    "empty": "Aucune création pour l'instant.",
+    "show": "Afficher les versions",
+    "hide": "Masquer les versions"
   },
   "app": {
     "width": "Largeur de l'application",
     "size": "Taille de l'application",
     "phone": "Téléphone",
-    "panel": "Panneau",
     "desktop": "Ordinateur",
-    "widthValue": "{{width}} px"
+    "fit": "Adapté à la place",
+    "tablet": "Tablette",
+    "full": "Plein écran",
+    "leaveFull": "Quitter le plein écran"
   },
   "data": {
     "title": "Données gardées par la création",
@@ -398,5 +397,21 @@
       "shared": "Partagées",
       "me": "Moi"
     }
+  },
+  "code": {
+    "files": "Fichiers",
+    "new": "nouveau",
+    "gone": "supprimé",
+    "since": "Depuis la version {{version}}",
+    "first": "Première version",
+    "added": "{{count}} lignes ajoutées",
+    "removed": "{{count}} lignes retirées",
+    "changes": "Voir les changements",
+    "save": "Enregistrer",
+    "saving": "Enregistrement…",
+    "cancel": "Annuler",
+    "unsaved": "Modifié, pas encore enregistré",
+    "readOnly": "En lecture seule",
+    "editor": "Code de {{path}}"
   }
 }

@@ -2,7 +2,7 @@ import { useState } from "react";
 import { useTranslation } from "react-i18next";
 import { Icon } from "../kit/icon.tsx";
 import { RowButton } from "../kit/row.tsx";
-import { SessionsSheet } from "../sessions/sessions-sheet.tsx";
+import { SessionsWindow } from "../sessions/sessions-window.tsx";
 
 /** Leads to every conversation one may read here, those from messaging apps too. */
 export function AllSessions({ workspaceId }: { workspaceId: string }) {
@@ -23,7 +23,7 @@ export function AllSessions({ workspaceId }: { workspaceId: string }) {
         onClick={() => setOpen(true)}
       />
       {open ? (
-        <SessionsSheet
+        <SessionsWindow
           workspaceId={workspaceId}
           title={t("sessions.allTitle")}
           onClose={() => setOpen(false)}

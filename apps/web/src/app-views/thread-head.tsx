@@ -48,16 +48,19 @@ export function ThreadHead({
   subtitle,
   info,
   onCall,
+  sessions,
 }: {
   workspaceId: string;
   dm: boolean;
   agentId: string | undefined;
   face: ReactNode;
   name: string;
-  subtitle: string;
+  subtitle: ReactNode;
   info: (close: () => void) => ReactNode;
   /** Absent where one may not write. */
   onCall: (() => void) | undefined;
+  /** The way to the other conversations held here. */
+  sessions?: ReactNode;
 }) {
   const { t } = useTranslation("chat");
   const desktop = useDesktop();
@@ -92,6 +95,7 @@ export function ThreadHead({
             )}
           </button>
         </h1>
+        {sessions}
         {onCall === undefined ? null : (
           <button
             type="button"

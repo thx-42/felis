@@ -1,5 +1,6 @@
 import { useState } from "react";
 import { useTranslation } from "react-i18next";
+import { useNewAgent } from "../birth/new-agent.tsx";
 import { AgentLink, isOpen } from "../dms/agent-link.tsx";
 import type { DmEntry } from "../dms/dm-list.ts";
 import { UnreadDot } from "../dms/unread-dot.tsx";
@@ -37,6 +38,37 @@ function topFaces(
     : [...top.slice(0, shownFaces - 1), open];
 }
 
+/** The last place of the row: the agents it could not show, or a new one. */
+function LastFace({
+  hidden,
+  workspaceId,
+}: {
+  hidden: number;
+  workspaceId: string;
+}) {
+  const { t } = useTranslation("shell");
+  const [all, setAll] = useState(false);
+  const newAgent = useNewAgent();
+  const more = hidden > 0;
+  return (
+    <>
+      <button
+        type="button"
+        className="m-fac"
+        aria-label={t(more ? "agents.title" : "agents.new")}
+        title={t(more ? "agents.title" : "agents.new")}
+        onClick={() => (more ? setAll(true) : newAgent(workspaceId))}
+      >
+        <span className="m-more">{more ? `+${hidden}` : "+"}</span>
+        <span>{t(more ? "agents.all" : "agents.add")}</span>
+      </button>
+      {all ? (
+        <AgentsSheet workspaceId={workspaceId} onClose={() => setAll(false)} />
+      ) : null}
+    </>
+  );
+}
+
 /** A row of faces over the rooms: however many agents, the rooms stay in sight. */
 export function TopFaces({
   workspaceId,
@@ -45,8 +77,6 @@ export function TopFaces({
   workspaceId: string;
   threadId: string | undefined;
 }) {
-  const { t } = useTranslation("shell");
-  const [all, setAll] = useState(false);
   const { mine, others } = useSpaceAgents(workspaceId);
   const entries = facesFirst(mine, others);
   const top = topFaces(entries, threadId);
@@ -66,22 +96,10 @@ export function TopFaces({
           <span>{entry.agent.name}</span>
         </AgentLink>
       ))}
-      <button
-        type="button"
-        className="m-fac"
-        aria-label={t("agents.title")}
-        onClick={() => setAll(true)}
-      >
-        <span className="m-more">
-          {entries.length > top.length
-            ? `+${entries.length - top.length}`
-            : "+"}
-        </span>
-        <span>{t("agents.all")}</span>
-      </button>
-      {all ? (
-        <AgentsSheet workspaceId={workspaceId} onClose={() => setAll(false)} />
-      ) : null}
+      <LastFace
+        hidden={entries.length - top.length}
+        workspaceId={workspaceId}
+      />
     </div>
   );
 }

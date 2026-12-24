@@ -17,8 +17,8 @@ import { skin } from "../kit/hue.ts";
 import { apiVoid } from "../lib/api.ts";
 import { cn } from "../lib/cn.ts";
 import { errorText } from "../settings/errors.ts";
+import { ArtifactContent } from "./artifact-content.tsx";
 import { ArtifactConversation } from "./artifact-conversation.tsx";
-import { ArtifactContent } from "./artifact-panel.tsx";
 import { SideBySide } from "./making-layout.tsx";
 import { useArtifacts } from "./queries.ts";
 

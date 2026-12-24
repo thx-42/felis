@@ -634,3 +634,16 @@
     text-align: center;
   }
 }
+
+/* A choice in a list fills its line from edge to edge: the box rounds it. */
+@layer components {
+  .m-box:has(> .m-row.m-pick, > .m-row.m-on) {
+    padding-block: 0;
+  }
+  .m-box .m-row:is(.m-pick, .m-on) {
+    width: calc(100% + 32px);
+    margin-inline: -16px;
+    padding-inline: 16px;
+    border-radius: 0;
+  }
+}

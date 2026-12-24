@@ -1019,6 +1019,15 @@
     align-items: center;
     gap: 8px;
   }
+  .m-d .m-sth {
+    min-height: 54px;
+    padding-block: 8px;
+  }
+  .m-d .m-sth .m-bt {
+    min-height: 34px;
+    padding-block: 0;
+    font-size: 14px;
+  }
   .m-sth .m-bt svg.m-i {
     width: 19px;
     height: 19px;

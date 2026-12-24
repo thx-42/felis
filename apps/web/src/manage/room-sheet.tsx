@@ -1,6 +1,6 @@
 import type { RoomSettings } from "@felis/shared";
 import { useNavigate } from "@tanstack/react-router";
-import { useRef, useState } from "react";
+import { useState } from "react";
 import { useTranslation } from "react-i18next";
 import { FormDialog } from "../app-views/form-dialog.tsx";
 import { remove, useSidebarMutation } from "../app-views/room-api.ts";

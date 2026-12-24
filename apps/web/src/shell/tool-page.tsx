@@ -36,10 +36,12 @@ export function ToolPage({
   action?: ReactNode;
   children: ReactNode;
 }) {
+  // On a computer the name is enough: the room is for what the tool shows.
+  const under = useDesktop() ? undefined : text;
   return (
     <SpacePage workspaceId={workspaceId}>
       <ToolsBack workspaceId={workspaceId} />
-      <PageHead title={title} text={text} action={action} />
+      <PageHead title={title} text={under} action={action} />
       {children}
     </SpacePage>
   );

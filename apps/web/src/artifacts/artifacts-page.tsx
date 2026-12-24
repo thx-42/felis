@@ -3,14 +3,12 @@ import { useState } from "react";
 import { useTranslation } from "react-i18next";
 import { useSidebar } from "../app-views/queries.ts";
 import { IconButton } from "../kit/bits.tsx";
-import { SearchField } from "../kit/controls.tsx";
-import { Icon } from "../kit/icon.tsx";
-import { PageHead } from "../kit/page.tsx";
-import { RowButton } from "../kit/row.tsx";
+import { Chips, SearchField } from "../kit/controls.tsx";
 import { errorText } from "../settings/errors.ts";
 import { SpacePage } from "../shell/space-page.tsx";
 import { ToolsBack } from "../shell/tool-page.tsx";
 import { ArtifactTile, MakingTile } from "./artifact-tile.tsx";
+import { CreateHere } from "./create-artifact.tsx";
 import {
   type GalleryFilter,
   galleryFilters,
@@ -37,47 +35,21 @@ const startedIn = ({
 const madeIn = (making: readonly MakingThread[], artifact: ListedArtifact) =>
   making.some((entry) => entry.threadId === artifact.chatThreadId);
 
-function Gallery({
-  artifacts,
-  making,
-  workspaceId,
-  filter,
-  search,
-}: {
+type Found = {
   artifacts: ListedArtifact[];
   making: MakingThread[];
   workspaceId: string;
-  filter: GalleryFilter;
-  search: string;
-}) {
-  const { t } = useTranslation("artifacts");
+};
+
+function Tiles({
+  artifacts,
+  started,
+  making,
+  workspaceId,
+}: Found & { started: MakingThread[] }) {
   const sidebar = useSidebar(workspaceId).data;
-  const wanted = search.trim().toLocaleLowerCase();
-  const shown = artifacts.filter(
-    (artifact) =>
-      matchesFilter(filter, artifact) &&
-      artifact.title.toLocaleLowerCase().includes(wanted),
-  );
-  // Its kind is not known yet: only found among all of them.
-  const started =
-    filter === "all"
-      ? startedIn({ artifacts, making }).filter((entry) =>
-          entry.title.toLocaleLowerCase().includes(wanted),
-        )
-      : [];
-  if (shown.length + started.length === 0) {
-    return (
-      <p className="m-hint2" style={{ padding: "20px 0", textAlign: "left" }}>
-        {filter === "documents"
-          ? t("list.noDocuments")
-          : wanted === "" && artifacts.length + making.length === 0
-            ? t("list.empty")
-            : t("list.noMatch")}
-      </p>
-    );
-  }
   return (
-    <div className="m-gridf">
+    <>
       {started.map((entry) => (
         <MakingTile
           key={entry.threadId}
@@ -85,7 +57,7 @@ function Gallery({
           workspaceId={workspaceId}
         />
       ))}
-      {shown.map((artifact) => (
+      {artifacts.map((artifact) => (
         <ArtifactTile
           key={artifact.id}
           artifact={artifact}
@@ -93,87 +65,92 @@ function Gallery({
           making={madeIn(making, artifact)}
         />
       ))}
-    </div>
+    </>
   );
 }
 
-function GalleryPrompt({
-  filter,
-  onFilter,
-  search,
-  searching,
-  onSearching,
-  onSearch,
-  onCreate,
-  onTemplates,
-}: {
-  filter: GalleryFilter;
-  onFilter: (filter: GalleryFilter) => void;
-  search: string;
-  searching: boolean;
-  onSearching: (searching: boolean) => void;
-  onSearch: (search: string) => void;
-  onCreate: () => void;
-  onTemplates: () => void;
-}) {
+/** The latest ones on one line, under the field. */
+function Recent(props: Found & { onAll: () => void }) {
   const { t } = useTranslation("artifacts");
   return (
     <>
-      <PageHead
-        title={t("list.title")}
-        text={t("list.subtitle")}
-        action={
-          <IconButton
-            name={searching ? "x" : "search"}
-            label={searching ? t("list.closeSearch") : t("list.search")}
-            on={searching}
-            onClick={() => {
-              onSearching(!searching);
-              if (searching) onSearch("");
-            }}
-          />
-        }
-      />
-      {searching ? (
-        <div className="m-mksearch">
-          <SearchField
-            placeholder={t("list.search")}
-            value={search}
-            autoFocus
-            onChange={onSearch}
-          />
-        </div>
-      ) : null}
-      <button
-        type="button"
-        className="m-search"
-        style={{ width: "100%", marginBottom: 12 }}
-        onClick={onCreate}
-      >
-        <Icon name="pen" />
-        {t("create.heading")}
-      </button>
-      <div className="m-chips" style={{ paddingTop: 0 }}>
-        {galleryFilters.map((name) => (
-          <button
-            key={name}
-            type="button"
-            aria-pressed={filter === name}
-            onClick={() => onFilter(name)}
-            className={filter === name ? "m-on" : undefined}
-          >
-            {t(`list.${name}`)}
-          </button>
-        ))}
-        <button type="button" onClick={onTemplates}>
-          {t("list.templates")}
+      <header className="m-mkhead">
+        <h2>{t("list.recent")}</h2>
+        <button type="button" className="m-mkmore" onClick={props.onAll}>
+          {t("list.seeAll")}
         </button>
+      </header>
+      <div className="m-gridf m-mkline">
+        <Tiles
+          {...props}
+          artifacts={props.artifacts.slice(0, 10)}
+          started={startedIn(props)}
+        />
       </div>
     </>
   );
 }
 
-/** Creations: apps and designs, the filters in chips, and the way to ask for one. */
+/** Every creation one may open in the space, newest first (D-121). */
+function Library(
+  props: Found & { onLess: () => void; onVersions: () => void },
+) {
+  const { artifacts, making, workspaceId } = props;
+  const { t } = useTranslation("artifacts");
+  const [filter, setFilter] = useState<GalleryFilter>("all");
+  const [search, setSearch] = useState("");
+  const wanted = search.trim().toLocaleLowerCase();
+  const matches = ({ title }: { title: string }) =>
+    title.toLocaleLowerCase().includes(wanted);
+  const shown = artifacts.filter(
+    (artifact) => matchesFilter(filter, artifact) && matches(artifact),
+  );
+  // Its kind is not known yet: only found among all of them.
+  const started =
+    filter === "all" ? startedIn({ artifacts, making }).filter(matches) : [];
+  return (
+    <>
+      <header className="m-mkhead">
+        <IconButton
+          name="back"
+          label={t("list.collapse")}
+          onClick={props.onLess}
+        />
+        <h2>{t("list.title")}</h2>
+        <button type="button" className="m-mkmore" onClick={props.onVersions}>
+          {t("list.versions")}
+        </button>
+      </header>
+      <SearchField
+        placeholder={t("list.search")}
+        value={search}
+        onChange={setSearch}
+      />
+      <Chips
+        label={t("list.title")}
+        value={filter}
+        options={galleryFilters.map((id) => ({ id, label: t(`list.${id}`) }))}
+        onChange={setFilter}
+      />
+      {shown.length + started.length === 0 ? (
+        <p className="m-hint2 p-6">
+          {t(filter === "documents" ? "list.noDocuments" : "list.noMatch")}
+        </p>
+      ) : (
+        <div className="m-gridf">
+          <Tiles
+            artifacts={shown}
+            started={started}
+            making={making}
+            workspaceId={workspaceId}
+          />
+        </div>
+      )}
+    </>
+  );
+}
+
+/** Make an app or a design in a sentence, and find again those already made. */
 export function ArtifactsPage({
   workspaceId,
   artifact,
@@ -184,54 +161,40 @@ export function ArtifactsPage({
   artifact?: string | undefined;
   onCloseArtifact?: (() => void) | undefined;
 }) {
-  const [filter, setFilter] = useState<GalleryFilter>("all");
-  const [search, setSearch] = useState("");
-  const [searching, setSearching] = useState(false);
-  const [create, setCreate] = useState<{ key: number; text: string }>();
+  const { t } = useTranslation("artifacts");
+  const [all, setAll] = useState(false);
   const [templates, setTemplates] = useState(false);
   const [versions, setVersions] = useState(false);
-  const { t } = useTranslation("artifacts");
   const list = useArtifacts(workspaceId);
-  const { artifacts, making } = list.data ?? { artifacts: [], making: [] };
-  const openCreate = (text = "") =>
-    setCreate((before) => ({ key: (before?.key ?? 0) + 1, text }));
+  const found = {
+    ...(list.data ?? { artifacts: [], making: [] }),
+    workspaceId,
+  };
+  const { artifacts, making } = found;
+  const some = artifacts.length + making.length > 0;
   return (
-    <SpacePage workspaceId={workspaceId}>
+    <SpacePage workspaceId={workspaceId} className="m-mkpage">
       <ToolsBack workspaceId={workspaceId} />
-      <GalleryPrompt
-        filter={filter}
-        onFilter={setFilter}
-        search={search}
-        searching={searching}
-        onSearching={setSearching}
-        onSearch={setSearch}
-        onCreate={() => openCreate()}
-        onTemplates={() => setTemplates(true)}
-      />
+      <h1 className="sr-only">{t("list.title")}</h1>
+      {all ? null : (
+        <CreateHere
+          workspaceId={workspaceId}
+          onModels={() => setTemplates(true)}
+        />
+      )}
       {list.isError ? (
-        <p role="alert" className="m-err-text" style={{ padding: "10px 0" }}>
+        <p role="alert" className="m-err-text py-3">
           {errorText(list.error)}
         </p>
       ) : null}
-      <Gallery
-        artifacts={artifacts}
-        making={making}
-        workspaceId={workspaceId}
-        filter={filter}
-        search={search}
-      />
-      <div className="m-box m-mkvers">
-        <RowButton
-          lead={
-            <span className="m-ic">
-              <Icon name="back" />
-            </span>
-          }
-          title={t("list.versions")}
-          text={t("list.versionsHint")}
-          onClick={() => setVersions(true)}
+      {some && all ? (
+        <Library
+          {...found}
+          onLess={() => setAll(false)}
+          onVersions={() => setVersions(true)}
         />
-      </div>
+      ) : null}
+      {some && !all ? <Recent {...found} onAll={() => setAll(true)} /> : null}
       <GalleryLayers
         workspaceId={workspaceId}
         artifacts={artifacts}
@@ -240,12 +203,6 @@ export function ArtifactsPage({
         onVersions={setVersions}
         templates={templates}
         onTemplates={setTemplates}
-        create={create}
-        onCreate={setCreate}
-        onIdea={(text) => {
-          setTemplates(false);
-          openCreate(text);
-        }}
         artifact={artifact}
         onCloseArtifact={onCloseArtifact}
       />

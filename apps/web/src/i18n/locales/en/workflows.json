@@ -298,7 +298,12 @@
   "ask": {
     "label": "Say what should change…",
     "send": "Send",
-    "message": "About the automation “{{name}}” ({{id}}): {{request}}"
+    "open": "Open the conversation again",
+    "close": "Close the conversation",
+    "conversation": "Conversation about this automation",
+    "proposal": "Here is how it would look. Nothing has changed yet.",
+    "decline": "Decline",
+    "accept": "Use it"
   },
   "phrase": {
     "or": "or",
@@ -339,6 +344,7 @@
   "schedule": {
     "phrase": {
       "daily": "<when>Every day</when> at <time>{{time}}</time>",
+      "weekdays": "<when>Every weekday</when> at <time>{{time}}</time>",
       "weekly": "<when>Every {{day}}</when> at <time>{{time}}</time>",
       "monthly": "<when>Every month</when> on the <day>{{day}}</day> at <time>{{time}}</time>",
       "hourly": "<when>Every hour</when> at minute <minute>{{minute}}</minute>",
@@ -348,6 +354,7 @@
     },
     "headline": {
       "daily": "Every day at {{time}}",
+      "weekdays": "Every weekday at {{time}}",
       "weekly": "Every {{day}} at {{time}}",
       "monthly": "Every month on day {{day}} at {{time}}",
       "hourly": "Every hour at minute {{minute}}",
@@ -364,6 +371,7 @@
     },
     "choice": {
       "daily": "Every day",
+      "weekdays": "Every weekday",
       "weekly": "Every {{day}}",
       "monthly": "Every month",
       "hourly": "Every hour",

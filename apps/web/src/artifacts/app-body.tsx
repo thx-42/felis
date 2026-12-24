@@ -1,22 +1,52 @@
-import { type KeyboardEvent, type PointerEvent, useState } from "react";
+import { type CSSProperties, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { useDesktop } from "../kit/device.ts";
+import { Icon, type IconName } from "../kit/icon.tsx";
+import { cn } from "../lib/cn.ts";
+import { type AppSize, appSizes, frameFor } from "./app-size.ts";
 import { ArtifactFrame } from "./artifact-frame.tsx";
 import type { PageProblem } from "./bridge-host.ts";
+import { useSize } from "./fullscreen-hooks.ts";
+import { InHeader } from "./header-slot.tsx";
 import type { Previewable } from "./queries.ts";
+import { useAppFullscreen } from "./use-app-fullscreen.ts";
 
-const presets = [
-  { key: "phone", width: 350 },
-  { key: "panel", width: 560 },
-  { key: "desktop", width: 860 },
-] as const;
+const sizeIcons = {
+  fit: "frame",
+  desktop: "screen",
+  tablet: "tablet",
+  phone: "handset",
+} as const satisfies Record<AppSize, IconName>;
 
-const narrowest = 300;
-const widest = 960;
-const clamp = (width: number) =>
-  Math.round(Math.min(widest, Math.max(narrowest, width)));
+/** In the artifact's bar, always in sight: the screen to try it on. */
+function Sizes({
+  size,
+  onSize,
+}: {
+  size: AppSize;
+  onSize: (size: AppSize) => void;
+}) {
+  const { t } = useTranslation("artifacts");
+  return (
+    <fieldset className="m-set0 m-sgm m-appsizes" aria-label={t("app.size")}>
+      {appSizes.map((name) => (
+        <button
+          key={name}
+          type="button"
+          aria-pressed={size === name}
+          aria-label={t(`app.${name}`)}
+          title={t(`app.${name}`)}
+          className={size === name ? "m-on" : undefined}
+          onClick={() => onSize(name)}
+        >
+          <Icon name={sizeIcons[name]} />
+        </button>
+      ))}
+    </fieldset>
+  );
+}
 
-/** The app in a frame whose width one may drag or pick from presets. */
+/** The app, in all the room there is or as on another screen, or full screen. */
 export function AppFrame({
   view,
   onProblem,
@@ -26,71 +56,65 @@ export function AppFrame({
 }) {
   const { t } = useTranslation("artifacts");
   const desktop = useDesktop();
-  const [width, setWidth] = useState(() => (desktop ? 760 : 350));
-  const start = (event: PointerEvent<HTMLElement>) => {
-    const handle = event.currentTarget;
-    const from = event.clientX;
-    const base = width;
-    handle.setPointerCapture(event.pointerId);
-    const move = (moved: globalThis.PointerEvent) =>
-      setWidth(clamp(base + (moved.clientX - from)));
-    const stop = () => {
-      handle.removeEventListener("pointermove", move);
-      handle.removeEventListener("pointerup", stop);
-      handle.removeEventListener("pointercancel", stop);
-    };
-    handle.addEventListener("pointermove", move);
-    handle.addEventListener("pointerup", stop);
-    handle.addEventListener("pointercancel", stop);
-  };
-  const onKey = (event: KeyboardEvent<HTMLElement>) => {
-    const step = event.shiftKey ? 60 : 20;
-    if (event.key === "ArrowLeft") setWidth((now) => clamp(now - step));
-    else if (event.key === "ArrowRight") setWidth((now) => clamp(now + step));
-    else return;
-    event.preventDefault();
-  };
+  const [size, setSize] = useState<AppSize>("fit");
+  const stage = useRef<HTMLDivElement>(null);
+  const app = useRef<HTMLDivElement>(null);
+  const { full, enter, leave } = useAppFullscreen(app);
+  const frame = frameFor(size, useSize(stage));
+  const box: CSSProperties = full
+    ? {}
+    : { width: frame.w * frame.scale, height: frame.h * frame.scale };
+  const inside: CSSProperties =
+    full || frame.scale === 1
+      ? {}
+      : {
+          width: frame.w,
+          height: frame.h,
+          transform: `scale(${frame.scale})`,
+        };
   return (
-    <div className="m-gst">
-      <div className="m-gfr m-appframe" style={{ width: `${width}px` }}>
-        <div className="m-apc">
-          <ArtifactFrame
-            key={view.contentUrl}
-            src={view.contentUrl}
-            slug={view.artifact.slug}
-            title={view.artifact.title}
-            signedIn
-            onProblem={onProblem}
-          />
-        </div>
-        <div
-          className="m-grp"
-          role="slider"
-          tabIndex={0}
-          aria-label={t("app.width")}
-          aria-valuemin={narrowest}
-          aria-valuemax={widest}
-          aria-valuenow={width}
-          onPointerDown={start}
-          onKeyDown={onKey}
-        />
-      </div>
-      <span className="m-appfoot">
-        <span className="m-gwl">{t("app.widthValue", { width })}</span>
-        <fieldset className="m-set0 m-sgm" aria-label={t("app.size")}>
-          {presets.map((preset) => (
+    <>
+      <InHeader
+        alone={() => null}
+        end={
+          <button
+            type="button"
+            className="m-ig"
+            aria-label={t("app.full")}
+            title={t("app.full")}
+            onClick={() => void enter()}
+          >
+            <Icon name="full" />
+          </button>
+        }
+      >
+        {desktop ? <Sizes size={size} onSize={setSize} /> : null}
+      </InHeader>
+      <div ref={stage} className="m-appstage">
+        <div ref={app} className={cn("m-appbox", full && "m-full")} style={box}>
+          <div className="m-appin" style={inside}>
+            <ArtifactFrame
+              key={view.contentUrl}
+              src={view.contentUrl}
+              slug={view.artifact.slug}
+              title={view.artifact.title}
+              signedIn
+              onProblem={onProblem}
+            />
+          </div>
+          {full ? (
             <button
-              key={preset.key}
               type="button"
-              aria-pressed={width === preset.width}
-              className={width === preset.width ? "m-on" : undefined}
-              onClick={() => setWidth(preset.width)}
+              className="m-appleave"
+              aria-label={t("app.leaveFull")}
+              title={t("app.leaveFull")}
+              onClick={leave}
             >
-              {t(`app.${preset.key}`)}
+              <Icon name="x" />
             </button>
-          ))}
-        </fieldset>
-      </span>
-    </div>
+          ) : null}
+        </div>
+      </div>
+    </>
   );
 }

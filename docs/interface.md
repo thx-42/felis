@@ -78,6 +78,12 @@ et reconnaît felis sans voir le logo.
 - Texte courant 16 px au téléphone et 14 px au moins ailleurs ; 12 px seulement pour une mention.
 - Rien ne dépasse à 320 px de large. Un tableau devient une liste. Seuls un tableau de colonnes, une
   frise ou du code peuvent défiler de côté, dans leur propre zone.
+- **Sur ordinateur, l'en-tête d'un outil tient sur une ligne** : titre, vues, action. Pas de
+  sous-titre. Les vues font 32 px de haut au plus. Un sous-ensemble s'écrit « Tâches / Maison »,
+  et son nom ouvre la liste des autres, « Nouveau » en bas.
+- Des lignes à choisir dans un cadre en épousent les bords.
+- Une fiche s'attache au corps de la page, pas à l'endroit qui l'ouvre, pour ne pas en hériter le
+  style.
 
 ## 5. Les briques
 
@@ -101,6 +107,9 @@ On prend une brique existante avant d'en dessiner une. Une nouvelle va dans `app
   « Automatismes », pas « Workflows ». Le vocabulaire technique reste dans Code et Devtools.
 - Un bouton dit ce qui va se passer : « Envoyer à Paul », jamais « Valider » ou « OK ».
 - Une erreur dit ce qui s'est passé et quoi faire.
+- **On parle à l'agent là où on est.** Une demande faite sur un écran s'y répond, à côté de ce
+  qu'elle change ; elle n'envoie jamais dans une autre conversation. Le changement proposé se voit en
+  place avant d'être adopté.
 - Un écran vide propose la première action, avec un exemple.
 - Pas de texte qui explique l'interface : si un écran a besoin d'un mode d'emploi, on le refait.
 - Toujours dans les catalogues de traduction (`docs/i18n.md`) ; prévoir 30 % de place en plus.

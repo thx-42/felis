@@ -463,7 +463,7 @@
     "title": "会话",
     "nameNeeded": "请提供名称：/rename 后面加上新名称。",
     "new": "新对话",
-    "search": "一个词、名字、一句话…",
+    "search": "搜索对话",
     "summarize": "压缩",
     "summarizing": "正在压缩…",
     "summaryProgress": "新文本：{{current}} / {{minimum}} 个字符",
@@ -484,14 +484,11 @@
     "current": "当前",
     "more": "对话操作",
     "origin": "来自 {{network}} · {{name}}",
-    "from": "来源",
-    "here": "在 Felis 中",
     "with": "与 {{name}}",
     "allTitle": "所有对话",
     "allText": "这里以及来自你的通讯应用",
     "everyone": "查看所有代理的对话",
     "unread": "未读",
-    "allOf": "全部",
     "startedOn": "此对话始于该应用，你可以在这里继续。"
   },
   "agentCard": {

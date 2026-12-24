@@ -37,8 +37,7 @@ function Glyph({ path, size = 18 }: { path: string; size?: number }) {
 const icons = {
   more: "M6 12a1 1 0 1 0 .01 0M12 12a1 1 0 1 0 .01 0M18 12a1 1 0 1 0 .01 0",
   sideLeft: "M4 5h16v14H4zM9.5 5v14",
-  maximize: "M14 4h6v6M20 4l-7 7M10 20H4v-6M4 20l7-7",
-  restore: "M4 14h6v6M10 14l-7 7M20 10h-6V4M14 10l7-7",
+  history: "M4 12a8 8 0 1 0 2.6-5.9L4 8.500M4 4v4.500h4.500M12 8v4.500l3 1.800",
   back: "M15 5l-7 7 7 7",
   x: "M6 6l12 12M18 6L6 18",
 } as const;
@@ -137,6 +136,8 @@ export function Header(props: {
   /** Beside the conversation's toggle, before « Share »: a design's panel toggle. */
   onSlotEnd: (slot: HTMLElement | null) => void;
   chat?: ChatToggle | undefined;
+  /** The strip of versions, once there are several. */
+  versions: { shown: boolean; onToggle: () => void } | undefined;
 }) {
   const { t } = useTranslation("artifacts");
   const desktop = useDesktop();
@@ -169,6 +170,20 @@ export function Header(props: {
             <Glyph path={icons.sideLeft} />
           </button>
         ) : null}
+        {props.versions ? (
+          <button
+            type="button"
+            className={cn("m-ig", props.versions.shown && "m-on")}
+            aria-pressed={props.versions.shown}
+            aria-label={t(
+              props.versions.shown ? "versions.hide" : "versions.show",
+            )}
+            title={t(props.versions.shown ? "versions.hide" : "versions.show")}
+            onClick={props.versions.onToggle}
+          >
+            <Glyph path={icons.history} />
+          </button>
+        ) : null}
         <div ref={props.onSlotEnd} className="m-mkend" />
         <button type="button" className="m-bt m-go" onClick={props.onShare}>
           {t("panel.share")}
@@ -178,21 +193,19 @@ export function Header(props: {
             {downloadError}
           </span>
         ) : null}
-        {props.onClose === undefined ? null : (
-          <button
-            type="button"
-            className="m-ig max-md:hidden"
-            aria-label={props.full ? t("window.leaveFull") : t("window.full")}
-            title={props.full ? t("window.leaveFull") : t("window.full")}
-            onClick={props.onFull}
-          >
-            <Glyph path={props.full ? icons.restore : icons.maximize} />
-          </button>
-        )}
         <ButtonMenu
           label={t("panel.more")}
           className="m-ig"
           entries={[
+            // A window over the app; the page where one makes it has no edges.
+            ...(props.onClose && desktop
+              ? [
+                  {
+                    label: t(props.full ? "window.leaveFull" : "window.full"),
+                    onSelect: props.onFull,
+                  },
+                ]
+              : []),
             {
               label: t("panel.rename"),
               onSelect: () => props.onDialog("rename"),

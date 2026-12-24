@@ -3,6 +3,7 @@ import { useState } from "react";
 import { useTranslation } from "react-i18next";
 import { useSidebar } from "../app-views/queries.ts";
 import { CardError, CardPan } from "../chat/card-pan.tsx";
+import { useOnStage } from "./proposal-stage.tsx";
 import { useDecideProposal, useProposal } from "./queries.ts";
 import { WorkflowPreview } from "./workflow-preview.tsx";
 
@@ -20,6 +21,8 @@ export function WorkflowCardView({
   const [previewing, setPreviewing] = useState(false);
   const members = useSidebar(workspaceId).data?.members;
   const data = proposal.data;
+  // Beside its automation, the change shows and is decided on there.
+  const onStage = useOnStage(data);
   if (!data) {
     return <CardError error={proposal.error} />;
   }
@@ -36,7 +39,7 @@ export function WorkflowCardView({
         {t("workflowCard.steps", { count: data.graph.nodes.length })}
       </p>
       <CardError error={decide.error} />
-      {pending ? (
+      {pending && onStage ? null : pending ? (
         <div className="m-two">
           <button
             type="button"

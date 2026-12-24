@@ -4,7 +4,7 @@ import { useTranslation } from "react-i18next";
 import { useAgents } from "../agents/queries.ts";
 import { CallSheet } from "../call/call-sheet.tsx";
 import { useDms } from "../dms/queries.ts";
-import { SessionBar } from "../sessions/session-bar.tsx";
+import { SessionName, SessionTools } from "../sessions/session-tools.tsx";
 import { Face } from "../shell/faces.tsx";
 import { roomOf } from "./present.ts";
 import { useSidebar } from "./queries.ts";
@@ -49,7 +49,7 @@ export function useHeading({ room, dmAgent }: Found, present: SidebarMember[]) {
   };
 }
 
-/** The top of the conversation: who it is with, then its sessions. */
+/** The top of the conversation: who it is with, which session, and the others. */
 export function Top({
   workspaceId,
   threadId,
@@ -82,8 +82,8 @@ export function Top({
     ) : dmAgent ? (
       <Face who={dmAgent} size={size} />
     ) : null;
-  const unread = new Map(
-    (dm?.threads ?? room?.threads ?? []).map((one) => [one.id, one.unread]),
+  const waiting = (dm?.threads ?? room?.threads ?? []).some(
+    (one) => one.id !== threadId && one.unread > 0,
   );
   return (
     <>
@@ -94,7 +94,20 @@ export function Top({
         face={face(54)}
         onCall={onCall}
         name={name}
-        subtitle={subtitle}
+        subtitle={
+          <SessionName
+            current={sessions.find((entry) => entry.threadId === threadId)}
+            otherwise={subtitle}
+          />
+        }
+        sessions={
+          channelId === undefined || temporary ? null : (
+            <SessionTools
+              {...{ workspaceId, threadId, channelId, name, writes }}
+              waiting={waiting}
+            />
+          )
+        }
         info={(onClose) =>
           room ? (
             <RoomInfo
@@ -115,13 +128,6 @@ export function Top({
           onClose={() => setCalling(false)}
         />
       ) : null}
-      {channelId === undefined || temporary ? null : (
-        <SessionBar
-          {...{ workspaceId, threadId, channelId, name, title }}
-          {...{ sessions, unread }}
-          writes={writes}
-        />
-      )}
     </>
   );
 }

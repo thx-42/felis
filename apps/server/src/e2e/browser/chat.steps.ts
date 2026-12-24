@@ -127,7 +127,7 @@ export async function keepsThreadsApart(world: World): Promise<void> {
 
   await firstSession(page);
   await write(page, "/new Courses de <samedi>");
-  await button(page, "Courses de <samedi>").waitFor();
+  await page.getByText("Courses de <samedi>").first().waitFor();
 
   await firstSession(page);
   await leavesNothingBehind(world);

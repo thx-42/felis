@@ -109,18 +109,10 @@
     "private": "private message",
     "search": "Search creations",
     "noMatch": "No artifact matches.",
-    "subtitle": "Apps and designs",
-    "closeSearch": "Close search",
-    "empty": "No creations yet. Describe in one sentence what you want to make.",
-    "templates": "Templates",
     "templatesTitle": "Start from a template",
-    "templatesApps": "Apps",
-    "templatesDesigns": "Designs",
     "documents": "Documents",
     "noDocuments": "No documents yet. Ask for one just above.",
-    "templatesBlank": "Blank",
     "versions": "Previous versions",
-    "versionsHint": "Every creation keeps its own",
     "models": {
       "poster": {
         "title": "Poster",
@@ -146,7 +138,10 @@
         "title": "Document",
         "hint": "A4, to send"
       }
-    }
+    },
+    "recent": "Recent",
+    "seeAll": "See all",
+    "collapse": "Show less"
   },
   "public": {
     "signIn": "This artifact is for the members of its workspace.",
@@ -376,15 +371,19 @@
     "current": "Current",
     "loading": "Loading versions…",
     "unavailable": "Versions unavailable.",
-    "empty": "No creations yet."
+    "empty": "No creations yet.",
+    "show": "Show the versions",
+    "hide": "Hide the versions"
   },
   "app": {
     "width": "App width",
     "size": "App size",
     "phone": "Phone",
-    "panel": "Panel",
     "desktop": "Computer",
-    "widthValue": "{{width}} px"
+    "fit": "Fit the space",
+    "tablet": "Tablet",
+    "full": "Full screen",
+    "leaveFull": "Leave full screen"
   },
   "data": {
     "title": "Data kept by the creation",
@@ -398,5 +397,21 @@
       "shared": "Shared",
       "me": "Me"
     }
+  },
+  "code": {
+    "files": "Files",
+    "new": "new",
+    "gone": "deleted",
+    "since": "Since version {{version}}",
+    "first": "First version",
+    "added": "{{count}} lines added",
+    "removed": "{{count}} lines removed",
+    "changes": "Show the changes",
+    "save": "Save",
+    "saving": "Saving…",
+    "cancel": "Cancel",
+    "unsaved": "Changed, not saved yet",
+    "readOnly": "Read only",
+    "editor": "Code of {{path}}"
   }
 }

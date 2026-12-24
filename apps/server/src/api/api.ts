@@ -252,7 +252,7 @@ export function apiRoutes(
       muteRoutes(db, (id) => runs.signals.notify(id)),
     )
     .route("/", uiActionRoutes(db, runs))
-    .route("/", workflowRoutes(db, deps.workflows))
+    .route("/", workflowRoutes(db, deps.workflows, runs))
     .route("/", agentTalkRoutes(db))
     .route("/", peopleRoutes(deps))
     .route("/", taskRoutes(deps))

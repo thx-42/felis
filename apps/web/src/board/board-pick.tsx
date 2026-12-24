@@ -1,13 +1,13 @@
 import type { Board, BoardSummary } from "@felis/shared";
 import { useState } from "react";
 import { useTranslation } from "react-i18next";
+import { ButtonMenu } from "../app-views/menu.tsx";
 import { Icon } from "../kit/icon.tsx";
-import { cn } from "../lib/cn.ts";
 import { BoardNameDialog } from "./board-dialogs.tsx";
 import { BoardSettings } from "./board-settings.tsx";
 
-/** The boards of a space, a « + », and what sets the one shown (D-133). */
-export function BoardChips({
+/** The board shown, by its name: a press opens the others, its settings, and a new one (D-133). */
+export function BoardPick({
   workspaceId,
   boards,
   board,
@@ -23,32 +23,31 @@ export function BoardChips({
   const close = () => setOpen(undefined);
   return (
     <>
-      <fieldset
-        className="m-chips m-0 min-w-0 border-0"
-        aria-label={t("board.boards.label")}
+      <ButtonMenu
+        label={`${t("board.boards.label")} : ${board.name}`}
+        className="m-crumb"
+        entries={[
+          ...boards.map(({ id, name }) => ({
+            id,
+            label: name,
+            current: id === board.id,
+            onSelect: () => onSelect(id),
+          })),
+          { separator: "actions" },
+          {
+            label: t("board.boards.settings"),
+            onSelect: () => setOpen("settings"),
+          },
+          {
+            label: t("board.boards.new"),
+            mark: <Icon name="plus" className="size-4" />,
+            onSelect: () => setOpen("new"),
+          },
+        ]}
       >
-        {boards.map(({ id, name }) => (
-          <button
-            key={id}
-            type="button"
-            aria-pressed={id === board.id}
-            className={cn(id === board.id && "m-on")}
-            onClick={() => onSelect(id)}
-          >
-            {name}
-          </button>
-        ))}
-        <button
-          type="button"
-          aria-label={t("board.boards.new")}
-          onClick={() => setOpen("new")}
-        >
-          <Icon name="plus" />
-        </button>
-        <button type="button" onClick={() => setOpen("settings")}>
-          {t("board.boards.settings")}
-        </button>
-      </fieldset>
+        {board.name}
+        <Icon name="down" />
+      </ButtonMenu>
       {open === "new" ? (
         <BoardNameDialog
           workspaceId={workspaceId}

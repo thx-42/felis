@@ -467,7 +467,7 @@
     "title": "Sesiones",
     "nameNeeded": "Indica un nombre: /rename seguido del nuevo nombre.",
     "new": "Nueva conversación",
-    "search": "Una palabra, un nombre, una frase…",
+    "search": "Buscar en las conversaciones",
     "summarize": "Compactar",
     "summarizing": "Compactando…",
     "summaryProgress": "Texto nuevo: {{current}} / {{minimum}} caracteres",
@@ -488,14 +488,11 @@
     "current": "abierta",
     "more": "Acciones de la conversación",
     "origin": "Desde {{network}} · {{name}}",
-    "from": "Procedencia",
-    "here": "En Felis",
     "with": "Con {{name}}",
     "allTitle": "Todas las conversaciones",
     "allText": "Aquí y desde tus mensajerías",
     "everyone": "Ver las de todos los agentes",
     "unread": "Sin leer",
-    "allOf": "Todas",
     "startedOn": "La conversación empezó allí. Puedes seguir aquí."
   },
   "agentCard": {

@@ -8,7 +8,13 @@ import { eraseMaking } from "../chat/erase-making.ts";
 import { threadWriter } from "../chat/threads.ts";
 import { artifact } from "../db/artifact-schema.ts";
 import type { Database } from "../db/database.ts";
-import { channel, member, message, thread } from "../db/schema.ts";
+import {
+  channel,
+  member,
+  message,
+  thread,
+  workflowChat,
+} from "../db/schema.ts";
 import type { RunService } from "../runs/service.ts";
 import { workingIn } from "../runs/working.ts";
 import { memberOf } from "./access.ts";
@@ -65,6 +71,13 @@ export function listMakingThreads(
         eq(channel.workspaceId, workspaceId),
         eq(member.userId, userId),
         used,
+        // An automation is talked over on its own page (D-415).
+        notExists(
+          db
+            .select()
+            .from(workflowChat)
+            .where(eq(workflowChat.threadId, thread.id)),
+        ),
         notExists(
           db
             .select()

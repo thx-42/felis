@@ -463,7 +463,7 @@
     "title": "Sessions",
     "nameNeeded": "Give a name: /rename followed by the new name.",
     "new": "New conversation",
-    "search": "A word, a name, a sentence…",
+    "search": "Search the conversations",
     "summarize": "Compact",
     "summarizing": "Compacting…",
     "summaryProgress": "New text: {{current}} / {{minimum}} characters",
@@ -484,14 +484,11 @@
     "current": "open",
     "more": "Conversation actions",
     "origin": "From {{network}} · {{name}}",
-    "from": "Where from",
-    "here": "In Felis",
     "with": "With {{name}}",
     "allTitle": "All the conversations",
     "allText": "Here, and from your messaging apps",
     "everyone": "See those of all the agents",
     "unread": "Unread",
-    "allOf": "All",
     "startedOn": "This conversation started there. You can go on here."
   },
   "agentCard": {

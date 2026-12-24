@@ -118,7 +118,8 @@
     "none": "Personne avec ce nom.",
     "new": "Nouvel agent",
     "manage": "Gérer mes agents",
-    "see_many": "Voir les {{count}} agents"
+    "see_many": "Voir les {{count}} agents",
+    "add": "Ajouter"
   },
   "messages": {
     "search": "Rechercher un agent, un salon…"

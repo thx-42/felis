@@ -158,91 +158,6 @@
     margin: 12px 10px 10px;
     flex: none;
   }
-  /* Conversations d'un agent */
-  .m-ssb {
-    display: flex;
-    align-items: center;
-    gap: 8px;
-    padding: 2px 12px 8px;
-    flex: none;
-    position: relative;
-    z-index: 2;
-  }
-  .m-d .m-ssb {
-    padding: 0 20px 10px;
-    border-bottom: 1px solid var(--line);
-  }
-  .m-ssl {
-    display: flex;
-    gap: 6px;
-    overflow-x: auto;
-    scrollbar-width: none;
-    flex: 1;
-    min-width: 0;
-  }
-  .m-ssn {
-    width: 36px;
-    height: 36px;
-    flex: none;
-    display: grid;
-    place-items: center;
-    border-radius: 10px;
-    color: var(--accent);
-    background: var(--accent-soft);
-  }
-  .m-p .m-ssn {
-    width: 44px;
-    height: 44px;
-  }
-  .m-ssn svg.m-i {
-    width: 18px;
-    height: 18px;
-  }
-  .m-ssc {
-    display: flex;
-    align-items: center;
-    gap: 7px;
-    min-height: 36px;
-    max-width: 210px;
-    padding: 0 11px;
-    border-radius: 10px;
-    border: 1px solid var(--line);
-    background: var(--card);
-    font-size: 14px;
-    color: var(--ink-2);
-    flex: none;
-  }
-  .m-p .m-ssc {
-    min-height: 44px;
-    max-width: 178px;
-  }
-  .m-ssc span:not(.m-dot) {
-    overflow: hidden;
-    text-overflow: ellipsis;
-    white-space: nowrap;
-  }
-  .m-ssc.m-on {
-    color: var(--ink);
-    font-weight: 500;
-    background: var(--hover);
-    border-color: var(--line-2);
-  }
-  .m-ssc:hover {
-    color: var(--ink);
-  }
-  .m-ssc i {
-    display: flex;
-    color: light-dark(oklch(0.5 0.14 var(--h)), oklch(0.78 0.13 var(--h)));
-  }
-  .m-ssc i svg.m-i,
-  .m-orn svg.m-i {
-    width: 14px;
-    height: 14px;
-  }
-  .m-ssc .m-dot {
-    flex: none;
-    position: static;
-  }
   .m-ssa {
     flex: none;
     min-height: 36px;
@@ -254,18 +169,6 @@
   }
   .m-p .m-ssa {
     min-height: 44px;
-  }
-  .m-ssa b {
-    font: 500 12px var(--font-code);
-  }
-  .m-orn {
-    display: inline-flex;
-    align-items: center;
-    gap: 4px;
-    font-weight: 500;
-    color: light-dark(oklch(0.48 0.13 var(--h)), oklch(0.8 0.12 var(--h)));
-    white-space: nowrap;
-    vertical-align: bottom;
   }
   .m-ssf {
     display: flex;
@@ -285,8 +188,7 @@
     align-items: center;
     gap: 4px;
   }
-  .m-srw + .m-srw,
-  .m-sac + .m-srw {
+  .m-srw + .m-srw {
     border-top: 1px solid var(--line);
   }
   .m-srw .m-row {
@@ -309,40 +211,6 @@
   .m-srw .m-ig {
     min-width: 36px;
   }
-  .m-sac {
-    flex-wrap: wrap;
-    gap: 8px;
-    padding: 4px 0 12px;
-  }
-  .m-sfl {
-    display: flex;
-    gap: 6px;
-    margin: 12px 0 4px;
-    overflow-x: auto;
-    scrollbar-width: none;
-  }
-  .m-sfl :is(button, a) {
-    min-height: 36px;
-    padding: 0 12px;
-    border-radius: 9px;
-    border: 1px solid var(--line);
-    font-size: 14px;
-    white-space: nowrap;
-    color: var(--ink-2);
-    flex: none;
-  }
-  .m-p .m-sfl :is(button, a) {
-    min-height: 44px;
-  }
-  .m-sfl .m-on {
-    background: var(--accent-soft);
-    color: var(--accent);
-    border-color: transparent;
-  }
-  .m-snw {
-    color: var(--accent);
-    margin-top: 8px;
-  }
   .m-sjn {
     border: 1px solid var(--line);
     border-radius: 14px;
@@ -359,9 +227,6 @@
     background: none;
     margin: 2px 0;
     min-height: 44px;
-  }
-  .m-d .m-sheet:has(.m-srw) {
-    width: 560px;
   }
   .m-side .m-sjn p {
     display: none;

@@ -118,7 +118,8 @@
     "none": "Nadie con ese nombre.",
     "new": "Nuevo agente",
     "manage": "Gestionar mis agentes",
-    "see_many": "Ver los {{count}} agentes"
+    "see_many": "Ver los {{count}} agentes",
+    "add": "Añadir"
   },
   "messages": {
     "search": "Buscar un agente, una sala…"

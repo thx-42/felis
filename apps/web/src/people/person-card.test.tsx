@@ -152,7 +152,8 @@ async function show(
   await act(async () => {
     instance.render(<RouterProvider router={router} />);
   });
-  return root;
+  // A sheet hangs from the page itself, not from where it was opened.
+  return document.body;
 }
 
 async function waitFor(check: () => boolean): Promise<void> {

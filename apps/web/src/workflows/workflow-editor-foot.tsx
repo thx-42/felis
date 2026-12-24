@@ -1,8 +1,10 @@
 import type { WorkflowGraph, WorkflowNode } from "@felis/shared";
+import { stillHere } from "../app-views/present.ts";
 import { ChangeAsk } from "./change-ask.tsx";
 import { updateNode } from "./graph-edit.ts";
 import { primaryAgentHandle } from "./phrase-text.ts";
 import { TimeRail } from "./time-rail.tsx";
+import type { WorkflowTalk } from "./use-workflow-talk.ts";
 import type { Editor, Look } from "./workflow-editor-model.ts";
 
 function scheduleOf(graph: WorkflowGraph | undefined) {
@@ -13,21 +15,24 @@ function scheduleOf(graph: WorkflowGraph | undefined) {
 }
 
 export function EditorFoot({
-  id,
   editor,
   look,
+  talk,
 }: {
-  id: string;
   editor: Editor;
   look: Look;
+  talk: WorkflowTalk;
 }) {
   const { detail, draft } = editor;
   const graph = draft.graph;
   const schedule = scheduleOf(graph);
   const handle = graph === undefined ? undefined : primaryAgentHandle(graph);
-  const askMember = look.members.find(
-    (member) => member.kind === "agent" && member.handle === handle,
-  );
+  // The main agent when it has a seat here, else the one that works in it.
+  const agents = stillHere(look.members).filter(({ kind }) => kind === "agent");
+  const recipient =
+    agents.find(({ agentId }) => agentId === talk.mainId) ??
+    agents.find((member) => member.handle === handle) ??
+    agents[0];
   return (
     <>
       <TimeRail
@@ -47,11 +52,8 @@ export function EditorFoot({
               }
         }
       />
-      {detail.data === undefined ? null : (
-        <ChangeAsk
-          workflow={{ id, name: detail.data.name }}
-          agentId={askMember?.agentId}
-        />
+      {detail.data === undefined || talk.open ? null : (
+        <ChangeAsk talk={talk} recipient={recipient} />
       )}
     </>
   );

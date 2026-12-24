@@ -7,7 +7,7 @@ import {
   text,
 } from "drizzle-orm/sqlite-core";
 // Only read inside references(): the cycle with schema.ts is harmless.
-import { member, workspace } from "./schema.ts";
+import { member, thread, workspace } from "./schema.ts";
 
 const at = (name: string) => integer(name, { mode: "timestamp_ms" });
 
@@ -52,6 +52,27 @@ export const workflowProposal = sqliteTable("workflow_proposal", {
   createdAt: at("created_at").notNull(),
   decidedAt: at("decided_at"),
 });
+
+/**
+ * Where a member talks an automation over with an agent, on its own page
+ * (D-415): one conversation each, private like their chat with that agent.
+ */
+export const workflowChat = sqliteTable(
+  "workflow_chat",
+  {
+    workflowId: text("workflow_id")
+      .notNull()
+      .references(() => workflow.id, { onDelete: "cascade" }),
+    memberId: text("member_id")
+      .notNull()
+      .references(() => member.id, { onDelete: "cascade" }),
+    threadId: text("thread_id")
+      .notNull()
+      .unique()
+      .references(() => thread.id, { onDelete: "cascade" }),
+  },
+  (t) => [primaryKey({ columns: [t.workflowId, t.memberId] })],
+);
 
 /** One execution of a workflow. */
 export const workflowRun = sqliteTable(

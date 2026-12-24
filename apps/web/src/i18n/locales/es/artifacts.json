@@ -109,18 +109,10 @@
     "private": "mensaje privado",
     "search": "Buscar una creación",
     "noMatch": "Ningún artefacto coincide.",
-    "subtitle": "Apps y diseños",
-    "closeSearch": "Cerrar búsqueda",
-    "empty": "Aún no hay creaciones. Describe en una frase qué quieres crear.",
-    "templates": "Plantillas",
     "templatesTitle": "Partir de una plantilla",
-    "templatesApps": "Apps",
-    "templatesDesigns": "Diseños",
     "documents": "Documentos",
     "noDocuments": "Aún no hay documentos. Pide uno justo arriba.",
-    "templatesBlank": "En blanco",
     "versions": "Versiones anteriores",
-    "versionsHint": "Cada creación guarda las suyas",
     "models": {
       "poster": {
         "title": "Cartel",
@@ -146,7 +138,10 @@
         "title": "Documento",
         "hint": "A4, para enviar"
       }
-    }
+    },
+    "recent": "Recientes",
+    "seeAll": "Ver todo",
+    "collapse": "Ver menos"
   },
   "public": {
     "signIn": "Este artefacto es para los miembros de su espacio de trabajo.",
@@ -378,15 +373,19 @@
     "current": "Actual",
     "loading": "Cargando versiones…",
     "unavailable": "Versiones no disponibles.",
-    "empty": "Aún no hay creaciones."
+    "empty": "Aún no hay creaciones.",
+    "show": "Mostrar las versiones",
+    "hide": "Ocultar las versiones"
   },
   "app": {
     "width": "Ancho de la aplicación",
     "size": "Tamaño de la aplicación",
     "phone": "Teléfono",
-    "panel": "Panel",
     "desktop": "Ordenador",
-    "widthValue": "{{width}} px"
+    "fit": "Ajustado al espacio",
+    "tablet": "Tableta",
+    "full": "Pantalla completa",
+    "leaveFull": "Salir de pantalla completa"
   },
   "data": {
     "title": "Datos guardados por la creación",
@@ -400,5 +399,21 @@
       "shared": "Compartidos",
       "me": "Míos"
     }
+  },
+  "code": {
+    "files": "Archivos",
+    "new": "nuevo",
+    "gone": "eliminado",
+    "since": "Desde la versión {{version}}",
+    "first": "Primera versión",
+    "added": "{{count}} líneas añadidas",
+    "removed": "{{count}} líneas eliminadas",
+    "changes": "Ver los cambios",
+    "save": "Guardar",
+    "saving": "Guardando…",
+    "cancel": "Cancelar",
+    "unsaved": "Modificado, aún sin guardar",
+    "readOnly": "Solo lectura",
+    "editor": "Código de {{path}}"
   }
 }

@@ -109,6 +109,7 @@ function HourRail({ schedule }: { schedule: RailSchedule }) {
   const described = describeCron(schedule.cron);
   const timed =
     described.kind === "daily" ||
+    described.kind === "weekdays" ||
     described.kind === "weekly" ||
     described.kind === "monthly";
   if (!timed) return null;

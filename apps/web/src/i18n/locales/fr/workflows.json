@@ -300,7 +300,12 @@
   "ask": {
     "label": "Dis ce qui doit changer…",
     "send": "Envoyer",
-    "message": "Au sujet de l’automatisme « {{name}} » ({{id}}) : {{request}}"
+    "open": "Rouvrir la conversation",
+    "close": "Fermer la conversation",
+    "conversation": "Conversation sur cet automatisme",
+    "proposal": "Voici ce que ça donnerait. Rien n’est encore changé.",
+    "decline": "Refuser",
+    "accept": "Adopter"
   },
   "phrase": {
     "or": "ou",
@@ -341,6 +346,7 @@
   "schedule": {
     "phrase": {
       "daily": "<when>Chaque jour</when> à <time>{{time}}</time>",
+      "weekdays": "<when>En semaine</when> à <time>{{time}}</time>",
       "weekly": "<when>Chaque {{day}}</when> à <time>{{time}}</time>",
       "monthly": "<when>Chaque mois</when> le <day>{{day}}</day> à <time>{{time}}</time>",
       "hourly": "<when>Toutes les heures</when> à la minute <minute>{{minute}}</minute>",
@@ -350,6 +356,7 @@
     },
     "headline": {
       "daily": "Chaque jour à {{time}}",
+      "weekdays": "En semaine à {{time}}",
       "weekly": "Chaque {{day}} à {{time}}",
       "monthly": "Chaque mois le {{day}} à {{time}}",
       "hourly": "Toutes les heures à la minute {{minute}}",
@@ -366,6 +373,7 @@
     },
     "choice": {
       "daily": "Chaque jour",
+      "weekdays": "En semaine",
       "weekly": "Chaque {{day}}",
       "monthly": "Chaque mois",
       "hourly": "Toutes les heures",

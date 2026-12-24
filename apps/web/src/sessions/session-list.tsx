@@ -35,8 +35,8 @@ export function ByAge({
     if (found.length === 0) return null;
     return (
       <section key={age}>
-        <h3 className="m-sub">{t(`sessions.age.${age}`)}</h3>
-        <div className="m-box">{found.map(row)}</div>
+        <h3 className="m-ssage">{t(`sessions.age.${age}`)}</h3>
+        {found.map(row)}
       </section>
     );
   });

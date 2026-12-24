@@ -69,17 +69,19 @@ export async function addsABoard(world: World): Promise<void> {
   const { page } = world;
   await page.getByRole("link", { name: "Tâches", exact: true }).click();
   await page.getByRole("tab", { name: "À faire", exact: true }).click();
-  const boards = page.getByRole("group", { name: "Tableaux" });
-  await button(boards, "Nouveau tableau").click();
+  const boards = page.getByRole("button", { name: /^Tableaux : / });
+  await boards.click();
+  await page.getByRole("menuitem", { name: "Nouveau tableau" }).click();
   const dialog = page.getByRole("dialog", { name: "Nouveau tableau" });
   await dialog.getByLabel("Nom du tableau").fill("Voyage");
   await button(dialog, "Créer le tableau").click();
-  await boards.getByRole("button", { name: "Voyage", pressed: true }).waitFor();
+  await button(page, "Tableaux : Voyage").waitFor();
   await button(page, "Ouvrir la carte « Préparer le TDAC »").waitFor({
     state: "detached",
   });
   await shot(page, "57-task-boards");
-  await button(boards, "Général").click();
+  await boards.click();
+  await page.getByRole("menuitem", { name: "Général" }).click();
   await button(page, "Ouvrir la carte « Préparer le TDAC »").waitFor();
 }
 

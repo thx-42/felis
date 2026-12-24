@@ -109,18 +109,10 @@
     "private": "private Nachricht",
     "search": "Kreationen suchen",
     "noMatch": "Kein passendes Artefakt.",
-    "subtitle": "Apps und Designs",
-    "closeSearch": "Suche schließen",
-    "empty": "Noch nichts erstellt. Beschreibe in einem Satz, was du machen willst.",
-    "templates": "Vorlagen",
     "templatesTitle": "Mit einer Vorlage beginnen",
-    "templatesApps": "Apps",
-    "templatesDesigns": "Designs",
     "documents": "Dokumente",
     "noDocuments": "Noch keine Dokumente. Bitte oben eines anfragen.",
-    "templatesBlank": "Leer",
     "versions": "Frühere Versionen",
-    "versionsHint": "Jede Kreation behält ihre eigenen",
     "models": {
       "poster": {
         "title": "Plakat",
@@ -146,7 +138,10 @@
         "title": "Dokument",
         "hint": "A4, zum Senden"
       }
-    }
+    },
+    "recent": "Zuletzt",
+    "seeAll": "Alle ansehen",
+    "collapse": "Weniger"
   },
   "public": {
     "signIn": "Dieses Artefakt ist für die Mitglieder seines Workspace.",
@@ -376,15 +371,19 @@
     "current": "Aktuell",
     "loading": "Versionen werden geladen…",
     "unavailable": "Versionen nicht verfügbar.",
-    "empty": "Noch keine Kreationen."
+    "empty": "Noch keine Kreationen.",
+    "show": "Versionen einblenden",
+    "hide": "Versionen ausblenden"
   },
   "app": {
     "width": "App-Breite",
     "size": "App-Größe",
     "phone": "Telefon",
-    "panel": "Bereich",
     "desktop": "Computer",
-    "widthValue": "{{width}} px"
+    "fit": "An den Platz angepasst",
+    "tablet": "Tablet",
+    "full": "Vollbild",
+    "leaveFull": "Vollbild verlassen"
   },
   "data": {
     "title": "Von der Kreation gespeicherte Daten",
@@ -398,5 +397,21 @@
       "shared": "Geteilt",
       "me": "Ich"
     }
+  },
+  "code": {
+    "files": "Dateien",
+    "new": "neu",
+    "gone": "gelöscht",
+    "since": "Seit Version {{version}}",
+    "first": "Erste Version",
+    "added": "{{count}} Zeilen hinzugefügt",
+    "removed": "{{count}} Zeilen entfernt",
+    "changes": "Änderungen anzeigen",
+    "save": "Speichern",
+    "saving": "Wird gespeichert…",
+    "cancel": "Abbrechen",
+    "unsaved": "Geändert, noch nicht gespeichert",
+    "readOnly": "Nur lesen",
+    "editor": "Code von {{path}}"
   }
 }

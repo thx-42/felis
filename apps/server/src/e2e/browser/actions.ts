@@ -145,10 +145,10 @@ export async function closeSettings(page: Page): Promise<void> {
 
 /** Another conversation of this room or agent, from the whole list. */
 export async function openSession(page: Page, title: RegExp): Promise<void> {
-  await page.getByRole("button", { name: /^Toutes \d+$/ }).click();
+  await page.getByRole("button", { name: "Sessions", exact: true }).click();
   await page
     .getByRole("dialog", { name: /^Avec / })
-    .getByRole("button", { name: title })
+    .getByRole("option", { name: title })
     .click();
 }
 

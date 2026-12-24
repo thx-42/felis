@@ -166,6 +166,16 @@ function ThreadElsewhere({
       />
     );
   }
+  if (owner.data?.workflowId) {
+    return (
+      <Navigate
+        to="/w/$workspaceId/workflows"
+        params={{ workspaceId }}
+        search={{ id: owner.data.workflowId }}
+        replace
+      />
+    );
+  }
   if (owner.data?.forArtifact) {
     return (
       <Navigate

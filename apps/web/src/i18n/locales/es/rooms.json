@@ -411,17 +411,11 @@
       "times": "{{count}}×",
       "span": "{{kind}} · {{count}} veces, de {{from}} a {{to}}"
     },
-    "weekOf": "{{from}} al {{to}}",
     "hour": "{{hour}} h",
     "empty": "Nada previsto.",
     "count_one": "{{count}} evento",
     "count_other": "{{count}} eventos",
-    "count_many": "{{count}} eventos",
-    "advice": {
-      "freeDay": "Día libre: un buen momento para lo que te importa.",
-      "freeUntil": "Nada antes de las {{time}}: un buen momento para lo que te importa.",
-      "next": "Próxima cita a las {{time}}: {{title}}."
-    }
+    "count_many": "{{count}} eventos"
   },
   "memory": {
     "scopes": "Recuerdos",

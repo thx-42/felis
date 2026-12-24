@@ -10,6 +10,7 @@ export type CronParts = {
 
 export type Schedule =
   | { kind: "daily"; hour: number; minute: number; cron: string }
+  | { kind: "weekdays"; hour: number; minute: number; cron: string }
   | { kind: "weekly"; day: number; hour: number; minute: number; cron: string }
   | {
       kind: "monthly";
@@ -98,6 +99,9 @@ export function describeCron(cron: string): Schedule {
     if (day === "*" && dayOfWeek === "*") {
       return { kind: "daily", hour: h, minute: m, cron };
     }
+    if (day === "*" && /^(1-5|mon-fri)$/i.test(dayOfWeek)) {
+      return { kind: "weekdays", hour: h, minute: m, cron };
+    }
     if (day === "*" && dow !== undefined) {
       return { kind: "weekly", day: weekday(dow), hour: h, minute: m, cron };
     }
@@ -150,6 +154,10 @@ export function scheduleHeadline(
       return t("schedule.headline.daily", {
         time: formatClock(schedule.hour, schedule.minute, t, language),
       });
+    case "weekdays":
+      return t("schedule.headline.weekdays", {
+        time: formatClock(schedule.hour, schedule.minute, t, language),
+      });
     case "weekly":
       return t("schedule.headline.weekly", {
         day: weekdayName(schedule.day, language),
@@ -180,6 +188,12 @@ export function setDaily(cron: string): string {
     month: "*",
     dayOfWeek: "*",
   });
+}
+
+/** Monday to Friday. */
+export function setWeekdays(cron: string): string {
+  const { hour, minute } = timesOf(cron);
+  return `${minute} ${hour} * * 1-5`;
 }
 
 export function setWeekly(cron: string, day: number): string {

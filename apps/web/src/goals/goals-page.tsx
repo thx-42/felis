@@ -113,7 +113,15 @@ export function GoalsPage({ workspaceId }: { workspaceId: string }) {
       <TasksFrame
         workspaceId={workspaceId}
         view="goals"
-        onNew={() => setMaking(true)}
+        action={
+          <button
+            type="button"
+            className="m-bt m-go m-sm"
+            onClick={() => setMaking(true)}
+          >
+            {t("new")}
+          </button>
+        }
       >
         <button
           type="button"

@@ -1,6 +1,5 @@
 import type { ListedArtifact, MakingThread } from "@felis/shared";
 import { TemplatesSheet } from "./artifact-templates.tsx";
-import { CreateArtifact } from "./create-artifact.tsx";
 import { GalleryVersions } from "./gallery-versions.tsx";
 import { ShownArtifact } from "./shown-artifact.tsx";
 
@@ -13,9 +12,6 @@ export function GalleryLayers(props: {
   onVersions: (versions: boolean) => void;
   templates: boolean;
   onTemplates: (templates: boolean) => void;
-  create: { key: number; text: string } | undefined;
-  onCreate: (create: { key: number; text: string } | undefined) => void;
-  onIdea: (text: string) => void;
   artifact: string | undefined;
   onCloseArtifact: (() => void) | undefined;
 }) {
@@ -34,15 +30,6 @@ export function GalleryLayers(props: {
         <TemplatesSheet
           workspaceId={workspaceId}
           onClose={() => props.onTemplates(false)}
-          onIdea={props.onIdea}
-        />
-      ) : null}
-      {props.create ? (
-        <CreateArtifact
-          key={props.create.key}
-          workspaceId={workspaceId}
-          initialText={props.create.text}
-          onClose={() => props.onCreate(undefined)}
         />
       ) : null}
       {artifact ? (

@@ -109,18 +109,10 @@
     "private": "私信",
     "search": "搜索创作",
     "noMatch": "没有匹配的产物。",
-    "subtitle": "应用与设计",
-    "closeSearch": "关闭搜索",
-    "empty": "还没有作品。用一句话描述你想做的东西。",
-    "templates": "模板",
     "templatesTitle": "从模板开始",
-    "templatesApps": "应用",
-    "templatesDesigns": "设计",
     "documents": "文档",
     "noDocuments": "还没有文档。在上方提出一个吧。",
-    "templatesBlank": "空白",
     "versions": "以前的版本",
-    "versionsHint": "每个创作都保留自己的版本",
     "models": {
       "poster": {
         "title": "海报",
@@ -146,7 +138,10 @@
         "title": "文档",
         "hint": "A4，可发送"
       }
-    }
+    },
+    "recent": "最近",
+    "seeAll": "查看全部",
+    "collapse": "收起"
   },
   "public": {
     "signIn": "此产物仅对其工作区成员开放。",
@@ -376,15 +371,19 @@
     "current": "当前",
     "loading": "正在加载版本…",
     "unavailable": "版本不可用。",
-    "empty": "还没有创作。"
+    "empty": "还没有创作。",
+    "show": "显示版本",
+    "hide": "隐藏版本"
   },
   "app": {
     "width": "应用宽度",
     "size": "应用大小",
     "phone": "手机",
-    "panel": "面板",
     "desktop": "电脑",
-    "widthValue": "{{width}} px"
+    "fit": "适应空间",
+    "tablet": "平板",
+    "full": "全屏",
+    "leaveFull": "退出全屏"
   },
   "data": {
     "title": "创作保存的数据",
@@ -398,5 +397,21 @@
       "shared": "共享",
       "me": "我"
     }
+  },
+  "code": {
+    "files": "文件",
+    "new": "新增",
+    "gone": "已删除",
+    "since": "自版本 {{version}} 起",
+    "first": "第一个版本",
+    "added": "新增 {{count}} 行",
+    "removed": "删除 {{count}} 行",
+    "changes": "查看更改",
+    "save": "保存",
+    "saving": "正在保存…",
+    "cancel": "取消",
+    "unsaved": "已修改，尚未保存",
+    "readOnly": "只读",
+    "editor": "{{path}} 的代码"
   }
 }

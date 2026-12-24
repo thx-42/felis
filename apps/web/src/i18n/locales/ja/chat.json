@@ -463,7 +463,7 @@
     "title": "セッション",
     "nameNeeded": "名前を指定してください：/rename に続けて新しい名前を入力します。",
     "new": "新しい会話",
-    "search": "言葉、名前、文…",
+    "search": "会話を検索",
     "summarize": "圧縮",
     "summarizing": "圧縮中…",
     "summaryProgress": "新しいテキスト：{{current}} / {{minimum}} 文字",
@@ -484,14 +484,11 @@
     "current": "表示中",
     "more": "会話の操作",
     "origin": "{{network}} から · {{name}}",
-    "from": "どこから",
-    "here": "Felis内",
     "with": "{{name}}との会話",
     "allTitle": "すべての会話",
     "allText": "ここと、連携したメッセージアプリ",
     "everyone": "全エージェントの会話を見る",
     "unread": "未読",
-    "allOf": "すべて",
     "startedOn": "この会話はそこで始まりました。ここで続けられます。"
   },
   "agentCard": {

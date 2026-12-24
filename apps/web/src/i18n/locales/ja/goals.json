@@ -122,7 +122,6 @@
   "effort": "工数",
   "turnsOf_one": "{{max}} ターン中 {{used}} ターン",
   "turnsOf_other": "{{max}} ターン中 {{used}} ターン",
-  "page": "目標とやること",
   "you": "あなた",
   "result": "結果",
   "criteriaTab": "条件",

@@ -1,6 +1,6 @@
 import { type BoardFormat, boardFormats } from "@felis/shared";
+import type { ReactNode } from "react";
 import { useTranslation } from "react-i18next";
-import { Dither } from "../kit/bits.tsx";
 import { hueFor } from "../kit/hash-hue.ts";
 import { skin } from "../kit/hue.ts";
 
@@ -16,18 +16,41 @@ const ideaIcons = {
 
 function Icon({ path }: { path: string }) {
   return (
-    <svg
-      viewBox="0 0 24 24"
-      aria-hidden="true"
-      className="size-6"
-      fill="none"
-      stroke="currentColor"
-      strokeWidth={1.6}
-      strokeLinecap="round"
-      strokeLinejoin="round"
-    >
+    <svg viewBox="0 0 24 24" aria-hidden="true" className="m-i">
       <path d={path} />
     </svg>
+  );
+}
+
+function Starter({
+  title,
+  hint,
+  hue,
+  disabled = false,
+  onPick,
+  children,
+}: {
+  title: string;
+  hint: string;
+  hue: number;
+  disabled?: boolean;
+  onPick: () => void;
+  children: ReactNode;
+}) {
+  return (
+    <button
+      type="button"
+      disabled={disabled}
+      onClick={onPick}
+      className="m-mkstart"
+      style={skin({ h: hue })}
+    >
+      <span>{children}</span>
+      <span>
+        <b>{title}</b>
+        <small>{hint}</small>
+      </span>
+    </button>
   );
 }
 
@@ -35,23 +58,17 @@ function Icon({ path }: { path: string }) {
 export function AppIdeas({ onIdea }: { onIdea: (text: string) => void }) {
   const { t } = useTranslation("artifacts");
   return (
-    <div className="m-gridf">
+    <div className="m-mkstarts">
       {ideas.map((idea) => (
-        <button
+        <Starter
           key={idea}
-          type="button"
-          onClick={() => onIdea(t(`create.ideas.${idea}.text`))}
-          className="m-tile"
+          title={t(`create.ideas.${idea}.title`)}
+          hint={t(`create.ideas.${idea}.hint`)}
+          hue={hueFor(idea)}
+          onPick={() => onIdea(t(`create.ideas.${idea}.text`))}
         >
-          <span className="m-pv" style={skin({ h: hueFor(idea) })}>
-            <Dither />
-            <Icon path={ideaIcons[idea]} />
-          </span>
-          <span className="m-tt">
-            {t(`create.ideas.${idea}.title`)}
-            <small>{t(`create.ideas.${idea}.hint`)}</small>
-          </span>
-        </button>
+          <Icon path={ideaIcons[idea]} />
+        </Starter>
       ))}
     </div>
   );
@@ -67,31 +84,24 @@ export function BlankBoards({
 }) {
   const { t } = useTranslation("artifacts");
   return (
-    <div className="m-gridf">
+    <div className="m-mkstarts">
       {formats.map((format) => {
         const { w, h } = boardFormats[format];
-        const scale = 30 / Math.max(w, h);
+        const scale = 22 / Math.max(w, h);
         return (
-          <button
+          <Starter
             key={format}
-            type="button"
+            title={t(`create.formats.${format}`)}
+            hint={t("create.blank", { w, h })}
+            hue={hueFor(format)}
             disabled={disabled}
-            onClick={() => onFormat(format, t(`create.untitled.${format}`))}
-            className="m-tile"
+            onPick={() => onFormat(format, t(`create.untitled.${format}`))}
           >
-            <span className="m-pv" style={skin({ h: hueFor(format) })}>
-              <Dither />
-              <span
-                className="relative rounded-[4px] border-[1.5px] border-current bg-bg/70"
-                style={{ width: w * scale, height: h * scale }}
-                aria-hidden="true"
-              />
-            </span>
-            <span className="m-tt">
-              {t(`create.formats.${format}`)}
-              <small>{t("create.blank", { w, h })}</small>
-            </span>
-          </button>
+            <i
+              className="m-mkboard"
+              style={{ width: w * scale, height: h * scale }}
+            />
+          </Starter>
         );
       })}
     </div>

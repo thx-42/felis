@@ -102,3 +102,14 @@ export type WorkflowRunView = z.infer<typeof workflowRunSchema>;
 export type WorkflowSummary = z.infer<typeof workflowSummarySchema>;
 export type WorkflowDetail = z.infer<typeof workflowDetailSchema>;
 export type WorkflowProposalView = z.infer<typeof workflowProposalSchema>;
+
+/** Where one talks an automation over, once opened, and with whom (D-415). */
+export const workflowConversationSchema = z.object({
+  conversation: z
+    .object({ threadId: z.string(), agentMemberId: z.string() })
+    .nullable(),
+});
+
+export const openWorkflowConversationSchema = z.strictObject({
+  agentId: z.string().min(1),
+});

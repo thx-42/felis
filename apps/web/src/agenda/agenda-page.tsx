@@ -1,5 +1,4 @@
 import type { AgendaItem } from "@felis/shared";
-import type { TFunction } from "i18next";
 import { useState } from "react";
 import { useTranslation } from "react-i18next";
 import { useDesktop } from "../kit/device.ts";
@@ -9,7 +8,6 @@ import { errorText } from "../settings/errors.ts";
 import { SpacePage } from "../shell/space-page.tsx";
 import { AgendaBar, AutomationsSwitch } from "./agenda-bar.tsx";
 import { DesktopView, PhoneView } from "./agenda-views.tsx";
-import { DayAdviceLine } from "./day-advice.tsx";
 import { EventDialog, type EventTarget } from "./event-dialog.tsx";
 import { ItemsSheet } from "./item-line.tsx";
 import { capital, editable, isSameDay } from "./look.ts";
@@ -30,7 +28,6 @@ function pageTitle(
   cursor: Date,
   desktop: boolean,
   language: string,
-  t: TFunction<"rooms">,
 ): string {
   const format = (date: Date, options: Intl.DateTimeFormatOptions) =>
     date.toLocaleDateString(language, options);
@@ -41,14 +38,10 @@ function pageTitle(
   }
   const { start, end } = rangeOf("week", cursor);
   const last = addDays(end, -1);
-  const same = start.getMonth() === last.getMonth();
-  return t("agenda.weekOf", {
-    from: format(
-      start,
-      same ? { day: "numeric" } : { day: "numeric", month: "long" },
-    ),
-    to: format(last, { day: "numeric", month: "long" }),
-  });
+  return new Intl.DateTimeFormat(language, {
+    day: "numeric",
+    month: "long",
+  }).formatRange(start, last);
 }
 
 /** The days around the cursor, each with what it holds; automations only when asked for. */
@@ -115,7 +108,7 @@ function AddButton({
   return (
     <button
       type="button"
-      className={round ? "m-round" : "m-bt m-go"}
+      className={round ? "m-round" : "m-bt m-go m-sm"}
       aria-label={label}
       onClick={onClick}
     >
@@ -124,9 +117,31 @@ function AddButton({
   );
 }
 
+/** The dates, the views and the way through time: one line on a computer. */
+function Head({
+  cursor,
+  onAdd,
+  ...bar
+}: Parameters<typeof AgendaBar>[0] & { cursor: Date; onAdd: () => void }) {
+  const { i18n } = useTranslation();
+  const desktop = useDesktop();
+  const title = pageTitle(bar.view, cursor, desktop, i18n.language);
+  return desktop ? (
+    <header className="m-aghead">
+      <h1>{title}</h1>
+      <AgendaBar {...bar} />
+      <AddButton round={false} onClick={onAdd} />
+    </header>
+  ) : (
+    <>
+      <PageHead title={title} />
+      <AgendaBar {...bar} />
+    </>
+  );
+}
+
 /** Your calendar, what is planned and what agents did, by day, week or month. */
 export function AgendaPage({ workspaceId }: { workspaceId: string }) {
-  const { t, i18n } = useTranslation("rooms");
   const desktop = useDesktop();
   const now = new Date();
   const [view, setView] = useState<View>(desktop ? "week" : "day");
@@ -153,16 +168,13 @@ export function AgendaPage({ workspaceId }: { workspaceId: string }) {
       workspaceId={workspaceId}
       action={<AddButton round onClick={add} />}
     >
-      <PageHead
-        title={pageTitle(view, cursor, desktop, i18n.language, t)}
-        action={desktop ? <AddButton round={false} onClick={add} /> : null}
-      />
-      <DayAdviceLine columns={week.columns} now={now} />
-      <AgendaBar
+      <Head
         view={view}
+        cursor={cursor}
         onView={setView}
         onStep={(step) => setCursor(shiftCursor(view, cursor, step))}
         onToday={() => setCursor(addDays(now, 0))}
+        onAdd={add}
       />
       {shown.error ? <p role="alert">{errorText(shown.error)}</p> : null}
       <Shown

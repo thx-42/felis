@@ -411,16 +411,10 @@
       "times": "{{count}}×",
       "span": "{{kind}} · {{count}} 次，{{from}} 至 {{to}}"
     },
-    "weekOf": "{{from}}至{{to}}",
     "hour": "{{hour}}时",
     "empty": "暂无安排。",
     "count_one": "{{count}} 个日程",
-    "count_other": "{{count}} 个日程",
-    "advice": {
-      "freeDay": "今天空闲，正好做你关心的事。",
-      "freeUntil": "{{time}}之前没有安排，正好做你关心的事。",
-      "next": "下一个日程 {{time}}：{{title}}。"
-    }
+    "count_other": "{{count}} 个日程"
   },
   "memory": {
     "scopes": "记忆",
