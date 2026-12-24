@@ -67,6 +67,7 @@
     "unknown": "有効な値に設定してください",
     "FELIS_PREVIEW_DOMAIN": "すべてのサブドメインがFelisに振り分けられる小文字のドメイン名（例: preview.example.com）を指定するか、削除してください",
     "FELIS_UPDATED_BY": "`docker`か`app`を指定するか、削除してください",
+    "FELIS_RELAY_URL": "にスマートフォン用リレーのアドレス（既定は wss://relay.sputnk.net）を設定するか、使わない場合は空にしてください",
     "FELIS_RELEASES_URL": "最新リリースのアドレスを指定するか、確認しない場合は空にしてください",
     "FELIS_PREVIEW_PORT": "1〜65535の範囲のポート番号を指定するか、削除してください",
     "FELIS_SETUP_TOKEN_FILE": "セットアップトークンの書き込み先パスを指定するか、削除してください",

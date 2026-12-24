@@ -12,13 +12,24 @@ import { Row } from "../kit/row.tsx";
 import { api } from "../lib/api.ts";
 import { Button } from "../ui/button.tsx";
 import { QrCode } from "./gateway/qr-code.tsx";
+import { PhoneRelay } from "./phone-relay.tsx";
 
 const pollMs = 2000;
 
 /** Opens in the phone app, even from the phone's own camera. */
-function linkUrl(code: string): string {
+function linkUrl({ code, relay }: PhoneLinkOpened): string {
   const query = new URLSearchParams({ origin: window.location.origin, code });
+  if (relay !== null) {
+    query.set("relay", relay.url);
+    query.set("id", relay.id);
+    query.set("key", relay.key);
+  }
   return `felis://link?${query.toString()}`;
+}
+
+/** An address that means this very computer: no phone can go there. */
+function isOnlyHere(): boolean {
+  return ["localhost", "127.0.0.1"].includes(window.location.hostname);
 }
 
 /** The confirmation: the phone that answered the QR code, and its code. */
@@ -119,8 +130,13 @@ function OpenLink({
   }
   return (
     <div ref={top} className="m-phlink">
-      <QrCode value={linkUrl(link.code)} label={t("phones.qr")} />
+      <QrCode value={linkUrl(link)} label={t("phones.qr")} />
       <p>{t("phones.scan")}</p>
+      {link.relay === null && isOnlyHere() ? (
+        <p role="alert" className="m-err">
+          {t("phones.unreachable")}
+        </p>
+      ) : null}
       <Button size="sm" onClick={() => onEnd()}>
         {t("phones.cancel")}
       </Button>
@@ -173,6 +189,7 @@ export function PhonesSection() {
       ) : (
         <OpenLink link={link} onEnd={end} />
       )}
+      <PhoneRelay />
     </Box>
   );
 }

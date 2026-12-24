@@ -1038,6 +1038,18 @@
     "cancel": "Abbrechen",
     "linked": "„{{device}}“ ist verbunden.",
     "expired": "Der Code ist abgelaufen. Zeige einen neuen an.",
-    "failed": "Das Telefon konnte nicht verbunden werden. Versuche es erneut."
+    "failed": "Das Telefon konnte nicht verbunden werden. Versuche es erneut.",
+    "unreachable": "Felis ist gerade von keinem Telefon aus erreichbar: Das Relais ist aus oder antwortet nicht.",
+    "relay": {
+      "title": "Zugriff von überall",
+      "off": "Aus: Deine Telefone finden Felis nur in deinem Netzwerk.",
+      "direct": "Nicht nötig: Felis hat schon eine eigene sichere Adresse.",
+      "connecting": "Verbindung zum Relais…",
+      "connected": "Deine Telefone finden Felis, wo immer sie sind. Das Relais leitet weiter, ohne mitlesen zu können.",
+      "address": "Relais",
+      "addressDetail": "Leer lassen für das Relais von Felis. Wenn du es änderst, musst du deine Telefone neu verbinden.",
+      "badAddress": "Diese Adresse ist ungültig. Beispiel: wss://relay.example.com",
+      "save": "Speichern"
+    }
   }
 }

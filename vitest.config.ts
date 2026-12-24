@@ -5,6 +5,7 @@ const exclude = [
   ...configDefaults.exclude,
   "**/.worktrees/**",
   "apps/mobile/**",
+  "apps/relay/**",
 ];
 
 export default defineConfig({

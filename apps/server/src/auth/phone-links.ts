@@ -36,7 +36,7 @@ export function createPhoneLinks(now = () => Date.now()) {
   }
 
   return {
-    open(userId: string): PhoneLinkOpened {
+    open(userId: string): Omit<PhoneLinkOpened, "relay"> {
       for (const [key, link] of live) {
         // One code per person: showing a new one ends the previous.
         if (link.expiresAt <= now() || link.userId === userId) live.delete(key);

@@ -12,6 +12,18 @@ le rendre accessible de l'extérieur. Trois variables suffisent.
 Les passkeys exigent **HTTPS**, sauf sur `localhost`. Sans tunnel ni proxy, l'iPhone ne peut pas
 se connecter. L'écran d'installation affiche une alerte si l'adresse publique est en HTTP.
 
+## L'app téléphone n'a besoin de rien de tout cela
+
+Quand `FELIS_ORIGIN` est en HTTP (un Mac, `localhost`), felis ouvre une connexion **sortante** vers
+un relais, et l'app téléphone le rejoint par là, chiffrée de bout en bout : le relais ne peut pas
+lire (D-416). Rien à régler. Avec une adresse HTTPS, l'app y va directement.
+
+- **Un autre relais, ou aucun** : Réglages › Sécurité › Téléphones. Héberger le sien : README de
+  `felis-relay`. Changer de relais oblige à relier à nouveau les téléphones.
+- `FELIS_RELAY_URL` change celui proposé par défaut (`wss://relay.sputnk.net`) ; vide, aucun.
+- Le relais ne sert que l'app : un navigateur a toujours besoin d'une des solutions ci-dessous. Les
+  aperçus de projets n'y passent pas non plus.
+
 ## Cloudflare Tunnel (exemple)
 
 ```sh

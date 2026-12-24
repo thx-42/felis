@@ -1,4 +1,5 @@
 import { z } from "zod";
+import { relayAddressSchema } from "./relay.ts";
 
 /**
  * Linking a phone (D-387): the computer shows a QR code, the phone answers it
@@ -8,6 +9,8 @@ import { z } from "zod";
 export const phoneLinkOpenedSchema = z.object({
   code: z.string().min(1),
   expiresAt: z.iso.datetime(),
+  /** How to reach this instance from anywhere; null when no relay does. */
+  relay: relayAddressSchema.nullable(),
 });
 
 export const phoneLinkClaimSchema = z.strictObject({

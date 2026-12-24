@@ -1046,6 +1046,18 @@
     "cancel": "Cancelar",
     "linked": "«{{device}}» está vinculado.",
     "expired": "El código ha caducado. Muestra uno nuevo.",
-    "failed": "No se pudo vincular el teléfono. Inténtalo de nuevo."
+    "failed": "No se pudo vincular el teléfono. Inténtalo de nuevo.",
+    "unreachable": "Ningún teléfono puede llegar a Felis ahora: el relé está desactivado o no responde.",
+    "relay": {
+      "title": "Acceso desde cualquier lugar",
+      "off": "Desactivado: tus teléfonos solo encuentran Felis en tu red.",
+      "direct": "No hace falta: Felis ya tiene su propia dirección segura.",
+      "connecting": "Conectando con el relé…",
+      "connected": "Tus teléfonos encuentran Felis estén donde estén. El relé transmite sin poder leer.",
+      "address": "Relé",
+      "addressDetail": "Déjalo vacío para usar el de Felis. Si lo cambias, tendrás que volver a vincular tus teléfonos.",
+      "badAddress": "Esta dirección no es válida. Ejemplo: wss://relay.example.com",
+      "save": "Guardar"
+    }
   }
 }

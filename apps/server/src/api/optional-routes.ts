@@ -5,14 +5,16 @@ import { gatewayRoutes } from "./gateway.ts";
 import { gatewayCardRoutes } from "./gateway-card.ts";
 import { instanceResetRoutes } from "./instance-reset.ts";
 import { machinePairingRoutes } from "./machine-pairing-routes.ts";
+import { relayRoutes } from "./relay.ts";
 import type { SessionEnv } from "./session.ts";
 import { updateRoutes } from "./updates.ts";
 
-/** Pairing, updates, reset, devtools and Gateway: only for a server that can do them (D-174, D-237, D-285). */
+/** Pairing, updates, reset, relay, devtools and Gateway: only for a server that can do them (D-174, D-237, D-285). */
 export function mountOptional(routes: Hono<SessionEnv>, deps: ApiDeps) {
   const { db, pairing, updates, reset, devtools, gateway, runs } = deps;
   const { vault, modelFactory, pricing } = deps;
   if (updates) routes.route("/", updateRoutes(db, updates));
+  if (deps.relay) routes.route("/", relayRoutes(db, deps.relay));
   if (reset) routes.route("/", instanceResetRoutes(db, reset));
   if (devtools)
     routes.route(

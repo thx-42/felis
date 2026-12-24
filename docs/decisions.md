@@ -5838,3 +5838,34 @@ Retours de Teo après essai :
 - **Sessions** : une fenêtre de recherche avec le logo de la messagerie d'où vient chacune.
 - **En-têtes sur une ligne** : agenda, tâches (« Tâches / tableau ») et automatismes. Le trait sous
   les événements de l'agenda et la phrase de conseil disparaissent.
+
+## D-416 — L'app téléphone joint un felis de partout, par un relais aveugle (2026-12-24)
+
+Demande de Teo : un relais utilisé par défaut par toutes les instances, chiffré de bout en bout,
+hébergé par lui, remplaçable dans les réglages, en Rust, dans un sous-module.
+
+- **Un tunnel d'octets, pas une API** : l'app affiche l'interface de l'instance dans une vue web. Le
+  relais (`apps/relay`, dépôt `thx-42/felis-relay`) joint deux WebSocket sortantes et recopie. Sans
+  base ni compte. Un tunnel par connexion : pas de multiplexage à écrire, et une image lourde ne
+  bloque pas le reste.
+- **TLS 1.3 de l'instance au téléphone**, plutôt qu'un protocole maison : `node:tls` d'un côté,
+  `rustls` de l'autre. L'identité d'une instance est le hachage de sa clé Ed25519, donné par le QR
+  code : ni autorité ni DNS à croire. `aws-lc-rs` plutôt que `ring` : échange de clés
+  post-quantique, car un relais pourrait garder ce qui passe pour plus tard.
+- **Une clé d'accès dans le QR code**, dite dans le tunnel. Sans elle, le relais, qui connaît l'id,
+  atteindrait la page de connexion de felis jamais exposés jusqu'ici. Elle est commune aux
+  téléphones ; délier un téléphone reste l'affaire de sa session.
+- **Écarté : un sous-domaine par instance avec un certificat Let's Encrypt** (à la Nabu Casa). Il
+  ouvrirait aussi felis au navigateur, mais 50 certificats par semaine et par domaine ne suffisent
+  pas, et qui tient le DNS peut se faire passer pour l'instance.
+- **Côté téléphone, un petit client Rust** (module Expo) ouvre `http://localhost:<port>`. L'instance
+  réécrit `Host` et `Origin` en les siens : les contrôles d'origine restent ceux d'avant. Une autre
+  app du téléphone peut frapper à ce port ; elle n'y trouve que la page de connexion.
+- **Seulement pour une instance sans HTTPS.** Avec une adresse HTTPS, l'app y va directement, et les
+  cookies `Secure` ne passeraient pas par `http://localhost` sur iPhone.
+- **Réglages dans `relay.json`, clé dans `relay.key`** (dossier de données) : deux valeurs propres à
+  l'instance, comme `auth.secret` et `artifact.key`, sans migration de la base.
+- **Dépendances** : `ws` (déjà là pour les tests) et `@peculiar/x509` (déjà là par
+  `@simplewebauthn/server`), MIT toutes les deux, pour le certificat que Node ne sait pas créer.
+- **Précise la règle « ni tunnel ni proxy inclus »** (`docs/exposer.md`) : elle vaut toujours pour
+  l'accès par navigateur.

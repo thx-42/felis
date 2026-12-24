@@ -103,7 +103,10 @@ export function createApp({
   );
   app.route("/", setupRoutes(setup));
   app.route("/", passwordRoutes({ auth, setup, toAuth }));
-  app.route("/", phoneRoutes(auth));
+  app.route(
+    "/",
+    phoneRoutes(auth, () => api?.relay?.address() ?? null),
+  );
   mount?.(app);
   if (api) {
     const unlocks = createUnlocks();

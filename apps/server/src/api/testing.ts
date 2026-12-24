@@ -218,9 +218,9 @@ function testStack(options: AppOptions, db: Database, dataDir: string) {
 }
 
 const instanceServices = (
-  { reset, backups }: AppOptions,
+  { reset, backups, relay }: AppOptions,
   deps: { db: Database; dataDir: string },
-) => ({ reset: reset?.(deps), backups: backups?.(deps) });
+) => ({ reset: reset?.(deps), backups: backups?.(deps), relay });
 
 /** A real server on a temporary database, with the first account signed in. */
 export async function createSignedInApp(options: AppOptions = {}) {

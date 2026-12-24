@@ -1,4 +1,8 @@
-import { phoneLinkClaimSchema } from "@felis/shared";
+import {
+  type PhoneLinkOpened,
+  phoneLinkClaimSchema,
+  type RelayAddress,
+} from "@felis/shared";
 import { Hono } from "hono";
 import { setSignedCookie } from "hono/cookie";
 import { requireUser, type SessionEnv } from "../api/session.ts";
@@ -20,13 +24,19 @@ function localPath(to: string | undefined): string {
  * What the phone app needs around the sign-in (D-387): the QR code's meeting
  * point, and the session its web view opens with.
  */
-export function phoneRoutes(auth: Auth) {
+export function phoneRoutes(
+  auth: Auth,
+  relayAddress: () => RelayAddress | null = () => null,
+) {
   const links = createPhoneLinks();
   const signedIn = requireUser(auth);
   return (
     new Hono<SessionEnv>()
       .post("/api/phone-links", signedIn, (context) =>
-        context.json(links.open(context.var.userId)),
+        context.json({
+          ...links.open(context.var.userId),
+          relay: relayAddress(),
+        } satisfies PhoneLinkOpened),
       )
       // Public: the phone has no session yet, and the code is 128 random bits.
       .post(

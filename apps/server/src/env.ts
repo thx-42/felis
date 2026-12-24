@@ -1,7 +1,7 @@
 import { isIPv6 } from "node:net";
 import { resolve } from "node:path";
 import { fileURLToPath } from "node:url";
-import { defaultLocale } from "@felis/shared";
+import { defaultLocale, relayUrlSchema } from "@felis/shared";
 import { z } from "zod";
 import { AppError } from "./errors.ts";
 import { type TextKey, translate } from "./i18n/i18n.ts";
@@ -102,6 +102,12 @@ const releasesUrlSchema = z
   .default("https://api.github.com/repos/thx-42/felis/releases/latest")
   .transform((value) => (value === "" ? undefined : value));
 
+/** Empty: this felis knows no relay, and only one set by hand is used. */
+const defaultRelaySchema = z
+  .union([z.literal(""), relayUrlSchema])
+  .default("wss://relay.sputnk.net")
+  .transform((value) => (value === "" ? null : value));
+
 /** A host name under which each preview gets its own label (D-170). */
 const previewDomainSchema = z
   .string()
@@ -125,6 +131,7 @@ const envSchema = z
     /** Set in our images; a felis run from its sources has no version. */
     FELIS_VERSION: z.string().min(1).default("dev"),
     FELIS_RELEASES_URL: releasesUrlSchema,
+    FELIS_RELAY_URL: defaultRelaySchema,
     FELIS_UPDATED_BY: z.enum(["docker", "app"]).default("docker"),
     FELIS_PREVIEW_DOMAIN: previewDomainSchema,
     FELIS_PREVIEW_PORT: z.coerce.number().int().min(1).max(65_535).optional(),
@@ -151,6 +158,8 @@ const envSchema = z
     version: env.FELIS_VERSION,
     /** Where the latest release is read; undefined: never looked for (D-237). */
     releasesUrl: env.FELIS_RELEASES_URL,
+    /** How phones reach an instance with no https address (D-416). */
+    relayUrl: env.FELIS_RELAY_URL,
     /** Who replaces felis: its spawner, or the Mac app that runs it. */
     updatedBy: env.FELIS_UPDATED_BY,
     /** Projects' previews; undefined: `localhost` for a local origin, else none. */
@@ -175,6 +184,7 @@ const help: Record<string, TextKey> = {
   FELIS_HOST_LINK_FILE: "common:env.FELIS_HOST_LINK_FILE",
   FELIS_MCP_REGISTRY_URL: "common:env.FELIS_MCP_REGISTRY_URL",
   FELIS_UPDATED_BY: "common:env.FELIS_UPDATED_BY",
+  FELIS_RELAY_URL: "common:env.FELIS_RELAY_URL",
   FELIS_RELEASES_URL: "common:env.FELIS_RELEASES_URL",
   FELIS_PREVIEW_DOMAIN: "common:env.FELIS_PREVIEW_DOMAIN",
   FELIS_PREVIEW_PORT: "common:env.FELIS_PREVIEW_PORT",
