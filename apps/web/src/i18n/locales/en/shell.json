@@ -15,7 +15,7 @@
   },
   "tabStrip": {
     "label": "Open tabs",
-    "new": "Duplicate tab",
+    "new": "New tab",
     "close": "Close tab",
     "unread": "Unread",
     "loading": "Loading…",

@@ -58,10 +58,12 @@ export async function hidesASpace(world: World): Promise<void> {
   const team = page.getByRole("link", { name: "Équipe", exact: true });
   const shown = page.getByRole("switch", { name: "Équipe" });
   await shown.click();
-  await team.waitFor();
-  await shown.click();
-  await team.waitFor({ state: "detached" });
   await closeSettings(page);
+  await team.waitFor();
+  await openWorkspaceSettings(world, "Apparence");
+  await shown.click();
+  await closeSettings(page);
+  await team.waitFor({ state: "detached" });
 }
 
 /** A second board for another project, then back to « Général » (D-133). */

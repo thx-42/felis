@@ -134,6 +134,7 @@ export function ChiefPhrase({
         i18nKey="phrase.chief"
         disabled={disabled}
         values={{ name: people.nameOf(role.chiefMemberId) }}
+        members={people.members}
         words={powers.map((power) => ({
           key: power,
           label: t(`chief.${power}`),

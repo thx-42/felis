@@ -15,14 +15,25 @@
     margin: 0;
     overflow-wrap: anywhere;
   }
-  .m-setg .m-stg {
+  /* The list stands where the app's column was, the page in the middle of the rest. */
+  .m-d .m-body:has(> .m-setg) {
+    padding: 0;
+  }
+  .m-d .m-body > .m-setg {
+    grid-template-columns: 300px minmax(0, 1fr);
+    gap: 0;
     max-width: none;
+  }
+  .m-setg .m-stg {
+    max-width: 720px;
+    margin-inline: auto;
+    padding: 0;
   }
   .m-setg .m-stg > * {
     max-width: 720px;
   }
   .m-setg > .m-sl + div {
-    padding-right: 4px;
+    padding: 36px 32px 60px;
   }
   .m-stg .m-tabs {
     margin-bottom: 14px;
@@ -58,7 +69,12 @@
   .m-setg > nav {
     overflow-y: auto;
     scrollbar-width: none;
-    padding: 22px 0 60px;
+    padding: 14px 12px 40px;
+    background: light-dark(#eeeef1, #0d0d0f);
+    border-right: 1px solid var(--line);
+  }
+  .m-d .m-setg > nav > .m-backto {
+    margin: 0 0 12px;
   }
   .m-stg .m-hint2 {
     text-align: left;

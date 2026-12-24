@@ -14,6 +14,7 @@ import { SettingsList } from "../settings/settings-list.tsx";
 import { menuKey } from "../settings/settings-menu.ts";
 import { ActivityPage } from "./activity-page.tsx";
 import { SettingsFrame, SettingsPane } from "./frame.tsx";
+import { LeaveSettings } from "./leave-settings.tsx";
 import { MembersPage } from "./members-page.tsx";
 import { type People, usePeople } from "./queries.ts";
 import { RolesPage } from "./roles-page.tsx";
@@ -120,6 +121,7 @@ export function WorkspaceSettingsScreen({
       label={t("settings:screen.navLabel")}
       title={t("settings:screen.title")}
       open={chosen !== undefined}
+      above={<LeaveSettings />}
       list={
         <SettingsList
           workspaceId={workspaceId}

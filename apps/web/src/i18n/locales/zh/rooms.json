@@ -897,7 +897,7 @@
     },
     "agent": "代理",
     "firstLeads": "第一个选中的将成为组长。",
-    "leads": "<b>{{chief}}</b> 带领 {{others}}。",
+    "leads": "<b>{{chief}}</b> 带领 <i>{{others}}</i>。",
     "alone": "<b>{{chief}}</b> 是组长，目前只有自己。",
     "leadsShort": "<b>{{chief}}</b> 带领 {{others}}",
     "aloneShort": "<b>{{chief}}</b>，组长",

@@ -10,6 +10,21 @@ const foldable: ReadonlySet<AgendaItem["kind"]> = new Set([
   "run",
 ]);
 
+/** The first repeat of each hour of the clock, and how many the hour holds. */
+function byHour(
+  list: readonly AgendaItem[],
+  hourOf: Intl.DateTimeFormat,
+): NonNullable<AgendaItem["hours"]> {
+  const hours = new Map<string, { start: string; count: number }>();
+  for (const { start } of list) {
+    const key = hourOf.format(new Date(start));
+    const hour = hours.get(key);
+    if (hour) hour.count += 1;
+    else hours.set(key, { start, count: 1 });
+  }
+  return [...hours.values()];
+}
+
 /**
  * Folds the repeats of one entry within a day of the workspace's time zone
  * into a single item: from the first start to the last, with their count.
@@ -20,6 +35,11 @@ export function foldSeries(
   timezone: string,
 ): AgendaItem[] {
   const day = new Intl.DateTimeFormat("en-CA", { timeZone: timezone });
+  const hourOf = new Intl.DateTimeFormat("en-CA", {
+    timeZone: timezone,
+    hour: "2-digit",
+    timeZoneName: "shortOffset",
+  });
   const groups = new Map<string, AgendaItem[]>();
   for (const entry of items) {
     if (!foldable.has(entry.kind)) {
@@ -42,7 +62,14 @@ export function foldSeries(
       const first = list[0];
       const last = list.at(-1);
       if (list.length <= perDay || !first || !last) return list;
-      return [{ ...first, end: last.end ?? last.start, count: list.length }];
+      return [
+        {
+          ...first,
+          end: last.end ?? last.start,
+          count: list.length,
+          hours: byHour(list, hourOf),
+        },
+      ];
     })
     .sort((a, b) => a.start.localeCompare(b.start));
 }

@@ -1,7 +1,8 @@
 import type { SidebarMember } from "@felis/shared";
-import { useState } from "react";
+import { type ReactNode, useState } from "react";
 import { Trans, useTranslation } from "react-i18next";
 import { currentLocale } from "../i18n/i18n.ts";
+import { WithFaces } from "../shell/with-faces.tsx";
 import { CrewFace } from "./agent-face.tsx";
 
 /** « Caramel, Tofu et Pixel ». */
@@ -23,6 +24,17 @@ type Props = {
   onOpen?: (memberId: string) => void;
 };
 
+function Strong({
+  crew,
+  children,
+}: Pick<Props, "crew"> & { children?: ReactNode }) {
+  return (
+    <b className="text-ink">
+      <WithFaces members={crew}>{children}</WithFaces>
+    </b>
+  );
+}
+
 /** What the group comes to, in one sentence. */
 function Sentence({ crew }: Pick<Props, "crew">) {
   const { t } = useTranslation("rooms");
@@ -37,7 +49,10 @@ function Sentence({ crew }: Pick<Props, "crew">) {
           chief: chief.displayName,
           others: listed(rest.map((one) => one.displayName)),
         }}
-        components={{ b: <b className="text-ink" /> }}
+        components={{
+          b: <Strong crew={crew} />,
+          i: <WithFaces members={crew} />,
+        }}
       />
     </p>
   );

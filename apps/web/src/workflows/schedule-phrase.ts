@@ -169,6 +169,7 @@ export function scheduleHeadline(
         time: formatClock(schedule.hour, schedule.minute, t, language),
       });
     case "hourly":
+      if (schedule.minute === 0) return t("schedule.headline.hourlySharp");
       return t("schedule.headline.hourly", { minute: schedule.minute });
     case "everyMinutes":
       return t("schedule.headline.everyMinutes", { count: schedule.step });

@@ -11,7 +11,7 @@ import { stepsOf, withStep } from "./card-steps.ts";
 
 function Notes({ text }: { text: string }) {
   return (
-    <div className="streamdown min-w-0 text-[15px] leading-[1.5] text-ink-2">
+    <div className="streamdown mb-4 min-w-0 text-[15px] leading-[1.5] text-ink-2">
       <Streamdown rehypePlugins={markdownRehypePlugins} mode="static" skipHtml>
         {text}
       </Streamdown>

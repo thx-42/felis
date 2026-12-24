@@ -21,6 +21,14 @@
   "makeAgain": "Convertirlo en un objetivo nuevo",
   "makeHint": "La tarjeta sale de tus cosas por hacer. Un agente trabaja en ella hasta el final, sin que tengas que insistir.",
   "team": "Equipo",
+  "work": {
+    "title": "Trabajo",
+    "turn": "Turno {{number}}",
+    "thinking": "Pensando…",
+    "empty": "Nada por ahora. Cada búsqueda y cada herramienta usada aparecerá aquí.",
+    "private": "Este trabajo se hizo en una conversación privada: solo la persona a la que pertenece puede leerlo."
+  },
+  "middle": "Resultado o trabajo",
   "talk": "Conversación",
   "deals": "Acordado",
   "leads": "dirige",
@@ -79,8 +87,13 @@
     "addCriterion": "Añadir un criterio",
     "removeCriterion": "Quitar el criterio {{number}}",
     "choose": "Elegir un agente o un grupo",
-    "suggest": "Proponer los criterios",
-    "suggesting": "El agente está pensando…",
+    "draft": {
+      "offer": "{{name}} puede escribirlos a partir de tu petición. Tú decides.",
+      "pending": "{{name}} está escribiendo los criterios…",
+      "written": "{{name}} ha escrito estos criterios: revísalos, puedes cambiar cada uno.",
+      "run": "Pedírselos",
+      "again": "Volver a intentar"
+    },
     "wanted": "¿Qué quieres conseguir?",
     "wantedLabel": "Lo que quieres conseguir",
     "example": "Encontrar un hotel en Lisboa para mayo",
@@ -125,7 +138,7 @@
   "criteria_many": "{{met}} de {{count}} criterios",
   "upTo_many": "{{count}} turnos como máximo",
   "effort": "Esfuerzo",
-  "turnsOf_one": "{{used}} de {{max}} turno",
+  "turnsOf_one": "{{used}} de {{max}} turnos",
   "turnsOf_other": "{{used}} de {{max}} turnos",
   "turnsOf_many": "{{used}} de {{max}} turnos",
   "you": "Tú",
@@ -142,5 +155,13 @@
   "wasRefused": "Rechazado. {{name}} no lo empezará.",
   "reopenExample": "Falta la factura del agua",
   "dealDecide": "Decidir",
-  "effortLine": "esfuerzo {{effort}}"
+  "effortLine": "esfuerzo {{effort}}",
+  "follow": {
+    "title": "Continuar a partir de este resultado",
+    "wanted": "¿Y ahora qué?",
+    "from": "Parte del resultado de «{{title}}».",
+    "example": "Reserva la segunda opción de la lista",
+    "after": "Continúa",
+    "next": "Continuado por"
+  }
 }

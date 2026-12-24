@@ -221,12 +221,15 @@ const goalDetail: GoalDetail = {
       working: true,
       asks: null,
       report: null,
+      workThreadId: null,
     },
   ],
   messages: [],
   agreements: [],
   mayManage: true,
   mayDecide: true,
+  after: null,
+  next: [],
 };
 
 on(/^\/api\/workspaces\/[^/]+\/goals\/[^/]+$/, () => goalDetail);

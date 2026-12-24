@@ -21,6 +21,14 @@
   "makeAgain": "Turn it into a new goal",
   "makeHint": "The card leaves your things to do. An agent works on it to the end, without you having to chase it.",
   "team": "Team",
+  "work": {
+    "title": "Work",
+    "turn": "Turn {{number}}",
+    "thinking": "Thinking…",
+    "empty": "Nothing yet. Every search and every tool used will show here.",
+    "private": "This work was done in a private conversation: only the person it belongs to can read it."
+  },
+  "middle": "Result or work",
   "talk": "Discussion",
   "deals": "Agreed",
   "leads": "leads",
@@ -79,8 +87,13 @@
     "addCriterion": "Add a criterion",
     "removeCriterion": "Remove criterion {{number}}",
     "choose": "Choose an agent or a group",
-    "suggest": "Suggest the criteria",
-    "suggesting": "The agent is thinking…",
+    "draft": {
+      "offer": "{{name}} can write them from your request. You stay in control.",
+      "pending": "{{name}} is writing the criteria…",
+      "written": "{{name}} wrote these criteria: check them, each can be changed.",
+      "run": "Ask for them",
+      "again": "Try again"
+    },
     "wanted": "What do you want to achieve?",
     "wantedLabel": "What you want to get",
     "example": "Find a hotel in Lisbon for May",
@@ -120,7 +133,7 @@
     "text": "An agent, or a whole team, works on it until it succeeds. You are only interrupted when a choice is yours to make."
   },
   "effort": "Effort",
-  "turnsOf_one": "{{used}} of {{max}} turn",
+  "turnsOf_one": "{{used}} of {{max}} turns",
   "turnsOf_other": "{{used}} of {{max}} turns",
   "you": "You",
   "result": "Result",
@@ -136,5 +149,13 @@
   "wasRefused": "Refused. {{name}} will not start it.",
   "reopenExample": "The water bill is missing",
   "dealDecide": "Decide",
-  "effortLine": "effort {{effort}}"
+  "effortLine": "effort {{effort}}",
+  "follow": {
+    "title": "Continue from this result",
+    "wanted": "What’s next?",
+    "from": "Picks up from the result of “{{title}}”.",
+    "example": "Book the second option on the list",
+    "after": "Follows",
+    "next": "Followed by"
+  }
 }

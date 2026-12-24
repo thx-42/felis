@@ -72,6 +72,7 @@
     "preferences": "Preferencias"
   },
   "screen": {
+    "back": "Volver",
     "navLabel": "Ajustes",
     "title": "Ajustes",
     "search": "Buscar un ajuste",

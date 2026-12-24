@@ -12,6 +12,7 @@ import { Face } from "../shell/faces.tsx";
 import { nodeSummary } from "./node-summary.ts";
 import {
   familyHue,
+  isTriggerNode,
   memberForAgent,
   primaryAgentHandle,
   sensorNameOf,
@@ -22,6 +23,8 @@ import { useSaveWorkflow, useSavingWorkflow, useWorkflow } from "./queries.ts";
 import { runAtLabel } from "./run-labels.ts";
 import { RunPill } from "./run-pill.tsx";
 import { useWorkspaceSensors } from "./sensor-options.ts";
+import { StepMark } from "./step-mark.tsx";
+import { useStepWords } from "./step-words.ts";
 
 type Query = ReturnType<typeof useWorkflow>;
 
@@ -98,6 +101,7 @@ function PanFlow({
 }) {
   const { t } = useTranslation(["workflows", "common"]);
   const graph = detail.data?.graph;
+  const wordsOf = useStepWords(graph && primaryAgentHandle(graph));
   if (graph === undefined) {
     return detail.isError ? (
       <p role="alert" className="wf-tools-error">
@@ -113,7 +117,12 @@ function PanFlow({
       {graph.nodes.map((node) => (
         <div key={node.id} style={skin({ h: familyHue(node.type) })}>
           <small>{t(`steps.${node.type}`)}</small>
-          {node.label ?? nodeSummary(node, t, sensorName)}
+          <span className="first-letter:uppercase">
+            {isTriggerNode(node)
+              ? (node.label ?? nodeSummary(node, t, sensorName))
+              : wordsOf(node)}
+          </span>
+          <StepMark node={node} />
         </div>
       ))}
     </div>

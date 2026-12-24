@@ -3,6 +3,7 @@ import { Outlet, useRouterState } from "@tanstack/react-router";
 import { NewAgentProvider } from "../birth/new-agent.tsx";
 import { useDms } from "../dms/queries.ts";
 import { useDesktop } from "../kit/device.ts";
+import { useRememberBeforeSettings } from "../manage/leave-settings.tsx";
 import { useMe } from "../onboarding/queries.ts";
 import { usePresenceBeat } from "../presence/queries.ts";
 import { useRememberSession } from "../sessions/last-seen.ts";
@@ -22,6 +23,10 @@ import { usePrefetchSidebars, useSidebar } from "./queries.ts";
 const isWhole = (pathname: string, project: unknown) =>
   /^\/w\/[^/]+\/artifacts\/[^/]+$/.test(pathname) ||
   (project !== undefined && /^\/w\/[^/]+\/code$/.test(pathname));
+
+/** Settings bring their own list: it takes the place of the column. */
+const hasOwnColumn = (pathname: string) =>
+  /^(\/w\/[^/]+)?\/settings$|^\/agents\/[^/]+$/.test(pathname);
 
 /** On a phone, a page opened from another brings its own way back: no bar under it. */
 const hidesDock = (pathname: string) =>
@@ -95,11 +100,13 @@ function LayoutShell({ pathname }: { pathname: string }) {
   const sidebar = useSidebar(workspaceId).data;
   const spaces = useMe().data?.workspaces ?? [];
   useRememberSession(sidebar, threadId);
+  useRememberBeforeSettings();
   usePrefetchSidebars(spaces.map(({ id }) => id));
   if (workspaceId === undefined || isWhole(pathname, project)) {
     return <AppShell main={<Outlet />} />;
   }
   if (desktop) {
+    if (hasOwnColumn(pathname)) return <AppShell main={<Outlet />} />;
     return (
       <AppShell
         side={

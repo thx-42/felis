@@ -21,6 +21,14 @@
   "makeAgain": "新しいゴールにする",
   "makeHint": "カードはやることから外れます。催促しなくても、エージェントが最後まで取り組みます。",
   "team": "チーム",
+  "work": {
+    "title": "作業",
+    "turn": "ターン {{number}}",
+    "thinking": "考えています…",
+    "empty": "まだ何もありません。検索や使ったツールがここに表示されます。",
+    "private": "この作業は非公開の会話で行われました。読めるのは本人だけです。"
+  },
+  "middle": "結果または作業",
   "talk": "ディスカッション",
   "deals": "合意",
   "leads": "チーフ",
@@ -79,8 +87,13 @@
     "addCriterion": "基準を追加",
     "removeCriterion": "基準 {{number}} を削除",
     "choose": "エージェントかグループを選ぶ",
-    "suggest": "基準を提案",
-    "suggesting": "エージェントが考えています…",
+    "draft": {
+      "offer": "{{name}}があなたの依頼をもとに書けます。最後に決めるのはあなたです。",
+      "pending": "{{name}}が基準を書いています…",
+      "written": "{{name}}がこれらの基準を書きました。確認して、自由に変更できます。",
+      "run": "頼む",
+      "again": "もう一度"
+    },
     "wanted": "何を実現したいですか？",
     "wantedLabel": "ほしい結果",
     "example": "5月のリスボンのホテルを探す",
@@ -136,5 +149,13 @@
   "wasRefused": "却下されました。{{name}}は始めません。",
   "reopenExample": "水道の請求書が足りない",
   "dealDecide": "決める",
-  "effortLine": "努力 {{effort}}"
+  "effortLine": "努力 {{effort}}",
+  "follow": {
+    "title": "この結果をもとに続ける",
+    "wanted": "次はどうしますか？",
+    "from": "「{{title}}」の結果から続けます。",
+    "example": "リストの2番目の候補を予約する",
+    "after": "前の目標",
+    "next": "続きの目標"
+  }
 }

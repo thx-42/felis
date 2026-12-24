@@ -12,7 +12,7 @@ import {
   itemHue,
   itemKey,
 } from "./look.ts";
-import { isAutomation, layoutDay, type Placed } from "./range.ts";
+import { isAutomation, layoutDay, type Placed, unfoldHours } from "./range.ts";
 
 type Hours = { first: number; height: number };
 
@@ -100,7 +100,7 @@ function DayColumn({
           onClick={() => onAdd(day, hour)}
         />
       ))}
-      {layoutDay(day, items).map((placed) => (
+      {layoutDay(day, unfoldHours(items)).map((placed) => (
         <Block
           key={itemKey(placed.item)}
           placed={placed}

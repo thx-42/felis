@@ -1,5 +1,6 @@
 import {
   type CreateGoal,
+  type DraftGoal,
   type GoalDetail,
   goalDetailSchema,
   goalDraftSchema,
@@ -132,7 +133,7 @@ export function useGoalAction(workspaceId: string, goalId: string) {
 /** Criteria written by the agent's model, from what the card says. */
 export function useDraftGoal(workspaceId: string) {
   return useMutation({
-    mutationFn: (body: { text: string; agentMemberId: string }) =>
+    mutationFn: (body: DraftGoal) =>
       api(`${root(workspaceId)}/draft`, goalDraftSchema, { body }),
   });
 }

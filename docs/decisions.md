@@ -5838,3 +5838,30 @@ Retours de Teo après essai :
 - **Sessions** : une fenêtre de recherche avec le logo de la messagerie d'où vient chacune.
 - **En-têtes sur une ligne** : agenda, tâches (« Tâches / tableau ») et automatismes. Le trait sous
   les événements de l'agenda et la phrase de conseil disparaissent.
+
+## D-416 — Les réglages prennent la place de la colonne, un onglet neuf ouvre Aujourd'hui (2026-12-24)
+
+Retours de Teo après essai :
+
+- **Une seule navigation à la fois** : sur ordinateur, la liste des réglages (les siens, ceux d'un
+  espace, ceux d'un agent) remplace la colonne des conversations. « Retour », en haut, ramène à la
+  dernière page vue hors des réglages, pas à l'étape précédente de l'historique.
+- **« + » ouvre Aujourd'hui** dans l'espace où on est, au lieu de reprendre la page en cours.
+- **L'agenda pose une répétition à chaque heure où elle a lieu** (complète D-134) : les vues jour et
+  semaine ne dessinent plus un bloc du premier passage au dernier. Plusieurs passages dans la même
+  heure restent un seul repère, avec leur nombre. Le mois et les listes gardent une ligne par jour.
+- **La phrase d'un automatisme ne montre ni adresse, ni script, ni consigne** : chaque étape se dit
+  (« consulte open-meteo.com, puis analyse le résultat, puis t'écrit en privé »), le détail s'ouvre en
+  touchant le mot. L'agent qui dessine un automatisme nomme désormais ses étapes de la même façon.
+- **L'IA n'écrit jamais à la place de la demande** : pour un nouvel objectif, l'agent ne rend que des
+  critères. Ils s'ajoutent à ceux de la personne, et l'écran dit qui les a écrits. Avant, il
+  remplaçait aussi le texte de la demande.
+- **Dans une phrase, un agent nommé porte son visage et un outil son logo**, juste après le nom.
+- **Un objectif montre le travail de ses agents**, tour par tour, à côté du résultat : outils
+  utilisés, ce qu'ils ont rendu, ce que l'agent a dit. Le fil de travail reste celui d'une conversation
+  privée : `workThreadId` n'est donné qu'à qui peut déjà la lire (`readsThread`).
+- **Un objectif atteint se continue** : « Continuer à partir de ce résultat » lance un nouvel
+  objectif lié (`goal.after_goal_id`), dont l'agent reçoit la demande et le compte rendu du premier.
+  « Demander une reprise » reste pour corriger le même. Il faut pouvoir agir sur le premier ; un
+  résultat né dans un salon fermé y reste, et ne se confie pas à un agent qui n'y est pas.
+- **Une carte s'ouvre en large sur ordinateur** : son contenu à gauche, ses commentaires à droite.

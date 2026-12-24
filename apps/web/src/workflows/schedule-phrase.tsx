@@ -68,7 +68,11 @@ function periodicContent(
       return (
         <Trans
           t={t}
-          i18nKey="schedule.phrase.hourly"
+          i18nKey={
+            schedule.minute === 0
+              ? "schedule.phrase.hourlySharp"
+              : "schedule.phrase.hourly"
+          }
           values={{ minute: schedule.minute }}
           components={{ when: word("when", 140), minute: word("minute", 140) }}
         />

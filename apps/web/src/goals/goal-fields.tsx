@@ -1,13 +1,21 @@
+import type { SidebarMember } from "@felis/shared";
 import { useId } from "react";
 import { useTranslation } from "react-i18next";
 import { IconButton } from "../kit/bits.tsx";
-import { criterion, type GoalForm } from "./goal-form.ts";
+import { Face } from "../shell/faces.tsx";
+import { criterion, type GoalForm, mostCriteria } from "./goal-form.ts";
 import type { InChargeOption } from "./goal-people.tsx";
 import { GoalPhrase } from "./goal-phrase.tsx";
 
 type List = GoalForm["criteria"];
 /** Criteria written by the agent's model. */
-type Suggest = { pending: boolean; disabled: boolean; run: () => void };
+type Suggest = {
+  pending: boolean;
+  disabled: boolean;
+  /** Who writes them. */
+  member: SidebarMember | undefined;
+  run: () => void;
+};
 
 function CriterionRow({
   number,
@@ -26,12 +34,14 @@ function CriterionRow({
   return (
     <div className="m-row">
       <span className="m-tag">{number}</span>
-      <input
-        className="m-gin"
+      <textarea
+        className="m-gin m-gcrt"
+        rows={1}
+        placeholder={t("form.criterion", { number })}
         aria-label={t("form.criterion", { number })}
         value={text}
         maxLength={300}
-        onChange={(event) => onText(event.target.value)}
+        onChange={(event) => onText(event.target.value.replace(/\n/g, " "))}
       />
       {alone ? null : (
         <IconButton
@@ -40,6 +50,41 @@ function CriterionRow({
           onClick={onRemove}
         />
       )}
+    </div>
+  );
+}
+
+/** The agent offers to write them, then says which are its own. */
+function SuggestLine({
+  suggest,
+  member,
+  written,
+}: {
+  suggest: Suggest;
+  member: SidebarMember;
+  written: boolean;
+}) {
+  const { t } = useTranslation("goals");
+  const name = member.displayName;
+  const state = suggest.pending ? "pending" : written ? "written" : "offer";
+  return (
+    <div className="m-flx m-gsg">
+      <Face
+        size={34}
+        who={{ ...member, name }}
+        mood={suggest.pending ? "focused" : undefined}
+      />
+      <p className="m-gr" aria-live="polite">
+        {t(`form.draft.${state}`, { name })}
+      </p>
+      <button
+        type="button"
+        className="m-bt m-sm"
+        disabled={suggest.disabled || suggest.pending}
+        onClick={suggest.run}
+      >
+        {t(written ? "form.draft.again" : "form.draft.run")}
+      </button>
     </div>
   );
 }
@@ -61,17 +106,14 @@ function CriteriaFields({
         <b className="m-gr font-semibold" aria-hidden="true">
           {t("reachedWhen")}
         </b>
-        {suggest ? (
-          <button
-            type="button"
-            className="m-bt m-sm"
-            disabled={suggest.disabled || suggest.pending}
-            onClick={suggest.run}
-          >
-            {t(suggest.pending ? "form.suggesting" : "form.suggest")}
-          </button>
-        ) : null}
       </div>
+      {suggest?.member ? (
+        <SuggestLine
+          suggest={suggest}
+          member={suggest.member}
+          written={list.some((one) => one.drafted)}
+        />
+      ) : null}
       <div className="m-box">
         {list.map((one, index) => (
           <CriterionRow
@@ -82,7 +124,7 @@ function CriteriaFields({
             onText={(text) =>
               onChange(
                 list.map((entry) =>
-                  entry.key === one.key ? { ...entry, text } : entry,
+                  entry.key === one.key ? { key: entry.key, text } : entry,
                 ),
               )
             }
@@ -91,7 +133,7 @@ function CriteriaFields({
             }
           />
         ))}
-        {list.length < 8 ? (
+        {list.length < mostCriteria ? (
           <button
             type="button"
             className="m-row"
@@ -110,6 +152,7 @@ export function GoalFields({
   form,
   options,
   titled = false,
+  follows = false,
   suggest,
   onChange,
 }: {
@@ -117,6 +160,8 @@ export function GoalFields({
   options: readonly InChargeOption[];
   /** Shows its title too: a new goal takes it from the objective. */
   titled?: boolean;
+  /** It goes on from a result: what comes next is what is asked. */
+  follows?: boolean;
   suggest?: Suggest;
   onChange: (patch: Partial<GoalForm>) => void;
 }) {
@@ -140,12 +185,12 @@ export function GoalFields({
       ) : null}
       <div>
         <label className="m-lb" htmlFor={`${ids}-objective`}>
-          {t("form.wantedLabel")}
+          {t(follows ? "follow.wanted" : "form.wantedLabel")}
         </label>
         <textarea
           id={`${ids}-objective`}
           className="m-fld m-gta"
-          placeholder={t("form.example")}
+          placeholder={t(follows ? "follow.example" : "form.example")}
           value={form.objective}
           maxLength={4000}
           onChange={(event) => onChange({ objective: event.target.value })}

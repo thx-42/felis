@@ -72,6 +72,7 @@
     "preferences": "偏好设置"
   },
   "screen": {
+    "back": "返回",
     "navLabel": "设置",
     "title": "设置",
     "search": "搜索设置",

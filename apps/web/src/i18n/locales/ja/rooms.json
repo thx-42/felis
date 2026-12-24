@@ -897,7 +897,7 @@
     },
     "agent": "エージェント",
     "firstLeads": "最初に選んだエージェントがリーダーになります。",
-    "leads": "<b>{{chief}}</b> が {{others}} を率いています。",
+    "leads": "<b>{{chief}}</b> が <i>{{others}}</i> を率いています。",
     "alone": "<b>{{chief}}</b> がリーダーです。今は一人です。",
     "leadsShort": "<b>{{chief}}</b> が {{others}} を統括",
     "aloneShort": "<b>{{chief}}</b>、リーダー",

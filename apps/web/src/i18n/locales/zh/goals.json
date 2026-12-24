@@ -21,6 +21,14 @@
   "makeAgain": "再设一个新目标",
   "makeHint": "卡片会离开待办。智能体会一直做到完成，不用你催。",
   "team": "团队",
+  "work": {
+    "title": "工作过程",
+    "turn": "第 {{number}} 回合",
+    "thinking": "正在思考…",
+    "empty": "暂无内容。每次搜索和使用的工具都会显示在这里。",
+    "private": "这项工作在私密对话中完成：只有相关的人可以查看。"
+  },
+  "middle": "结果或工作过程",
   "talk": "讨论",
   "deals": "约定",
   "leads": "负责人",
@@ -79,8 +87,13 @@
     "addCriterion": "添加一条标准",
     "removeCriterion": "删除标准 {{number}}",
     "choose": "选择智能体或群组",
-    "suggest": "提议标准",
-    "suggesting": "智能体正在思考…",
+    "draft": {
+      "offer": "{{name}} 可以根据你的请求来写，最终由你决定。",
+      "pending": "{{name}} 正在写标准…",
+      "written": "这些标准由 {{name}} 编写：请检查，每条都可以修改。",
+      "run": "让它来写",
+      "again": "重试"
+    },
     "wanted": "你想达成什么？",
     "wantedLabel": "你想得到什么",
     "example": "找一家五月入住的里斯本酒店",
@@ -136,5 +149,13 @@
   "wasRefused": "已拒绝，{{name}} 不会开始。",
   "reopenExample": "缺少水费账单",
   "dealDecide": "决定",
-  "effortLine": "努力程度 {{effort}}"
+  "effortLine": "努力程度 {{effort}}",
+  "follow": {
+    "title": "基于此结果继续",
+    "wanted": "接下来呢？",
+    "from": "从「{{title}}」的结果继续。",
+    "example": "预订列表中的第二个选项",
+    "after": "承接自",
+    "next": "后续目标"
+  }
 }

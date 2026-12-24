@@ -47,6 +47,10 @@ export const agendaItemSchema = z.object({
   status: z.string().nullable(),
   /** Repeats folded into this one, from `start` to `end` (D-134); 1 for a single item. */
   count: z.int().positive().default(1),
+  /** The repeats of a folded item, hour by hour: where the time grid draws them. */
+  hours: z
+    .array(z.object({ start: z.iso.datetime(), count: z.int().positive() }))
+    .optional(),
   /** A written event's chosen hue, when it has one. */
   color: eventColorSchema.nullable().optional(),
   /** Where a written event takes place, or the link it points to. */

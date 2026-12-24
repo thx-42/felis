@@ -21,6 +21,14 @@
   "makeAgain": "Ein neues Goal daraus machen",
   "makeHint": "Die Karte verlässt deine Aufgaben. Ein Agent arbeitet bis zum Ende daran, ohne dass du nachhaken musst.",
   "team": "Team",
+  "work": {
+    "title": "Arbeit",
+    "turn": "Turn {{number}}",
+    "thinking": "Denkt nach…",
+    "empty": "Noch nichts. Jede Suche und jedes verwendete Werkzeug erscheint hier.",
+    "private": "Diese Arbeit fand in einer privaten Unterhaltung statt: Nur die betreffende Person kann sie lesen."
+  },
+  "middle": "Ergebnis oder Arbeit",
   "talk": "Diskussion",
   "deals": "Vereinbart",
   "leads": "leitet",
@@ -79,8 +87,13 @@
     "addCriterion": "Kriterium hinzufügen",
     "removeCriterion": "Kriterium {{number}} entfernen",
     "choose": "Agent oder Gruppe wählen",
-    "suggest": "Kriterien vorschlagen",
-    "suggesting": "Der Agent denkt nach…",
+    "draft": {
+      "offer": "{{name}} kann sie aus deiner Anfrage schreiben. Du behältst die Kontrolle.",
+      "pending": "{{name}} schreibt die Kriterien…",
+      "written": "{{name}} hat diese Kriterien geschrieben: Lies sie durch, jedes lässt sich ändern.",
+      "run": "Schreiben lassen",
+      "again": "Noch einmal"
+    },
     "wanted": "Was möchtest du erreichen?",
     "wantedLabel": "Was du erreichen willst",
     "example": "Ein Hotel in Lissabon für Mai finden",
@@ -120,7 +133,7 @@
     "text": "Ein Agent oder ein ganzes Team arbeitet daran, bis es gelungen ist. Du wirst nur gestört, wenn eine Entscheidung bei dir liegt."
   },
   "effort": "Aufwand",
-  "turnsOf_one": "{{used}} von {{max}} Turn",
+  "turnsOf_one": "{{used}} von {{max}} Turns",
   "turnsOf_other": "{{used}} von {{max}} Turns",
   "you": "Du",
   "result": "Ergebnis",
@@ -136,5 +149,13 @@
   "wasRefused": "Abgelehnt. {{name}} fängt nicht damit an.",
   "reopenExample": "Die Wasserrechnung fehlt",
   "dealDecide": "Entscheiden",
-  "effortLine": "Aufwand {{effort}}"
+  "effortLine": "Aufwand {{effort}}",
+  "follow": {
+    "title": "Mit diesem Ergebnis weitermachen",
+    "wanted": "Und jetzt?",
+    "from": "Baut auf dem Ergebnis von „{{title}}“ auf.",
+    "example": "Buche die zweite Option der Liste",
+    "after": "Folgt auf",
+    "next": "Weitergeführt in"
+  }
 }
