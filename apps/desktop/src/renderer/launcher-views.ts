@@ -1,5 +1,6 @@
 import type { House } from "../scene/house.ts";
-import type { Size, View } from "../scene/scene.ts";
+import type { Size } from "../scene/layers.ts";
+import type { View } from "../scene/scene.ts";
 
 /** What is left for words under the ground line; `--panel` in launcher.css. */
 const panelHeight = (height: number) => (height < 680 ? 236 : 296);
@@ -39,7 +40,7 @@ const here = (width: number): House => ({
 const away = (width: number): House => ({
   id: "away",
   x: width * 0.75,
-  ...sized(54, 60),
+  ...sized(56, 52),
   hue: 20,
   antenna: true,
   lit: 1,
@@ -140,7 +141,7 @@ export function village(known: { local: boolean; signedIn: boolean }[]): View {
       if (local) return { ...spot, ...sized(68, 54), family: true };
       const hue = hues[index % hues.length] ?? 20;
       const width = index % 2 ? 54 : 60;
-      return { ...spot, ...sized(width, 104 - width), hue, antenna: true };
+      return { ...spot, ...sized(width, 100 - width), hue, antenna: true };
     });
     houses.push({
       id: "add",

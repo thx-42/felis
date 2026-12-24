@@ -179,8 +179,11 @@ couleurs et les polices fournies par Felis.
 ## 11. Le décor des apps
 
 Avant d'entrer dans Felis, sur Mac comme sur téléphone, il n'y a qu'un paysage en gros pixels
-(`apps/desktop/src/scene/`, D-413). Une maison à oreilles de chat est un Felis.
+(`apps/desktop/src/scene/`, D-413). Une maison est un Felis, et elle
+reste une vraie maison : seuls les chats ont des oreilles.
 
+- **Les chats sont toujours les vraies mascottes**, dessinées par le code des portraits et aussi fines
+  que l'écran, jamais réduites aux gros pixels du décor. Ceux de la maison attendent devant la porte.
 - **La maison dit l'état** : fenêtres allumées quand Felis répond, tramées quand on attend,
   éteintes hors ligne ; pointillés là où rien n'est construit ; antenne pour un serveur au loin,
   cheminée pour cet ordinateur.

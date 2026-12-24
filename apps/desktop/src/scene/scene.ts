@@ -1,8 +1,9 @@
 import type { Frame } from "./frame.ts";
 import { drawGathering, type Gathering, type Point } from "./gathering.ts";
 import { Hero } from "./hero.ts";
-import { drawHouse, type House, type HouseState } from "./house.ts";
+import { drawFamily, drawHouse, type House, type HouseState } from "./house.ts";
 import { type Backdrop, landscape } from "./landscape.ts";
+import { Layers, type Size } from "./layers.ts";
 import { clamp, confetti, mix, palettes } from "./palette.ts";
 import { Papers, phone, Sparks, thread } from "./props.ts";
 import { open, reveal } from "./veil.ts";
@@ -23,7 +24,6 @@ export type Target = {
   enter?: boolean;
 };
 
-export type Size = { width: number; height: number };
 /** Read at each image: a screen may change what it asks as it goes. */
 export type View = (size: Size, elapsed: number) => Target;
 
@@ -38,13 +38,13 @@ export type SceneOptions = Backdrop & {
 const empty: View = () => ({ camera: 0, ground: 1, houses: [] });
 
 /**
- * The landscape behind the app's own screens (D-413): felis is a house with a
- * cat's ears, and one cat lives there. Screens never change it, they move the
- * camera and the cat.
+ * The landscape behind the app's own screens (D-413): felis is a house, and
+ * cats live there. Screens never change it, they move the camera and the cat.
+ * It has large pixels; the cats are drawn over it as fine as the screen.
  */
 export class Scene {
   readonly #canvas: HTMLCanvasElement;
-  readonly #g: CanvasRenderingContext2D;
+  readonly #layers: Layers;
   readonly #options: SceneOptions;
   readonly #hero: Hero;
   readonly #papers = new Papers();
@@ -64,10 +64,8 @@ export class Scene {
   #opening: { start: number; length: number; done: () => void } | undefined;
 
   constructor(canvas: HTMLCanvasElement, options: SceneOptions) {
-    const g = canvas.getContext("2d", { willReadFrequently: true });
-    if (g === null) throw new Error("This page cannot draw");
     this.#canvas = canvas;
-    this.#g = g;
+    this.#layers = new Layers(canvas, options.pixel);
     this.#options = options;
     this.#hero = new Hero(options.stride);
     const loop = (now: number) => {
@@ -83,15 +81,7 @@ export class Scene {
   }
 
   get size(): Size {
-    const { clientWidth, clientHeight } = this.#canvas;
-    const pixel = this.#options.pixel({
-      width: clientWidth,
-      height: clientHeight,
-    });
-    return {
-      width: Math.ceil(clientWidth / pixel),
-      height: Math.ceil(clientHeight / pixel),
-    };
+    return this.#layers.size;
   }
 
   /** Goes to another screen; `cut` jumps there instead of travelling. */
@@ -154,14 +144,11 @@ export class Scene {
 
   #frame(now: number): Frame {
     const { width, height } = this.size;
-    if (this.#canvas.width !== width || this.#canvas.height !== height) {
-      this.#canvas.width = width;
-      this.#canvas.height = height;
-    }
-    this.#g.imageSmoothingEnabled = false;
+    const scale = this.#layers.fit({ width, height });
     const night = this.#dark.matches;
     return {
-      g: this.#g,
+      g: this.#layers.back,
+      scale,
       width,
       height,
       palette: palettes[night ? "night" : "day"],
@@ -206,9 +193,18 @@ export class Scene {
       target.phone && Math.abs(this.#hero.x - target.phone.x) < 3
         ? screen
         : undefined;
-    this.#cat(frame, target, elapsed, dt, inside);
-    this.#sparks.draw(frame, dt);
     this.#leave(frame, now);
+    const front = this.#layers.show(frame);
+    // Once it opens on what is behind, from the cat, nothing stays in front.
+    if (this.#opening !== undefined) return;
+    if (this.#reveal === undefined) {
+      for (const house of target.houses) {
+        const state = this.#states.get(house.id);
+        if (state) drawFamily(front, house, state);
+      }
+    }
+    this.#cat(front, target, elapsed, dt, inside);
+    this.#sparks.draw(front, dt);
   }
 
   #house(

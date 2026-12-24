@@ -5786,7 +5786,7 @@ de suite et envoie les changements l’un après l’autre.
 
 ## D-413 — Un seul décor pour les apps Mac et téléphone (2026-12-24)
 
-Maquette validée par Teo : Felis est une maison à oreilles de chat, un chat y habite, et les écrans
+Maquette validée par Teo : Felis est une maison, un chat y habite, et les écrans
 ne changent pas de décor, ils déplacent la caméra et le chat.
 
 - **Un moteur écrit une fois**, dans `apps/desktop/src/scene/` : un canvas, sans dépendance. Aucun
@@ -5805,3 +5805,6 @@ ne changent pas de décor, ils déplacent la caméra et le chat.
   fenêtre est traversée par les clics et macOS est prié de la laisser hors des captures. Le chat
   montré est celui de Felis, pas celui de l'agent : les messages entre le serveur et l'app refusent
   tout champ inconnu, l'ajouter couperait les apps déjà installées.
+- **De vraies maisons et de vraies mascottes** (retour de Teo du 2026-12-24) : plus d'oreilles sur les
+  toits ni de fenêtres qui clignent. Le décor est peint à part puis agrandi, et les chats sont
+  dessinés par-dessus à la résolution de l'écran (`scene/layers.ts`).

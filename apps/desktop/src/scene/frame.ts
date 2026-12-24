@@ -3,6 +3,8 @@ import type { Palette } from "./palette.ts";
 /** One image of the landscape being painted, in its own large pixels. */
 export type Frame = {
   g: CanvasRenderingContext2D;
+  /** Screen pixels for one of the landscape's, where the cats are drawn. */
+  scale: number;
   width: number;
   height: number;
   palette: Palette;

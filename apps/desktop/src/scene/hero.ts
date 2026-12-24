@@ -1,4 +1,4 @@
-import { catSize, catSprite, guideCat } from "./cat.ts";
+import { catImage, catSize, guideCat } from "./cat.ts";
 import { type Frame, fill } from "./frame.ts";
 import { clamp, mix } from "./palette.ts";
 import { snores } from "./props.ts";
@@ -75,17 +75,16 @@ export class Hero {
     const { g, now, still, ground } = frame;
     const { asleep, size, inside } = options;
     const blink = !still && now % 4300 < 130;
-    const { image } = catSprite(guideCat, asleep || blink);
-    const squash = Math.round(this.#squash * 3);
+    const image = catImage(guideCat, frame.scale, asleep || blink);
+    const squash = this.#squash * 3;
     const breath = asleep
       ? Math.sin(now / 900) * 0.6
       : Math.sin(now / 480) * 0.5;
     const stiff = still || this.#hop !== undefined;
-    const width = Math.round(catSize * size) + squash;
-    const height =
-      Math.round(catSize * size) - squash + (stiff ? 0 : Math.round(breath));
-    const x = Math.round(this.x - frame.camera - width / 2);
-    const y = Math.round(ground - height + 2 * size - this.#height);
+    const width = catSize * size + squash;
+    const height = catSize * size - squash + (stiff ? 0 : breath);
+    const x = this.x - frame.camera - width / 2;
+    const y = ground - height + 2 * size - this.#height;
     if (inside !== undefined) {
       g.save();
       if (this.#hop === undefined) {

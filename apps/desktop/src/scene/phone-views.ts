@@ -1,5 +1,6 @@
 import type { House } from "./house.ts";
-import type { Size, View } from "./scene.ts";
+import type { Size } from "./layers.ts";
+import type { View } from "./scene.ts";
 
 /** One pixel of the landscape is three points of the phone. */
 export const phonePixel = 3;

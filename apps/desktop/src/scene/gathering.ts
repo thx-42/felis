@@ -1,4 +1,4 @@
-import { catSize, catSprite, guideCat } from "./cat.ts";
+import { catSize, guideDots } from "./cat.ts";
 import { type Frame, fill } from "./frame.ts";
 import { clamp, mix } from "./palette.ts";
 
@@ -48,7 +48,7 @@ export function drawGathering(
   if (progress >= 1) return true;
   const left = Math.round(cat - frame.camera - catSize / 2);
   const top = frame.ground - catSize + 2;
-  catSprite(guideCat).dots.forEach((dot, index) => {
+  guideDots().forEach((dot, index) => {
     const source = from[(index * 7) % from.length];
     if (source === undefined) return;
     const wait = (((index * 37) % 100) / 100) * 0.35;

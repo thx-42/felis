@@ -1,8 +1,8 @@
-import { catSprite, family } from "./cat.ts";
+import { catImage, catSize, family } from "./cat.ts";
 import { type Frame, fill } from "./frame.ts";
 import { clamp, threshold } from "./palette.ts";
 
-/** A felis: a house with a cat's ears, whose windows are its eyes. */
+/** A felis is a house: a cottage on this computer, a townhouse far away. */
 export type House = {
   id: string;
   /** Its middle, on the ground. */
@@ -13,13 +13,13 @@ export type House = {
   lit: number;
   /** The roof's own hue; none for the blue of felis. */
   hue?: number;
-  /** A server far away has an antenna, this computer a chimney. */
+  /** A server far away: a pointed roof with an antenna, instead of a chimney. */
   antenna?: boolean;
   /** Dashes where a house could stand. */
   plan?: boolean;
   /** How much of it is built, from the ground up. */
   built?: number;
-  /** Cats at the windows. */
+  /** Its cats wait in front of it. */
   family?: boolean;
   door?: boolean;
 };
@@ -32,29 +32,39 @@ type Walls = {
   top: number;
   width: number;
   height: number;
-  ear: number;
+  /** How high the roof is. */
+  rise: number;
+  pointed: boolean;
 };
 
+/** A row of the roof, `row` from the top: where it starts and how wide it is. */
+function slope(walls: Walls, row: number): { x: number; width: number } {
+  const { left, width, rise, pointed } = walls;
+  const eaves = width + 8;
+  const top = pointed ? 2 : eaves - rise * 1.5;
+  const half = Math.round((top + (eaves - top) * (row / (rise - 1))) / 2);
+  return { x: Math.round(left + width / 2) - half, width: half * 2 };
+}
+
 function plan(frame: Frame, walls: Walls, plus: boolean): void {
-  const { left, top, width, height, ear } = walls;
+  const { left, top, width, height, rise } = walls;
   const { ground, palette } = frame;
   const shift = frame.still ? 0 : Math.floor(frame.now / 140);
   let step = 0;
   const dash = (x: number, y: number) => {
     if ((step++ + shift) % 6 < 3) fill(frame, x, y, 1, 1, palette.link);
   };
-  const right = left + width + 3;
-  const wide = Math.round(ear * 1.35);
-  const run = (length: number, at: (k: number) => [number, number]) => {
-    for (let k = 0; k < length; k++) dash(...at(k));
-  };
-  run(height, (k) => [left, ground - 1 - k]);
-  run(ear, (k) => [left - 3 + k * 0.3, top - k]);
-  run(ear, (k) => [left - 3 + ear * 0.3 + k * 1.05, top - ear + k]);
-  run(width - 2 * wide, (k) => [left + wide + k, top]);
-  run(ear, (k) => [right - wide + k * 1.05, top - k]);
-  run(ear, (k) => [right - ear * 0.3 + k * 0.3, top - ear + k]);
-  run(height, (k) => [left + width - 1, top + k]);
+  for (let k = 0; k < height; k++) dash(left, ground - 1 - k);
+  for (let k = rise - 1; k >= 0; k--) {
+    dash(slope(walls, k).x, top - rise + k);
+  }
+  const ridge = slope(walls, 0);
+  for (let k = 1; k < ridge.width - 1; k++) dash(ridge.x + k, top - rise);
+  for (let k = 0; k < rise; k++) {
+    const row = slope(walls, k);
+    dash(row.x + row.width - 1, top - rise + k);
+  }
+  for (let k = 0; k < height; k++) dash(left + width - 1, top + k);
   if (!plus) return;
   const middle = left + width / 2;
   fill(frame, middle - 6, ground - height / 2 - 1, 12, 2, palette.link);
@@ -70,95 +80,113 @@ function roofColors(frame: Frame, hue: number | undefined) {
   };
 }
 
+/** Where the smoke comes out. */
+const chimney = (walls: Walls) => Math.round(walls.left + walls.width * 0.72);
+
 function roof(frame: Frame, walls: Walls, house: House): void {
-  const { left, top, width, ear } = walls;
+  const { left, top, width, rise } = walls;
   const colors = roofColors(frame, house.hue);
-  const wide = Math.round(ear * 1.35);
-  for (const right of [false, true]) {
-    for (let k = 0; k < ear; k++) {
-      const row = Math.max(2, Math.round((wide * (k + 1)) / ear));
-      const inset = Math.round((wide - row) * 0.22);
-      const x = right ? left + width + 3 - inset - row : left - 3 + inset;
-      fill(frame, x, top - ear + k, row, 1, colors.roof);
-      if (k <= 4 || k >= ear - 1) continue;
-      const pink = Math.max(1, Math.round(row * 0.42));
-      const side = Math.round(row * 0.24);
-      const at = right ? x + row - pink - side : x + side;
-      fill(frame, at, top - ear + k, pink, 1, "#f79a9a");
-    }
-  }
-  const middle = left + width / 2;
-  const { edge } = frame.palette;
+  const { edge, side } = frame.palette;
   if (house.antenna) {
     const on = frame.still || Math.sin(frame.now / 300) > 0;
-    fill(frame, middle - 1, top - 16, 1, 16, edge);
-    fill(frame, middle - 2, top - 18, 3, 3, on ? "#ff8d85" : edge);
+    const x = left + Math.round(width * 0.78);
+    fill(frame, x, top - rise - 2, 1, rise, edge);
+    fill(frame, x - 3, top - rise + 1, 7, 1, edge);
+    fill(frame, x - 1, top - rise - 5, 3, 3, on ? "#ff8d85" : edge);
   } else {
-    fill(frame, middle - 1, top - 9, 7, 10, edge);
-    fill(frame, middle - 2, top - 10, 9, 2, colors.edge);
+    const x = chimney(walls);
+    fill(frame, x - 4, top - rise - 5, 8, rise, side);
+    fill(frame, x + 2, top - rise - 5, 2, rise, edge);
+    fill(frame, x - 5, top - rise - 6, 10, 2, edge);
   }
-  fill(frame, left - 3, top, width + 6, 6, colors.roof);
-  fill(frame, left - 3, top + 5, width + 6, 1, colors.edge);
+  for (let k = 0; k < rise; k++) {
+    const row = slope(walls, k);
+    const y = top - rise + k;
+    fill(frame, row.x, y, row.width, 1, colors.roof);
+    // Tiles: a short shade under every other one, shifted at each row.
+    if (k % 4 !== 3 || k > rise - 3) continue;
+    const shift = k % 8 === 3 ? 0 : 4;
+    for (let x = left - 4 + shift; x < left + width + 4; x += 8) {
+      if (x < row.x + 2 || x + 4 > row.x + row.width - 2) continue;
+      fill(frame, x, y, 4, 1, colors.edge);
+    }
+  }
+  fill(frame, left - 4, top - 1, width + 8, 2, colors.edge);
 }
 
 function bricks(frame: Frame, walls: Walls): void {
   const { left, top, width, height } = walls;
   const { wall, side } = frame.palette;
   fill(frame, left, top, width, height, wall);
-  fill(frame, left + width - 5, top + 6, 5, height - 6, side);
-  for (let row = 0; row < height - 10; row += 6) {
-    for (let x = 0; x < width - 8; x += 13) {
-      const shift = row % 12 ? 6 : 0;
-      fill(frame, left + 2 + x + shift, top + 10 + row, 4, 1, side);
-    }
+  fill(frame, left, top + 1, width, 2, side);
+  fill(frame, left + width - 4, top, 4, height, side);
+  // A few bricks show here and there, and a low course of stone.
+  for (let row = 0; row < height - 14; row += 6) {
+    const x = (row * 17 + width) % (width - 12);
+    fill(frame, left + 3 + x, top + 6 + row, 4, 1, side);
   }
+  fill(frame, left, top + height - 3, width, 3, side);
 }
 
-function resident(frame: Frame, box: Walls, right: boolean): void {
-  const { image } = catSprite(family[right ? 1 : 0]);
-  const size = box.width + 2;
-  const sway = frame.still ? 0 : Math.sin(frame.now / 600 + (right ? 2 : 0));
-  const { g } = frame;
-  g.save();
-  g.beginPath();
-  g.rect(box.left, box.top, box.width, box.height);
-  g.clip();
-  const y = Math.round(box.top + box.height - size * 0.72 + sway * 1.2);
-  g.drawImage(image, box.left - 1, y, size, size);
-  g.restore();
+/** A pane at `box`, lit little by little, with its frame and its sill. */
+function pane(
+  frame: Frame,
+  box: { left: number; top: number; width: number; height: number },
+  light: number,
+): void {
+  const { palette } = frame;
+  const { left, top, width, height } = box;
+  fill(frame, left - 1, top - 1, width + 2, height + 2, palette.edge);
+  for (let y = top; y < top + height; y++) {
+    for (let x = left; x < left + width; x++) {
+      const on = light > threshold(x, y);
+      fill(frame, x, y, 1, 1, on ? palette.lamp : palette.unlit);
+    }
+  }
+  fill(frame, left + Math.floor(width / 2), top, 1, height, palette.edge);
+  fill(frame, left, top + Math.floor(height / 2), width, 1, palette.edge);
 }
 
-function windows(frame: Frame, walls: Walls, house: House, light: number) {
-  const { palette, now, still } = frame;
-  const width = Math.round(walls.width * 0.2);
-  const height = Math.round(width * 1.1);
-  const top = walls.top + (walls.height < 60 ? 11 : 14);
-  const margin = Math.round(walls.width * 0.16);
-  // They blink, like eyes, when somebody is home.
-  const shut = !still && light > 0.9 && (now + house.x * 37) % 5200 < 130;
-  for (const right of [false, true]) {
-    const left = right
-      ? walls.left + walls.width - width - margin
-      : walls.left + margin;
-    fill(frame, left - 1, top - 1, width + 2, height + 2, palette.edge);
-    if (shut) {
-      fill(frame, left, top, width, height, palette.wall);
-      fill(frame, left, top + height / 2, width, 1, palette.edge);
-      continue;
+const petals = ["#ff9f9a", "#ffd98a", "#ff9f9a", "#ffffff"];
+
+function windows(frame: Frame, walls: Walls, light: number): void {
+  const { left, top, width, height, rise, pointed } = walls;
+  const size = width < 50 ? 9 : 11;
+  const margin = Math.round(width * 0.14);
+  const y = top + (height < 48 ? 8 : 10);
+  for (const x of [left + margin, left + width - margin - size]) {
+    pane(frame, { left: x, top: y, width: size, height: size + 2 }, light);
+    // A box of flowers on the sill.
+    fill(frame, x - 2, y + size + 3, size + 4, 3, frame.palette.edge);
+    for (let k = 0; k * 3 < size + 2; k++) {
+      const color = petals[k % petals.length] ?? "#ffffff";
+      fill(frame, x - 1 + k * 3, y + size + 1 + (k % 2), 2, 2, color);
     }
-    for (let y = top; y < top + height; y++) {
-      for (let x = left; x < left + width; x++) {
-        const on = light > threshold(x, y);
-        fill(frame, x, y, 1, 1, on ? palette.lamp : palette.unlit);
-      }
-    }
-    if (house.family && light > 0.8) {
-      resident(frame, { left, top, width, height, ear: 0 }, right);
-      continue;
-    }
-    fill(frame, left + width / 2 - 1, top, 1, height, palette.edge);
-    fill(frame, left, top + height / 2, width, 1, palette.edge);
   }
+  if (!pointed) return;
+  const loft = { left: Math.round(left + width / 2) - 3, top: top - 11 };
+  if (rise > 18) pane(frame, { ...loft, width: 7, height: 7 }, light);
+}
+
+/** Its cats, in front of it and on either side of the door. */
+export function drawFamily(
+  frame: Frame,
+  house: House,
+  { light }: HouseState,
+): void {
+  const { g, camera, ground, now, still, scale } = frame;
+  const shown = clamp((light - 0.6) / 0.3);
+  if (!house.family || shown === 0) return;
+  family.forEach((look, index) => {
+    const size = catSize * 0.62 * shown;
+    const beat = now / 520 + index * 2;
+    const breath = still ? 0 : Math.sin(beat) * 0.35;
+    const blink = !still && (now + index * 1700) % 4700 < 130;
+    const x = house.x - camera + (index ? 1 : -1) * house.width * 0.36;
+    const y = ground - size - breath + 1.6;
+    const image = catImage(look, scale, blink);
+    g.drawImage(image, x - size / 2, y, size, size + breath);
+  });
 }
 
 function door(frame: Frame, walls: Walls, open: number): void {
@@ -176,6 +204,9 @@ function door(frame: Frame, walls: Walls, open: number): void {
     palette.edge,
   );
   fill(frame, left, ground - height, width, height, inside);
+  // The step, and a canopy.
+  fill(frame, left - 3, ground - 1, width + 6, 1, palette.edge);
+  fill(frame, left - 3, ground - height - 3, width + 6, 2, palette.edge);
   if (open >= 0.98) return;
   const leaf = Math.max(1, Math.round(width * (1 - open)));
   fill(frame, left, ground - height, leaf, height, palette.door);
@@ -203,8 +234,8 @@ function smoke(frame: Frame, walls: Walls): void {
     const age = (frame.now / 2600 + k / 4) % 1;
     const size = 2 + Math.round(age * 4);
     const drift = Math.sin(age * 5 + k) * 3 + age * 6;
-    const left = Math.round(walls.left + walls.width / 2 + 2 + drift);
-    const top = Math.round(walls.top - 12 - age * 26);
+    const left = Math.round(chimney(walls) - 2 + drift);
+    const top = Math.round(walls.top - walls.rise - 8 - age * 26);
     for (let x = left; x < left + size; x++) {
       for (let y = top; y < top + size; y++) {
         if (1 - age > threshold(x, y)) {
@@ -226,13 +257,15 @@ function sparks(frame: Frame, walls: Walls, top: number): void {
 export function drawHouse(frame: Frame, house: House, state: HouseState): void {
   const left = Math.round(house.x - frame.camera - house.width / 2);
   if (left > frame.width + 30 || left + house.width < -30) return;
-  const ear = Math.round(house.width * 0.26);
+  const pointed = house.antenna === true;
+  const rise = Math.round(house.width * (pointed ? 0.42 : 0.28));
   const { width, height, built } = house;
   const top = frame.ground - height;
-  const walls = { left, top, width, height, ear };
+  const walls = { left, top, width, height, rise, pointed };
   if (house.plan) plan(frame, walls, built === undefined);
   if (house.plan && built === undefined) return;
-  const line = frame.ground - Math.round((height + ear) * clamp(built ?? 1));
+  const line =
+    frame.ground - Math.round((height + rise + 7) * clamp(built ?? 1));
   frame.g.save();
   if (built !== undefined) {
     frame.g.beginPath();
@@ -241,7 +274,7 @@ export function drawHouse(frame: Frame, house: House, state: HouseState): void {
   }
   bricks(frame, walls);
   roof(frame, walls, house);
-  windows(frame, walls, house, state.light);
+  windows(frame, walls, state.light);
   door(frame, walls, state.door);
   frame.g.restore();
   if (built !== undefined && built < 1 && !frame.still) {
