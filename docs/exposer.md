@@ -18,8 +18,8 @@ Quand `FELIS_ORIGIN` est en HTTP (un Mac, `localhost`), felis ouvre une connexio
 un relais, et l'app téléphone le rejoint par là, chiffrée de bout en bout : le relais ne peut pas
 lire (D-416). Rien à régler. Avec une adresse HTTPS, l'app y va directement.
 
-- **Un autre relais, ou aucun** : Réglages › Sécurité › Téléphones. Héberger le sien : README de
-  `felis-relay`. Changer de relais oblige à relier à nouveau les téléphones.
+- **Un autre relais, ou aucun** : Réglages › Sécurité › Téléphones. Héberger le sien : [guide de
+  `felis-relay`](https://github.com/thx-42/felis-relay/blob/main/SELF-HOSTING.fr.md). Changer de relais oblige à relier à nouveau les téléphones.
 - `FELIS_RELAY_URL` change celui proposé par défaut (`wss://relay.sputnk.net`) ; vide, aucun.
 - Le relais ne sert que l'app : un navigateur a toujours besoin d'une des solutions ci-dessous. Les
   aperçus de projets n'y passent pas non plus.
