@@ -56,7 +56,7 @@ de Biome et de Vitest d'ici. Pour y travailler : `git submodule update --init ap
 `pnpm install` et `pnpm check` dans ce dossier. On commite et on pousse là-bas d'abord, puis on
 commite ici le nouveau pointeur. Un worktree qui n'y touche pas n'a pas à le récupérer.
 
-`apps/relay` en est un autre (dépôt `thx-42/felis-relay`, D-416), en Rust : le relais par lequel les
+`apps/relay` en est un autre (dépôt `thx-42/felis-relay`, D-417), en Rust : le relais par lequel les
 téléphones joignent les instances. Vérification : `cargo fmt --check`, `cargo clippy --all-targets
 -- -D warnings` et `cargo test` dans ce dossier. Le protocole (`PROTOCOL.md`) a trois côtés à
 changer ensemble : le relais, `apps/server/src/relay` et `modules/felis-relay` de l'app.

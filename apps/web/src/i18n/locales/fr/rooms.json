@@ -902,7 +902,7 @@
     },
     "agent": "Agent",
     "firstLeads": "Le premier choisi sera le chef.",
-    "leads": "<b>{{chief}}</b> dirige {{others}}.",
+    "leads": "<b>{{chief}}</b> dirige <i>{{others}}</i>.",
     "alone": "<b>{{chief}}</b> est chef, seul pour l’instant.",
     "leadsShort": "<b>{{chief}}</b> dirige {{others}}",
     "aloneShort": "<b>{{chief}}</b>, chef",

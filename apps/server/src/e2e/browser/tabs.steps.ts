@@ -61,8 +61,9 @@ export async function opensTabsAndSearches(world: World): Promise<void> {
   await shot(page, "31-search-agent");
   await page.keyboard.press("Escape");
 
-  // « + » duplicates the current tab, which a double-click renames.
-  await page.getByRole("button", { name: "Dupliquer l’onglet" }).click();
+  // « + » opens a tab on the day, which a double-click renames.
+  await page.getByRole("button", { name: "Nouvel onglet" }).click();
+  await at(page, (url) => url.pathname.endsWith("/today"));
   await expect.poll(() => tabs(page).count()).toBe(3);
   await tabs(page).last().dblclick();
   await page.getByRole("textbox", { name: "Nom de l’onglet" }).fill("Veille");

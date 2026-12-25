@@ -21,6 +21,14 @@
   "makeAgain": "En faire un nouvel objectif",
   "makeHint": "La carte quitte les choses à faire. Un agent y travaille jusqu’au bout, sans que tu aies à le relancer.",
   "team": "Équipe",
+  "work": {
+    "title": "Travail",
+    "turn": "Tour {{number}}",
+    "thinking": "Il réfléchit…",
+    "empty": "Rien pour l’instant. Chaque recherche et chaque outil utilisé s’affichera ici.",
+    "private": "Ce travail s’est fait dans une conversation privée : seule la personne concernée peut le lire."
+  },
+  "middle": "Résultat ou travail",
   "talk": "Discussion",
   "deals": "Convenu",
   "leads": "dirige",
@@ -79,8 +87,13 @@
     "addCriterion": "Ajouter un critère",
     "removeCriterion": "Retirer le critère {{number}}",
     "choose": "Choisir un agent ou un groupe",
-    "suggest": "Proposer les critères",
-    "suggesting": "L’agent réfléchit…",
+    "draft": {
+      "offer": "{{name}} peut les écrire à partir de ta demande. Tu gardes la main.",
+      "pending": "{{name}} écrit les critères…",
+      "written": "{{name}} a écrit ces critères : relis-les, chacun se modifie.",
+      "run": "Lui demander",
+      "again": "Recommencer"
+    },
     "wanted": "Qu’est-ce que tu veux obtenir ?",
     "wantedLabel": "Ce que tu veux obtenir",
     "example": "Trouver un hôtel à Lisbonne pour mai",
@@ -138,5 +151,13 @@
   "reopenExample": "Il manque la facture d’eau",
   "criteria_many": "{{met}} critères sur {{count}}",
   "dealDecide": "Trancher",
-  "effortLine": "effort {{effort}}"
+  "effortLine": "effort {{effort}}",
+  "follow": {
+    "title": "Continuer à partir de ce résultat",
+    "wanted": "Et ensuite ?",
+    "from": "Repart du résultat de « {{title}} ».",
+    "example": "Réserve la deuxième option de la liste",
+    "after": "Suite de",
+    "next": "Suivi de"
+  }
 }

@@ -75,21 +75,21 @@ function Comments({
   const members = useSidebar(workspaceId).data?.members ?? [];
   const groups = useOrg(workspaceId).data?.groups ?? [];
   return (
-    <>
+    <section className="m-tdr">
       <h3 className="m-sub">{t("board.card.activity.title")}</h3>
-      <div className="m-pan m-0! grid gap-3">
+      <div className="m-tda">
         <CardActivity {...{ members, groups }} activity={card.activity} />
-        <CommentForm
-          pending={comment.isPending}
-          onSend={(body, onSent) =>
-            comment.mutate(
-              { kind: "comment", cardId: card.id, body: { body } },
-              { onSuccess: onSent },
-            )
-          }
-        />
       </div>
-    </>
+      <CommentForm
+        pending={comment.isPending}
+        onSend={(body, onSent) =>
+          comment.mutate(
+            { kind: "comment", cardId: card.id, body: { body } },
+            { onSuccess: onSent },
+          )
+        }
+      />
+    </section>
   );
 }
 
@@ -202,18 +202,20 @@ export function CardPanel({
       ) : null}
       {card ? (
         <div className="m-tdp">
-          <Content {...{ workspaceId, card, change, onGoal, onDraft }} />
+          <div className="m-tdl">
+            <Content {...{ workspaceId, card, change, onGoal, onDraft }} />
+            <CardEnd
+              archived={card.archived}
+              busy={change.isPending || remove.isPending}
+              onArchive={
+                card.goal === null || isFree(card.goal.status)
+                  ? () => update({ archived: !card.archived })
+                  : undefined
+              }
+              onDelete={() => remove.mutate(cardId, { onSuccess: onClose })}
+            />
+          </div>
           <Comments {...{ workspaceId, card, comment }} />
-          <CardEnd
-            archived={card.archived}
-            busy={change.isPending || remove.isPending}
-            onArchive={
-              card.goal === null || isFree(card.goal.status)
-                ? () => update({ archived: !card.archived })
-                : undefined
-            }
-            onDelete={() => remove.mutate(cardId, { onSuccess: onClose })}
-          />
         </div>
       ) : null}
     </Sheet>

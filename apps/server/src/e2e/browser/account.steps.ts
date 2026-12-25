@@ -30,12 +30,11 @@ export async function editsTheProfile(world: World): Promise<void> {
   );
   await page.locator("#profile-description").fill("Je prépare des voyages.");
   // Leaving with unsaved changes is refused: the bar flashes.
-  await page.getByRole("link", { name: "Agenda", exact: true }).click();
+  await button(list, "Retour").click();
   await sees(page, "Attention, il reste des modifications non enregistrées !");
   await saveChanges(page);
   await shot(page, "09-profile");
-  const oneself = page.getByRole("link", { name: "Théo", exact: true });
-  const picture = oneself.locator("img");
+  const picture = page.locator(".m-prh .m-av img");
   await picture.waitFor();
   const before = await picture.getAttribute("src");
   // The banner has its own line under it.

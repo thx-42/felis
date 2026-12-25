@@ -3,6 +3,7 @@ import type { ReactNode } from "react";
 import { useTranslation } from "react-i18next";
 import { useDesktop } from "../kit/device.ts";
 import { SettingsFrame, SettingsPane } from "../manage/frame.tsx";
+import { LeaveSettings } from "../manage/leave-settings.tsx";
 import { useWhere } from "../shell/where.ts";
 import { useSpace } from "../space/queries.ts";
 import { AccountPage } from "./account-page.tsx";
@@ -114,6 +115,7 @@ export function SettingsScreen() {
       label={t("screen.navLabel")}
       title={t("screen.title")}
       open={section !== undefined}
+      above={<LeaveSettings />}
       list={
         <SettingsList
           workspaceId={workspaceId}

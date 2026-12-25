@@ -6,7 +6,7 @@ import { requireAdmin } from "./machines.ts";
 import type { SessionEnv } from "./session.ts";
 import { jsonBody } from "./validate.ts";
 
-/** How phones reach this instance: its administrator's choice (D-416). */
+/** How phones reach this instance: its administrator's choice (D-417). */
 export const relayRoutes = (db: Database, relay: Relay) =>
   new Hono<SessionEnv>()
     .use("/instance/relay", async (context, next) => {

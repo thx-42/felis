@@ -1,22 +1,22 @@
-import type { SidebarMember, WorkflowGraph } from "@felis/shared";
+import type { SidebarMember, WorkflowGraph, WorkflowNode } from "@felis/shared";
 import { Fragment } from "react";
 import { useTranslation } from "react-i18next";
 import { hueFor } from "../kit/hash-hue.ts";
 import { skin } from "../kit/hue.ts";
 import { cn } from "../lib/cn.ts";
 import { Face } from "../shell/faces.tsx";
+import { WithFaces } from "../shell/with-faces.tsx";
 import type { StepState } from "./flow-model.ts";
 import { updateNode } from "./graph-edit.ts";
-import { nodeSummary } from "./node-summary.ts";
 import {
   familyHue,
   isTriggerNode,
   memberForAgent,
   primaryAgentHandle,
-  sensorNameOf,
   type TriggerNode,
 } from "./phrase-text.ts";
-import { useWorkspaceSensors } from "./sensor-options.ts";
+import { StepMark } from "./step-mark.tsx";
+import { useStepWords } from "./step-words.ts";
 import { TriggerPhrase } from "./trigger-phrase.tsx";
 
 function stepWordClass(
@@ -75,18 +75,22 @@ function spoken(text: string): string {
 
 function PhraseSteps({
   steps,
+  agent,
+  members,
   states,
   selectedNodeId,
   onEditNode,
 }: {
-  steps: WorkflowGraph["nodes"];
+  steps: readonly Exclude<WorkflowNode, TriggerNode>[];
+  /** Who the sentence is about. */
+  agent: string | undefined;
+  members: readonly SidebarMember[];
   states: Record<string, StepState> | undefined;
   selectedNodeId: string | undefined;
   onEditNode: (id: string) => void;
 }) {
   const { t } = useTranslation("workflows");
-  const sensors = useWorkspaceSensors();
-  const sensorName = (id: string) => sensorNameOf(sensors, id);
+  const wordsOf = useStepWords(agent);
   return (
     <>
       {steps.map((node, index) => (
@@ -101,7 +105,8 @@ function PhraseSteps({
             aria-pressed={selectedNodeId === node.id}
             onClick={() => onEditNode(node.id)}
           >
-            {spoken(node.label ?? nodeSummary(node, t, sensorName))}
+            <WithFaces members={members}>{spoken(wordsOf(node))}</WithFaces>
+            <StepMark node={node} />
           </button>
           {index < steps.length - 1 ? (
             <span>{t("phrase.then")}</span>
@@ -134,7 +139,8 @@ export function WorkflowPhrase({
 }) {
   const triggers = graph.nodes.filter(isTriggerNode);
   const steps = graph.nodes.filter((node) => !isTriggerNode(node));
-  const member = memberForAgent(members, primaryAgentHandle(graph));
+  const agent = primaryAgentHandle(graph);
+  const member = memberForAgent(members, agent);
   const hue = member?.appearance?.hue ?? hueFor(member?.id ?? "workflow");
   return (
     <div className="m-mid2 wf-mid" style={skin({ h: hue })}>
@@ -165,12 +171,18 @@ export function WorkflowPhrase({
             <>
               <span>, </span>
               {member === undefined ? null : (
-                <span className="wf-who">{member.displayName} </span>
+                <span className="wf-who">
+                  <WithFaces members={[member]}>
+                    {member.displayName}
+                  </WithFaces>{" "}
+                </span>
               )}
             </>
           )}
           <PhraseSteps
             steps={steps}
+            agent={agent}
+            members={members}
             states={states}
             selectedNodeId={selectedNodeId}
             onEditNode={onEditNode}

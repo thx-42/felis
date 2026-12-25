@@ -61,6 +61,16 @@ const brands: Record<string, SimpleIcon> = {
 
 const tile = "inline-flex flex-none items-center justify-center rounded-sm";
 
+/** The brand behind a site: `api.github.com` is GitHub's. */
+export function serviceOf(site: string): string | undefined {
+  return site
+    .toLowerCase()
+    .split(".")
+    .slice(0, -1)
+    .reverse()
+    .find((part) => part in brands);
+}
+
 /** A service's logo, or its initial when we have none. */
 export function ServiceLogo({
   name,

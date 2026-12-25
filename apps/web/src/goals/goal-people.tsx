@@ -12,7 +12,11 @@ import type { SelectOption } from "../ui/select.tsx";
 import { memberHue } from "./goal-bits.tsx";
 import { rootPart } from "./goal-state.ts";
 
-export type InChargeOption = SelectOption & { hue: number };
+export type InChargeOption = SelectOption & {
+  hue: number;
+  /** Whose face goes with the name: the agent, or the group's chief. */
+  face: SidebarMember;
+};
 
 /** `member:<id>` or `group:<id>`, as the choices name them. */
 export function assigneeOf(inCharge: string): CardAssignee | undefined {
@@ -41,6 +45,7 @@ function inChargeOptions(
         ...(one.title && { hint: one.title }),
         icon: <MemberAvatar member={one} size={36} />,
         hue: memberHue(one),
+        face: one,
       })),
     ...groups.flatMap((group) => {
       const chief = named(group.chiefMemberId);
@@ -52,6 +57,7 @@ function inChargeOptions(
               hint: chief.displayName,
               icon: <MemberAvatar member={chief} size={36} />,
               hue: memberHue(chief),
+              face: chief,
             },
           ]
         : [];

@@ -1,10 +1,13 @@
 import { defaultGoalTurns, type FixedEffort } from "@felis/shared";
 import { assigneeOf } from "./goal-people.tsx";
 
+export type Criterion = { key: string; text: string; drafted?: boolean };
+
 export type GoalForm = {
   title: string;
   objective: string;
-  criteria: { key: string; text: string }[];
+  /** `drafted`: written by the agent and not touched since. */
+  criteria: Criterion[];
   maxTurns: number;
   /** Null: each agent keeps its own. */
   effort: FixedEffort | null;
@@ -13,7 +16,26 @@ export type GoalForm = {
 };
 
 let keys = 0;
-export const criterion = (text = "") => ({ key: `c${++keys}`, text });
+export const criterion = (text = "", drafted = false): Criterion => ({
+  key: `c${++keys}`,
+  text,
+  ...(drafted && { drafted }),
+});
+
+/** At most this many ways to tell a goal is reached. */
+export const mostCriteria = 8;
+
+/** The agent's criteria after the human's own; those it wrote before give way. */
+export function withDrafted(
+  list: readonly Criterion[],
+  drafted: readonly string[],
+): Criterion[] {
+  const own = list.filter((one) => !one.drafted && one.text.trim() !== "");
+  return [...own, ...drafted.map((text) => criterion(text, true))].slice(
+    0,
+    mostCriteria,
+  );
+}
 
 export const turnChoices = [10, 20, defaultGoalTurns, 100];
 

@@ -3,8 +3,10 @@ import { useTranslation } from "react-i18next";
 import { cn } from "../lib/cn.ts";
 import { CloseIcon } from "../ui/close-icon.tsx";
 import { useTabFace } from "./tab-label.tsx";
+import { newTabHref } from "./tab-place.ts";
 import { type Tab, tabNameLength } from "./tabs-model.ts";
 import { useTabs } from "./use-tabs.tsx";
+import { useWhere } from "./where.ts";
 
 function TabItem({
   tab,
@@ -123,7 +125,8 @@ function TabNameInput({
 /** The open tabs across the top, on a computer (vision.html, "Onglets et recherche"). */
 export function TabStrip() {
   const { t } = useTranslation("shell");
-  const { state, cycle, duplicate } = useTabs();
+  const { state, cycle, open } = useTabs();
+  const { workspaceId } = useWhere();
   // One page open: nothing to say, except in the Mac app, whose window it moves.
   if (state.tabs.length < 2 && window.felisDesktop === undefined) return null;
   const onKeyDown = (event: KeyboardEvent<HTMLDivElement>) => {
@@ -160,7 +163,7 @@ export function TabStrip() {
         type="button"
         aria-label={t("tabStrip.new")}
         title={t("tabStrip.new")}
-        onClick={duplicate}
+        onClick={() => open(newTabHref(workspaceId), true)}
         className="icon-btn flex-none"
       >
         +

@@ -7,6 +7,7 @@ import { errorText } from "../settings/errors.ts";
 import { GoalAsk } from "./goal-ask.tsx";
 import { Criteria } from "./goal-bits.tsx";
 import { EditGoalDialog } from "./goal-dialogs.tsx";
+import { FollowButton } from "./goal-follow.tsx";
 import { HandOver } from "./goal-hand.tsx";
 import { inChargeOf, useGoalPeople } from "./goal-people.tsx";
 import { GoalPhrase } from "./goal-phrase.tsx";
@@ -217,6 +218,7 @@ function Ended({ workspaceId, goal, members }: Props) {
         </span>
       </p>
       <div className="m-flx m-gbt">
+        {done ? <FollowButton workspaceId={workspaceId} goal={goal} /> : null}
         <ReopenButton workspaceId={workspaceId} goal={goal} />
       </div>
     </>

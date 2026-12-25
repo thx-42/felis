@@ -898,7 +898,7 @@
     },
     "agent": "Agent",
     "firstLeads": "The first one you pick will lead.",
-    "leads": "<b>{{chief}}</b> leads {{others}}.",
+    "leads": "<b>{{chief}}</b> leads <i>{{others}}</i>.",
     "alone": "<b>{{chief}}</b> leads, alone for now.",
     "leadsShort": "<b>{{chief}}</b> leads {{others}}",
     "aloneShort": "<b>{{chief}}</b>, lead",

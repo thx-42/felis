@@ -131,15 +131,12 @@ export async function openWorkspaceSettings(
 
 const inSettings = (url: URL) => url.pathname.endsWith("/settings");
 
-/** Back to the page the settings were opened from: they never stack in history. */
+/** Back to the page the settings were opened from. */
 export async function closeSettings(page: Page): Promise<void> {
-  for (
-    let attempt = 0;
-    attempt < 3 && inSettings(new URL(page.url()));
-    attempt += 1
-  ) {
-    await page.goBack();
-  }
+  await page
+    .getByRole("navigation", { name: "Réglages" })
+    .getByRole("button", { name: "Retour", exact: true })
+    .click();
   await page.waitForURL((url) => !inSettings(url));
 }
 

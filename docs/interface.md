@@ -22,7 +22,8 @@ et reconnaît felis sans voir le logo.
    formulaire à côté.
 2. **Une phrase plutôt qu'un formulaire.** Un réglage à plusieurs valeurs s'écrit comme une phrase
    dont chaque mot souligné se touche : « Chaque **lundi** à **8 h**, **Caramel** trie mes
-   e-mails ». Automatismes, objectifs, rôles et groupes suivent ce modèle.
+   e-mails ». Automatismes, objectifs, rôles et groupes suivent ce modèle. Un agent y porte son
+   visage après son nom (`WithFaces`), un outil son logo ; jamais d'adresse, de code ni de consigne.
 3. **L'agent est quelqu'un.** Il a un visage, il vient près de ce qu'il fait, il parle en phrases
    courtes à la première personne.
 4. **Le simple d'abord, la profondeur juste derrière.** Un débutant ne voit pas la complexité, un
@@ -35,6 +36,7 @@ et reconnaît felis sans voir le logo.
 | | Téléphone | Ordinateur |
 |---|---|---|
 | Navigation | Barre du bas : Messages, Aujourd'hui, **agent principal**, Fichiers, Outils | Colonne de gauche : espace, recherche ⌘K, Aujourd'hui, grille d'outils, agents et salons |
+| Réglages (les siens, ceux d'un espace, ceux d'un agent) | La liste, puis la page choisie | Leur liste prend la place de la colonne de gauche, « Retour » en haut ramène où on était |
 | Conversation | Plein écran, sans barre du bas | À droite de la colonne |
 | Écran de travail (code, design, devtools, objectif) | Plein écran, flèche retour, une vue à la fois | Plein écran, panneaux côte à côte |
 | Choix court | Fiche qui monte du bas | Fiche au centre, ou menu près de l'objet |

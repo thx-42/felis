@@ -898,7 +898,7 @@
     },
     "agent": "Agent",
     "firstLeads": "Wer zuerst gewählt wird, führt die Gruppe.",
-    "leads": "<b>{{chief}}</b> führt {{others}}.",
+    "leads": "<b>{{chief}}</b> führt <i>{{others}}</i>.",
     "alone": "<b>{{chief}}</b> führt die Gruppe, noch allein.",
     "leadsShort": "<b>{{chief}}</b> führt {{others}}",
     "aloneShort": "<b>{{chief}}</b>, Leitung",

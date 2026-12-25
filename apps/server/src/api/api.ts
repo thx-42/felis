@@ -140,7 +140,7 @@ export type ApiDeps = {
   gateway?: GatewayService | undefined;
   /** Erasing the whole instance: nightlies only. */
   reset?: InstanceReset | undefined;
-  /** How phones reach this instance from anywhere (D-416). */
+  /** How phones reach this instance from anywhere (D-417). */
   relay?: Relay | undefined;
   backups?: InstanceBackups | undefined;
   /** A nightly's version: it alone serves the devtools (D-276). */

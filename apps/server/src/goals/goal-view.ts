@@ -1,7 +1,7 @@
 import type { GoalDetail, GoalPart, GoalSummary } from "@felis/shared";
 import { and, asc, eq, inArray, isNull } from "drizzle-orm";
 import { mayAnswer, ownerOfMember } from "../agents/personal-guard.ts";
-import { inChannel } from "../chat/access.ts";
+import { inChannel, readsThread, threadPlace } from "../chat/access.ts";
 import type { Database } from "../db/database.ts";
 import { channel, goal, run, thread } from "../db/schema.ts";
 import { agreementsOf } from "./agreements.ts";
@@ -85,6 +85,14 @@ export function askingOf(db: Database, row: GoalRow) {
     .get();
 }
 
+/** The agent's work holds what its tools read: only who reads that conversation sees it. */
+function readableThread(db: Database, row: GoalRow, viewer: Viewer) {
+  if (row.threadId === null) return null;
+  const place = threadPlace(db, row.threadId);
+  const reads = place && readsThread(db, place, viewer.memberId);
+  return reads ? row.threadId : null;
+}
+
 function partOf(db: Database, row: GoalRow, viewer: Viewer): GoalPart {
   const asking = askingOf(db, row);
   return {
@@ -108,6 +116,7 @@ function partOf(db: Database, row: GoalRow, viewer: Viewer): GoalPart {
         }
       : null,
     report: row.report,
+    workThreadId: readableThread(db, row, viewer),
   };
 }
 
@@ -115,7 +124,7 @@ export function goalDetail(
   db: Database,
   row: GoalRow,
   viewer: Viewer,
-): GoalDetail {
+): Omit<GoalDetail, "after" | "next"> {
   const root = rootOf(db, row);
   return {
     id: root.id,

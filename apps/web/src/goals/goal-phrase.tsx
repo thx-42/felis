@@ -3,6 +3,7 @@ import { type ReactNode, useState } from "react";
 import { Trans, useTranslation } from "react-i18next";
 import { skin } from "../kit/hue.ts";
 import { cn } from "../lib/cn.ts";
+import { type Named, WithFaces } from "../shell/with-faces.tsx";
 import { turnChoices } from "./goal-form.ts";
 import type { InChargeOption } from "./goal-people.tsx";
 
@@ -37,6 +38,34 @@ function Choice({
   );
 }
 
+/** A word of the sentence that opens its choices. */
+function WordButton({
+  open,
+  hue,
+  faces,
+  onClick,
+  children,
+}: {
+  open: boolean;
+  hue: number;
+  faces: readonly Named[];
+  onClick: () => void;
+  /** Set by the translated sentence. */
+  children?: ReactNode;
+}) {
+  return (
+    <button
+      type="button"
+      aria-expanded={open}
+      className={cn("m-wd", open && "m-on")}
+      style={skin({ h: hue })}
+      onClick={onClick}
+    >
+      <WithFaces members={faces}>{children}</WithFaces>
+    </button>
+  );
+}
+
 /** « Luna works on it for 40 turns at most »: a press on a word changes it. */
 export function GoalPhrase({
   inCharge,
@@ -58,12 +87,11 @@ export function GoalPhrase({
   const { t } = useTranslation("goals");
   const [open, setOpen] = useState<Word>();
   const chosen = options.find((one) => one.id === inCharge);
-  const word = (name: Word, hue: number) => (
-    <button
-      type="button"
-      aria-expanded={open === name}
-      className={cn("m-wd", open === name && "m-on")}
-      style={skin({ h: hue })}
+  const word = (name: Word, hue: number, faces: readonly Named[] = []) => (
+    <WordButton
+      open={open === name}
+      hue={hue}
+      faces={faces}
       onClick={() => setOpen(open === name ? undefined : name)}
     />
   );
@@ -86,7 +114,11 @@ export function GoalPhrase({
             effort: t(`form.efforts.${effort ?? "usual"}`),
           }}
           components={{
-            who: word("who", chosen?.hue ?? 75),
+            who: word(
+              "who",
+              chosen?.hue ?? 75,
+              chosen && [{ ...chosen.face, displayName: chosen.label }],
+            ),
             turns: word("turns", 200),
             effort: word("effort", 75),
           }}
@@ -94,13 +126,15 @@ export function GoalPhrase({
       </p>
       {open === "who" ? (
         <Choices>
-          {options.map(({ id, label }) => (
+          {options.map(({ id, label, face }) => (
             <Choice
               key={id}
               on={id === inCharge}
               onPick={() => change({ inCharge: id })}
             >
-              {label}
+              <WithFaces members={[{ ...face, displayName: label }]}>
+                {label}
+              </WithFaces>
             </Choice>
           ))}
         </Choices>

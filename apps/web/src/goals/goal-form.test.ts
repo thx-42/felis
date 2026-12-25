@@ -1,5 +1,5 @@
 import { expect, test } from "vitest";
-import { criterion, goalBody, titleFrom } from "./goal-form.ts";
+import { criterion, goalBody, titleFrom, withDrafted } from "./goal-form.ts";
 
 test("a goal takes its title from what is wanted", () => {
   expect(titleFrom("  Comparer trois hôtels\nÀ Séoul, en mai.")).toBe(
@@ -21,4 +21,11 @@ test("a goal takes its title from what is wanted", () => {
     criteria: ["Elle démarre"],
     effort: "high",
   });
+});
+
+test("the agent's criteria never replace what the human wrote", () => {
+  const first = withDrafted([criterion("À moi"), criterion()], ["Un", "Deux"]);
+  expect(first.map((one) => one.text)).toEqual(["À moi", "Un", "Deux"]);
+  const again = withDrafted(first, ["Trois"]);
+  expect(again.map((one) => one.text)).toEqual(["À moi", "Trois"]);
 });

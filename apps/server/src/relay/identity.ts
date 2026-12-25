@@ -47,9 +47,8 @@ async function certificateOf(
 }
 
 /**
- * Who this instance is on a relay, all from one key file: the relay and the
- * phones know it by the hash of its public key, and only the phones it linked
- * hold the access key.
+ * Who this instance is on a relay, from one key file: the relay and the phones
+ * know it by the hash of its public key.
  */
 export async function loadRelayIdentity(dataDir: string) {
   const root = await loadOrCreateKeyFile(join(dataDir, "relay.key"));
@@ -64,7 +63,6 @@ export async function loadRelayIdentity(dataDir: string) {
   );
   return {
     id: createHash("sha256").update(spki).digest("base64url"),
-    accessKey: derive(root, "access"),
     tls: {
       key: privateKey.export({ format: "pem", type: "pkcs8" }),
       cert: await certificateOf(pkcs8, spki),

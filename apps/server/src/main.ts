@@ -151,7 +151,7 @@ try {
     link: spawner?.links.of("local"),
     logger,
   });
-  const relay = await createRelay({ ...env, logger });
+  const relay = await createRelay({ ...env, db, logger });
   const devtools = nightlyDevtools(env.version, db, logger);
   const shared = {
     db,

@@ -67,6 +67,17 @@ export function splitAutomations(items: readonly AgendaItem[]) {
   };
 }
 
+/** On the time grid, a folded series is drawn at the hours it happens, not across the day. */
+export function unfoldHours(items: readonly AgendaItem[]): AgendaItem[] {
+  return items
+    .flatMap(({ hours, ...item }) =>
+      hours === undefined
+        ? [item]
+        : hours.map((hour) => ({ ...item, ...hour, end: null })),
+    )
+    .sort((a, b) => a.start.localeCompare(b.start));
+}
+
 /** How many times the automations ran, folded series counted whole. */
 export function countAutomations(items: readonly AgendaItem[]): number {
   return items.reduce(

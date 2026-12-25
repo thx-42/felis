@@ -16,7 +16,7 @@ se connecter. L'écran d'installation affiche une alerte si l'adresse publique e
 
 Quand `FELIS_ORIGIN` est en HTTP (un Mac, `localhost`), felis ouvre une connexion **sortante** vers
 un relais, et l'app téléphone le rejoint par là, chiffrée de bout en bout : le relais ne peut pas
-lire (D-416). Rien à régler. Avec une adresse HTTPS, l'app y va directement.
+lire (D-417). Rien à régler. Avec une adresse HTTPS, l'app y va directement.
 
 - **Un autre relais, ou aucun** : Réglages › Sécurité › Téléphones. Héberger le sien : [guide de
   `felis-relay`](https://github.com/thx-42/felis-relay/blob/main/SELF-HOSTING.fr.md). Changer de relais oblige à relier à nouveau les téléphones.

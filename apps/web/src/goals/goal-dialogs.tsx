@@ -3,8 +3,14 @@ import { defaultGoalTurns } from "@felis/shared";
 import { useState } from "react";
 import { useTranslation } from "react-i18next";
 import { FormDialog } from "../app-views/form-dialog.tsx";
+import { Icon } from "../kit/icon.tsx";
 import { GoalFields } from "./goal-fields.tsx";
-import { criterion, type GoalForm, goalBody } from "./goal-form.ts";
+import {
+  criterion,
+  type GoalForm,
+  goalBody,
+  withDrafted,
+} from "./goal-form.ts";
 import { assigneeOf, inChargeOf, useGoalPeople } from "./goal-people.tsx";
 import { useCreateGoal, useDraftGoal, useGoalAction } from "./goal-queries.ts";
 import { isGoing, rootPart } from "./goal-state.ts";
@@ -102,21 +108,24 @@ function firstInCharge(
 }
 
 /**
- * A new goal, from a card or from nothing: its agent suggests the criteria, the
- * human changes what they want, then launches it.
+ * A new goal, from a card or from nothing: its agent may write the criteria, never
+ * the request itself; the human changes what they want, then launches it.
  */
 export function NewGoalDialog({
   workspaceId,
   card,
+  after,
   inCharge,
   onLaunched,
   onClose,
 }: {
   workspaceId: string;
   card?: CardDetail;
+  /** The reached goal whose result it goes on from. */
+  after?: GoalDetail;
   /** Who takes it, as the list of the form names them. */
   inCharge?: string;
-  onLaunched?: () => void;
+  onLaunched?: (goal: GoalDetail) => void;
   onClose: () => void;
 }) {
   const { t } = useTranslation("goals");
@@ -127,8 +136,8 @@ export function NewGoalDialog({
     title: card?.title ?? "",
     objective: card?.description || (card?.title ?? ""),
     criteria: [criterion()],
-    maxTurns: defaultGoalTurns,
-    effort: null,
+    maxTurns: after?.maxTurns ?? defaultGoalTurns,
+    effort: after?.effort ?? null,
     inCharge: inCharge ?? firstInCharge(card, options),
   }));
   const body = goalBody(form);
@@ -141,14 +150,12 @@ export function NewGoalDialog({
     if (!agentMemberId) return;
     const text = `${form.title}\n\n${form.objective}`.trim();
     draft.mutate(
-      { text, agentMemberId },
+      { text, agentMemberId, ...(after && { after: after.id }) },
       {
         onSuccess: (found) =>
           setForm((now) => ({
             ...now,
-            title: now.title || found.title,
-            objective: found.objective,
-            criteria: found.criteria.map(criterion),
+            criteria: withDrafted(now.criteria, found.criteria),
           })),
       },
     );
@@ -156,7 +163,7 @@ export function NewGoalDialog({
   return (
     <FormDialog
       single
-      title={t(card ? "make" : "new")}
+      title={t(after ? "follow.title" : card ? "make" : "new")}
       submitLabel={t("launch")}
       canSubmit={body !== undefined && !draft.isPending}
       state={{
@@ -166,22 +173,34 @@ export function NewGoalDialog({
       onSubmit={() =>
         body &&
         create.mutate(
-          { ...body, ...(card && { cardId: card.id }) },
           {
-            onSuccess: () => {
+            ...body,
+            ...(card && { cardId: card.id }),
+            ...(after && { after: after.id }),
+          },
+          {
+            onSuccess: (made) => {
               onClose();
-              onLaunched?.();
+              onLaunched?.(made);
             },
           },
         )
       }
       onClose={onClose}
     >
+      {after ? (
+        <p className="m-gfrom">
+          <Icon name="flag" />
+          <span>{t("follow.from", { title: rootPart(after).title })}</span>
+        </p>
+      ) : null}
       <GoalFields
+        follows={after !== undefined}
         form={form}
         options={options}
         suggest={{
           pending: draft.isPending,
+          member: options.find(({ id }) => id === form.inCharge)?.face,
           disabled: !agentMemberId || !form.objective.trim(),
           run: suggest,
         }}

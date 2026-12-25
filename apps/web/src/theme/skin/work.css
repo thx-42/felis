@@ -163,7 +163,7 @@
     field-sizing: content;
   }
   .m-tdp .m-pan.m-gcd,
-  .m-tdp > .m-box:has(> .m-row > .m-ic) {
+  .m-tdl > .m-box:has(> .m-row > .m-ic) {
     margin: 16px 0 0;
   }
 
@@ -208,5 +208,169 @@
   }
   .m-row p.m-refused {
     color: var(--warn);
+  }
+}
+
+/* In a sentence, an agent's face and a tool's logo follow their name, on its line. */
+@layer components {
+  .m-nmf {
+    white-space: nowrap;
+  }
+  .m-nmf .m-av {
+    --s: 1.05em !important;
+    display: inline-block;
+    width: 1.05em;
+    height: 1.05em;
+    margin-left: 0.16em;
+    vertical-align: -0.16em;
+  }
+  .wf-mark {
+    display: inline-block;
+    width: 0.72em;
+    height: 0.72em;
+    margin-left: 0.24em;
+    vertical-align: -0.06em;
+  }
+  .wf-mark > svg {
+    display: block;
+    width: 100%;
+    height: 100%;
+  }
+  .wf-mark > span {
+    display: flex;
+    width: 100%;
+    height: 100%;
+    border-radius: 0.16em;
+    font-size: 0.55em;
+  }
+  .wf-mark > span > svg {
+    width: 72%;
+    height: 72%;
+  }
+  .m-gsg {
+    padding: 4px 2px 10px;
+  }
+  .m-gsg p {
+    margin: 0;
+    font-size: 14px;
+    line-height: 1.35;
+    color: var(--ink-2);
+  }
+  .m-gta,
+  .m-gcrt {
+    field-sizing: content;
+  }
+  .m-gta {
+    max-height: 220px;
+    padding: 11px 12px;
+  }
+  textarea.m-gcrt {
+    height: auto;
+    min-height: 44px;
+    padding: 11px 0;
+    line-height: 1.35;
+    resize: none;
+  }
+}
+
+/* A card on a computer: what it is at the left, what was said about it at the right. */
+@layer components {
+  .m-d dialog.m-sheet:has(.m-tdp) {
+    width: min(960px, calc(100vw - 32px));
+    max-height: min(820px, calc(100dvh - 48px));
+  }
+  .m-sh:has(.m-titled) h2 {
+    flex: 1;
+    min-width: 0;
+    margin-right: 12px;
+  }
+  .m-titled {
+    overflow: hidden;
+  }
+  .m-tda {
+    margin-bottom: 12px;
+  }
+  .m-d .m-tdp {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) 340px;
+    gap: 28px;
+  }
+  .m-d .m-tdr {
+    display: flex;
+    flex-direction: column;
+    align-self: stretch;
+    min-height: 0;
+    margin-top: 0;
+    padding-left: 28px;
+    border-left: 1px solid var(--line);
+  }
+  .m-d .m-tdr > .m-sub {
+    margin-top: 0;
+  }
+  .m-d .m-tda {
+    flex: 1 1 0;
+    min-height: 160px;
+    overflow-y: auto;
+    scrollbar-width: none;
+  }
+}
+
+/* The result a new goal goes on from, above what is asked. */
+@layer components {
+  .m-gfrom {
+    display: flex;
+    gap: 8px;
+    align-items: center;
+    margin: 0;
+    color: var(--ink-2);
+    font-size: 15px;
+    overflow-wrap: anywhere;
+  }
+  .m-gfrom svg {
+    flex: none;
+    width: 16px;
+    height: 16px;
+  }
+}
+/* What an agent did for a goal, turn by turn. */
+@layer components {
+  .m-gmd {
+    flex: none;
+    margin-bottom: 16px !important;
+  }
+  .m-gwk {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: 18px;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+  .m-gwt {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: 0;
+    min-width: 0;
+    font-size: 15px;
+    overflow-wrap: anywhere;
+  }
+  /* An address stays on its line; what the step opens gives it whole. */
+  .m-gwt .m-dtl {
+    min-width: 0;
+    flex-wrap: nowrap;
+  }
+  .m-gwt .m-dtl > strong {
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+  .m-gwt > small {
+    font-size: 13px;
+    color: var(--ink-3);
+  }
+  .m-gwn {
+    margin: 0 0 10px;
+    font-size: 15px;
+    font-weight: 600;
   }
 }

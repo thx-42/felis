@@ -158,7 +158,7 @@ const envSchema = z
     version: env.FELIS_VERSION,
     /** Where the latest release is read; undefined: never looked for (D-237). */
     releasesUrl: env.FELIS_RELEASES_URL,
-    /** How phones reach an instance with no https address (D-416). */
+    /** How phones reach an instance with no https address (D-417). */
     relayUrl: env.FELIS_RELAY_URL,
     /** Who replaces felis: its spawner, or the Mac app that runs it. */
     updatedBy: env.FELIS_UPDATED_BY,

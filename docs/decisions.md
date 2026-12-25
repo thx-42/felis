@@ -5839,7 +5839,34 @@ Retours de Teo après essai :
 - **En-têtes sur une ligne** : agenda, tâches (« Tâches / tableau ») et automatismes. Le trait sous
   les événements de l'agenda et la phrase de conseil disparaissent.
 
-## D-416 — L'app téléphone joint un felis de partout, par un relais aveugle (2026-12-24)
+## D-416 — Les réglages prennent la place de la colonne, un onglet neuf ouvre Aujourd'hui (2026-12-24)
+
+Retours de Teo après essai :
+
+- **Une seule navigation à la fois** : sur ordinateur, la liste des réglages (les siens, ceux d'un
+  espace, ceux d'un agent) remplace la colonne des conversations. « Retour », en haut, ramène à la
+  dernière page vue hors des réglages, pas à l'étape précédente de l'historique.
+- **« + » ouvre Aujourd'hui** dans l'espace où on est, au lieu de reprendre la page en cours.
+- **L'agenda pose une répétition à chaque heure où elle a lieu** (complète D-134) : les vues jour et
+  semaine ne dessinent plus un bloc du premier passage au dernier. Plusieurs passages dans la même
+  heure restent un seul repère, avec leur nombre. Le mois et les listes gardent une ligne par jour.
+- **La phrase d'un automatisme ne montre ni adresse, ni script, ni consigne** : chaque étape se dit
+  (« consulte open-meteo.com, puis analyse le résultat, puis t'écrit en privé »), le détail s'ouvre en
+  touchant le mot. L'agent qui dessine un automatisme nomme désormais ses étapes de la même façon.
+- **L'IA n'écrit jamais à la place de la demande** : pour un nouvel objectif, l'agent ne rend que des
+  critères. Ils s'ajoutent à ceux de la personne, et l'écran dit qui les a écrits. Avant, il
+  remplaçait aussi le texte de la demande.
+- **Dans une phrase, un agent nommé porte son visage et un outil son logo**, juste après le nom.
+- **Un objectif montre le travail de ses agents**, tour par tour, à côté du résultat : outils
+  utilisés, ce qu'ils ont rendu, ce que l'agent a dit. Le fil de travail reste celui d'une conversation
+  privée : `workThreadId` n'est donné qu'à qui peut déjà la lire (`readsThread`).
+- **Un objectif atteint se continue** : « Continuer à partir de ce résultat » lance un nouvel
+  objectif lié (`goal.after_goal_id`), dont l'agent reçoit la demande et le compte rendu du premier.
+  « Demander une reprise » reste pour corriger le même. Il faut pouvoir agir sur le premier ; un
+  résultat né dans un salon fermé y reste, et ne se confie pas à un agent qui n'y est pas.
+- **Une carte s'ouvre en large sur ordinateur** : son contenu à gauche, ses commentaires à droite.
+
+## D-417 — L'app téléphone joint un felis de partout, par un relais aveugle (2026-12-24)
 
 Demande de Teo : un relais utilisé par défaut par toutes les instances, chiffré de bout en bout,
 hébergé par lui, remplaçable dans les réglages, en Rust, dans un sous-module.
@@ -5852,9 +5879,16 @@ hébergé par lui, remplaçable dans les réglages, en Rust, dans un sous-module
   `rustls` de l'autre. L'identité d'une instance est le hachage de sa clé Ed25519, donné par le QR
   code : ni autorité ni DNS à croire. `aws-lc-rs` plutôt que `ring` : échange de clés
   post-quantique, car un relais pourrait garder ce qui passe pour plus tard.
-- **Une clé d'accès dans le QR code**, dite dans le tunnel. Sans elle, le relais, qui connaît l'id,
-  atteindrait la page de connexion de felis jamais exposés jusqu'ici. Elle est commune aux
-  téléphones ; délier un téléphone reste l'affaire de sa session.
+- **Une clé d'accès par téléphone**, dans le QR code et dite dans le tunnel. Sans elle, le relais, qui
+  connaît l'id, atteindrait la page de connexion de felis jamais exposés jusqu'ici. Celle du QR code
+  vaut 15 minutes au plus et sert une fois : à la connexion, felis remet au téléphone la sienne,
+  jamais affichée, donc une photo du QR code n'ouvre plus rien. Elle vaut aussi longtemps que la
+  session du téléphone (table `phone_key`, le hachage seulement, effacé en cascade) : délier un
+  téléphone lui ferme aussi le relais, en dix secondes au plus.
+- **Chaque clé compte pour une adresse** (IPv6 `fd…` tirée de son hachage) dans les limites de
+  tentatives de connexion : un téléphone n'épuise pas celles des autres.
+- **Le relais limite chaque adresse IP** (100 instances, 512 tunnels, réglables) : personne ne prend
+  toutes les places à lui seul. Il croit `X-Forwarded-For` seulement d'un proxy voisin.
 - **Écarté : un sous-domaine par instance avec un certificat Let's Encrypt** (à la Nabu Casa). Il
   ouvrirait aussi felis au navigateur, mais 50 certificats par semaine et par domaine ne suffisent
   pas, et qui tient le DNS peut se faire passer pour l'instance.
@@ -5864,7 +5898,7 @@ hébergé par lui, remplaçable dans les réglages, en Rust, dans un sous-module
 - **Seulement pour une instance sans HTTPS.** Avec une adresse HTTPS, l'app y va directement, et les
   cookies `Secure` ne passeraient pas par `http://localhost` sur iPhone.
 - **Réglages dans `relay.json`, clé dans `relay.key`** (dossier de données) : deux valeurs propres à
-  l'instance, comme `auth.secret` et `artifact.key`, sans migration de la base.
+  l'instance, comme `auth.secret` et `artifact.key`, hors de la base.
 - **Dépendances** : `ws` (déjà là pour les tests) et `@peculiar/x509` (déjà là par
   `@simplewebauthn/server`), MIT toutes les deux, pour le certificat que Node ne sait pas créer.
 - **Précise la règle « ni tunnel ni proxy inclus »** (`docs/exposer.md`) : elle vaut toujours pour

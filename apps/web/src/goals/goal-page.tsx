@@ -23,12 +23,14 @@ import {
 import { GoalDeals } from "./goal-deals.tsx";
 import { EditGoal } from "./goal-dialogs.tsx";
 import { GoalResult } from "./goal-done.tsx";
+import { GoalLinks } from "./goal-follow.tsx";
 import { PauseButton } from "./goal-pan.tsx";
 import { useGoal, useGoalAction } from "./goal-queries.ts";
 import { isGoing, isOver, rootPart, summaryOf } from "./goal-state.ts";
 import { StopGoal } from "./goal-stop.tsx";
 import { GoalFoot, GoalTalk } from "./goal-talk.tsx";
 import { GoalTeam } from "./goal-team.tsx";
+import { GoalWork } from "./goal-work.tsx";
 
 type Action = ReturnType<typeof useGoalAction>;
 type Props = {
@@ -38,7 +40,7 @@ type Props = {
   action: Action;
 };
 
-const parts = ["team", "talk", "criteria"] as const;
+const parts = ["team", "talk", "work", "criteria"] as const;
 type PartName = (typeof parts)[number];
 
 /** What is wanted, who has it, and what it waits for. */
@@ -63,6 +65,7 @@ function Top({ workspaceId, goal, members, action }: Props) {
             })}`
           : null}
       </p>
+      <GoalLinks workspaceId={workspaceId} goal={goal} />
       {hasAct(goal, members) ? (
         <div className="m-pan m-gcd" style={skin({ h: done ? 140 : 75 })}>
           {done ? <Dither /> : null}
@@ -90,20 +93,16 @@ function useParts({ goal, members, action }: Props) {
     ),
     talk: (
       <>
-        {done ? (
-          <>
-            {heading(t("result"))}
-            <GoalResult report={report} />
-          </>
-        ) : null}
+        {done ? <GoalResult report={report} /> : null}
         {done && !talks ? null : (
           <>
-            {heading(t("talk"))}
+            {done ? heading(t("talk")) : null}
             <GoalTalk goal={goal} members={members} />
           </>
         )}
       </>
     ),
+    work: <GoalWork goal={goal} members={members} />,
     criteria: (
       <>
         {heading(t("reachedWhen"))}
@@ -117,25 +116,40 @@ function useParts({ goal, members, action }: Props) {
   const labels = {
     team: t("team"),
     talk: t(done ? "result" : "talk"),
+    work: t("work.title"),
     criteria: t("criteriaTab"),
   };
-  return { content, labels, done };
+  // Alone, an agent talks to nobody: what it does is what there is to see.
+  const first: PartName =
+    done || talks || goal.parts.length > 1 ? "talk" : "work";
+  return { content, labels, done, first };
 }
 
 function Body(props: Props) {
   const { t } = useTranslation("goals");
   const desktop = useDesktop();
-  const { content, labels, done } = useParts(props);
+  const { content, labels, done, first } = useParts(props);
   const [chosen, setChosen] = useState<PartName>();
   const shown = chosen ?? (done ? "talk" : "team");
+  const middle = chosen === "talk" || chosen === "work" ? chosen : first;
   if (desktop)
     return (
       <>
         <Top {...props} />
         <div className="m-g3c">
           <section>{content.team}</section>
-          <section className={done ? undefined : "m-gdi"}>
-            {content.talk}
+          <section className={done || middle === "work" ? undefined : "m-gdi"}>
+            <Segmented
+              className="m-gmd"
+              label={t("middle")}
+              value={middle}
+              options={(["talk", "work"] as const).map((id) => ({
+                id,
+                label: labels[id],
+              }))}
+              onChange={setChosen}
+            />
+            {content[middle]}
           </section>
           <section>{content.criteria}</section>
         </div>

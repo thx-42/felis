@@ -8,9 +8,15 @@ import { join } from "node:path";
 import type { Duplex } from "node:stream";
 import { connect, type TLSSocket } from "node:tls";
 import type { RelayAddress } from "@felis/shared";
+import { createAdaptorServer } from "@hono/node-server";
+import { eq } from "drizzle-orm";
 import { afterEach, beforeEach, expect, test, vi } from "vitest";
 import type WebSocket from "ws";
 import { createWebSocketStream, WebSocketServer } from "ws";
+import { createSignedInApp } from "../api/testing.ts";
+import { mobileClientId } from "../auth/auth.ts";
+import { session } from "../db/schema.ts";
+import { createTestDatabase } from "../db/testing.ts";
 import { maxMessageBytes } from "./link.ts";
 import { createRelay, type Relay } from "./relay.ts";
 
@@ -18,6 +24,7 @@ const origin = "http://localhost:8787";
 const quiet = { info: () => {}, warn: () => {} };
 const phonePage = "http://localhost:4321";
 
+let database: Awaited<ReturnType<typeof createTestDatabase>>;
 let dataDir: string;
 let web: Server;
 let relay: Relay;
@@ -55,7 +62,12 @@ async function listen(server: Server): Promise<number> {
   return (server.address() as AddressInfo).port;
 }
 
+function newRelay(own = origin, db = database.db): Promise<Relay> {
+  return createRelay({ db, dataDir, origin: own, relayUrl, logger: quiet });
+}
+
 beforeEach(async () => {
+  database = await createTestDatabase();
   dataDir = await mkdtemp(join(tmpdir(), "felis-relay-"));
   proofs = [];
   waiting = new Map();
@@ -66,12 +78,7 @@ beforeEach(async () => {
       return response.end(Buffer.alloc(3_000_000, 7));
     response.end(JSON.stringify(incoming.rawHeaders));
   });
-  relay = await createRelay({
-    dataDir,
-    origin,
-    relayUrl,
-    logger: quiet,
-  });
+  relay = await newRelay();
 });
 
 afterEach(async () => {
@@ -79,6 +86,8 @@ afterEach(async () => {
   relayServer.closeAllConnections();
   relayServer.close();
   web.close();
+  vi.useRealTimers();
+  await database.cleanup();
   await rm(dataDir, { recursive: true, force: true });
 });
 
@@ -105,13 +114,33 @@ async function secure(raw: Duplex): Promise<TLSSocket> {
   return socket;
 }
 
+async function send(socket: TLSSocket, path: string, body?: unknown) {
+  const asked = request({
+    createConnection: () => socket,
+    path,
+    method: body === undefined ? "GET" : "POST",
+    // Kept open after the answer, as a web view does.
+    headers: { "content-type": "application/json", connection: "keep-alive" },
+  });
+  asked.end(body === undefined ? undefined : JSON.stringify(body));
+  const [response] = await once(asked, "response");
+  const text = Buffer.concat(await response.toArray()).toString();
+  return { status: response.statusCode, body: text ? JSON.parse(text) : null };
+}
+
 async function get(socket: TLSSocket, path: string, headers = {}) {
   const asked = request({ createConnection: () => socket, path, headers });
   asked.end();
   const [response] = await once(asked, "response");
-  const chunks: Buffer[] = [];
-  for await (const chunk of response) chunks.push(chunk);
-  return Buffer.concat(chunks);
+  return Buffer.concat(await response.toArray());
+}
+
+/** A connection of the phone that scanned the QR code holding `key`. */
+async function phone(key: string, raw?: Duplex): Promise<TLSSocket> {
+  const socket = await secure(raw ?? (await call()));
+  socket.on("error", () => {});
+  socket.write(Buffer.from(key, "base64url"));
+  return socket;
 }
 
 test("a phone with the access key reaches the web server as if at home", async () => {
@@ -148,18 +177,14 @@ test("the relay itself, without the access key, gets nothing", async () => {
   await connected();
   const served = vi.fn();
   web.on("request", served);
-  const raw = await call();
-  const socket = await secure(raw);
-  socket.on("error", () => {});
-  socket.write(randomBytes(32));
-  socket.write("GET / HTTP/1.1\r\nhost: localhost\r\n\r\n");
-  await once(raw, "end");
+  const socket = await phone(randomBytes(32).toString("base64url"));
+  expect((await send(socket, "/")).status).toBe(401);
   expect(served).not.toHaveBeenCalled();
 });
 
 test("the id is the hash of the key the phone will see, and survives a restart", async () => {
   relay.start(web);
-  const { id, key } = await connected();
+  const { id } = await connected();
   const socket = await secure(await call());
   const der = socket.getPeerCertificate().raw;
   const spki = new X509Certificate(der).publicKey.export({
@@ -168,14 +193,9 @@ test("the id is the hash of the key the phone will see, and survives a restart",
   });
   expect(createHash("sha256").update(spki).digest("base64url")).toBe(id);
   relay.stop();
-  relay = await createRelay({
-    dataDir,
-    origin,
-    relayUrl,
-    logger: quiet,
-  });
+  relay = await newRelay();
   relay.start(web);
-  expect(await connected()).toMatchObject({ id, key });
+  expect((await connected()).id).toBe(id);
 });
 
 test("another relay, or none, is a setting that is kept", async () => {
@@ -188,23 +208,77 @@ test("another relay, or none, is a setting that is kept", async () => {
   await relay.configure({ enabled: true, url: own });
   expect((await connected()).url).toBe(own);
   relay.stop();
-  relay = await createRelay({
-    dataDir,
-    origin,
-    relayUrl,
-    logger: quiet,
-  });
+  relay = await newRelay();
   expect(relay.state()).toMatchObject({ enabled: true, url: own });
 });
 
 test("an instance with an https address calls no relay", async () => {
-  relay = await createRelay({
-    dataDir,
-    origin: "https://felis.example.com",
-    relayUrl,
-    logger: quiet,
-  });
+  relay = await newRelay("https://felis.example.com");
   relay.start(web);
   expect(relay.state().status).toBe("direct");
   expect(proofs).toEqual([]);
+});
+
+/** The real felis behind the relay, and a phone linked by its owner. */
+async function linkedPhone() {
+  const server = await createSignedInApp({
+    relay: async ({ db }) => {
+      relay = await newRelay(origin, db);
+      return relay;
+    },
+  });
+  web = createAdaptorServer({ fetch: server.app.fetch }) as Server;
+  relay.start(web);
+  const { key: shown } = await connected();
+  const socket = await phone(shown);
+  const client = { client_id: mobileClientId };
+  const asked = (await send(socket, "/api/auth/device/code", client)).body;
+  await server.browser.get(`/api/auth/device?user_code=${asked.user_code}`);
+  await server.browser.post("/api/auth/device/approve", {
+    userCode: asked.user_code,
+  });
+  const granted = await send(socket, "/api/auth/device/token", {
+    ...client,
+    grant_type: "urn:ietf:params:oauth:grant-type:device_code",
+    device_code: asked.device_code,
+  });
+  expect(granted.status).toBe(200);
+  const { access_token: token, relay_key: key } = granted.body;
+  return { server, shown, key: String(key), token: String(token) };
+}
+
+test("a phone's key lives as long as its session, and no longer", async () => {
+  vi.useFakeTimers({ toFake: ["Date", "setInterval", "clearInterval"] });
+  const { server, shown, key, token } = await linkedPhone();
+  const { key: unused } = await connected();
+  // A picture of the QR code opens nothing once it served.
+  expect((await send(await phone(shown), "/api/health")).status).toBe(401);
+  // Long after the QR codes, only the phone that signed in still gets in.
+  vi.setSystemTime(Date.now() + 60 * 60_000);
+  const raw = await call();
+  const socket = await phone(key, raw);
+  expect((await send(socket, "/api/health")).status).toBe(200);
+  expect((await send(await phone(unused), "/api/health")).status).toBe(401);
+
+  server.db.delete(session).where(eq(session.token, token)).run();
+  socket.resume();
+  const cut = once(raw, "end");
+  vi.advanceTimersByTime(10_000);
+  await cut;
+  expect((await send(await phone(key), "/api/health")).status).toBe(401);
+  await server.cleanup();
+});
+
+test("a phone that tries too often does not use up the others' attempts", async () => {
+  const { server, key } = await linkedPhone();
+  const ask = async (from: string) => {
+    const body = { client_id: mobileClientId };
+    return (await send(await phone(from), "/api/auth/device/code", body))
+      .status;
+  };
+  const answers = [];
+  for (let at = 0; at < 11; at++) answers.push(await ask(key));
+  expect(answers.at(-1)).toBe(429);
+  expect(await ask((await connected()).key)).toBe(200);
+  await server.cleanup();
 });

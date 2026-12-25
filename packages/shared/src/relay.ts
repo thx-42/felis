@@ -22,7 +22,7 @@ export const relayUrlSchema = z
     return z.NEVER;
   });
 
-/** What a phone needs to reach this instance through a relay (D-416). */
+/** What a phone needs to reach this instance through a relay (D-417). */
 export const relayAddressSchema = z.object({
   url: z.string(),
   /** The hash of the instance's public key: it names it and proves it. */

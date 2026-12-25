@@ -72,6 +72,7 @@
     "preferences": "環境設定"
   },
   "screen": {
+    "back": "戻る",
     "navLabel": "設定",
     "title": "設定",
     "search": "設定を検索",

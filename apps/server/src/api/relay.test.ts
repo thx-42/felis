@@ -3,6 +3,7 @@ import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { phoneLinkOpenedSchema, relayStateSchema } from "@felis/shared";
 import { afterEach, beforeEach, expect, test } from "vitest";
+import type { Database } from "../db/database.ts";
 import { createRelay } from "../relay/relay.ts";
 import { createSignedInApp } from "./testing.ts";
 
@@ -14,12 +15,14 @@ let server: Awaited<ReturnType<typeof createSignedInApp>>;
 beforeEach(async () => {
   dataDir = await mkdtemp(join(tmpdir(), "felis-relay-api-"));
   // Never started: no test calls a relay on the internet.
-  const relay = await createRelay({
-    dataDir,
-    origin: "http://localhost:8787",
-    relayUrl: defaultUrl,
-    logger: { info: () => {}, warn: () => {} },
-  });
+  const relay = ({ db }: { db: Database }) =>
+    createRelay({
+      db,
+      dataDir,
+      origin: "http://localhost:8787",
+      relayUrl: defaultUrl,
+      logger: { info: () => {}, warn: () => {} },
+    });
   server = await createSignedInApp({ relay });
 });
 

@@ -361,6 +361,10 @@
   .m-hc.m-td {
     background: var(--accent-soft);
   }
+  /* Alone, the day shown needs no marking out. */
+  .m-hc.m-td:not(.m-hc + .m-hc):not(:has(+ .m-hc)) {
+    background: none;
+  }
   .m-hs {
     display: block;
     width: 100%;
