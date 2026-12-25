@@ -86,7 +86,6 @@
     "criterion": "标准 {{number}}",
     "addCriterion": "添加一条标准",
     "removeCriterion": "删除标准 {{number}}",
-    "choose": "选择智能体或群组",
     "draft": {
       "offer": "{{name}} 可以根据你的请求来写，最终由你决定。",
       "pending": "{{name}} 正在写标准…",

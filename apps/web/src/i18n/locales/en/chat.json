@@ -482,7 +482,6 @@
       "dm": "Private messages"
     },
     "current": "open",
-    "more": "Conversation actions",
     "origin": "From {{network}} · {{name}}",
     "with": "With {{name}}",
     "allTitle": "All the conversations",

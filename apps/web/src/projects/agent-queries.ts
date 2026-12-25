@@ -1,5 +1,4 @@
 import {
-  agentEditsSchema,
   type ProjectAgentRight,
   type ProjectLead,
   projectAgentRightsSchema,
@@ -10,7 +9,6 @@ import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { api } from "../lib/api.ts";
 
 /** An agent's writes are polled this often while the IDE shows a running project. */
-const editsEveryMs = 2000;
 
 const base = (workspaceId: string, projectId: string) =>
   `/api/workspaces/${encodeURIComponent(workspaceId)}/projects/${encodeURIComponent(projectId)}`;
@@ -78,23 +76,6 @@ export function useSetProjectLead(workspaceId: string, projectId: string) {
         queryKey: rightsKey(workspaceId, projectId),
       });
     },
-  });
-}
-
-/** The agents' last writes in the project, every 2 s while the window is visible. */
-export function useAgentEdits(
-  workspaceId: string,
-  projectId: string,
-  enabled: boolean,
-) {
-  return useQuery({
-    queryKey: ["project-agent-edits", workspaceId, projectId],
-    queryFn: () =>
-      api(`${base(workspaceId, projectId)}/agent-edits`, agentEditsSchema),
-    enabled,
-    refetchInterval: editsEveryMs,
-    refetchIntervalInBackground: false,
-    retry: false,
   });
 }
 

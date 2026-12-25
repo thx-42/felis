@@ -20,7 +20,6 @@
   },
   "conversations": "Unterhaltungen",
   "openError": "Die private Nachricht konnte nicht geöffnet werden.",
-  "agentFallback": "Agent",
   "greeting": "Hallo {{name}}",
   "toAnswer_one": "eine Antwort offen",
   "toAnswer_other": "{{count}} Antworten offen",

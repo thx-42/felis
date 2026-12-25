@@ -42,7 +42,6 @@
     "url": "Repository-URL",
     "credential": "Vault-Schlüssel",
     "machine": "Maschine",
-    "resources": "Ressourcen",
     "sizes": {
       "small": "Klein",
       "medium": "Mittel",
@@ -128,120 +127,18 @@
   },
   "open": "Öffnen",
   "ide": {
-    "activity": "Aktivität",
-    "views": {
-      "files": "Dateien",
-      "search": "Suchen",
-      "git": "Git",
-      "agents": "Agenten",
-      "settings": "Projekteinstellungen"
-    },
-    "refresh": "Aktualisieren",
-    "truncated": "Unvollständige Liste: Finde den Rest über die Suche.",
-    "unsaved": "Ungespeicherte Änderungen",
-    "close": "{{name}} schließen",
-    "stopped": "Das Projekt ist aus.",
-    "conflict": "Konflikt mit einer anderen Änderung",
-    "saveFailed": "Speichern fehlgeschlagen: {{reason}}",
     "terminal": {
       "title": "Terminal",
-      "problems": "Probleme",
-      "ports": "Ports",
-      "new": "Neues Terminal",
       "name": "Terminal {{n}}",
-      "close": "Terminal {{n}} schließen",
-      "collapse": "Einklappen",
-      "expand": "Ausklappen",
-      "reconnect": "Sitzung beendet: erneut öffnen",
-      "dev": "dev"
-    },
-    "search": {
-      "placeholder": "Suchen",
-      "case": "Groß-/Kleinschreibung beachten",
-      "regex": "Regulärer Ausdruck",
-      "results_one": "{{count}} Ergebnis",
-      "results_other": "{{count}} Ergebnisse",
-      "files": "{{count}} Dateien",
-      "none": "Keine Ergebnisse.",
-      "truncated": "Unvollständige Ergebnisse: schränke das Muster ein."
+      "reconnect": "Sitzung beendet: erneut öffnen"
     },
     "git": {
-      "branch": "Branch wechseln",
-      "detached": "Abgetrennter HEAD",
-      "sync": "↑{{ahead}} ↓{{behind}}",
-      "syncTitle": "{{ahead}} zum Pushen, {{behind}} zum Pullen",
-      "message": "Commit-Nachricht",
-      "commit": "Committen",
-      "commitFiles_one": "{{count}} Datei committen",
-      "commitFiles_other": "{{count}} Dateien committen",
-      "changes": "Änderungen",
-      "stage": "{{name}} stagen",
-      "stageAll": "Alle stagen",
-      "clean": "Keine Änderungen.",
-      "history": "Verlauf",
-      "noCommits": "Keine Commits.",
-      "historyTruncated": "Es werden nur die letzten 200 Commits angezeigt.",
-      "letters": {
-        "M": "Geändert",
-        "A": "Hinzugefügt",
-        "D": "Gelöscht",
-        "R": "Umbenannt",
-        "C": "Kopiert",
-        "U": "Konflikt",
-        "?": "Nicht verfolgt"
-      },
-      "before": "Vorher · {{side}}",
-      "after": "Nachher · {{side}}",
-      "head": "HEAD",
-      "index": "Index",
-      "worktree": "Arbeitskopie",
-      "binary": "Binärdatei: kein Diff zum Anzeigen.",
-      "noChanges": "Keine Änderungen.",
-      "earlierLines": "Vorherige Zeilen laden",
-      "moreLines": "{{page}} weitere Zeilen laden ({{shown}} von {{total}})",
-      "branches": {
-        "search": "Branch suchen oder erstellen",
-        "local": "Lokal",
-        "remote": "Remote",
-        "current": "Aktueller Branch",
-        "create": "Branch {{name}} erstellen",
-        "none": "Keine Branches.",
-        "ahead": "↑{{ahead}}",
-        "aheadTitle_one": "{{count}} Commit zum Pushen",
-        "aheadTitle_other": "{{count}} Commits zum Pushen",
-        "newFrom": "Neuer Branch von <mono>{{name}}</mono>",
-        "newName": "Name des neuen Branches"
-      },
-      "diffTab": "{{name}} · diff",
-      "stageFile": "Diese Datei stagen",
-      "unstageFile": "Unstagen",
-      "position": "{{index}} von {{count}}",
-      "previous": "Vorherige Änderung",
-      "next": "Nächste Änderung",
-      "fetch": "Fetchen",
-      "fetchBusy": "Fetche…",
-      "push": "Pushen",
-      "pushBusy": "Pushe…",
-      "pull": "Pullen",
-      "pullBusy": "Pulle…",
-      "moreActions": "Weitere Git-Aktionen",
       "access": {
-        "title": "Zugriff auf {{host}}",
-        "refuse": "Ablehnen",
-        "allow": "Einmal erlauben",
-        "key": "Schlüssel: <mono>{{name}}</mono>",
-        "more": "+{{count}}",
-        "noKey": "Dieses Projekt hat keinen Git-Schlüssel: Füge einen in den Projekteinstellungen hinzu und führe den Befehl dann erneut aus.",
-        "settings": "Projekteinstellungen"
+        "title": "Zugriff auf {{host}}"
       }
-    },
-    "ports": {
-      "none": "Kein Port lauscht.",
-      "listening": "lauscht"
     },
     "browser": {
       "title": "Browser",
-      "open": "Browser",
       "back": "Zurück",
       "forward": "Vorwärts",
       "reload": "Neu laden",
@@ -254,27 +151,6 @@
       "picking": "Klicke auf ein Element auf der Seite — Escape zum Abbrechen",
       "openTab": "In einem Tab öffnen",
       "elementNote": "Element in der Vorschau ausgewählt ({{path}}): `{{selector}}`, {{width}} × {{height}} px\n```html\n{{html}}\n```"
-    },
-    "readBackFailed": "Datei konnte nicht erneut gelesen werden: {{reason}}",
-    "agents": {
-      "none": "Kein Agent hat Zugriff auf dieses Projekt.",
-      "noWrites": "Noch keine Schreibvorgänge.",
-      "lines": "L{{start}}–{{end}}"
-    },
-    "side": {
-      "conversation": "Unterhaltung",
-      "close": "Panel schließen"
-    },
-    "problems": {
-      "check": "Prüfen",
-      "checking": "Prüfe…",
-      "notRun": "Führe die Prüfung aus, um die Fehler des Projekts zu sehen.",
-      "none": "Keine Probleme.",
-      "noCommand": "Kein Prüfbefehl: Füge einen in den Projekteinstellungen hinzu.",
-      "truncated": "Es werden nur die ersten 500 Probleme angezeigt.",
-      "timedOut": "Die Prüfung hat mehr als 2 Minuten gedauert: Hier ist die Ausgabe.",
-      "error": "Fehler",
-      "warning": "Warnung"
     }
   },
   "archive": {

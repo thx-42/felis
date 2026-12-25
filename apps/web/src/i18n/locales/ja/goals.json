@@ -86,7 +86,6 @@
     "criterion": "基準 {{number}}",
     "addCriterion": "基準を追加",
     "removeCriterion": "基準 {{number}} を削除",
-    "choose": "エージェントかグループを選ぶ",
     "draft": {
       "offer": "{{name}}があなたの依頼をもとに書けます。最後に決めるのはあなたです。",
       "pending": "{{name}}が基準を書いています…",

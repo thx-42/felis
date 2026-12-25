@@ -33,15 +33,6 @@ function priorFact(
     .get()?.id;
 }
 
-export function factMissing(
-  db: Database,
-  cardId: string,
-  key: string,
-  value: string,
-): boolean {
-  return priorFact(db, cardId, key, value) === undefined;
-}
-
 export function addPartyFacts(
   db: Database,
   { id: cardId, workspaceId }: CardRow,

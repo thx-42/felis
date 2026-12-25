@@ -482,7 +482,6 @@
       "dm": "Private Nachrichten"
     },
     "current": "offen",
-    "more": "Aktionen der Unterhaltung",
     "origin": "Von {{network}} · {{name}}",
     "with": "Mit {{name}}",
     "allTitle": "Alle Unterhaltungen",

@@ -20,7 +20,6 @@
   },
   "conversations": "对话",
   "openError": "无法打开该私信。",
-  "agentFallback": "智能体",
   "greeting": "你好，{{name}}",
   "toAnswer_one": "有 1 件事等你答复",
   "toAnswer_other": "有 {{count}} 件事等你答复",

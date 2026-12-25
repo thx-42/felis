@@ -94,7 +94,6 @@
     "deleteText": "Les agents ne pourront plus s’en servir."
   },
   "form": {
-    "newTitle": "Nouvel élément : {{kind}}",
     "editTitle": "Modifier « {{name}} »",
     "safe": "Coffre",
     "name": "Nom",
