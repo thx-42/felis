@@ -142,6 +142,8 @@ function proactiveSteps(world: () => World): void {
     makesACardAGoal(world()));
   test("slice 5, 3. a webhook sensor and the notifications", () =>
     proactive.addsASensor(world()));
+  test("an automation deleted from its card", () =>
+    proactive.deletesTheWorkflow(world()));
 }
 
 /** Nothing went wrong unseen, and no secret reached a log. */

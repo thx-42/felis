@@ -65,9 +65,13 @@
     "add": "Hinzufügen",
     "empty": "Noch kein Computer.",
     "number": "Computer {{number}}",
-    "nobody": "Kein Agent kann ihn nutzen.",
     "addHint": "Ein Desktop und ein Browser für deine Agenten",
-    "wakesFor": "Wacht auf, wenn {{name}} ihn braucht"
+    "wakesFor": "Wacht auf, wenn {{name}} ihn braucht",
+    "ask": "{{name}} fragen",
+    "who": "Wer benutzt ihn?",
+    "whoHint": "Wähle einen Agenten. Bitte ihn dann um etwas: Er schaltet den Computer ein und benutzt ihn selbst.",
+    "noOne": "Ein Computer ist für die Agenten dieses Arbeitsbereichs da, und es gibt noch keinen.",
+    "newAgent": "Agenten erstellen"
   },
   "dialog": {
     "new": "Neuer Computer",

@@ -7,11 +7,14 @@ let state: {
   agents: boolean;
   /** The sessions' window, and what it starts searching for. */
   finder: { query: string } | undefined;
-} = { agents: localStorage.getItem(key) === "shown", finder: undefined };
+} = {
+  agents: globalThis.localStorage?.getItem(key) === "shown",
+  finder: undefined,
+};
 
 function set(change: Partial<typeof state>): void {
   state = { ...state, ...change };
-  localStorage.setItem(key, state.agents ? "shown" : "hidden");
+  globalThis.localStorage?.setItem(key, state.agents ? "shown" : "hidden");
   for (const listener of listeners) listener();
 }
 

@@ -1,13 +1,6 @@
 import type { Locator, Page } from "playwright";
 import { expect } from "vitest";
-import {
-  button,
-  closeSettings,
-  gone,
-  openWorkspace,
-  saveChanges,
-  shot,
-} from "./actions.ts";
+import { button, gone, openWorkspace, saveChanges, shot } from "./actions.ts";
 import type { World } from "./world.ts";
 
 const link = (page: Page, name: string) =>

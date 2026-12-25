@@ -35,7 +35,7 @@ et reconnaît felis sans voir le logo.
 
 | | Téléphone | Ordinateur |
 |---|---|---|
-| Navigation | Barre du bas : Messages, Aujourd'hui, **agent principal**, Fichiers, Outils | Colonne de gauche : espace, recherche ⌘K, Aujourd'hui, grille d'outils, agents et salons |
+| Navigation | Barre du bas : Messages, Aujourd'hui, **agent principal**, Fichiers, Outils | Barre d'onglets en haut, recherche ⌘K à son extrémité droite ; colonne de gauche : espace, Aujourd'hui, grille d'outils, agents et salons ; elle se replie par le bouton au début de la barre ou ⌘\ |
 | Réglages (les siens, ceux d'un espace, ceux d'un agent) | La liste, puis la page choisie | Leur liste prend la place de la colonne de gauche, « Retour » en haut ramène où on était |
 | Conversation | Plein écran, sans barre du bas | À droite de la colonne |
 | Écran de travail (code, design, devtools, objectif) | Plein écran, flèche retour, une vue à la fois | Plein écran, panneaux côte à côte |

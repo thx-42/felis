@@ -105,6 +105,9 @@
   .m-d dialog.m-sheet.m-wide {
     width: min(760px, calc(100vw - 32px));
   }
+  .m-d dialog.m-sheet:has(.m-enroll) {
+    width: min(880px, calc(100vw - 32px));
+  }
   .m-d dialog.m-sheet.m-large {
     width: min(920px, calc(100vw - 32px));
     max-height: min(860px, calc(100dvh - 48px));

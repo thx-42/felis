@@ -30,14 +30,28 @@ async function search(page: Page, text: string): Promise<void> {
   await input.fill(text);
 }
 
+/** The column folded away stays so after a reload, until it is asked back. */
+async function foldsTheColumn(page: Page): Promise<void> {
+  const left = async () => (await page.getByRole("main").boundingBox())?.x;
+  await page.getByRole("button", { name: "Replier la colonne" }).click();
+  await expect.poll(left).toBe(0);
+  await page.reload();
+  await page.getByRole("button", { name: "Montrer la colonne" }).waitFor();
+  await expect.poll(left).toBe(0);
+  await shot(page, "32-folded");
+  await page.keyboard.press("ControlOrMeta+\\");
+  await expect.poll(left).toBeGreaterThan(200);
+}
+
 /** Tabs across the top and ⌘K, as in vision.html "Onglets et recherche". */
 export async function opensTabsAndSearches(world: World): Promise<void> {
   const { page } = world;
   await page.goto(world.server.origin);
   await page.waitForURL(/\/t\//);
   const room = page.url();
-  // One page open needs no tabs: they come with the second.
-  expect(await tabs(page).count()).toBe(0);
+  await foldsTheColumn(page);
+  // The strip stays with one page open: the search is at its end.
+  expect(await tabs(page).count()).toBe(1);
 
   // ⌘↵: the MCP settings in a second tab.
   await search(page, "reglages applications");
@@ -55,6 +69,11 @@ export async function opensTabsAndSearches(world: World): Promise<void> {
   await at(page, (url) => url.href === room);
 
   // An agent shows where it lives, as a breadcrumb.
+  await page.getByRole("button", { name: /^Rechercher/ }).click();
+  const field = page.getByPlaceholder(/^Rechercher partout/);
+  await field.waitFor();
+  await page.keyboard.press("Escape");
+  await field.waitFor({ state: "hidden" });
   await search(page, "minou");
   await page.getByRole("option", { name: /Messages privés › Minou/ }).waitFor();
   await page.getByRole("option", { name: /# général › Minou/ }).waitFor();
@@ -78,7 +97,7 @@ export async function opensTabsAndSearches(world: World): Promise<void> {
   await expect.poll(() => tabs(page).count()).toBe(2);
   await shot(page, "32-tabs");
   await page.getByRole("button", { name: "Fermer l’onglet" }).first().click();
-  await expect.poll(() => tabs(page).count()).toBe(0);
+  await expect.poll(() => tabs(page).count()).toBe(1);
   await at(page, (url) => url.search === "?section=mcp");
   await page.getByRole("heading", { name: "Applications", level: 1 }).waitFor();
 }

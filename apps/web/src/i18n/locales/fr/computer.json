@@ -66,9 +66,13 @@
     "add": "Ajouter",
     "empty": "Aucun ordinateur pour l’instant.",
     "number": "Ordinateur {{number}}",
-    "nobody": "Aucun agent ne peut s’en servir.",
     "addHint": "Un bureau et un navigateur pour tes agents",
-    "wakesFor": "Se réveille quand {{name}} en a besoin"
+    "wakesFor": "Se réveille quand {{name}} en a besoin",
+    "ask": "Demander à {{name}}",
+    "who": "Qui s’en sert ?",
+    "whoHint": "Choisis un agent. Demande-lui ensuite ce que tu veux : il allume l’ordinateur et s’en sert tout seul.",
+    "noOne": "Un ordinateur sert aux agents de cet espace, et il n’y en a pas encore.",
+    "newAgent": "Créer un agent"
   },
   "dialog": {
     "new": "Nouvel ordinateur",

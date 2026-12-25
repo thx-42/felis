@@ -9,6 +9,7 @@ import { skin } from "../kit/hue.ts";
 import { Icon } from "../kit/icon.tsx";
 import { errorText } from "../settings/errors.ts";
 import { Face } from "../shell/faces.tsx";
+import { DeleteWorkflow } from "./delete-workflow.tsx";
 import { nodeSummary } from "./node-summary.ts";
 import {
   familyHue,
@@ -154,6 +155,11 @@ function PanBody({
           </RunPill>
         )}
         <span className="m-gr" />
+        <DeleteWorkflow
+          workspaceId={workspaceId}
+          id={workflow.id}
+          name={workflow.name}
+        />
         <Link
           to="/w/$workspaceId/workflows"
           params={{ workspaceId }}

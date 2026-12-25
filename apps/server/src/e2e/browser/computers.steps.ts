@@ -22,7 +22,6 @@ export async function managesAComputer(world: World): Promise<void> {
 
   const card = cardOf(page.locator(".m-pcc"), "Atelier");
   await button(card, "Réveiller").click();
-  await card.getByText("Allumé", { exact: true }).waitFor();
   await card.getByText("Réveillé", { exact: true }).waitFor();
   await shot(page, "90-computers");
   await button(card, "Endormir").click();

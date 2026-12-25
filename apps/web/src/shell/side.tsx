@@ -5,7 +5,6 @@ import { AgentRow } from "../dms/agent-row.tsx";
 import { useSpaceAgents } from "../dms/use-space-agents.ts";
 import { Dither } from "../kit/bits.tsx";
 import { hueOf, skin } from "../kit/hue.ts";
-import { Icon } from "../kit/icon.tsx";
 import { useMe } from "../onboarding/queries.ts";
 import { useSpace } from "../space/queries.ts";
 import { StatusAlert } from "../status/status-alert.tsx";
@@ -48,35 +47,35 @@ function OwnList({
 
 /** The computer's column: where one is, its tools, who one talks with, oneself. */
 export function Side({
+  folded,
   workspaceId,
   sidebar,
   threadId,
-  onSearch,
 }: {
   workspaceId: string;
   sidebar: Sidebar | undefined;
   threadId: string | undefined;
-  onSearch: () => void;
+  /** Out of sight: nothing in it takes the keyboard. */
+  folded: boolean;
 }) {
-  const { t } = useTranslation(["shell", "rooms"]);
+  const { t } = useTranslation("rooms");
   const own = useSpace()?.id === workspaceId;
   const space = useMe().data?.workspaces.find(({ id }) => id === workspaceId);
   return (
-    <aside className="m-side" style={skin({ h: hueOf(space?.color) })}>
+    <aside
+      inert={folded}
+      className="m-side"
+      style={skin({ h: hueOf(space?.color) })}
+    >
       <div className="m-hdx">
         <Dither className="m-r" />
         <SpaceSwitch workspaceId={workspaceId} />
         <NightlyMark />
       </div>
-      <button type="button" className="m-search m-csr" onClick={onSearch}>
-        <Icon name="search" />
-        {t("shell:search.open")}
-        <kbd>⌘K</kbd>
-      </button>
       <ToolNav workspaceId={workspaceId} />
       <nav
         className="m-lst flex flex-col *:shrink-0"
-        aria-label={t("rooms:navLabel")}
+        aria-label={t("navLabel")}
       >
         <AllSessions workspaceId={workspaceId} />
         {own ? (

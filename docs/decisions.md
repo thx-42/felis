@@ -5864,4 +5864,15 @@ Retours de Teo après essai :
   objectif lié (`goal.after_goal_id`), dont l'agent reçoit la demande et le compte rendu du premier.
   « Demander une reprise » reste pour corriger le même. Il faut pouvoir agir sur le premier ; un
   résultat né dans un salon fermé y reste, et ne se confie pas à un agent qui n'y est pas.
+- **La recherche est à droite de la barre d'onglets**, au même endroit sur toutes les pages, réglages
+  compris. La barre reste donc affichée même avec un seul onglet.
+- **La colonne de gauche se replie** par le bouton au début de la barre d'onglets, ou ⌘\ ; l'app
+  retient ce choix. Repliée, elle disparaît en entier : pas de bande d'icônes à moitié utile.
+- **Une automatisation se supprime** depuis sa carte ou sa page, après confirmation : ses passages et
+  les conversations à son sujet partent avec elle.
 - **Une carte s'ouvre en large sur ordinateur** : son contenu à gauche, ses commentaires à droite.
+- **Un ordinateur sans agent demande qui s'en sert**, sur sa carte, au lieu d'un « Réveiller » grisé.
+  Son état est sous son nom, réveil et réglages à côté. Le seul agent d'un espace reçoit d'office
+  un nouvel ordinateur (l'interrupteur reste visible avant de créer).
+- **Activer l'A2F tient en deux colonnes sur ordinateur** : QR code et clé d'un côté, codes de secours
+  et saisie de l'autre. Un clic sur un bloc de codes le copie.

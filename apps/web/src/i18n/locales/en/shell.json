@@ -188,5 +188,9 @@
     "all": "All tools",
     "pin": "Pin {{name}}",
     "unpin": "Unpin {{name}}"
+  },
+  "side": {
+    "hide": "Hide sidebar",
+    "show": "Show sidebar"
   }
 }

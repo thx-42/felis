@@ -66,9 +66,13 @@
     "add": "Añadir",
     "empty": "Ningún ordenador por ahora.",
     "number": "Ordenador {{number}}",
-    "nobody": "Ningún agente puede usarlo.",
     "addHint": "Un escritorio y un navegador para tus agentes",
-    "wakesFor": "Se despierta cuando {{name}} lo necesita"
+    "wakesFor": "Se despierta cuando {{name}} lo necesita",
+    "ask": "Pedir a {{name}}",
+    "who": "¿Quién lo usa?",
+    "whoHint": "Elige un agente. Luego pídele lo que quieras: enciende el ordenador y lo usa por su cuenta.",
+    "noOne": "Un ordenador es para los agentes de este espacio, y todavía no hay ninguno.",
+    "newAgent": "Crear un agente"
   },
   "dialog": {
     "new": "Nuevo ordenador",

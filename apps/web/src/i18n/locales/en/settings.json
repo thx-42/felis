@@ -138,12 +138,15 @@
     "enroll": {
       "stepScan": "1. Scan this code with your authenticator app (Aegis, 2FAS, Google Authenticator, 1Password…).",
       "qrAlt": "Two-factor authentication QR code",
-      "secretHint": "Without a camera, enter the key: <code>{{secret}}</code>",
+      "secretHint": "Without a camera, enter this key:",
       "stepBackup": "2. Keep these backup codes somewhere safe: each one opens a single sign-in if you lose your phone.",
       "stepCode": "3. Code shown by the app",
       "verifying": "Checking…",
       "submit": "Enable",
-      "codeRejected": "Code rejected. Try again."
+      "codeRejected": "Code rejected. Try again.",
+      "copy": "Click to copy",
+      "copyAll": "Click to copy them all",
+      "copied": "Copied"
     },
     "gate": {
       "password": "Password",

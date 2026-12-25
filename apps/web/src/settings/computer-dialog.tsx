@@ -233,10 +233,8 @@ function known<T extends number | null>(
   return values.find((one) => one === value) ?? otherwise;
 }
 
-function draftOf(computer: WorkspaceComputer | undefined): ComputerConfig {
-  if (!computer) {
-    return { name: "", memoryMb: 2048, sleepAfterMinutes: 15, agentIds: [] };
-  }
+/** The choices already made for a computer. */
+export function draftOf(computer: WorkspaceComputer): ComputerConfig {
   return {
     name: computer.name ?? "",
     memoryMb: known(computerMemories, computer.memoryMb, 2048),
@@ -245,6 +243,17 @@ function draftOf(computer: WorkspaceComputer | undefined): ComputerConfig {
         ? null
         : known(computerNaps, computer.sleepAfterMinutes, 15),
     agentIds: computer.agents.map((agent) => agent.agentId),
+  };
+}
+
+/** A new computer; the only agent of a space gets it, there is no one else. */
+function newDraft(agents: readonly AgentSummary[]): ComputerConfig {
+  const [only, ...others] = agents;
+  return {
+    name: "",
+    memoryMb: 2048,
+    sleepAfterMinutes: 15,
+    agentIds: only && others.length === 0 ? [only.id] : [],
   };
 }
 
@@ -265,7 +274,9 @@ export function ComputerDialog({
   onClose: () => void;
 }) {
   const { t } = useTranslation(["computer", "common"]);
-  const [draft, setDraft] = useState(() => draftOf(computer));
+  const [draft, setDraft] = useState(() =>
+    computer ? draftOf(computer) : newDraft(agents),
+  );
   const [removing, setRemoving] = useState(false);
   const add = useAddComputer(workspaceId);
   const configure = useConfigureComputer(computer?.id ?? "");

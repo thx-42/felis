@@ -22,12 +22,14 @@ type Open =
 
 /** The workspace's computers, side by side. */
 export function ComputersList({
+  workspaceId,
   computers,
   agents,
   onOpen,
   onWrite,
   onAdd,
 }: {
+  workspaceId: string;
   computers: readonly WorkspaceComputer[];
   agents: ReadonlyMap<string, AgentSummary>;
   onOpen: (open: Open) => void;
@@ -45,6 +47,7 @@ export function ComputersList({
         {computers.map((computer) => (
           <li key={computer.id}>
             <ComputerCard
+              workspaceId={workspaceId}
               computer={computer}
               agents={agents}
               main={computer.id === main}
@@ -110,6 +113,7 @@ function Computers({
       {data?.available ? (
         <>
           <ComputersList
+            workspaceId={workspaceId}
             computers={data.computers}
             agents={new Map(agents.map((agent) => [agent.id, agent]))}
             onOpen={setOpen}

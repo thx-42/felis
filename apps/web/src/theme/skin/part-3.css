@@ -955,14 +955,6 @@
     color: var(--ink-3);
     font-size: 14px;
   }
-  .m-csr {
-    display: flex;
-    align-items: center;
-    width: 100%;
-  }
-  .m-csr kbd {
-    margin-left: auto;
-  }
   /* Couleurs du chat */
   .m-hrow {
     display: flex;

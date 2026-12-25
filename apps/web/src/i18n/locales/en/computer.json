@@ -65,9 +65,13 @@
     "add": "Add",
     "empty": "No computer yet.",
     "number": "Computer {{number}}",
-    "nobody": "No agent can use it.",
     "addHint": "A desktop and a browser for your agents",
-    "wakesFor": "Wakes when {{name}} needs it"
+    "wakesFor": "Wakes when {{name}} needs it",
+    "ask": "Ask {{name}}",
+    "who": "Who uses it?",
+    "whoHint": "Pick an agent. Then ask it for anything: it turns the computer on and uses it by itself.",
+    "noOne": "A computer is for the agents of this workspace, and there are none yet.",
+    "newAgent": "Create an agent"
   },
   "dialog": {
     "new": "New computer",

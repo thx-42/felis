@@ -188,5 +188,9 @@
     "all": "Alle Werkzeuge",
     "pin": "{{name}} anheften",
     "unpin": "{{name}} lösen"
+  },
+  "side": {
+    "hide": "Seitenleiste ausblenden",
+    "show": "Seitenleiste einblenden"
   }
 }

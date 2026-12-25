@@ -411,5 +411,11 @@
     "label": "Ansicht",
     "phrase": "Satz",
     "canvas": "Leinwand"
+  },
+  "delete": {
+    "open": "„{{name}}“ löschen",
+    "title": "„{{name}}“ löschen?",
+    "confirm": "Löschen",
+    "text": "Sie läuft nicht mehr. Der Verlauf ihrer Durchläufe und eure Gespräche darüber verschwinden ebenfalls. Das ist endgültig."
   }
 }

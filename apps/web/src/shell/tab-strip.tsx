@@ -1,7 +1,10 @@
 import { type KeyboardEvent, useState } from "react";
 import { useTranslation } from "react-i18next";
+import { Icon } from "../kit/icon.tsx";
 import { cn } from "../lib/cn.ts";
 import { CloseIcon } from "../ui/close-icon.tsx";
+import { shortcutLabel } from "./shortcut.ts";
+import { toggleSide, useSideFolded } from "./side-fold.ts";
 import { useTabFace } from "./tab-label.tsx";
 import { newTabHref } from "./tab-place.ts";
 import { type Tab, tabNameLength } from "./tabs-model.ts";
@@ -122,13 +125,45 @@ function TabNameInput({
   );
 }
 
-/** The open tabs across the top, on a computer (vision.html, "Onglets et recherche"). */
-export function TabStrip() {
+/** At the far left of the tabs: the column under it goes and comes back. */
+function FoldButton() {
+  const { t } = useTranslation("shell");
+  const folded = useSideFolded();
+  const label = t(folded ? "side.show" : "side.hide");
+  return (
+    <button
+      type="button"
+      className="icon-btn m-sdb flex-none"
+      aria-label={label}
+      aria-expanded={!folded}
+      title={`${label} (${shortcutLabel("\\")})`}
+      onClick={toggleSide}
+    >
+      <Icon name="side" />
+    </button>
+  );
+}
+
+/** At the far right of the tabs, the same on every page. */
+function SearchButton({ onOpen }: { onOpen: () => void }) {
+  const { t } = useTranslation("shell");
+  return (
+    <button type="button" className="m-search m-tsr" onClick={onOpen}>
+      <Icon name="search" />
+      <span className="m-gr text-left">{t("search.open")}</span>
+      <kbd>{shortcutLabel("K")}</kbd>
+    </button>
+  );
+}
+
+/** The open tabs across the top, then the search, on a computer. */
+export function TabStrip({ onSearch }: { onSearch: () => void }) {
   const { t } = useTranslation("shell");
   const { state, cycle, open } = useTabs();
   const { workspaceId } = useWhere();
-  // One page open: nothing to say, except in the Mac app, whose window it moves.
-  if (state.tabs.length < 2 && window.felisDesktop === undefined) return null;
+  // Before one is known there is nothing to search, but the Mac app still moves by it.
+  const known = workspaceId !== undefined;
+  if (!known && window.felisDesktop === undefined) return null;
   const onKeyDown = (event: KeyboardEvent<HTMLDivElement>) => {
     const delta = { ArrowRight: 1, ArrowLeft: -1 }[event.key];
     if (delta === undefined) return;
@@ -144,6 +179,7 @@ export function TabStrip() {
     <div // The empty part of the strip moves the Mac app's window; what is on it stays clickable.
       className="hidden h-11 flex-none items-center gap-1.5 border-b border-line bg-panel px-2 [-webkit-app-region:drag] md:flex [&_button]:[-webkit-app-region:no-drag] [&_input]:[-webkit-app-region:no-drag]"
     >
+      {known ? <FoldButton /> : null}
       <div
         role="tablist"
         aria-label={t("tabStrip.label")}
@@ -168,6 +204,7 @@ export function TabStrip() {
       >
         +
       </button>
+      {known ? <SearchButton onOpen={onSearch} /> : null}
     </div>
   );
 }

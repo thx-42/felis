@@ -1,6 +1,6 @@
 import { useQueryClient } from "@tanstack/react-query";
 import { type FormEvent, useState } from "react";
-import { Trans, useTranslation } from "react-i18next";
+import { useTranslation } from "react-i18next";
 import { renderSVG } from "uqr";
 import { authClient } from "../auth/client.ts";
 import { PasswordInput } from "../auth/password-fields.tsx";
@@ -8,6 +8,7 @@ import { Switch } from "../kit/controls.tsx";
 import { Row } from "../kit/row.tsx";
 import { Sheet } from "../kit/sheet.tsx";
 import { Button } from "../ui/button.tsx";
+import { CopyBlock } from "../ui/copy-block.tsx";
 import { Input } from "../ui/input.tsx";
 import { errorText } from "./errors.ts";
 import { authError, securityStateKey } from "./password-security.tsx";
@@ -49,52 +50,55 @@ export function Enroll({
   }
 
   return (
-    <form onSubmit={submit} className="m-form">
-      <p>{t("twoFactor.enroll.stepScan")}</p>
-      <img
-        src={qrDataUrl(enrollment.totpURI)}
-        alt={t("twoFactor.enroll.qrAlt")}
-        className="size-44 self-center rounded-sm bg-white p-2"
-      />
-      <p className="m-none">
-        <Trans
-          t={t}
-          i18nKey="twoFactor.enroll.secretHint"
-          values={{ secret }}
-          components={{ code: <code className="break-all font-mono" /> }}
+    <form onSubmit={submit} className="m-enroll">
+      <div>
+        <p>{t("twoFactor.enroll.stepScan")}</p>
+        <img
+          src={qrDataUrl(enrollment.totpURI)}
+          alt={t("twoFactor.enroll.qrAlt")}
         />
-      </p>
-      <p>{t("twoFactor.enroll.stepBackup")}</p>
-      <ul className="grid grid-cols-2 gap-1 rounded-sm border border-line bg-raised p-2 font-mono text-xs">
-        {enrollment.backupCodes.map((backup) => (
-          <li key={backup}>{backup}</li>
-        ))}
-      </ul>
-      <div className="field">
-        <label htmlFor="totp-confirm" className="label">
-          {t("twoFactor.enroll.stepCode")}
-        </label>
-        <Input
-          id="totp-confirm"
-          value={code}
-          onChange={(event) => setCode(event.target.value)}
-          inputMode="numeric"
-          autoComplete="one-time-code"
-          className="mono"
+        <p className="m-none">{t("twoFactor.enroll.secretHint")}</p>
+        <CopyBlock
+          codes={secret === null ? [] : [secret]}
+          label={t("twoFactor.enroll.copy")}
+          copied={t("twoFactor.enroll.copied")}
         />
       </div>
-      {error === undefined ? null : (
-        <p role="alert" className="m-err">
-          {error}
-        </p>
-      )}
-      <Button
-        type="submit"
-        variant="accent"
-        disabled={busy || code.trim() === ""}
-      >
-        {busy ? t("twoFactor.enroll.verifying") : t("twoFactor.enroll.submit")}
-      </Button>
+      <div>
+        <p>{t("twoFactor.enroll.stepBackup")}</p>
+        <CopyBlock
+          codes={enrollment.backupCodes}
+          label={t("twoFactor.enroll.copyAll")}
+          copied={t("twoFactor.enroll.copied")}
+        />
+        <div className="field">
+          <label htmlFor="totp-confirm" className="label">
+            {t("twoFactor.enroll.stepCode")}
+          </label>
+          <Input
+            id="totp-confirm"
+            value={code}
+            onChange={(event) => setCode(event.target.value)}
+            inputMode="numeric"
+            autoComplete="one-time-code"
+            className="mono"
+          />
+        </div>
+        {error === undefined ? null : (
+          <p role="alert" className="m-err">
+            {error}
+          </p>
+        )}
+        <Button
+          type="submit"
+          variant="accent"
+          disabled={busy || code.trim() === ""}
+        >
+          {busy
+            ? t("twoFactor.enroll.verifying")
+            : t("twoFactor.enroll.submit")}
+        </Button>
+      </div>
     </form>
   );
 }

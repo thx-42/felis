@@ -195,5 +195,9 @@
     "all": "Todas las herramientas",
     "pin": "Fijar {{name}}",
     "unpin": "Desfijar {{name}}"
+  },
+  "side": {
+    "hide": "Ocultar la barra lateral",
+    "show": "Mostrar la barra lateral"
   }
 }

@@ -1042,6 +1042,10 @@
     gap: 4px;
   }
   .m-mknst button {
+    display: grid;
+    place-items: center;
+    padding: 0;
+    line-height: 1;
     width: 32px;
     height: 32px;
     border-radius: 8px;

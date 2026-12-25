@@ -195,5 +195,9 @@
     "all": "Tous les outils",
     "pin": "Épingler {{name}}",
     "unpin": "Détacher {{name}}"
+  },
+  "side": {
+    "hide": "Replier la colonne",
+    "show": "Montrer la colonne"
   }
 }

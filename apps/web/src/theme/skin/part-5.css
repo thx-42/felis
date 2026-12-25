@@ -152,12 +152,6 @@
   .m-d .m-zns :is(button, a) {
     padding: 0 10px;
   }
-  .m-d .m-side .m-csr {
-    width: calc(100% - 20px);
-    height: 40px;
-    margin: 12px 10px 10px;
-    flex: none;
-  }
   .m-ssa {
     flex: none;
     min-height: 36px;

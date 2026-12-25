@@ -212,7 +212,12 @@ export function CommandPalette({
     <dialog
       ref={dialog}
       aria-label={t("search.label")}
-      onClose={onClose}
+      // Escape is known before the dialog shuts, else a ⌘K right after is lost.
+      onCancel={onClose}
+      onClose={(event) => {
+        // Told late: the search may be open again by then.
+        if (!event.currentTarget.open) onClose();
+      }}
       onClick={(event) => {
         if (event.target === event.currentTarget) onClose();
       }}
