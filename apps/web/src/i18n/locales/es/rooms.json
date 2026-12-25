@@ -787,7 +787,6 @@
       "sure": "Seguro",
       "toConfirm": "Por confirmar",
       "close": "Cerrar",
-      "openCard": "Abrir la ficha",
       "families": {
         "person": "Personas",
         "company": "Empresas",
@@ -801,9 +800,6 @@
         "email": "Dos correos distintos para {{name}}",
         "address": "Dos direcciones distintas para {{name}}"
       },
-      "similarity": "Similitud ponderada del perfil · {{score}} %. Los valores comunes pesan menos.",
-      "modelEstimate": "Estimación de IA · {{score}} %. El indicio no prueba la relación.",
-      "currentThreshold": "Umbral actual · {{threshold}} %",
       "previous": "Elementos anteriores",
       "next": "Elementos siguientes",
       "noticed": "Visto en tus archivos",
@@ -817,8 +813,14 @@
       "linkCount_many": "{{count}} vínculos",
       "linkCount_other": "{{count}} vínculos",
       "open": "Abrir",
-      "rebuildTitle": "Cómo se enlaza",
-      "score": "{{score}} %"
+      "same": "«{{party}}» y «{{name}}»: ¿son lo mismo?",
+      "askSame": "¿Son lo mismo?",
+      "askTie": "¿Es correcto este vínculo?",
+      "saidYes": "Vínculo confirmado",
+      "saidNo": "Vínculo descartado",
+      "together_one": "{{count}} archivo en común",
+      "together_many": "{{count}} archivos en común",
+      "together_other": "{{count}} archivos en común"
     },
     "dossiers": {
       "filterPlaceholder": "Buscar un emisor, una referencia, un extracto…",

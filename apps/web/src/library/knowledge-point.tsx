@@ -3,6 +3,7 @@ import { useTranslation } from "react-i18next";
 import { skin } from "../kit/hue.ts";
 import { Icon, type IconName } from "../kit/icon.tsx";
 import { cn } from "../lib/cn.ts";
+import type { Axis } from "./knowledge-axes.ts";
 import type { Link, Placed, Shape } from "./knowledge-layout.ts";
 
 /** The four families a reader can show or hide on the map. */
@@ -24,7 +25,7 @@ const icons: Partial<Record<Shape, IconName>> = {
   phone: "phone",
   email: "msg",
 };
-const hues: Record<Family, number> = {
+export const hues: Record<Family, number> = {
   person: 275,
   company: 50,
   file: 200,
@@ -39,7 +40,9 @@ export const familyIcon: Record<Family, IconName> = {
 export const shapeIcon = (shape: Shape): IconName => icons[shape] ?? "hash";
 
 /** How a link reads: its role, or what the two points share, and how sure it is. */
-export function linkText(edge: Link, t: TFunction<"rooms">) {
+export function linkText(edge: Link | Axis, t: TFunction<"rooms">) {
+  if ("files" in edge && edge.files > 0)
+    return t("library.links.together", { count: edge.files });
   const base =
     edge.label ??
     (edge.kind === "relation"
@@ -60,6 +63,7 @@ export function KnowledgePoint({
   dim,
   household,
   icon,
+  tiny = false,
   onSelect,
 }: {
   point: Placed;
@@ -67,6 +71,8 @@ export function KnowledgePoint({
   dim: boolean;
   household: boolean;
   icon?: IconName | undefined;
+  /** Only a dot: its name waits for the pointer. */
+  tiny?: boolean;
   onSelect: () => void;
 }) {
   const { t } = useTranslation("rooms");
@@ -81,6 +87,7 @@ export function KnowledgePoint({
         "m-nd m-pt",
         family === "person" && "m-p",
         selected && "m-on",
+        tiny && "m-tiny",
         dim && "m-off",
       )}
       style={{

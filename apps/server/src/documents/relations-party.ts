@@ -59,13 +59,20 @@ export function rightEnds(
     : [from, to];
 }
 
+/** A short card id means nothing to a person: « card c4 » reads by its name. */
+function readable(text: string, names: ReadonlyMap<string, string>) {
+  return text.replace(/\bc\d+\b/g, (id) => names.get(id) ?? id).slice(0, 500);
+}
+
 /** The model's ties, by position and short card id, told by name and real id. */
 export function namedRelations(
   relations: readonly z.infer<typeof modelRelationSchema>[],
   parties: readonly Party[],
   ids: ReadonlyMap<string, string>,
+  names: ReadonlyMap<string, string> = new Map(),
 ): Relation[] {
-  return relations.flatMap(({ partyId, toPartyId, cardId, ...said }) => {
+  return relations.flatMap(({ partyId, toPartyId, cardId, ...rest }) => {
+    const said = { ...rest, evidence: readable(rest.evidence, names) };
     if (toPartyId && parties[toPartyId - 1]) {
       const { relation, evidence } = said;
       const ends = [partyId, toPartyId] as const;

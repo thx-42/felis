@@ -527,7 +527,12 @@
     grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
     gap: 10px;
   }
+  /* Pictures start at the same height, whatever the length of the names under them. */
   .m-gridf :is(button, a) {
+    display: flex;
+    flex-direction: column;
+    justify-content: flex-start;
+    text-align: left;
     border: 1px solid var(--line);
     border-radius: 14px;
     background: var(--card);
@@ -539,6 +544,8 @@
     border-color: var(--line-2);
   }
   .m-gridf .m-pv {
+    flex: none;
+    width: 100%;
     height: 104px;
     display: grid;
     place-items: center;
