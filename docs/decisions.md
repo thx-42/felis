@@ -5623,6 +5623,37 @@ de suite et envoie les changements l’un après l’autre.
   avec sa connexion. Ce dernier se retrouve par une variable d’environnement qui porte l’identifiant
   de session.
 
+## D-394 — Un long scan est lu en entier (2026-12-23)
+
+Choix de Teo : la lecture des images s’arrêtait à 20 pages par PDF, elle va maintenant jusqu’au bout
+(garde-fou à 1 000 pages, contre un fichier fait pour ne jamais finir). La lecture des images se fait
+sur la machine ; seul le texte, plus long, coûte davantage à l’IA qui le range. Les images de chaque
+page sont libérées après lecture. Un fichier joint dans une conversation, dont l’agent ne garde que
+les 100 000 premiers caractères, n’attend pas la lecture des pages qui suivent.
+
+## D-395 — Supprimer une conversation laisse son début à celles qui la continuent (2026-12-23)
+
+Choix de Teo : une conversation partie d’un message d’une autre lisait le début dans cette autre, et le
+perdait à sa suppression. Le début y est maintenant recopié avant la suppression, avec les fichiers
+qu’il montre ; il y reste donc visible. Un fichier privé que plus aucune conversation ne montre est
+toujours effacé. Les identifiants des copies gardent l’ordre des messages.
+
+## D-396 — Le réseau local d’un ordinateur d’agents est coupé par défaut (2026-12-23)
+
+Choix de Teo : un ordinateur d’agents n’atteint plus la box, l’imprimante ou le NAS, sauf si un humain
+l’ouvre, dans les réglages de l’ordinateur ou sur la carte que l’agent propose
+(`propose_local_network`), en un clic. Il faut le droit de régler le workspace. Les ordinateurs
+existants sont coupés aussi. Même règle que les projets (D-156) : les ordinateurs coupés sont sur le
+réseau Docker `felis-computers-cut`, dont l’interface commence par `chp`. Changer de réseau demande un
+nouveau conteneur : l’ordinateur s’endort puis redémarre, ses fichiers restent ; refusé pendant qu’un
+agent y travaille. Là où les règles ne peuvent pas être posées (Docker sans root), l’ordinateur démarre
+quand même et la page des machines le dit, comme pour les projets.
+
+## D-397 — « Ce Mac » demande dans quel workspace ouvrir un dossier (2026-12-23)
+
+Choix de Teo : la page prenait le premier workspace de la personne. Avec plusieurs workspaces, elle
+demande lequel, un bouton par workspace ; avec un seul, rien ne change. Chaque dossier dit où il est.
+
 ## D-398 — Une seule référence pour l’interface (2026-12-23)
 
 - Teo a validé la maquette « Felis, plus simple » (`docs/maquettes/simple/`). Elle devient la
