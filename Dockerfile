@@ -5,6 +5,7 @@ WORKDIR /app
 RUN npm install -g pnpm@12.25.1 \
  && npm cache clean --force
 COPY package.json pnpm-lock.yaml pnpm-workspace.yaml ./
+COPY patches patches
 COPY apps/server/package.json apps/server/
 COPY apps/web/package.json apps/web/
 COPY packages/shared/package.json packages/shared/
@@ -24,6 +25,7 @@ RUN pnpm --filter @felis/spawner bundle
 FROM build AS deps
 WORKDIR /prod
 COPY package.json pnpm-lock.yaml pnpm-workspace.yaml ./
+COPY patches patches
 COPY apps/server/package.json apps/server/
 COPY apps/web/package.json apps/web/
 COPY packages/shared/package.json packages/shared/

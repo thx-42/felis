@@ -1,3 +1,4 @@
+import { isTag } from "domhandler";
 import { DomUtils, parseDocument } from "htmlparser2";
 import { AppError } from "../errors.ts";
 import { elementsOf, isSeen, parse, render } from "./design-dom.ts";
@@ -70,7 +71,7 @@ function elementAt(
 /** A parent's children that are layers: indexes count as the layers do. */
 function elementChildren(parent: Parent): Element[] {
   return parent.children.filter(
-    (node): node is Element => DomUtils.isTag(node) && isSeen(node),
+    (node): node is Element => isTag(node) && isSeen(node),
   );
 }
 
@@ -226,7 +227,7 @@ function ancestorNumber(
   numbers: Map<Element, number>,
 ): number | null {
   for (let up: Parent | null = element.parent; up; up = up.parent) {
-    if (!DomUtils.isTag(up)) continue;
+    if (!isTag(up)) continue;
     const id = numbers.get(up);
     if (id !== undefined) return id;
   }
