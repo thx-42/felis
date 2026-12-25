@@ -5,10 +5,8 @@ import {
   type ServerResponse,
 } from "node:http";
 import type { AddressInfo } from "node:net";
-import { utils } from "ssh2";
+import { newEd25519Pair, type SshKeyPair } from "../ssh-keys.ts";
 import { startTestSshServer, type TestSshServer } from "../ssh-testing.ts";
-
-type KeyPair = ReturnType<typeof utils.generateKeyPairSync>;
 
 /**
  * A local stand-in for boat.dev's API, answering as its OpenAPI document
@@ -40,7 +38,7 @@ export type FakeBoat = {
 export type FakeBoatOptions = {
   apiKey: string;
   /** The only client key the sandboxes' SSH servers accept. */
-  clientKey: KeyPair;
+  clientKey: SshKeyPair;
 };
 
 type State = FakeBoat & {
@@ -170,10 +168,7 @@ function sshKey(
     ];
   }
   const blob = state.lie
-    ? Buffer.from(
-        utils.generateKeyPairSync("ed25519").public.split(/\s+/)[1] ?? "",
-        "base64",
-      )
+    ? Buffer.from(newEd25519Pair().public.split(/\s+/)[1] ?? "", "base64")
     : box.ssh.hostKey;
   return [
     200,

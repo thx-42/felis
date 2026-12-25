@@ -12,13 +12,13 @@ import {
 } from "@felis/shared";
 import { eq } from "drizzle-orm";
 import pino from "pino";
-import { utils } from "ssh2";
 import { afterEach, beforeEach } from "vitest";
 import type { SpawnerLink } from "../computers/link.ts";
 import { machine } from "../db/schema.ts";
 import { instanceAdminId } from "../machines/admin.ts";
 import type { MachineInstallDeps } from "../machines/install-on-machine.ts";
 import { createMachineLinks } from "../machines/machine-links.ts";
+import { newEd25519Pair } from "../machines/ssh-keys.ts";
 import { type FakeBoat, startFakeBoat } from "../machines/vm/boat-testing.ts";
 import { personWithItem } from "../safe/testing-items.ts";
 import { createSignedInApp } from "./testing.ts";
@@ -77,7 +77,7 @@ const link = {
 /** Starts a fresh app and boat fake around each test of the file. */
 export function useBoatApp(): BoatApp {
   beforeEach(async () => {
-    const clientKey = utils.generateKeyPairSync("ed25519");
+    const clientKey = newEd25519Pair();
     app.fake = await startFakeBoat({ apiKey: boatApiKey, clientKey });
     bundleDir = await mkdtemp(join(tmpdir(), "felis-boat-"));
     const bundlePath = join(bundleDir, "felis-node.mjs");
