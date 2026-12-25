@@ -31,7 +31,11 @@ export async function withOpencode(asker: Asker): Promise<unknown> {
     signal.throwIfAborted();
     throw opencodeFailure(error, timeZone, locale);
   } finally {
-    recordProviderUsage(deps.db, asker.named.id, usage);
+    recordProviderUsage(
+      deps.db,
+      { id: asker.named.id, model: asker.model },
+      usage,
+    );
   }
   signal.throwIfAborted();
   const answer = jsonIn(said);

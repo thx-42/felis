@@ -32,6 +32,7 @@ export type RunRow = {
 
 export type SideRow = {
   providerId: string;
+  model: string | null;
   inputTokens: number;
   outputTokens: number;
   at: Date;
@@ -163,6 +164,16 @@ export function manualPrice(row: ProviderRow): ModelPrice | null {
   };
 }
 
+/** The price typed for the account, else the public one of the model. */
+export function priceFor(
+  source: ProviderRow,
+  model: string | null,
+  pricing: Pick<Pricing, "priceOf"> | undefined,
+): ModelPrice | null {
+  if (model === null) return manualPrice(source);
+  return manualPrice(source) ?? pricing?.priceOf(model) ?? null;
+}
+
 export function costFor(
   price: ModelPrice | null,
   input: number,
@@ -234,6 +245,7 @@ export function selectSideUsage(
   return db
     .select({
       providerId: providerSideUsage.providerId,
+      model: providerSideUsage.model,
       inputTokens: providerSideUsage.inputTokens,
       outputTokens: providerSideUsage.outputTokens,
       at: providerSideUsage.at,

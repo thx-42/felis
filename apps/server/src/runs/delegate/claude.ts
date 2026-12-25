@@ -53,6 +53,10 @@ export async function runClaudeSubAgent(sub: SubAgent): Promise<string> {
     return said.trim();
   } finally {
     signal.removeEventListener("abort", stop);
-    recordProviderUsage(deps.db, sub.named.id, usage);
+    recordProviderUsage(
+      deps.db,
+      { id: sub.named.id, model: sub.delegate.model },
+      usage,
+    );
   }
 }

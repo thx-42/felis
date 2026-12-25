@@ -15,10 +15,10 @@ import {
   costFor,
   costOf,
   entry,
-  manualPrice,
   type ProviderRow,
   type ProviderStats,
   periodOf,
+  priceFor,
   type RangeInfo,
   type RunRow,
   type SideRow,
@@ -101,7 +101,7 @@ function providerStats(state: State, providerId: string): ProviderStats {
 function addRun(state: State, row: RunRow, source: ProviderRow): void {
   const { input, output } = usageTokens(row.usageJson);
   const tokens = input + output;
-  const price = manualPrice(source) ?? state.pricing.priceOf(row.model);
+  const price = priceFor(source, row.model, state.pricing);
   const cost = costFor(price, input, output);
   state.totals.runs += 1;
   state.totals.inputTokens += input;
@@ -141,7 +141,8 @@ function addRun(state: State, row: RunRow, source: ProviderRow): void {
 
 function addSide(state: State, row: SideRow, source: ProviderRow): void {
   const tokens = row.inputTokens + row.outputTokens;
-  const cost = costFor(manualPrice(source), row.inputTokens, row.outputTokens);
+  const price = priceFor(source, row.model, state.pricing);
+  const cost = costFor(price, row.inputTokens, row.outputTokens);
   state.totals.inputTokens += row.inputTokens;
   state.totals.outputTokens += row.outputTokens;
   addValue(state.totals.cost, cost);

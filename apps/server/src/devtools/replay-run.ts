@@ -189,7 +189,11 @@ export async function replayStep(
     tools: prepared.tools,
     signal: input.signal,
   });
-  recordProviderUsage(deps.db, prepared.named.id, called.usage);
+  recordProviderUsage(
+    deps.db,
+    { id: prepared.named.id, model: prepared.modelId },
+    called.usage,
+  );
   const { step, before } = prepared;
   return {
     requestId: step.id,
