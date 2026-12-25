@@ -129,13 +129,45 @@ function AgentSwitches({
   );
 }
 
+function LocalNetworkSwitch({
+  on,
+  restarts,
+  onChange,
+}: {
+  on: boolean;
+  restarts: boolean;
+  onChange: (on: boolean) => void;
+}) {
+  const { t } = useTranslation("computer");
+  return (
+    <div className="grid gap-1">
+      <button
+        type="button"
+        role="switch"
+        aria-checked={on}
+        className="flex min-h-9 w-full cursor-pointer items-center gap-3 text-left"
+        onClick={() => onChange(!on)}
+      >
+        <span className="label flex-1">{t("dialog.localNetwork")}</span>
+        <span aria-hidden="true" className={cn("switch", on && "on")} />
+      </button>
+      <p className="t3 text-sm">
+        {t("dialog.localNetworkHint")}
+        {restarts ? ` ${t("dialog.localNetworkSleeps")}` : null}
+      </p>
+    </div>
+  );
+}
+
 function Fields({
   draft,
+  running,
   placeholder,
   agents,
   onChange,
 }: {
   draft: ComputerConfig;
+  running: boolean;
   placeholder: string;
   agents: readonly AgentSummary[];
   onChange: (patch: Partial<ComputerConfig>) => void;
@@ -174,6 +206,11 @@ function Fields({
             value === null ? t("dialog.never") : spentText(value * 60_000)
           }
           onChange={(sleepAfterMinutes) => onChange({ sleepAfterMinutes })}
+        />
+        <LocalNetworkSwitch
+          on={draft.localNetwork}
+          restarts={running}
+          onChange={(localNetwork) => onChange({ localNetwork })}
         />
       </div>
       <AgentSwitches
@@ -242,6 +279,7 @@ export function draftOf(computer: WorkspaceComputer): ComputerConfig {
       computer.sleepAfterMinutes === null
         ? null
         : known(computerNaps, computer.sleepAfterMinutes, 15),
+    localNetwork: computer.localNetwork,
     agentIds: computer.agents.map((agent) => agent.agentId),
   };
 }
@@ -253,6 +291,7 @@ function newDraft(agents: readonly AgentSummary[]): ComputerConfig {
     name: "",
     memoryMb: 2048,
     sleepAfterMinutes: 15,
+    localNetwork: false,
     agentIds: only && others.length === 0 ? [only.id] : [],
   };
 }
@@ -310,6 +349,7 @@ export function ComputerDialog({
         </header>
         <Fields
           draft={draft}
+          running={computer?.state === "running"}
           placeholder={computerName({ name: null, number })}
           agents={agents}
           onChange={(patch) => setDraft({ ...draft, ...patch })}

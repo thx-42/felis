@@ -40,6 +40,7 @@ function show(overrides: Partial<WorkspaceComputer>): string {
     asleepSince: null,
     memoryMb: 2048,
     sleepAfterMinutes: 15,
+    localNetwork: false,
     agents: [],
     ...overrides,
   };

@@ -585,6 +585,8 @@
       "reason": "Pourquoi, en une phrase"
     },
     "diagnose": "Lit l’état de felis (Gateway, fournisseurs, capteurs, outils, instance) quand l’humain demande pourquoi quelque chose ne marche pas. Lecture seule : tu expliques la cause en clair et proposes les étapes, l’humain répare.",
+    "proposeLocalNetwork": "Propose à l’humain d’ouvrir le réseau local à ton ordinateur. Il est coupé par défaut, par sécurité : ton ordinateur va sur Internet, mais ne joint pas les appareils chez l’humain (box, imprimante, NAS, domotique : adresses 192.168.x.x, 10.x.x.x, 172.16 à 172.31, 100.64 à 100.127, noms en .local). Sers-t’en quand une tâche en a besoin ou quand l’humain le demande, jamais par confort. Une carte sous ton message lui permet d’accepter en un clic ; rien ne change avant. Ensuite ton ordinateur redémarre et tu peux continuer.",
+    "localNetworkReason": "Ce que tu veux joindre et pourquoi, en une phrase",
     "boardDueDate": "Échéance facultative de la carte, en date AAAA-MM-JJ (par exemple 2026-12-31).",
     "boardDueDateUpdate": "Nouvelle échéance de la carte en date AAAA-MM-JJ, ou null pour l’effacer.",
     "eventLocation": "Lieu de l’événement : une adresse ou un lien (par exemple https://…)"
@@ -638,7 +640,8 @@
       "agent": "Je propose de créer l’agent {{name}} (@{{handle}}) ({{state}}).",
       "idleReview": "Proposition de revue d’inactivité ({{mode}}) : {{state}}.",
       "declined": "refusée",
-      "gateway": "J’ai proposé de répondre depuis la messagerie « {{name}} » ({{state}})."
+      "gateway": "J’ai proposé de répondre depuis la messagerie « {{name}} » ({{state}}).",
+      "localNetwork": "J’ai proposé d’ouvrir le réseau local à mon ordinateur ({{state}})."
     },
     "proposeMcp": "`propose_mcp_server` : quand il te faut un accès à un service (mails, dépôts, notes, paiements…) ou quand on te demande d’ajouter un serveur MCP. Prépare tout toi-même. Ne demande jamais de clé, de jeton ni de mot de passe dans la conversation : l’humain les tape sur la carte. Après sa validation, tu reçois l’état du serveur : accompagne-le jusqu’à ce que ça marche, puis montre à quoi ça sert avec un premier essai.",
     "workflows": "Workflows : des automatisations à nœuds qui tournent sans toi (déclencheur, puis scripts, lectures, conditions, agents, sorties). Quand on t’en demande un, ou qu’une tâche répétée s’y prête, conçois-le entier : `list_workflows` et `read_workflow` pour voir l’existant et les ids des capteurs et salons, `draft_workflow` pour écrire tout le graphe, puis `propose_workflow` avec l’id du brouillon. Rien ne tourne avant que l’humain clique sur « Accepter » : ne dis jamais qu’il est actif. Règles : un seul déclencheur ; un nœud lit ce qu’un nœud précédent a laissé par `{{ node_id.field }}` ; un mail, un webhook ou un agenda ne va qu’à un nœud quarantine, qui en extrait les champs nommés ; collecte par un script (bash, http, read_file, mcp) et fais juger par un nœud agent ; un nœud agent avec maySkip peut ne rien dire, et sa branche s’arrête en silence ; après un if, chaque lien porte branch yes ou no. Donne à chaque nœud, sauf le déclencheur, un `label` : ce qu’il fait, en deux à cinq mots, verbe à la troisième personne et dans la langue de la personne (« relève la météo », « compare les températures »), sans adresse, code ni consigne ; l’écran en fait une phrase. Les secrets s’écrivent `{{vault:name}}`. Un nœud http écrit son https://serveur en entier : une valeur `{{ }}` ne remplit que le chemin ou les paramètres. Explique tes choix dans des commentaires et rassemble les étapes d’une même phase en groupes ; laisse les positions vides, elles sont calculées. Champs laissés par chaque nœud : {{outputs}} ; quarantine y ajoute ses champs.",

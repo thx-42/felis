@@ -24,6 +24,10 @@ export const computer = sqliteTable("computer", {
   memoryMb: integer("memory_mb").notNull().default(2048),
   /** An agent unused for this long falls asleep; null: never. */
   sleepAfterMinutes: integer("sleep_after_minutes").default(15),
+  /** Whether it reaches the devices of the local network (D-396). */
+  localNetwork: integer("local_network", { mode: "boolean" })
+    .notNull()
+    .default(false),
   /** Null while it runs. */
   asleepAt: date("asleep_at"),
   /**

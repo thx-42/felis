@@ -30,6 +30,7 @@ async function started(context: Context, row: ComputerRow): Promise<void> {
     type: "computer.start",
     computerId: row.id,
     memoryBytes: row.memoryMb * MIB,
+    localNetwork: row.localNetwork,
   });
   checked.add(row.id);
   db.update(computer)
@@ -180,6 +181,7 @@ export function resize(
         type: "computer.start",
         computerId,
         memoryBytes: memoryMb * MIB,
+        localNetwork: row.localNetwork,
       });
     }
     context.db
@@ -187,6 +189,32 @@ export function resize(
       .set({ memoryMb })
       .where(eq(computer.id, computerId))
       .run();
+  });
+}
+
+/**
+ * Opens or cuts a computer's local network. Docker only changes it on a new
+ * container: the computer goes to sleep, and wakes on the other network.
+ */
+export function setLocalNetwork(
+  context: Context,
+  computerId: string,
+  localNetwork: boolean,
+): Promise<void> {
+  return inTurn(context, computerId, async () => {
+    const row = existing(context, computerId);
+    if (row.localNetwork === localNetwork) return;
+    const { workspaceId } = row;
+    if (context.leases.holdersOf(workspaceId, computerId).length > 0) {
+      throw new AppError("COMPUTER_IN_USE", "computers:errors.inUse");
+    }
+    if (context.states.get(computerId) === "running") await stop(context, row);
+    context.db
+      .update(computer)
+      .set({ localNetwork })
+      .where(eq(computer.id, computerId))
+      .run();
+    changed(context, workspaceId);
   });
 }
 

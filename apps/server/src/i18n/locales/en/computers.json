@@ -12,5 +12,6 @@
     "noneAllowed": "No computer is allowed to this agent: pick one in Workspace settings › Computers or on its page.",
     "full": "Every place in this computer is taken: wait until an agent is done, or give it more memory in Workspace settings › Computers.",
     "asleep": "This agent is asleep: wake it to see its screen."
-  }
+  },
+  "networkOpened": "The local network is open: your computer restarts at your next action and can reach the devices of the network. Go on with what you wanted to do there."
 }

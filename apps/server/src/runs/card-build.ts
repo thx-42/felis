@@ -21,6 +21,7 @@ import {
   buildShowPlaceInput,
 } from "./card-inputs.ts";
 import { buildProposeGatewayInput } from "./gateway-card-input.ts";
+import { buildProposeNetworkInput } from "./network-card-input.ts";
 import { htmlScriptProblems } from "./show-html.ts";
 import { shownUi } from "./show-ui.ts";
 import type { UiPolicy } from "./ui-policy.ts";
@@ -38,6 +39,7 @@ const cardToolNames = [
   "propose_workflow",
   "propose_project",
   "propose_gateway",
+  "propose_local_network",
 ] as const;
 type CardToolName = (typeof cardToolNames)[number];
 
@@ -54,6 +56,7 @@ const actions: Record<CardToolName, AgentAction> = {
   propose_workflow: "workflow.propose",
   propose_project: "project.propose",
   propose_gateway: "gateway.propose",
+  propose_local_network: "local_network.propose",
 };
 
 /** Tools whose call only becomes a card under the message. */
@@ -70,6 +73,7 @@ const showPlaceInput = buildShowPlaceInput(defaultLocale);
 const proposeWorkspaceInput = buildProposeWorkspaceInput(defaultLocale);
 const proposeWorkflowInput = proposeWorkflowInputFor(defaultLocale);
 const proposeGatewayInput = buildProposeGatewayInput(defaultLocale);
+const proposeNetworkInput = buildProposeNetworkInput(defaultLocale);
 
 /** The card of a tool whose input is the card itself; none if malformed. */
 export function plainCard(
@@ -98,6 +102,12 @@ export function plainCard(
   if (name === "propose_gateway") {
     const parsed = proposeGatewayInput.safeParse(input);
     return parsed.success ? { kind: "gateway", ...parsed.data } : undefined;
+  }
+  if (name === "propose_local_network") {
+    const parsed = proposeNetworkInput.safeParse(input);
+    return parsed.success
+      ? { kind: "local_network", ...parsed.data }
+      : undefined;
   }
   if (name === "show_html") {
     const parsed = showHtmlInput.safeParse(input);

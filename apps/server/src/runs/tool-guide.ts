@@ -111,6 +111,14 @@ export function cardAsText(card: Card, locale: Locale): string {
   }
   if (card.kind === "findings")
     return translate(locale, "runs:tools.findingsPosted");
+  if (card.kind === "local_network") {
+    return translate(locale, "runs:guide.card.localNetwork", {
+      state: translate(
+        locale,
+        card.applied ? "runs:guide.card.applied" : "runs:guide.card.pending",
+      ),
+    });
+  }
   if (card.kind === "idle_review") return idleReviewAsText(card, locale);
   return translate(locale, "runs:guide.card.profile", {
     name: card.name,

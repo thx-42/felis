@@ -78,6 +78,7 @@ describe.skipIf(!enabled)("spawner process, on a real Docker", () => {
       await link.request({
         type: "computer.start",
         computerId,
+        localNetwork: true,
         memoryBytes: 2 ** 30,
       }),
     ).toEqual({

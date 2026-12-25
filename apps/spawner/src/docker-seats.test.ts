@@ -29,7 +29,7 @@ const run = (seat: typeof milo, command: string) =>
   driver.exec({ computerId: id, seat, command, timeoutMs: 30_000 });
 
 beforeAll(async () => {
-  if (enabled) await driver.start(id, memory);
+  if (enabled) await driver.start(id, memory, true);
 }, 60_000);
 
 afterAll(async () => {
@@ -112,7 +112,7 @@ describe.skipIf(!enabled)("a computer made again by an update", () => {
     await new Promise((done) => stream.on("end", done).resume());
     // As an update does: the same files, in a new container.
     await docker.getContainer(containerName(id)).remove({ force: true });
-    await driver.start(id, memory);
+    await driver.start(id, memory, true);
     await run(
       milo,
       "mv old ~/shared/ && echo new > new.md && mv new.md ~/shared/",
@@ -168,10 +168,10 @@ describe.skipIf(!enabled)("the life of several agents in one computer", () => {
   test("changes the memory of a computer without making it again", async () => {
     const inspect = () => docker.getContainer(containerName(id)).inspect();
     const before = await inspect();
-    await driver.start(id, 2 * memory);
+    await driver.start(id, 2 * memory, true);
     const after = await inspect();
     expect(after.Id).toBe(before.Id);
     expect(after.HostConfig.Memory).toBe(2 * memory);
-    await driver.start(id, memory);
+    await driver.start(id, memory, true);
   });
 });

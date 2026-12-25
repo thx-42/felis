@@ -9,6 +9,7 @@ import { HandoverPanel } from "./handover-panel.tsx";
 import { HtmlCardView } from "./html-card.tsx";
 import { IdleReviewCardView } from "./idle-review-card.tsx";
 import { McpCardView } from "./mcp-card.tsx";
+import { NetworkCardView } from "./network-card.tsx";
 import { PlaceCardView } from "./place-card.tsx";
 import { ProjectCardView } from "./project-card.tsx";
 import { ProposalForm } from "./proposal-form.tsx";
@@ -84,6 +85,7 @@ function WorkspaceScopedCard({
       kind:
         | "mcp"
         | "gateway"
+        | "local_network"
         | "project"
         | "agent"
         | "goal"
@@ -108,6 +110,16 @@ function WorkspaceScopedCard({
   if (card.kind === "gateway") {
     return (
       <GatewayCardView card={card} {...shared} agentName={context.authorName} />
+    );
+  }
+  if (card.kind === "local_network") {
+    return (
+      <NetworkCardView
+        card={card}
+        {...shared}
+        agentId={context.agentId}
+        agentName={context.authorName}
+      />
     );
   }
   if (card.kind === "project") {
@@ -160,6 +172,7 @@ export function CardView({
   if (
     card.kind === "mcp" ||
     card.kind === "gateway" ||
+    card.kind === "local_network" ||
     card.kind === "project" ||
     card.kind === "agent" ||
     card.kind === "goal" ||
