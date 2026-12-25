@@ -125,11 +125,15 @@ function reschedule(db: Database, row: EventRow, now: Date): void {
   scheduleReminder(db, row, cron, timezone, now);
 }
 
-/** Invited members of the workspace, kept once each and in order. */
+/**
+ * Invited members of the workspace, kept once each and in order. One who was
+ * invited `before` and has left since goes, and never blocks the others.
+ */
 function participantsOf(
   db: Database,
   workspaceId: string,
   ids: readonly string[] | undefined,
+  before: readonly string[],
 ): string[] {
   const wanted = [...new Set(ids ?? [])];
   if (wanted.length === 0) return [];
@@ -138,13 +142,19 @@ function participantsOf(
     .from(member)
     .where(and(eq(member.workspaceId, workspaceId), inArray(member.id, wanted)))
     .all();
-  if (found.length !== wanted.length) {
+  const here = new Set(found.map(({ id }) => id));
+  if (wanted.some((id) => !here.has(id) && !before.includes(id))) {
     throw new AppError("INVALID_REQUEST", "api:errors.invalidForm");
   }
-  return wanted;
+  return wanted.filter((id) => here.has(id));
 }
 
-function valuesOf(db: Database, author: Author, input: EventInput) {
+function valuesOf(
+  db: Database,
+  author: Author,
+  input: EventInput,
+  before: readonly string[] = [],
+) {
   const { workspaceId } = author;
   const found = db
     .select({ owner: agent.ownerUserId })
@@ -171,7 +181,7 @@ function valuesOf(db: Database, author: Author, input: EventInput) {
     title: input.title,
     description: input.description,
     location: input.location?.trim() || null,
-    participants: participantsOf(db, workspaceId, input.participants),
+    participants: participantsOf(db, workspaceId, input.participants, before),
     startsAt: new Date(input.start),
     endsAt: new Date(input.end),
     repeat: input.repeat,
@@ -221,7 +231,10 @@ export function updateEvent(
     workspaceId: row.workspaceId,
     memberId: row.createdByMemberId,
   };
-  const next = { ...row, ...valuesOf(db, author, input) };
+  const next = {
+    ...row,
+    ...valuesOf(db, author, input, row.participants ?? []),
+  };
   db.update(plannedEvent).set(next).where(eq(plannedEvent.id, row.id)).run();
   reschedule(db, next, now);
 }

@@ -135,12 +135,16 @@
   /* Code page */
   .m-code-row {
     display: flex;
+    flex-wrap: wrap;
     align-items: center;
     gap: 4px;
   }
   .m-code-row > .m-row {
     flex: 1;
     min-width: 0;
+  }
+  .m-code-row > .m-err {
+    flex-basis: 100%;
   }
   .m-code-row > .m-ig {
     min-width: 36px;

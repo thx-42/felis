@@ -4,7 +4,7 @@ import {
   type EventInput,
   plannedEventsSchema,
 } from "@felis/shared";
-import { eq } from "drizzle-orm";
+import { and, eq, isNotNull, ne } from "drizzle-orm";
 import pino from "pino";
 import { afterEach, expect, test } from "vitest";
 import { member, message, schedule } from "../db/schema.ts";
@@ -12,6 +12,7 @@ import { createWakes } from "../proactive/agent-wakes.ts";
 import { cronOf } from "../proactive/planned-events.ts";
 import { workspaceWithMoka } from "../proactive/testing.ts";
 import { sequenceModel } from "../runs/testing.ts";
+import { addMember, send } from "./gateway-testing.ts";
 import { createSignedInApp } from "./testing.ts";
 
 let server: Awaited<ReturnType<typeof createSignedInApp>>;
@@ -142,6 +143,34 @@ test("an event keeps its place and invited members, and the agenda shows the pla
     title: input.title,
     location,
   });
+});
+
+test("someone invited who left no longer keeps the event from changing", async () => {
+  const { ws, humanId, input, create } = await setUp();
+  await addMember(server, ws);
+  const lea =
+    server.db
+      .select({ id: member.id })
+      .from(member)
+      .where(and(isNotNull(member.userId), ne(member.id, humanId)))
+      .get()?.id ?? "";
+  const [event] = plannedEventsSchema.parse(
+    await (await create({ ...input, participants: [humanId, lea] })).json(),
+  ).events;
+  const path = `/api/planned-events/${event?.id}`;
+  const change = (participants: string[]) =>
+    send(server.browser, path, "PUT", {
+      ...input,
+      title: "Bilan",
+      participants,
+    });
+  expect((await change([humanId, "nobody"])).status).toBe(400);
+  server.db.delete(member).where(eq(member.id, lea)).run();
+  const changed = await change([humanId, lea]);
+  expect(changed.status).toBe(200);
+  expect(plannedEventsSchema.parse(await changed.json()).events).toMatchObject([
+    { title: "Bilan", participants: [humanId] },
+  ]);
 });
 
 test("a single event in the past, or ending before it starts, is refused", async () => {

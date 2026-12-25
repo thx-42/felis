@@ -1,4 +1,5 @@
-import { mkdir, readFile, rm, writeFile } from "node:fs/promises";
+import { randomUUID } from "node:crypto";
+import { mkdir, readFile, rename, rm, writeFile } from "node:fs/promises";
 import { basename, dirname, join } from "node:path";
 import {
   type InstructionVersion,
@@ -41,8 +42,16 @@ export async function keepInstructions(
     { replacedAt: new Date().toISOString(), body },
     ...(await instructionVersions(filePath)),
   ].slice(0, kept);
-  await mkdir(dirname(filePath), { recursive: true });
-  await writeFile(versionsPath(filePath), JSON.stringify({ versions }), "utf8");
+  const path = versionsPath(filePath);
+  await mkdir(dirname(path), { recursive: true });
+  // Aside, then renamed: cut short, it would refuse every later change.
+  const draft = `${path}.${randomUUID()}.tmp`;
+  try {
+    await writeFile(draft, JSON.stringify({ versions }), "utf8");
+    await rename(draft, path);
+  } finally {
+    await rm(draft, { force: true });
+  }
 }
 
 export const forgetInstructions = (filePath: string): Promise<void> =>

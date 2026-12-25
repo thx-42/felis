@@ -117,6 +117,7 @@ export function useStartSession(workspaceId: string, projectId: string) {
       });
       const session = opened.current;
       await sendFirstMessage(session.threadId, text, files);
+      opened.current = null;
       return session;
     },
   });

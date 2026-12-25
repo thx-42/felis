@@ -20,6 +20,7 @@ import { threadWriter } from "./threads.ts";
 
 const memoryLength = 500;
 const titleLength = 200;
+const descriptionLength = 20_000;
 
 function cut(text: string, length: number): string {
   return text.length <= length
@@ -55,7 +56,9 @@ export function taskFromMessage(
   const { id } = createCard(db, me.workspaceId, me.id, {
     columnId: column.id,
     title,
-    ...(title !== text && { description: cardDescriptionSchema.parse(text) }),
+    ...(title !== text && {
+      description: cardDescriptionSchema.parse(cut(text, descriptionLength)),
+    }),
   });
   return { id };
 }

@@ -9,7 +9,7 @@ import {
 } from "@felis/shared";
 import { eq } from "drizzle-orm";
 import { afterEach, expect, test } from "vitest";
-import { member } from "../db/schema.ts";
+import { member, workspace } from "../db/schema.ts";
 import { workspaceWithMoka } from "../proactive/testing.ts";
 import { type ScriptedStep, sequenceModel } from "../runs/testing.ts";
 import { addMember, send } from "./gateway-testing.ts";
@@ -133,6 +133,8 @@ test("figures count real tasks and answers, not another member's", async () => {
   await card(doing.id, moka);
   await card(todo.id, humanId);
   await talk([{ text: "Je réponds." }]);
+  // The board keeps its French columns when the workspace changes language.
+  server.db.update(workspace).set({ locale: "en" }).run();
   const after = (await readPage()).stats;
   expect(after.tasksDoneThisMonth).toBe(1);
   expect(after.tasksInProgress).toBe(1);

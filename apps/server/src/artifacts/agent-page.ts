@@ -1,4 +1,4 @@
-import type { AgentPageStats, Locale } from "@felis/shared";
+import { type AgentPageStats, locales } from "@felis/shared";
 import { and, asc, count, eq, gte, inArray, or } from "drizzle-orm";
 import type { Database } from "../db/database.ts";
 import {
@@ -16,7 +16,6 @@ import {
 } from "../db/schema.ts";
 import { AppError } from "../errors.ts";
 import { translate } from "../i18n/i18n.ts";
-import { workspaceLocale } from "../i18n/workspace-locale.ts";
 
 /** Makes an artifact the page of the agent who called the tool. */
 export function setAgentPage(
@@ -104,15 +103,17 @@ function assignedCards(
   ];
 }
 
-/** The columns that mean « done » in the workspace's language, by id. */
-function doneColumns(
-  db: Database,
-  workspaceId: string,
-  locale: Locale,
-): Map<string, string> {
-  const name = translate(locale, "api:board.columns.done.name")
-    .trim()
-    .toLocaleLowerCase();
+const plain = (name: string) => name.trim().toLocaleLowerCase();
+
+/** A board keeps the names of the language it was made in. */
+const doneNames = new Set(
+  locales.map((locale) =>
+    plain(translate(locale, "api:board.columns.done.name")),
+  ),
+);
+
+/** The columns that mean « done », by id. */
+function doneColumns(db: Database, workspaceId: string): Map<string, string> {
   const rows = db
     .select({ id: boardColumn.id, name: boardColumn.name })
     .from(boardColumn)
@@ -121,7 +122,7 @@ function doneColumns(
     .all();
   return new Map(
     rows
-      .filter((row) => row.name.trim().toLocaleLowerCase() === name)
+      .filter((row) => doneNames.has(plain(row.name)))
       .map((row) => [row.id, row.name]),
   );
 }
@@ -149,7 +150,7 @@ function completedAt(
   columnName: string,
   createdAt: Date,
 ): Date {
-  const wanted = columnName.trim().toLocaleLowerCase();
+  const wanted = plain(columnName);
   const moves = db
     .select({ at: cardActivity.createdAt, data: cardActivity.data })
     .from(cardActivity)
@@ -159,7 +160,7 @@ function completedAt(
   let doneAt = createdAt;
   for (const move of moves) {
     const to = move.data?.to;
-    if (typeof to === "string" && to.trim().toLocaleLowerCase() === wanted) {
+    if (typeof to === "string" && plain(to) === wanted) {
       doneAt = move.at;
     }
   }
@@ -177,7 +178,7 @@ function taskCounts(
     workspaceId,
     assignedCards(db, workspaceId, memberId),
   );
-  const done = doneColumns(db, workspaceId, workspaceLocale(db, workspaceId));
+  const done = doneColumns(db, workspaceId);
   let doneThisMonth = 0;
   let inProgress = 0;
   for (const card of cards) {

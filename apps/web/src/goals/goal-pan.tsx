@@ -10,6 +10,7 @@ import { useTranslation } from "react-i18next";
 import { activityText } from "../chat/activity-line.tsx";
 import { Dither, Pix } from "../kit/bits.tsx";
 import { skin } from "../kit/hue.ts";
+import { errorText } from "../settings/errors.ts";
 import { GoalAct } from "./goal-act.tsx";
 import { Faces, GoalStateLabel, memberHue, TurnsBar } from "./goal-bits.tsx";
 import { useGoal, useGoalAction } from "./goal-queries.ts";
@@ -153,6 +154,11 @@ export function GoalPan({
           ) : null}
         </div>
       )}
+      {action.error ? (
+        <p role="alert" className="m-err">
+          {errorText(action.error)}
+        </p>
+      ) : null}
     </li>
   );
 }
