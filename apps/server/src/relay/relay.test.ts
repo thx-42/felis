@@ -1,12 +1,12 @@
 import { createHash, randomBytes, X509Certificate } from "node:crypto";
 import { once } from "node:events";
 import { mkdtemp, rm } from "node:fs/promises";
-import { createServer, request, type Server } from "node:http";
+import { createServer, type Server } from "node:http";
 import type { AddressInfo } from "node:net";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import type { Duplex } from "node:stream";
-import { connect, type TLSSocket } from "node:tls";
+import type { TLSSocket } from "node:tls";
 import type { RelayAddress } from "@felis/shared";
 import { createAdaptorServer } from "@hono/node-server";
 import { eq } from "drizzle-orm";
@@ -19,6 +19,7 @@ import { session } from "../db/schema.ts";
 import { createTestDatabase } from "../db/testing.ts";
 import { maxMessageBytes } from "./link.ts";
 import { createRelay, type Relay } from "./relay.ts";
+import { get, secure, send } from "./testing.ts";
 
 const origin = "http://localhost:8787";
 const quiet = { info: () => {}, warn: () => {} };
@@ -105,40 +106,13 @@ async function call(): Promise<Duplex> {
     waiting.set(ticket, resolve),
   );
   control?.send(ticket);
-  return createWebSocketStream(await answered);
-}
-
-async function secure(raw: Duplex): Promise<TLSSocket> {
-  const socket = connect({ socket: raw, rejectUnauthorized: false });
-  await once(socket, "secureConnect");
-  return socket;
-}
-
-async function send(socket: TLSSocket, path: string, body?: unknown) {
-  const asked = request({
-    createConnection: () => socket,
-    path,
-    method: body === undefined ? "GET" : "POST",
-    // Kept open after the answer, as a web view does.
-    headers: { "content-type": "application/json", connection: "keep-alive" },
-  });
-  asked.end(body === undefined ? undefined : JSON.stringify(body));
-  const [response] = await once(asked, "response");
-  const text = Buffer.concat(await response.toArray()).toString();
-  return { status: response.statusCode, body: text ? JSON.parse(text) : null };
-}
-
-async function get(socket: TLSSocket, path: string, headers = {}) {
-  const asked = request({ createConnection: () => socket, path, headers });
-  asked.end();
-  const [response] = await once(asked, "response");
-  return Buffer.concat(await response.toArray());
+  // An instance that cuts is often what a test wants: no error to report.
+  return createWebSocketStream(await answered).on("error", () => {});
 }
 
 /** A connection of the phone that scanned the QR code holding `key`. */
 async function phone(key: string, raw?: Duplex): Promise<TLSSocket> {
   const socket = await secure(raw ?? (await call()));
-  socket.on("error", () => {});
   socket.write(Buffer.from(key, "base64url"));
   return socket;
 }
@@ -146,8 +120,7 @@ async function phone(key: string, raw?: Duplex): Promise<TLSSocket> {
 test("a phone with the access key reaches the web server as if at home", async () => {
   relay.start(web);
   const { key } = await connected();
-  const socket = await secure(await call());
-  socket.write(Buffer.from(key, "base64url"));
+  const socket = await phone(key);
   const seen = await get(socket, "/", {
     host: "localhost:4321",
     origin: phonePage,
@@ -189,6 +162,23 @@ test("the relay itself, without the access key, gets nothing", async () => {
   const socket = await phone(randomBytes(32).toString("base64url"));
   expect((await send(socket, "/")).status).toBe(401);
   expect(served).not.toHaveBeenCalled();
+});
+
+test("whatever a hostile relay sends, felis stays up and serves nothing", async () => {
+  relay.start(web);
+  const { key } = await connected();
+  const served = vi.fn();
+  web.on("request", served);
+  for (let round = 0; round < 60; round++) {
+    const raw = await call();
+    // Noise, noise that starts like TLS, then a cut at any moment.
+    if (round % 2) raw.write(Buffer.from([22, 3, 1, 2, 0, 1]));
+    raw.write(randomBytes(round * 50));
+    if (round % 3 === 0) raw.destroy();
+    control?.send(randomBytes(20).toString("latin1"));
+  }
+  expect(served).not.toHaveBeenCalled();
+  expect((await send(await phone(key), "/")).status).toBe(200);
 });
 
 test("the id is the hash of the key the phone will see, and survives a restart", async () => {
@@ -280,14 +270,14 @@ test("a phone's key lives as long as its session, and no longer", async () => {
 
 test("a phone that tries too often does not use up the others' attempts", async () => {
   const { server, key } = await linkedPhone();
-  const ask = async (from: string) => {
+  const knock = async (from: string) => {
     const body = { client_id: mobileClientId };
     return (await send(await phone(from), "/api/auth/device/code", body))
       .status;
   };
   const answers = [];
-  for (let at = 0; at < 11; at++) answers.push(await ask(key));
+  for (let at = 0; at < 11; at++) answers.push(await knock(key));
   expect(answers.at(-1)).toBe(429);
-  expect(await ask((await connected()).key)).toBe(200);
+  expect(await knock((await connected()).key)).toBe(200);
   await server.cleanup();
 });

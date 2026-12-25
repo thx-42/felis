@@ -50,6 +50,8 @@ function dial(url: string, maxPayload: number): WebSocket {
   socket.on("pong", () => {
     alive = true;
   });
+  // The close that follows is what counts. Unheard, any error stops felis.
+  socket.on("error", () => {});
   socket.once("close", () => clearInterval(timer));
   return socket;
 }
