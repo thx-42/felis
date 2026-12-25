@@ -8,6 +8,7 @@
 #                 longer updates itself (default: latest)
 #   FELIS_ORIGIN  public URL, no path (default: http://localhost:8787)
 #   FELIS_TRUST_PROXY  none | cloudflare | x-forwarded-for:<n> (see docs/exposer.md)
+#   FELIS_RELAY_URL  relay for the phone app; empty: none (see docs/exposer.md)
 name: felis
 
 x-images:
@@ -26,6 +27,8 @@ services:
     environment:
       FELIS_ORIGIN: ${FELIS_ORIGIN:-http://localhost:8787}
       FELIS_TRUST_PROXY: ${FELIS_TRUST_PROXY:-none}
+      # No value here: passed on only when set, so that empty means none.
+      FELIS_RELAY_URL:
       FELIS_SPAWNER_TOKEN_FILE: /run/felis-spawner/token
 
   # The only process that talks to Docker: it creates the agents' computers.
