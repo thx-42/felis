@@ -25,6 +25,7 @@ import {
 } from "./device-login.ts";
 import { displayHost, instanceOrigin } from "./instance-url.ts";
 import type { InstanceStore } from "./instances.ts";
+import { PersonNeededError } from "./local-account.ts";
 import { logger } from "./log.ts";
 
 type Hooks = {
@@ -150,7 +151,7 @@ export class LauncherController {
     await this.#hooks.signedIn(origin, token);
   }
 
-  /** felis on this Mac: no address, no code to approve (D-201). */
+  /** felis on this Mac: no address, no code to approve (D-201), unless a second factor is on. */
   async #useLocal(): Promise<void> {
     this.#hooks.send(channels.connecting, "");
     // About every percent: enough for the progress line.
@@ -188,7 +189,11 @@ export class LauncherController {
     handle(channels.useLocal, () => {
       if (!this.#hooks.secureStorage)
         return this.#hooks.send(channels.failed, "keyring");
-      this.#useLocal().catch((error: unknown) => {
+      this.#useLocal().catch(async (error: unknown) => {
+        const origin = await this.#hooks.localOrigin();
+        if (error instanceof PersonNeededError && origin !== undefined) {
+          return this.#signIn(origin);
+        }
         logger.error({ err: error }, "felis could not start on this Mac");
         this.#hooks.send(channels.failed, "local");
       });
