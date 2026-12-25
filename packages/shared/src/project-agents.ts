@@ -72,6 +72,8 @@ export const projectThreadSchema = z.object({ threadId: z.string() });
 export const threadProjectSchema = z.object({
   projectId: z.string().nullable(),
   forArtifact: z.boolean(),
+  /** The automation it is about (D-415). */
+  workflowId: z.string().nullable().default(null),
   artifact: z.object({ id: z.string(), birthThreadId: z.string() }).nullable(),
 });
 

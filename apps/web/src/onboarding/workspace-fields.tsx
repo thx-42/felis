@@ -14,14 +14,13 @@ import { currentLocale } from "../i18n/i18n.ts";
 import { api } from "../lib/api.ts";
 import { cn } from "../lib/cn.ts";
 import { uploadWorkspacePhoto } from "../settings/upload-avatar.ts";
-import { Input } from "../ui/input.tsx";
 import { Select } from "../ui/select.tsx";
 import { FacePicker } from "./face-picker.tsx";
 import { buildWorkspaceBody, detectedTimeZone, timeZones } from "./form.ts";
 
 const zones = timeZones();
 
-const fieldClass = "field label";
+const fieldClass = "m-field";
 
 function WorkspaceOptions({
   locale,
@@ -38,7 +37,7 @@ function WorkspaceOptions({
   return (
     <div className="grid gap-x-4 gap-y-3.5 sm:grid-cols-2">
       <div className={fieldClass}>
-        {t("workspace.localeLabel")}
+        <span className="m-lb">{t("workspace.localeLabel")}</span>
         <Select
           label={t("workspace.localeLabel")}
           value={locale}
@@ -50,7 +49,7 @@ function WorkspaceOptions({
         />
       </div>
       <div className={fieldClass}>
-        {t("workspace.timezoneLabel")}
+        <span className="m-lb">{t("workspace.timezoneLabel")}</span>
         <Select
           label={t("workspace.timezoneLabel")}
           value={timezone}
@@ -144,15 +143,16 @@ export function WorkspaceFields({
       <div className="flex items-end gap-4">
         <FacePicker name={form.name} face={form.face} onChange={form.setFace} />
         <label htmlFor="workspace-name" className={cn(fieldClass, "flex-1")}>
-          {t("workspace.nameLabel")}
-          <Input
+          <span className="m-lb">{t("workspace.nameLabel")}</span>
+          <input
             id="workspace-name"
             value={form.name}
             onChange={(event) => form.setName(event.target.value)}
             maxLength={64}
             autoComplete="off"
+            // biome-ignore lint/a11y/noAutofocus: the workspace form opens on its name.
             autoFocus
-            className="font-normal"
+            className="m-fld"
           />
         </label>
       </div>

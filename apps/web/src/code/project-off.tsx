@@ -18,8 +18,8 @@ export function ProjectOff({
     (entry) => entry.id === projectId,
   );
   return (
-    <div className="flex flex-1 flex-col items-center justify-center gap-3 p-4 text-center">
-      <p className="t3 text-sm">{t("code.stopped")}</p>
+    <div className="m-code-off">
+      <p className="m-hint2">{t("code.stopped")}</p>
       {project === undefined ? null : (
         <PowerControl
           project={project}
@@ -28,7 +28,7 @@ export function ProjectOff({
         />
       )}
       {error === null ? null : (
-        <p role="alert" className="text-danger text-xs">
+        <p role="alert" className="m-code-err">
           {errorText(error)}
         </p>
       )}

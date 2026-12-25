@@ -118,6 +118,20 @@ export function useConnectClaude(workspaceId: string) {
   });
 }
 
+/** Installs OpenCode's own program if needed and adds its free models. */
+export function useAddFreeModels(workspaceId: string) {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: () =>
+      api(
+        `/api/workspaces/${encodeURIComponent(workspaceId)}/subscriptions/opencode-free`,
+        providerSchema,
+        { body: {} },
+      ),
+    onSuccess: (provider) => invalidate(queryClient, workspaceId, provider.id),
+  });
+}
+
 /** Removes a subscription provider and everything it keeps on the server. */
 export function useRemoveProvider(workspaceId: string, providerId: string) {
   const queryClient = useQueryClient();

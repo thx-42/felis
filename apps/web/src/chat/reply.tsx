@@ -50,7 +50,7 @@ export function ReplyQuote({ replyToId }: { replyToId: string }) {
     (entry) => entry.id === answered?.authorMemberId,
   );
   if (answered === undefined) {
-    return <p className="t3 text-[13px]">{t("reply.gone")}</p>;
+    return <p className="m-qte">{t("reply.gone")}</p>;
   }
   const name = author?.displayName ?? t("messageFrame.unknownMember");
   return (
@@ -58,9 +58,9 @@ export function ReplyQuote({ replyToId }: { replyToId: string }) {
       type="button"
       onClick={() => jumpTo(replyToId)}
       aria-label={t("reply.jump", { name })}
-      className="t3 flex min-w-0 max-w-full items-center gap-1.5 text-left text-[13px] hover:text-ink"
+      className="m-qte"
     >
-      <LineIcon d={replyIcon} className="size-4 flex-none" />
+      <LineIcon d={replyIcon} className="m-i" />
       <span className="truncate">
         {t("reply.quote", { name, text: excerpt(answered.bodyMd) })}
       </span>

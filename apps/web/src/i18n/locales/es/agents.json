@@ -6,7 +6,8 @@
   },
   "banner": {
     "choose": "Cambiar banner",
-    "remove": "Quitar banner"
+    "remove": "Quitar banner",
+    "line": "Banner"
   },
   "profile": {
     "name": "Nombre",
@@ -19,7 +20,15 @@
     "answersOthersHint": "Sin marcar, nadie más puede escribirle ni mencionarlo, ni siquiera a través de otro agente. Nunca toca tu caja fuerte para otra persona."
   },
   "instructions": {
-    "label": "Su archivo .md: rol, personalidad, instrucciones"
+    "versions": "Versiones anteriores",
+    "versionsHint": "Las treinta últimas instrucciones anteriores.",
+    "noVersions": "Ninguna versión anterior: las instrucciones no han cambiado.",
+    "until": "Hasta el {{date}}",
+    "restore": "Recuperar",
+    "label": "Su archivo .md: rol, personalidad, instrucciones",
+    "help": "Ayuda",
+    "page": "Su página",
+    "pageHint": "Una página que dibuja y mantiene al día: su trabajo, sus cifras."
   },
   "effort": {
     "label": "Esfuerzo de razonamiento",
@@ -64,15 +73,6 @@
     "count_many": "{{count}} agentes",
     "online_many": "{{count}} agentes en línea"
   },
-  "profilePanel": {
-    "label": "Perfil del agente",
-    "noDescription": "Aún no hay descripción.",
-    "model": "Modelo",
-    "workspace": "Espacio de trabajo",
-    "memberSince": "Miembro desde",
-    "open": "Ver perfil",
-    "close": "Cerrar el perfil"
-  },
   "tabs": {
     "label": "Pestañas",
     "settingsLabel": "Ajustes del agente",
@@ -91,7 +91,7 @@
       "label": "Memoria"
     },
     "library": {
-      "label": "Biblioteca"
+      "label": "Notas"
     },
     "appearance": {
       "label": "Apariencia"
@@ -100,7 +100,13 @@
       "label": "Computadora"
     },
     "tools": {
-      "label": "Herramientas"
+      "label": "Lo que puede usar"
+    },
+    "answers": {
+      "label": "A quién responde"
+    },
+    "initiative": {
+      "label": "Iniciativa"
     }
   },
   "model": {
@@ -122,8 +128,7 @@
     "none": "No hay ningún proveedor conectado."
   },
   "activity": {
-    "title": "Ahora mismo",
-    "quiet": "Todo tranquilo"
+    "title": "Ahora mismo"
   },
   "scope": {
     "all": "Todos",
@@ -140,7 +145,9 @@
     "rooms_one": "Dirige {{rooms}}: elige otro agente en los ajustes de la sala o nadie responderá allí.",
     "rooms_many": "Dirige {{rooms}}: elige otro agente en los ajustes de cada sala o nadie responderá allí.",
     "rooms_other": "Dirige {{rooms}}: elige otro agente en los ajustes de cada sala o nadie responderá allí.",
-    "undo": "Puedes dar marcha atrás: página «Equipo», «Historial de cambios», «Deshacer»."
+    "undo": "Puedes volver atrás: página Agentes, «Papelera», «Recuperar».",
+    "workflows": "Sus automatizaciones pasan a",
+    "nobody": "Nadie"
   },
   "idleReview": {
     "label": "Revisión por inactividad",
@@ -153,6 +160,78 @@
       "active": "Revisa hilos pendientes tras un rato sin actividad y continúa en el hilo.",
       "discreet": "Se organiza entre bastidores (memoria, biblioteca, tareas) sin retomar tus hilos solo. A veces te propone el modo activo cuando podría avanzar sin ti.",
       "off": "Sin revisión automática durante la inactividad."
+    }
+  },
+  "initiative": {
+    "when": "Cuándo",
+    "calm": "Tras un rato de calma",
+    "morning": "Por la mañana",
+    "evening": "Por la tarde",
+    "nights": "Nunca de noche",
+    "nightsHint": "De 21 h a 7 h no emprende nada por su cuenta.",
+    "checkIn": "Su pequeño repaso",
+    "wakes": "Se despierta",
+    "wakesHint": "Mira si hay algo que hacer y vuelve a dormirse.",
+    "hourly": "Cada hora",
+    "fourADay": "4 veces al día",
+    "every": "Cada {{minutes}} min",
+    "never": "Nunca",
+    "lastWake": "Último despertar",
+    "notYet": "Todavía no"
+  },
+  "trash": {
+    "title": "Papelera",
+    "count_one": "{{count}} agente eliminado",
+    "count_many": "{{count}} agentes eliminados",
+    "count_other": "{{count}} agentes eliminados",
+    "hint": "Un agente recuperado conserva su memoria y sus instrucciones.",
+    "empty": "La papelera está vacía.",
+    "deletedOn": "Eliminado el {{date}}",
+    "restore": "Recuperar"
+  },
+  "memoryRoom": {
+    "label": "Espacio concedido",
+    "hint": "Lo que tiene siempre a la vista.",
+    "small": "Pequeño",
+    "medium": "Mediano",
+    "large": "Grande"
+  },
+  "presence": {
+    "title": "Su presencia",
+    "status": "Estado",
+    "hint": "Lo que ven los demás. Responde en cualquier caso.",
+    "auto": "Automático",
+    "online": "Disponible",
+    "dnd": "No molestar",
+    "note": "Mensaje",
+    "notePlaceholder": "Ordeno las facturas"
+  },
+  "page": {
+    "title": "La página de {{name}}",
+    "back": "Volver",
+    "empty": "{{name}} aún no tiene página: pídele que la dibuje.",
+    "loadError": "No se pudo cargar esta página.",
+    "askChange": "Pedirle un cambio",
+    "askDraw": "Pedirle que la dibuje",
+    "ask": "Pedir",
+    "changeDraft": "Cambia tu página.",
+    "drawDraft": "Dibuja tu página: tu trabajo y tus cifras.",
+    "code": "Ver el código",
+    "codeHint": "HTML aislado, sin red.",
+    "open": "Abrir",
+    "visibleBy": "Visible para",
+    "private": "Mí",
+    "workspace": "El espacio",
+    "stats": {
+      "tasksDone_one": "tarea terminada este mes",
+      "tasksDone_many": "tareas terminadas este mes",
+      "tasksDone_other": "tareas terminadas este mes",
+      "tasksInProgress_one": "tarea en curso",
+      "tasksInProgress_many": "tareas en curso",
+      "tasksInProgress_other": "tareas en curso",
+      "answers_one": "respuesta dada este mes",
+      "answers_many": "respuestas dadas este mes",
+      "answers_other": "respuestas dadas este mes"
     }
   }
 }

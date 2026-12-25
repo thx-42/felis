@@ -58,14 +58,6 @@ export function connectionSubtitle(connection: GatewayConnection): string {
     : name;
 }
 
-export const statusDot: Record<GatewayStatus, string> = {
-  connected: "",
-  connecting: "busy",
-  error: "err",
-  beta_pending: "warn",
-  disconnected: "off",
-};
-
 /** The Mac bridge cannot read Messages: Full Disk Access is missing. */
 export const needsDiskAccess = (connection: GatewayConnection) =>
   connection.lastError === IMESSAGE_DISK_ACCESS_ERROR;

@@ -2,7 +2,7 @@ import { and, eq } from "drizzle-orm";
 import { alias } from "drizzle-orm/sqlite-core";
 import { artifact } from "../db/artifact-schema.ts";
 import type { Database } from "../db/database.ts";
-import { thread } from "../db/schema.ts";
+import { thread, workflowChat } from "../db/schema.ts";
 
 /** The artifact whose own conversation a thread is, if any (D-245). */
 export function artifactOfThread(
@@ -25,6 +25,12 @@ export function claimed(
   threadId: string | null,
 ): string | null {
   if (threadId === null || artifactOfThread(db, threadId)) return null;
+  const automation = db
+    .select({ id: workflowChat.threadId })
+    .from(workflowChat)
+    .where(eq(workflowChat.threadId, threadId))
+    .get();
+  if (automation) return null;
   const making = db
     .select({ id: thread.id })
     .from(thread)

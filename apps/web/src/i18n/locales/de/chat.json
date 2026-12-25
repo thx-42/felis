@@ -9,7 +9,6 @@
     "myCat": "Ich habe deine Katze selbst gestaltet."
   },
   "composer": {
-    "placeholder": "{{label}}…",
     "replyPlaceholder": "Oder antworte in eigenen Worten…",
     "explain": "Ablehnung begründen",
     "refusalPlaceholder": "Oder erkläre, warum du ablehnst…",
@@ -26,7 +25,8 @@
     "skip": "Frage überspringen",
     "skipTitle": "Frage überspringen (Escape)",
     "createFailed": "Der Thread konnte nicht erstellt werden. Versuche es erneut.",
-    "tooManyFiles": "Höchstens {{max}} Dateien anhängen."
+    "tooManyFiles": "Höchstens {{max}} Dateien anhängen.",
+    "message": "Nachricht"
   },
   "dictation": {
     "start": "Diktieren",
@@ -35,7 +35,10 @@
     "transcribing": "Wird transkribiert…",
     "micDenied": "Das Mikrofon konnte nicht geöffnet werden. Erlaube Felis in deinen Mac-Einstellungen.",
     "notInstalled": "Das Diktatmodell ist nicht installiert. Installiere es unter Einstellungen › Stimme.",
-    "failed": "Diktat fehlgeschlagen. Versuche es erneut."
+    "failed": "Diktat fehlgeschlagen. Versuche es erneut.",
+    "finish": "Diktat beenden",
+    "hintPhone": "Zum Beenden auf das Mikrofon tippen",
+    "micDeniedPhone": "Das Mikrofon konnte nicht geöffnet werden. Erlaube Felis in den Einstellungen deines Telefons."
   },
   "mention": {
     "suggestions": "Vorschläge",
@@ -84,18 +87,25 @@
     "noAgent": "Hier hat noch kein Agent gearbeitet."
   },
   "messageActions": {
+    "redo": "Antwort neu erstellen",
+    "task": "Als Aufgabe anlegen",
+    "remember": "Im Gedächtnis behalten",
+    "taskDone": "Zu den Aufgaben hinzugefügt",
+    "rememberDone": "Gemerkt",
     "editLabel": "Nachricht bearbeiten",
     "editHint": "Die bearbeitete Version kommt in einen neuen Thread; diese Nachricht bleibt erhalten.",
     "cancel": "Abbrechen",
     "sendInThread": "In einem Thread senden",
-    "edit": "Bearbeiten",
-    "fork": "Fork",
+    "edit": "Ändern und erneut senden",
+    "fork": "Von hier neu beginnen",
     "delete": "Löschen",
     "menuLabel": "Nachrichtenaktionen",
     "deleteTitle": "Diese Nachricht löschen?",
     "deleteConfirm": "Löschen",
     "deleteBody": "Sie wird endgültig gelöscht. Aus dieser Nachricht geöffnete Threads bleiben bestehen.",
-    "reply": "Antworten"
+    "reply": "Antworten",
+    "sheet": "Nachricht",
+    "copy": "Kopieren"
   },
   "activity": {
     "unknownAgent": "Ein Agent",
@@ -163,6 +173,7 @@
     "roleNoted": "Deine Antwort ist notiert."
   },
   "conversation": {
+    "read": "Gelesen",
     "readOnly": "Du kannst diesen Raum lesen, aber nicht darin schreiben.",
     "actionFailed": "Die Aktion ist fehlgeschlagen. Prüfe deine Verbindung und versuche es erneut.",
     "responder": "{{name}} antwortet hier",
@@ -171,8 +182,7 @@
     "loading": "Nachrichten werden geladen…",
     "retry": "Erneut versuchen",
     "messagesLabel": "Nachrichten von {{title}}",
-    "members": "Mitglieder",
-    "closeMembers": "Mitglieder schließen"
+    "info": "Über {{name}}"
   },
   "markdown": {
     "imageFallback": "Bild",
@@ -198,7 +208,9 @@
     "label": "Ursprüngliche Nachricht"
   },
   "temporaryNote": {
-    "body": "Temporärer Thread: gelöscht, sobald du ihn verlässt. Was der Agent auf seinem Computer tut, bleibt bestehen."
+    "body": "Nichts wird behalten.",
+    "title": "Temporäre Unterhaltung",
+    "leave": "Verlassen"
   },
   "tool": {
     "using": "Verwendet",
@@ -262,7 +274,9 @@
     "web": {
       "searched": "Sucht im Internet: {{text}}",
       "read": "Liest die Seite: {{text}}"
-    }
+    },
+    "many_one": "{{count}} Aktion",
+    "many_other": "{{count}} Aktionen"
   },
   "cardView": {
     "applied": "Profil angewendet: {{name}} (@{{handle}})."
@@ -388,9 +402,6 @@
     },
     "demo": {
       "you": "Du",
-      "time": "18:25",
-      "room": "allgemein",
-      "workspace": "Studio Mond",
       "group": "Produkt",
       "todo": "Zu erledigen",
       "doing": "In Arbeit",
@@ -451,16 +462,15 @@
   "sessions": {
     "title": "Sitzungen",
     "nameNeeded": "Gib einen Namen an: /rename gefolgt vom neuen Namen.",
-    "new": "Neue Sitzung",
-    "search": "Sitzungen durchsuchen",
+    "new": "Neue Unterhaltung",
+    "search": "Unterhaltungen durchsuchen",
     "summarize": "Verdichten",
     "summarizing": "Wird verdichtet…",
     "summaryProgress": "Neuer Text: {{current}} / {{minimum}} Zeichen",
     "lastSummary": "Zuletzt verdichtet am {{date}}",
     "confirmSummary": "Die neuen Nachrichten verdichten und dabei die bisherigen Zusammenfassungen behalten? Der Verlauf bleibt sichtbar. Diese Aktion verbraucht Tokens.",
     "recap": "Zusammenfassung",
-    "none": "Keine Sitzung.",
-    "all": "Alle in der Bibliothek ansehen",
+    "none": "Keine Unterhaltung.",
     "age": {
       "today": "Heute",
       "week": "Diese Woche",
@@ -473,7 +483,13 @@
     },
     "current": "offen",
     "more": "Aktionen der Unterhaltung",
-    "origin": "Von {{network}} · {{name}}"
+    "origin": "Von {{network}} · {{name}}",
+    "with": "Mit {{name}}",
+    "allTitle": "Alle Unterhaltungen",
+    "allText": "Hier und aus deinen Messengern",
+    "everyone": "Die aller Agenten ansehen",
+    "unread": "Ungelesen",
+    "startedOn": "Die Unterhaltung begann dort. Du kannst hier weitermachen."
   },
   "agentCard": {
     "title": "Neuer Agent: {{name}}",
@@ -533,5 +549,47 @@
     "stopOffers": "Nicht mehr vorschlagen",
     "declinedOnce": "Vorschlag abgelehnt.",
     "declinedForever": "Ich schlage das nicht mehr vor."
+  },
+  "plus": {
+    "title": "Hinzufügen",
+    "photo": "Foto",
+    "file": "Datei",
+    "note": "Notiz oder Datei des Bereichs",
+    "goal": "Ein Ziel",
+    "goalHint": "Er arbeitet daran, bis es erreicht ist",
+    "plan": "Erst planen",
+    "planHint": "Er zeigt seine Schritte, bevor er handelt",
+    "slash": "Tippe / in die Nachricht für dasselbe."
+  },
+  "info": {
+    "files": "Dateien",
+    "mute": "Stumm",
+    "unmute": "Laut",
+    "screen": "Bildschirm",
+    "conversations": "Unterhaltungen",
+    "newHint": "Diese bleibt in der Liste.",
+    "temporary": "Temporäre Unterhaltung",
+    "temporaryHint": "Nichts wird behalten oder gemerkt.",
+    "setMain": "Zu meinem Hauptagenten machen",
+    "isMain": "Das ist dein Hauptagent",
+    "mainHint": "Sein Gesicht bleibt unten in der Mitte des Telefons.",
+    "settings": "Einstellungen von {{name}}",
+    "room": "Raum einstellen",
+    "roomHint": "Name, Zugriff, Personen, Hauptagent"
+  },
+  "call": {
+    "start": "Anrufen",
+    "with": "{{name}} anrufen",
+    "listening": "Hört zu…",
+    "transcribing": "Schreibt auf, was du gesagt hast…",
+    "thinking": "Denkt nach…",
+    "speaking": "Antwortet…",
+    "needs": "Wartet auf deine Antwort am Bildschirm: Leg auf, um sie zu geben.",
+    "stopped": "Der Anruf ist angehalten.",
+    "unready": "Zum Anrufen wähle zuerst, wer dir zuhört und wer die Antworten vorliest.",
+    "settings": "Stimme einrichten",
+    "retry": "Fortsetzen",
+    "done": "Ich bin fertig",
+    "hangUp": "Auflegen"
   }
 }

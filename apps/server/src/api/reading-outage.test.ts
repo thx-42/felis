@@ -32,7 +32,7 @@ test("a file waits out a provider refusal instead of failing", async () => {
           requestBodyValues: {},
           statusCode: 429,
           isRetryable: false,
-          responseHeaders: { "retry-after": "0" },
+          responseHeaders: { "retry-after": "0.01" },
         });
       return answer.doGenerate(options);
     },

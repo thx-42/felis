@@ -1,6 +1,7 @@
 // A human places agents in the org chart, groups them, and sets a heartbeat.
 import {
-  agentHierarchySchema,
+  agentDetailSchema,
+  agentHierarchyViewSchema,
   createAgentResponseSchema,
   orgSchema,
 } from "@felis/shared";
@@ -56,13 +57,23 @@ test("an agent gets a direct line to a human and wakes on its rhythm", async () 
     directLine: "teo",
     heartbeat: { everyMinutes: 30, from: "08:00", to: "22:00" },
   });
-  expect(agentHierarchySchema.parse(await placed.json())).toMatchObject({
+  expect(agentHierarchyViewSchema.parse(await placed.json())).toMatchObject({
     directLine: "teo",
   });
   const beats = () =>
     server.db.select().from(schedule).where(eq(schedule.kind, "heartbeat"));
   expect(beats().all()).toHaveLength(1);
   expect((await put({ ...none, directLine: "moka" })).status).toBe(400);
+  // By day only, once its nights are quiet.
+  await put({ ...none, heartbeat: { everyMinutes: 60 } });
+  const detail = agentDetailSchema.parse(
+    await (await server.browser.get(`/api/agents/${pixel}`)).json(),
+  );
+  const { name, description, appearance, provider, model } = detail.file.header;
+  const { body } = detail.file;
+  const asked = { name, description, appearance, provider, model, body };
+  await send(`/api/agents/${pixel}`, "PUT", { ...asked, quietNights: true });
+  expect(beats().get()?.payload?.rhythm).toContain("07:00");
   await put(none);
   expect(beats().all()).toHaveLength(0);
 });
@@ -78,7 +89,11 @@ test("a human places agents and groups them; loops and twin names are refused", 
   });
   const created = orgSchema.parse(
     await (
-      await send(`${org}/groups`, "POST", { name: "Design", color: "pink" })
+      await send(`${org}/groups`, "POST", {
+        name: "Design",
+        color: "pink",
+        memberIds: [pixelSeat],
+      })
     ).json(),
   );
   const design = created.groups[0]?.id ?? "";
@@ -104,6 +119,7 @@ test("a human places agents and groups them; loops and twin names are refused", 
   const twin = await send(`${org}/groups`, "POST", {
     name: "design",
     color: "blue",
+    memberIds: [mokaSeat],
   });
   expect(twin.status).toBe(409);
 });

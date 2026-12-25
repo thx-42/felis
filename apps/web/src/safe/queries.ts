@@ -154,6 +154,15 @@ export function useSaveItem(workspaceId: string) {
   );
 }
 
+/** Creates them one by one: what came through before a failure stays. */
+export function useImportItems(workspaceId: string) {
+  return useSafeMutation(workspaceId, async (items: SaveSafeItem[]) => {
+    for (const body of items) {
+      await api(`${base(workspaceId)}/items`, safeItemDetailSchema, { body });
+    }
+  });
+}
+
 export function useDeleteItem(workspaceId: string) {
   return useSafeMutation(workspaceId, (id: string) =>
     apiVoid(`${base(workspaceId)}/items/${id}`),

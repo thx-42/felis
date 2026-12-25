@@ -2,6 +2,8 @@
 
 felis est une plateforme auto-hébergée d'agents IA proactifs. Avant toute tâche, lis
 `docs/charpente.md` (décisions de fond) et `docs/tranches/<n>.md` (la tranche en cours).
+**Avant de toucher à l'interface** (écran, composant visible, texte affiché, animation), lis aussi
+`docs/interface.md`.
 
 Ce fichier est **la seule source des règles** pour tous les agents : Claude Code, Codex,
 Antigravity, OpenCode. Chacun le lit (directement ou par `CLAUDE.md` et `GEMINI.md`, qui n'y
@@ -47,6 +49,13 @@ La machine (8 Go) ne supporte pas une suite complète à chaque tour d'agent. R�
   on ne la tue pas et on n'en relance pas une autre.
 - Seule exception : relancer un fichier de test précis pour comprendre un échec.
 
+## App téléphone (sous-module)
+
+`apps/mobile` est un sous-module git (dépôt `thx-42/felis-mobile`, D-387), hors de l'espace pnpm,
+de Biome et de Vitest d'ici. Pour y travailler : `git submodule update --init apps/mobile`, puis
+`pnpm install` et `pnpm check` dans ce dossier. On commite et on pousse là-bas d'abord, puis on
+commite ici le nouveau pointeur. Un worktree qui n'y touche pas n'a pas à le récupérer.
+
 ## Langue
 
 - Identifiants, code, commentaires, routes du front, chemins de l’API, paramètres, valeurs
@@ -74,6 +83,9 @@ La machine (8 Go) ne supporte pas une suite complète à chaque tour d'agent. R�
 6. **Seul le `spawner` parle à Docker.**
 7. **N'imite jamais un client officiel** (en-têtes, user-agent, identifiant OAuth, nom de client,
    prompt système d'un autre produit). On s'annonce toujours comme `felis`.
+8. **Toute interface suit `docs/interface.md`** et sa référence, `docs/maquettes/simple/`. On passe sa
+   liste de contrôle avant de proposer l'écran. Un écart se maquette et se fait valider par Teo, puis
+   le guide est mis à jour dans la même PR.
 
 ## Normes de code (appliquées par l'outillage)
 
@@ -168,7 +180,7 @@ commitlint au `commit-msg`.
   majuscule ni point final. Ex. : `feat(vault): encrypt secrets at rest`.
 - Types : `feat`, `fix`, `refactor`, `test`, `docs`, `chore`, `build`, `ci`, `perf`, `style`.
 - Portées : `server`, `web`, `shared`, `auth`, `vault`, `agents`, `runs`, `chat`, `providers`,
-  `docker`, `docs`, `tooling`, `desktop` (on en ajoute quand une tranche en crée le besoin).
+  `docker`, `docs`, `tooling`, `desktop`, `mobile` (on en ajoute quand une tranche en crée le besoin).
 - Corps facultatif, en anglais : le **pourquoi**, pas le comment. Rupture : `!` après la portée.
 - Hooks (lefthook) : `pre-commit` formate les fichiers indexés (Biome) puis lance lint, types
   et tests liés ; `commit-msg` lance commitlint ; `pre-push` lance `pnpm check` complet.

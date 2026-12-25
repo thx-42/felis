@@ -117,7 +117,7 @@ async function setRetired(
   if (!seat) return;
   const target = { workspaceId: row.workspaceId, memberId: seat.id };
   const { header } = await readAgentFile(row.filePath);
-  followHeartbeat(db, target, retired ? null : header.heartbeat);
+  followHeartbeat(db, target, retired ? null : header);
 }
 
 /** Makes the change real; returns the agent it is about. */

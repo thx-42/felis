@@ -1,34 +1,76 @@
 import type { SidebarMember } from "@felis/shared";
 import { type FormEvent, useState } from "react";
 import { useTranslation } from "react-i18next";
+import { MemberAvatar } from "../avatar/member-avatar.tsx";
 import { Approval } from "../chat/approval.tsx";
 import { HandoverPanel } from "../chat/handover-panel.tsx";
 import { Markdown } from "../chat/markdown.tsx";
 import { openChoices, openHandover } from "../chat/open-cards.ts";
 import { useThread } from "../chat/use-thread.ts";
+import { Icon } from "../kit/icon.tsx";
 import { cn } from "../lib/cn.ts";
 import { errorText } from "../settings/errors.ts";
-import { Button } from "../ui/button.tsx";
 
 type Thread = ReturnType<typeof useThread>;
 type Run = (act: () => Promise<void>) => void;
 
+/** The words of an answer, when none of the buttons says it. */
+function Answer({
+  busy,
+  picked,
+  onSend,
+}: {
+  busy: boolean;
+  picked: readonly string[];
+  onSend: (answer: string) => void;
+}) {
+  const { t } = useTranslation("goals");
+  const [text, setText] = useState("");
+  const answer = [...picked, text.trim()].filter(Boolean).join(", ");
+  const submit = (event: FormEvent) => {
+    event.preventDefault();
+    if (answer) onSend(answer);
+  };
+  return (
+    <form className="m-askb" onSubmit={submit}>
+      <input
+        aria-label={t("ask.answer")}
+        placeholder={t("ask.answer")}
+        value={text}
+        onChange={(event) => setText(event.target.value)}
+      />
+      {answer ? (
+        <button
+          type="submit"
+          className="m-send2 visible!"
+          aria-label={t("ask.send")}
+          disabled={busy}
+        >
+          <Icon name="up" />
+        </button>
+      ) : null}
+    </form>
+  );
+}
+
 /** A question in words, with its answers as buttons when it has some. */
 function Question({
   thread,
+  member,
   busy,
   run,
 }: {
   thread: Thread;
+  member: SidebarMember | undefined;
   busy: boolean;
   run: Run;
 }) {
   const { t } = useTranslation("goals");
-  const [text, setText] = useState("");
   const [picked, setPicked] = useState<string[]>([]);
+  const [writing, setWriting] = useState(false);
   const card = thread.state ? openChoices(thread.state) : undefined;
   const asked = card?.question ?? thread.state?.messages.at(-1)?.bodyMd ?? "";
-  const answer = [...picked, text.trim()].filter(Boolean).join(", ");
+  const options = card?.options ?? [];
   const pick = (option: string) => {
     if (!card?.multiple) return run(() => thread.post(option));
     setPicked((now) =>
@@ -37,48 +79,52 @@ function Question({
         : [...now, option],
     );
   };
-  const submit = (event: FormEvent) => {
-    event.preventDefault();
-    if (answer) run(() => thread.post(answer));
-  };
+  const free = options.length === 0 || card?.multiple || writing;
   return (
-    <form className="flex flex-col gap-3" onSubmit={submit}>
-      <div className="font-semibold">
+    <>
+      <div className="m-gq">
+        <MemberAvatar member={member} size={26} />
         <Markdown text={asked} />
       </div>
-      {card && card.options.length > 0 ? (
-        <div className="flex flex-wrap gap-2">
-          {card.options.map((option, index) => (
+      {options.length > 0 ? (
+        <span className="m-chs">
+          {options.map((option, index) => (
             <button
               key={option}
               type="button"
               disabled={busy}
-              title={card.details?.[index]}
-              aria-pressed={card.multiple ? picked.includes(option) : undefined}
+              title={card?.details?.[index]}
+              aria-pressed={
+                card?.multiple ? picked.includes(option) : undefined
+              }
               className={cn(
-                "btn btn-sm h-auto min-h-8 whitespace-normal py-1 text-left",
-                picked.includes(option) && "border-accent bg-hover",
+                "py-2 text-left",
+                picked.includes(option) && "m-on",
               )}
               onClick={() => pick(option)}
             >
               {option}
             </button>
           ))}
-        </div>
+          {free ? null : (
+            <button
+              type="button"
+              className="border-dashed! text-ink-2!"
+              onClick={() => setWriting(true)}
+            >
+              {t("ask.other")}
+            </button>
+          )}
+        </span>
       ) : null}
-      <div className="flex gap-2">
-        <input
-          className="input min-w-0 flex-1"
-          aria-label={t("ask.answer")}
-          placeholder={t("ask.answer")}
-          value={text}
-          onChange={(event) => setText(event.target.value)}
+      {free ? (
+        <Answer
+          busy={busy}
+          picked={picked}
+          onSend={(answer) => run(() => thread.post(answer))}
         />
-        <Button type="submit" variant="accent" disabled={busy || !answer}>
-          {t("ask.send")}
-        </Button>
-      </div>
-    </form>
+      ) : null}
+    </>
   );
 }
 
@@ -90,13 +136,10 @@ export function GoalAsk({
   workspaceId,
   threadId,
   member,
-  bare = false,
 }: {
   workspaceId: string;
   threadId: string;
   member: SidebarMember | undefined;
-  /** Inside a card of its own, on the Goals page. */
-  bare?: boolean;
 }) {
   const { t } = useTranslation("goals");
   const thread = useThread(workspaceId, threadId);
@@ -115,18 +158,7 @@ export function GoalAsk({
   const pending = state.toolCalls.find((call) => call.status === "pending");
   const handover = openHandover(state);
   return (
-    <section
-      aria-label={t("ask.label", { name })}
-      className={cn(
-        "flex flex-none flex-col gap-3 text-sm",
-        !bare &&
-          "card mx-4 mb-3 max-h-[50%] overflow-y-auto border-warn/30 p-4",
-      )}
-    >
-      <p className="t2 flex items-center gap-2 text-[13px]">
-        {bare ? null : <span className="dot warn" aria-hidden="true" />}
-        {t("ask.label", { name })}
-      </p>
+    <section aria-label={t("ask.label", { name })}>
       {pending ? (
         <Approval
           call={pending}
@@ -148,6 +180,7 @@ export function GoalAsk({
         <Question
           key={state.messages.at(-1)?.id}
           thread={thread}
+          member={member}
           busy={busy}
           run={run}
         />

@@ -3,7 +3,7 @@ import { expect } from "vitest";
 import {
   answered,
   button,
-  openAgentsSpace,
+  openPrivateTalk,
   openWorkspace,
   sees,
   shot,
@@ -13,10 +13,7 @@ import type { World } from "./world.ts";
 
 export async function openPixel(page: Page, world: World): Promise<void> {
   await page.goto(world.server.origin);
-  await openAgentsSpace(page);
-  await page.getByLabel("Rechercher un agent").fill("pix");
-  await button(page, "Message privé").click();
-  await page.waitForURL(/\/t\//);
+  await openPrivateTalk(page, "Pixel");
 }
 
 /** Tranche 6, 1-3: Pixel remembers, the line shows, the Memory tab holds it. */
@@ -42,12 +39,12 @@ export async function remembers(world: World): Promise<void> {
   await sees(page, "Mémoire ajoutée : Théo préfère les réponses courtes.");
   await shot(page, "70-memory-line");
   await openWorkspace(page);
-  await page.getByRole("link", { name: "Bibliothèque", exact: true }).click();
-  await page.getByRole("link", { name: "Mémoire", exact: true }).click();
+  await page.getByRole("link", { name: "Fichiers", exact: true }).click();
+  await page.getByRole("tab", { name: "Mémoire", exact: true }).click();
   await page.getByText("Théo préfère les réponses courtes.").first().waitFor();
-  await sees(page, /Injectée dans le prompt/);
+  await sees(page, "Souvenirs sous ses yeux");
   await shot(page, "71-memory-tab");
-  await button(page, "+ Ajouter un souvenir").click();
+  await button(page, "Ajouter un souvenir").click();
   await page
     .getByLabel("Souvenir", { exact: true })
     .fill("Théo habite à Lyon.");
@@ -76,7 +73,8 @@ export async function keepsNotes(world: World): Promise<void> {
   await answered(page, "La fiche est prête.");
   await sees(page, "Note écrite : Voyages/Thaïlande");
   await openWorkspace(page);
-  await page.getByRole("link", { name: "Bibliothèque", exact: true }).click();
+  await page.getByRole("link", { name: "Fichiers", exact: true }).click();
+  await page.getByRole("tab", { name: "Notes", exact: true }).click();
   await page.getByText("Thaïlande", { exact: true }).first().click();
   await page.getByRole("link", { name: "Bangkok" }).first().waitFor();
   await page
@@ -86,6 +84,7 @@ export async function keepsNotes(world: World): Promise<void> {
   await shot(page, "72-library-note");
 
   // A new note: its name and folder in a popup, then the Markdown tool.
+  await page.getByRole("main").getByText("Notes", { exact: true }).click();
   await button(page, "Nouvelle note").click();
   await page.getByLabel("Nom", { exact: true }).fill("Bagages");
   await page.getByLabel("Dossier (facultatif)").fill("Voyages");

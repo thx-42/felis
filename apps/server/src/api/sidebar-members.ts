@@ -147,6 +147,7 @@ async function toSidebarMember(row: {
       appearance: header.appearance,
       bannerUrl: toAvatarUrl(row.agentBanner),
       ...(header.title ? { title: header.title } : {}),
+      ...(header.statusNote ? { statusNote: header.statusNote } : {}),
       description: header.description,
       ...(header.nascent && { nascent: true }),
       ...sinceOf(row.joinedAt),

@@ -2,35 +2,12 @@ import type { Project } from "@felis/shared";
 import { type ReactNode, useState } from "react";
 import { useTranslation } from "react-i18next";
 import type { CodeNav } from "../../code/target.ts";
+import { Icon } from "../../kit/icon.tsx";
 import { errorText } from "../../settings/errors.ts";
-import { Button } from "../../ui/button.tsx";
 import { type CardDialog, CardDialogs } from "../project-dialogs.tsx";
 import { useStartProject, useStopProject } from "../queries.ts";
 
-const icon = {
-  plus: "M12 5v14M5 12h14",
-  power: "M12 3v8M6.3 7a8 8 0 1 0 11.4 0",
-  settings: "M4 7h10M18 7h2M4 17h4M12 17h8M16 5v4M10 15v4",
-} as const;
-
-function Icon({ d }: { d: string }) {
-  return (
-    <svg
-      viewBox="0 0 24 24"
-      aria-hidden="true"
-      className="size-[18px] flex-none"
-      fill="none"
-      stroke="currentColor"
-      strokeWidth={1.8}
-      strokeLinecap="round"
-      strokeLinejoin="round"
-    >
-      <path d={d} />
-    </svg>
-  );
-}
-
-/** The project's actions on the right of its single bar: open a tool, power, settings, a new session. */
+/** The project's actions on the right of its bar: tools, power, settings, a new session. */
 export function ProjectActions({
   workspaceId,
   project,
@@ -55,7 +32,7 @@ export function ProjectActions({
   const failure = start.error ?? stop.error;
   return (
     <>
-      <div className="flex flex-wrap items-center gap-2">
+      <div className="m-code-actions">
         {tools}
         {showPower ? (
           <button
@@ -63,28 +40,33 @@ export function ProjectActions({
             aria-label={t(running ? "power.stop" : "power.start")}
             title={t(running ? "power.stop" : "power.start")}
             disabled={transitional || power.isPending}
-            className="icon-btn"
+            className="m-ig"
             onClick={() => power.mutate(project.id)}
           >
-            <Icon d={icon.power} />
+            <Icon name={running ? "pause" : "play"} />
           </button>
         ) : null}
         <button
           type="button"
           aria-label={t("menu.settings")}
           title={t("menu.settings")}
-          className="icon-btn"
+          className="m-ig"
           onClick={() => setDialog({ kind: "settings", project })}
         >
-          <Icon d={icon.settings} />
+          <Icon name="gear" />
         </button>
-        <Button variant="accent" onClick={() => nav.onNew(project)}>
-          <Icon d={icon.plus} />
-          {t("overview.newSession")}
-        </Button>
+        <button
+          type="button"
+          className="m-bt m-go"
+          aria-label={t("overview.newSession")}
+          onClick={() => nav.onNew(project)}
+        >
+          <Icon name="plus" />
+          <span className="max-md:hidden">{t("overview.newSession")}</span>
+        </button>
       </div>
       {failure === null ? null : (
-        <p role="alert" className="basis-full text-right text-xs text-danger">
+        <p role="alert" className="m-code-err">
           {errorText(failure)}
         </p>
       )}

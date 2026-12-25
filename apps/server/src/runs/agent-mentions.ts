@@ -2,9 +2,7 @@ import { and, desc, eq, inArray, isNotNull } from "drizzle-orm";
 import { writersIn } from "../chat/access.ts";
 import type { Database } from "../db/database.ts";
 import { agent, member, message } from "../db/schema.ts";
-
-/** Agents may wake each other this many times before a human speaks again. */
-export const agentChainLimit = 4;
+import { aiSettingsOf } from "../providers/ai-settings.ts";
 
 const handlePattern = /(?<![\w@])@([a-z0-9][a-z0-9_-]{0,63})/gi;
 
@@ -17,14 +15,14 @@ export function namedHandles(text: string): string[] {
 }
 
 /** How many agents answered in a row since the last human message. */
-function agentStreak(db: Database, threadId: string): number {
+function agentStreak(db: Database, threadId: string, limit: number): number {
   const recent = db
     .select({ userId: member.userId })
     .from(message)
     .innerJoin(member, eq(member.id, message.authorMemberId))
     .where(and(eq(message.threadId, threadId), eq(message.hidden, false)))
     .orderBy(desc(message.createdAt), desc(message.id))
-    .limit(agentChainLimit + 1)
+    .limit(limit + 1)
     .all();
   const human = recent.findIndex((row) => row.userId !== null);
   return human === -1 ? recent.length : human;
@@ -50,7 +48,14 @@ export function agentsNamedBy(
   if (!posted) return [];
   const handles = namedHandles(posted.bodyMd);
   if (handles.length === 0) return [];
-  if (agentStreak(db, job.threadId) >= agentChainLimit) return [];
+  // The space where they talk says how long they may go on alone.
+  const { agentTurns } = aiSettingsOf(db, posted.workspaceId);
+  if (
+    agentTurns !== null &&
+    agentStreak(db, job.threadId, agentTurns) >= agentTurns
+  ) {
+    return [];
+  }
   const rows = db
     .select({ id: member.id, handle: agent.handle })
     .from(member)

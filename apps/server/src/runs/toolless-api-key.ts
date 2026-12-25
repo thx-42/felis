@@ -10,7 +10,10 @@ import type { Asker } from "./toolless.ts";
  * An OpenAI-compatible endpoint is only asked for "some JSON": the schema is
  * not sent with the request, so the model reads it in its instructions.
  */
-function answerFormat({ schema, locale }: Asker): string {
+export function answerFormat({
+  schema,
+  locale,
+}: Pick<Asker, "schema" | "locale">): string {
   return translate(locale, "runs:model.jsonAnswer", {
     schema: JSON.stringify(z.toJSONSchema(schema)),
   });
@@ -94,7 +97,7 @@ async function askApiKey(
 }
 
 /** The JSON object written in a model's answer, fenced or not. */
-function jsonIn(text: string | undefined): unknown {
+export function jsonIn(text: string | undefined): unknown {
   const body = text?.slice(text.indexOf("{"), text.lastIndexOf("}") + 1);
   if (!body) return undefined;
   try {

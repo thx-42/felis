@@ -1,4 +1,5 @@
 import { type ChildProcess, spawn } from "node:child_process";
+import { createHmac } from "node:crypto";
 import { existsSync } from "node:fs";
 import { mkdtemp, readFile, rm } from "node:fs/promises";
 import { tmpdir } from "node:os";
@@ -9,6 +10,7 @@ import {
   handleOf,
   localSession,
   needsPassword,
+  PersonNeededError,
   setPassword,
 } from "./local-account.ts";
 
@@ -122,4 +124,66 @@ test("signs in with the password the person chose", async () => {
     body: JSON.stringify({ handle: "renamed", password: "a password of mine" }),
   });
   expect(typed.status).toBe(200);
+});
+
+/** What an authenticator app shows for this secret now (RFC 6238). */
+function codeOf(secret: string): string {
+  const alphabet = "ABCDEFGHIJKLMNOPQRSTUVWXYZ234567";
+  const bits = [...secret.replace(/=+$/, "")]
+    .map((char) => alphabet.indexOf(char).toString(2).padStart(5, "0"))
+    .join("");
+  const key = Buffer.from(
+    (bits.match(/.{8}/g) ?? []).map((byte) => Number.parseInt(byte, 2)),
+  );
+  const counter = Buffer.alloc(8);
+  counter.writeBigUInt64BE(BigInt(Math.floor(Date.now() / 30_000)));
+  const hash = createHmac("sha1", key).update(counter).digest();
+  const at = (hash.at(-1) ?? 0) & 15;
+  return String((hash.readUInt32BE(at) & 0x7fffffff) % 1e6).padStart(6, "0");
+}
+
+test("with a second factor on, the person signs in, not the app", async () => {
+  const files = {
+    setupToken: join(dir, "setup.token"),
+    account: join(dir, "account.json"),
+    data: join(dir, "data"),
+  };
+  const password = "a password of mine";
+  const send = (path: string, body: unknown, cookie = "") =>
+    fetch(`${origin}${path}`, {
+      method: "POST",
+      headers: { "content-type": "application/json", origin, cookie },
+      body: JSON.stringify(body),
+    });
+  const typed = await send("/api/sign-in/password", {
+    handle: "renamed",
+    password,
+  });
+  const cookie = typed.headers.getSetCookie()[0]?.split(";")[0] ?? "";
+  const enabled = await send(
+    "/api/auth/two-factor/enable",
+    { password },
+    cookie,
+  );
+  const { totpURI } = (await enabled.json()) as { totpURI: string };
+  const code = codeOf(new URL(totpURI).searchParams.get("secret") ?? "");
+  const verified = await send(
+    "/api/auth/two-factor/verify-totp",
+    { code },
+    cookie,
+  );
+  expect(verified.status).toBe(200);
+
+  // The session is another one now: its token is what the app must follow.
+  const me = (headers: Record<string, string>) =>
+    fetch(`${origin}/api/me`, { headers }).then(({ status }) => status);
+  const [token = ""] = (verified.headers.get("set-auth-token") ?? "").split(
+    ".",
+  );
+  expect(await me({ cookie })).toBe(401);
+  expect(await me({ authorization: `Bearer ${token}` })).toBe(200);
+
+  await expect(localSession(origin, files, cipher)).rejects.toThrow(
+    PersonNeededError,
+  );
 });

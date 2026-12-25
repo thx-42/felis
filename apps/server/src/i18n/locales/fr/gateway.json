@@ -4,8 +4,8 @@
     "telegramUnauthorized": "Telegram a refusé le jeton du bot. Vérifie-le dans BotFather, puis reconnecte la connexion.",
     "photonStreamFailed": "Le flux iMessage Photon s’est arrêté. Vérifie le projet Photon puis reconnecte la connexion.",
     "connectionNotFound": "Cette connexion Gateway n’existe pas ou a été supprimée.",
-    "forbidden": "Seuls les administrateurs du workspace gèrent les connexions Gateway. Tu peux seulement relier ton compte ou gérer ton Agent WhatsApp personnel.",
-    "agentNotFound": "L’agent choisi pour répondre n’existe pas dans ce workspace : choisis-en un autre.",
+    "forbidden": "Seuls les administrateurs de l’espace gèrent les connexions Gateway. Tu peux seulement relier ton compte ou gérer ton Agent WhatsApp personnel.",
+    "agentNotFound": "L’agent choisi pour répondre n’existe pas dans cet espace : choisis-en un autre.",
     "invalidSecrets": "Les jetons doivent être au format : au plus 5 clés, chacune avec une valeur non vide de 4096 caractères au plus.",
     "invalidMode": "Ce mode n’est pas disponible pour cette messagerie.",
     "whatsappAgentLimit": "Ton compte WhatsApp peut avoir au plus 5 agents : supprime-en un dans WhatsApp avant d’en ajouter un autre.",
@@ -20,7 +20,7 @@
   },
   "pairing": {
     "confirmed": "✅ C’est fait : {{name}} te reconnaît sur ce compte. Tu peux lui parler ici.",
-    "alreadyLinked": "Ce compte est déjà relié à un membre de ce workspace.",
+    "alreadyLinked": "Ce compte est déjà relié à un membre de cet espace.",
     "howToLink": "Bonjour ! Je ne vous connais pas encore. Si on vous a donné un code pour parler à {{name}}, envoyez-le-moi ici."
   },
   "commands": {
@@ -30,7 +30,7 @@
     "stopped": "⏹️ J’ai arrêté la réponse en cours.",
     "nothingRunning": "Aucune réponse en cours dans ce fil.",
     "agentSwitched": "🐾 {{agent}} répondra à ton prochain message.\nModèle : {{model}}\nRaisonnement : {{effort}}",
-    "agentNotFound": "Je ne trouve pas d’agent « {{handle}} » dans ce workspace. Utilise /agent avec un identifiant valide.",
+    "agentNotFound": "Je ne trouve pas d’agent « {{handle}} » dans cet espace. Utilise /agent avec un identifiant valide.",
     "status": "📍 {{agent}} · {{state}}\nModèle : {{model}}\nRaisonnement : {{effort}}",
     "state": {
       "idle": "prêt à répondre",
@@ -88,7 +88,7 @@
     "decidedAllow": "Autorisé.",
     "decidedDeny": "Refusé.",
     "nonePending": "Aucune demande d’accord n’attend de réponse.",
-    "roleAsked": "J’ai demandé l’accord de ceux qui gèrent le workspace pour :\n{{summary}}\nJe continue dès qu’ils ont répondu.",
+    "roleAsked": "J’ai demandé l’accord de ceux qui gèrent l’espace pour :\n{{summary}}\nJe continue dès qu’ils ont répondu.",
     "counted": "Ta réponse est notée : {{yes}} sur {{of}} ont accepté."
   },
   "links": {
@@ -97,7 +97,7 @@
     "vaultRedirect": "Le déverrouillage du coffre n’est pas disponible depuis cette messagerie : ouvre felis pour le déverrouiller : {{url}}"
   },
   "prompt": {
-    "gatewayContext": "Tu réponds sur la messagerie externe {{network}} via la connexion « {{connectionName}} » (origine : {{origin}}, workspace : {{workspaceId}}). L’humain ne voit pas l’interface de felis : l’interface générative, la prise en main de l’ordinateur et le déverrouillage du coffre sont indisponibles ici. Pose tes questions en texte clair et attends sa réponse. Tu peux créer des artefacts normalement et partager des liens directs vers felis ; ne promets pas de boutons ni d’interfaces qui n’existent pas sur cette plateforme."
+    "gatewayContext": "Tu réponds sur la messagerie externe {{network}} via la connexion « {{connectionName}} » (origine : {{origin}}, espace : {{workspaceId}}). L’humain ne voit pas l’interface de felis : l’interface générative, la prise en main de l’ordinateur et le déverrouillage du coffre sont indisponibles ici. Pose tes questions en texte clair et attends sa réponse. Tu peux créer des artefacts normalement et partager des liens directs vers felis ; ne promets pas de boutons ni d’interfaces qui n’existent pas sur cette plateforme."
   },
   "tools": {
     "bash": "🔧 Lance une commande…",
@@ -107,7 +107,7 @@
     "python": "🔧 Exécute du Python…",
     "lsp": "🔧 Analyse du code…",
     "delegate": "🔧 Attend son sous-agent…",
-    "skill": "🔧 Consulte une skill…",
+    "skill": "🔧 Consulte un savoir-faire…",
     "findTools": "🔧 Cherche un outil…",
     "proposeMcp": "🔧 Prépare un accès…",
     "webSearch": "🔧 Recherche sur le web…",
@@ -137,7 +137,7 @@
   },
   "people": {
     "welcome": "C’est noté, {{name}}. Vous pouvez me parler ici quand vous voulez.",
-    "claimCode": "Votre code : {{code}}. Entrez-le dans felis, dans les paramètres de votre compte, dans les 10 minutes.",
+    "claimCode": "Votre code : {{code}}. Entrez-le dans felis, dans les réglages de votre compte, dans les 10 minutes.",
     "alreadyAccount": "Ce compte de messagerie est déjà relié à un compte felis."
   },
   "mentions": {
@@ -145,6 +145,6 @@
   },
   "card": {
     "created": "La connexion {{network}} « {{name}} » est créée et démarrée. Il reste à envoyer le code d’appairage affiché sur la carte au bot, en message privé.",
-    "failed": "La connexion {{network}} « {{name}} » est créée mais n’a pas pu démarrer (jeton refusé ou messagerie injoignable). Aide l’humain à vérifier le jeton dans les paramètres Gateway ou sur la page État."
+    "failed": "La connexion {{network}} « {{name}} » est créée mais n’a pas pu démarrer (jeton refusé ou messagerie injoignable). Aide l’humain à vérifier le jeton dans Réglages › Messageries ou sur la page État."
   }
 }

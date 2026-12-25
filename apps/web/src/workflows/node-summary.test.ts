@@ -19,3 +19,13 @@ test("a message moved by an agent says who moved it", () => {
     /^@minou → MP @teo · déplacé par @minou le 4/,
   );
 });
+
+test("a schedule is said as a sentence, not as its raw cron", () => {
+  const node = workflowNodeSchema.parse({
+    id: "when",
+    type: "schedule",
+    config: { cron: "0 8 * * 1" },
+  });
+  const t = i18n.getFixedT("fr", "workflows");
+  expect(nodeSummary(node, t)).toBe("Chaque lundi à 8 h");
+});

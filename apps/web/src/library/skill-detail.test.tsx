@@ -75,11 +75,11 @@ test("shows the authors, the uses and no restore on a deletion", () => {
       onRestore={() => undefined}
     />,
   );
-  expect(html).toContain("Créée par Teo");
-  expect(html).toContain("Modifiée par pixel");
-  expect(html).toContain("Utilisée 3 fois");
+  expect(html).toContain("Créé par Teo");
+  expect(html).toContain("Modifié par pixel");
+  expect(html).toContain("Utilisé 3 fois");
   expect(html).toContain("pixel");
   expect(html).toContain("minou");
-  expect(html).toContain("supprimée");
+  expect(html).toContain("Suppression");
   expect((html.match(/Restaurer cette version/g) ?? []).length).toBe(1);
 });

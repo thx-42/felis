@@ -96,9 +96,14 @@ export function setCriteria(
   goalId: string,
   texts: readonly string[],
 ): void {
+  // One kept as it was stays reached, with what was said of it.
+  const before = new Map(criteriaOf(db, goalId).map((one) => [one.text, one]));
   db.delete(goalCriterion).where(eq(goalCriterion.goalId, goalId)).run();
   for (const text of texts) {
-    db.insert(goalCriterion).values({ id: newId(), goalId, text }).run();
+    const { met = false, note = null } = before.get(text) ?? {};
+    db.insert(goalCriterion)
+      .values({ id: newId(), goalId, text, met, note })
+      .run();
   }
 }
 

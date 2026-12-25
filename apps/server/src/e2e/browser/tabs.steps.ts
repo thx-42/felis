@@ -30,18 +30,33 @@ async function search(page: Page, text: string): Promise<void> {
   await input.fill(text);
 }
 
+/** The column folded away stays so after a reload, until it is asked back. */
+async function foldsTheColumn(page: Page): Promise<void> {
+  const left = async () => (await page.getByRole("main").boundingBox())?.x;
+  await page.getByRole("button", { name: "Replier la colonne" }).click();
+  await expect.poll(left).toBe(0);
+  await page.reload();
+  await page.getByRole("button", { name: "Montrer la colonne" }).waitFor();
+  await expect.poll(left).toBe(0);
+  await shot(page, "32-folded");
+  await page.keyboard.press("ControlOrMeta+\\");
+  await expect.poll(left).toBeGreaterThan(200);
+}
+
 /** Tabs across the top and ⌘K, as in vision.html "Onglets et recherche". */
 export async function opensTabsAndSearches(world: World): Promise<void> {
   const { page } = world;
   await page.goto(world.server.origin);
   await page.waitForURL(/\/t\//);
   const room = page.url();
-  await expect.poll(() => tabs(page).count()).toBe(1);
+  await foldsTheColumn(page);
+  // The strip stays with one page open: the search is at its end.
+  expect(await tabs(page).count()).toBe(1);
 
   // ⌘↵: the MCP settings in a second tab.
-  await search(page, "parametres mcp");
+  await search(page, "reglages applications");
   const mcp = page.getByRole("option", {
-    name: "Maison › Paramètres › Outils (MCP)",
+    name: "Maison › Réglages › Applications",
   });
   await mcp.waitFor();
   await shot(page, "30-search-settings");
@@ -54,14 +69,20 @@ export async function opensTabsAndSearches(world: World): Promise<void> {
   await at(page, (url) => url.href === room);
 
   // An agent shows where it lives, as a breadcrumb.
+  await page.getByRole("button", { name: /^Rechercher/ }).click();
+  const field = page.getByPlaceholder(/^Rechercher partout/);
+  await field.waitFor();
+  await page.keyboard.press("Escape");
+  await field.waitFor({ state: "hidden" });
   await search(page, "minou");
   await page.getByRole("option", { name: /Messages privés › Minou/ }).waitFor();
   await page.getByRole("option", { name: /# général › Minou/ }).waitFor();
   await shot(page, "31-search-agent");
   await page.keyboard.press("Escape");
 
-  // « + » duplicates the current tab, which a double-click renames.
-  await page.getByRole("button", { name: "Dupliquer l’onglet" }).click();
+  // « + » opens a tab on the day, which a double-click renames.
+  await page.getByRole("button", { name: "Nouvel onglet" }).click();
+  await at(page, (url) => url.pathname.endsWith("/today"));
   await expect.poll(() => tabs(page).count()).toBe(3);
   await tabs(page).last().dblclick();
   await page.getByRole("textbox", { name: "Nom de l’onglet" }).fill("Veille");
@@ -78,12 +99,5 @@ export async function opensTabsAndSearches(world: World): Promise<void> {
   await page.getByRole("button", { name: "Fermer l’onglet" }).first().click();
   await expect.poll(() => tabs(page).count()).toBe(1);
   await at(page, (url) => url.search === "?section=mcp");
-  // A single tab cannot be closed; Escape leaves the settings.
-  expect(
-    await page.getByRole("button", { name: "Fermer l’onglet" }).count(),
-  ).toBe(0);
-  // The settings screen listens to Escape once it is drawn again.
-  await page.getByRole("heading", { name: "Outils (MCP)", level: 1 }).waitFor();
-  await page.keyboard.press("Escape");
-  await at(page, (url) => !url.pathname.endsWith("/settings"));
+  await page.getByRole("heading", { name: "Applications", level: 1 }).waitFor();
 }

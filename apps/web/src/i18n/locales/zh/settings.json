@@ -1,20 +1,25 @@
 {
   "appearance": {
-    "title": "外观",
     "theme": {
       "system": "系统",
       "light": "浅色",
       "dark": "深色"
     },
     "language": "语言",
-    "themeLabel": "主题"
+    "themeLabel": "主题",
+    "textSizeLabel": "文字大小",
+    "textSize": {
+      "normal": "标准",
+      "large": "大"
+    }
   },
   "notifications": {
     "title": "通知",
     "messages": "私信和审批请求",
     "unsupported": "此浏览器无法接收通知。在 iPhone 上，请先将 Felis 添加到主屏幕（分享 › 添加到主屏幕），然后从主屏幕打开。",
     "blocked": "浏览器设置中已阻止 Felis 的通知。",
-    "refused": "未允许通知。"
+    "refused": "未允许通知。",
+    "phone": "此手机的设置"
   },
   "profile": {
     "title": "个人资料",
@@ -34,41 +39,44 @@
       "changed": "较早提及你的消息仍会保留旧的 @。"
     },
     "invalid": "保存前请检查昵称和用户名。",
-    "editCat": "编辑我的猫"
+    "editCat": "编辑我的猫",
+    "catLine": "你的猫",
+    "catHint": "毛色、眼睛和配饰。",
+    "catOpen": "打扮",
+    "bannerLine": "横幅",
+    "photoLine": "照片",
+    "change": "更改",
+    "mainAgent": "主代理",
+    "mainAgentHint": "在手机上始终一触即达。",
+    "mainAgentHow": "手机中间的按钮会打开与它的对话。"
   },
   "cat": {
-    "title": "我的猫",
     "hint": "你的猫会显示在你出现的所有地方。",
     "photoHint": "当前显示的是你的照片：在“个人资料”中移除照片即可显示你的猫。"
   },
   "sections": {
-    "profile": "个人资料",
+    "profile": "资料与猫",
     "security": "安全",
     "appearance": "外观",
     "notifications": "通知",
     "chat": "我的猫",
-    "providers": "提供商",
-    "sensors": "传感器",
-    "gateway": "Gateway",
-    "mcp": "工具（MCP）",
-    "machines": "服务器与机器",
+    "providers": "AI 提供商",
+    "sensors": "邮件与日历",
+    "gateway": "消息应用",
+    "mcp": "应用",
+    "machines": "机器",
     "mac": "这台设备",
     "voice": "语音",
     "updates": "更新",
     "messages": "消息",
     "preferences": "偏好设置"
   },
-  "groups": {
-    "account": "我的账户",
-    "instance": "实例",
-    "app": "此应用",
-    "own": "我的空间"
-  },
   "screen": {
+    "back": "返回",
     "navLabel": "设置",
     "title": "设置",
-    "closeLabel": "关闭设置",
-    "closeTitle": "关闭（Esc）"
+    "search": "搜索设置",
+    "nothing": "没有匹配的设置。"
   },
   "avatar": {
     "cropFailed": "裁剪图片失败。",
@@ -88,7 +96,6 @@
     "done": "完成：你的账户已与此人关联。"
   },
   "security": {
-    "title": "安全",
     "signOut": "退出登录",
     "signOutFailed": "退出登录失败。",
     "passkeys": {
@@ -102,8 +109,7 @@
       "add": "添加 passkey",
       "hint": "可选：输入密码后，用 passkey 确认登录。",
       "cardHint": "可选，在密码之后",
-      "count_one": "{{count}} 个 passkey",
-      "count_other": "{{count}} 个 passkey"
+      "addShort": "添加"
     },
     "sessions": {
       "title": "已打开的会话",
@@ -111,16 +117,17 @@
       "revokeFailed": "无法关闭该会话。请重试。",
       "current": "此设备",
       "close": "关闭"
-    }
+    },
+    "signIn": "登录"
   },
   "password": {
     "title": "密码",
     "current": "当前密码",
     "changed": "密码已更改。其他会话已关闭。",
     "change": "更改密码",
-    "accountLoadFailed": "无法加载账户状态。",
     "changeFailed": "密码未更改。",
-    "active": "已启用"
+    "active": "已启用",
+    "changeShort": "更改"
   },
   "twoFactor": {
     "title": "双重验证",
@@ -131,12 +138,15 @@
     "enroll": {
       "stepScan": "1. 用验证器应用（Aegis、2FAS、Google Authenticator、1Password…）扫描此二维码。",
       "qrAlt": "双重验证二维码",
-      "secretHint": "没有摄像头时，请输入密钥：<code>{{secret}}</code>",
+      "secretHint": "没有摄像头时，请输入此密钥：",
       "stepBackup": "2. 请妥善保管这些备用码：手机丢失时，每个备用码可用于一次登录。",
       "stepCode": "3. 应用显示的验证码",
       "verifying": "正在检查…",
       "submit": "启用",
-      "codeRejected": "验证码被拒绝，请重试。"
+      "codeRejected": "验证码被拒绝，请重试。",
+      "copy": "点击复制",
+      "copyAll": "点击全部复制",
+      "copied": "已复制"
     },
     "gate": {
       "password": "密码",
@@ -167,6 +177,10 @@
       "claude": {
         "title": "Claude",
         "hint": "Pro 或 Max，需提供 token"
+      },
+      "opencode-free": {
+        "title": "OpenCode 免费版",
+        "hint": "有限额，无需账户或密钥"
       }
     },
     "codex": {
@@ -208,14 +222,11 @@
     "limitsKeyHint": "对于密钥，当模型没有公开价格时用这些价格估算。",
     "limitsSubscriptionHint": "上限是在订阅限额之外的额外限制。",
     "readOnly": "只有工作区所有者可以修改这些限制。",
-    "noUsage": "尚不知道该账户的使用情况。"
+    "noUsage": "尚不知道该账户的使用情况。",
+    "manage": "管理"
   },
   "providersPage": {
-    "add": "+ 添加",
-    "empty": "还没有账户：添加一个密钥或订阅即可开始。",
-    "cap": "上限",
-    "usage": "本月",
-    "models": "模型"
+    "empty": "还没有账户：添加一个密钥或订阅即可开始。"
   },
   "quotaBar": {
     "session": "5 小时会话",
@@ -315,7 +326,12 @@
       "port": "端口",
       "secure": "加密连接"
     },
-    "removeConfirm": "删除传感器“{{name}}”？"
+    "removeConfirm": "删除传感器“{{name}}”？",
+    "states": {
+      "ok": "已连接",
+      "error": "需检查",
+      "new": "尚未读取"
+    }
   },
   "messages": {
     "title": "消息",
@@ -336,13 +352,6 @@
       "memory": "内存",
       "disk": "磁盘",
       "vmHours": "本月 VM 小时数"
-    },
-    "columns": {
-      "project": "项目",
-      "machine": "机器",
-      "size": "规格",
-      "state": "状态",
-      "resources": "资源"
     },
     "limits": {
       "title": "限额",
@@ -371,7 +380,6 @@
       "keyRef": "Vault 中的密钥引用",
       "keyNote": "私钥保存在 Vault 中。",
       "connect": "连接",
-      "connecting": "正在连接…",
       "back": "返回",
       "confirm": "确认无误，添加",
       "stepSsh": "SSH 连接",
@@ -574,7 +582,9 @@
       },
       "shortcut": "快捷键，应用在后台时也可使用",
       "shortcutKey": "⌥ 空格",
-      "sendHint": "再次按 {{key}} 即可发送"
+      "sendHint": "再次按 {{key}} 即可发送",
+      "sendAtOnce": "听写结束后立即发送",
+      "sendAtOnceHint": "否则，文本会留在输入框中等你检查"
     },
     "listen": {
       "title": "朗读",
@@ -589,17 +599,21 @@
       "sampleText": "你好，这是一段朗读示例。",
       "auto": "朗读每条回复",
       "speed": "速度",
-      "voicesHelp": "更多语音：系统设置 › 辅助功能 › 朗读内容"
+      "voicesHelp": "更多语音：系统设置 › 辅助功能 › 朗读内容",
+      "play": "试听",
+      "phoneLine": "手机自带的语音，无需安装"
     },
     "privacy": "你的语音和朗读的文本都保留在这台设备上。",
-    "privacySent": "你听写或朗读的内容会发送至 {{names}}。"
+    "privacySent": "你听写或朗读的内容会发送至 {{names}}。",
+    "privacyPhone": "你的语音和朗读的文本都保留在这部手机上。"
   },
   "about": {
     "install": {
       "title": "安装到另一台 设备",
       "appleSilicon": "下载适用于 Apple 芯片 Mac 的版本",
       "intel": "下载适用于 Intel Mac 的版本",
-      "firstOpen": "打开文件，把 Felis 拖到「应用程序」。首次启动时，macOS 会要求你确认：系统设置 › 隐私与安全性 › 仍要打开。"
+      "firstOpen": "打开文件，把 Felis 拖到「应用程序」。首次启动时，macOS 会要求你确认：系统设置 › 隐私与安全性 › 仍要打开。",
+      "get": "下载"
     },
     "links": {
       "releases": "所有版本",
@@ -607,10 +621,6 @@
     }
   },
   "providerUsage": {
-    "cap": "{{value}} tokens / 月",
-    "used": "{{tokens}} tokens",
-    "usedCost": "{{tokens}} · ≈ {{cost}}",
-    "edit": "上限",
     "capField": "上限（tokens / 月）",
     "inputPrice": "输入（美元 / 百万 tokens）",
     "outputPrice": "输出（美元 / 百万 tokens）",
@@ -621,7 +631,6 @@
     "monthlyPrice": "每月价格（$）"
   },
   "vm": {
-    "title": "机器",
     "add": "添加账户",
     "empty": "还没有服务商账户：添加 Hetzner Cloud、DigitalOcean 或 boat.dev 即可租用机器。",
     "delete": "删除",
@@ -692,7 +701,6 @@
     "withdraw": "移除"
   },
   "webSearch": {
-    "title": "网页搜索",
     "add": "添加密钥",
     "intro": "智能体无需电脑即可搜索网络和阅读网页。它们按顺序尝试这些服务：某个达到上限时，就换下一个。",
     "delete": "删除",
@@ -717,8 +725,11 @@
   "providerTabs": {
     "usage": "用量",
     "accounts": "账户",
-    "machines": "机器",
-    "search": "网页搜索"
+    "machines": "租用机器",
+    "search": "网页搜索",
+    "models": "模型",
+    "limits": "限额",
+    "interfaces": "智能体界面"
   },
   "usage": {
     "total": "合计",
@@ -792,5 +803,244 @@
     "connected": "已连接",
     "add": "添加账户",
     "addHint": "一个 API 密钥，或你已有的订阅。"
+  },
+  "menu": {
+    "providers": {
+      "name": "AI 提供商",
+      "words": "账户 订阅 密钥 模型 ChatGPT Claude 网络搜索 租用机器"
+    },
+    "usage": {
+      "name": "用量",
+      "words": "令牌 费用 花费"
+    },
+    "limits": {
+      "name": "限额",
+      "words": "上限 支出 预算 保护 循环 子智能体"
+    },
+    "gateway": {
+      "name": "消息应用",
+      "words": "WhatsApp Telegram Discord Slack Signal iMessage SMS"
+    },
+    "sensors": {
+      "name": "邮件与日历",
+      "words": "传感器 邮箱 Gmail IMAP CalDAV webhook"
+    },
+    "mcp": {
+      "name": "应用",
+      "words": "MCP 工具 Notion GitHub 服务器"
+    },
+    "machines": {
+      "name": "机器",
+      "words": "电脑 服务器 Docker SSH Mac 文件夹"
+    },
+    "profile": {
+      "name": "资料与猫",
+      "words": "昵称 照片 横幅 用户名"
+    },
+    "security": {
+      "name": "安全",
+      "words": "通行密钥 密码 双重验证 设备 会话"
+    },
+    "voice": {
+      "name": "语音",
+      "words": "听写 麦克风 朗读"
+    },
+    "notifications": {
+      "name": "通知",
+      "words": "提醒 消息"
+    },
+    "appearance": {
+      "name": "外观",
+      "words": "主题 浅色 深色 语言 工具"
+    },
+    "general": {
+      "name": "通用",
+      "words": "名称 图片 语言 时区"
+    },
+    "members": {
+      "name": "成员",
+      "words": "邀请 人员 代码"
+    },
+    "roles": {
+      "name": "角色",
+      "words": "权限"
+    },
+    "intake": {
+      "name": "文件来源",
+      "words": "监控文件夹 文档 读取 链接"
+    },
+    "resources": {
+      "name": "资源",
+      "words": "内存 磁盘 处理器 项目 上限"
+    },
+    "activity": {
+      "name": "日志",
+      "words": "代理操作 导出"
+    },
+    "status": {
+      "name": "状态",
+      "words": "故障 服务 诊断",
+      "count_zero": "一切正常",
+      "count_one": "1 个问题",
+      "count_other": "{{count}} 个问题"
+    },
+    "updates": {
+      "name": "更新",
+      "words": "版本 nightly 新内容"
+    },
+    "interfaces": {
+      "name": "智能体界面",
+      "words": "样式 组件 规则 页面 设计"
+    },
+    "code": {
+      "name": "代码",
+      "words": "代理 模型 Claude Codex 账户 分支 前缀 合并 模式 快捷键 git"
+    }
+  },
+  "menuGroups": {
+    "models": "智能",
+    "linked": "已连接 Felis",
+    "you": "你",
+    "space": "{{name}} 空间",
+    "app": "Felis"
+  },
+  "machineTabs": {
+    "machines": "机器",
+    "mac": "这台电脑",
+    "computers": "代理的电脑"
+  },
+  "relay": {
+    "title": "当账户用满时",
+    "choice": "Felis 会",
+    "next": "换到下一个账户",
+    "wait": "等待",
+    "hint": "智能体按此顺序使用第一个可用账户回复，对话随之发送给它。",
+    "up": "上移 {{name}}",
+    "down": "下移 {{name}}",
+    "model": "{{name}} 的模型",
+    "remove": "移除 {{name}}",
+    "add": "添加接替账户",
+    "none": "再添加一个账户，才能在它们之间切换。",
+    "warn": "切换时通知我"
+  },
+  "models": {
+    "defaults": "默认",
+    "newAgents": "对话",
+    "newAgentsHint": "每个新智能体使用的模型。",
+    "effort": "思考",
+    "effortAuto": "由模型决定",
+    "small": "小任务",
+    "smallHint": "标题和摘要。",
+    "same": "相同模型",
+    "other": "另一个模型",
+    "visible": "在菜单中显示",
+    "visibleHint": "隐藏的模型仍会被已在使用它的智能体使用。",
+    "limits": "按智能体，本月",
+    "free": "不限",
+    "medium": "中等，2000 万",
+    "light": "较少，500 万",
+    "custom": "{{tokens}}",
+    "used": "已用 {{tokens}} 个令牌",
+    "limitsHint": "达到上限后，智能体会完成当前回复，然后等到下个月。"
+  },
+  "limits": {
+    "month": "本月",
+    "spent": "实际支出",
+    "spentHint": "按用量计费的账户。订阅的费用始终不变。",
+    "of": "共允许 {{cap}}",
+    "cap": "上限",
+    "capHint": "超过后，按用量计费的账户会停止，直到你提高上限。",
+    "none": "无",
+    "warn": "到 80% 时通知我",
+    "safeguards": "保护措施",
+    "turns": "没有你回复时的轮次",
+    "turnsHint": "当智能体在对话中互相回复时。",
+    "unlimited": "不限",
+    "subAgents": "同时运行的子智能体",
+    "loops": "切断重复的循环",
+    "loopsHint": "不断重复同一操作的智能体会被停止。"
+  },
+  "code": {
+    "tabs": {
+      "label": "代码设置",
+      "tools": "工具",
+      "git": "Git",
+      "shortcuts": "快捷键"
+    },
+    "tools": {
+      "agents": "空间代理",
+      "noAgents": "此空间中没有代理。",
+      "loading": "加载中…",
+      "ready": "就绪",
+      "agentsFailed": "无法读取代理：请刷新页面。",
+      "harnesses": "工具与已连接账户",
+      "harnessHint": "在 AI 提供商中连接你的 {{name}} 账户，即可在代码中回答。",
+      "linked": "已连接",
+      "unlinked": "未连接",
+      "account": "已连接账户",
+      "providersFailed": "无法读取账户：请刷新页面。",
+      "start": "开始对话",
+      "checking": "检查中…"
+    },
+    "fields": {
+      "mode": "起始模式",
+      "modeHint": "新对话无需询问即可执行的操作。",
+      "modeAuto": "自动（取决于电脑）",
+      "responder": "起始回答者",
+      "responderHint": "谁在新对话中回答。",
+      "responderAgent": "对话的代理",
+      "responderModel": "模型",
+      "newBranch": "新对话",
+      "newBranchHint": "新对话在哪里工作。",
+      "newBranchOwn": "自己的分支",
+      "newBranchCurrent": "当前分支",
+      "prefix": "分支前缀",
+      "prefixHint": "每个新分支名称的开头。默认：session/",
+      "prefixInvalid": "此前缀无效：请避免空格、“..”以及 Git 禁止的字符。",
+      "dropBranch": "合并后删除分支",
+      "dropBranchHint": "合并对话时预先勾选此选项。"
+    },
+    "git": {
+      "branches": "分支"
+    },
+    "shortcuts": {
+      "title": "快捷键",
+      "search": "搜索全部",
+      "searchHint": "在 Felis 任意位置打开搜索。",
+      "changes": "更改",
+      "changesHint": "在电脑上的代码工作室中打开更改。",
+      "terminal": "终端",
+      "terminalHint": "在电脑上的代码工作室中打开终端。",
+      "authorize": "允许",
+      "authorizeHint": "允许正在等待的批准请求。",
+      "escape": "关闭或跳过",
+      "escapeHint": "跳过等待中的问题或关闭卡片。",
+      "escapeKey": "Esc"
+    }
+  },
+  "freeModels": {
+    "plan": "免费，有限额",
+    "title": "免费，但限制很多",
+    "limit": "发几条消息后就可能被限制，需要等待数小时。限额由 OpenCode 决定，随时可能更改，而且似乎由同一网络的所有人共用。",
+    "speed": "回答比订阅版更慢、质量更低，这些模型也可能下线。",
+    "privacy": "其中一些模型会保留你写的内容用于改进。请勿透露任何机密信息。",
+    "start": "免费试用",
+    "installing": "正在安装…",
+    "wait": "首次使用时，Felis 会下载 OpenCode 的程序（约 130 MB）。请保持此页面打开。"
+  },
+  "phones": {
+    "title": "手机",
+    "intro": "在 iPhone 或 Android 手机上使用 Felis，并接收通知。",
+    "link": "关联手机",
+    "scan": "在手机上打开 Felis，对准此二维码。5 分钟后过期。",
+    "qr": "用于关联手机的二维码",
+    "ask": "关联“{{device}}”？",
+    "askDetail": "它将可以访问你的账户。请确认手机上显示 {{code}}。",
+    "approve": "关联",
+    "deny": "拒绝",
+    "cancel": "取消",
+    "linked": "“{{device}}”已关联。",
+    "expired": "二维码已过期。请显示新的二维码。",
+    "failed": "无法关联手机。请重试。"
   }
 }

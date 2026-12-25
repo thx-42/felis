@@ -1,6 +1,6 @@
 import type { Locator, Page } from "playwright";
 import { answered, button, sees, shot, write } from "./actions.ts";
-import { artifactWindow } from "./artifacts.steps.ts";
+import { artifactWindow, showsVersion } from "./artifacts.steps.ts";
 import { openPixel } from "./memory.steps.ts";
 import type { World } from "./world.ts";
 
@@ -50,15 +50,6 @@ async function at(sheet: Locator, x: number, y: number, double = false) {
   else await sheet.click({ position });
 }
 
-async function version(panel: Locator, number: number) {
-  await panel
-    .getByRole("button", {
-      name: `Version affichée : Version ${number}`,
-      exact: true,
-    })
-    .waitFor();
-}
-
 async function makesTheDesign(page: Page, world: World) {
   world.fake.queue(
     {
@@ -93,7 +84,7 @@ export async function editsADesign(world: World): Promise<void> {
   await openPixel(page, world);
   await makesTheDesign(page, world);
   const panel = artifactWindow(page, "Site du cabinet");
-  const desk = button(panel, "Accueil · bureau");
+  const desk = panel.locator('button[aria-label="Accueil · bureau"]');
   await desk.waitFor();
   // A click picks the button; the others of its style are marked too.
   await at(desk, 220, 230);
@@ -104,10 +95,10 @@ export async function editsADesign(world: World): Promise<void> {
   const radius = panel.getByRole("textbox", { name: "Arrondi" });
   await radius.fill("2px");
   await radius.press("Enter");
-  await version(panel, 2);
+  await showsVersion(panel, 2);
   await shot(page, "t10-design-picked");
   fake.queue({ chunks: ["J'arrondis moins les trois boutons."] });
-  const side = panel.getByRole("complementary", {
+  const side = panel.getByRole("region", {
     name: "Propriétés de l'élément",
   });
   await side.getByLabel("Commenter pour l'agent").fill("Trop arrondi.");
@@ -119,7 +110,7 @@ export async function editsADesign(world: World): Promise<void> {
   await page.keyboard.press("ControlOrMeta+A");
   await page.keyboard.type("Cabinet Lemoine & associés");
   await page.keyboard.press("Enter");
-  await version(panel, 3);
+  await showsVersion(panel, 3);
   await panel
     .frameLocator('iframe[title="Accueil · bureau"]')
     .getByText("Cabinet Lemoine & associés")

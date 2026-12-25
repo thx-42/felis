@@ -1,20 +1,25 @@
 {
   "appearance": {
-    "title": "Apparence",
     "theme": {
       "system": "Système",
       "light": "Clair",
       "dark": "Sombre"
     },
     "language": "Langue",
-    "themeLabel": "Thème"
+    "themeLabel": "Thème",
+    "textSizeLabel": "Taille du texte",
+    "textSize": {
+      "normal": "Normale",
+      "large": "Grande"
+    }
   },
   "notifications": {
     "title": "Notifications",
     "messages": "Messages privés et demandes d’approbation",
     "unsupported": "Ce navigateur ne peut pas recevoir de notifications. Sur iPhone, ajoute d’abord Felis à l’écran d’accueil (Partager › Sur l’écran d’accueil), puis ouvre-le depuis là.",
     "blocked": "Les notifications sont bloquées pour Felis dans les réglages du navigateur.",
-    "refused": "Les notifications n’ont pas été autorisées."
+    "refused": "Les notifications n’ont pas été autorisées.",
+    "phone": "Réglages de ce téléphone"
   },
   "profile": {
     "title": "Profil",
@@ -34,41 +39,44 @@
       "changed": "Les anciens messages qui te mentionnent gardent l’ancien @."
     },
     "invalid": "Vérifie le pseudo et le handle avant d’enregistrer.",
-    "editCat": "Modifier mon chat"
+    "editCat": "Modifier mon chat",
+    "catLine": "Ton chat",
+    "catHint": "Pelage, yeux et accessoires.",
+    "catOpen": "Habiller",
+    "bannerLine": "Bannière",
+    "photoLine": "Photo",
+    "change": "Changer",
+    "mainAgent": "Agent principal",
+    "mainAgentHint": "Toujours à un appui, sur téléphone.",
+    "mainAgentHow": "C’est lui qui s’ouvre avec le bouton du milieu sur ton téléphone."
   },
   "cat": {
-    "title": "Mon chat",
     "hint": "Ton chat s’affiche partout où tu apparais.",
     "photoHint": "Ta photo s’affiche à la place : retire-la dans « Profil » pour montrer ton chat."
   },
   "sections": {
-    "profile": "Profil",
+    "profile": "Profil et chat",
     "security": "Sécurité",
     "appearance": "Apparence",
     "notifications": "Notifications",
     "chat": "Mon chat",
-    "providers": "Fournisseurs",
-    "sensors": "Capteurs",
-    "gateway": "Gateway",
-    "mcp": "Outils (MCP)",
-    "machines": "Serveur et machines",
+    "providers": "Fournisseurs d’IA",
+    "sensors": "E-mails et agendas",
+    "gateway": "Messageries",
+    "mcp": "Applications",
+    "machines": "Machines",
     "mac": "Cet ordinateur",
     "voice": "Voix",
     "updates": "Mises à jour",
     "messages": "Messages",
     "preferences": "Préférences"
   },
-  "groups": {
-    "account": "Mon compte",
-    "instance": "Instance",
-    "app": "Cette app",
-    "own": "Mon espace"
-  },
   "screen": {
-    "navLabel": "Paramètres",
-    "title": "Paramètres",
-    "closeLabel": "Fermer les paramètres",
-    "closeTitle": "Fermer (Échap)"
+    "back": "Retour",
+    "navLabel": "Réglages",
+    "title": "Réglages",
+    "search": "Rechercher un réglage",
+    "nothing": "Aucun réglage ne correspond."
   },
   "avatar": {
     "cropFailed": "Le recadrage de l’image a échoué.",
@@ -88,7 +96,6 @@
     "done": "C’est fait : ton compte est relié à cette personne."
   },
   "security": {
-    "title": "Sécurité",
     "signOut": "Se déconnecter",
     "signOutFailed": "La déconnexion a échoué.",
     "passkeys": {
@@ -102,9 +109,7 @@
       "add": "Ajouter une passkey",
       "hint": "Facultative : une passkey confirme ta connexion après le mot de passe.",
       "cardHint": "Facultative, après le mot de passe",
-      "count_one": "{{count}} passkey",
-      "count_many": "{{count}} passkeys",
-      "count_other": "{{count}} passkeys"
+      "addShort": "Ajouter"
     },
     "sessions": {
       "title": "Sessions ouvertes",
@@ -112,16 +117,17 @@
       "revokeFailed": "La session n’a pas pu être fermée. Réessaie.",
       "current": "cet appareil",
       "close": "Fermer"
-    }
+    },
+    "signIn": "Connexion"
   },
   "password": {
     "title": "Mot de passe",
     "current": "Mot de passe actuel",
     "changed": "Mot de passe changé. Les autres sessions sont fermées.",
     "change": "Changer le mot de passe",
-    "accountLoadFailed": "L’état du compte n’a pas pu être chargé.",
     "changeFailed": "Le mot de passe n’a pas été changé.",
-    "active": "Actif"
+    "active": "Actif",
+    "changeShort": "Changer"
   },
   "twoFactor": {
     "title": "Double authentification",
@@ -132,12 +138,15 @@
     "enroll": {
       "stepScan": "1. Scanne ce code avec ton application d’authentification (Aegis, 2FAS, Google Authenticator, 1Password…).",
       "qrAlt": "QR code de la double authentification",
-      "secretHint": "Sans appareil photo, saisis la clé : <code>{{secret}}</code>",
+      "secretHint": "Sans appareil photo, saisis cette clé :",
       "stepBackup": "2. Garde ces codes de secours en lieu sûr : chacun ouvre une connexion une fois si tu perds ton téléphone.",
       "stepCode": "3. Code affiché par l’application",
       "verifying": "Vérification…",
       "submit": "Activer",
-      "codeRejected": "Code refusé. Réessaie."
+      "codeRejected": "Code refusé. Réessaie.",
+      "copy": "Cliquer pour copier",
+      "copyAll": "Cliquer pour tout copier",
+      "copied": "Copié"
     },
     "gate": {
       "password": "Mot de passe",
@@ -168,6 +177,10 @@
       "claude": {
         "title": "Claude",
         "hint": "Pro ou Max, par un jeton"
+      },
+      "opencode-free": {
+        "title": "OpenCode gratuit",
+        "hint": "Limité, sans compte ni clé"
       }
     },
     "codex": {
@@ -209,15 +222,12 @@
     "limits": "Limites",
     "limitsKeyHint": "Pour une clé, les prix servent au calcul si le modèle n’a pas de tarif public.",
     "limitsSubscriptionHint": "Le plafond s’ajoute aux limites de l’abonnement.",
-    "readOnly": "Seuls les propriétaires du workspace peuvent modifier ces limites.",
-    "noUsage": "La consommation de ce compte n’est pas encore connue."
+    "readOnly": "Seuls les propriétaires de l’espace peuvent modifier ces limites.",
+    "noUsage": "La consommation de ce compte n’est pas encore connue.",
+    "manage": "Gérer"
   },
   "providersPage": {
-    "add": "+ Ajouter",
-    "empty": "Aucun compte : ajoute une clé ou un abonnement pour commencer.",
-    "cap": "Plafond",
-    "usage": "Consommation du mois",
-    "models": "Modèles"
+    "empty": "Aucun compte : ajoute une clé ou un abonnement pour commencer."
   },
   "quotaBar": {
     "session": "Session 5 h",
@@ -235,7 +245,7 @@
     "copy": "Copier le code",
     "openPage": "Ouvrir la page",
     "waiting": "En attente de ta connexion chez OpenAI…",
-    "privacy": "Felis ne voit jamais ton mot de passe. La connexion reste dans le volume du serveur : aucun agent ni computer ne peut la lire."
+    "privacy": "Felis ne voit jamais ton mot de passe. La connexion reste dans le volume du serveur : aucun agent ni ordinateur ne peut la lire."
   },
   "claudeSetup": {
     "warningTitle": "À savoir",
@@ -252,8 +262,8 @@
     "noChatgptToLogout": "Aucun abonnement ChatGPT à déconnecter."
   },
   "sensors": {
-    "empty": "Aucun capteur pour l’instant.",
-    "new": "Ajouter un capteur",
+    "empty": "Aucune source pour l’instant.",
+    "new": "Ajouter une source",
     "kind": "Type",
     "kinds": {
       "gmail": "Boîte Gmail (sans IMAP)",
@@ -304,7 +314,7 @@
     "calendars": "Connexion réussie : {{names}}.",
     "hookUrl": "Adresse : {{url}}",
     "hookOnce": "À copier maintenant : le secret ne sera plus affiché.",
-    "connected": "Capteurs branchés",
+    "connected": "Sources branchées",
     "addHints": {
       "gmail": "Sans IMAP, par Google",
       "imap": "Avec un mot de passe d’application",
@@ -317,7 +327,12 @@
       "port": "Port",
       "secure": "Connexion chiffrée"
     },
-    "removeConfirm": "Supprimer le capteur « {{name}} » ?"
+    "removeConfirm": "Supprimer la source « {{name}} » ?",
+    "states": {
+      "ok": "Relié",
+      "error": "À revoir",
+      "new": "Pas encore lu"
+    }
   },
   "messages": {
     "title": "Messages",
@@ -327,7 +342,7 @@
   },
   "resources": {
     "projects": "Projets",
-    "empty": "Aucun projet dans ce workspace.",
+    "empty": "Aucun projet dans cet espace.",
     "gb": "{{value}} Go",
     "cores_one": "{{count}} cœur",
     "cores_other": "{{count}} cœurs",
@@ -338,13 +353,6 @@
       "memory": "Mémoire",
       "disk": "Disque",
       "vmHours": "Heures de VM ce mois"
-    },
-    "columns": {
-      "project": "Projet",
-      "machine": "Machine",
-      "size": "Taille",
-      "state": "État",
-      "resources": "Ressources"
     },
     "limits": {
       "title": "Limites",
@@ -369,11 +377,10 @@
       "host": "Adresse",
       "port": "Port",
       "username": "Utilisateur",
-      "workspace": "Workspace du coffre",
+      "workspace": "Espace du coffre",
       "keyRef": "Référence de la clé dans le coffre",
       "keyNote": "La clé privée reste dans le coffre.",
       "connect": "Se connecter",
-      "connecting": "Connexion…",
       "back": "Retour",
       "confirm": "C’est bien lui, ajouter",
       "stepSsh": "Connexion SSH",
@@ -441,7 +448,7 @@
     "boat": {
       "newProject": "Créer un projet",
       "perProject": "Avec boat.dev, chaque projet a sa propre VM : elle est créée avec le projet, allumée avec lui et facturée seulement quand elle tourne.",
-      "howTo": "Ajoute un compte boat.dev dans Paramètres du workspace › Fournisseurs, puis choisis-le comme machine en créant un projet.",
+      "howTo": "Ajoute un compte boat.dev dans Réglages › Fournisseurs d’IA, puis choisis-le comme machine en créant un projet.",
       "group": "VM des projets boat.dev",
       "groupNote": "Chacune appartient à un seul projet, qui l’allume et l’éteint.",
       "count_one": "{{count}} VM",
@@ -577,7 +584,9 @@
       },
       "shortcut": "Raccourci, même app en arrière-plan",
       "shortcutKey": "⌥ Espace",
-      "sendHint": "Un second {{key}} envoie"
+      "sendHint": "Un second {{key}} envoie",
+      "sendAtOnce": "Envoyer dès que j’ai fini de dicter",
+      "sendAtOnceHint": "Sinon, le texte attend ta relecture"
     },
     "listen": {
       "title": "Écouter",
@@ -592,17 +601,21 @@
       "sampleText": "Bonjour, voici un exemple de lecture à voix haute.",
       "auto": "Lire chaque réponse à voix haute",
       "speed": "Vitesse",
-      "voicesHelp": "D’autres voix : Réglages Système › Accessibilité › Contenu énoncé"
+      "voicesHelp": "D’autres voix : Réglages Système › Accessibilité › Contenu énoncé",
+      "play": "Écouter",
+      "phoneLine": "La voix de ton téléphone, rien à installer"
     },
     "privacy": "Ta voix et les textes lus restent sur cet ordinateur.",
-    "privacySent": "Ce que tu dictes ou fais lire est envoyé à {{names}}."
+    "privacySent": "Ce que tu dictes ou fais lire est envoyé à {{names}}.",
+    "privacyPhone": "Ta voix et les textes lus restent sur ce téléphone."
   },
   "about": {
     "install": {
       "title": "Installer sur un autre Mac",
       "appleSilicon": "Télécharger pour Mac à puce Apple",
       "intel": "Télécharger pour Mac Intel",
-      "firstOpen": "Ouvre le fichier, glisse Felis dans Applications. Au premier lancement, macOS demande de confirmer : Réglages Système › Confidentialité et sécurité › Ouvrir quand même."
+      "firstOpen": "Ouvre le fichier, glisse Felis dans Applications. Au premier lancement, macOS demande de confirmer : Réglages Système › Confidentialité et sécurité › Ouvrir quand même.",
+      "get": "Télécharger"
     },
     "links": {
       "releases": "Toutes les versions",
@@ -610,10 +623,6 @@
     }
   },
   "providerUsage": {
-    "cap": "{{value}} jetons / mois",
-    "used": "{{tokens}} jetons",
-    "usedCost": "{{tokens}} · ≈ {{cost}}",
-    "edit": "Plafond",
     "capField": "Plafond (jetons par mois)",
     "inputPrice": "Entrée ($ par million de jetons)",
     "outputPrice": "Sortie ($ par million de jetons)",
@@ -624,7 +633,6 @@
     "monthlyPrice": "Prix par mois ($)"
   },
   "vm": {
-    "title": "Machines",
     "add": "Ajouter un compte",
     "empty": "Aucun compte de fournisseur : ajoute Hetzner Cloud, DigitalOcean ou boat.dev pour louer des machines.",
     "delete": "Supprimer",
@@ -652,7 +660,7 @@
     },
     "account": "Compte",
     "accountOption": "{{name}} ({{kind}})",
-    "noServerAccount": "Aucun compte Hetzner Cloud ou DigitalOcean dans ce workspace : ajoute-en un dans Paramètres du workspace › Fournisseurs.",
+    "noServerAccount": "Aucun compte Hetzner Cloud ou DigitalOcean dans cet espace : ajoute-en un dans Réglages › Fournisseurs d’IA.",
     "sshKey": "Clé SSH du coffre",
     "create": "Créer la machine",
     "creating": "Création du serveur…",
@@ -686,16 +694,15 @@
   "loans": {
     "title": "Prêtés par des membres",
     "mineAlone": "Ton compte, pour toi seul : les autres utilisent le leur.",
-    "mineShared": "Ton compte, partagé avec ce workspace.",
+    "mineShared": "Ton compte, partagé avec cet espace.",
     "theirsAlone": "Compte de {{name}}, réservé : tu utilises le tien.",
-    "theirsShared": "Compte de {{name}}, partagé avec ce workspace.",
+    "theirsShared": "Compte de {{name}}, partagé avec cet espace.",
     "offered": "Connecté dans Mon espace, pas encore utilisé ici.",
     "onlyMe": "Moi seul",
     "use": "Utiliser ici",
     "withdraw": "Retirer"
   },
   "webSearch": {
-    "title": "Recherche web",
     "add": "Ajouter une clé",
     "intro": "Les agents cherchent sur internet et lisent des pages sans ordinateur. Ils essaient ces services dans l’ordre : si l’un atteint sa limite, ils passent au suivant.",
     "delete": "Supprimer",
@@ -720,8 +727,11 @@
   "providerTabs": {
     "usage": "Consommation",
     "accounts": "Comptes",
-    "machines": "Machines",
-    "search": "Recherche web"
+    "machines": "Machines louées",
+    "search": "Recherche web",
+    "models": "Modèles",
+    "limits": "Limites",
+    "interfaces": "Interfaces des agents"
   },
   "usage": {
     "total": "Total",
@@ -801,5 +811,245 @@
     "connected": "Connectés",
     "add": "Ajouter un compte",
     "addHint": "Une clé API, ou un abonnement que tu as déjà."
+  },
+  "menu": {
+    "providers": {
+      "name": "Fournisseurs d’IA",
+      "words": "comptes abonnement clé modèle ChatGPT Claude recherche web machine louée"
+    },
+    "usage": {
+      "name": "Consommation",
+      "words": "jetons coût dépense"
+    },
+    "limits": {
+      "name": "Limites",
+      "words": "plafond dépense budget garde-fou boucle sous-agents"
+    },
+    "gateway": {
+      "name": "Messageries",
+      "words": "WhatsApp Telegram Discord Slack Signal iMessage SMS"
+    },
+    "sensors": {
+      "name": "E-mails et agendas",
+      "words": "source boîte Gmail IMAP CalDAV webhook"
+    },
+    "mcp": {
+      "name": "Applications",
+      "words": "MCP outils Notion GitHub serveur"
+    },
+    "machines": {
+      "name": "Machines",
+      "words": "ordinateur serveur Docker SSH Mac dossiers"
+    },
+    "profile": {
+      "name": "Profil et chat",
+      "words": "pseudo photo bannière identifiant"
+    },
+    "security": {
+      "name": "Sécurité",
+      "words": "passkey mot de passe double authentification appareils sessions"
+    },
+    "voice": {
+      "name": "Voix",
+      "words": "dictée micro lecture écouter"
+    },
+    "notifications": {
+      "name": "Notifications",
+      "words": "prévenir messages alerte"
+    },
+    "appearance": {
+      "name": "Apparence",
+      "words": "thème clair sombre langue outils"
+    },
+    "general": {
+      "name": "Général",
+      "words": "nom image langue des agents fuseau horaire"
+    },
+    "members": {
+      "name": "Membres",
+      "words": "inviter personnes code"
+    },
+    "roles": {
+      "name": "Rôles",
+      "words": "droits permissions"
+    },
+    "intake": {
+      "name": "Entrées de fichiers",
+      "words": "dossier surveillé documents lecture liens"
+    },
+    "resources": {
+      "name": "Ressources",
+      "words": "mémoire disque processeur projets plafond"
+    },
+    "activity": {
+      "name": "Journal",
+      "words": "actions des agents export"
+    },
+    "status": {
+      "name": "État",
+      "words": "panne service diagnostic",
+      "count_zero": "Tout va bien",
+      "count_one": "Un problème",
+      "count_other": "{{count}} problèmes",
+      "count_many": "{{count}} problèmes"
+    },
+    "updates": {
+      "name": "Mises à jour",
+      "words": "version nightly nouveautés"
+    },
+    "interfaces": {
+      "name": "Interfaces des agents",
+      "words": "style composants règles pages charte design"
+    },
+    "code": {
+      "name": "Code",
+      "words": "agents modèles claude codex compte branche préfixe fusion mode raccourcis git"
+    }
+  },
+  "menuGroups": {
+    "models": "Intelligence",
+    "linked": "Relié à Felis",
+    "you": "Toi",
+    "space": "Espace {{name}}",
+    "app": "Felis"
+  },
+  "machineTabs": {
+    "machines": "Machines",
+    "mac": "Cet ordinateur",
+    "computers": "Ordinateurs des agents"
+  },
+  "relay": {
+    "title": "Si un compte est plein",
+    "choice": "Felis passe",
+    "next": "Au compte suivant",
+    "wait": "En attente",
+    "hint": "Les agents répondent avec le premier compte libre, dans cet ordre. La conversation lui est alors envoyée.",
+    "up": "Monter {{name}}",
+    "down": "Descendre {{name}}",
+    "model": "Modèle de {{name}}",
+    "remove": "Retirer {{name}}",
+    "add": "Ajouter un relais",
+    "none": "Ajoute un second compte pour pouvoir passer de l’un à l’autre.",
+    "warn": "Me prévenir au changement"
+  },
+  "models": {
+    "defaults": "Par défaut",
+    "newAgents": "Conversation",
+    "newAgentsHint": "Le modèle de tout nouvel agent.",
+    "effort": "Réflexion",
+    "effortAuto": "Celle du modèle",
+    "small": "Petites tâches",
+    "smallHint": "Titres et résumés.",
+    "same": "Le même",
+    "other": "Un autre modèle",
+    "visible": "Visibles dans les menus",
+    "visibleHint": "Un modèle caché reste utilisé par les agents qui l’ont déjà.",
+    "limits": "Par agent, ce mois-ci",
+    "free": "Libre",
+    "medium": "Moyen, 20 M",
+    "light": "Petit, 5 M",
+    "custom": "{{tokens}}",
+    "used": "{{tokens}} jetons utilisés",
+    "limitsHint": "Une fois sa limite atteinte, l’agent finit sa réponse puis attend le mois suivant."
+  },
+  "limits": {
+    "month": "Ce mois-ci",
+    "spent": "Dépense réelle",
+    "spentHint": "Les comptes payés à l’usage. Un abonnement coûte toujours pareil.",
+    "of": "sur {{cap}} autorisés",
+    "cap": "Plafond",
+    "capHint": "Au-delà, les comptes payés à l’usage s’arrêtent jusqu’à ce que tu le relèves.",
+    "none": "Aucun",
+    "warn": "Me prévenir à 80 %",
+    "safeguards": "Garde-fous",
+    "turns": "Tours sans réponse de ta part",
+    "turnsHint": "Quand des agents se répondent entre eux dans une conversation.",
+    "unlimited": "Sans limite",
+    "subAgents": "Sous-agents en même temps",
+    "loops": "Couper une boucle qui se répète",
+    "loopsHint": "Un agent qui refait sans fin la même action est arrêté."
+  },
+  "code": {
+    "tabs": {
+      "label": "Réglages du code",
+      "tools": "Outils",
+      "git": "Git",
+      "shortcuts": "Raccourcis"
+    },
+    "tools": {
+      "agents": "Agents de l’espace",
+      "noAgents": "Aucun agent dans cet espace.",
+      "loading": "Chargement…",
+      "ready": "Prêt",
+      "agentsFailed": "Les agents n’ont pas pu être lus : recharge la page.",
+      "harnesses": "Outils et comptes connectés",
+      "harnessHint": "Relie ton compte {{name}} dans Fournisseurs d’IA pour qu’il réponde dans le code.",
+      "linked": "Relié",
+      "unlinked": "Non relié",
+      "account": "Compte connecté",
+      "providersFailed": "Les comptes n’ont pas pu être lus : recharge la page.",
+      "start": "Démarrage d’une conversation",
+      "checking": "Vérification…"
+    },
+    "fields": {
+      "mode": "Mode de départ",
+      "modeHint": "Ce que la nouvelle conversation peut faire sans te demander.",
+      "modeAuto": "Automatique, selon la machine",
+      "responder": "Répondant de départ",
+      "responderHint": "Qui répond dans une nouvelle conversation.",
+      "responderAgent": "L’agent de la conversation",
+      "responderModel": "Modèle",
+      "newBranch": "Nouvelle conversation",
+      "newBranchHint": "Où travaille une nouvelle conversation.",
+      "newBranchOwn": "Sa propre branche",
+      "newBranchCurrent": "La branche courante",
+      "prefix": "Préfixe des branches",
+      "prefixHint": "Le début du nom de chaque branche créée. Par défaut : session/",
+      "prefixInvalid": "Ce préfixe n’est pas valide : évite les espaces, « .. » et les caractères interdits par Git.",
+      "dropBranch": "Supprimer la branche après fusion",
+      "dropBranchHint": "Pré-coche ce choix quand tu fusionnes une conversation."
+    },
+    "git": {
+      "branches": "Branches"
+    },
+    "shortcuts": {
+      "title": "Raccourcis",
+      "search": "Tout chercher",
+      "searchHint": "Ouvre la recherche partout dans Felis.",
+      "changes": "Changements",
+      "changesHint": "Ouvre les changements dans l’atelier de code, sur ordinateur.",
+      "terminal": "Terminal",
+      "terminalHint": "Ouvre le terminal dans l’atelier de code, sur ordinateur.",
+      "authorize": "Autoriser",
+      "authorizeHint": "Autorise la demande d’accord qui attend.",
+      "escape": "Fermer ou passer",
+      "escapeHint": "Passe une question en attente ou ferme une fiche.",
+      "escapeKey": "Échap"
+    }
+  },
+  "freeModels": {
+    "plan": "Gratuit, limité",
+    "title": "Gratuit, mais vraiment limité",
+    "limit": "Tu peux être bloqué après peu de messages, puis attendre des heures. OpenCode fixe la limite et peut la changer ; elle semble commune à tous ceux qui partagent ta connexion.",
+    "speed": "Les réponses sont plus lentes et moins bonnes qu’avec un abonnement, et ces modèles peuvent disparaître.",
+    "privacy": "Certains de ces modèles gardent ce que tu écris pour s’améliorer. N’y confie rien de confidentiel.",
+    "start": "Essayer gratuitement",
+    "installing": "Installation…",
+    "wait": "Felis télécharge le logiciel d’OpenCode (environ 130 Mo) la première fois. Laisse cette page ouverte."
+  },
+  "phones": {
+    "title": "Téléphones",
+    "intro": "Utilise Felis sur ton iPhone ou ton téléphone Android, avec les notifications.",
+    "link": "Relier un téléphone",
+    "scan": "Ouvre Felis sur ton téléphone et vise ce code. Il expire dans 5 minutes.",
+    "qr": "QR code pour relier un téléphone",
+    "ask": "Relier « {{device}} » ?",
+    "askDetail": "Il aura accès à ton compte. Vérifie que ton téléphone affiche {{code}}.",
+    "approve": "Relier",
+    "deny": "Refuser",
+    "cancel": "Annuler",
+    "linked": "« {{device}} » est relié.",
+    "expired": "Le code a expiré. Affiches-en un nouveau.",
+    "failed": "Le téléphone n’a pas pu être relié. Réessaie."
   }
 }

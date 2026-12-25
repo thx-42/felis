@@ -23,7 +23,7 @@ test("a command goes by what the agent says it does, not by its text", () => {
 
 test("gives a skill a readable name", () => {
   expect(toolView({ toolName: "use_skill", summary: "compte-rendu" })).toEqual({
-    name: "la skill Compte rendu",
+    name: "le savoir-faire Compte rendu",
   });
 });
 

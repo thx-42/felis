@@ -1,30 +1,19 @@
 {
-  "waiting_one": "{{count}} demande en attente",
-  "waiting_many": "{{count}} demandes en attente",
-  "waiting_other": "{{count}} demandes en attente",
   "today": "Aujourd’hui",
-  "now": "À suivre",
-  "history": "Historique · 7 jours",
-  "replies": "Réponses et mentions",
   "actions": {
     "write_note": "Note enregistrée",
-    "create_artifact": "Artefact créé",
+    "create_artifact": "Création prête",
     "finish_goal": "Objectif clôturé",
     "write_file": "Fichier écrit",
     "edit_file": "Fichier modifié",
     "bash": "Commande exécutée",
     "read_file": "Fichier consulté"
   },
-  "work": "Travail des agents",
   "mute": "Mettre en sourdine",
   "unmute": "Réactiver le son",
   "unread_one": "{{count}} message non lu",
   "unread_many": "{{count}} messages non lus",
   "unread_other": "{{count}} messages non lus",
-  "unreadStack": {
-    "label": "Messages privés non lus",
-    "agent": "{{name}} · messages non lus"
-  },
   "page": {
     "title": "Messages privés",
     "loadError": "Les messages privés n’ont pas pu être chargés.",
@@ -33,15 +22,20 @@
   "conversations": "Conversations",
   "openError": "Le message privé n’a pas pu être ouvert.",
   "agentFallback": "Agent",
-  "space": {
-    "profile": "Profil",
-    "about": "À propos",
-    "model": "Modèle",
-    "workspace": "Espace de travail",
-    "screen": "Voir son écran",
-    "settings": "Réglages de l’agent",
-    "personal": "Personnel",
-    "everywhere": "Tous les tiens",
-    "agent": "Agent"
-  }
+  "greeting": "Bonjour {{name}}",
+  "toAnswer_one": "une réponse à donner",
+  "toAnswer_other": "{{count}} réponses à donner",
+  "toAnswer_many": "{{count}} réponses à donner",
+  "needsYou": "a besoin de toi",
+  "settled": "Tout est réglé",
+  "settledText": "Tes agents continuent. Tu peux fermer l’app.",
+  "planned": "Au programme",
+  "working": "En cours",
+  "doneToday": "Fait aujourd’hui",
+  "week": "Les 7 derniers jours",
+  "back": "Revenir à aujourd’hui",
+  "openAgenda": "Agenda",
+  "waiting_one": "{{count}} demande en attente",
+  "waiting_many": "{{count}} demandes en attente",
+  "waiting_other": "{{count}} demandes en attente"
 }

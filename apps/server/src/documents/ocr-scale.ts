@@ -1,5 +1,6 @@
 import { createCanvas, type Image, loadImage } from "@napi-rs/canvas";
 import { imageSize } from "image-size";
+import { AppError } from "../errors.ts";
 
 /** About 230 dots per inch on an A4 page: what the engine reads well. */
 const TARGET_SIDE = 2700;
@@ -7,13 +8,31 @@ const MAX_FACTOR = 2;
 /** Below this gain the image is left as it is. */
 const MIN_FACTOR = 1.2;
 
+/** An A3 page at 600 dots per inch, and some: four bytes each once decoded. */
+const MAX_PIXELS = 100_000_000;
+
 /** The size its header declares: a few kilobytes can decode to gigabytes. */
-function declaredSide(bytes: Uint8Array): number {
+function declaredSize(bytes: Uint8Array) {
   try {
-    const { width, height } = imageSize(bytes);
-    return Math.max(width, height);
+    return imageSize(bytes);
   } catch {
-    return Number.POSITIVE_INFINITY;
+    return undefined;
+  }
+}
+
+function declaredSide(bytes: Uint8Array): number {
+  const size = declaredSize(bytes);
+  return size ? Math.max(size.width, size.height) : Number.POSITIVE_INFINITY;
+}
+
+/** Refuses an image whose pixels would fill the memory, before decoding it. */
+export function assertDecodable(bytes: Uint8Array): void {
+  const size = declaredSize(bytes);
+  if (size && size.width * size.height > MAX_PIXELS) {
+    throw new AppError(
+      "DOCUMENT_UNREADABLE",
+      "library:errors.documentUnreadable",
+    );
   }
 }
 

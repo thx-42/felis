@@ -18,7 +18,8 @@
     "wake": "Wake up",
     "sleep": "Put to sleep",
     "see": "See the screen",
-    "configure": "Configure"
+    "configure": "Configure",
+    "write": "Message"
   },
   "access": {
     "title": "Permissions",
@@ -49,7 +50,10 @@
     "waiting": "{{name}} is waiting for a place",
     "waitingHint_one": "{{names}} is already working here.",
     "waitingHint_other": "{{names}} are already working here.",
-    "none": "This agent has no computer."
+    "none": "This agent has no computer.",
+    "screenOf": "{{name}}’s screen",
+    "touch": "Touch the screen to take over.",
+    "say": "Say what to do…"
   },
   "screen": {
     "connecting": "Connecting to the screen…",
@@ -58,12 +62,16 @@
     "keyboardLabel": "Type on the computer keyboard"
   },
   "computers": {
-    "title": "Computers",
     "add": "Add",
     "empty": "No computer yet.",
     "number": "Computer {{number}}",
-    "nobody": "No agent can use it.",
-    "addHint": "A desktop and a browser for your agents"
+    "addHint": "A desktop and a browser for your agents",
+    "wakesFor": "Wakes when {{name}} needs it",
+    "ask": "Ask {{name}}",
+    "who": "Who uses it?",
+    "whoHint": "Pick an agent. Then ask it for anything: it turns the computer on and uses it by itself.",
+    "noOne": "A computer is for the agents of this workspace, and there are none yet.",
+    "newAgent": "Create an agent"
   },
   "dialog": {
     "new": "New computer",
@@ -104,9 +112,7 @@
   },
   "agent": {
     "legend": "Computers {{name}} may use",
-    "hint": "A ticked computer gives the agent its terminal, browser and screen. Without any, it has none of them.",
     "none": "{{name}} has no computer: no terminal, no browser, no screen.",
-    "some": "{{name}} may use: {{list}}.",
     "first": "Create a computer and give it to them",
     "own": "Its computer"
   }

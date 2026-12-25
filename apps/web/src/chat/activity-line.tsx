@@ -8,8 +8,7 @@ import { useTranslation } from "react-i18next";
 import { CatAvatar } from "../avatar/cat-avatar.tsx";
 import { useRunMood } from "../avatar/run-mood.ts";
 import { i18n } from "../i18n/i18n.ts";
-import { Button } from "../ui/button.tsx";
-import { PixLoader } from "../ui/pix-loader.tsx";
+import { Pix } from "../kit/bits.tsx";
 import { humanize, toolView } from "./tool-view.ts";
 import { useWaitingForComputer } from "./waiting-computer.ts";
 
@@ -95,10 +94,6 @@ export function activityText(agents: readonly ActiveAgent[]): string {
   return i18n.t("chat:activity.line", { parts: parts.join(" · ") });
 }
 
-/** An extension of the input: same width, its top corners, joined to its border. */
-const strip =
-  "-mb-1 flex items-center gap-2.5 rounded-t-lg border border-b-0 border-line-2 bg-raised px-3 py-1.5 text-[13px]";
-
 function nameOf(member: SidebarMember | undefined, fallback: string): string {
   return member?.displayName ?? fallback;
 }
@@ -122,23 +117,22 @@ function WaitingLine({
     ),
   );
   return (
-    <div data-strip className={`${strip} text-warn`}>
-      <span className="min-w-0 flex-1">
+    <div className="m-typ m-wait">
+      <span className="m-gr">
         {t("activity.waiting", {
           count: runs.length,
           names: names.join(", "),
         })}
       </span>
-      <Button
-        variant="ghost"
-        size="sm"
-        className="flex-none text-danger"
+      <button
+        type="button"
+        className="m-stop"
         onClick={() => {
           for (const run of runs) void onCancel(run.id);
         }}
       >
         {t("activity.stopTask")}
-      </Button>
+      </button>
     </div>
   );
 }
@@ -155,7 +149,7 @@ function RunCat({
     <CatAvatar
       seed={member?.handle ?? run.agentMemberId}
       kind="agent"
-      size={16}
+      size={22}
       writing={run.doing === "writing"}
       mood={mood}
       appearance={member?.appearance}
@@ -194,14 +188,13 @@ export function ActivityLine({
     waiting[0]?.id === approvalRunId
   ) {
     return (
-      <Button
-        variant="ghost"
-        size="sm"
-        className="self-end text-danger"
+      <button
+        type="button"
+        className="m-stop"
         onClick={() => void onCancel(approvalRunId)}
       >
         {t("activity.stopTask")}
-      </Button>
+      </button>
     );
   }
   if (active.length === 0) {
@@ -223,26 +216,23 @@ export function ActivityLine({
   });
 
   return (
-    <div data-strip className={strip}>
-      <PixLoader />
-      <span className="flex flex-none -space-x-1" aria-hidden="true">
+    <div className="m-typ">
+      <Pix />
+      <span className="m-st3" aria-hidden="true">
         {active.map((run) => (
           <RunCat key={run.id} run={run} member={byId.get(run.agentMemberId)} />
         ))}
       </span>
-      <span className="shimmer min-w-0 flex-1 font-medium">
-        {activityText(agents)}
-      </span>
-      <Button
-        variant="ghost"
-        size="sm"
-        className="flex-none text-danger"
+      <span className="m-gr">{activityText(agents)}</span>
+      <button
+        type="button"
+        className="m-stop"
         onClick={() => {
           for (const run of active) void onCancel(run.id);
         }}
       >
         {t("activity.stop")}
-      </Button>
+      </button>
     </div>
   );
 }

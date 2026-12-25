@@ -1,4 +1,5 @@
 import { z } from "zod";
+import { fixedEffortSchema } from "./agent.ts";
 import { cardAssigneeSchema, cardTitleSchema } from "./board.ts";
 import {
   goalPauseSchema,
@@ -41,6 +42,8 @@ export const goalPartSchema = z.object({
   /** The conversation where it waits for a human, and whether it is the viewer. */
   asks: z.object({ threadId: z.string(), mine: z.boolean() }).nullable(),
   report: z.string().nullable(),
+  /** The conversation it works in, turn by turn; null when the viewer may not read it. */
+  workThreadId: z.string().nullable(),
 });
 
 export const goalMessageSchema = z.object({
@@ -56,10 +59,15 @@ export const goalAgreementSchema = z.object({
   title: z.string(),
   body: z.string(),
   byMemberId: z.string(),
-  /** The chief settled it: nobody else has to accept. */
+  /** The chief or a human settled it: nobody else has to accept. */
   decided: z.boolean(),
+  /** Who settled it when it was decided. */
+  decidedByMemberId: z.string().nullable(),
   parties: z.array(z.object({ memberId: z.string(), accepted: z.boolean() })),
 });
+
+/** Another goal, by its name. */
+export const goalLinkSchema = z.object({ id: z.string(), title: z.string() });
 
 export const goalDetailSchema = z.object({
   id: z.string(),
@@ -76,12 +84,20 @@ export const goalDetailSchema = z.object({
   error: z.string().nullable(),
   turnsUsed: z.int(),
   maxTurns: z.int(),
+  /** Reasoning effort of its agents; null keeps each agent's own. */
+  effort: fixedEffortSchema.nullable(),
   /** The goal itself first, then its parts in the order they were given. */
   parts: z.array(goalPartSchema).min(1),
   messages: z.array(goalMessageSchema),
   agreements: z.array(goalAgreementSchema),
   /** The viewer may launch, change, pause and stop it. */
   mayManage: z.boolean(),
+  /** The viewer may decide an agreement for the ones still missing. */
+  mayDecide: z.boolean(),
+  /** The goal whose result it goes on from. */
+  after: goalLinkSchema.nullable(),
+  /** The goals that go on from its result. */
+  next: z.array(goalLinkSchema),
 });
 
 /** A goal on the Goals page (D-233). */
@@ -116,6 +132,8 @@ const goalFields = {
   objective: goalObjectiveSchema,
   criteria: goalCriteriaSchema,
   maxTurns: goalTurnsSchema,
+  /** How hard its agents think at each turn; null: as each one usually does. */
+  effort: fixedEffortSchema.nullable().optional(),
   /** An agent, or a group whose chief takes it on. */
   assignee: cardAssigneeSchema,
 };
@@ -123,6 +141,8 @@ const goalFields = {
 /** A human makes a goal, of a card or of nothing, and launches it. */
 export const createGoalSchema = z.strictObject({
   cardId: z.string().min(1).optional(),
+  /** The reached goal whose result it goes on from. */
+  after: z.string().min(1).optional(),
   ...goalFields,
 });
 
@@ -131,11 +151,11 @@ export const updateGoalSchema = z.strictObject(goalFields).partial();
 export const draftGoalSchema = z.strictObject({
   text: z.string().trim().min(1).max(8000),
   agentMemberId: z.string().min(1),
+  after: z.string().min(1).optional(),
 });
 
+/** What the agent writes for a new goal: the request stays in its human's words. */
 export const goalDraftSchema = z.object({
-  title: cardTitleSchema,
-  objective: goalObjectiveSchema,
   criteria: goalCriteriaSchema,
 });
 
@@ -148,9 +168,9 @@ export const resumeGoalSchema = z.strictObject({
   addTurns: goalTurnsSchema.optional(),
 });
 
-/** The parts of a deleted agent go to another one (D-240). */
+/** The parts of an agent go to another one, deleted (D-240) or not. */
 export const handOverGoalSchema = z.strictObject({
-  /** The member whose agent is gone. */
+  /** The member who had them. */
   from: z.string().min(1),
   assignee: cardAssigneeSchema,
 });
@@ -161,6 +181,8 @@ export const goalWordSchema = z.strictObject({
 
 export type GoalCriterion = z.infer<typeof goalCriterionSchema>;
 export type GoalPart = z.infer<typeof goalPartSchema>;
+export type DraftGoal = z.infer<typeof draftGoalSchema>;
+export type GoalLink = z.infer<typeof goalLinkSchema>;
 export type GoalMessage = z.infer<typeof goalMessageSchema>;
 export type GoalAgreement = z.infer<typeof goalAgreementSchema>;
 export type GoalDetail = z.infer<typeof goalDetailSchema>;

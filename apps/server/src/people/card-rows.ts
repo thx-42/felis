@@ -4,16 +4,18 @@ import {
   type PersonCardDetail,
   type PersonCardDocument,
   type PersonCardFact,
+  type PersonCardQuestion,
   type PersonCardSummary,
   type PersonQuestion,
   personCardDetailSchema,
   personCardFactSchema,
   personCardNoteSchema,
+  personCardQuestionSchema,
   personCardSummarySchema,
   personQuestionSchema,
   type z,
 } from "@felis/shared";
-import { and, asc, eq } from "drizzle-orm";
+import { and, asc, eq, isNull } from "drizzle-orm";
 import type { Database } from "../db/database.ts";
 import {
   card,
@@ -22,11 +24,14 @@ import {
   cardName,
   cardNote,
   type circle,
-  type personQuestion,
+  personQuestion,
 } from "../db/schema.ts";
 import { AppError } from "../errors.ts";
 import { documentsOfCard } from "../library/document-people.ts";
 import { type CardViewer, maySeeCard } from "./card-access.ts";
+import { conflictsOfCard } from "./card-conflicts.ts";
+import { factPayloadSchema } from "./fact-question.ts";
+import { matchPayloadSchema } from "./match-payload.ts";
 
 export type CardRow = typeof card.$inferSelect;
 export type CircleRow = typeof circle.$inferSelect;
@@ -80,6 +85,24 @@ function toNote(row: NoteRow): PersonCardNote {
   });
 }
 
+function confidenceOf(row: QuestionRow): number | null {
+  if (row.kind === "fact") {
+    const parsed = factPayloadSchema.safeParse(row.payload);
+    return parsed.success ? parsed.data.confidence : null;
+  }
+  const parsed = matchPayloadSchema.safeParse(row.payload);
+  return parsed.success ? (parsed.data.confidence ?? null) : null;
+}
+
+function toOpenQuestion(row: QuestionRow): PersonCardQuestion {
+  return personCardQuestionSchema.parse({
+    id: row.id,
+    kind: row.kind,
+    question: row.question,
+    confidence: confidenceOf(row),
+  });
+}
+
 export function toQuestion(row: QuestionRow): PersonQuestion {
   return personQuestionSchema.parse({
     id: row.id,
@@ -122,6 +145,14 @@ export function cardDetail(
     .where(eq(cardAlias.cardId, row.id))
     .orderBy(asc(cardAlias.name))
     .all();
+  const questions = db
+    .select()
+    .from(personQuestion)
+    .where(
+      and(eq(personQuestion.cardId, row.id), isNull(personQuestion.answer)),
+    )
+    .orderBy(asc(personQuestion.createdAt), asc(personQuestion.id))
+    .all();
   return personCardDetailSchema.parse({
     ...toSummary(row),
     facts: facts.map(toFact),
@@ -135,6 +166,8 @@ export function cardDetail(
       confirmed: one.confirmed,
     })),
     documents,
+    questions: questions.map(toOpenQuestion),
+    conflicts: conflictsOfCard(db, row.id),
   });
 }
 

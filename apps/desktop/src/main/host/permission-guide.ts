@@ -26,7 +26,7 @@ const settingsPane = {
     "x-apple.systempreferences:com.apple.preference.security?Privacy_Accessibility",
 } as const;
 
-const size = { width: 520, height: 280 };
+const size = { width: 520, height: 330 };
 
 /** `/Applications/Felis.app/Contents/MacOS/Felis` lives in `/Applications/Felis.app`. */
 export function bundleOf(exe: string): string | undefined {

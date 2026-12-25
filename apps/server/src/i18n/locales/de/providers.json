@@ -19,7 +19,10 @@
     "loginRefused": "Verbindung abgelehnt",
     "private": "{{owner}} behält dieses {{provider}}-Konto für sich. Verbinde deines unter Mein Bereich, Anbieter.",
     "codexTimeout": "Codex hat nicht rechtzeitig geantwortet. Prüfe, ob es läuft, und wiederhole den Vorgang.",
-    "codexAborted": "Der Codex-Vorgang wurde unterbrochen. Wiederhole ihn bei Bedarf."
+    "codexAborted": "Der Codex-Vorgang wurde unterbrochen. Wiederhole ihn bei Bedarf.",
+    "replaySubscription": "Dieses Konto läuft über ein Abonnement: Zum Wiederholen braucht es ein Konto mit API-Schlüssel.",
+    "opencodeDownload": "OpenCode konnte nicht heruntergeladen werden. Prüfe die Internetverbindung des Servers und versuche es erneut.",
+    "opencodeUnsupported": "Die kostenlosen Modelle von OpenCode laufen nicht auf dieser Art von Rechner. Wähle einen anderen Anbieter."
   },
   "prompts": {
     "replyOk": "Antworte nur: ok",

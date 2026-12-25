@@ -72,7 +72,14 @@
     "talkRefused": "Tu rol no te permite hablar con este agente. Pide al propietario del workspace que cambie tu rol.",
     "roleDecidesOwner": "Esta solicitud espera el visto bueno de quienes gestionan el workspace: solo ellos pueden decidirla.",
     "alreadyVoted": "Ya respondiste a esta solicitud.",
-    "askExpired": "Esta solicitud ha caducado: nadie respondió en 7 días, queda rechazada."
+    "askExpired": "Esta solicitud ha caducado: nadie respondió en 7 días, queda rechazada.",
+    "agentCap": "El agente ha alcanzado su límite del mes ({{cap}} tokens). Auméntalo en Ajustes › Límites o espera al mes que viene.",
+    "spendCap": "Se ha alcanzado el tope de gasto del espacio ({{cap}} $ este mes): las cuentas de pago por uso no empiezan ningún turno nuevo. Súbelo en Ajustes › Límites o espera al próximo mes.",
+    "repeats": "Detenido: el agente repetía sin fin la misma acción ({{tool}}). Dile qué lo bloquea o cambia esta protección en Ajustes › Límites.",
+    "opencodeQuotaReached": "Has alcanzado el límite gratuito de OpenCode{{time}}. Espera o conecta otra IA en los ajustes de proveedores.",
+    "opencodeTurnFailed": "OpenCode ha fallado: {{detail}}",
+    "noOpencode": "OpenCode no está disponible en este servidor.",
+    "opencodeNoDelegate": "Los modelos gratuitos de OpenCode no pueden recibir tareas delegadas. Elige otro proveedor."
   },
   "model": {
     "skippedAnswer": "La persona omitió tu pregunta sin responder. Continúa sin su respuesta o hazlo de otra forma.",
@@ -203,6 +210,7 @@
       "noBoard": "No hay ningún tablero “{{name}}”. Tableros: {{boards}}.",
       "ambiguousColumn": "La columna “{{name}}” existe en varios tableros ({{boards}}): indica “board”.",
       "chooseBoard": "Hay varios tableros: vuelve a llamar a list_board con “board” (un nombre o un id) para ver uno.",
+      "elsewhere": "También trabajas en estos workspaces. Una tarjeta que te mencionen puede estar ahí: llama de nuevo a list_board con el id del tablero, o a read_card con el id de la tarjeta. Di en qué workspace está.",
       "noMember": "Nadie tiene el identificador @{{handle}} en este espacio de trabajo: revisa la ortografía o indica el identificador de un humano o de un agente.",
       "noGroup": "No hay ningún grupo “{{name}}”. Grupos: {{groups}}.",
       "noGroups": "No hay ningún grupo en este espacio de trabajo: asigna a los miembros por su identificador.",
@@ -353,7 +361,8 @@
         "DOCKER_OFFLINE": "Docker no responde en este Mac: los proyectos aislados no pueden arrancar (abrir Docker Desktop).",
         "DATABASE_UNREACHABLE": "la base de datos no responde."
       }
-    }
+    },
+    "repeats": "Rechazado: acabas de hacer exactamente esta llamada varias veces, con el mismo resultado. Cambia de enfoque o di qué te bloquea."
   },
   "tools": {
     "askChoices": "Haz una pregunta con respuestas marcables, que se muestra bajo tu mensaje. La pregunta aparece en un recuadro aparte: no la repitas en tu texto.",
@@ -485,7 +494,7 @@
     "handoverUrl": "La dirección de la página que abriste para ellos, si la hay.",
     "handoverTitle": "El título de esa página, tal como lo muestra el navegador: la persona lo ve en lugar de la dirección.",
     "editSelfLook": "Los rasgos de tu gato que quieres cambiar: se mostrará así en todas partes a la vez.",
-    "listBoard": "Lista los tableros del workspace. Con `board` (un nombre o un id), muestra cada columna de ese tablero con su descripción y sus tarjetas (id, título, asignados, checklist, número de comentarios). La descripción de una columna indica cuándo poner una tarjeta ahí: léela antes de elegir. Sin `board`, muestra el tablero único si solo hay uno; de lo contrario, lista los tableros (nombre, id, número de tarjetas) y pide llamar de nuevo con `board`. `archived` lista las tarjetas archivadas en lugar de las demás.",
+    "listBoard": "Lista los tableros del workspace. Con `board` (un nombre o un id), muestra cada columna de ese tablero con su descripción y sus tarjetas (id, título, asignados, checklist, número de comentarios). La descripción de una columna indica cuándo poner una tarjeta ahí: léela antes de elegir. Sin `board`, muestra el tablero único si solo hay uno; de lo contrario, lista los tableros (nombre, id, número de tarjetas) y pide llamar de nuevo con `board`. `archived` lista las tarjetas archivadas en lugar de las demás. En una conversación privada con tu humano, `otherWorkspaces` da también los tableros de sus otros workspaces y las tarjetas que tienes asignadas allí; basta entonces el id de un tablero o de una tarjeta para actuar en él.",
     "readCard": "Lee una tarjeta completa: su tablero, su columna, su descripción y checklist, sus asignados y su actividad (comentarios y otros eventos, con sus autores).",
     "createCard": "Crea una tarjeta en una columna, indicada por su nombre (sin distinguir mayúsculas) o su id. `board` (un nombre o un id) elige el tablero; sin él, la columna se busca en el tablero único, o en todos cuando su nombre es único. Asigna miembros por su handle (personas o agentes) o grupos: un grupo va a su jefe, que lo reparte entre sus miembros asignándolos. Escribe una descripción con un checklist «- [ ]» cuando la tarea tenga pasos.",
     "updateCard": "Cambia una tarjeta: título, descripción, columna, posición, asignados, archivado. Muévela cuando empieces o termines, marca el checklist de su descripción («- [x]») a medida que avanzas y mantenla actualizada. Dar `members` o `groups` reemplaza toda la lista de asignados, con `members` y luego `groups`.",
@@ -576,7 +585,10 @@
       "name": "Nombre corto de la conexión (por ejemplo «Telegram de Leo»)",
       "reason": "Por qué, en una frase"
     },
-    "diagnose": "Lee el estado de felis (Gateway, proveedores, sensores, herramientas, instancia) cuando el humano pregunta por qué algo no funciona. Solo lectura: explica la causa con claridad y propone los pasos; el humano repara."
+    "diagnose": "Lee el estado de felis (Gateway, proveedores, sensores, herramientas, instancia) cuando el humano pregunta por qué algo no funciona. Solo lectura: explica la causa con claridad y propone los pasos; el humano repara.",
+    "boardDueDate": "Fecha límite opcional de la tarjeta, en formato AAAA-MM-DD (por ejemplo 2026-12-31).",
+    "boardDueDateUpdate": "Nueva fecha límite de la tarjeta en formato AAAA-MM-DD, o null para borrarla.",
+    "eventLocation": "Lugar del evento: una dirección o un enlace (por ejemplo https://…)"
   },
   "guide": {
     "cards": "Tus herramientas de visualización. Un mensaje solo lleva una tarjeta (`ask_choices`, `propose_profile`, `show_ui`, `show_html`, `show_place` o `propose_workspace`): muestra solo una por turno. `ask_choices`: haz una pregunta con respuestas para marcar; una sola pregunta por llamada, escrita en `question` sin repetirla en tu texto.",
@@ -586,7 +598,8 @@
       "intro": "`show_ui`: úsalo primero para mostrar datos estructurados (clima, tabla, comparación, formulario, ajustes, resumen). Componentes A2UI 1.0 planos, la raíz tiene el id «root», los hijos se indican por su id. Un valor es fijo, o enlazado a los datos con {\"@path\": \"/campo\"}; lo que escriba el humano actualiza los datos.",
       "components": "Componentes y propiedades: Column y Row (children, justify, align), List (children, direction), Card (child), Tabs (tabs: [{title, child}]), Modal (trigger, content), Divider; Text (text en Markdown, variant caption|body), Image (url, description), Icon (name, solo entre: accountCircle, add, arrowBack, arrowForward, attachFile, calendarToday, call, camera, check, close, delete, download, edit, event, error, fastForward, favorite, favoriteOff, folder, help, home, info, locationOn, lock, lockOpen, mail, menu, moreVert, moreHoriz, notificationsOff, notifications, pause, payment, person, phone, photo, play, print, refresh, rewind, search, send, settings, share, shoppingCart, skipNext, skipPrevious, star, starHalf, starOff, stop, upload, visibility, visibilityOff, volumeDown, volumeMute, volumeOff, volumeUp, warning), Video y AudioPlayer (url); Button (child: un Text, variant default|primary|borderless, action), TextField (label, value, placeholder, variant shortText|longText|number|obscured), CheckBox (label, value), ChoicePicker (label, options: [{label, value}], value: lista, variant mutuallyExclusive|multipleSelection, displayStyle checkbox|chips), Slider (label, min, max, value), DateTimeInput (label, value, enableDate, enableTime).",
       "markdown": "Markdown solo se renderiza en Text (variant body): nunca en un título, label, pestaña o caption. Imágenes, vídeos y sonidos: solo una URL https de la que estés seguro de que existe (encontrada, no adivinada) o una URL data:; si no, ninguna imagen. Un archivo de tu ordenador no tiene URL. Tampoco le muestres JSON a la persona.",
-      "button": "Button: action = {\"event\": {\"name\": \"send\", \"context\": {\"name\": {\"@path\": \"/name\"}}}}. Al hacer clic, te envía el evento y su contexto como un mensaje de la persona: termina tu turno justo después de `show_ui`."
+      "button": "Button: action = {\"event\": {\"name\": \"send\", \"context\": {\"name\": {\"@path\": \"/name\"}}}}. Al hacer clic, te envía el evento y su contexto como un mensaje de la persona: termina tu turno justo después de `show_ui`.",
+      "rules": "Diez reglas para `show_ui`; felis rechaza la interfaz que rompe una regla medible. 1. Una pregunta por interfaz; lo que no ayuda a decidir se queda en el texto. 2. Un solo botón primary, cuyo texto dice qué va a pasar («Elegir Graça», nunca «Aceptar»). 3. Lo más importante primero y en grande, el detalle en pequeño, tres tamaños de texto como máximo. 4. Legible desde 280 px: cuatro elementos como máximo en una Row, una tabla se convierte en lista. 5. Pensada para el dedo. 6. El color tiene un sentido. 7. Tres opciones, seis campos como máximo; más allá, ordena o haz dos preguntas. 8. Datos reales: lo que falta se escribe «por confirmar»; ni cifras inventadas ni emojis decorativos. 9. El título de un gráfico es su conclusión. 10. Una vez respondida, solo queda la elección."
     },
     "showHtml": {
       "intro": "`show_html`: solo cuando `show_ui` no baste (gráfico, animación, diagrama, minijuego, calculadora o petición explícita de página HTML). Da el contenido de <body> con <style> y <script>. El marco está aislado: sin red, sin almacenamiento ni cookies; solo cargan scripts y estilos de https://cdn.jsdelivr.net (Chart.js, D3…). Usa siempre las variables CSS del tema: --bg, --surface, --sunken, --ink, --muted, --line, --accent, --accent-ink, --ok, --warn, --danger, --font-text. Escribe el código directamente en la llamada, sin redactar antes un borrador completo del HTML o del CSS en tu razonamiento.",
@@ -629,7 +642,7 @@
       "gateway": "Propuse responder desde la mensajería «{{name}}» ({{state}})."
     },
     "proposeMcp": "`propose_mcp_server`: cuando necesites acceso a un servicio (correo, repositorios, notas, pagos…) o te pidan añadir un servidor MCP. Prepara todo tú mismo. Nunca pidas una clave, un token ni una contraseña en la conversación: la persona los escribe en la tarjeta. Cuando acepte, recibirás el estado del servidor: guíala hasta que funcione y luego muéstrale para qué sirve con una primera prueba.",
-    "workflows": "Flujos de trabajo: automatizaciones basadas en nodos que se ejecutan sin ti (un desencadenador y luego scripts, lecturas, condiciones, agentes y salidas). Cuando te pidan uno, o cuando una tarea repetitiva sea adecuada para uno, diséñalo por completo: `list_workflows` y `read_workflow` para ver qué existe y los ids de sensores y salas, `draft_workflow` para escribir el grafo completo y luego `propose_workflow` con el id del borrador. Nada se ejecuta hasta que la persona haga clic en «Aceptar»: nunca digas que está activo. Reglas: un solo desencadenador; un nodo lee lo que dejó un nodo anterior con `{{ node_id.field }}`; un correo, un webhook o un calendario solo van a un nodo de cuarentena, que extrae los campos indicados; recoge con un script (bash, http, read_file, mcp) y deja que un nodo agente juzgue; un nodo agente con maySkip puede no decir nada y su rama se detiene en silencio; tras un if, cada enlace tiene rama yes o no. Los secretos se escriben `{{vault:name}}`. Un nodo http escribe su https://host completo: un valor `{{ }}` solo rellena la ruta o la consulta. Explica tus elecciones en comentarios y agrupa los pasos de una fase en grupos; omite las posiciones, se calculan. Campos que deja cada nodo: {{outputs}}; la cuarentena añade los suyos.",
+    "workflows": "Flujos de trabajo: automatizaciones basadas en nodos que se ejecutan sin ti (un desencadenador y luego scripts, lecturas, condiciones, agentes y salidas). Cuando te pidan uno, o cuando una tarea repetitiva sea adecuada para uno, diséñalo por completo: `list_workflows` y `read_workflow` para ver qué existe y los ids de sensores y salas, `draft_workflow` para escribir el grafo completo y luego `propose_workflow` con el id del borrador. Nada se ejecuta hasta que la persona haga clic en «Aceptar»: nunca digas que está activo. Reglas: un solo desencadenador; un nodo lee lo que dejó un nodo anterior con `{{ node_id.field }}`; un correo, un webhook o un calendario solo van a un nodo de cuarentena, que extrae los campos indicados; recoge con un script (bash, http, read_file, mcp) y deja que un nodo agente juzgue; un nodo agente con maySkip puede no decir nada y su rama se detiene en silencio; tras un if, cada enlace tiene rama yes o no. Da a cada nodo, salvo el disparador, un `label`: lo que hace, en dos a cinco palabras, con un verbo en tercera persona y en el idioma de la persona («consulta el tiempo», «compara las temperaturas»), sin dirección, código ni instrucciones; la pantalla forma con ellos una frase. Los secretos se escriben `{{vault:name}}`. Un nodo http escribe su https://host completo: un valor `{{ }}` solo rellena la ruta o la consulta. Explica tus elecciones en comentarios y agrupa los pasos de una fase en grupos; omite las posiciones, se calculan. Campos que deja cada nodo: {{outputs}}; la cuarentena añade los suyos.",
     "proposeAgent": "`propose_agent`: cuando te pidan crear un agente o un agente dedicado ayudaría claramente. Elige todo: nombre, rol, un prompt del sistema cuidado, aspecto, los permisos más restringidos que basten. La persona edita y acepta en la tarjeta: nunca digas que el agente existe antes.",
     "proposeGateway": "`propose_gateway`: cuando el humano quiere hablarte desde Telegram, Discord o Slack («quiero hablarte desde Telegram»). Explica en dos frases lo que va a pasar (un bot que crear, tú respondiendo) y propón la tarjeta. Para WhatsApp, iMessage o Matrix, remite a los ajustes del workspace, pestaña Gateway. Tras su validación, recibes el estado de la conexión: acompáñalo hasta el emparejamiento."
   },
@@ -651,6 +664,7 @@
     "unknownAuthor": "desconocido",
     "message": "@{{author}}: {{body}}",
     "aboutArtifact": "Esta es la conversación del artefacto «{{title}}» ({{slug}}): lo que se pide aquí se refiere a él. Lee sus archivos con read_artifact antes de modificarlo.",
+    "aboutWorkflow": "Esta conversación es la de la automatización «{{name}}» ({{id}}) y se muestra junto a ella en su pantalla: todo lo que se pide aquí la concierne, nunca preguntes cuál. Léela primero con read_workflow. Para cambiarla, dibuja la versión completa con draft_workflow indicando workflowId y luego muéstrala con propose_workflow: la persona la acepta ahí mismo. Responde en una o dos frases, sin describir el grafo.",
     "replyTo": "(en respuesta a @{{author}}: “{{excerpt}}”)",
     "steer": "(Mensajes recibidos mientras trabajabas: tenlos en cuenta de aquí en adelante.)",
     "mcpUnreachable": "Servidores MCP inaccesibles por ahora, faltan sus herramientas: {{servers}}. Avísale a la persona si tu tarea los necesita.",
@@ -696,7 +710,13 @@
     "deny": "Denegar",
     "roleAsks": "{{name}} espera tu visto bueno",
     "approvalAllowed": "Decidido por {{name}}: aceptado",
-    "approvalRefused": "Decidido por {{name}}: rechazado"
+    "approvalRefused": "Decidido por {{name}}: rechazado",
+    "eventReminder": "Recordatorio: {{title}}",
+    "eventReminderBody": "Empieza el {{when}}.",
+    "switched": "{{to}} toma el relevo",
+    "switchedBody": "La cuenta {{from}} está llena por ahora.",
+    "spendNear": "Gasto del mes: {{spent}} $ de {{cap}} $",
+    "spendNearBody": "Al llegar a este tope, las cuentas de pago por uso se detienen. Puedes subirlo."
   },
   "memory": {
     "guide": "Tu memoria. Usa `remember` para lo que servirá más adelante: permanent (hecho o preferencia duradera confirmada), mentioned (dicho de paso), inferred (deducido, con confidence), temporary (válido un tiempo, con expiresInDays). Escribe el hecho tal como se dijo, sin generalizar: «estoy en X» no significa «vive en X» (usa temporary 1 día, nunca permanent). Corrige con `update_memory` en lugar de duplicar; borra con `forget_memory` si es falso o te lo piden. Nunca guardes contraseñas ni secretos. El conocimiento extenso va en la biblioteca (`search_library`, `write_note`, enlazado con [[Título]]), no aquí. Nunca digas que recuerdas algo sin haber llamado a `remember` en ese mismo turno. Escribe cada recuerdo en una frase corta sin nombre ni @handle. Guarda solo lo que cambiará una respuesta futura, nunca lo que se deduce del hilo o de un recuerdo ya presente. Nunca pongas en tu memoria own la misión de otro agente ni un detalle puntual.",
@@ -810,5 +830,13 @@
     "noResults": "Sin resultados: prueba otras palabras.",
     "badInput": "Consulta o dirección no válida: da una consulta de 1 a 400 caracteres, o una dirección completa.",
     "truncated": "Página truncada a 60 000 caracteres."
+  },
+  "uiRules": {
+    "several": "{{count}} botones primary: solo uno.",
+    "vague": "El botón «{{label}}» no dice qué va a pasar: un verbo y su objeto, como «Reservar la mesa».",
+    "narrow": "{{count}} elementos en fila: ilegible en un teléfono. Cuatro como máximo, o una Column.",
+    "fields": "{{count}} campos: seis como máximo. Pide solo lo necesario o haz dos preguntas.",
+    "buttons": "{{count}} botones: cuatro como máximo. Ordena las opciones o usa un ChoicePicker.",
+    "real": "Emoji decorativo en «{{label}}»: quítalo o usa el componente Icon."
   }
 }

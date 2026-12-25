@@ -271,7 +271,7 @@ export function ThisMacFolders(input: FolderInput) {
   const { error, busy, pick, drop, show, forget, asking, openIn, cancel } =
     useFolderActions(input);
   return (
-    <section className="flex flex-col">
+    <section>
       <GroupHead
         title={t("mac.folders.title")}
         action={
@@ -281,7 +281,7 @@ export function ThisMacFolders(input: FolderInput) {
         }
       />
       {error === null ? null : (
-        <p role="alert" className="mb-2 text-danger text-sm">
+        <p role="alert" className="m-err">
           {error}
         </p>
       )}

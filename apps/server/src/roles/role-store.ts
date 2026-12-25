@@ -1,6 +1,6 @@
 import {
-  type CreateGroup,
   type CreateRole,
+  type CreateTeam,
   editsRole,
   forThemOfPreset,
   hasRight,
@@ -23,7 +23,7 @@ import { createGroup, deleteGroup, updateGroup } from "../org/org-groups.ts";
 import { setPlace } from "../org/org-store.ts";
 import { readRoleBook } from "./role-book.ts";
 import { assertMayLetManage, forThemToSet } from "./role-for-them.ts";
-import { becomePlainRole, becomeTeam } from "./role-team.ts";
+import { agentsOf, becomePlainRole, becomeTeam } from "./role-team.ts";
 
 /** Who acts on the roles of a workspace: a member, human or agent. */
 export type Actor = { db: Database; workspaceId: string; memberId: string };
@@ -72,6 +72,16 @@ function assertMayGive(actor: Actor, target: string, roleId: string) {
   return { book, role };
 }
 
+/** A team never loses its last agent: it would be left without a chief. */
+function assertNotAlone(book: RoleBook, target: string, nextId: string | null) {
+  const team = teamOf(book, target);
+  if (!team || team.id === nextId) return;
+  if (agentsOf(team, book).length > 1) return;
+  throw new AppError("INVALID_REQUEST", "api:errors.teamNeedsChief", {
+    params: { team: team.name },
+  });
+}
+
 const isAgent = (book: RoleBook, id: string) =>
   book.members.some((one) => one.id === id && one.agent);
 
@@ -80,6 +90,7 @@ export function giveRole(actor: Actor, target: string, roleId: string): void {
   const { book, role } = assertMayGive(actor, target, roleId);
   if (role.memberIds.includes(target)) return;
   if (role.team && isAgent(book, target)) {
+    assertNotAlone(book, target, roleId);
     setPlace(db, workspaceId, target, { reportsTo: null, groupId: roleId });
     return;
   }
@@ -91,6 +102,7 @@ export function takeRole(actor: Actor, target: string, roleId: string): void {
   const { book, role } = assertMayGive(actor, target, roleId);
   if (!role.memberIds.includes(target)) return;
   if (role.team && isAgent(book, target)) {
+    assertNotAlone(book, target, null);
     setPlace(db, workspaceId, target, { reportsTo: null, groupId: null });
     return;
   }
@@ -259,14 +271,21 @@ export function placeAgent(
       throw new AppError("FORBIDDEN", "api:errors.roleNotBelow");
     }
   }
+  assertNotAlone(book, memberId, input.groupId);
   setPlace(db, workspaceId, memberId, input);
 }
 
-/** A new team, made from the org chart: a role with a chief to come. */
-export function createTeam(actor: Actor, input: CreateGroup): void {
+/** A new team, made from the org chart: its first agent is its chief. */
+export function createTeam(actor: Actor, input: CreateTeam): void {
   const { db, workspaceId, memberId } = actor;
-  assertRight(readRoleBook(db, workspaceId), memberId);
-  createGroup(db, workspaceId, input);
+  const { memberIds, ...look } = input;
+  db.transaction(() => {
+    assertRight(readRoleBook(db, workspaceId), memberId);
+    const { id } = createGroup(db, workspaceId, look);
+    for (const target of new Set(memberIds)) {
+      placeAgent(actor, target, { reportsTo: null, groupId: id });
+    }
+  });
 }
 
 /** A team's name, colour or chief, or the whole team elsewhere in the chart. */

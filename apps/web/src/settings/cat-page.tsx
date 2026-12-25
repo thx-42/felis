@@ -7,10 +7,9 @@ import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { useState } from "react";
 import { useTranslation } from "react-i18next";
 import { defaultAppearance } from "../avatar/cat.ts";
-import { CatStudio } from "../avatar/cat-studio.tsx";
+import { CatStudioPage } from "../avatar/cat-studio.tsx";
 import { api } from "../lib/api.ts";
 import { useMe } from "../onboarding/queries.ts";
-import { UnsavedBar } from "../ui/unsaved-bar.tsx";
 import { errorText } from "./errors.ts";
 
 function useSaveCat() {
@@ -28,47 +27,38 @@ function useSaveCat() {
   });
 }
 
-function Studio({ profile }: { profile: Profile }) {
+function Dressing({
+  profile,
+  onBack,
+}: {
+  profile: Profile;
+  onBack: () => void;
+}) {
   const { t } = useTranslation("settings");
   const saved =
     profile.appearance ?? defaultAppearance(profile.handle, "human");
   const [draft, setDraft] = useState(saved);
   const save = useSaveCat();
-  const dirty = JSON.stringify(draft) !== JSON.stringify(saved);
   return (
-    <div className="flex flex-1 flex-col gap-6">
-      <div>
-        <p className="-mt-3 text-sm text-ink-2">
-          {t(profile.avatarUrl === null ? "cat.hint" : "cat.photoHint")}
-        </p>
-      </div>
-      <CatStudio
-        seed={profile.handle}
-        kind="human"
-        appearance={draft}
-        onChange={setDraft}
-      />
-      {/* Keep the mobile save bar in flow so it never covers the face choices. */}
-      <div className="md:contents">
-        <UnsavedBar
-          dirty={dirty}
-          saving={save.isPending}
-          error={save.isError ? errorText(save.error) : undefined}
-          onReset={() => {
-            save.reset();
-            setDraft(saved);
-          }}
-          onSave={() => save.mutate(draft)}
-        />
-      </div>
-    </div>
+    <CatStudioPage
+      title={t("sections.chat")}
+      note={t(profile.avatarUrl === null ? "cat.hint" : "cat.photoHint")}
+      seed={profile.handle}
+      kind="human"
+      appearance={draft}
+      onChange={setDraft}
+      dirty={JSON.stringify(draft) !== JSON.stringify(saved)}
+      saving={save.isPending}
+      error={save.isError ? errorText(save.error) : undefined}
+      onBack={onBack}
+      onKeep={() => save.mutate(draft, { onSuccess: onBack })}
+    />
   );
 }
 
-export function CatPage() {
-  const { t } = useTranslation(["settings", "common"]);
+/** One's own cat, on the whole window. */
+export function CatPage({ onBack }: { onBack: () => void }) {
   const profile = useMe().data?.user;
-  if (profile === undefined)
-    return <p className="text-sm text-ink-3">{t("common:loading")}</p>;
-  return <Studio key={profile.id} profile={profile} />;
+  if (profile === undefined) return null;
+  return <Dressing key={profile.id} profile={profile} onBack={onBack} />;
 }

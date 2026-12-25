@@ -112,7 +112,7 @@ function Identity({
       {status === undefined ? null : (
         <p className="t2 flex items-center gap-2 text-sm">
           <span aria-hidden="true" className={cn("dot", dotClass[status])} />
-          {label(status)}
+          {[label(status), member.statusNote].filter(Boolean).join(" · ")}
         </p>
       )}
       <PersonalNote member={member} onClose={onClose} />
@@ -260,7 +260,7 @@ export function ProfileCard({
         onClose={onClose}
         onClick={(event) => event.target === event.currentTarget && onClose()}
         aria-label={t("profileCard.label", { name: member.displayName })}
-        className="pop m-auto w-[min(46rem,calc(100vw-2rem))] overflow-hidden rounded-xl p-0 text-ink backdrop:bg-bg/70 max-md:fixed max-md:inset-x-0 max-md:bottom-0 max-md:top-auto max-md:m-0 max-md:w-full max-md:rounded-b-none"
+        className="m-dbox m-auto w-[min(46rem,calc(100vw-2rem))] overflow-hidden p-0 max-md:fixed max-md:inset-x-0 max-md:bottom-0 max-md:top-auto max-md:m-0 max-md:w-full max-md:rounded-b-none"
       >
         {screen && agentId !== undefined ? (
           <ScreenPanel agentId={agentId} onClose={() => setScreen(false)} />

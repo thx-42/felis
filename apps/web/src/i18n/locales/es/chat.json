@@ -9,7 +9,6 @@
     "myCat": "He compuesto tu gato yo mismo."
   },
   "composer": {
-    "placeholder": "{{label}}…",
     "replyPlaceholder": "O responde con tus propias palabras…",
     "explain": "Explicar mi rechazo",
     "refusalPlaceholder": "O explica por qué te niegas…",
@@ -26,7 +25,8 @@
     "skip": "Omitir la pregunta",
     "skipTitle": "Omitir la pregunta (Escape)",
     "createFailed": "No se pudo crear el hilo. Inténtalo de nuevo.",
-    "tooManyFiles": "No se pueden adjuntar más de {{max}} archivos."
+    "tooManyFiles": "No se pueden adjuntar más de {{max}} archivos.",
+    "message": "Mensaje"
   },
   "dictation": {
     "start": "Dictar",
@@ -35,7 +35,10 @@
     "transcribing": "Transcribiendo…",
     "micDenied": "No se pudo abrir el micrófono. Permite Felis en los ajustes de tu Mac.",
     "notInstalled": "El modelo de dictado no está instalado. Instálalo en Ajustes › Voz.",
-    "failed": "El dictado falló. Inténtalo de nuevo."
+    "failed": "El dictado falló. Inténtalo de nuevo.",
+    "finish": "Terminar el dictado",
+    "hintPhone": "Toca el micrófono para terminar",
+    "micDeniedPhone": "No se pudo abrir el micrófono. Permite Felis en los ajustes de tu teléfono."
   },
   "mention": {
     "suggestions": "Sugerencias",
@@ -84,18 +87,25 @@
     "noAgent": "Todavía no ha trabajado ningún agente aquí."
   },
   "messageActions": {
+    "redo": "Rehacer la respuesta",
+    "task": "Convertir en tarea",
+    "remember": "Guardar en la memoria",
+    "taskDone": "Añadido a las tareas",
+    "rememberDone": "Lo recordará",
     "editLabel": "Editar el mensaje",
     "editHint": "La versión editada va a un hilo nuevo; este mensaje se queda.",
     "cancel": "Cancelar",
     "sendInThread": "Enviar en un hilo",
-    "edit": "Editar",
-    "fork": "Bifurcar",
+    "edit": "Editar y reenviar",
+    "fork": "Volver a partir de aquí",
     "delete": "Eliminar",
     "menuLabel": "Acciones del mensaje",
     "deleteTitle": "¿Eliminar este mensaje?",
     "deleteConfirm": "Eliminar",
     "deleteBody": "Se borra de forma permanente. Los hilos abiertos desde este mensaje se mantienen.",
-    "reply": "Responder"
+    "reply": "Responder",
+    "sheet": "Mensaje",
+    "copy": "Copiar"
   },
   "activity": {
     "unknownAgent": "Un agente",
@@ -165,6 +175,7 @@
     "roleNoted": "Tu respuesta está anotada."
   },
   "conversation": {
+    "read": "Leído",
     "readOnly": "Puedes leer esta sala, pero no escribir en ella.",
     "actionFailed": "La acción falló. Comprueba tu conexión e inténtalo de nuevo.",
     "responder": "{{name}} te responde aquí",
@@ -173,8 +184,7 @@
     "loading": "Cargando mensajes…",
     "retry": "Inténtalo de nuevo",
     "messagesLabel": "Mensajes de {{title}}",
-    "members": "Miembros",
-    "closeMembers": "Cerrar miembros"
+    "info": "Ver la ficha de {{name}}"
   },
   "markdown": {
     "imageFallback": "Imagen",
@@ -200,7 +210,9 @@
     "label": "Mensaje original"
   },
   "temporaryNote": {
-    "body": "Hilo temporal: se borra en cuanto lo abandonas. Lo que el agente hace en su equipo permanece."
+    "body": "No se guarda nada.",
+    "title": "Conversación temporal",
+    "leave": "Salir"
   },
   "tool": {
     "using": "Usando",
@@ -264,7 +276,10 @@
     "web": {
       "searched": "Busca en internet: {{text}}",
       "read": "Lee la página: {{text}}"
-    }
+    },
+    "many_one": "{{count}} acción",
+    "many_other": "{{count}} acciones",
+    "many_many": "{{count}} acciones"
   },
   "cardView": {
     "applied": "Perfil aplicado: {{name}} (@{{handle}})."
@@ -391,9 +406,6 @@
     },
     "demo": {
       "you": "Tú",
-      "time": "18:25",
-      "room": "general",
-      "workspace": "Estudio Luna",
       "group": "Producto",
       "todo": "Por hacer",
       "doing": "En curso",
@@ -454,16 +466,15 @@
   "sessions": {
     "title": "Sesiones",
     "nameNeeded": "Indica un nombre: /rename seguido del nuevo nombre.",
-    "new": "Nueva sesión",
-    "search": "Buscar en las sesiones",
+    "new": "Nueva conversación",
+    "search": "Buscar en las conversaciones",
     "summarize": "Compactar",
     "summarizing": "Compactando…",
     "summaryProgress": "Texto nuevo: {{current}} / {{minimum}} caracteres",
     "lastSummary": "Última compactación el {{date}}",
     "confirmSummary": "¿Condensar los nuevos intercambios conservando los resúmenes anteriores? El historial sigue visible. Esta operación consume tokens.",
     "recap": "Resumen",
-    "none": "Ninguna sesión.",
-    "all": "Ver todas en la Biblioteca",
+    "none": "Ninguna conversación.",
     "age": {
       "today": "Hoy",
       "week": "Esta semana",
@@ -476,7 +487,13 @@
     },
     "current": "abierta",
     "more": "Acciones de la conversación",
-    "origin": "Desde {{network}} · {{name}}"
+    "origin": "Desde {{network}} · {{name}}",
+    "with": "Con {{name}}",
+    "allTitle": "Todas las conversaciones",
+    "allText": "Aquí y desde tus mensajerías",
+    "everyone": "Ver las de todos los agentes",
+    "unread": "Sin leer",
+    "startedOn": "La conversación empezó allí. Puedes seguir aquí."
   },
   "agentCard": {
     "title": "Nuevo agente: {{name}}",
@@ -536,5 +553,47 @@
     "stopOffers": "No volver a proponer",
     "declinedOnce": "Propuesta rechazada.",
     "declinedForever": "No te lo volveré a proponer."
+  },
+  "plus": {
+    "title": "Añadir",
+    "photo": "Foto",
+    "file": "Archivo",
+    "note": "Nota o archivo del espacio",
+    "goal": "Un objetivo",
+    "goalHint": "Trabaja en ello hasta lograrlo",
+    "plan": "Primero un plan",
+    "planHint": "Muestra sus pasos antes de actuar",
+    "slash": "Escribe / en el mensaje para lo mismo."
+  },
+  "info": {
+    "files": "Archivos",
+    "mute": "Silenciar",
+    "unmute": "Reactivar",
+    "screen": "Pantalla",
+    "conversations": "Conversaciones",
+    "newHint": "Esta queda en la lista.",
+    "temporary": "Conversación temporal",
+    "temporaryHint": "No se guarda ni se recuerda nada.",
+    "setMain": "Hacerlo mi agente principal",
+    "isMain": "Es tu agente principal",
+    "mainHint": "Su cara queda en el centro, abajo en el teléfono.",
+    "settings": "Ajustes de {{name}}",
+    "room": "Ajustar la sala",
+    "roomHint": "Nombre, acceso, personas, agente principal"
+  },
+  "call": {
+    "start": "Llamar",
+    "with": "Llamar a {{name}}",
+    "listening": "Te escucha…",
+    "transcribing": "Escribe lo que has dicho…",
+    "thinking": "Piensa…",
+    "speaking": "Te responde…",
+    "needs": "Espera tu respuesta en pantalla: cuelga para darla.",
+    "stopped": "La llamada está en pausa.",
+    "unready": "Para llamar, elige primero quién te escucha y quién lee las respuestas.",
+    "settings": "Configurar la voz",
+    "retry": "Reanudar",
+    "done": "He terminado de hablar",
+    "hangUp": "Colgar"
   }
 }

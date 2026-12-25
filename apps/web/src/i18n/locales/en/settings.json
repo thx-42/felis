@@ -1,20 +1,25 @@
 {
   "appearance": {
-    "title": "Appearance",
     "theme": {
       "system": "System",
       "light": "Light",
       "dark": "Dark"
     },
     "language": "Language",
-    "themeLabel": "Theme"
+    "themeLabel": "Theme",
+    "textSizeLabel": "Text size",
+    "textSize": {
+      "normal": "Normal",
+      "large": "Large"
+    }
   },
   "notifications": {
     "title": "Notifications",
     "messages": "Private messages and approval requests",
     "unsupported": "This browser cannot receive notifications. On iPhone, first add Felis to the Home Screen (Share › Add to Home Screen), then open it from there.",
     "blocked": "Notifications are blocked for Felis in the browser settings.",
-    "refused": "Notifications were not allowed."
+    "refused": "Notifications were not allowed.",
+    "phone": "This phone’s settings"
   },
   "profile": {
     "title": "Profile",
@@ -34,41 +39,44 @@
       "changed": "Older messages mentioning you keep the old @."
     },
     "invalid": "Check your nickname and handle before saving.",
-    "editCat": "Edit my cat"
+    "editCat": "Edit my cat",
+    "catLine": "Your cat",
+    "catHint": "Fur, eyes and accessories.",
+    "catOpen": "Dress up",
+    "bannerLine": "Banner",
+    "photoLine": "Photo",
+    "change": "Change",
+    "mainAgent": "Main agent",
+    "mainAgentHint": "Always one tap away on a phone.",
+    "mainAgentHow": "The middle button on your phone opens a chat with them."
   },
   "cat": {
-    "title": "My cat",
     "hint": "Your cat shows everywhere you appear.",
     "photoHint": "Your photo shows instead: remove it in “Profile” to show your cat."
   },
   "sections": {
-    "profile": "Profile",
+    "profile": "Profile and cat",
     "security": "Security",
     "appearance": "Appearance",
     "notifications": "Notifications",
     "chat": "My cat",
-    "providers": "Providers",
-    "sensors": "Sensors",
-    "gateway": "Gateway",
-    "mcp": "Tools (MCP)",
-    "machines": "Server and machines",
+    "providers": "AI providers",
+    "sensors": "Email and calendars",
+    "gateway": "Messaging apps",
+    "mcp": "Apps",
+    "machines": "Machines",
     "mac": "This computer",
     "voice": "Voice",
     "updates": "Updates",
     "messages": "Messages",
     "preferences": "Preferences"
   },
-  "groups": {
-    "account": "My account",
-    "instance": "Instance",
-    "app": "This app",
-    "own": "My space"
-  },
   "screen": {
+    "back": "Back",
     "navLabel": "Settings",
     "title": "Settings",
-    "closeLabel": "Close settings",
-    "closeTitle": "Close (Esc)"
+    "search": "Search settings",
+    "nothing": "No setting matches."
   },
   "avatar": {
     "cropFailed": "Cropping the image failed.",
@@ -88,7 +96,6 @@
     "done": "Done: your account is linked to this person."
   },
   "security": {
-    "title": "Security",
     "signOut": "Sign out",
     "signOutFailed": "Signing out failed.",
     "passkeys": {
@@ -102,8 +109,7 @@
       "add": "Add a passkey",
       "hint": "Optional: a passkey confirms your sign-in after the password.",
       "cardHint": "Optional, after your password",
-      "count_one": "{{count}} passkey",
-      "count_other": "{{count}} passkeys"
+      "addShort": "Add"
     },
     "sessions": {
       "title": "Open sessions",
@@ -111,16 +117,17 @@
       "revokeFailed": "Could not close the session. Try again.",
       "current": "this device",
       "close": "Close"
-    }
+    },
+    "signIn": "Sign-in"
   },
   "password": {
     "title": "Password",
     "current": "Current password",
     "changed": "Password changed. Other sessions are closed.",
     "change": "Change password",
-    "accountLoadFailed": "Could not load the account state.",
     "changeFailed": "The password was not changed.",
-    "active": "Active"
+    "active": "Active",
+    "changeShort": "Change"
   },
   "twoFactor": {
     "title": "Two-factor authentication",
@@ -131,12 +138,15 @@
     "enroll": {
       "stepScan": "1. Scan this code with your authenticator app (Aegis, 2FAS, Google Authenticator, 1Password…).",
       "qrAlt": "Two-factor authentication QR code",
-      "secretHint": "Without a camera, enter the key: <code>{{secret}}</code>",
+      "secretHint": "Without a camera, enter this key:",
       "stepBackup": "2. Keep these backup codes somewhere safe: each one opens a single sign-in if you lose your phone.",
       "stepCode": "3. Code shown by the app",
       "verifying": "Checking…",
       "submit": "Enable",
-      "codeRejected": "Code rejected. Try again."
+      "codeRejected": "Code rejected. Try again.",
+      "copy": "Click to copy",
+      "copyAll": "Click to copy them all",
+      "copied": "Copied"
     },
     "gate": {
       "password": "Password",
@@ -167,6 +177,10 @@
       "claude": {
         "title": "Claude",
         "hint": "Pro or Max, with a token"
+      },
+      "opencode-free": {
+        "title": "OpenCode free",
+        "hint": "Limited, no account or key"
       }
     },
     "codex": {
@@ -208,14 +222,11 @@
     "limitsKeyHint": "For a key, prices are used for estimates when a model has no public rate.",
     "limitsSubscriptionHint": "The cap comes on top of the subscription limits.",
     "readOnly": "Only workspace owners can change these limits.",
-    "noUsage": "This account's usage is not known yet."
+    "noUsage": "This account's usage is not known yet.",
+    "manage": "Manage"
   },
   "providersPage": {
-    "add": "+ Add",
-    "empty": "No account yet: add a key or a subscription to start.",
-    "cap": "Cap",
-    "usage": "This month",
-    "models": "Models"
+    "empty": "No account yet: add a key or a subscription to start."
   },
   "quotaBar": {
     "session": "5-hour session",
@@ -315,7 +326,12 @@
       "port": "Port",
       "secure": "Encrypted connection"
     },
-    "removeConfirm": "Remove the sensor “{{name}}”?"
+    "removeConfirm": "Remove the sensor “{{name}}”?",
+    "states": {
+      "ok": "Connected",
+      "error": "Needs a look",
+      "new": "Not read yet"
+    }
   },
   "messages": {
     "title": "Messages",
@@ -336,13 +352,6 @@
       "memory": "Memory",
       "disk": "Disk",
       "vmHours": "VM hours this month"
-    },
-    "columns": {
-      "project": "Project",
-      "machine": "Machine",
-      "size": "Size",
-      "state": "State",
-      "resources": "Resources"
     },
     "limits": {
       "title": "Limits",
@@ -371,7 +380,6 @@
       "keyRef": "Key reference in the vault",
       "keyNote": "The private key stays in the vault.",
       "connect": "Connect",
-      "connecting": "Connecting…",
       "back": "Back",
       "confirm": "It is the right one, add it",
       "stepSsh": "SSH connection",
@@ -574,7 +582,9 @@
       },
       "shortcut": "Shortcut, even with the app in the background",
       "shortcutKey": "⌥ Space",
-      "sendHint": "A second {{key}} sends"
+      "sendHint": "A second {{key}} sends",
+      "sendAtOnce": "Send as soon as I finish dictating",
+      "sendAtOnceHint": "Otherwise, the text waits for you to read it again"
     },
     "listen": {
       "title": "Listen",
@@ -589,17 +599,21 @@
       "sampleText": "Hello, this is a sample of reading aloud.",
       "auto": "Read each reply aloud",
       "speed": "Speed",
-      "voicesHelp": "More voices: System Settings › Accessibility › Spoken Content"
+      "voicesHelp": "More voices: System Settings › Accessibility › Spoken Content",
+      "play": "Listen",
+      "phoneLine": "Your phone’s voice, nothing to install"
     },
     "privacy": "Your voice and the texts read stay on this computer.",
-    "privacySent": "What you dictate or have read aloud is sent to {{names}}."
+    "privacySent": "What you dictate or have read aloud is sent to {{names}}.",
+    "privacyPhone": "Your voice and the texts read stay on this phone."
   },
   "about": {
     "install": {
       "title": "Install on another Mac",
       "appleSilicon": "Download for Apple silicon Mac",
       "intel": "Download for Intel Mac",
-      "firstOpen": "Open the file and drag Felis to Applications. At first launch, macOS asks you to confirm: System Settings › Privacy & Security › Open Anyway."
+      "firstOpen": "Open the file and drag Felis to Applications. At first launch, macOS asks you to confirm: System Settings › Privacy & Security › Open Anyway.",
+      "get": "Download"
     },
     "links": {
       "releases": "All versions",
@@ -607,10 +621,6 @@
     }
   },
   "providerUsage": {
-    "cap": "{{value}} tokens / month",
-    "used": "{{tokens}} tokens",
-    "usedCost": "{{tokens}} · ≈ {{cost}}",
-    "edit": "Cap",
     "capField": "Cap (tokens per month)",
     "inputPrice": "Input ($ per million tokens)",
     "outputPrice": "Output ($ per million tokens)",
@@ -621,7 +631,6 @@
     "monthlyPrice": "Monthly price ($)"
   },
   "vm": {
-    "title": "Machines",
     "add": "Add an account",
     "empty": "No provider account: add Hetzner Cloud, DigitalOcean or boat.dev to rent machines.",
     "delete": "Delete",
@@ -692,7 +701,6 @@
     "withdraw": "Remove"
   },
   "webSearch": {
-    "title": "Web search",
     "add": "Add a key",
     "intro": "Agents search the web and read pages without a computer. They try these services in order: when one hits its limit, they move to the next.",
     "delete": "Remove",
@@ -717,8 +725,11 @@
   "providerTabs": {
     "usage": "Usage",
     "accounts": "Accounts",
-    "machines": "Machines",
-    "search": "Web search"
+    "machines": "Rented machines",
+    "search": "Web search",
+    "models": "Models",
+    "limits": "Limits",
+    "interfaces": "Agent interfaces"
   },
   "usage": {
     "total": "Total",
@@ -795,5 +806,244 @@
     "connected": "Connected",
     "add": "Add an account",
     "addHint": "An API key, or a subscription you already have."
+  },
+  "menu": {
+    "providers": {
+      "name": "AI providers",
+      "words": "accounts subscription key model ChatGPT Claude web search rented machine"
+    },
+    "usage": {
+      "name": "Usage",
+      "words": "tokens cost spending"
+    },
+    "limits": {
+      "name": "Limits",
+      "words": "cap spending budget safeguard loop sub-agents"
+    },
+    "gateway": {
+      "name": "Messaging apps",
+      "words": "WhatsApp Telegram Discord Slack Signal iMessage SMS"
+    },
+    "sensors": {
+      "name": "Email and calendars",
+      "words": "sensor inbox Gmail IMAP CalDAV webhook"
+    },
+    "mcp": {
+      "name": "Apps",
+      "words": "MCP tools Notion GitHub server"
+    },
+    "machines": {
+      "name": "Machines",
+      "words": "computer server Docker SSH Mac folders"
+    },
+    "profile": {
+      "name": "Profile and cat",
+      "words": "name photo banner handle"
+    },
+    "security": {
+      "name": "Security",
+      "words": "passkey password two-factor devices sessions"
+    },
+    "voice": {
+      "name": "Voice",
+      "words": "dictation microphone read aloud"
+    },
+    "notifications": {
+      "name": "Notifications",
+      "words": "alert messages"
+    },
+    "appearance": {
+      "name": "Appearance",
+      "words": "theme light dark language tools"
+    },
+    "general": {
+      "name": "General",
+      "words": "name picture agents’ language time zone"
+    },
+    "members": {
+      "name": "Members",
+      "words": "invite people code"
+    },
+    "roles": {
+      "name": "Roles",
+      "words": "rights permissions"
+    },
+    "intake": {
+      "name": "Incoming files",
+      "words": "watched folder documents reading links"
+    },
+    "resources": {
+      "name": "Resources",
+      "words": "memory disk processor projects cap"
+    },
+    "activity": {
+      "name": "Log",
+      "words": "agent actions export"
+    },
+    "status": {
+      "name": "Status",
+      "words": "outage service diagnosis",
+      "count_zero": "All good",
+      "count_one": "One problem",
+      "count_other": "{{count}} problems"
+    },
+    "updates": {
+      "name": "Updates",
+      "words": "version nightly what’s new"
+    },
+    "interfaces": {
+      "name": "Agent interfaces",
+      "words": "style components rules pages house style design"
+    },
+    "code": {
+      "name": "Code",
+      "words": "agents models claude codex account branch prefix merge mode shortcuts git"
+    }
+  },
+  "menuGroups": {
+    "models": "Intelligence",
+    "linked": "Linked to Felis",
+    "you": "You",
+    "space": "{{name}} space",
+    "app": "Felis"
+  },
+  "machineTabs": {
+    "machines": "Machines",
+    "mac": "This computer",
+    "computers": "Agents’ computers"
+  },
+  "relay": {
+    "title": "When an account is full",
+    "choice": "Felis moves",
+    "next": "To the next account",
+    "wait": "Waits",
+    "hint": "Agents answer with the first free account, in this order. The conversation is then sent to it.",
+    "up": "Move {{name}} up",
+    "down": "Move {{name}} down",
+    "model": "Model of {{name}}",
+    "remove": "Remove {{name}}",
+    "add": "Add a relay",
+    "none": "Add a second account to move from one to the other.",
+    "warn": "Tell me when it switches"
+  },
+  "models": {
+    "defaults": "By default",
+    "newAgents": "Conversation",
+    "newAgentsHint": "The model of every new agent.",
+    "effort": "Thinking",
+    "effortAuto": "The model’s own",
+    "small": "Small tasks",
+    "smallHint": "Titles and summaries.",
+    "same": "The same",
+    "other": "Another model",
+    "visible": "Shown in menus",
+    "visibleHint": "A hidden model stays in use by the agents that already have it.",
+    "limits": "By agent, this month",
+    "free": "Free",
+    "medium": "Medium, 20M",
+    "light": "Small, 5M",
+    "custom": "{{tokens}}",
+    "used": "{{tokens}} tokens used",
+    "limitsHint": "Once at its limit, an agent finishes its answer, then waits for the next month."
+  },
+  "limits": {
+    "month": "This month",
+    "spent": "Real spending",
+    "spentHint": "Accounts billed by use. A subscription always costs the same.",
+    "of": "of {{cap}} allowed",
+    "cap": "Cap",
+    "capHint": "Past it, accounts billed by use stop until you raise it.",
+    "none": "None",
+    "warn": "Tell me at 80%",
+    "safeguards": "Safeguards",
+    "turns": "Turns without an answer from you",
+    "turnsHint": "When agents answer each other in a conversation.",
+    "unlimited": "No limit",
+    "subAgents": "Sub-agents at once",
+    "loops": "Cut a loop that repeats",
+    "loopsHint": "An agent that keeps redoing the same action is stopped."
+  },
+  "code": {
+    "tabs": {
+      "label": "Code settings",
+      "tools": "Tools",
+      "git": "Git",
+      "shortcuts": "Shortcuts"
+    },
+    "tools": {
+      "agents": "Workspace agents",
+      "noAgents": "No agent in this workspace.",
+      "loading": "Loading…",
+      "ready": "Ready",
+      "agentsFailed": "Agents could not be read: reload the page.",
+      "harnesses": "Tools and connected accounts",
+      "harnessHint": "Connect your {{name}} account in AI providers so it can answer in code.",
+      "linked": "Connected",
+      "unlinked": "Not connected",
+      "account": "Connected account",
+      "providersFailed": "Accounts could not be read: reload the page.",
+      "start": "Starting a conversation",
+      "checking": "Checking…"
+    },
+    "fields": {
+      "mode": "Starting mode",
+      "modeHint": "What a new conversation may do without asking you.",
+      "modeAuto": "Automatic, by computer",
+      "responder": "Starting responder",
+      "responderHint": "Who answers in a new conversation.",
+      "responderAgent": "The conversation’s agent",
+      "responderModel": "Model",
+      "newBranch": "New conversation",
+      "newBranchHint": "Where a new conversation works.",
+      "newBranchOwn": "Its own branch",
+      "newBranchCurrent": "The current branch",
+      "prefix": "Branch prefix",
+      "prefixHint": "The start of every new branch name. Default: session/",
+      "prefixInvalid": "This prefix is not valid: avoid spaces, “..” and characters Git forbids.",
+      "dropBranch": "Delete the branch after merging",
+      "dropBranchHint": "Pre-checks this choice when you merge a conversation."
+    },
+    "git": {
+      "branches": "Branches"
+    },
+    "shortcuts": {
+      "title": "Shortcuts",
+      "search": "Search everything",
+      "searchHint": "Opens search anywhere in Felis.",
+      "changes": "Changes",
+      "changesHint": "Opens changes in the code studio, on a computer.",
+      "terminal": "Terminal",
+      "terminalHint": "Opens the terminal in the code studio, on a computer.",
+      "authorize": "Allow",
+      "authorizeHint": "Allows the approval request that is waiting.",
+      "escape": "Close or skip",
+      "escapeHint": "Skips a waiting question or closes a card.",
+      "escapeKey": "Esc"
+    }
+  },
+  "freeModels": {
+    "plan": "Free, limited",
+    "title": "Free, but really limited",
+    "limit": "You may be blocked after a few messages, then wait for hours. OpenCode sets the limit and can change it; it seems shared by everyone on your connection.",
+    "speed": "Answers are slower and weaker than with a subscription, and these models may disappear.",
+    "privacy": "Some of these models keep what you write to improve themselves. Do not trust them with anything confidential.",
+    "start": "Try for free",
+    "installing": "Installing…",
+    "wait": "Felis downloads OpenCode’s program (about 130 MB) the first time. Keep this page open."
+  },
+  "phones": {
+    "title": "Phones",
+    "intro": "Use Felis on your iPhone or Android phone, with notifications.",
+    "link": "Link a phone",
+    "scan": "Open Felis on your phone and point it at this code. It expires in 5 minutes.",
+    "qr": "QR code to link a phone",
+    "ask": "Link “{{device}}”?",
+    "askDetail": "It will have access to your account. Check that your phone shows {{code}}.",
+    "approve": "Link",
+    "deny": "Refuse",
+    "cancel": "Cancel",
+    "linked": "“{{device}}” is linked.",
+    "expired": "The code has expired. Show a new one.",
+    "failed": "The phone could not be linked. Try again."
   }
 }

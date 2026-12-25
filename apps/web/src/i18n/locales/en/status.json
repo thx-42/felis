@@ -8,18 +8,14 @@
       "warnings_many": "{{count}} things to watch",
       "warnings_other": "{{count}} things to watch"
     },
-    "popoverLabel": "Problems",
-    "close": "Close",
-    "viewAll": "See the whole status",
-    "see": "View",
-    "ask": "Ask {{name}}"
+    "one": "{{name}} has a problem"
   },
   "page": {
-    "title": "Felis status",
+    "title": "Status",
     "back": "Back",
     "refresh": "Check everything",
     "verifiedAt": "Checked at {{time}}",
-    "allGood": "Everything works",
+    "allGood": "All good",
     "askWhy": "Ask {{name}} why",
     "footnote": "This page works even when models are down. You see what you can fix: the instance if you administer it, the rest if you manage the workspace. Error messages never show a key or a password.",
     "noAccess": "You cannot see the felis status: only administrators can.",
@@ -65,7 +61,10 @@
     "watch": "To watch",
     "recent": "Recent errors",
     "ask": "Ask {{name}}",
-    "openSettings": "Open settings"
+    "openSettings": "Open settings",
+    "askText": "Checks and explains.",
+    "askAction": "Ask",
+    "settings": "Settings"
   },
   "facts": {
     "network": "Messaging app",
@@ -216,5 +215,25 @@
       "short": "The request is not valid.",
       "text": "The messaging app refused the connection request. Check the connection settings in the Gateway settings."
     }
+  },
+  "backups": {
+    "title": "Backups",
+    "last": "Last one",
+    "none": "None",
+    "checked": "Copied and checked",
+    "soon": "The first one is made within the hour.",
+    "failed": "The last attempt failed: check the free space. Felis tries again every hour.",
+    "keep": "Keep",
+    "days_one": "{{count}} day",
+    "days_other": "{{count}} days",
+    "export": "Export all my data",
+    "open": "Export",
+    "what": "A single encrypted file: conversations, files, settings and passwords. It leaves out what is on your agents’ computers. To put it back elsewhere: pnpm admin:restore.",
+    "passphrase": "Passphrase of the file",
+    "passphraseHint": "At least 12 characters. Keep it safe: without it nobody can open this file again, not even felis.",
+    "password": "Your felis password",
+    "code": "Code from your app",
+    "preparing": "Preparing…",
+    "go": "Download"
   }
 }

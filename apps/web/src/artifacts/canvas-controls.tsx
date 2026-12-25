@@ -5,7 +5,7 @@ import { DesignZoom } from "./design-zoom.tsx";
 
 /**
  * What floats over the canvas: the tools (for who may change the design),
- * how a save is going, and the zoom; none ever covers another.
+ * how a save is going, and the zoom in the same bar; none ever covers another.
  */
 export function Controls({
   tool,
@@ -27,17 +27,12 @@ export function Controls({
   return (
     <>
       {saving.error ? (
-        <p
-          role="alert"
-          className="pop absolute top-3 left-3 z-10 rounded-sm px-2 py-1 text-xs text-danger"
-        >
+        <p role="alert" className="m-mk-sent m-mksave">
           {saving.error.message}
         </p>
       ) : null}
       {saving.isPending ? (
-        <small className="t3 absolute top-3 right-3 z-10 text-xs">
-          {t("editor.saving")}
-        </small>
+        <small className="m-hint2 m-mksave">{t("editor.saving")}</small>
       ) : null}
       {tool ? (
         <DesignToolbar
@@ -45,9 +40,17 @@ export function Controls({
           onTool={onTool}
           asking={asking}
           onAsk={onAsk}
+          nodes={nodes}
         />
-      ) : null}
-      <DesignZoom nodes={nodes} />
+      ) : (
+        <div
+          className="m-tlb m-mktlb"
+          role="toolbar"
+          aria-label={t("design.zoom")}
+        >
+          <DesignZoom nodes={nodes} />
+        </div>
+      )}
     </>
   );
 }

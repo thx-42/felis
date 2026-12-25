@@ -210,7 +210,7 @@ function SensorBody(props: {
         </>
       )}
       {props.error ? (
-        <p role="alert" className="text-sm text-danger">
+        <p role="alert" className="m-err">
           {errorText(props.error)}
         </p>
       ) : null}
@@ -262,7 +262,7 @@ export function SensorForm({
     onSave(toSave(kind, values));
   };
   return (
-    <form className="flex flex-col gap-3" onSubmit={submit}>
+    <form className="m-form" onSubmit={submit}>
       <SensorBody
         kind={kind}
         source={source}

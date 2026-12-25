@@ -17,6 +17,8 @@ import { AppError } from "./errors.ts";
 import { createGatewayHooks, startGateway } from "./gateway/start.ts";
 import { translate } from "./i18n/i18n.ts";
 import { assertAddressFree } from "./instance/address.ts";
+import { instanceBackups } from "./instance/backup/instance-backups.ts";
+import { startHousekeeping } from "./instance/housekeeping.ts";
 import { nightlyReset, resetIfAsked } from "./instance/reset.ts";
 import { serverShutdown, stopOnSignals } from "./instance/stop-signals.ts";
 import { loadOrCreateKeyFile } from "./key-file.ts";
@@ -32,6 +34,7 @@ import { computerProcess } from "./mcp/computer-process.ts";
 import { ensureBrowsers } from "./mcp/grants.ts";
 import { startRegistrySync } from "./mcp/registry.ts";
 import { moveReportsToSeats } from "./org/seat-places.ts";
+import { settleAboutQuestions } from "./people/settle-about.ts";
 import { startProactive } from "./proactive/start.ts";
 import { createWorkflowService } from "./proactive/workflows.ts";
 import { createGitAccess, type GitAccess } from "./projects/git-access.ts";
@@ -39,6 +42,7 @@ import { createProjectAgents } from "./projects/project-agents.ts";
 import { createCodexPool } from "./providers/codex/pool.ts";
 import { createPricing } from "./providers/pricing.ts";
 import { createAgentNotices } from "./push/agent-notices.ts";
+import { createEventReminders } from "./push/event-reminders.ts";
 import { createPusher } from "./push/pusher.ts";
 import { loadVapid } from "./push/vapid.ts";
 import { moveChiefPowersToTeams } from "./roles/chief-powers.ts";
@@ -66,12 +70,15 @@ try {
   let shutdown = async () => close();
   stopOnSignals(() => shutdown(), { logger });
   ensureLocalMachine(db, translate(defaultLocale, "machines:local.name"));
+  const key = await loadVaultKey({ vaultKey, dataDir });
+  const backups = instanceBackups({ dataDir, vaultKey: key, logger });
   const vault = createVault({
     db,
-    key: await loadVaultKey({ vaultKey, dataDir }),
+    key,
     registry,
   });
   importAgentSecrets(db, vault);
+  settleAboutQuestions(db);
   await ensureBrowsers(db, vault);
   const setup = createSetup(db);
   const auth = createAuth({ db, origin, secret });
@@ -134,11 +141,10 @@ try {
     },
   });
   const hooks = createGatewayHooks(logger);
-  const notices = createAgentNotices({
-    db,
-    pusher: createPusher({ db, vapid, logger }),
-    onNotice: hooks.onNotice,
-  });
+  const pusher = createPusher({ db, vapid, logger });
+  const noticeDeps = { db, pusher, onNotice: hooks.onNotice };
+  const notices = createAgentNotices(noticeDeps);
+  const eventReminders = createEventReminders(noticeDeps);
   const { hold, updates } = prepareUpdates({
     db,
     dataDir,
@@ -201,15 +207,14 @@ try {
     runs,
     workflows,
     onPosted: notices.spoke,
+    remindEvent: eventReminders,
     held: hold.held,
   });
   // No temporary thread survives a restart.
   await sweepTemporary(db, runs);
   runs.recover();
   workflows.recover();
-  // A role's ask nobody answers is refused after a week (D-298).
-  runs.expireAsks();
-  setInterval(() => runs.expireAsks(), 3_600_000).unref();
+  startHousekeeping({ runs, dataDir, ...backups, logger });
   if (env.mcpRegistryUrl) {
     startRegistrySync(db, { baseUrl: env.mcpRegistryUrl, logger });
   }
@@ -246,6 +251,7 @@ try {
           vapid,
           modelFactory: apiKeyModel,
           artifactKey,
+          backups,
           preview: spawner?.preview,
           updates,
           gateway: started.gateway,

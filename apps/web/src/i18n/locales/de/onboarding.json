@@ -12,16 +12,15 @@
     "localeLabel": "Sprache",
     "timezoneLabel": "Zeitzone",
     "nameLabel": "Workspace-Name",
-    "createFailed": "Erstellen fehlgeschlagen.",
     "photo": "Foto des Workspace"
   },
   "agent": {
-    "title": "Ein neuer Agent",
+    "title": "Einen Agenten erstellen",
     "createFailed": "Das Erstellen des Agenten ist fehlgeschlagen. Versuch es gleich noch einmal.",
     "creating": "Wird erstellt…",
-    "submit": "Lern ihn kennen",
+    "submit": "Erstellen und mit ihm sprechen",
     "kind": {
-      "label": "Was für ein Agent?",
+      "label": "Für wen wird er arbeiten?",
       "workspace": {
         "title": "Workspace-Agent",
         "text": "Im Dienst des ganzen Teams"
@@ -31,8 +30,24 @@
         "text": "Er folgt dir, nur du sprichst mit ihm"
       }
     },
-    "next": "Danach stellt er sich vor, und du stimmst zu.",
-    "cancel": "Abbrechen"
+    "cancel": "Abbrechen",
+    "intro": "Kein Formular: Sag ihm, was du erwartest, und er wird dieser Agent.",
+    "thinksWith": "Er denkt mit",
+    "changeModel": "Ändern",
+    "steps": {
+      "talk": {
+        "title": "Du sprichst mit ihm",
+        "text": "Sag in deinen Worten, was du brauchst."
+      },
+      "proposal": {
+        "title": "Er macht einen Vorschlag",
+        "text": "Ein Name, ein Beruf und ein Katzengesicht, alles änderbar."
+      },
+      "ready": {
+        "title": "Du stimmst zu",
+        "text": "Er kommt in die linke Spalte und ist bereit."
+      }
+    }
   },
   "tour": {
     "label": "Tour",
@@ -98,7 +113,8 @@
     "apiKeys": "API-Schlüssel",
     "subscription": {
       "chatgpt": "ChatGPT (Codex)",
-      "claude": "Claude Pro oder Max"
+      "claude": "Claude Pro oder Max",
+      "opencode-free": "OpenCode kostenlos (begrenzt)"
     },
     "state": {
       "connected": "Verbunden",
@@ -109,7 +125,8 @@
       "ready": "Bereit"
     },
     "linkedHint": "Dein Anbieter ist verbunden. Du kannst später weitere hinzufügen.",
-    "addAnother": "Weiteren Anbieter hinzufügen"
+    "addAnother": "Weiteren Anbieter hinzufügen",
+    "free": "Kostenlos, ohne Konto"
   },
   "form": {
     "invalidWorkspace": "Prüf den Namen, das Icon, die Sprache und die Zeitzone und versuch es dann erneut.",

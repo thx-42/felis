@@ -4,6 +4,7 @@ import { useTranslation } from "react-i18next";
 import { BrandLogo } from "../models/brand-logo.tsx";
 import { providerBrand } from "../models/provider-brand.ts";
 
+const free = ["opencode-free"] as const;
 const subscriptions = ["chatgpt", "claude"] as const;
 
 /** Every provider one can think with; a new API joins by joining the enum. */
@@ -11,10 +12,10 @@ const apiKeys = apiKeyPresetSchema.options.filter(
   (preset) => preset !== "elevenlabs",
 );
 
-export type Choice = (typeof subscriptions)[number] | (typeof apiKeys)[number];
-
-const groupClass =
-  "[&_[cmdk-group-heading]]:px-2.5 [&_[cmdk-group-heading]]:pt-2 [&_[cmdk-group-heading]]:pb-1 [&_[cmdk-group-heading]]:text-xs [&_[cmdk-group-heading]]:font-medium [&_[cmdk-group-heading]]:text-ink-3";
+export type Choice =
+  | (typeof free)[number]
+  | (typeof subscriptions)[number]
+  | (typeof apiKeys)[number];
 
 function Item({
   preset,
@@ -37,7 +38,6 @@ function Item({
       keywords={[label]}
       onSelect={onSelect}
       aria-current={selected}
-      className="flex cursor-pointer items-center gap-2.5 rounded-sm px-2.5 py-2 text-sm data-[selected=true]:bg-raised aria-[current=true]:bg-hover aria-[current=true]:font-semibold"
     >
       <span aria-hidden="true" className="mono grid size-5 place-items-center">
         {brand === null ? "{}" : <BrandLogo brand={brand} />}
@@ -52,23 +52,29 @@ function Item({
   );
 }
 
+/** The name a provider is listed under. */
+export function useChoiceLabel() {
+  const { t } = useTranslation("onboarding");
+  return (preset: Choice) =>
+    preset === "chatgpt" || preset === "claude" || preset === "opencode-free"
+      ? t(`providers.subscription.${preset}`)
+      : t(`providers.preset.${preset}.label`);
+}
+
 export function ProviderPicker({
   value,
   configured,
   onChange,
 }: {
-  value: Choice;
+  value: Choice | undefined;
   /** Presets already added, ticked in the list. */
   configured: readonly ProviderPreset[];
   onChange: (choice: Choice) => void;
 }) {
   const { t } = useTranslation("onboarding");
-  const label = (preset: Choice) =>
-    preset === "chatgpt" || preset === "claude"
-      ? t(`providers.subscription.${preset}`)
-      : t(`providers.preset.${preset}.label`);
+  const label = useChoiceLabel();
   const group = (heading: string, presets: readonly Choice[]) => (
-    <Command.Group heading={heading} className={groupClass}>
+    <Command.Group heading={heading}>
       {presets.map((preset) => (
         <Item
           key={preset}
@@ -84,17 +90,13 @@ export function ProviderPicker({
   return (
     <Command
       label={t("providers.legend")}
-      defaultValue={value}
-      className="overflow-hidden rounded-md border border-line bg-panel"
+      {...(value && { defaultValue: value })}
+      className="m-ppick"
     >
-      <Command.Input
-        placeholder={t("providers.search")}
-        className="w-full border-b border-line bg-transparent px-3.5 py-2.5 text-sm outline-none"
-      />
-      <Command.List className="max-h-52 overflow-y-auto p-1">
-        <Command.Empty className="t3 px-2.5 py-3 text-sm">
-          {t("providers.noMatch")}
-        </Command.Empty>
+      <Command.Input placeholder={t("providers.search")} />
+      <Command.List>
+        <Command.Empty>{t("providers.noMatch")}</Command.Empty>
+        {group(t("providers.free"), free)}
         {group(t("providers.subscriptions"), subscriptions)}
         {group(t("providers.apiKeys"), apiKeys)}
       </Command.List>

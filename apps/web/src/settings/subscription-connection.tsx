@@ -56,11 +56,10 @@ export function PendingLogin({ login }: { login: ChatgptLogin }) {
         {login.userCode}
       </div>
       <div className="flex flex-wrap gap-2">
-        <Button variant="secondary" size="sm" onClick={() => void copy()}>
+        <Button size="sm" onClick={() => void copy()}>
           {t("pendingLogin.copy")}
         </Button>
         <Button
-          variant="secondary"
           size="sm"
           onClick={() =>
             window.open(login.verificationUrl, "_blank", "noopener,noreferrer")
@@ -111,12 +110,15 @@ function ClaudeForm({ workspaceId, onConnected }: ClaudeProps) {
 
   function submit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
-    connect.mutate(token, {
-      onSuccess: (provider) => {
+    // The new account may take this form away before the answer: a promise
+    // still tells, a mutate callback would not. The error shows below.
+    connect.mutateAsync(token).then(
+      (provider) => {
         setToken("");
         onConnected?.(provider.id);
       },
-    });
+      () => undefined,
+    );
   }
 
   return (
@@ -147,7 +149,7 @@ function ClaudeForm({ workspaceId, onConnected }: ClaudeProps) {
         </Button>
       </div>
       {connect.error === null ? null : (
-        <p role="alert" className="text-sm text-danger">
+        <p role="alert" className="m-err">
           {errorText(connect.error)}
         </p>
       )}

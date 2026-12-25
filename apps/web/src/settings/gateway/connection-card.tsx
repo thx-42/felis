@@ -4,12 +4,11 @@ import type {
   SidebarMember,
 } from "@felis/shared";
 import { useTranslation } from "react-i18next";
-import { MemberAvatar } from "../../avatar/member-avatar.tsx";
-import { cn } from "../../lib/cn.ts";
+import { Pill } from "../../kit/bits.tsx";
+import { Row, RowButton } from "../../kit/row.tsx";
 import type { People } from "../../manage/queries.ts";
 import { Button } from "../../ui/button.tsx";
-import { LineIcon } from "../../ui/line-icon.tsx";
-import { glyphs } from "./glyphs.ts";
+import { AddTile } from "../kit.tsx";
 import {
   connectionAria,
   connectionSubtitle,
@@ -17,232 +16,125 @@ import {
   linkOf,
   networkName,
   ownerNameOf,
-  statusDot,
 } from "./helpers.ts";
 import { NetworkBadge } from "./network-badge.tsx";
 
-const shell =
-  "relative flex min-h-[150px] flex-col gap-3.5 overflow-hidden rounded-2xl border border-line bg-surface p-4 text-left text-ink";
-
-function CardHeader({ connection }: { connection: GatewayConnection }) {
-  const { t } = useTranslation("gateway");
-  return (
-    <div className="flex items-center gap-3">
-      <NetworkBadge network={connection.network} size={40} />
-      <span className="flex min-w-0 flex-1 flex-col">
-        <strong className="truncate text-[15px] font-semibold">
-          {connection.name}
-        </strong>
-        <span className="truncate text-[13px] text-ink-3">
-          {connectionSubtitle(connection)}
-        </span>
-      </span>
-      {connection.mode === "agent" ? (
-        <span className="chip">{t("beta")}</span>
-      ) : null}
-    </div>
-  );
-}
-
-function OverlayButton({
-  label,
-  onOpen,
-}: {
-  label: string;
-  onOpen: () => void;
-}) {
-  return (
-    <button
-      type="button"
-      aria-label={label}
-      onClick={onOpen}
-      className="absolute inset-0 z-0 rounded-2xl focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent"
-    />
-  );
-}
-
-function AgentAvatar({ agent }: { agent: SidebarMember | undefined }) {
-  return agent ? <MemberAvatar member={agent} size={22} /> : null;
-}
-
-function ErrorLine({
-  connection,
-  className,
-}: {
+type Card = {
   connection: GatewayConnection;
-  className?: string;
-}) {
+  people: People;
+};
+
+function agentOf({ connection, people }: Card): SidebarMember | undefined {
+  return people.members.find((one) => one.id === connection.agentMemberId);
+}
+
+const tones = {
+  connected: "good",
+  connecting: "plain",
+  disconnected: "plain",
+  error: "ask",
+  beta_pending: "plain",
+} as const satisfies Record<GatewayConnection["status"], string>;
+
+function State({ connection }: { connection: GatewayConnection }) {
   const { t } = useTranslation("gateway");
-  return (
-    <>
-      <i aria-hidden="true" className={cn("dot", statusDot.error)} />
-      <span className={cn("min-w-0 flex-1 truncate", className)}>
-        {lastErrorText(connection) ?? t("status.error")}
-      </span>
-    </>
+  return connection.paused ? (
+    <Pill>{t("status.paused")}</Pill>
+  ) : (
+    <Pill tone={tones[connection.status]}>
+      {t(`status.${connection.status}`)}
+    </Pill>
   );
 }
 
-function FooterActivity({
-  connection,
-  agent,
-}: {
-  connection: GatewayConnection;
-  agent: SidebarMember | undefined;
-}) {
+/** Who answers on it, and how many talk to them there. */
+function useLine({ connection, people }: Card): string {
   const { t } = useTranslation("gateway");
-  return (
-    <>
-      <i
-        aria-hidden="true"
-        className={cn("dot", statusDot[connection.status])}
-      />
-      <AgentAvatar agent={agent} />
-      <span className="min-w-0 truncate">
-        {t(`status.${connection.status}`)}
-      </span>
-      <span className="flex-1" />
-      <span className="whitespace-nowrap">
-        {t("status.conversations", { count: connection.conversationCount })}
-      </span>
-    </>
-  );
+  return [
+    connectionSubtitle(connection),
+    agentOf({ connection, people })?.displayName,
+    connection.conversationCount > 0
+      ? t("status.conversations", { count: connection.conversationCount })
+      : null,
+    connection.mode === "agent" ? t("beta") : null,
+  ]
+    .filter(Boolean)
+    .join(" · ");
 }
 
-/** A connection an administrator manages: click opens its settings. */
-export function AdminConnectionCard({
+/** A connection its owner or an administrator manages: a click opens its settings. */
+export function ManagedConnection({
   connection,
   all,
   people,
   onOpen,
   onReconnect,
-}: {
-  connection: GatewayConnection;
+}: Card & {
   all: readonly GatewayConnection[];
-  people: People;
   onOpen: () => void;
-  onReconnect: () => void;
+  /** For an administrator, when it went down. */
+  onReconnect?: () => void;
 }) {
   const { t } = useTranslation("gateway");
-  const agent = people.members.find(
-    (one) => one.id === connection.agentMemberId,
-  );
+  const line = useLine({ connection, people });
   const down = connection.status === "error";
   return (
-    <div className={cn(shell, "hover:border-line-2 hover:bg-hover")}>
-      <OverlayButton label={connectionAria(connection, all)} onOpen={onOpen} />
-      <div className="pointer-events-none relative z-10 flex flex-1 flex-col gap-3.5">
-        <CardHeader connection={connection} />
-        <div className="mt-auto flex items-center gap-2 text-[13px] text-ink-2">
-          {down ? (
-            <>
-              <ErrorLine connection={connection} />
-              <Button
-                size="sm"
-                variant="secondary"
-                className="pointer-events-auto"
-                onClick={onReconnect}
-              >
-                {t("status.reconnect")}
-              </Button>
-            </>
-          ) : (
-            <FooterActivity connection={connection} agent={agent} />
-          )}
+    <>
+      <RowButton
+        label={connectionAria(connection, all)}
+        lead={<NetworkBadge network={connection.network} size={34} />}
+        title={connection.name}
+        text={down ? (lastErrorText(connection) ?? line) : line}
+        aside={<State connection={connection} />}
+        onClick={onOpen}
+      />
+      {down && onReconnect ? (
+        <div className="m-flx justify-end pb-3">
+          <Button size="sm" onClick={onReconnect}>
+            {t("status.reconnect")}
+          </Button>
         </div>
-      </div>
-    </div>
+      ) : null}
+    </>
   );
 }
 
 /** A shared connection as a member sees it: linked, or ready to pair. */
-export function SharedConnectionCard({
+export function SharedConnection({
   connection,
   people,
   selfMemberId,
   onPair,
-}: {
-  connection: GatewayConnection;
-  people: People;
-  selfMemberId: string;
-  onPair: () => void;
-}) {
+}: Card & { selfMemberId: string; onPair: () => void }) {
   const { t } = useTranslation("gateway");
   const link = linkOf(connection, selfMemberId);
-  const agent = people.members.find(
-    (one) => one.id === connection.agentMemberId,
-  );
   const down = connection.status === "error";
   return (
-    <div className={shell}>
-      <CardHeader connection={connection} />
-      <div className="mt-auto flex items-center gap-2 text-[13px] text-ink-2">
-        {down ? (
-          <>
-            <i aria-hidden="true" className={cn("dot", statusDot.error)} />
-            <span className="min-w-0 truncate">
-              {t("status.downMember", { name: ownerNameOf(people) })}
-            </span>
-          </>
-        ) : link ? (
-          <>
-            <i
-              aria-hidden="true"
-              className={cn("dot", statusDot[connection.status])}
-            />
-            <span className="min-w-0 flex-1 truncate">
-              {t("status.linkedAs", { label: link.externalLabel })}
-            </span>
-            <AgentAvatar agent={agent} />
-          </>
+    <Row
+      lead={<NetworkBadge network={connection.network} size={34} />}
+      title={connection.name}
+      text={
+        down
+          ? t("status.downMember", { name: ownerNameOf(people) })
+          : link
+            ? t("status.linkedAs", { label: link.externalLabel })
+            : t("status.notLinked")
+      }
+      aside={
+        down || link ? (
+          <State connection={connection} />
         ) : (
-          <>
-            <i aria-hidden="true" className="dot off" />
-            <span className="flex-1">{t("status.notLinked")}</span>
-            <Button size="sm" variant="secondary" onClick={onPair}>
-              {t("status.linkAccount")}
-            </Button>
-          </>
-        )}
-      </div>
-    </div>
-  );
-}
-
-/** A member's own WhatsApp Agent: clicking opens its settings. */
-export function PersonalConnectionCard({
-  connection,
-  all,
-  people,
-  onOpen,
-}: {
-  connection: GatewayConnection;
-  all: readonly GatewayConnection[];
-  people: People;
-  onOpen: () => void;
-}) {
-  const agent = people.members.find(
-    (one) => one.id === connection.agentMemberId,
-  );
-  return (
-    <div className={cn(shell, "hover:border-line-2 hover:bg-hover")}>
-      <OverlayButton label={connectionAria(connection, all)} onOpen={onOpen} />
-      <div className="pointer-events-none relative z-10 flex flex-1 flex-col gap-3.5">
-        <CardHeader connection={connection} />
-        <div className="mt-auto flex items-center gap-2 text-[13px] text-ink-2">
-          {connection.status === "error" ? (
-            <ErrorLine connection={connection} />
-          ) : (
-            <FooterActivity connection={connection} agent={agent} />
-          )}
-        </div>
-      </div>
-    </div>
+          <Button size="sm" onClick={onPair}>
+            {t("status.linkAccount")}
+          </Button>
+        )
+      }
+    />
   );
 }
 
 /** One of the six networks an administrator can add, with how many exist. */
-export function AddNetworkCard({
+export function AddNetwork({
   network,
   count,
   onAdd,
@@ -253,23 +145,15 @@ export function AddNetworkCard({
 }) {
   const { t } = useTranslation("gateway");
   return (
-    <button
-      type="button"
-      onClick={onAdd}
-      className="flex items-center gap-3 rounded-xl border border-line-2 border-dashed p-3 text-left text-ink hover:bg-surface"
-    >
-      <NetworkBadge network={network} size={32} />
-      <span className="flex min-w-0 flex-1 flex-col">
-        <strong className="text-sm font-semibold">
-          {networkName(network)}
-        </strong>
-        <span className="text-[13px] text-ink-3">
-          {count > 0
-            ? t("sections.connectedCount", { count })
-            : t(`networks.${network}.hint`)}
-        </span>
-      </span>
-      <LineIcon d={glyphs.plus} className="size-4 flex-none text-ink-3" />
-    </button>
+    <AddTile
+      face={<NetworkBadge network={network} size={34} />}
+      title={networkName(network)}
+      hint={
+        count > 0
+          ? t("sections.connectedCount", { count })
+          : t(`networks.${network}.hint`)
+      }
+      onAdd={onAdd}
+    />
   );
 }

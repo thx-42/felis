@@ -1,20 +1,25 @@
 {
   "appearance": {
-    "title": "Darstellung",
     "theme": {
       "system": "System",
       "light": "Hell",
       "dark": "Dunkel"
     },
     "language": "Sprache",
-    "themeLabel": "Farbschema"
+    "themeLabel": "Design",
+    "textSizeLabel": "Textgröße",
+    "textSize": {
+      "normal": "Normal",
+      "large": "Groß"
+    }
   },
   "notifications": {
     "title": "Benachrichtigungen",
     "messages": "Private Nachrichten und Genehmigungsanfragen",
     "unsupported": "Dieser Browser kann keine Benachrichtigungen empfangen. Füge Felis auf dem iPhone zuerst zum Home-Bildschirm hinzu (Teilen › Zum Home-Bildschirm) und öffne es dann von dort.",
     "blocked": "Benachrichtigungen sind für Felis in den Browsereinstellungen blockiert.",
-    "refused": "Benachrichtigungen wurden nicht erlaubt."
+    "refused": "Benachrichtigungen wurden nicht erlaubt.",
+    "phone": "Einstellungen dieses Telefons"
   },
   "profile": {
     "title": "Profil",
@@ -34,41 +39,44 @@
       "changed": "Ältere Nachrichten, die dich erwähnen, behalten das alte @."
     },
     "invalid": "Prüfe deinen Nickname und dein Handle, bevor du speicherst.",
-    "editCat": "Meine Katze bearbeiten"
+    "editCat": "Meine Katze bearbeiten",
+    "catLine": "Deine Katze",
+    "catHint": "Fell, Augen und Zubehör.",
+    "catOpen": "Einkleiden",
+    "bannerLine": "Banner",
+    "photoLine": "Foto",
+    "change": "Ändern",
+    "mainAgent": "Hauptagent",
+    "mainAgentHint": "Am Telefon immer einen Tipp entfernt.",
+    "mainAgentHow": "Die mittlere Taste auf deinem Telefon öffnet den Chat mit ihm."
   },
   "cat": {
-    "title": "Meine Katze",
     "hint": "Deine Katze erscheint überall, wo du auftauchst.",
     "photoHint": "Stattdessen wird dein Foto angezeigt: Entferne es in „Profil“, um deine Katze anzuzeigen."
   },
   "sections": {
-    "profile": "Profil",
+    "profile": "Profil und Katze",
     "security": "Sicherheit",
-    "appearance": "Darstellung",
-    "notifications": "Benachrichtigungen",
+    "appearance": "Aussehen",
+    "notifications": "Mitteilungen",
     "chat": "Meine Katze",
-    "providers": "Anbieter",
-    "sensors": "Sensoren",
-    "gateway": "Gateway",
-    "mcp": "Tools (MCP)",
-    "machines": "Server und Maschinen",
+    "providers": "KI-Anbieter",
+    "sensors": "E-Mails und Kalender",
+    "gateway": "Messenger",
+    "mcp": "Apps",
+    "machines": "Maschinen",
     "mac": "Dieser Computer",
-    "voice": "Sprache",
+    "voice": "Stimme",
     "updates": "Updates",
     "messages": "Nachrichten",
     "preferences": "Einstellungen"
   },
-  "groups": {
-    "account": "Mein Konto",
-    "instance": "Instanz",
-    "app": "Diese App",
-    "own": "Mein Bereich"
-  },
   "screen": {
+    "back": "Zurück",
     "navLabel": "Einstellungen",
     "title": "Einstellungen",
-    "closeLabel": "Einstellungen schließen",
-    "closeTitle": "Schließen (Esc)"
+    "search": "Einstellung suchen",
+    "nothing": "Keine passende Einstellung."
   },
   "avatar": {
     "cropFailed": "Das Bild konnte nicht zugeschnitten werden.",
@@ -88,7 +96,6 @@
     "done": "Fertig: Dein Konto ist mit dieser Person verknüpft."
   },
   "security": {
-    "title": "Sicherheit",
     "signOut": "Abmelden",
     "signOutFailed": "Abmelden fehlgeschlagen.",
     "passkeys": {
@@ -102,8 +109,7 @@
       "add": "Passkey hinzufügen",
       "hint": "Optional: Ein Passkey bestätigt deine Anmeldung nach dem Passwort.",
       "cardHint": "Optional, nach dem Passwort",
-      "count_one": "{{count}} Passkey",
-      "count_other": "{{count}} Passkeys"
+      "addShort": "Hinzufügen"
     },
     "sessions": {
       "title": "Offene Sitzungen",
@@ -111,16 +117,17 @@
       "revokeFailed": "Die Sitzung konnte nicht geschlossen werden. Versuche es erneut.",
       "current": "dieses Gerät",
       "close": "Schließen"
-    }
+    },
+    "signIn": "Anmeldung"
   },
   "password": {
     "title": "Passwort",
     "current": "Aktuelles Passwort",
     "changed": "Passwort geändert. Andere Sitzungen wurden geschlossen.",
     "change": "Passwort ändern",
-    "accountLoadFailed": "Der Status des Kontos konnte nicht geladen werden.",
     "changeFailed": "Das Passwort wurde nicht geändert.",
-    "active": "Aktiv"
+    "active": "Aktiv",
+    "changeShort": "Ändern"
   },
   "twoFactor": {
     "title": "Zwei-Faktor-Authentifizierung",
@@ -131,12 +138,15 @@
     "enroll": {
       "stepScan": "1. Scanne diesen Code mit deiner Authenticator-App (Aegis, 2FAS, Google Authenticator, 1Password…).",
       "qrAlt": "QR-Code für die Zwei-Faktor-Authentifizierung",
-      "secretHint": "Ohne Kamera gibst du den Schlüssel ein: <code>{{secret}}</code>",
+      "secretHint": "Ohne Kamera gibst du diesen Schlüssel ein:",
       "stepBackup": "2. Bewahre diese Backup-Codes sicher auf: Jeder öffnet eine einzelne Anmeldung, falls du dein Handy verlierst.",
       "stepCode": "3. Von der App angezeigter Code",
       "verifying": "Wird geprüft…",
       "submit": "Aktivieren",
-      "codeRejected": "Code abgelehnt. Versuche es erneut."
+      "codeRejected": "Code abgelehnt. Versuche es erneut.",
+      "copy": "Zum Kopieren klicken",
+      "copyAll": "Klicken, um alle zu kopieren",
+      "copied": "Kopiert"
     },
     "gate": {
       "password": "Passwort",
@@ -167,6 +177,10 @@
       "claude": {
         "title": "Claude",
         "hint": "Pro oder Max, mit einem Token"
+      },
+      "opencode-free": {
+        "title": "OpenCode kostenlos",
+        "hint": "Begrenzt, ohne Konto und Schlüssel"
       }
     },
     "codex": {
@@ -208,14 +222,11 @@
     "limitsKeyHint": "Für einen Schlüssel dienen die Preise zur Berechnung, wenn ein Modell keinen öffentlichen Tarif hat.",
     "limitsSubscriptionHint": "Das Limit kommt zu den Limits des Abos hinzu.",
     "readOnly": "Nur Workspace-Inhaber können diese Limits ändern.",
-    "noUsage": "Die Nutzung dieses Kontos ist noch unbekannt."
+    "noUsage": "Die Nutzung dieses Kontos ist noch unbekannt.",
+    "manage": "Verwalten"
   },
   "providersPage": {
-    "add": "+ Hinzufügen",
-    "empty": "Noch kein Konto: Füge einen Schlüssel oder ein Abo hinzu, um zu starten.",
-    "cap": "Limit",
-    "usage": "Dieser Monat",
-    "models": "Modelle"
+    "empty": "Noch kein Konto: Füge einen Schlüssel oder ein Abo hinzu, um zu starten."
   },
   "quotaBar": {
     "session": "5-Stunden-Sitzung",
@@ -315,7 +326,12 @@
       "port": "Port",
       "secure": "Verschlüsselte Verbindung"
     },
-    "removeConfirm": "Sensor „{{name}}“ entfernen?"
+    "removeConfirm": "Sensor „{{name}}“ entfernen?",
+    "states": {
+      "ok": "Verbunden",
+      "error": "Prüfen",
+      "new": "Noch nicht gelesen"
+    }
   },
   "messages": {
     "title": "Nachrichten",
@@ -336,13 +352,6 @@
       "memory": "Arbeitsspeicher",
       "disk": "Festplatte",
       "vmHours": "VM-Stunden diesen Monat"
-    },
-    "columns": {
-      "project": "Projekt",
-      "machine": "Maschine",
-      "size": "Größe",
-      "state": "Status",
-      "resources": "Ressourcen"
     },
     "limits": {
       "title": "Limits",
@@ -371,7 +380,6 @@
       "keyRef": "Schlüsselreferenz im Vault",
       "keyNote": "Der private Schlüssel bleibt im Vault.",
       "connect": "Verbinden",
-      "connecting": "Verbinde…",
       "back": "Zurück",
       "confirm": "Es ist der richtige, hinzufügen",
       "stepSsh": "SSH-Verbindung",
@@ -574,7 +582,9 @@
       },
       "shortcut": "Tastenkürzel, auch wenn die App im Hintergrund ist",
       "shortcutKey": "⌥ Leertaste",
-      "sendHint": "Ein zweites {{key}} sendet"
+      "sendHint": "Ein zweites {{key}} sendet",
+      "sendAtOnce": "Senden, sobald ich fertig diktiert habe",
+      "sendAtOnceHint": "Sonst wartet der Text, bis du ihn geprüft hast"
     },
     "listen": {
       "title": "Vorlesen",
@@ -589,17 +599,21 @@
       "sampleText": "Hallo, das ist ein Beispiel fürs Vorlesen.",
       "auto": "Jede Antwort vorlesen",
       "speed": "Geschwindigkeit",
-      "voicesHelp": "Weitere Stimmen: Systemeinstellungen › Bedienungshilfen › Gesprochene Inhalte"
+      "voicesHelp": "Weitere Stimmen: Systemeinstellungen › Bedienungshilfen › Gesprochene Inhalte",
+      "play": "Anhören",
+      "phoneLine": "Die Stimme deines Telefons, nichts zu installieren"
     },
     "privacy": "Deine Stimme und die vorgelesenen Texte bleiben auf diesem Computer.",
-    "privacySent": "Was du diktierst oder vorlesen lässt, wird an {{names}} gesendet."
+    "privacySent": "Was du diktierst oder vorlesen lässt, wird an {{names}} gesendet.",
+    "privacyPhone": "Deine Stimme und die vorgelesenen Texte bleiben auf diesem Telefon."
   },
   "about": {
     "install": {
       "title": "Auf einem anderen Computer installieren",
       "appleSilicon": "Download für Mac mit Apple Silicon",
       "intel": "Download für Intel-Mac",
-      "firstOpen": "Öffne die Datei und ziehe Felis in den Ordner „Programme“. Beim ersten Start fragt macOS nach einer Bestätigung: Systemeinstellungen › Datenschutz & Sicherheit › Trotzdem öffnen."
+      "firstOpen": "Öffne die Datei und ziehe Felis in den Ordner „Programme“. Beim ersten Start fragt macOS nach einer Bestätigung: Systemeinstellungen › Datenschutz & Sicherheit › Trotzdem öffnen.",
+      "get": "Herunterladen"
     },
     "links": {
       "releases": "Alle Versionen",
@@ -607,10 +621,6 @@
     }
   },
   "providerUsage": {
-    "cap": "{{value}} Tokens / Monat",
-    "used": "{{tokens}} Tokens",
-    "usedCost": "{{tokens}} · ≈ {{cost}}",
-    "edit": "Limit",
     "capField": "Limit (Tokens pro Monat)",
     "inputPrice": "Eingabe ($ pro Million Tokens)",
     "outputPrice": "Ausgabe ($ pro Million Tokens)",
@@ -621,7 +631,6 @@
     "monthlyPrice": "Monatspreis ($)"
   },
   "vm": {
-    "title": "Maschinen",
     "add": "Konto hinzufügen",
     "empty": "Kein Anbieterkonto: füge Hetzner Cloud, DigitalOcean oder boat.dev hinzu, um Maschinen zu mieten.",
     "delete": "Löschen",
@@ -692,7 +701,6 @@
     "withdraw": "Entfernen"
   },
   "webSearch": {
-    "title": "Websuche",
     "add": "Schlüssel hinzufügen",
     "intro": "Agenten suchen im Internet und lesen Seiten ohne Computer. Sie probieren diese Dienste der Reihe nach: Erreicht einer sein Limit, nehmen sie den nächsten.",
     "delete": "Entfernen",
@@ -717,8 +725,11 @@
   "providerTabs": {
     "usage": "Verbrauch",
     "accounts": "Konten",
-    "machines": "Maschinen",
-    "search": "Websuche"
+    "machines": "Gemietete Maschinen",
+    "search": "Websuche",
+    "models": "Modelle",
+    "limits": "Grenzen",
+    "interfaces": "Oberflächen der Agenten"
   },
   "usage": {
     "total": "Gesamt",
@@ -795,5 +806,244 @@
     "connected": "Verbundene",
     "add": "Konto hinzufügen",
     "addHint": "Ein API-Schlüssel oder ein Abo, das du schon hast."
+  },
+  "menu": {
+    "providers": {
+      "name": "KI-Anbieter",
+      "words": "Konten Abo Schlüssel Modell ChatGPT Claude Websuche gemietete Maschine"
+    },
+    "usage": {
+      "name": "Verbrauch",
+      "words": "Token Kosten Ausgaben"
+    },
+    "limits": {
+      "name": "Grenzen",
+      "words": "Obergrenze Ausgaben Budget Schutz Schleife Unteragenten"
+    },
+    "gateway": {
+      "name": "Messenger",
+      "words": "WhatsApp Telegram Discord Slack Signal iMessage SMS"
+    },
+    "sensors": {
+      "name": "E-Mails und Kalender",
+      "words": "Sensor Postfach Gmail IMAP CalDAV Webhook"
+    },
+    "mcp": {
+      "name": "Apps",
+      "words": "MCP Werkzeuge Notion GitHub Server"
+    },
+    "machines": {
+      "name": "Maschinen",
+      "words": "Computer Server Docker SSH Mac Ordner"
+    },
+    "profile": {
+      "name": "Profil und Katze",
+      "words": "Name Foto Banner Handle"
+    },
+    "security": {
+      "name": "Sicherheit",
+      "words": "Passkey Passwort Zwei-Faktor Geräte Sitzungen"
+    },
+    "voice": {
+      "name": "Stimme",
+      "words": "Diktat Mikrofon Vorlesen"
+    },
+    "notifications": {
+      "name": "Mitteilungen",
+      "words": "Hinweis Nachrichten"
+    },
+    "appearance": {
+      "name": "Aussehen",
+      "words": "Design hell dunkel Sprache Werkzeuge"
+    },
+    "general": {
+      "name": "Allgemein",
+      "words": "Name Bild Sprache der Agenten Zeitzone"
+    },
+    "members": {
+      "name": "Mitglieder",
+      "words": "einladen Personen Code"
+    },
+    "roles": {
+      "name": "Rollen",
+      "words": "Rechte Berechtigungen"
+    },
+    "intake": {
+      "name": "Eingehende Dateien",
+      "words": "überwachter Ordner Dokumente Lesen Links"
+    },
+    "resources": {
+      "name": "Ressourcen",
+      "words": "Speicher Festplatte Prozessor Projekte Grenze"
+    },
+    "activity": {
+      "name": "Protokoll",
+      "words": "Aktionen der Agenten Export"
+    },
+    "status": {
+      "name": "Zustand",
+      "words": "Ausfall Dienst Diagnose",
+      "count_zero": "Alles gut",
+      "count_one": "Ein Problem",
+      "count_other": "{{count}} Probleme"
+    },
+    "updates": {
+      "name": "Updates",
+      "words": "Version Nightly Neuigkeiten"
+    },
+    "interfaces": {
+      "name": "Oberflächen der Agenten",
+      "words": "Stil Komponenten Regeln Seiten Design"
+    },
+    "code": {
+      "name": "Code",
+      "words": "Agenten Modelle Claude Codex Konto Branch Präfix zusammenführen Modus Tastenkürzel Git"
+    }
+  },
+  "menuGroups": {
+    "models": "Intelligenz",
+    "linked": "Mit Felis verbunden",
+    "you": "Du",
+    "space": "Bereich {{name}}",
+    "app": "Felis"
+  },
+  "machineTabs": {
+    "machines": "Maschinen",
+    "mac": "Dieser Computer",
+    "computers": "Computer der Agenten"
+  },
+  "relay": {
+    "title": "Wenn ein Konto voll ist",
+    "choice": "Felis wechselt",
+    "next": "Zum nächsten Konto",
+    "wait": "Wartet",
+    "hint": "Agenten antworten mit dem ersten freien Konto, in dieser Reihenfolge. Das Gespräch wird dann dorthin gesendet.",
+    "up": "{{name}} nach oben",
+    "down": "{{name}} nach unten",
+    "model": "Modell von {{name}}",
+    "remove": "{{name}} entfernen",
+    "add": "Ersatzkonto hinzufügen",
+    "none": "Füge ein zweites Konto hinzu, um wechseln zu können.",
+    "warn": "Beim Wechsel Bescheid geben"
+  },
+  "models": {
+    "defaults": "Standard",
+    "newAgents": "Gespräch",
+    "newAgentsHint": "Das Modell jedes neuen Agenten.",
+    "effort": "Nachdenken",
+    "effortAuto": "Wie im Modell",
+    "small": "Kleine Aufgaben",
+    "smallHint": "Titel und Zusammenfassungen.",
+    "same": "Dasselbe",
+    "other": "Ein anderes Modell",
+    "visible": "In den Menüs sichtbar",
+    "visibleHint": "Ein ausgeblendetes Modell bleibt bei Agenten, die es schon haben.",
+    "limits": "Pro Agent, diesen Monat",
+    "free": "Frei",
+    "medium": "Mittel, 20 Mio.",
+    "light": "Klein, 5 Mio.",
+    "custom": "{{tokens}}",
+    "used": "{{tokens}} Token verbraucht",
+    "limitsHint": "Am Limit beendet der Agent seine Antwort und wartet dann auf den nächsten Monat."
+  },
+  "limits": {
+    "month": "Diesen Monat",
+    "spent": "Echte Ausgaben",
+    "spentHint": "Konten mit Abrechnung nach Verbrauch. Ein Abo kostet immer gleich viel.",
+    "of": "von {{cap}} erlaubt",
+    "cap": "Obergrenze",
+    "capHint": "Darüber stoppen Konten mit Abrechnung nach Verbrauch, bis du sie erhöhst.",
+    "none": "Keine",
+    "warn": "Bei 80 % Bescheid geben",
+    "safeguards": "Schutzgrenzen",
+    "turns": "Züge ohne Antwort von dir",
+    "turnsHint": "Wenn Agenten sich in einer Unterhaltung gegenseitig antworten.",
+    "unlimited": "Unbegrenzt",
+    "subAgents": "Unteragenten gleichzeitig",
+    "loops": "Endlosschleifen abbrechen",
+    "loopsHint": "Ein Agent, der dieselbe Aktion endlos wiederholt, wird angehalten."
+  },
+  "code": {
+    "tabs": {
+      "label": "Code-Einstellungen",
+      "tools": "Werkzeuge",
+      "git": "Git",
+      "shortcuts": "Tastenkürzel"
+    },
+    "tools": {
+      "agents": "Agenten des Bereichs",
+      "noAgents": "Kein Agent in diesem Bereich.",
+      "loading": "Wird geladen…",
+      "ready": "Bereit",
+      "agentsFailed": "Agenten konnten nicht gelesen werden: lade die Seite neu.",
+      "harnesses": "Werkzeuge und verbundene Konten",
+      "harnessHint": "Verbinde dein {{name}}-Konto unter KI-Anbieter, damit es im Code antworten kann.",
+      "linked": "Verbunden",
+      "unlinked": "Nicht verbunden",
+      "account": "Verbundenes Konto",
+      "providersFailed": "Konten konnten nicht gelesen werden: lade die Seite neu.",
+      "start": "Start einer Unterhaltung",
+      "checking": "Wird geprüft…"
+    },
+    "fields": {
+      "mode": "Startmodus",
+      "modeHint": "Was eine neue Unterhaltung ohne Rückfrage darf.",
+      "modeAuto": "Automatisch, je nach Computer",
+      "responder": "Start-Antwortender",
+      "responderHint": "Wer in einer neuen Unterhaltung antwortet.",
+      "responderAgent": "Der Agent der Unterhaltung",
+      "responderModel": "Modell",
+      "newBranch": "Neue Unterhaltung",
+      "newBranchHint": "Wo eine neue Unterhaltung arbeitet.",
+      "newBranchOwn": "Eigener Branch",
+      "newBranchCurrent": "Der aktuelle Branch",
+      "prefix": "Branch-Präfix",
+      "prefixHint": "Der Anfang jedes neuen Branch-Namens. Standard: session/",
+      "prefixInvalid": "Dieses Präfix ist ungültig: vermeide Leerzeichen, „..“ und von Git verbotene Zeichen.",
+      "dropBranch": "Branch nach dem Zusammenführen löschen",
+      "dropBranchHint": "Setzt diese Wahl beim Zusammenführen einer Unterhaltung vorab."
+    },
+    "git": {
+      "branches": "Branches"
+    },
+    "shortcuts": {
+      "title": "Tastenkürzel",
+      "search": "Alles durchsuchen",
+      "searchHint": "Öffnet die Suche überall in Felis.",
+      "changes": "Änderungen",
+      "changesHint": "Öffnet die Änderungen im Code-Studio am Computer.",
+      "terminal": "Terminal",
+      "terminalHint": "Öffnet das Terminal im Code-Studio am Computer.",
+      "authorize": "Erlauben",
+      "authorizeHint": "Erlaubt die wartende Freigabeanfrage.",
+      "escape": "Schließen oder überspringen",
+      "escapeHint": "Überspringt eine wartende Frage oder schließt eine Karte.",
+      "escapeKey": "Esc"
+    }
+  },
+  "freeModels": {
+    "plan": "Kostenlos, begrenzt",
+    "title": "Kostenlos, aber stark begrenzt",
+    "limit": "Nach wenigen Nachrichten kannst du gesperrt sein und stundenlang warten. OpenCode legt das Limit fest und kann es ändern; es gilt offenbar für alle an deinem Anschluss gemeinsam.",
+    "speed": "Die Antworten sind langsamer und schwächer als mit einem Abo, und diese Modelle können verschwinden.",
+    "privacy": "Einige dieser Modelle behalten, was du schreibst, um besser zu werden. Vertraue ihnen nichts Vertrauliches an.",
+    "start": "Kostenlos testen",
+    "installing": "Wird installiert…",
+    "wait": "Felis lädt beim ersten Mal das Programm von OpenCode (etwa 130 MB) herunter. Lass diese Seite offen."
+  },
+  "phones": {
+    "title": "Telefone",
+    "intro": "Nutze Felis auf deinem iPhone oder Android-Telefon, mit Mitteilungen.",
+    "link": "Telefon verbinden",
+    "scan": "Öffne Felis auf deinem Telefon und richte es auf diesen Code. Er läuft in 5 Minuten ab.",
+    "qr": "QR-Code zum Verbinden eines Telefons",
+    "ask": "„{{device}}“ verbinden?",
+    "askDetail": "Es erhält Zugriff auf dein Konto. Prüfe, ob dein Telefon {{code}} anzeigt.",
+    "approve": "Verbinden",
+    "deny": "Ablehnen",
+    "cancel": "Abbrechen",
+    "linked": "„{{device}}“ ist verbunden.",
+    "expired": "Der Code ist abgelaufen. Zeige einen neuen an.",
+    "failed": "Das Telefon konnte nicht verbunden werden. Versuche es erneut."
   }
 }

@@ -12,7 +12,6 @@ import { desktopBridge } from "../desktop/bridge.ts";
 import { api } from "../lib/api.ts";
 import type { CropRect } from "../settings/crop.ts";
 import { uploadAvatar } from "../settings/upload-avatar.ts";
-import { Button } from "../ui/button.tsx";
 import { OnboardingLayout } from "./onboarding-layout.tsx";
 import { useMe } from "./queries.ts";
 
@@ -73,7 +72,7 @@ function ProfileForm({
   }
 
   return (
-    <form onSubmit={submit} className="flex flex-col gap-5">
+    <form onSubmit={submit} className="m-form">
       <IdentityFields
         displayName={displayName}
         handle={handle}
@@ -95,19 +94,17 @@ function ProfileForm({
         />
       ) : null}
       {invalid === undefined && save.error === null ? null : (
-        <p role="alert" className="text-sm text-danger">
+        <p role="alert" className="m-error">
           {invalid ?? t("profile.failed")}
         </p>
       )}
-      <Button
+      <button
         type="submit"
-        variant="accent"
-        size="lg"
-        className="w-full"
+        className="m-bt m-go"
         disabled={!valid || save.isPending}
       >
         {t("providers.continue")}
-      </Button>
+      </button>
     </form>
   );
 }

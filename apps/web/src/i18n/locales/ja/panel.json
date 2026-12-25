@@ -1,7 +1,5 @@
 {
   "online": "接続中",
-  "atWork_one": "{{count}} 件のエージェントが作業中",
-  "atWork_other": "{{count}} 件のエージェントが作業中",
   "offline": "オフライン",
   "openFelis": "Felis を開く",
   "more": "その他の操作",
@@ -51,5 +49,7 @@
     "deny": "いいえ",
     "noted": "回答を記録しました。",
     "someone": "誰か"
-  }
+  },
+  "atWork_one": "{{count}} 件のエージェントが作業中",
+  "atWork_other": "{{count}} 件のエージェントが作業中"
 }

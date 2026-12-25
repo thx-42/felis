@@ -31,6 +31,19 @@ function insideWindow(minutes: number, from: number, to: number): boolean {
     : minutes >= from || minutes < to;
 }
 
+/** Whether an instant falls between two clock times of `timezone`. */
+export function insideHours(
+  date: Date,
+  timezone: string,
+  hours: { from: string; to: string },
+): boolean {
+  return insideWindow(
+    minutesOfDay(date, timezone),
+    clockMinutes(hours.from),
+    clockMinutes(hours.to),
+  );
+}
+
 /** The next instant at `clock` (HH:MM) strictly after `after`. */
 export function nextClockTime(
   clock: string,

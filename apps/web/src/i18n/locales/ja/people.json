@@ -1,11 +1,11 @@
 {
-  "title": "人物",
-  "intro": "エージェントが知っている人や会社ごとのカードを、サークルごとに並べています。エージェントは新しいカードを適切なサークルに分類します。あなたが移動することもできます。",
-  "toVerify_one": "{{count}} 件のカードを確認。",
-  "toVerify_other": "{{count}} 件のカードを確認。",
+  "title": "連絡先",
+  "intro": "エージェントたちが知っている人々",
+  "toVerify_one": "確認待ち {{count}} 件",
+  "toVerify_other": "確認待ち {{count}} 件",
   "newCircle": "新しいサークル",
-  "newCard": "新しいカード",
-  "allCircles": "すべてのサークル",
+  "newCard": "追加",
+  "allCircles": "すべて",
   "circlesLabel": "サークル",
   "loading": "読み込み中…",
   "empty": "まだカードはありません。",
@@ -14,31 +14,23 @@
     "member": "メンバー",
     "person": "個人",
     "company": "会社",
-    "agent": "エージェント",
-    "human": "人間"
+    "agent": "エージェント"
   },
   "list": {
     "fromDocument": "「{{doc}}」より"
   },
   "card": {
-    "back": "人物",
     "circle": "サークル",
     "addedBy": "{{name}} が追加",
     "someone": "誰か",
     "me": "自分",
-    "actionsLabel": "{{name}} の操作",
     "confirm": "これでいい",
-    "merge": "…と統合",
+    "merge": "別のカードと統合",
     "delete": "削除",
     "edit": "編集",
-    "tabsLabel": "カードの項目",
     "tabs": {
-      "info": "情報",
-      "notes": "ノート · {{count}}",
-      "names": "呼び方",
-      "documents": "書類 · {{count}}",
-      "links": "つながり",
-      "sources": "情報源 · {{count}}"
+      "notes": "メモ",
+      "links": "つながり"
     },
     "emptyTitle": "まだほとんどありません",
     "emptyBody": "エージェントが会話や書類に合わせて {{name}} のカードを書き足していきます。あなたが書くこともできます。",
@@ -67,9 +59,17 @@
     "documentsAll": "すべて",
     "documentTypes": "書類の種類",
     "documentUntyped": "書類",
-    "linksTitle": "このグラフの役割",
     "linksHint": "{{name}} に結びつく人・企業・書類です。エージェントは誰に知らせ、何を読み直すべきかを知るために使います。",
-    "linksGraphLabel": "{{name}} とつながり"
+    "linksGraphLabel": "{{name}} とつながり",
+    "circleLine": "{{kind}}、サークル {{circle}}",
+    "know": "エージェントが知っていること",
+    "factCheck": "{{confidence}}%、本当？",
+    "documentsTitle": "ドキュメント",
+    "nameWith": "{{name}} との会話で",
+    "nameOutside": "外部の人との会話で",
+    "nameOther": "相手によって別の呼び方",
+    "confidence": "{{confidence}} %",
+    "conflictOther": "{{name}} の{{key}}に二つの異なる値があります。"
   },
   "dialogs": {
     "newCircleTitle": "新しいサークル",
@@ -93,8 +93,7 @@
     "deleteSubmit": "削除"
   },
   "errors": {
-    "forbidden": "ワークスペースの管理者だけが行えます。",
-    "save": "この変更を保存できませんでした。"
+    "forbidden": "ワークスペースの管理者だけが行えます。"
   },
   "questions": {
     "title": "これを記録しますか？",
@@ -124,7 +123,6 @@
     "mailDraft": "この下書きを {{address}} に送る"
   },
   "sources": {
-    "empty": "まだ情報源がありません。",
     "open": "開く",
     "sure": "確実"
   },
@@ -141,8 +139,9 @@
   },
   "verify": "要確認",
   "connect": {
-    "button": "エージェントにつなぐ",
     "title": "{{name}} をエージェントにつなぐ",
-    "hint": "{{name}} は felis アカウントなしで、このロールのワークスペースメンバーになります。本人がメッセージアプリからエージェントに送るコードが表示されます。"
+    "hint": "{{name}} は felis アカウントなしで、このロールのワークスペースメンバーになります。本人がメッセージアプリからエージェントに送るコードが表示されます。",
+    "row": "メッセージアプリと連携",
+    "rowHint": "コードを送ると、エージェントに書き込めます。"
   }
 }
