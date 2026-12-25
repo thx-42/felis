@@ -188,13 +188,13 @@ function ThreadElsewhere({
   }
   if (owner.isPending) {
     return (
-      <p className="px-[13px] py-[34px] text-center text-sm text-ink-2">
+      <p className="px-4 py-8 text-center text-sm text-ink-2">
         {t("thread.loading")}
       </p>
     );
   }
   return (
-    <div className="flex flex-1 flex-col items-center justify-center gap-[13px] p-[21px] text-center">
+    <div className="flex flex-1 flex-col items-center justify-center gap-3 p-6 text-center">
       <p className="text-sm text-ink-2">{t("thread.notFound")}</p>
       <Link
         to="/w/$workspaceId"

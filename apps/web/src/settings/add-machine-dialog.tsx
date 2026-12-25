@@ -62,9 +62,9 @@ function FormStep({
     </Labeled>
   );
   return (
-    <div className="flex flex-col gap-[13px]">
+    <div className="flex flex-col gap-3.5">
       {text("name", t("machines.wizard.name"))}
-      <div className="grid grid-cols-[1fr_96px] gap-[13px]">
+      <div className="grid grid-cols-[1fr_96px] gap-3">
         {text("host", t("machines.wizard.host"), true)}
         {text("port", t("machines.wizard.port"), true)}
       </div>
@@ -97,7 +97,7 @@ function FormStep({
 
 function Step({ ok, children }: { ok: boolean; children: React.ReactNode }) {
   return (
-    <li className="flex items-center gap-[8px] text-sm">
+    <li className="flex items-center gap-2.5 text-sm">
       <i className={cn("dot", !ok && "warn")} />
       {children}
     </li>
@@ -107,8 +107,8 @@ function Step({ ok, children }: { ok: boolean; children: React.ReactNode }) {
 function ResultStep({ probe }: { probe: SshProbeResult }) {
   const { t } = useTranslation("settings");
   return (
-    <div className="flex flex-col gap-[13px]">
-      <ul className="flex flex-col gap-[8px]">
+    <div className="flex flex-col gap-4">
+      <ul className="flex flex-col gap-2.5">
         <Step ok>{t("machines.wizard.stepSsh")}</Step>
         <Step ok>
           {t("machines.wizard.stepSystem", { os: probe.os, arch: probe.arch })}

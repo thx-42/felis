@@ -75,15 +75,15 @@ type Kit = {
 };
 
 const contentClass =
-  "pop z-30 max-h-[min(340px,calc(100dvh-1rem))] min-w-52 max-w-72 overflow-y-auto p-[5px] text-ink";
+  "pop z-30 max-h-[min(340px,calc(100dvh-1rem))] min-w-52 max-w-72 overflow-y-auto p-1 text-ink";
 const itemClass =
-  "flex h-8 max-md:min-h-[var(--touch)] pointer-coarse:min-h-[var(--touch)] cursor-pointer select-none items-center justify-between gap-[13px] rounded-sm px-[8px] text-[13px] outline-none data-[highlighted]:bg-hover data-[disabled]:cursor-default data-[disabled]:text-ink-3";
+  "flex h-8 max-md:min-h-[var(--touch)] pointer-coarse:min-h-[var(--touch)] cursor-pointer select-none items-center justify-between gap-3 rounded-sm px-2.5 text-[13px] outline-none data-[highlighted]:bg-hover data-[disabled]:cursor-default data-[disabled]:text-ink-3";
 
 function Check({ kit, entry }: { kit: Kit; entry: CheckEntry }) {
   const { checked, disabled = false } = entry;
   return (
     <kit.CheckboxItem
-      className={cn(itemClass, "group h-auto min-h-9 justify-start py-[5px]")}
+      className={cn(itemClass, "group h-auto min-h-9 justify-start py-1")}
       checked={checked}
       disabled={disabled}
       onSelect={(event) => {
@@ -128,7 +128,7 @@ function Entries({
 }) {
   return entries.map((entry) =>
     "separator" in entry ? (
-      <hr key={entry.separator} className="my-[5px] border-line" />
+      <hr key={entry.separator} className="my-1 border-line" />
     ) : "checked" in entry ? (
       <Check key={entry.id} kit={kit} entry={entry} />
     ) : "entries" in entry ? (
@@ -156,10 +156,10 @@ function Entries({
         title={entry.title}
         aria-current={entry.current}
       >
-        <span className="flex min-w-0 items-center gap-[8px]">
+        <span className="flex min-w-0 items-center gap-2.5">
           {entry.mark}
           {entry.hint ? (
-            <span className="flex max-w-60 flex-col gap-[5px]">
+            <span className="flex max-w-60 flex-col gap-1">
               {entry.label}
               <small className="text-xs text-ink-3">{entry.hint}</small>
             </span>

@@ -14,7 +14,7 @@ export function ToolTitle({ view }: { view: ToolView }) {
       {view.provider ? (
         <>
           <span>{t("tool.from")}</span>
-          <span className="flex items-center gap-[5px]">
+          <span className="flex items-center gap-1.5">
             <ServiceLogo
               name={view.provider.server}
               title={view.provider.title}

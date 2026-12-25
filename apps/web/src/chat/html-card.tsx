@@ -110,7 +110,7 @@ export function HtmlCardView({
   }, []);
 
   return (
-    <section className="mt-[5px] grid w-full gap-[5px]">
+    <section className="mt-1 grid w-full gap-1.5">
       {card.title === undefined ? null : (
         <p className="font-semibold">{card.title}</p>
       )}

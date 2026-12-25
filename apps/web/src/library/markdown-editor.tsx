@@ -109,7 +109,7 @@ export function MarkdownEditor({
           placeholder={placeholder}
           onChange={(event) => onChange(event.target.value)}
           className={cn(
-            "textarea min-h-64 w-full resize-none p-[13px] font-mono text-sm",
+            "textarea min-h-64 w-full resize-none p-3 font-mono text-sm",
             mode === "preview" && "hidden",
           )}
         />

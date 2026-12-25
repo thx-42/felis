@@ -37,7 +37,7 @@ export function NewNoteDialog({
       onSubmit={() => onCreate(path)}
       onClose={onClose}
     >
-      <label className="label flex flex-col gap-[5px]">
+      <label className="label flex flex-col gap-1">
         {t("notes.newName")}
         <input
           className="input"
@@ -47,7 +47,7 @@ export function NewNoteDialog({
           onChange={(event) => setName(event.target.value)}
         />
       </label>
-      <label className="label flex flex-col gap-[5px]">
+      <label className="label flex flex-col gap-1">
         {t("notes.newFolder")}
         <input
           className="input"

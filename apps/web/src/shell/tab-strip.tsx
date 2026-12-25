@@ -56,12 +56,12 @@ function TabItem({
           onAuxClick={(event) => {
             if (event.button === 1 && closable) close(tab.id);
           }}
-          className="flex min-w-0 flex-1 items-center gap-2 self-stretch pl-[13px] text-left focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent"
+          className="flex min-w-0 flex-1 items-center gap-2 self-stretch pl-3 text-left focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent"
         >
           {face.graphic}
           <span className="min-w-0 flex-1 truncate font-medium">
             {tab.name !== undefined || face.context === undefined ? null : (
-              <small className="mr-[5px] text-xs font-normal text-ink-3">
+              <small className="mr-1 text-xs font-normal text-ink-3">
                 {face.context} ›
               </small>
             )}
@@ -120,7 +120,7 @@ function TabNameInput({
           onDone(event.currentTarget.value);
         if (event.key === "Escape") onDone();
       }}
-      className="input mx-[5px] h-7 min-w-0 flex-1 px-2"
+      className="input mx-1 h-7 min-w-0 flex-1 px-2"
     />
   );
 }
@@ -177,14 +177,14 @@ export function TabStrip({ onSearch }: { onSearch: () => void }) {
   };
   return (
     <div // The empty part of the strip moves the Mac app's window; what is on it stays clickable.
-      className="hidden h-11 flex-none items-center gap-[5px] border-b border-line bg-panel px-2 [-webkit-app-region:drag] md:flex [&_button]:[-webkit-app-region:no-drag] [&_input]:[-webkit-app-region:no-drag]"
+      className="hidden h-11 flex-none items-center gap-1.5 border-b border-line bg-panel px-2 [-webkit-app-region:drag] md:flex [&_button]:[-webkit-app-region:no-drag] [&_input]:[-webkit-app-region:no-drag]"
     >
       {known ? <FoldButton /> : null}
       <div
         role="tablist"
         aria-label={t("tabStrip.label")}
         onKeyDown={onKeyDown}
-        className="flex min-w-0 items-center gap-[5px] overflow-x-auto"
+        className="flex min-w-0 items-center gap-1 overflow-x-auto"
       >
         {state.tabs.map((tab) => (
           <TabItem

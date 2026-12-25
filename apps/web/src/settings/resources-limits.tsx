@@ -56,13 +56,13 @@ function LimitsForm({
   const invalid = Object.values(parsed).includes(undefined);
   return (
     <form
-      className="m-pan flex flex-col gap-[13px]"
+      className="m-pan flex flex-col gap-3"
       onSubmit={(event) => {
         event.preventDefault();
         submit();
       }}
     >
-      <div className="grid gap-[13px] sm:grid-cols-3">
+      <div className="grid gap-3 sm:grid-cols-3">
         <LimitField
           label={t("resources.limits.cpusField")}
           value={cpus}

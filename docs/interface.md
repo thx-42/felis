@@ -73,16 +73,10 @@ et reconnaît felis sans voir le logo.
 
 ## 4. Espacement et taille
 
-- **Les espaces suivent la suite de Fibonacci** (D-424) : 2, 3, 5, 8, 13, 21, 34, 55, 89. Marges,
-  retraits et écarts n'ont aucune autre valeur ; `--s-1` à `--s-6` valent 5, 8, 13, 21, 34, 55.
-  `spacing.test.ts` le vérifie.
-- **La répartition aussi** : colonne principale de 288 px (233 + 55, à 233 les noms des outils se
-  touchent), autres colonnes latérales de 233 ou 377 px, vignettes d'au moins 144, 233 ou
-  377 px, deux colonnes inégales dans un rapport de deux termes voisins (2:1, 3:2, 8:5), sinon 1:1.
-- Restent hors suite : les tailles d'objets (bouton, avatar, icône, zone touchable), la marge négative
-  qui centre un objet sur la moitié de sa taille et les dégagements de 100 px et plus.
-- **Deux blocs ne se touchent jamais.** Au moins 8 px entre deux éléments d'un groupe, 13 px entre
-  deux contrôles différents (un champ et une liste), 21 px entre deux sections.
+- Tout est un multiple de 4 px, pris dans `--s-*`. Seule exception, sur ordinateur : le partage
+  d'Aujourd'hui et de Fichiers en 8 pour 5 (13, 34 et 55 px, D-424).
+- **Deux blocs ne se touchent jamais.** Au moins 8 px entre deux éléments d'un groupe, 12 px entre
+  deux contrôles différents (un champ et une liste), 24 px entre deux sections.
 - Les éléments d'une même colonne ont **les mêmes bords** à gauche et à droite.
 - Une zone qui se touche fait au moins 44 px sur téléphone, 32 px à la souris.
 - Texte courant 16 px au téléphone et 14 px au moins ailleurs ; 12 px seulement pour une mention.

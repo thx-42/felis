@@ -26,7 +26,7 @@ type Decide = (decision: ToolDecision["decision"]) => Promise<void>;
 function RoleWaiting({ role }: { role: Role }) {
   const { t } = useTranslation("chat");
   return (
-    <div className="grid gap-[5px] mt-2 text-sm text-ink-2">
+    <div className="grid gap-1 mt-2 text-sm text-ink-2">
       <p>{t("approval.roleAsked")}</p>
       {role.mode === "all" ? (
         <p>
@@ -194,7 +194,7 @@ export function Approval({
       </div>
 
       {call.guard === undefined ? null : (
-        <div className="grid gap-[5px] rounded-lg bg-warn/10 p-[13px] text-sm text-warn">
+        <div className="grid gap-1 rounded-lg bg-warn/10 p-3 text-sm text-warn">
           <p className="font-semibold">{t("approval.guardDoubts")}</p>
           <p className="max-h-32 overflow-auto whitespace-pre-wrap wrap-anywhere text-ink-2">
             {call.guard}
@@ -216,7 +216,7 @@ export function Approval({
         )}
       </div>
       {call.confirmation === undefined ? null : (
-        <div className="grid gap-[5px] text-sm">
+        <div className="grid gap-1 text-sm">
           <p>{t("approval.serverAsks")}</p>
           <p className="text-ink-3 max-h-32 overflow-auto whitespace-pre-wrap">
             {call.confirmation}

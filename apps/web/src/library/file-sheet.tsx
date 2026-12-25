@@ -65,7 +65,7 @@ function Summary({ workspaceId, doc, query }: SheetProps) {
             <Highlight text={doc.summary} query={query} />
           </p>
         ) : null}
-        <p className="mt-[13px] text-sm! first:mt-0">
+        <p className="mt-3 text-sm! first:mt-0">
           {doc.addedBy
             ? t("library.files.sheet.added", { name: doc.addedBy, date })
             : date}

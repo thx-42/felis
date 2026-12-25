@@ -94,7 +94,7 @@ function RenameForm({
   };
   return (
     <form className="flex flex-col gap-2" onSubmit={submit}>
-      <label className="label flex flex-col gap-[5px]">
+      <label className="label flex flex-col gap-1">
         {t("notes.renamePath")}
         <input
           className="input text-sm"

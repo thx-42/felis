@@ -70,7 +70,7 @@ export function UsageHero({
   const format = metric === "cost" ? moneyText : tokensText;
   return (
     <div className="m-pan">
-      <div className="m-flx mb-[13px] flex-wrap">
+      <div className="m-flx mb-3 flex-wrap">
         <span className="m-gr">
           <h3>{t(`usage.periods.${report.range}`)}</h3>
           <p>

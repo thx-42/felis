@@ -50,7 +50,7 @@ export function ElementComment({
         className="m-fld"
       />
       {grouped ? (
-        <fieldset className="m-0 min-w-0 border-0 p-0 grid gap-[5px] text-xs">
+        <fieldset className="m-0 min-w-0 border-0 p-0 grid gap-1 text-xs">
           <legend className="sr-only">{t("editor.scope")}</legend>
           {(["all", "one"] as const).map((each) => (
             <label key={each} className="flex items-center gap-2">

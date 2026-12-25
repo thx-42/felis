@@ -5,7 +5,7 @@
     text-decoration: none;
   }
   .m-pro .m-ftb.m-mkfr {
-    padding: 8px 13px 13px;
+    padding: 8px 16px 12px;
   }
   .m-gridf .m-pv .m-dith {
     position: absolute;
@@ -17,7 +17,7 @@
   }
   .m-gridf .m-tt .m-pc2 {
     display: inline-block;
-    margin-top: 5px;
+    margin-top: 6px;
   }
   .m-gridf .m-mktile-soon {
     position: relative;
@@ -34,7 +34,7 @@
   }
   .m-mk-card {
     display: grid;
-    gap: 8px;
+    gap: 10px;
   }
   .m-mk-card .m-box {
     margin-bottom: 0;
@@ -87,9 +87,9 @@
   }
   .m-mk-ver {
     display: grid;
-    gap: 5px;
-    margin: 0 13px 8px;
-    padding: 13px 13px;
+    gap: 4px;
+    margin: 0 16px 10px;
+    padding: 12px 14px;
     border: 1px solid var(--line-2);
     border-radius: 12px;
     background: var(--panel);
@@ -109,7 +109,7 @@
     margin-left: auto;
   }
   .m-mk-problems {
-    margin: 8px auto 8px;
+    margin: 8px auto 10px;
   }
   .m-mk-problems summary {
     cursor: pointer;
@@ -118,8 +118,8 @@
   }
   .m-mk-problems ul {
     display: grid;
-    gap: 5px;
-    margin: 5px 0 0;
+    gap: 4px;
+    margin: 6px 0 0;
     padding: 0;
     list-style: none;
     font: 12px var(--font-code);
@@ -144,7 +144,7 @@
     justify-content: space-between;
     gap: 8px;
     width: 100%;
-    padding: 0 2px 8px;
+    padding: 0 2px 10px;
     font-size: 18px;
     font-weight: 500;
     color: var(--ink-2);
@@ -180,7 +180,7 @@
   }
   .m-bdn .m-bdcomment {
     min-height: 22px;
-    padding: 0 5px;
+    padding: 0 6px;
     border-radius: 6px;
     border: 1px solid var(--line);
     background: var(--card);
@@ -206,7 +206,7 @@
     max-height: calc(100% - 28px) !important;
     display: flex;
     flex-direction: column;
-    gap: 8px;
+    gap: 10px;
     overflow: hidden;
   }
   .m-mkpanel > .m-sgm {
@@ -216,7 +216,7 @@
     display: flex;
     flex-direction: column;
     flex: 1;
-    gap: 8px;
+    gap: 10px;
     min-height: 0;
     overflow-y: auto;
     scrollbar-width: none;
@@ -225,7 +225,7 @@
     position: static !important;
     width: auto !important;
     max-height: none !important;
-    margin: 0 13px 13px;
+    margin: 0 16px 12px;
     padding: 0;
     border: 0;
     border-radius: 0;
@@ -236,7 +236,7 @@
   .m-dph .m-dpb.m-mkflow {
     width: min(340px, calc(100% - 32px));
     height: 360px;
-    margin: 0 auto 13px;
+    margin: 0 auto 14px;
     position: relative;
   }
   .m-dph .m-dpb.m-mkflow .m-dcv {
@@ -246,7 +246,7 @@
     overflow: hidden;
   }
   .m-dph-actions {
-    padding: 0 13px 21px;
+    padding: 0 16px 18px;
   }
   .m-dph-actions > * {
     min-width: 0;
@@ -267,7 +267,7 @@
     width: min(86vw, 340px);
     max-width: none;
     border-radius: 14px;
-    padding: 13px;
+    padding: 12px;
     gap: 8px;
   }
   .m-bultip {
@@ -297,9 +297,9 @@
     position: absolute;
     bottom: 100%;
     left: 0;
-    margin-bottom: 5px;
+    margin-bottom: 4px;
     white-space: nowrap;
-    padding: 2px 5px;
+    padding: 2px 6px;
     border-radius: 5px;
     background: var(--accent-strong);
     color: var(--accent-ink);
@@ -308,7 +308,7 @@
   }
   .m-askidea {
     min-height: 30px !important;
-    padding: 0 8px !important;
+    padding: 0 10px !important;
     border-radius: 8px !important;
     border: 1px solid var(--line-2) !important;
     font-size: 13px !important;
@@ -319,7 +319,7 @@
     gap: 8px;
   }
   .m-mkform .m-flx {
-    gap: 5px;
+    gap: 6px;
   }
   .m-mkform input.m-fld {
     height: 40px;
@@ -337,7 +337,7 @@
   .m-inp {
     width: 100%;
     height: 36px;
-    padding: 0 8px;
+    padding: 0 10px;
     border: 1px solid var(--line-2);
     border-radius: 9px;
     background: var(--bg);
@@ -369,7 +369,7 @@
   }
   .m-mkfield {
     display: grid;
-    gap: 5px;
+    gap: 6px;
   }
   .m-mkfield > .m-mkrow {
     min-height: 28px;
@@ -377,7 +377,7 @@
   .m-mkswatch {
     display: flex;
     flex-wrap: wrap;
-    gap: 5px;
+    gap: 4px;
   }
   .m-mkswatch button {
     width: 20px;
@@ -423,13 +423,13 @@
   .m-mkprop > .m-row,
   .m-mkprop > .m-flx {
     min-height: 38px;
-    padding: 5px 0;
+    padding: 6px 0;
   }
   .m-mkprop .m-tx {
     font-size: 13px;
   }
   .m-mkprop > p {
-    margin: 0 0 8px;
+    margin: 0 0 10px;
   }
   .m-lys {
     display: grid;
@@ -443,7 +443,7 @@
   }
   .m-lys .m-ly > button.m-lyname {
     min-height: 36px;
-    padding-left: 5px;
+    padding-left: 6px;
     color: var(--ink);
     font-size: 14px;
   }
@@ -534,13 +534,13 @@
     display: grid;
     gap: 8px;
     margin-top: auto;
-    padding: 13px 0 0;
+    padding: 12px 0 0;
     border-top: 1px solid var(--line);
   }
   .m-comment textarea {
     height: auto;
     min-height: 64px;
-    padding: 8px 8px;
+    padding: 9px 10px;
     resize: none;
     font: inherit;
   }
@@ -605,8 +605,8 @@
   .m-dfc .m-dftl {
     display: flex;
     align-items: center;
-    gap: 5px;
-    padding: 0 5px;
+    gap: 4px;
+    padding: 0 4px;
   }
   .m-dfc .m-dftl .m-ig {
     min-width: 34px;
@@ -626,7 +626,7 @@
   .m-sharelink {
     display: grid;
     gap: 8px;
-    margin-top: 8px;
+    margin-top: 10px;
   }
   .m-sharelink input.m-fld {
     height: 42px;
@@ -657,7 +657,7 @@
       align-items: center;
       gap: 8px;
       flex: none;
-      padding: 5px 8px;
+      padding: 4px 10px;
       border-bottom: 1px solid var(--line);
     }
   }
@@ -696,7 +696,7 @@
     gap: 8px;
     flex: none;
     min-height: 56px;
-    padding: 0 13px;
+    padding: 0 12px;
     border-bottom: 1px solid var(--line);
     overflow: hidden;
   }
@@ -757,7 +757,7 @@
   }
   .m-lys .m-ly > .m-inp {
     flex: 1;
-    margin: 5px 0;
+    margin: 4px 0;
   }
   .m-bdn .m-bdname {
     flex: 1;
@@ -799,26 +799,26 @@
   .m-mksay {
     width: 100%;
     max-width: 720px;
-    margin: 8px auto 0;
+    margin: 10px auto 0;
     color: var(--ink-3);
     text-align: left;
   }
   .m-mkpages {
     flex: none;
-    padding: 0 13px;
+    padding: 0 16px;
   }
 }
 
 @layer components {
   .m-mkvers {
-    margin-top: 13px;
+    margin-top: 14px;
   }
   .m-vhist {
     display: grid;
-    gap: 13px;
+    gap: 14px;
   }
   .m-vhist-group h3 {
-    margin-bottom: 5px;
+    margin-bottom: 6px;
   }
   .m-model {
     position: relative;
@@ -984,15 +984,15 @@
   }
   .m-mkmood {
     display: grid;
-    gap: 5px;
-    padding-bottom: 5px;
+    gap: 6px;
+    padding-bottom: 6px;
   }
   .m-mkmood > .m-lb {
     margin: 0;
   }
   .m-moodpad {
     display: grid;
-    gap: 5px;
+    gap: 4px;
   }
   .m-padb {
     position: relative;
@@ -1000,7 +1000,7 @@
     height: 160px;
     display: grid;
     grid-template-columns: repeat(12, 1fr);
-    gap: 5px;
+    gap: 4px;
     padding: 8px;
     border-radius: 16px;
     border: 1px solid var(--line-2);
@@ -1033,12 +1033,12 @@
     justify-content: space-between;
     font-size: 13px;
     color: var(--ink-2);
-    padding-top: 5px;
+    padding-top: 4px;
   }
   .m-mknst {
     display: inline-flex;
     align-items: center;
-    gap: 5px;
+    gap: 4px;
   }
   .m-mknst button {
     display: grid;
@@ -1069,7 +1069,7 @@
   }
   .m-data {
     display: grid;
-    gap: 8px;
+    gap: 10px;
   }
   .m-datahead b {
     color: var(--ink-2);
@@ -1089,7 +1089,7 @@
     font-size: 13px;
   }
   .m-dtb th {
-    padding: 8px 13px;
+    padding: 8px 12px;
     border-bottom: 1px solid var(--line);
     color: var(--ink-2);
     font-size: 12px;
@@ -1097,7 +1097,7 @@
     white-space: nowrap;
   }
   .m-dtb td {
-    padding: 8px 13px;
+    padding: 9px 12px;
     border-bottom: 1px solid var(--line);
     vertical-align: top;
   }

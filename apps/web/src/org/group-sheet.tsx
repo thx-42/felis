@@ -157,10 +157,7 @@ export function GroupSheet(props: Props) {
         }
         onClose={onClose}
       >
-        <div
-          className="grid gap-[13px]"
-          style={skin({ h: groupHue[group.color] })}
-        >
+        <div className="grid gap-4" style={skin({ h: groupHue[group.color] })}>
           <div>
             <GroupCrew {...props} change={change} />
           </div>

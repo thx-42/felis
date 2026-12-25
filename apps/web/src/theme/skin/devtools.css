@@ -23,7 +23,7 @@
   .m-d .m-dth {
     display: flex;
     align-items: center;
-    gap: 8px;
+    gap: 10px;
   }
   .m-dth small {
     font-weight: 400;
@@ -33,24 +33,24 @@
     height: 100%;
   }
   .m-dls-search {
-    padding: 8px 13px 0;
+    padding: 10px 14px 0;
   }
   .m-p .m-dls-search {
-    padding: 5px 13px 0;
+    padding: 4px 16px 0;
   }
   .m-dvt-msg {
     display: grid;
     flex: 1;
     min-height: 0;
     place-items: center;
-    padding: 21px;
+    padding: 24px;
     color: var(--ink-3);
     font-size: 14px;
   }
   .m-dvt-note {
     flex: none;
     margin: 0;
-    padding: 8px 13px;
+    padding: 8px 16px;
     border-bottom: 1px solid var(--line);
     color: var(--ink-3);
     font-size: 13px;
@@ -61,7 +61,7 @@
   .m-dtabs {
     align-items: center;
     gap: 8px;
-    margin-bottom: 8px;
+    margin-bottom: 10px;
   }
   .m-dtabs .m-sgm {
     flex: none;
@@ -91,12 +91,12 @@
     font-size: 13px;
   }
   .m-exp-note {
-    margin-bottom: 13px;
+    margin-bottom: 12px;
     color: var(--ink-2);
   }
   .m-exp-preview {
     max-height: 180px;
-    margin-bottom: 13px;
+    margin-bottom: 12px;
     overflow: auto;
     border-radius: 12px;
   }
@@ -112,7 +112,7 @@
   .m-live-err {
     flex: none;
     margin: 0;
-    padding: 8px 13px;
+    padding: 8px 16px;
     border-bottom: 1px solid var(--line);
     color: var(--warn);
     font-size: 13px;
@@ -122,7 +122,7 @@
     margin: 0;
   }
   .m-live-last {
-    margin-top: 13px;
+    margin-top: 12px;
     color: var(--ink-2);
     font-size: 12.5px;
   }
@@ -168,8 +168,8 @@
   .m-live-more {
     display: flex;
     flex-wrap: wrap;
-    gap: 13px;
-    margin-top: 8px;
+    gap: 16px;
+    margin-top: 10px;
     color: var(--ink-3);
     font-size: 12px;
   }
@@ -181,8 +181,8 @@
   .m-live-comp {
     display: flex;
     flex-direction: column;
-    gap: 5px;
-    margin-top: 8px;
+    gap: 6px;
+    margin-top: 10px;
   }
   .m-live-usage {
     color: var(--ink-3);
@@ -191,14 +191,14 @@
   .m-live-tags {
     display: flex;
     flex-wrap: wrap;
-    gap: 5px 8px;
+    gap: 4px 10px;
     color: var(--ink-2);
     font-size: 12px;
   }
   .m-live-tag {
     display: inline-flex;
     align-items: center;
-    gap: 5px;
+    gap: 4px;
   }
   .m-live-tag i {
     width: 8px;
@@ -214,7 +214,7 @@
   .m-live-link {
     align-self: flex-start;
     min-height: 32px;
-    margin-top: 8px;
+    margin-top: 10px;
     color: var(--accent);
     font-size: 13px;
     font-weight: 500;
@@ -234,15 +234,15 @@
   }
   a.m-sts-back {
     color: var(--accent);
-    margin-top: 5px;
+    margin-top: 6px;
     text-decoration: none;
   }
   .m-sts-meta {
     display: flex;
     flex-wrap: wrap;
     align-items: center;
-    gap: 8px 8px;
-    margin-bottom: 13px;
+    gap: 8px 10px;
+    margin-bottom: 12px;
   }
   .m-sts-meta .m-hint2 {
     text-align: left;
@@ -257,14 +257,14 @@
     -webkit-line-clamp: unset;
   }
   .m-sts-foot {
-    margin-top: 13px;
+    margin-top: 16px;
     text-align: left;
   }
   .m-rpl {
     display: flex;
     flex-direction: column;
     gap: 8px;
-    margin-top: 13px;
+    margin-top: 16px;
   }
   .m-rpl p {
     margin: 0;
@@ -272,16 +272,16 @@
   }
   .m-rpl .m-bt.m-go {
     width: 100%;
-    margin-top: 5px;
+    margin-top: 6px;
   }
   .m-rpr {
     display: grid;
     grid-template-columns: 1fr 1fr;
     gap: 8px;
-    margin-top: 5px;
+    margin-top: 4px;
   }
   .m-rpr > div {
-    padding: 8px 13px;
+    padding: 10px 12px;
     border-radius: var(--r);
     background: var(--hover);
   }
@@ -303,7 +303,7 @@
   .m-sts-refresh {
     display: inline-flex;
     align-items: center;
-    gap: 5px;
+    gap: 6px;
   }
   .m-p .m-sts-refresh-text {
     display: none;

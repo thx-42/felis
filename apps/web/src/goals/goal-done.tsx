@@ -40,7 +40,7 @@ export function GoalResult({ report }: { report: string }) {
   const { t } = useTranslation("goals");
   const links = deliverablesOf(report);
   return (
-    <section aria-label={t("report")} className="mb-[21px] grid gap-[13px]">
+    <section aria-label={t("report")} className="mb-6 grid gap-4">
       <Markdown text={reportBody(report, links)} />
       {links.length === 0 ? null : (
         <div className="m-chs">

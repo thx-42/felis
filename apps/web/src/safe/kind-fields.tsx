@@ -28,7 +28,7 @@ export function Text(props: {
   mono?: boolean;
 }) {
   return (
-    <label htmlFor={props.id} className="label flex flex-col gap-[5px]">
+    <label htmlFor={props.id} className="label flex flex-col gap-1.5">
       {props.label}
       <Input
         id={props.id}
@@ -95,7 +95,7 @@ function SecretFields({
   const { t } = useTranslation("safe");
   return (
     <>
-      <div className="label flex flex-col gap-[5px]">
+      <div className="label flex flex-col gap-1.5">
         {t("fields.genre")}
         <Select
           label={t("fields.genre")}
@@ -112,7 +112,7 @@ function SecretFields({
           }
         />
       </div>
-      <label htmlFor="safe-value" className="label flex flex-col gap-[5px]">
+      <label htmlFor="safe-value" className="label flex flex-col gap-1.5">
         {t("fields.value")}
         <textarea
           id="safe-value"

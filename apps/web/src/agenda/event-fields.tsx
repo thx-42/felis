@@ -32,7 +32,7 @@ type Props = {
 function When({ draft, onChange }: Pick<Props, "draft" | "onChange">) {
   const { t } = useTranslation("rooms");
   return (
-    <div className="grid gap-[13px] sm:grid-cols-2">
+    <div className="grid gap-3 sm:grid-cols-2">
       <Field label={t("agenda.event.start")}>
         <input
           type="datetime-local"
@@ -60,7 +60,7 @@ function Who({ draft, members, onChange }: Props) {
     (member) => member.kind === "agent" && !member.theirs,
   );
   return (
-    <div className="grid gap-[13px] sm:grid-cols-2">
+    <div className="grid gap-3 sm:grid-cols-2">
       <Field label={t("agenda.event.repeat")}>
         <Select
           label={t("agenda.event.repeat")}

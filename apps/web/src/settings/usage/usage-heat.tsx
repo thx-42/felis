@@ -22,7 +22,7 @@ export function UsageHeat({ report }: { report: UsageReport }) {
   return (
     <div className="m-pan">
       <h3>{t("usage.heat")}</h3>
-      <p className="mb-[13px]">{t("usage.heatHint")}</p>
+      <p className="mb-3">{t("usage.heatHint")}</p>
       <div className="grid grid-cols-[34px_repeat(24,minmax(0,1fr))] items-center gap-[3px]">
         {report.heat.map((hours, day) => (
           <div key={dayName(day)} className="contents">

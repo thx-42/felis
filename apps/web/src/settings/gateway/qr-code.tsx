@@ -17,7 +17,7 @@ export function QrCode({
       src={source}
       alt={label}
       className={cn(
-        "size-[168px] flex-none rounded-xl bg-white p-[8px]",
+        "size-[168px] flex-none rounded-xl bg-white p-2.5",
         className,
       )}
     />

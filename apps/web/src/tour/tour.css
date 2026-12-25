@@ -31,10 +31,10 @@
   border: 1px solid var(--line-2);
   border-radius: var(--r-lg);
   box-shadow: var(--shadow-pop);
-  padding: 13px 13px 13px;
+  padding: 16px 16px 14px;
   display: flex;
   flex-direction: column;
-  gap: 13px;
+  gap: 12px;
   outline: none;
 }
 

@@ -12,7 +12,7 @@ export function InvalidLink({ purpose }: { purpose: "setup" | "recovery" }) {
         isSetup ? t("invalidLink.setupTitle") : t("invalidLink.recoveryTitle")
       }
     >
-      <div role="alert" className="flex flex-col gap-[13px] text-sm">
+      <div role="alert" className="flex flex-col gap-3 text-sm">
         <p>
           {isSetup ? t("invalidLink.setupText") : t("invalidLink.recoveryText")}
         </p>

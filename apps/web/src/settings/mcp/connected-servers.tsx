@@ -18,7 +18,7 @@ export function ConnectedServers({ workspaceId }: { workspaceId: string }) {
         title={t("servers.title")}
         meta={list === undefined ? undefined : list.length}
       />
-      <div className="mb-[13px] flex flex-col gap-[5px]">
+      <div className="mb-3 flex flex-col gap-1">
         {error ? (
           <p role="alert" className="m-err">
             {errorText(error)}

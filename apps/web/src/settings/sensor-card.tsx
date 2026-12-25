@@ -80,7 +80,7 @@ function SensorActions({
 }) {
   const { t } = useTranslation("settings");
   return (
-    <div className="m-flx mt-[13px] justify-end">
+    <div className="m-flx mt-3 justify-end">
       {sensor.kind === "webhook" ? null : (
         <Button
           size="sm"

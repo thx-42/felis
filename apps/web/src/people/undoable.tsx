@@ -77,7 +77,7 @@ export function YesNo({
       </span>
     );
   return (
-    <span className="flex flex-none gap-[5px]">
+    <span className="flex flex-none gap-1.5">
       {[true, false].map((yes) => (
         <button
           key={String(yes)}

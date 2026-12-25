@@ -80,7 +80,7 @@ function PopoverHeader({
         <span className="eyebrow">{t(`families.${family}`)}</span>
         <strong className="truncate text-sm">{title}</strong>
       </span>
-      <span className="flex shrink-0 items-center gap-[5px]">
+      <span className="flex shrink-0 items-center gap-1">
         <Button variant="ghost" size="sm" onClick={onDelete}>
           {t("forms.delete")}
         </Button>
@@ -174,7 +174,7 @@ export function SelectedNodePopover(
       role="dialog"
       aria-label={title}
       style={{ left, top }}
-      className="pop absolute z-20 grid max-h-[70vh] w-[312px] grid-cols-[minmax(0,1fr)] gap-2 overflow-x-hidden overflow-y-auto p-[13px] text-ink"
+      className="pop absolute z-20 grid max-h-[70vh] w-[312px] grid-cols-[minmax(0,1fr)] gap-2 overflow-x-hidden overflow-y-auto p-3 text-ink"
     >
       <span
         aria-hidden="true"

@@ -38,7 +38,7 @@ function Actions({
 }) {
   const { t } = useTranslation("mcp");
   return (
-    <div className="flex flex-wrap items-center gap-[13px]">
+    <div className="flex flex-wrap items-center gap-3">
       {remote && !oauth ? (
         <Button variant="secondary" disabled={testing} onClick={onTest}>
           {t("custom.test")}
@@ -126,7 +126,7 @@ function FormBody({
 }: FormBodyProps) {
   return (
     <form
-      className="flex flex-col gap-[13px]"
+      className="flex flex-col gap-4"
       onSubmit={(event) => {
         event.preventDefault();
         onSubmit();

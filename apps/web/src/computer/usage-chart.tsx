@@ -69,7 +69,7 @@ export function UsageChart({
             `${name(bar.from, index)} ${spentText(totals[index] ?? 0)}`,
         )
         .join(", ")}
-      className="mt-[13px] grid min-h-[170px] flex-1 auto-cols-fr grid-flow-col items-end gap-[8px]"
+      className="mt-3.5 grid min-h-[170px] flex-1 auto-cols-fr grid-flow-col items-end gap-2.5"
     >
       {bars.map((bar, index) => (
         <div
@@ -91,7 +91,7 @@ export function UsageChart({
               />
             ),
           )}
-          <span className="mt-[5px] truncate">{name(bar.from, index)}</span>
+          <span className="mt-1.5 truncate">{name(bar.from, index)}</span>
         </div>
       ))}
     </div>

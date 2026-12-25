@@ -71,7 +71,7 @@ function InstructionsPanel({ detail, form, update }: FieldsProps) {
         onChange={(event) => update({ body: event.target.value })}
         maxLength={20000}
         rows={18}
-        className="m-fld m-gta min-h-[60vh]! py-[13px]!"
+        className="m-fld m-gta min-h-[60vh]! py-3!"
       />
       <h3 className="m-sub">{t("instructions.help")}</h3>
       <Box>

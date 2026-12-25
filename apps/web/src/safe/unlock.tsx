@@ -43,7 +43,7 @@ function Password({ onPassed }: { onPassed: (password: string) => void }) {
     onPassed(password);
   }
   return (
-    <form onSubmit={submit} className="flex flex-col gap-[13px]">
+    <form onSubmit={submit} className="flex flex-col gap-4">
       <PasswordInput
         id="safe-password"
         label={t("unlock.password")}
@@ -73,7 +73,7 @@ function Code({ password, onBack }: { password: string; onBack: () => void }) {
     unlock.mutate({ code, backup, password });
   }
   return (
-    <form onSubmit={submit} className="flex flex-col gap-[13px]">
+    <form onSubmit={submit} className="flex flex-col gap-4">
       <p className="m-guard">
         {t(backup ? "unlock.backupHint" : "unlock.codeHint")}
       </p>
@@ -142,7 +142,7 @@ function TurnOnTwoFactor({ password }: { password: string }) {
   const done = () =>
     void queryClient.invalidateQueries({ queryKey: ["safe-state"] });
   return (
-    <div className="flex flex-col gap-[13px]">
+    <div className="flex flex-col gap-4">
       <p className="m-guard">{t("enroll.why")}</p>
       {enrollment ? (
         <Enroll enrollment={enrollment} onDone={done} />

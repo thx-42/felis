@@ -29,14 +29,14 @@ export function WizardSidebar({
 }) {
   const { t } = useTranslation("gateway");
   return (
-    <aside className="relative flex flex-col gap-[13px] border-line border-b bg-bg px-[21px] py-[21px] md:min-h-0 md:gap-[18px] md:overflow-hidden md:border-r md:border-b-0 md:px-[18px] md:py-[21px]">
+    <aside className="relative flex flex-col gap-4 border-line border-b bg-bg px-4.5 py-5 md:min-h-0 md:gap-[18px] md:overflow-hidden md:border-r md:border-b-0 md:px-[18px] md:py-6">
       <span
         aria-hidden="true"
         className="pointer-events-none absolute inset-0 overflow-hidden"
       >
         <span className="fade fade-corner size-80 opacity-15 [--fade:var(--accent)] [-webkit-mask-size:100%_100%] [mask-size:100%_100%]" />
       </span>
-      <div className="relative flex items-center gap-[13px]">
+      <div className="relative flex items-center gap-3">
         <NetworkBadge network={network} size={40} />
         <span className="flex flex-col">
           <span className="eyebrow">
@@ -61,7 +61,7 @@ export function WizardSidebar({
           ))}
         </ul>
       </div>
-      <div className="relative mt-auto flex flex-col gap-[13px]">
+      <div className="relative mt-auto flex flex-col gap-3.5">
         {reconnect ? (
           <div className="field">
             <span className="label">{t("wizard.connectionLabel")}</span>

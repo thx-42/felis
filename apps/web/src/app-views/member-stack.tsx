@@ -44,7 +44,7 @@ export function MemberStack({
         aria-label={t("members")}
         aria-expanded={open}
         onClick={() => setOpen((value) => !value)}
-        className="flex h-9 items-center rounded-[10px] px-[8px] hover:bg-hover focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent"
+        className="flex h-9 items-center rounded-[10px] px-2.5 hover:bg-hover focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent"
       >
         {shown.map((member, index) => (
           <span
@@ -55,7 +55,7 @@ export function MemberStack({
           </span>
         ))}
         {more > 0 ? (
-          <span className="num ml-[5px] text-xs font-medium text-ink-2">
+          <span className="num ml-1.5 text-xs font-medium text-ink-2">
             +{more}
           </span>
         ) : null}

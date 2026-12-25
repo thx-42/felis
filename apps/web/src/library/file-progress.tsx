@@ -122,7 +122,7 @@ function StopNotice({
   const { t } = useTranslation("rooms");
   const retry = useRetryDocument(scope, path);
   return (
-    <div className="mt-2 grid gap-[8px]">
+    <div className="mt-2 grid gap-2.5">
       <p role="alert" className="text-warn!">
         {problemText(stage, problem, t)}
       </p>

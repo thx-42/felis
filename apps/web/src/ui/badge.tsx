@@ -6,10 +6,10 @@ const badgeVariants = cva("inline-flex items-center", {
   variants: {
     variant: {
       neutral:
-        "rounded-xs border border-line bg-raised px-[5px] py-0.5 text-xs font-medium text-ink-2",
+        "rounded-xs border border-line bg-raised px-1.5 py-0.5 text-xs font-medium text-ink-2",
       agent: "tag-agent",
       human:
-        "rounded-xs bg-human-soft px-[5px] py-0.5 text-xs font-medium text-human",
+        "rounded-xs bg-human-soft px-1.5 py-0.5 text-xs font-medium text-human",
     },
     /** `tag` sits right beside a name, without weighing on it. */
     size: {

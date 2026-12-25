@@ -14,7 +14,7 @@ function Outcome() {
     <p
       role="status"
       className={cn(
-        "card p-[13px] text-sm",
+        "card p-3 text-sm",
         result === "connected" ? "text-ok" : "text-danger",
       )}
     >

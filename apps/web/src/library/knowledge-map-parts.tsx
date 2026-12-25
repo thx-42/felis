@@ -127,11 +127,11 @@ export function Legend() {
   const { t } = useTranslation("rooms");
   return (
     <div className="m-legend max-md:hidden">
-      <span className="flex items-center gap-[5px]">
+      <span className="flex items-center gap-1.5">
         <span className="w-[22px] border-t-[1.5px] border-line-2" />
         {t("library.links.sure")}
       </span>
-      <span className="flex items-center gap-[5px]">
+      <span className="flex items-center gap-1.5">
         <span className="w-[22px] border-t-[1.5px] border-dashed border-warn" />
         {t("library.links.toConfirm")}
       </span>
@@ -166,7 +166,7 @@ export function Zones({
         }}
       >
         <span className="fade fade-radial o-15 -left-32 -top-64 [--fade:var(--accent)]" />
-        <span className="relative flex items-center gap-2 px-[21px] pt-[13px] font-semibold">
+        <span className="relative flex items-center gap-2 px-5 pt-3.5 font-semibold">
           {circle.name}
           <Pill>{inside.length}</Pill>
         </span>

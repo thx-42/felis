@@ -159,7 +159,7 @@ function Body(props: Props) {
     <div className="m-gph2">
       <Top {...props} />
       <Segmented
-        className="mb-[13px]! flex!"
+        className="mb-4! flex!"
         label={t("goal")}
         value={shown}
         options={parts.map((id) => ({ id, label: labels[id] }))}
@@ -187,7 +187,7 @@ function More({
       <IconButton name="gear" label={t("more")} onClick={() => setOpen(true)} />
       {open ? (
         <Sheet title={rootPart(goal).title} onClose={() => setOpen(false)}>
-          <p className="mb-[13px] text-ink-2">{t("stopText")}</p>
+          <p className="mb-4 text-ink-2">{t("stopText")}</p>
           <EditGoal workspaceId={workspaceId} goal={goal} />
           <StopGoal action={action} className="m-bt w-full" />
         </Sheet>
@@ -265,7 +265,7 @@ export function GoalPage({
   const groups = useOrg(workspaceId).data?.groups;
   if (!goal) {
     return (
-      <p role={error ? "alert" : undefined} className="m-emp p-[34px]">
+      <p role={error ? "alert" : undefined} className="m-emp p-7">
         {error ? errorText(error) : t("loading")}
       </p>
     );

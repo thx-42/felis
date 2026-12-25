@@ -133,7 +133,7 @@ export function ComputerUsageSection({
         title={t("usage.title")}
         action={
           usage.entries.length === 0 ? undefined : (
-            <div className="flex flex-wrap items-center gap-[13px]">
+            <div className="flex flex-wrap items-center gap-3">
               <Segmented
                 label={t("usage.metric")}
                 options={metrics.map((id) => ({ id, label: t(`usage.${id}`) }))}

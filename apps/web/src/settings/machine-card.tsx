@@ -84,7 +84,7 @@ function MachineActions({
   const removable = machineRemoval(machine) !== "none";
   if (!installable && !removable) return null;
   return (
-    <div className="m-flx mt-[13px] justify-end">
+    <div className="m-flx mt-3 justify-end">
       {installable ? (
         <Button size="sm" onClick={onInstall}>
           {machine.description === null

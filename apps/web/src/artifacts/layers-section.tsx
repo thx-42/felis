@@ -110,7 +110,7 @@ export function LayersSection({
           type="button"
           aria-expanded={open}
           onClick={() => setOpen(!open)}
-          className="flex items-center gap-[5px]"
+          className="flex items-center gap-1"
           style={{ fontSize: 13, fontWeight: 600, color: "var(--ink-2)" }}
         >
           <Icon name="chevron" size={14} />

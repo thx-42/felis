@@ -35,7 +35,7 @@ export function PendingLogin({ login }: { login: ChatgptLogin }) {
   }
 
   return (
-    <div className="flex flex-col gap-[13px]">
+    <div className="flex flex-col gap-3">
       <p className="text-sm">
         <Trans
           t={t}
@@ -52,7 +52,7 @@ export function PendingLogin({ login }: { login: ChatgptLogin }) {
         />
       </p>
       <p className="text-sm">{t("pendingLogin.stepCode")}</p>
-      <div className="mono rounded-md border border-line-2 bg-raised p-[13px] text-center text-2xl tracking-widest whitespace-nowrap">
+      <div className="mono rounded-md border border-line-2 bg-raised p-3 text-center text-2xl tracking-widest whitespace-nowrap">
         {login.userCode}
       </div>
       <div className="flex flex-wrap gap-2">
@@ -80,7 +80,7 @@ export function PendingLogin({ login }: { login: ChatgptLogin }) {
         <BrandLogo brand="openai" />
         {t("pendingLogin.waiting")}
       </p>
-      <p className="card px-[13px] py-2 text-sm">{t("pendingLogin.privacy")}</p>
+      <p className="card px-3 py-2 text-sm">{t("pendingLogin.privacy")}</p>
     </div>
   );
 }
@@ -88,7 +88,7 @@ export function PendingLogin({ login }: { login: ChatgptLogin }) {
 function AnthropicWarning() {
   const { t } = useTranslation("settings");
   return (
-    <p className="card px-[13px] py-2 text-sm">
+    <p className="card px-3 py-2 text-sm">
       <span className="font-medium text-warn">
         {t("claudeSetup.warningTitle")}
       </span>
@@ -122,7 +122,7 @@ function ClaudeForm({ workspaceId, onConnected }: ClaudeProps) {
   }
 
   return (
-    <form onSubmit={submit} className="flex flex-col gap-[13px]">
+    <form onSubmit={submit} className="flex flex-col gap-3">
       <div className="field">
         <label htmlFor="claude-token" className="label">
           {t("claudeSetup.tokenLabel")}
@@ -161,10 +161,10 @@ function ClaudeForm({ workspaceId, onConnected }: ClaudeProps) {
 export function ClaudeSetup(props: ClaudeProps) {
   const { t } = useTranslation("settings");
   return (
-    <div className="flex flex-col gap-[13px]">
+    <div className="flex flex-col gap-3">
       <AnthropicWarning />
       <p className="text-sm">{t("claudeSetup.stepTerminal")}</p>
-      <pre className="overflow-x-auto mono rounded-sm bg-raised px-[13px] py-2 text-xs">
+      <pre className="overflow-x-auto mono rounded-sm bg-raised px-3 py-2 text-xs">
         claude setup-token
       </pre>
       <p className="text-sm">{t("claudeSetup.stepToken")}</p>

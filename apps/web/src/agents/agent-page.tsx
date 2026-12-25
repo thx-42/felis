@@ -52,7 +52,7 @@ function PageHeader({
           <p>{title}</p>
         </span>
       </div>
-      <div className="m-ust" style={{ marginTop: 13 }}>
+      <div className="m-ust" style={{ marginTop: 16 }}>
         <span>
           <b>{stats.tasksDoneThisMonth}</b>{" "}
           {t("page.stats.tasksDone", { count: stats.tasksDoneThisMonth })}

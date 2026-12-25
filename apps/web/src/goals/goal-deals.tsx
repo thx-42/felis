@@ -29,7 +29,7 @@ export function GoalDeals({
     return (
       <article key={deal.id} className={cn("m-gdl", settled && "m-agreed")}>
         <b className="[overflow-wrap:anywhere]">{deal.title}</b>
-        <div className="mt-0.5 mb-[8px] text-ink-2">
+        <div className="mt-0.5 mb-2.5 text-ink-2">
           <Markdown text={deal.body} />
         </div>
         <div className="m-flx">

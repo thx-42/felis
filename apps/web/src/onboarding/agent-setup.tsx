@@ -80,7 +80,7 @@ function ThinksWith({
     );
   }
   return (
-    <div className="grid gap-[13px] sm:grid-cols-2">
+    <div className="grid gap-3 sm:grid-cols-2">
       <ModelPicker
         workspaceId={workspaceId}
         provider={model.provider}

@@ -122,7 +122,7 @@ function AppTab({
       ) : null}
       {tab === "code" ? (
         <Suspense
-          fallback={<p className="m-hint2 p-[21px]">{t("panel.loading")}</p>}
+          fallback={<p className="m-hint2 p-6">{t("panel.loading")}</p>}
         >
           <CodeView
             view={view}
@@ -274,7 +274,7 @@ export function ArtifactContent({
   const [problems, onProblem] = usePageProblems(view?.contentUrl);
   if (view === undefined) {
     return (
-      <p className="m-hint2 p-[13px]">
+      <p className="m-hint2 p-4">
         {query.error ? t("panel.notFound") : t("panel.loading")}
       </p>
     );

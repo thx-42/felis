@@ -71,7 +71,7 @@ function Opened({
   return (
     <>
       {dossier.events.length === 0 ? (
-        <p className="mt-[13px]">{t("library.dossiers.noEvents")}</p>
+        <p className="mt-3">{t("library.dossiers.noEvents")}</p>
       ) : (
         <ol
           className="m-tl list-none p-0"
@@ -91,10 +91,7 @@ function Opened({
         <Balance key={balance.currency} balance={balance} />
       ))}
       {anomalies.map(({ kind, eventIds }) => (
-        <p
-          key={`${kind}:${eventIds.join(",")}`}
-          className="mt-[13px] text-warn!"
-        >
+        <p key={`${kind}:${eventIds.join(",")}`} className="mt-3 text-warn!">
           {isAnomalyKind(kind)
             ? t(`library.dossiers.anomalyKinds.${kind}`)
             : kind}

@@ -13,11 +13,24 @@
   .m-drop.m-near {
     outline-color: var(--accent);
   }
+  /* In a narrow window, the tabs and the filters go under what they would cover. */
+  .m-d .m-big:has(> .m-tabs) {
+    flex-wrap: wrap;
+  }
+  .m-d .m-big:has(> .m-tabs) > :first-child {
+    min-width: max-content !important;
+  }
+  @media (max-width: 1099px) {
+    .m-d .m-big > .m-tabs {
+      order: 1;
+    }
+  }
   .m-d .m-fbar {
     display: flex;
+    flex-wrap: wrap;
     align-items: center;
-    gap: 8px;
-    padding: 5px 0 8px;
+    gap: 10px;
+    padding: 4px 0 10px;
   }
   .m-d .m-fbar > .m-search {
     flex: 1;
@@ -27,19 +40,40 @@
   .m-d .m-fbar > .m-chips {
     padding: 0;
   }
+  /* What needs the person stands beside the files, and leaves the list whole. */
+  .m-flist {
+    display: flex;
+    flex-direction: column;
+    min-width: 0;
+  }
+  @media (min-width: 1100px) {
+    .m-d .m-fhome:has(> .m-fask) {
+      display: grid;
+      grid-template-columns: minmax(0, 8fr) minmax(0, 5fr);
+      gap: 55px;
+      align-items: start;
+      padding-top: 13px;
+    }
+    .m-d .m-fask {
+      grid-area: 1 / 2;
+    }
+    .m-d .m-flist {
+      grid-area: 1 / 1;
+    }
+  }
   .m-welcome {
     position: relative;
     display: flex;
     flex-direction: column;
     align-items: center;
     justify-content: center;
-    gap: 8px;
+    gap: 10px;
     min-height: min(560px, 68dvh);
-    margin-top: 5px;
+    margin-top: 6px;
     border: 1px solid var(--line);
     border-radius: 18px;
     background: var(--card);
-    padding: 34px 21px 34px;
+    padding: 40px 24px 32px;
     overflow: hidden;
     text-align: center;
   }
@@ -47,7 +81,7 @@
     position: relative;
   }
   .m-welcome > h2 {
-    margin-top: 13px;
+    margin-top: 14px;
     font-size: 24px;
     letter-spacing: -0.02em;
   }
@@ -64,7 +98,7 @@
     display: grid;
     grid-template-columns: repeat(3, 62px);
     justify-content: center;
-    padding-top: 55px;
+    padding-top: 58px;
   }
   .m-papers > :first-child {
     position: absolute;
@@ -117,7 +151,7 @@
     translate: 14px -4px;
   }
   .m-fasks {
-    margin-top: 21px;
+    margin-top: 26px;
   }
   .m-fasks > small {
     color: var(--ink-3);
@@ -128,7 +162,7 @@
     flex-wrap: wrap;
     justify-content: center;
     gap: 8px;
-    margin-top: 8px;
+    margin-top: 10px;
   }
   .m-fasks li {
     border-radius: 14px 14px 4px 14px;
@@ -140,7 +174,7 @@
   /* One file, in the height of the window: the page beside what it says. */
   .m-d .m-body:has(> .m-fsheet) {
     overflow: hidden;
-    padding: 0 34px 21px;
+    padding: 0 28px 20px;
   }
   .m-d .m-body > .m-fsheet {
     display: flex;
@@ -153,8 +187,8 @@
     display: flex;
     flex: none;
     align-items: center;
-    gap: 13px;
-    padding: 13px 0;
+    gap: 12px;
+    padding: 12px 0;
   }
   .m-d .m-fsheet > header > .m-backto {
     align-self: center;
@@ -163,7 +197,7 @@
   .m-ftitle {
     display: flex;
     align-items: center;
-    gap: 5px;
+    gap: 6px;
     min-width: 0;
     margin: 2px 0 8px;
   }
@@ -184,8 +218,8 @@
   .m-fmarks {
     display: flex;
     flex-wrap: wrap;
-    gap: 5px;
-    margin-bottom: 13px;
+    gap: 6px;
+    margin-bottom: 12px;
   }
   /* On one line: the marks that do not fit are left out. */
   .m-fsheet .m-fmarks {
@@ -198,7 +232,7 @@
   .m-factions {
     display: flex;
     gap: 8px;
-    margin-top: 13px;
+    margin-top: 12px;
   }
   .m-fsheet .m-factions {
     flex: none;
@@ -212,7 +246,7 @@
     flex: 1;
     grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
     grid-template-rows: minmax(0, 1fr);
-    gap: 21px;
+    gap: 18px;
     min-height: 0;
   }
   /* Enlarged, the page takes the place of what was read. */
@@ -235,7 +269,7 @@
   }
   .m-fside > .m-tabs {
     flex: none;
-    margin: 0 0 8px;
+    margin: 0 0 10px;
   }
   .m-fside > [role="tabpanel"] {
     flex: 1;

@@ -44,7 +44,7 @@ export function RetryIntake({ workspaceId }: { workspaceId: string }) {
     onSuccess: (view) => client.setQueryData(intakeKey(workspaceId), view),
   });
   return (
-    <div className="mb-[13px]">
+    <div className="mb-4">
       <Button
         size="sm"
         disabled={retry.isPending}
