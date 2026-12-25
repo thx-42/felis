@@ -1,8 +1,8 @@
 import type { DocumentSummary } from "@felis/shared";
 import * as Popover from "@radix-ui/react-popover";
-import { useState } from "react";
+import { type ReactNode, useState } from "react";
 import { useTranslation } from "react-i18next";
-import { cn } from "../lib/cn.ts";
+import { Icon } from "../kit/icon.tsx";
 import {
   type DateRange,
   dateRanges,
@@ -15,23 +15,6 @@ import {
 
 type FilterKey = keyof FileFilters;
 const keys: readonly FilterKey[] = ["person", "type", "date", "addedBy"];
-
-function Chevron({ open }: { open: boolean }) {
-  return (
-    <svg
-      width="12"
-      height="12"
-      viewBox="0 0 24 24"
-      fill="none"
-      stroke="currentColor"
-      strokeWidth="2"
-      strokeLinecap="round"
-      aria-hidden="true"
-    >
-      {open ? <path d="M6 6l12 12M18 6L6 18" /> : <path d="M6 9l6 6 6-6" />}
-    </svg>
-  );
-}
 
 function OptionList({
   options,
@@ -96,28 +79,24 @@ function FilterButton({
   const [open, setOpen] = useState(false);
   const active = value !== null;
   const label = options.find((one) => one.value === value)?.label ?? value;
-  const chip = cn(
-    "btn btn-sm flex-none",
-    active ? "border-transparent bg-accent-soft text-accent" : "btn-ghost",
-  );
   if (active) {
     return (
       <button
         type="button"
-        className={chip}
+        className="m-on"
         aria-label={`${name} : ${label}`}
         onClick={() => onChange(null)}
       >
         {label}
-        <Chevron open />
+        <Icon name="x" />
       </button>
     );
   }
   return (
     <Popover.Root open={open} onOpenChange={setOpen}>
-      <Popover.Trigger className={chip}>
+      <Popover.Trigger>
         {name}
-        <Chevron open={false} />
+        <Icon name="down" />
       </Popover.Trigger>
       <Popover.Portal>
         <Popover.Content
@@ -147,10 +126,13 @@ export function FileFilterBar({
   documents,
   filters,
   onFilters,
+  children,
 }: {
   documents: readonly DocumentSummary[];
   filters: FileFilters;
   onFilters: (next: FileFilters) => void;
+  /** At the end of the line: how the files are laid out. */
+  children?: ReactNode;
 }) {
   const { t } = useTranslation("rooms");
   const options = filterOptions(documents);
@@ -171,7 +153,7 @@ export function FileFilterBar({
     <div
       role="toolbar"
       aria-label={t("library.files.filters.label")}
-      className="flex items-center gap-1.5 overflow-x-auto pb-0.5"
+      className="m-chips"
     >
       {keys.map((key) => (
         <FilterButton
@@ -186,14 +168,11 @@ export function FileFilterBar({
         />
       ))}
       {hasFilters(filters) ? (
-        <button
-          type="button"
-          className="t3 flex-none px-2 text-sm hover:text-ink"
-          onClick={() => onFilters(noFilters)}
-        >
+        <button type="button" onClick={() => onFilters(noFilters)}>
           {t("library.files.filters.clear")}
         </button>
       ) : null}
+      {children}
     </div>
   );
 }

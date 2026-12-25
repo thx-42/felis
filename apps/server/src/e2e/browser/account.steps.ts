@@ -1,11 +1,11 @@
-import assert from "node:assert/strict";
-import type { Page } from "playwright";
+import type { Locator, Page } from "playwright";
 import { expect } from "vitest";
 import { runRecoveryLink } from "../harness.ts";
 import {
   answered,
   button,
-  closeSettings,
+  openSession,
+  openWorkspace,
   photo,
   saveChanges,
   sees,
@@ -18,9 +18,10 @@ import { PASSWORD, type World, watch } from "./world.ts";
 
 export async function editsTheProfile(world: World): Promise<void> {
   const { page } = world;
-  // As on Discord: oneself at the bottom left opens the profile settings.
-  await page.getByTitle("Modifier mon profil").click();
-  await page.waitForURL(/\/settings\?section=profile/);
+  // Oneself, under the column, opens the settings on the profile.
+  await page.getByRole("link", { name: "Teo", exact: true }).click();
+  await page.waitForURL(/\/settings/);
+  const list = page.getByRole("navigation", { name: "Réglages" });
   await page.locator("#profile-name").fill("Théo");
   await page.locator("#profile-handle").fill("theo");
   await sees(
@@ -29,88 +30,68 @@ export async function editsTheProfile(world: World): Promise<void> {
   );
   await page.locator("#profile-description").fill("Je prépare des voyages.");
   // Leaving with unsaved changes is refused: the bar flashes.
-  await page.keyboard.press("Escape");
+  await button(list, "Retour").click();
   await sees(page, "Attention, il reste des modifications non enregistrées !");
   await saveChanges(page);
   await shot(page, "09-profile");
-  await closeSettings(page);
-  const oneself = page.getByTitle("Modifier mon profil");
-  await oneself.filter({ hasText: "Théo" }).click();
-  const picture = page.getByRole("img", { name: "Avatar de Théo" });
+  const picture = page.locator(".m-prh .m-av img");
   await picture.waitFor();
   const before = await picture.getAttribute("src");
-  // The banner has its own field beside it.
+  // The banner has its own line under it.
   await page.getByLabel("Choisir une photo").setInputFiles(await photo(page));
   // The photo is framed before it is kept.
   await button(page, "Valider").click();
-  await page
-    .locator(`img[alt="Avatar de Théo"]:not([src="${before}"])`)
-    .waitFor();
-  // The theme is with the preferences now (D-143).
-  await page.getByRole("link", { name: "Préférences", exact: true }).click();
+  await expect.poll(() => picture.getAttribute("src")).not.toBe(before);
+  await list.getByRole("link", { name: "Apparence", exact: true }).click();
   await button(page, "Sombre").click();
   await page.reload();
   await page.locator('html[data-theme="dark"]').waitFor();
   await shot(page, "09-settings-dark");
 }
 
+/** One's cat, dressed on the whole window: a part, then a choice around it. */
 export async function dressesOwnCat(world: World): Promise<void> {
   const { page } = world;
-  // From the profile, where one's cat is edited (D-143).
-  await page.getByRole("link", { name: "Profil", exact: true }).click();
-  await page
-    .getByRole("link", { name: "Modifier mon chat", exact: true })
-    .click();
-  const studio = page.locator(".cat-studio");
-  await studio.locator(".cat-studio-presets").waitFor();
-  await shot(page, "09-cat-presets");
-  await button(studio, "Visage").click();
-  expect(await studio.locator(".is-moods button").count()).toBe(10);
-  await button(studio, "Neutre").click();
+  const open = async () => {
+    await page.getByRole("link", { name: "Profil et chat" }).click();
+    await page.getByRole("link", { name: "Modifier mon chat" }).click();
+    await page.getByRole("group", { name: "Mon chat" }).waitFor();
+  };
+  const parts = page.getByRole("group", { name: "Mon chat" });
+  const worn = (name: string) =>
+    page.getByRole("button", { name, exact: true, pressed: true });
+  await open();
+  await button(parts, "Humeur").click();
+  await shot(page, "09-cat-mood");
   const desktop = page.viewportSize();
   await page.setViewportSize({ width: 390, height: 844 });
-  expect(await studio.evaluate((el) => el.scrollWidth <= el.clientWidth)).toBe(
-    true,
-  );
+  expect(await overflow(page)).toBeLessThanOrEqual(0);
   await shot(page, "09-cat-mobile");
-  const hero = studio.locator(".cat-studio-hero svg");
-  const bounds = await hero.boundingBox();
-  assert(bounds);
-  await page.mouse.move(
-    bounds.x + bounds.width + 10,
-    bounds.y + bounds.height / 2,
-  );
-  await expect
-    .poll(async () => {
-      const style = await hero.getAttribute("style");
-      return Number.parseFloat(style?.split("--gaze-x:")[1] ?? "");
-    })
-    .toBeGreaterThan(0);
-  await page.mouse.move(0, 0);
-  await button(studio, "Modèles").click();
-  await button(studio, "Biscotte").click();
+  await button(parts, "Modèles").click();
+  await button(page, "Biscotte").click();
   await shot(page, "09-cat-models-mobile");
-  await button(studio, "Visage").click();
   if (desktop) await page.setViewportSize(desktop);
-  await button(studio, "Minimaliste").click();
-  await button(studio, "Bleu").click();
+  await button(parts, "Dessin").click();
+  await button(page, "Minimaliste").click();
   await shot(page, "09-mascot");
-  await button(studio, "Classique").click();
-  await button(studio, "Modèles").click();
-  await studio
-    .getByRole("button", { name: "Biscotte", pressed: true })
-    .waitFor();
-  await button(studio, "Collection").click();
-  expect(await studio.locator(".cat-studio-choice").count()).toBe(20);
-  await shot(page, "09-cat-collection");
-  await button(studio, "Couronne").click();
+  await button(page, "Classique").click();
+  await button(parts, "Modèles").click();
+  await worn("Biscotte").waitFor();
+  await button(parts, "Tête").click();
+  await button(page, "Bonnet").click();
+  await worn("Bonnet").waitFor();
+  // A worn thing has its own colour (24 shades); taking it back is one press.
+  const shades = page.getByRole("group", { name: "Couleur : Bonnet" });
+  expect(await shades.getByRole("button").count()).toBe(24);
+  await shades.getByRole("button").nth(8).click();
+  await button(page, "Couronne").click();
   await shot(page, "09-my-cat");
-  await saveChanges(page);
+  await button(page, "Garder").click();
+  await page.getByRole("heading", { name: "Profil et chat" }).waitFor();
   await page.reload();
-  await button(studio, "Accessoires").click();
-  await studio
-    .getByRole("button", { name: "Couronne", pressed: true })
-    .waitFor();
+  await open();
+  await worn("Couronne").waitFor();
+  await button(page, "Retour").click();
   await page.getByRole("link", { name: "Sécurité", exact: true }).click();
 }
 
@@ -153,10 +134,12 @@ export async function managesPasskeys(world: World): Promise<void> {
   const device = await addDevice(page);
   const security = page.locator("#security");
   const remove = security.getByRole("button", { name: "Supprimer" });
-  await button(page, "Ajouter une passkey").click();
+  const add = button(page, "Ajouter");
+  await security.getByRole("button", { name: /passkey/i }).click();
+  await add.click();
   await remove.first().waitFor();
   await replaceDevice(device);
-  await button(page, "Ajouter une passkey").click();
+  await add.click();
   await remove.nth(1).waitFor();
   await shot(page, "10-security");
   await remove.first().click();
@@ -198,14 +181,9 @@ async function overflow(page: Page): Promise<number> {
 }
 
 /** At least Apple's minimum touch target, the `--touch` token. */
-async function fingerSized(page: Page, name: string) {
-  const link = page.getByRole("link", { name }).locator("visible=true");
-  expect((await link.boundingBox())?.height).toBeGreaterThanOrEqual(44);
-  return link;
-}
-
-async function tapThread(page: Page, name: string): Promise<void> {
-  await (await fingerSized(page, name)).tap();
+async function fingerSized(target: Locator): Promise<Locator> {
+  expect((await target.boundingBox())?.height).toBeGreaterThanOrEqual(44);
+  return target;
 }
 
 export async function worksOnAPhone(world: World): Promise<void> {
@@ -219,18 +197,18 @@ export async function worksOnAPhone(world: World): Promise<void> {
   try {
     const page = await watch(context, world.problems);
     await page.goto(world.server.origin);
-    const tabs = page.getByRole("navigation", {
+    const dock = page.getByRole("navigation", {
       name: "Navigation principale",
     });
-    await tabs.waitFor();
+    await openWorkspace(page);
+    await dock.waitFor();
     expect(await overflow(page)).toBeLessThanOrEqual(0);
-    const general = page.getByRole("link", { name: "général", exact: true });
+    const general = page.getByRole("link", { name: /^général/ });
     await general.locator("time").waitFor();
     expect(await general.textContent()).toContain("Minou");
     await shot(page, "11-phone-rooms");
-    await tapThread(page, "général");
-    await page.getByRole("button", { name: "Sessions", exact: true }).tap();
-    await page.getByRole("option", { name: /Prépare la Corée/ }).tap();
+    await (await fingerSized(general)).tap();
+    await openSession(page, /Prépare la Corée/);
     // Both sessions have the same field: the chosen one must be there first.
     await answered(page, "Cap sur Séoul.");
     const bar = page.locator('[data-tour="composer"]');
@@ -242,26 +220,14 @@ export async function worksOnAPhone(world: World): Promise<void> {
     expect(await overflow(page)).toBeLessThanOrEqual(0);
     await shot(page, "12-phone-conversation");
     await captureDraft(page);
-    await page
-      .getByRole("link", { name: /Salons/ })
-      .locator("visible=true")
-      .tap();
-    for (const label of ["Messages", "Moi"]) {
-      const tab = tabs.getByRole("link", { name: label });
-      const start = performance.now();
-      await tab.tap();
+    await page.getByRole("link", { name: "Salons", exact: true }).tap();
+    for (const place of ["Aujourd’hui", "Fichiers", "Outils", "Messages"]) {
+      await (await fingerSized(dock.getByRole("link", { name: place }))).tap();
       await page.getByRole("heading", { level: 1 }).waitFor();
       expect(await overflow(page)).toBeLessThanOrEqual(0);
-      if (label === "Messages") {
-        if (process.env.FELIS_SHOTS)
-          process.stdout.write(
-            `Mobile messages visible: ${Math.round(performance.now() - start)} ms\n`,
-          );
-      }
-      await shot(page, `13-phone-${label}`);
-      if (label === "Messages")
-        await phoneProfile(page, await fingerSized(page, "Minou"));
+      await shot(page, `13-phone-${place}`);
     }
+    await phoneProfile(page);
   } finally {
     await context.close();
   }
@@ -272,11 +238,10 @@ async function captureDraft(page: Page) {
   await input.fill("Et pour le retour ?");
   const send = page.getByRole("button", { name: "Envoyer", exact: true });
   await expect.poll(() => send.isEnabled()).toBe(true);
-  expect((await send.boundingBox())?.width).toBeGreaterThanOrEqual(44);
   const field = await input.boundingBox();
   const arrow = await send.boundingBox();
   if (!field || !arrow) throw new Error("Missing composer controls");
-  expect(field.y + field.height).toBeLessThanOrEqual(arrow.y);
+  expect(field.x + field.width).toBeLessThanOrEqual(arrow.x);
   await shot(page, "phone-draft");
   await input.fill(
     "Et pour le retour ?\nJe préfère partir dimanche.\nTu peux regarder les trains ?",

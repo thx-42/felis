@@ -1,5 +1,7 @@
 import {
+  eventColorSchema,
   eventInputSchema,
+  eventReminderSchema,
   type PlannedEvent,
   plannedEventsSchema,
 } from "@felis/shared";
@@ -21,9 +23,13 @@ function listOf(db: Database, workspaceId: string, readerId: string) {
     id: row.id,
     title: row.title,
     description: row.description,
+    location: row.location ?? null,
+    participants: row.participants ?? [],
     start: row.startsAt.toISOString(),
     end: row.endsAt.toISOString(),
     repeat: row.repeat,
+    color: eventColorSchema.nullable().parse(row.colorHue),
+    reminder: eventReminderSchema.parse(row.reminder ?? "none"),
     agentMemberId: row.agentMemberId,
     mine: row.createdByMemberId === readerId,
   }));

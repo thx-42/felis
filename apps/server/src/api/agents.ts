@@ -7,13 +7,13 @@ import {
   updateAgentSchema,
 } from "@felis/shared";
 import { and, asc, eq, isNotNull, isNull, or, sql } from "drizzle-orm";
-import { Hono } from "hono";
 import { readAgentFile } from "../agents/agent-store.ts";
 import {
   createAgent,
   loadAgentForUser,
   updateAgent,
 } from "../agents/create-agent.ts";
+import { instructionVersions } from "../agents/instruction-versions.ts";
 import { removeAgent } from "../agents/remove-agent.ts";
 import { placesOf } from "../agents/work-places.ts";
 import { inChannel, readsThread } from "../chat/access.ts";
@@ -30,9 +30,10 @@ import { toAvatarUrl } from "../profile/avatar.ts";
 import { requireRight } from "../roles/role-guard.ts";
 import type { RunService } from "../runs/service.ts";
 import { workingIn } from "../runs/working.ts";
+import { agentPageRoutes } from "./agent-page.ts";
 import { idleReviewRoutes } from "./idle-review.ts";
 import { personalAgentRoutes } from "./personal-agents.ts";
-import { requireMember, type SessionEnv } from "./session.ts";
+import { requireMember } from "./session.ts";
 import { memberRows, sinceOf } from "./sidebar-members.ts";
 import { jsonBody } from "./validate.ts";
 
@@ -223,7 +224,7 @@ export async function agentDetail(
 }
 
 export function agentRoutes(db: Database, dataDir: string, runs: RunService) {
-  return new Hono<SessionEnv>()
+  return agentPageRoutes(db)
     .route("/", personalAgentRoutes(db))
     .route("/", idleReviewRoutes(db, runs))
     .get("/agents", async (context) =>
@@ -236,6 +237,13 @@ export function agentRoutes(db: Database, dataDir: string, runs: RunService) {
         await agentDetail(db, context.var.userId, context.req.param("id")),
       ),
     )
+    .get("/agents/:id/instructions", async (context) => {
+      const id = context.req.param("id");
+      const row = loadAgentForUser(db, context.var.userId, id);
+      return context.json({
+        versions: await instructionVersions(row.filePath),
+      });
+    })
     .put("/agents/:id", jsonBody(updateAgentSchema), async (context) =>
       context.json(
         await updateAgent(

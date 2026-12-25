@@ -32,18 +32,15 @@ export function FacePicker({
         aria-label={t("face.title")}
         onClick={() => setDraft(face)}
         title={t("face.title")}
-        className="group relative grid size-[62px] place-items-center rounded-lg bg-raised text-2xl font-semibold hover:bg-hover"
+        className="m-facepick"
         style={{ boxShadow: `inset 0 0 0 1.5px ${face.color}` }}
       >
-        <span className="absolute inset-0 grid place-items-center overflow-hidden rounded-lg">
+        <span className="absolute inset-0 grid place-items-center overflow-hidden rounded-[inherit]">
           <WorkspaceFace
             workspace={{ name, ...lookOf(face), avatarUrl: photo && url }}
           />
         </span>
-        <span
-          aria-hidden="true"
-          className="absolute -bottom-1.5 -right-1.5 grid size-6 place-items-center rounded-full border border-line-2 bg-surface text-ink-2 group-hover:text-ink"
-        >
+        <span aria-hidden="true" className="m-facepick-edit">
           <LineIcon d={icons.edit} className="size-3.5" />
         </span>
       </button>

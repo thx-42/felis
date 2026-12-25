@@ -87,9 +87,12 @@ const fields = {
   head: z.enum(catHeadwear),
   face: z.enum(catEyewear),
   neck: z.enum(catNeckwear),
-  /** Hue of the accessories. */
+  /** Hue of the accessories that have none of their own. */
   accent: hue,
 };
+
+/** The own hue of what is worn on the head, the eyes and the neck. */
+const paints = { headHue: hue, faceHue: hue, neckHue: hue };
 
 /** Defaults keep the files written with only a hue and a pattern valid. */
 export const agentAppearanceSchema = z.strictObject({
@@ -102,10 +105,15 @@ export const agentAppearanceSchema = z.strictObject({
   face: fields.face.default("none"),
   neck: fields.neck.default("none"),
   accent: fields.accent.default(250),
+  headHue: paints.headHue.optional(),
+  faceHue: paints.faceHue.optional(),
+  neckHue: paints.neckHue.optional(),
 });
 
 /** Only the traits that change: no default must overwrite the others. */
-export const appearanceChangeSchema = z.strictObject(fields).partial();
+export const appearanceChangeSchema = z
+  .strictObject({ ...fields, ...paints })
+  .partial();
 
 export type AgentAppearance = z.infer<typeof agentAppearanceSchema>;
 export type AppearanceChange = z.infer<typeof appearanceChangeSchema>;

@@ -1,5 +1,4 @@
 {
-  "brand": "Felis Agent",
   "loading": "Wird geladen…",
   "unsaved": {
     "notice": "Du hast nicht gespeicherte Änderungen.",
@@ -25,5 +24,6 @@
     "body": "Diese Aktion ist in der Demo nicht möglich: Hier wird nichts gespeichert. Installiere Felis, um sie wirklich auszuführen.",
     "install": "Felis installieren",
     "close": "Demo weiter erkunden"
-  }
+  },
+  "close": "Schließen"
 }

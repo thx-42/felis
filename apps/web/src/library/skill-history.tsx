@@ -1,5 +1,7 @@
 import type { SkillRevision } from "@felis/shared";
 import { useTranslation } from "react-i18next";
+import { Box } from "../kit/bits.tsx";
+import { Row } from "../kit/row.tsx";
 import { Button } from "../ui/button.tsx";
 import { dateLabel } from "./skill-format.ts";
 
@@ -24,33 +26,26 @@ function RevisionRow({
     onRestore(revision);
   };
   return (
-    <li className="row relative ml-[18px] min-h-[38px] flex-wrap justify-between gap-2 px-2 py-1.5">
-      <span
-        aria-hidden="true"
-        className="absolute top-3.5 -left-[18px] size-[9px] rounded-full bg-line-2 shadow-[0_0_0_3px_var(--bg)]"
-      />
-      <div className="min-w-0">
-        <p className="text-[13px] font-medium">
-          {t(`library.skills.actions.${revision.action}`)}
-        </p>
-        <p className="t3 text-xs">
-          {t("library.skills.historyLine", {
-            name: author,
-            date: dateLabel(revision.createdAt, i18n.language),
-          })}
-        </p>
-      </div>
-      {revision.action === "delete" ? null : (
-        <Button
-          variant="ghost"
-          className="btn-sm"
-          disabled={restoring}
-          onClick={restore}
-        >
-          {t("library.skills.restore")}
-        </Button>
-      )}
-    </li>
+    <Row
+      title={t(`library.skills.actions.${revision.action}`)}
+      text={t("library.skills.historyLine", {
+        name: author,
+        date: dateLabel(revision.createdAt, i18n.language),
+      })}
+      aside={
+        revision.action === "delete" ? null : (
+          <Button
+            variant="secondary"
+            size="sm"
+            title={t("library.skills.restore")}
+            disabled={restoring}
+            onClick={restore}
+          >
+            {t("library.skills.restoreIt")}
+          </Button>
+        )
+      }
+    />
   );
 }
 
@@ -68,25 +63,24 @@ export function SkillHistory({
 }) {
   const { t } = useTranslation(["rooms", "common"]);
   return (
-    <section className="flex flex-col">
-      <h3 className="eyebrow px-2.5 pb-2">{t("library.skills.history")}</h3>
-      {revisions === undefined ? (
-        <p className="t3 px-2.5 text-sm">{t("common:loading")}</p>
-      ) : revisions.length === 0 ? (
-        <p className="t3 px-2.5 text-sm">{t("library.skills.historyEmpty")}</p>
+    <Box title={t("library.skills.history")}>
+      {revisions?.length ? (
+        revisions.map((revision) => (
+          <RevisionRow
+            key={revision.id}
+            revision={revision}
+            skillName={skillName}
+            restoring={restoring}
+            onRestore={onRestore}
+          />
+        ))
       ) : (
-        <ul className="relative flex flex-col before:absolute before:top-[18px] before:bottom-[18px] before:left-1 before:w-px before:bg-line-2">
-          {revisions.map((revision) => (
-            <RevisionRow
-              key={revision.id}
-              revision={revision}
-              skillName={skillName}
-              restoring={restoring}
-              onRestore={onRestore}
-            />
-          ))}
-        </ul>
+        <Row
+          title={t(
+            revisions ? "library.skills.historyEmpty" : "common:loading",
+          )}
+        />
       )}
-    </section>
+    </Box>
   );
 }

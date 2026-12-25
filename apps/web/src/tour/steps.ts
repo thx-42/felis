@@ -31,7 +31,7 @@ export function tourSteps(hasWorkspace: boolean): TourStep[] {
     return [
       intro,
       dm,
-      step("add-workspace", "add-workspace", "dm"),
+      step("add-workspace", "spaces", "dm"),
       step("account", "account", "dm"),
       composer,
     ];
@@ -39,11 +39,11 @@ export function tourSteps(hasWorkspace: boolean): TourStep[] {
   return [
     intro,
     dm,
-    step("workspace", "workspace", "dm"),
+    step("workspace", "spaces", "dm"),
     step("rooms", "rooms", "workspace"),
     step("tools", "tools", "workspace"),
     step("team", "team", "workspace"),
-    step("workspace-settings", "workspace-settings", "workspace"),
+    step("workspace-settings", "spaces", "workspace"),
     composer,
   ];
 }

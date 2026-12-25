@@ -1,4 +1,4 @@
-import { type Node, type NodeProps, useViewport } from "@xyflow/react";
+import type { Node, NodeProps } from "@xyflow/react";
 import { type MouseEvent, useRef } from "react";
 import { useTranslation } from "react-i18next";
 import {
@@ -36,7 +36,7 @@ export type BoardData = {
   tool: Tool;
   /** Whether a human may pick and change its elements (D-126). */
   editable: boolean;
-  /** A double click on its name shows it full screen (D-272). */
+  /** A click on its name shows it full screen (D-272). */
   onFull: (file: string) => void;
   /** A right click on its name: the pages it may move to (D-271). */
   moveTo?: MenuEntry[] | undefined;
@@ -70,11 +70,14 @@ function Pins({ comments }: { comments: DesignComment[] }) {
       <span
         key={comment.id}
         title={comment.text}
-        className={cn(
-          "pointer-events-none absolute grid size-6 -translate-y-full place-items-center rounded-[50%_50%_50%_0] border-2 border-panel text-xs font-semibold text-bg",
-          comment.settled ? "bg-ink-3" : "bg-accent",
-        )}
-        style={{ left: comment.x, top: comment.y }}
+        className="pointer-events-none absolute grid size-6 -translate-y-full place-items-center rounded-[50%_50%_50%_0] border-2 text-xs font-semibold"
+        style={{
+          left: comment.x,
+          top: comment.y,
+          background: comment.settled ? "var(--ink-3)" : "var(--accent)",
+          borderColor: "var(--panel)",
+          color: "var(--bg)",
+        }}
       >
         {comment.settled ? "✓" : index + 1}
       </span>
@@ -82,49 +85,46 @@ function Pins({ comments }: { comments: DesignComment[] }) {
   );
 }
 
-/** The strip above a board: its name and a comment on all of it. */
+/** The strip above a board: its name, its size and its own actions. */
 function Strip({ data }: { data: BoardData }) {
   const { t } = useTranslation("artifacts");
-  // The strip above a board reads the same at any zoom.
-  const { zoom } = useViewport();
   const timeline = useTimeline(() => data.frameOf(data.file));
   const strip = (
-    <div
-      className="flex items-center gap-2 pb-1"
-      style={{ fontSize: 12 / zoom }}
-    >
-      <TimelineButton
-        timeline={timeline}
-        size={14 / zoom}
-        className="nodrag grid place-items-center text-ink-2 hover:text-ink"
-      />
-      {/* No button: the sheet below already is one by the board's name. */}
-      {/* biome-ignore lint/a11y/noStaticElementInteractions: a pointer shortcut; the header's full screen button does it from the keyboard */}
-      <small
-        className="nodrag min-w-0 flex-1 cursor-default truncate t3 text-[1em]"
+    <div className="m-bdn">
+      <button
+        type="button"
+        className="m-bdname nodrag"
         title={t("design.fullscreenHint")}
+        // One click only chooses; Enter, which has no second click, opens too.
+        onClick={(event) => event.detail === 0 && data.onFull(data.file)}
         onDoubleClick={() => data.onFull(data.file)}
       >
         {data.title}
-      </small>
-      {data.moveTo ? (
-        <ButtonMenu
-          label={t("design.pageMove")}
-          entries={data.moveTo}
-          className="nodrag icon-btn size-[3.67em] flex-none text-[1em] md:pointer-fine:hidden"
-        >
-          ⋯
-        </ButtonMenu>
-      ) : null}
-      {data.editable ? (
-        <button
-          type="button"
-          onClick={() => data.onPin({ board: data.file })}
-          className="nodrag rounded-xs border border-line bg-raised px-[0.6em] py-[0.2em] text-[1em] text-ink"
-        >
-          {t("editor.commentBoard")}
-        </button>
-      ) : null}
+      </button>
+      <span className="m-bdmeta">
+        {data.w} × {data.h}
+      </span>
+      <span className="m-bdacts">
+        <TimelineButton timeline={timeline} size={14} className="m-ig nodrag" />
+        {data.moveTo ? (
+          <ButtonMenu
+            label={t("design.pageMove")}
+            entries={data.moveTo}
+            className="m-ig nodrag"
+          >
+            ⋯
+          </ButtonMenu>
+        ) : null}
+        {data.editable ? (
+          <button
+            type="button"
+            onClick={() => data.onPin({ board: data.file })}
+            className="m-bdcomment nodrag"
+          >
+            {t("editor.commentBoard")}
+          </button>
+        ) : null}
+      </span>
     </div>
   );
   return data.moveTo ? (
@@ -144,12 +144,9 @@ export function BoardView({ data }: NodeProps<BoardNode>) {
   const select = data.tool === "select" && data.editable;
   const element = useRef<HTMLIFrameElement | null>(null);
   return (
-    <div style={{ width: data.w }}>
+    <div className="m-bdw" style={{ width: data.w }}>
       <Strip data={data} />
-      <div
-        className="relative overflow-hidden border border-line bg-white"
-        style={{ width: data.w, height: data.h }}
-      >
+      <div className="m-bdb" style={{ width: data.w, height: data.h }}>
         <iframe
           ref={(node) => {
             element.current = node;

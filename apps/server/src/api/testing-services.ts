@@ -44,6 +44,8 @@ export function testServices(
     updateSource?: UpdateSource | undefined;
     /** A nightly's version: records model calls, serves the devtools (D-276). */
     nightly?: string | undefined;
+    /** Test seams of the workflow HTTP node, for local mock servers. */
+    workflowHttp?: { fetch?: typeof fetch; allowPrivateHosts?: boolean };
   },
 ) {
   const hold = createHold();
@@ -68,6 +70,7 @@ export function testServices(
     ...deps,
     runs,
     logger: pino({ level: "silent" }),
+    ...(deps.workflowHttp ? { http: deps.workflowHttp } : {}),
   });
   return {
     runs,
@@ -75,7 +78,7 @@ export function testServices(
     updates,
     codex: deps.codex,
     devtools: nightly.api,
-    pricing: pricingFrom({}),
+    pricing: deps.pricing ?? pricingFrom({}),
   };
 }
 

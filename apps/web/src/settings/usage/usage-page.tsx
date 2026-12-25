@@ -2,6 +2,7 @@ import type { UsageRange } from "@felis/shared";
 import { useState } from "react";
 import { useTranslation } from "react-i18next";
 import { useSidebar } from "../../app-views/queries.ts";
+import { Tabs } from "../../kit/controls.tsx";
 import { SettingsPane } from "../../manage/frame.tsx";
 import { icons } from "../../manage/icons.ts";
 import { providerBrand } from "../../models/provider-brand.ts";
@@ -25,19 +26,12 @@ function RangeSwitch({
 }) {
   const { t } = useTranslation("settings");
   return (
-    <fieldset className="seg" aria-label={t("usage.range")}>
-      {ranges.map((one) => (
-        <button
-          key={one}
-          type="button"
-          aria-pressed={range === one}
-          className={range === one ? "on" : undefined}
-          onClick={() => onChange(one)}
-        >
-          {t(`usage.ranges.${one}`)}
-        </button>
-      ))}
-    </fieldset>
+    <Tabs
+      label={t("usage.range")}
+      value={range}
+      options={ranges.map((id) => ({ id, label: t(`usage.ranges.${id}`) }))}
+      onChange={onChange}
+    />
   );
 }
 
@@ -55,12 +49,11 @@ function Report({
   const members = useSidebar(workspaceId).data?.members ?? [];
   if (report.isError)
     return (
-      <p role="alert" className="text-sm text-danger">
+      <p role="alert" className="m-err">
         {errorText(report.error)}
       </p>
     );
-  if (!report.data)
-    return <p className="text-sm text-ink-3">{t("common:loading")}</p>;
+  if (!report.data) return <p className="m-none">{t("common:loading")}</p>;
   const data = report.data;
   if (data.providers.length === 0)
     return <EmptyState icon={icons.providers} text={t("usage.empty")} />;
@@ -73,8 +66,8 @@ function Report({
   };
   return (
     <>
-      <UsageHero report={data} providers={providers} label={label} />
       <UsageTiles report={data} />
+      <UsageHero report={data} providers={providers} label={label} />
       <UsageRanks
         report={data}
         providers={providers}
@@ -82,11 +75,9 @@ function Report({
         label={label}
         withPeople={!personal}
       />
-      <div className="grid grid-cols-1 gap-3 lg:grid-cols-[minmax(0,1.4fr)_minmax(0,1fr)]">
-        <UsageHeat report={data} />
-        <UsageNotes report={data} label={label} />
-      </div>
-      <p className="text-[13px] text-ink-3">{t("usage.prices")}</p>
+      <UsageHeat report={data} />
+      <UsageNotes report={data} label={label} />
+      <p className="m-hint2">{t("usage.prices")}</p>
     </>
   );
 }
@@ -107,7 +98,7 @@ export function UsagePage({
     <SettingsPane
       title={t("providerTabs.usage")}
       onBack={onBack}
-      actions={<RangeSwitch range={range} onChange={setRange} />}
+      tabs={<RangeSwitch range={range} onChange={setRange} />}
     >
       <Report workspaceId={workspaceId} range={range} personal={personal} />
     </SettingsPane>

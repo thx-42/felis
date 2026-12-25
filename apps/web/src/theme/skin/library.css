@@ -1,0 +1,194 @@
+/* Files, links, folders and notes: what the mockup leaves to the app. */
+@layer components {
+  .m-backto {
+    align-self: flex-start;
+    width: auto !important;
+    color: var(--accent);
+  }
+  .m-backto svg {
+    color: var(--accent);
+  }
+  .m-d .m-backto {
+    margin: 20px 0 0;
+  }
+  .m-found {
+    --h: 20;
+  }
+  .m-found h3 {
+    font-size: 24px;
+    margin: 8px 0 2px;
+  }
+  .m-lst li + li .m-row {
+    border-top: 1px solid var(--line);
+  }
+  /* The original, on its desk. */
+  .m-orig {
+    display: grid;
+    justify-items: center;
+    gap: 12px;
+    border: 1px solid var(--line);
+    border-radius: 14px;
+    background: var(--panel);
+    padding: 14px;
+    margin-bottom: 14px;
+    overflow: hidden;
+  }
+  .m-orig > * {
+    width: 100%;
+  }
+  .m-ext {
+    position: absolute;
+    right: 8px;
+    bottom: 8px;
+    font: 500 12px var(--font-code);
+    color: var(--ink-2);
+  }
+  .m-gridf .m-tt .m-pc2 {
+    margin-top: 6px;
+  }
+  /* A folder's steps: the mockup's line, which opens on its proof. */
+  .m-ste {
+    display: grid;
+    grid-template-columns: 74px 14px 1fr auto;
+    gap: 8px;
+    align-items: center;
+    width: 100%;
+    min-height: 38px;
+    font-size: 15px;
+    text-align: left;
+  }
+  .m-ste b {
+    font-weight: 500;
+  }
+  .m-tl li {
+    position: relative;
+  }
+  .m-tl li + li::before {
+    content: "";
+    position: absolute;
+    left: 88.5px;
+    top: -19px;
+    height: 38px;
+    border-left: 1px solid var(--line-2);
+  }
+  .m-tl li:has(> .m-prf) + li::before {
+    height: 34px;
+    top: -14px;
+  }
+  .m-tl .m-prf {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: 9px;
+    justify-items: start;
+    margin: 0 0 12px 104px;
+    font-size: 14px;
+  }
+  .m-tl .m-prf::before {
+    content: none;
+  }
+  .m-p .m-tl .m-prf {
+    margin-left: 24px;
+  }
+  /* The map beside what it says. */
+  .m-d .m-lkv {
+    display: grid;
+    grid-template-columns: minmax(0, 1.9fr) minmax(0, 1fr);
+    gap: 16px;
+    align-items: start;
+  }
+  .m-d .m-lkv .m-map {
+    height: clamp(430px, calc(100dvh - 300px), 820px);
+  }
+  .m-pt {
+    transform: translateX(-50%) scale(var(--back, 1));
+    transform-origin: 50% 21px;
+    width: max-content;
+    max-width: 116px;
+    z-index: 1;
+  }
+  .m-pt.m-tiny {
+    z-index: 0;
+  }
+  .m-pt:is(.m-on, :hover, :focus-visible) {
+    z-index: 2;
+  }
+  .m-tie {
+    transform: translate(-50%, -50%) scale(var(--back, 1));
+  }
+  /* A crowded map: a small mark, named when the pointer comes. */
+  .m-pt.m-tiny > span:first-child {
+    width: 18px;
+    height: 18px;
+    margin: 12px;
+    border-radius: 5px;
+  }
+  .m-pt.m-tiny.m-p > span:first-child {
+    border-radius: 50%;
+  }
+  .m-pt.m-tiny svg.m-i {
+    width: 11px;
+    height: 11px;
+  }
+  .m-pt.m-tiny > span + span {
+    margin-top: -12px;
+    opacity: 0;
+  }
+  .m-pt.m-tiny:is(:hover, :focus-visible) > span + span {
+    opacity: 1;
+  }
+  .m-zoom {
+    position: absolute;
+    right: 10px;
+    bottom: 10px;
+    display: flex;
+    border: 1px solid var(--line-2);
+    border-radius: 12px;
+    background: var(--bg);
+  }
+  .m-legend {
+    position: absolute;
+    left: 12px;
+    bottom: 12px;
+    display: flex;
+    gap: 14px;
+    padding: 4px 8px;
+    border-radius: 8px;
+    background: var(--card);
+    color: var(--ink-2);
+    font-size: 12px;
+  }
+  .m-yn.m-g {
+    color: var(--good, var(--accent));
+  }
+  /* A note, and the folders beside it. */
+  .m-md h1 {
+    font-size: 29px;
+  }
+  .m-by {
+    color: var(--ink-3) !important;
+    font-size: 14px !important;
+    margin: 6px 0 18px;
+  }
+  .m-md > .m-pan {
+    margin-top: 22px;
+  }
+  .m-ntree > summary {
+    list-style: none;
+    cursor: pointer;
+  }
+  .m-ntree > summary::-webkit-details-marker {
+    display: none;
+  }
+  .m-ntree:not([open]) > summary svg {
+    transform: rotate(-90deg);
+  }
+  .m-ntree .m-ntree {
+    padding-left: 12px;
+  }
+  .m-body > .m-flx:has(> .m-gr > .m-search) {
+    margin-bottom: 12px;
+  }
+  .m-body > .m-flx > .m-gr > .m-search {
+    margin: 0;
+  }
+}

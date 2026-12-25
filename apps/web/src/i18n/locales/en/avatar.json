@@ -1,12 +1,5 @@
 {
   "random": "Random",
-  "groups": {
-    "coat": "Coat",
-    "face": "Face",
-    "accessories": "Accessories"
-  },
-  "coatColor": "Colour",
-  "accessoryColor": "Accessory colour",
   "colors": {
     "red": "Red",
     "ginger": "Ginger",
@@ -108,9 +101,7 @@
   },
   "studio": {
     "title": "My cat",
-    "collection": "Collection",
     "undo": "Undo",
-    "presets": "Presets",
     "coatColor": "Coat colour",
     "back": "Back",
     "preset": {
@@ -121,11 +112,28 @@
       "lilac": "Lilac",
       "mint": "Mint"
     },
-    "new": "New",
-    "size": "{{size}} px"
+    "touch": "Change: {{zone}}",
+    "shade": "Shade {{value}}",
+    "nothingWorn": "Pick an accessory first",
+    "golden": "Always golden",
+    "itemColor": "Colour: {{item}}",
+    "ownCoat": "{{tone}} coat: pick Bright or Pastel to colour it",
+    "keep": "Keep"
   },
   "style": {
     "classic": "Classic",
     "minimal": "Minimal"
+  },
+  "zones": {
+    "style": "Drawing",
+    "presets": "Models",
+    "head": "Head",
+    "face": "Glasses",
+    "neck": "Neck",
+    "mood": "Mood",
+    "eyes": "Eyes",
+    "hue": "Colour",
+    "tone": "Coat",
+    "pattern": "Pattern"
   }
 }

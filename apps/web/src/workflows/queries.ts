@@ -4,6 +4,7 @@ import {
   workflowProposalSchema,
   workflowRunsSchema,
   workflowsSchema,
+  workflowTrialSchema,
 } from "@felis/shared";
 import {
   useIsMutating,
@@ -70,6 +71,18 @@ export function useLaunchWorkflow(workspaceId: string, id: string) {
   });
 }
 
+/** A dry run: what each step finds or would do, without running anything outside. */
+export function useTrialWorkflow(workspaceId: string, id: string) {
+  return useMutation({
+    mutationFn: () =>
+      api(
+        `${base(workspaceId)}/workflows/${encodeURIComponent(id)}/trial`,
+        workflowTrialSchema,
+        { body: {} },
+      ),
+  });
+}
+
 const saveKey = (workspaceId: string, id: string) => [
   "save-workflow",
   workspaceId,
@@ -107,6 +120,19 @@ export function useSaveWorkflow(workspaceId: string, id: string) {
   });
 }
 
+/** Deletes it with its runs and the conversations held about it. */
+export function useDeleteWorkflow(workspaceId: string, id: string) {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: () =>
+      apiVoid(`${base(workspaceId)}/workflows/${encodeURIComponent(id)}`, {
+        method: "DELETE",
+      }),
+    onSuccess: () =>
+      queryClient.invalidateQueries({ queryKey: ["workflows", workspaceId] }),
+  });
+}
+
 export function useProposal(workspaceId: string, id: string) {
   return useQuery({
     queryKey: ["workflow-proposal", workspaceId, id],
@@ -133,6 +159,10 @@ export function useDecideProposal(workspaceId: string, id: string) {
     onSettled: async () => {
       await queryClient.invalidateQueries({
         queryKey: ["workflow-proposal", workspaceId, id],
+      });
+      // The automation it changes, when it is on the screen.
+      await queryClient.invalidateQueries({
+        queryKey: ["workflow", workspaceId],
       });
       await queryClient.invalidateQueries({
         queryKey: ["workflows", workspaceId],

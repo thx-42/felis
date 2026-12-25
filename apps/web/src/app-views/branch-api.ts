@@ -1,7 +1,9 @@
 import {
   forkMessageSchema,
   newThreadSchema,
+  runStartedSchema,
   threadSchema,
+  z,
 } from "@felis/shared";
 import { useQueryClient } from "@tanstack/react-query";
 import { useNavigate } from "@tanstack/react-router";
@@ -22,6 +24,26 @@ export const temporaryThread = (threadId: string) =>
 export const forkMessage = (messageId: string, bodyMd?: string) =>
   api(`/api/messages/${encoded(messageId)}/fork`, threadSchema, {
     body: forkMessageSchema.parse(bodyMd === undefined ? {} : { bodyMd }),
+  });
+
+const madeSchema = z.object({ id: z.string() });
+
+/** A card on the first board, holding what the message says. */
+export const taskFromMessage = (messageId: string) =>
+  api(`/api/messages/${encoded(messageId)}/task`, madeSchema, {
+    method: "POST",
+  });
+
+/** The agent of the conversation keeps the message in mind. */
+export const rememberMessage = (messageId: string) =>
+  api(`/api/messages/${encoded(messageId)}/remember`, madeSchema, {
+    method: "POST",
+  });
+
+/** The last reply, erased then asked again. */
+export const redoReply = (messageId: string) =>
+  api(`/api/messages/${encoded(messageId)}/redo`, runStartedSchema, {
+    method: "POST",
   });
 
 export const deleteMessage = (messageId: string) =>

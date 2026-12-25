@@ -1,5 +1,7 @@
 packages:
   - apps/*
+  # The phone app, a submodule with its own pnpm install (D-387).
+  - "!apps/mobile"
   - packages/*
   - docker/computer/lsp
 allowBuilds:

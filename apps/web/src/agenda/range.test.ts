@@ -7,6 +7,7 @@ import {
   rangeOf,
   shiftCursor,
   splitAutomations,
+  unfoldHours,
 } from "./range.ts";
 
 const at = (date: Date, title: string, minutes?: number): AgendaItem => ({
@@ -119,4 +120,25 @@ test("an event sits at its hour on the day the clocks change", () => {
     if (zone === undefined) delete process.env.TZ;
     else process.env.TZ = zone;
   }
+});
+
+test("on the time grid, an hourly series starts at each of its hours", () => {
+  const day = new Date(2026, 11, 24);
+  const hours = [3, 4, 5].map((hour) => ({
+    start: new Date(2026, 11, 24, hour).toISOString(),
+    count: 1,
+  }));
+  const series = {
+    ...at(day, "Météo"),
+    start: hours[0]?.start ?? "",
+    end: hours[2]?.start ?? null,
+    count: 3,
+    hours,
+  };
+  const placed = layoutDay(day, unfoldHours([series]));
+  expect(placed.map(({ top, height, lanes }) => [top, height, lanes])).toEqual([
+    [180, 30, 1],
+    [240, 30, 1],
+    [300, 30, 1],
+  ]);
 });

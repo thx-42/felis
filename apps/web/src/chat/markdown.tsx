@@ -38,6 +38,9 @@ function MarkdownImage({ src, alt }: ComponentProps<"img">) {
 
 const markdownComponents = { img: MarkdownImage, a: MarkdownLink };
 
+/** Text in a bubble: the size and the line of the skin, not of a page. */
+export const saidClass = "text-[length:inherit] leading-[1.38]";
+
 export function Markdown({
   text,
   streaming = false,

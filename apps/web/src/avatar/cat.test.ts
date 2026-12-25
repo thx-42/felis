@@ -219,3 +219,14 @@ it("keeps every resting layer on the 32 by 32 pixel grid", () => {
     }
   }
 });
+
+it("paints each accessory in its own colour, else in the shared one", () => {
+  const worn = { ...base, head: "cap", neck: "tie", accent: 250 } as const;
+  const fills = (look: Parameters<typeof drawCat>[0]) =>
+    drawCat(look).accessories.map(({ fill }) => fill);
+  const shared = fills(worn);
+  expect(shared.join()).not.toContain(" 25)");
+  const capped = fills({ ...worn, headHue: 25 });
+  expect(capped).toContain("oklch(.62 .18 25)");
+  expect(capped).toContain("oklch(.62 .18 250)");
+});

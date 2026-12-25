@@ -1,11 +1,14 @@
-import type { FelisDesktop, LocalVoiceModel, VoiceModels } from "@felis/shared";
+import type { LocalVoiceModel, VoiceModels } from "@felis/shared";
 import { useEffect, useState } from "react";
 import { useTranslation } from "react-i18next";
+import type { VoiceBridge } from "../voice/voice-bridge.ts";
 
-/** The models of this Mac and what they are doing; nothing outside the Mac app. */
-export function useVoiceModels(bridge: FelisDesktop | undefined) {
+/** The models of this device and what they are doing; nothing in a browser. */
+export function useVoiceModels(bridge: VoiceBridge | undefined) {
   const { t } = useTranslation("settings");
-  const [models, setModels] = useState<VoiceModels | undefined>(undefined);
+  const [models, setModels] = useState<Partial<VoiceModels> | undefined>(
+    undefined,
+  );
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
   useEffect(() => {
@@ -25,7 +28,7 @@ export function useVoiceModels(bridge: FelisDesktop | undefined) {
       off();
     };
   }, [bridge, t]);
-  const run = async (action: () => Promise<VoiceModels>) => {
+  const run = async (action: () => Promise<Partial<VoiceModels>>) => {
     setBusy(true);
     setError(null);
     try {

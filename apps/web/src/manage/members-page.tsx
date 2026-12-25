@@ -8,17 +8,14 @@ import {
 import { useState } from "react";
 import { useTranslation } from "react-i18next";
 import { ProfileCard } from "../app-views/profile-card.tsx";
+import { Chips, SearchField } from "../kit/controls.tsx";
 import { useStatuses } from "../presence/queries.ts";
 import { errorText } from "../settings/errors.ts";
 import { Button } from "../ui/button.tsx";
-import { Input } from "../ui/input.tsx";
-import { LineIcon } from "../ui/line-icon.tsx";
 import { PlusIcon } from "../ui/plus-icon.tsx";
 import { AddPersonDialog, PersonCodeDialog } from "./add-person-dialog.tsx";
 import { SettingsPane } from "./frame.tsx";
-import { icons } from "./icons.ts";
 import { MemberLine } from "./member-line.tsx";
-import { Rows } from "./parts.tsx";
 import { type People, useChangeRoles, useNewPersonCode } from "./queries.ts";
 
 const kinds = ["all", "human", "agent"] as const;
@@ -58,35 +55,20 @@ function MemberFilters({
 }) {
   const { t } = useTranslation("manage");
   return (
-    <div className="flex flex-wrap items-center gap-2.5">
-      <span className="relative min-w-0 flex-1 sm:max-w-[320px]">
-        <LineIcon
-          d={icons.search}
-          className="pointer-events-none absolute top-1/2 left-3 size-4 -translate-y-1/2 text-ink-3"
-        />
-        <Input
-          type="search"
-          aria-label={t("members.search")}
-          placeholder={t("members.search")}
-          value={text}
-          onChange={(event) => onText(event.target.value)}
-          className="pl-9"
-        />
-      </span>
-      <fieldset aria-label={t("members.filter")} className="seg">
-        {kinds.map((one) => (
-          <button
-            key={one}
-            type="button"
-            aria-pressed={kind === one}
-            className={kind === one ? "on" : ""}
-            onClick={() => onKind(one)}
-          >
-            {t(`members.kind.${one}`)}
-          </button>
-        ))}
-      </fieldset>
-    </div>
+    <>
+      <SearchField
+        placeholder={t("members.search")}
+        value={text}
+        onChange={onText}
+      />
+      <Chips
+        className="m-stch"
+        label={t("members.filter")}
+        value={kind}
+        options={kinds.map((id) => ({ id, label: t(`members.kind.${id}`) }))}
+        onChange={onKind}
+      />
+    </>
   );
 }
 
@@ -176,19 +158,19 @@ export function MembersPage({
         onKind={setKind}
       />
       {change.error ? (
-        <p role="alert" className="text-sm text-danger">
+        <p role="alert" className="m-err">
           {errorText(change.error)}
         </p>
       ) : null}
       {codeFor.error ? (
-        <p role="alert" className="text-sm text-danger">
+        <p role="alert" className="m-err">
           {errorText(codeFor.error)}
         </p>
       ) : null}
       {found.length === 0 ? (
-        <p className="text-sm text-ink-3">{t("members.none")}</p>
+        <p className="m-none">{t("members.none")}</p>
       ) : (
-        <Rows as="ul">
+        <ul className="m-box">
           {found.map((member) => (
             <MemberLine
               key={member.id}
@@ -200,7 +182,7 @@ export function MembersPage({
               onNewCode={canAdd ? () => newCode(member) : undefined}
             />
           ))}
-        </Rows>
+        </ul>
       )}
       {shown ? (
         <ProfileCard

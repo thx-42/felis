@@ -1,12 +1,5 @@
 {
   "random": "ランダム",
-  "groups": {
-    "coat": "毛色",
-    "face": "顔",
-    "accessories": "アクセサリー"
-  },
-  "coatColor": "色",
-  "accessoryColor": "アクセサリーの色",
   "colors": {
     "red": "レッド",
     "ginger": "ジンジャー",
@@ -108,9 +101,7 @@
   },
   "studio": {
     "title": "わたしの猫",
-    "collection": "コレクション",
     "undo": "元に戻す",
-    "presets": "プリセット",
     "coatColor": "毛色",
     "back": "戻る",
     "preset": {
@@ -121,11 +112,28 @@
       "lilac": "ライラック",
       "mint": "ミント"
     },
-    "new": "新着",
-    "size": "{{size}} px"
+    "touch": "変える：{{zone}}",
+    "shade": "色合い {{value}}",
+    "nothingWorn": "先にアクセサリーを選んでね",
+    "golden": "いつも金色",
+    "itemColor": "色：{{item}}",
+    "ownCoat": "{{tone}}の毛色：色をつけるならブライトかパステルを選んでね",
+    "keep": "これにする"
   },
   "style": {
     "classic": "クラシック",
     "minimal": "ミニマル"
+  },
+  "zones": {
+    "style": "絵柄",
+    "presets": "見本",
+    "head": "頭",
+    "face": "めがね",
+    "neck": "首",
+    "mood": "気分",
+    "eyes": "目",
+    "hue": "色",
+    "tone": "毛色",
+    "pattern": "模様"
   }
 }

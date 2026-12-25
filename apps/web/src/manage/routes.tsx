@@ -3,8 +3,6 @@ import { type AnyRoute, createRoute, redirect } from "@tanstack/react-router";
 import { z } from "zod";
 import { api } from "../lib/api.ts";
 import { queryClient } from "../lib/query-client.ts";
-import { roomSettingsSearchSchema } from "./room-draft.ts";
-import { RoomSettingsScreen } from "./room-screen.tsx";
 import { WorkspaceSettingsScreen } from "./workspace-screen.tsx";
 import {
   workspaceSettingsPath,
@@ -35,7 +33,7 @@ export async function toWorkspaceSettings(
   throw redirect({ href: `${workspaceSettingsPath(first.id)}${searchStr}` });
 }
 
-/** The settings of a workspace and of its rooms, each on the whole screen. */
+/** The settings of a workspace, on the whole screen; a room has its sheet. */
 export function manageRoutes<TParent extends AnyRoute>(parent: TParent) {
   const workspaceSettings = createRoute({
     getParentRoute: () => parent,
@@ -57,16 +55,13 @@ export function manageRoutes<TParent extends AnyRoute>(parent: TParent) {
       );
     },
   });
+  // A room's settings are a sheet now: an address kept in a tab opens its workspace.
   const roomSettings = createRoute({
     getParentRoute: () => parent,
     path: "/w/$workspaceId/rooms/$roomId/settings",
-    validateSearch: (search) => roomSettingsSearchSchema.parse(search),
-    component: function RoomSettingsRoute() {
-      const params = roomSettings.useParams() as {
-        workspaceId: string;
-        roomId: string;
-      };
-      return <RoomSettingsScreen {...params} />;
+    beforeLoad: ({ params }) => {
+      const { workspaceId } = params as { workspaceId: string };
+      throw redirect({ href: `/w/${workspaceId}` });
     },
   });
   return [workspaceSettings, roomSettings] as const;

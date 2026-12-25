@@ -4,7 +4,7 @@ import { ComposerMirror } from "./composer-mirror.tsx";
 import { splitMentions } from "./mentions.tsx";
 import type { useDraft } from "./use-draft.ts";
 
-const type = "px-1.5 text-base md:pointer-fine:text-[14.5px] leading-6";
+const type = "text-base leading-6";
 
 /** Grows the field with its text where `field-sizing` is not supported. */
 function useGrowth(field: RefObject<HTMLTextAreaElement | null>) {
@@ -42,7 +42,7 @@ export function ComposerField({
   const parts = splitMentions(draft.text, members);
   const named = parts.some((part) => part.member);
   return (
-    <div className="relative">
+    <div className="relative min-w-0 flex-1">
       <textarea
         rows={1}
         value={draft.text}

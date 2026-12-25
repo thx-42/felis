@@ -22,7 +22,8 @@ export function PencilLayer({ data }: { data: BoardData }) {
   const { w, h } = data;
   return (
     <svg
-      className="nodrag nopan absolute inset-0 cursor-crosshair touch-none text-accent"
+      className="nodrag nopan absolute inset-0 cursor-crosshair touch-none"
+      style={{ color: "var(--accent)" }}
       width={w}
       height={h}
       viewBox={`0 0 ${w} ${h}`}

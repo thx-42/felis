@@ -14,10 +14,7 @@
     "retired": "削除済み"
   },
   "createMenu": {
-    "label": "作成",
-    "room": "新しいルーム",
-    "agent": "新しいエージェント",
-    "category": "新しいルームカテゴリ"
+    "agent": "新しいエージェント"
   },
   "form": {
     "cancel": "キャンセル",
@@ -62,7 +59,6 @@
   },
   "memberRow": {
     "actions": "{{name}} の操作",
-    "editAgent": "エージェントを編集",
     "dm": "ダイレクトメッセージ",
     "screen": "画面を表示",
     "profile": "プロフィールを表示",
@@ -121,21 +117,13 @@
   },
   "board": {
     "title": "タスク",
-    "cardCount_one": "{{count}}件のカード",
-    "cardCount_many": "{{count}}件のカード",
-    "cardCount_other": "{{count}}件のカード",
-    "showArchived": "アーカイブ済み",
-    "showBoard": "ボード",
+    "showArchived": "アーカイブしたタスク",
     "archivedEmpty": "アーカイブされたカードはありません。",
     "restore": "復元",
-    "addColumn": "+ 列を追加",
+    "addColumn": "列を追加",
     "newColumn": "列名",
-    "addCard": "+ カードを追加",
-    "addCardPlaceholder": "カードのタイトル",
     "column": {
-      "actions": "列「{{name}}」の操作",
       "drag": "列「{{name}}」を移動",
-      "rename": "名前と説明を変更",
       "delete": "列を削除"
     },
     "card": {
@@ -145,33 +133,22 @@
       "commentCount_many": "{{count}}件のコメント",
       "commentCount_other": "{{count}}件のコメント",
       "panel": "カードの詳細",
-      "close": "詳細を閉じる",
       "loading": "カードを開いています…",
       "title": "タイトル",
       "column": "列",
       "assignees": {
-        "title": "担当者",
-        "empty": "まだ誰もいません。",
-        "remove": "{{name}} を外す",
-        "assign": "+ 割り当て",
-        "teams": "チーム",
+        "title": "担当",
         "teamHint": "チーフが作業を割り振ります",
-        "members": "メンバー",
-        "team": "チーム"
+        "others": "ほか{{count}}件"
       },
       "description": {
-        "title": "説明",
-        "empty": "説明はまだありません。やることを書いてください。必要ならチェックリストも使えます：",
-        "example": "- [ ] やること\n- [x] 終わったこと",
-        "progress": "{{done}}/{{total}}",
         "edit": "編集",
         "label": "Markdown の説明",
         "save": "保存",
         "cancel": "キャンセル"
       },
       "activity": {
-        "title": "アクティビティとコメント",
-        "empty": "まだ何もありません。",
+        "title": "コメント",
         "someone": "誰か",
         "created": "{{name}} がカードを作成しました",
         "moved": "{{name}} がカードを「{{from}}」から「{{to}}」へ移動しました",
@@ -182,13 +159,20 @@
       },
       "comment": {
         "label": "コメント",
-        "placeholder": "コメントを書く（Markdown）",
-        "send": "送信",
-        "hint": "⌘/Ctrl + Enter で送信"
+        "placeholder": "返信",
+        "send": "送信"
       },
       "archive": "アーカイブ",
       "delete": "削除",
-      "confirmDelete": "削除を確定"
+      "confirmDelete": "削除を確定",
+      "steps": "手順",
+      "addStep": "手順を追加",
+      "due": {
+        "title": "期限",
+        "label": "期限の日付",
+        "clear": "期限を消去",
+        "overdue": "期限切れ"
+      }
     },
     "editColumn": {
       "title": "名前と説明を変更",
@@ -206,22 +190,27 @@
       "submit": "削除"
     },
     "boards": {
-      "switch": "表示中のボード：{{name}}。ボードを切り替え",
-      "new": "+ 新しいボード",
+      "new": "新しいボード",
       "newTitle": "新しいボード",
       "create": "ボードを作成",
       "name": "ボード名",
-      "renameItem": "「{{name}}」の名前を変更",
       "renameTitle": "ボードの名前を変更",
       "rename": "名前を変更",
-      "deleteItem": "「{{name}}」を削除",
       "lastBoard": "最後のボードは削除できません",
       "deleteTitle": "「{{name}}」を削除しますか？",
       "deleteHelp_one": "その列とカードが削除されます。この操作は元に戻せません。",
       "deleteHelp_many": "その列と {{count}} 枚のカードが削除されます。この操作は元に戻せません。",
       "deleteHelp_other": "その列と {{count}} 枚のカードが削除されます。この操作は元に戻せません。",
-      "delete": "削除"
-    }
+      "delete": "削除",
+      "label": "ボード",
+      "settings": "設定",
+      "settingsTitle": "このボード"
+    },
+    "add": "やることを追加",
+    "addIn": "{{name}}に追加",
+    "addSend": "追加",
+    "columns": "列",
+    "noDescription": "何を入れるかエージェントに伝える"
   },
   "unnamed": "無題",
   "entries": {
@@ -250,13 +239,8 @@
   "roomRow": {
     "actions": "ルームの操作：{{name}}"
   },
-  "workspacePicker": {
-    "label": "ワークスペース"
-  },
   "heading": {
-    "dm": "ダイレクトメッセージ",
-    "threadOf": "{{name}} のセッション",
-    "threadWith": "{{name}} とのセッション"
+    "dm": "ダイレクトメッセージ"
   },
   "thread": {
     "notFound": "このスレッドは見つかりません。削除された可能性があります。",
@@ -269,14 +253,13 @@
     "empty": "スレッドはまだありません。左の列で作成してください。"
   },
   "talks": {
-    "title": "エージェント同士",
     "list": "エージェント間のやり取り",
     "empty": "エージェント間のやり取りはまだありません。あるエージェントが別のエージェントに尋ねると、ここに表示されます。",
-    "info": "このやり取り",
-    "exchanges": "連続するやり取り：",
+    "exchanges": "連続メッセージ",
     "count": "{{count}}/{{max}}",
-    "between": "{{first}} と {{second}} の間です。",
-    "stop": "やり取りを停止"
+    "stop": "やり取りを停止",
+    "back": "すべてのやり取り",
+    "limit": "あなたの発言なしで {{max}} 件に達すると止まります。続けさせるには何か書いてください。"
   },
   "org": {
     "title": "組織図",
@@ -322,13 +305,7 @@
     "sole": "あなたに書き込んでいるのは1人だけです",
     "group": {
       "title": "グループ",
-      "name": "名前",
-      "color": "色",
-      "chief": "チーフ",
-      "empty": "エージェントをここにドラッグします。最初の1人がチーフになります。",
       "delete": "グループを削除",
-      "makeChief": "♛ チーフ",
-      "all": "すべての設定",
       "deleteConfirm": "グループ「{{name}}」を削除しますか？"
     },
     "colors": {
@@ -343,7 +320,6 @@
     }
   },
   "agenda": {
-    "week": "{{from}} から {{to}} まで",
     "previous": {
       "month": "前月",
       "week": "前週",
@@ -361,14 +337,9 @@
       "week": "週",
       "day": "日"
     },
-    "more": "他 {{count}} 件",
     "automations": {
-      "toggle": "自動化",
-      "count_one": "自動化 {{count}} 件",
-      "count_many": "自動化 {{count}} 件",
-      "count_other": "自動化 {{count}} 件",
-      "detailTitle": "{{date}} の自動化",
-      "close": "閉じる"
+      "toggle": "自動処理を表示",
+      "hint": "エージェントが決まった時刻に行うこと。"
     },
     "kinds": {
       "event": "カレンダー",
@@ -387,9 +358,8 @@
       "waiting": "待機中"
     },
     "event": {
-      "add": "+ イベント",
+      "add": "追加",
       "addAt": "{{day}} の {{hour}} にイベントを追加",
-      "addOn": "{{day}} にイベントを追加",
       "new": "新しいイベント",
       "edit": "イベント",
       "create": "作成",
@@ -413,38 +383,57 @@
       "hint": "開始時に、エージェントに説明が伝えられ、プライベートな会話で回答します。",
       "notMine": "このイベントを変更できるのは作成者だけです。",
       "deleteConfirm": "削除を確定",
-      "deleteSeries": "繰り返し全体を削除"
+      "deleteSeries": "繰り返し全体を削除",
+      "color": "色",
+      "colors": {
+        "275": "紫",
+        "305": "藤色",
+        "345": "ピンク",
+        "20": "赤",
+        "50": "オレンジ",
+        "75": "黄",
+        "140": "緑",
+        "200": "青"
+      },
+      "reminder": "リマインダー",
+      "reminders": {
+        "none": "なし",
+        "min10": "10分前",
+        "hour1": "1時間前",
+        "day1": "1日前"
+      },
+      "location": "場所",
+      "locationPlaceholder": "住所またはリンク",
+      "openLocation": "リンクを開く",
+      "with": "一緒に"
     },
     "series": {
       "times": "{{count}} 回",
       "span": "{{kind}} · {{count}} 回、{{from}} から {{to}} まで"
     },
-    "seriesLabel": "その日の繰り返し"
+    "hour": "{{hour}}時",
+    "empty": "予定はありません。",
+    "count_one": "{{count}} 件の予定",
+    "count_other": "{{count}} 件の予定"
   },
   "memory": {
     "scopes": "メモリー",
     "shared": "共有メモリー",
-    "agents": "エージェント",
-    "of": "{{name}} のメモリー",
-    "add": "+ メモリーを追加",
-    "budget": "プロンプト内：{{used}} / {{budget}} トークン",
+    "add": "記憶を追加",
     "type": "種類",
-    "allTypes": "すべての種類",
+    "allTypes": "すべて",
     "empty": "メモリーはありません。",
     "text": "メモリー",
     "confidence": "信頼度",
     "expires": "有効期限",
     "save": "保存",
     "cancel": "キャンセル",
-    "pinned": "ピン留め",
-    "injected": "プロンプト内",
     "notInjected": "オンデマンドで検索",
     "expiresOn": "{{date}} に有効期限",
     "expired": "{{date}} に期限切れ",
     "source": "会話を開く",
     "manual": "手動で追加",
     "pin": "ピン留め",
-    "unpin": "ピン留めを解除",
     "edit": "編集",
     "forget": "忘れる",
     "types": {
@@ -454,18 +443,23 @@
       "temporary": "一時的"
     },
     "confidences": {
-      "sure": "確信度: 確実",
-      "likely": "確信度: 高い",
-      "guess": "確信度: 推測"
+      "sure": "確実",
+      "likely": "たぶん",
+      "guess": "推測"
     },
-    "forgetConfirm": "この記憶を忘れますか？"
+    "forgetConfirm": "この記憶を忘れますか？",
+    "search": "記憶を検索",
+    "from": "出どころ",
+    "by": "記録した人",
+    "room": "常に参照する記憶",
+    "roomHint": "{{budget}} トークン中 {{used}}。残りは必要なときに検索します。",
+    "pinHint": "常に参照されます。",
+    "untrue": "もう正しくない"
   },
   "notes": {
-    "searchLabel": "全文検索",
     "scopes": "ノート",
     "ownSpace": "マイスペース",
-    "agents": "エージェント",
-    "searchPlaceholder": "検索…",
+    "searchPlaceholder": "ノートを検索",
     "searchEmpty": "一致するノートはありません。",
     "treeLabel": "ノートツリー",
     "new": "新しいノート",
@@ -474,10 +468,8 @@
     "invalidPath": "無効なパスです。フォルダは“/”で区切り、予約文字は使用できません。",
     "missingNote": "ノート“{{target}}”はまだ存在しません。",
     "createIt": "作成する",
-    "treeEmpty": "ノートはありません。",
     "emptyTitle": "ノートはまだありません",
     "emptyBody": "エージェントは学んだことをここに書き込みます。ノートを作成して始めることもできます。",
-    "pick": "ツリーからノートを選択してください。",
     "modifiedBy": "<author/> が {{date}} に変更",
     "modified": "{{date}} に変更",
     "edit": "編集",
@@ -488,13 +480,9 @@
     "delete": "削除",
     "deleteWarning": "ノートはゴミ箱に移動します。",
     "bodyLabel": "ノート本文",
-    "backlinks": "バックリンク",
-    "noBacklinks": "バックリンクはまだありません。",
-    "graph": "リンクグラフ",
+    "backlinks": "引用元",
+    "graph": "マップ",
     "graphLabel": "{{title}} とその隣接ノート",
-    "links_one": "{{count}} 件のリンク",
-    "links_many": "{{count}} 件のリンク",
-    "links_other": "{{count}} 件のリンク",
     "openNote": "{{title}} を開く",
     "createNote": "{{title}} を作成",
     "newName": "名前",
@@ -523,10 +511,31 @@
         "link": "リンク"
       }
     },
-    "openPerson": "{{name}} のカードを開く"
+    "openPerson": "{{name}} のカードを開く",
+    "views": {
+      "label": "ノートの表示",
+      "list": "リスト",
+      "map": "マップ"
+    },
+    "linkCount_one": "{{count}} 件のリンク",
+    "linkCount_other": "{{count}} 件のリンク",
+    "trash": {
+      "button": "ゴミ箱",
+      "title": "ゴミ箱",
+      "hint": "30日間は元に戻せます",
+      "empty": "ゴミ箱は空です。",
+      "emptyAction": "ゴミ箱を空にする",
+      "emptyConfirm": "ゴミ箱内のノートをすべて完全に削除しますか？",
+      "restore": "元に戻す",
+      "restoreOne": "{{title}} を元に戻す",
+      "purge": "完全に削除",
+      "purgeOne": "{{title}} を完全に削除",
+      "purgeConfirm": "「{{title}}」を完全に削除しますか？この操作は取り消せません。",
+      "deletedOn": "{{date}} に削除"
+    }
   },
   "library": {
-    "title": "ライブラリ",
+    "title": "ファイル",
     "tabsLabel": "ライブラリの内容",
     "tabs": {
       "notes": "ノート",
@@ -539,9 +548,8 @@
       "dossiers": "案件"
     },
     "files": {
-      "add": "ファイルを追加",
+      "add": "追加",
       "adding": "追加中…",
-      "empty": "まだファイルはありません。PDF、写真、文書を追加すると、エージェントが読み取り、内容から後で見つけられます。",
       "layout": {
         "label": "レイアウト",
         "list": "リスト",
@@ -559,8 +567,7 @@
       },
       "retry": "読み直す",
       "retrying": "読み直し中…",
-      "searchLabel": "ファイルを検索",
-      "searchPlaceholder": "金額、日付、名前などを探す…",
+      "searchPlaceholder": "金額、名前、日付…",
       "stage": {
         "queued": "待機中",
         "queuedAt": "待機中 · {{position}} 番目",
@@ -583,8 +590,6 @@
       "title": "ファイル",
       "results_one": "{{count}} 件",
       "results_other": "{{count}} 件",
-      "all_one": "{{count}} ファイル",
-      "all_other": "{{count}} ファイル",
       "filters": {
         "label": "絞り込み",
         "person": "人",
@@ -608,14 +613,12 @@
         "open": "「{{name}}」を開く"
       },
       "attention": {
-        "question": "対応する前の質問",
         "reading_one": "{{count}} ファイルを読んでいます",
         "reading_other": "{{count}} ファイルを読んでいます"
       },
       "comments": {
         "count_one": "コメント {{count}} 件",
         "count_other": "コメント {{count}} 件",
-        "title": "コメント",
         "label": "このファイルにコメント",
         "placeholder": "コメント…",
         "send": "送信",
@@ -625,10 +628,7 @@
         "rename": "シートの名前を変更",
         "save": "保存",
         "cancel": "キャンセル",
-        "readBy": "{{name}} がファイルから読み取ったこと",
-        "read": "ファイルから読み取ったこと",
         "other": "その他",
-        "parties": "関係者",
         "due": "{{date}} まで",
         "showText": "読み取ったテキストを見る",
         "method": {
@@ -650,42 +650,53 @@
           "readBy": "読んだエージェント",
           "method": "読み取り元"
         },
-        "readAgain": "ファイルを読み直す",
         "readAgainHint": "エージェントがファイルを読み直し、記録した内容を書き直します。",
         "tabs": {
           "label": "シートの項目",
           "summary": "概要",
-          "read": "読み取った情報",
+          "read": "情報",
           "people_other": "関係者 · {{count}}",
           "comments_other": "コメント · {{count}}",
           "file": "ファイル",
-          "links": "リンク"
+          "links": "リンク",
+          "comments_one": "コメント · {{count}}"
         },
         "pdfLoading": "PDF を開いています…",
         "pdfFailed": "ここでは PDF を表示できません。下のリンクから開いてください。",
         "pdfMore": "{{total}} ページ中、最初の {{count}} ページを表示しています。",
-        "openFile": "元のファイルを開く"
+        "openFile": "元のファイルを開く",
+        "added": "{{name}} が追加（{{date}}）",
+        "talk": "相談する",
+        "talkDraft": "{{name}} について：",
+        "noFacts": "まだ何も読み取られていません。",
+        "zoom": "ページを拡大"
       },
       "peopleEditTitle": "{{name}} の人と企業",
       "waiting": "分類待ち",
-      "unclassified": "未分類",
       "ingestion": {
-        "label": "分類",
-        "auto": "自動",
-        "batch": "5件ずつ",
-        "manual": "手動",
-        "run": "今すぐ分類（{{count}}）"
+        "run": "今すぐ読む",
+        "waiting_one": "{{count}} 件のファイルが読み取り待ちです。",
+        "waiting_other": "{{count}} 件のファイルが読み取り待ちです。"
       },
       "showMore": "さらに表示 (残り {{remaining}} 件)",
       "uncategorized": "未分類",
       "otherTypes": "その他の種類",
-      "otherPeople": "その他のカード"
+      "otherPeople": "その他のカード",
+      "welcome": {
+        "title": "ここにファイルをドロップ",
+        "text": "見積書、請求書、契約書、写真。エージェントが読み取り、必要なときに見つけます。",
+        "choose": "ファイルを選ぶ",
+        "then": "あとは聞くだけ",
+        "asks": {
+          "amount": "水道工事の見積もりはいくらだった？",
+          "date": "保険はいつ終わる？",
+          "person": "ジュリーと結んだ契約書を探して"
+        }
+      }
     },
     "skills": {
-      "listLabel": "スキル一覧",
-      "searchLabel": "スキルを検索",
       "searchPlaceholder": "名前または説明で検索…",
-      "new": "+ 新しいスキル",
+      "new": "新しいスキル",
       "empty": "エージェントと一緒に最初のスキルを作成するか、自分で書いてみましょう。",
       "assist": "エージェントと作成",
       "request": "エージェントに何を身につけさせたいですか？",
@@ -693,9 +704,7 @@
       "prompt": "このワークスペースでスキルを作成するのを手伝ってください。アイデアはこちらです：{{idea}}。有益な質問をして、保存する前に内容を提案してください。",
       "searchEmpty": "一致するスキルはありません。",
       "pick": "リストからスキルを選択してください。",
-      "by": "{{name}} 作",
       "unknownAuthor": "不明な作成者",
-      "modified": "{{date}} に変更",
       "uses_one": "{{count}} 回使用",
       "uses_many": "{{count}} 回使用",
       "uses_other": "{{count}} 回使用",
@@ -708,7 +717,6 @@
       "usedTimes_many": "{{count}} 回使用（最終使用: {{date}}）。",
       "usedTimes_other": "{{count}} 回使用（最終使用: {{date}}）。",
       "usedBy": "使用しているエージェント",
-      "usedByEmpty": "まだどのエージェントも使用していません。",
       "usesCount_one": "{{count}} 回使用",
       "usesCount_many": "{{count}} 回使用",
       "usesCount_other": "{{count}} 回使用",
@@ -742,7 +750,8 @@
         "delete": "削除",
         "invalid": "保存する前に名前と説明を確認してください。",
         "deleteConfirm": "スキル「{{name}}」を削除しますか？"
-      }
+      },
+      "restoreIt": "復元"
     },
     "knowledge": {
       "empty": "リンクなし",
@@ -768,17 +777,7 @@
       "fit": "全体を表示",
       "sure": "確実",
       "toConfirm": "要確認",
-      "factGuess": "要確認 · {{source}}",
-      "you": "あなた",
       "close": "閉じる",
-      "openFile": "ファイルを開く",
-      "openCard": "カードを開く",
-      "family": {
-        "person": "人物",
-        "company": "会社",
-        "file": "ファイル",
-        "value": "共通の値"
-      },
       "families": {
         "person": "人物",
         "company": "会社",
@@ -786,40 +785,35 @@
         "value": "住所・電話…"
       },
       "question": "{{party}}：{{name}}の{{relation}}？",
-      "confidence": "確度 {{confidence}}%",
-      "yes": "はい",
-      "no": "いいえ",
       "deadline": "{{title}} · {{date}}まで",
       "conflict": {
         "phone": "{{name}}に異なる電話番号が2つあります",
         "email": "{{name}}に異なるメールが2つあります",
         "address": "{{name}}に異なる住所が2つあります"
       },
-      "similarity": "プロファイルの加重類似度 · {{score}}%。共通の値の重みは低くなります。",
-      "modelEstimate": "AI 推定 · {{score}}%。この手がかりだけでは関係を証明できません。",
-      "currentThreshold": "現在のしきい値 · {{threshold}}%",
       "previous": "前の項目",
       "next": "次の項目",
       "noticed": "ファイルから気づいたこと",
-      "search": "マップを検索",
       "searchHint": "人物、住所、ファイル…",
-      "stats": "ファイル {{files}} · カード {{cards}} · つながり {{links}}",
       "rebuild": "再計算",
-      "rebuildHint": "読み取り済みの内容からすべてのつながりを再計算します（モデルは呼びません）",
+      "rebuildHint": "felis がすべて読み直し、ファイル・人・場所のつながりを作り直します。",
       "views": {
-        "links": "つながり",
         "circles": "サークル"
       },
-      "viewLabel": "表示",
       "linkCount_one": "{{count}}件のつながり",
       "linkCount_many": "{{count}}件のつながり",
-      "linkCount_other": "{{count}}件のつながり"
+      "linkCount_other": "{{count}}件のつながり",
+      "open": "開く",
+      "same": "「{{party}}」と「{{name}}」は同じですか？",
+      "askSame": "同じものですか？",
+      "askTie": "このつながりは正しいですか？",
+      "saidYes": "つながりを確認しました",
+      "saidNo": "つながりを外しました",
+      "together_many": "共通のファイル {{count}} 件",
+      "together_other": "共通のファイル {{count}} 件"
     },
     "dossiers": {
-      "filterLabel": "案件を絞り込む",
       "filterPlaceholder": "発行元、参照番号、抜粋を検索…",
-      "shown": "{{total}}件中{{shown}}件の案件",
-      "listLabel": "案件一覧",
       "empty": "案件はまだありません。分析された書類とその出来事がここに表示されます。",
       "noMatch": "このフィルターに一致する案件はありません。",
       "detailLabel": "案件 {{issuer}} · {{reference}}",
@@ -827,7 +821,6 @@
       "noEvents": "出来事はありません。",
       "confidence": "信頼度 {{confidence}} %",
       "confirmed": "確認済み",
-      "unconfirmed": "要確認",
       "openSource": "{{name}}を開く",
       "importedSource": "取り込んだソース · {{name}}",
       "kinds": {
@@ -845,7 +838,6 @@
         "delivery": "納品"
       },
       "balances": {
-        "title": "残高",
         "invoiced": "請求額",
         "credited": "貸方額",
         "paid": "支払済",
@@ -853,7 +845,6 @@
       },
       "metrics": {
         "title": "月別指標",
-        "empty": "この期間に請求サイクルはありません。",
         "month": "月",
         "count": "サイクル",
         "open": "進行中",
@@ -876,11 +867,6 @@
         "incompleteCircuit": "不完全なフロー",
         "duplicate": "重複の可能性"
       },
-      "anomalies": {
-        "title": "異常",
-        "empty": "異常は検出されませんでした。",
-        "evidenceCount": "証拠: {{value}}"
-      },
       "actions": {
         "confirm": "確認",
         "reject": "却下",
@@ -893,8 +879,12 @@
         "invalid": "日付、金額、通貨を確認してください。",
         "save": "保存",
         "cancel": "キャンセル"
-      }
-    }
+      },
+      "steps_one": "{{count}} ステップ",
+      "steps_other": "{{count}} ステップ",
+      "toCheck": "要確認"
+    },
+    "private": "自分だけに表示されます"
   },
   "face": {
     "title": "ワークスペースのアイコン",
@@ -906,5 +896,62 @@
     "pickImage": "クリックしてコンピュータの画像を選びます。",
     "otherEmoji": "ほかの絵文字",
     "background": "背景色"
+  },
+  "team": {
+    "tabs": {
+      "agents": "エージェント",
+      "roles": "ロール",
+      "talks": "エージェント同士"
+    },
+    "agent": "エージェント",
+    "firstLeads": "最初に選んだエージェントがリーダーになります。",
+    "leads": "<b>{{chief}}</b> が <i>{{others}}</i> を率いています。",
+    "alone": "<b>{{chief}}</b> がリーダーです。今は一人です。",
+    "leadsShort": "<b>{{chief}}</b> が {{others}} を統括",
+    "aloneShort": "<b>{{chief}}</b>、リーダー",
+    "empty": "まだ誰もいません。追加したエージェントがリーダーになります。",
+    "under": "{{name}} の下",
+    "whoNext": "{{name}} の後を継ぐのは？",
+    "keep": "{{name}} のままにする",
+    "makeChief": "リーダーにする",
+    "open": "配置を見る",
+    "remove": "外す",
+    "needsChief": "グループには必ずリーダーが必要です。別のエージェントを追加するか、グループを削除してください。",
+    "chiefName": "{{name}}、リーダー",
+    "pressFace": "顔を押すと、リーダーにしたり外したりできます。",
+    "add": "追加",
+    "addName": "{{name}} を追加",
+    "create": "グループを作成",
+    "groupName": "グループ名",
+    "noGroup": "グループなし",
+    "answersTo": "報告先",
+    "groupAnswersTo": "グループの報告先",
+    "chiefDecides": "{{group}} のリーダーが統括しています。",
+    "hours": "時間帯",
+    "directHint": "緊急時に知らせる相手です。",
+    "looks": "自分から様子を見る",
+    "looksHint": "定期的に、やることがないか確認します。",
+    "profile": "詳しいプロフィール",
+    "giveGoal": "目標を任せる",
+    "goalHint": "{{name}} が仕事を分担し、報告します。",
+    "rights": "権限",
+    "rightsHint": "リーダーとメンバーができること。",
+    "agentsStay": "エージェントは残ります。",
+    "top": "スペースのリーダー",
+    "personal": "あなたの個人エージェント {{name}} は、どのグループにも属していません。",
+    "search": "エージェントを探す",
+    "searchHint": "空き、作業中、役割別",
+    "together": "一緒に働く",
+    "togetherHint": "緊急連絡先、リーダーによる変更",
+    "directLines": "緊急連絡先",
+    "callsIn": "緊急時は {{name}} に知らせます",
+    "callsNobody": "特定の連絡先はありません",
+    "noChange": "リーダーによる変更はまだありません。",
+    "proposes": {
+      "create": "{{chief}} が {{name}} の作成を提案しています。",
+      "update": "{{chief}} が {{name}} の変更を提案しています。",
+      "retire": "{{chief}} が {{name}} の削除を提案しています。"
+    },
+    "text": "エージェント、グループ、ロール"
   }
 }

@@ -15,6 +15,7 @@ import { libraryRoot } from "../library/note-file.ts";
 import type { RunService } from "../runs/service.ts";
 import { readAgentFile } from "./agent-store.ts";
 import { loadAgentToChange } from "./create-agent.ts";
+import { forgetInstructions } from "./instruction-versions.ts";
 
 /** Its private conversations. A room it led stays, leaderless: it is the workspace's. */
 function channelsOf(db: Database, memberIds: string[]): string[] {
@@ -83,6 +84,7 @@ export async function discardNewborn(
   for (const { id } of threads) await eraseThread(db, runs, id);
   erase(db, row, memberIds, channelIds);
   await rm(row.filePath, { force: true });
+  await forgetInstructions(row.filePath);
   if (dataDir) {
     await rm(libraryRoot(dataDir, { kind: "agent", id: row.id }), {
       recursive: true,

@@ -1,9 +1,15 @@
 import { useState } from "react";
 import { useTranslation } from "react-i18next";
+import { BackButton } from "../kit/back.tsx";
+import { useDesktop } from "../kit/device.ts";
 import { errorText } from "../settings/errors.ts";
 import { MissingNotePrompt } from "./note-create.tsx";
 import { NoteShelf } from "./note-shelf.tsx";
+import { NoteTree } from "./note-tree-nav.tsx";
 import { NoteView } from "./note-view.tsx";
+import { NotesMap } from "./notes-map.tsx";
+import { NotesToolbar, type NotesView } from "./notes-toolbar.tsx";
+import { NotesTrash } from "./notes-trash.tsx";
 import {
   type LibraryScope,
   useNote,
@@ -14,74 +20,28 @@ import {
 
 type Detail = ReturnType<typeof useNote>;
 
-function Centered({
-  children,
-  danger = false,
-}: {
-  children: string;
-  danger?: boolean;
-}) {
-  return (
-    <div className="flex flex-1 items-center justify-center p-6 text-center text-sm">
-      <p
-        role={danger ? "alert" : undefined}
-        className={danger ? "text-danger" : "t2"}
-      >
-        {children}
-      </p>
-    </div>
-  );
-}
-
-function EmptyState({ count }: { count: number | undefined }) {
-  const { t } = useTranslation(["rooms", "common"]);
-  if (count === undefined) {
-    return <Centered>{t("common:loading")}</Centered>;
-  }
-  if (count > 0) {
-    return <Centered>{t("notes.pick")}</Centered>;
-  }
-  return (
-    <div className="flex flex-1 flex-col items-center justify-center gap-2 p-8 text-center">
-      <h2 className="text-lg font-semibold">{t("notes.emptyTitle")}</h2>
-      <p className="t2 max-w-md text-sm">{t("notes.emptyBody")}</p>
-    </div>
-  );
-}
-
-function Centre({
+/** The open note, once read. */
+function OpenNote({
   scope,
-  path,
-  count,
-  notesError,
   detail,
   onOpen,
   onCreate,
   onRemoved,
 }: {
   scope: LibraryScope;
-  path: string | undefined;
-  count: number | undefined;
-  notesError: unknown;
   detail: Detail;
   onOpen: (path: string) => void;
   onCreate: (target: string) => void;
   onRemoved: () => void;
 }) {
-  const { t } = useTranslation(["rooms", "common"]);
-  if (path === undefined) {
-    return notesError ? (
-      <Centered danger>{errorText(notesError)}</Centered>
-    ) : (
-      <EmptyState count={count} />
+  const { t } = useTranslation("common");
+  if (detail.isError)
+    return (
+      <p role="alert" className="text-danger">
+        {errorText(detail.error)}
+      </p>
     );
-  }
-  if (detail.isError) {
-    return <Centered danger>{errorText(detail.error)}</Centered>;
-  }
-  if (detail.data === undefined) {
-    return <Centered>{t("common:loading")}</Centered>;
-  }
+  if (detail.data === undefined) return <p className="m-emp">{t("loading")}</p>;
   return (
     <NoteView
       key={detail.data.path}
@@ -91,50 +51,6 @@ function Centre({
       onCreate={onCreate}
       onRemoved={onRemoved}
     />
-  );
-}
-
-function SearchField({
-  query,
-  error,
-  onChange,
-}: {
-  query: string;
-  error: unknown;
-  onChange: (value: string) => void;
-}) {
-  const { t } = useTranslation("rooms");
-  return (
-    <div className="relative w-full min-w-0 flex-1">
-      <span className="t3 pointer-events-none absolute top-[9.5px] left-[10px] flex">
-        <svg
-          width="15"
-          height="15"
-          viewBox="0 0 24 24"
-          fill="none"
-          stroke="currentColor"
-          strokeWidth="1.7"
-          strokeLinecap="round"
-          strokeLinejoin="round"
-          aria-hidden="true"
-        >
-          <path d="M11 4.5a6.5 6.5 0 1 0 0 13 6.5 6.5 0 0 0 0-13zM20 20l-4-4" />
-        </svg>
-      </span>
-      <input
-        type="search"
-        className="input h-[34px] pl-[34px] text-[13px]"
-        aria-label={t("notes.searchLabel")}
-        placeholder={t("notes.searchPlaceholder")}
-        value={query}
-        onChange={(event) => onChange(event.target.value)}
-      />
-      {error ? (
-        <p role="alert" className="absolute top-10 text-xs text-danger">
-          {errorText(error)}
-        </p>
-      ) : null}
-    </div>
   );
 }
 
@@ -189,73 +105,7 @@ function useBrowse(
   return { save, query, setQuery, pendingCreate, setPendingCreate, go, create };
 }
 
-function BrowseContent({
-  scope,
-  note,
-  notes,
-  detail,
-  search,
-  browse,
-}: {
-  scope: LibraryScope;
-  note: string | undefined;
-  notes: ReturnType<typeof useNotes>;
-  detail: Detail;
-  search: ReturnType<typeof useNoteSearch>;
-  browse: ReturnType<typeof useBrowse>;
-}) {
-  const { save, query, setQuery, pendingCreate, setPendingCreate, go, create } =
-    browse;
-  return (
-    <div className="flex min-h-0 flex-1 flex-col">
-      <div className="flex min-h-0 flex-1 flex-col md:flex-row">
-        <NoteShelf
-          notes={notes.data?.notes}
-          hits={search.data?.hits}
-          searching={query.trim() !== ""}
-          currentPath={note}
-          createBusy={save.isPending}
-          createError={save.error}
-          search={
-            <SearchField
-              query={query}
-              error={search.error}
-              onChange={setQuery}
-            />
-          }
-          onOpen={go}
-          onCreate={create}
-        />
-        <div className="flex min-h-0 min-w-0 flex-1 flex-col overflow-y-auto">
-          <CreateBanner
-            target={pendingCreate}
-            busy={save.isPending}
-            error={save.error}
-            onCreate={(target) => {
-              void create(target);
-            }}
-            onCancel={() => {
-              save.reset();
-              setPendingCreate(null);
-            }}
-          />
-          <Centre
-            scope={scope}
-            path={note}
-            count={notes.data?.notes.length}
-            notesError={notes.error}
-            detail={detail}
-            onOpen={go}
-            onCreate={setPendingCreate}
-            onRemoved={() => go(undefined)}
-          />
-        </div>
-      </div>
-    </div>
-  );
-}
-
-/** The notes browser: tree, search, rendered note and its folded links. */
+/** Every note by folder, then the one opened, beside the others where there is room. */
 export function NotesBrowser({
   scope,
   note,
@@ -265,18 +115,80 @@ export function NotesBrowser({
   note: string | undefined;
   onOpen: (path: string | undefined) => void;
 }) {
+  const { t } = useTranslation("rooms");
+  const desktop = useDesktop();
+  const [view, setView] = useState<NotesView>("list");
+  const [trash, setTrash] = useState(false);
   const notes = useNotes(scope);
   const detail = useNote(scope, note);
   const browse = useBrowse(scope, onOpen);
-  const search = useNoteSearch(scope, browse.query);
+  const { save, query, setQuery, pendingCreate, setPendingCreate, go, create } =
+    browse;
+  const search = useNoteSearch(scope, query);
+  if (note === undefined) {
+    if (trash)
+      return <NotesTrash scope={scope} onBack={() => setTrash(false)} />;
+    return (
+      <>
+        <NotesToolbar
+          view={view}
+          onView={setView}
+          onTrash={() => setTrash(true)}
+        />
+        {view === "map" ? (
+          <NotesMap scope={scope} onOpen={go} />
+        ) : (
+          <NoteShelf
+            notes={notes.data?.notes}
+            error={notes.error ?? search.error}
+            hits={search.data?.hits}
+            query={query}
+            createBusy={save.isPending}
+            createError={save.error}
+            onSearch={setQuery}
+            onOpen={go}
+            onCreate={create}
+          />
+        )}
+      </>
+    );
+  }
+  const open = (
+    <div className="min-w-0">
+      <CreateBanner
+        target={pendingCreate}
+        busy={save.isPending}
+        error={save.error}
+        onCreate={(target) => {
+          void create(target);
+        }}
+        onCancel={() => {
+          save.reset();
+          setPendingCreate(null);
+        }}
+      />
+      <OpenNote
+        scope={scope}
+        detail={detail}
+        onOpen={go}
+        onCreate={setPendingCreate}
+        onRemoved={() => go(undefined)}
+      />
+    </div>
+  );
   return (
-    <BrowseContent
-      scope={scope}
-      note={note}
-      notes={notes}
-      detail={detail}
-      search={search}
-      browse={browse}
-    />
+    <>
+      <BackButton onClick={() => go(undefined)}>
+        {t("library.tabs.notes")}
+      </BackButton>
+      {desktop ? (
+        <div className="m-split m-nts">
+          <NoteTree notes={notes.data?.notes} currentPath={note} onOpen={go} />
+          {open}
+        </div>
+      ) : (
+        open
+      )}
+    </>
   );
 }

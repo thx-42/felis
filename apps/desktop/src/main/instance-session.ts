@@ -1,7 +1,7 @@
 import { type Session, shell, type WebContents } from "electron";
 
-/** The instance the app shows now, and the token that signs its requests. */
-type Current = { origin: string; token: string } | undefined;
+/** The instance the app shows, and the token that signs its requests once signed in. */
+type Current = { origin: string; token?: string } | undefined;
 
 let current: Current;
 
@@ -32,6 +32,44 @@ export function openOutside(url: string): void {
   if (/^https?:\/\//i.test(url)) void shell.openExternal(url);
 }
 
+/** Told when the instance gives the session's token, or another one. */
+let renewed: (token: string) => void = () => {};
+
+export function onTokenRenewed(listener: (token: string) => void): void {
+  renewed = listener;
+}
+
+/** The token itself, without the signature a cookie adds to it. */
+function bareToken(value: string): string {
+  const [token = ""] = value.split(".");
+  try {
+    return decodeURIComponent(token);
+  } catch {
+    return token;
+  }
+}
+
+/**
+ * A second factor turned on or a new password ends the session and opens
+ * another: its token comes in a header. Without it the app would go on with
+ * the ended one and be signed out (D-422). Signing in on the instance's own
+ * page gives the first one the same way (D-423).
+ */
+function followToken(
+  url: string,
+  headers: Record<string, string[]> | undefined,
+): void {
+  if (current === undefined || !isInstanceUrl(url)) return;
+  if (!/^\/api\/(auth|sign-in)\//.test(new URL(url).pathname)) return;
+  const name = Object.keys(headers ?? {}).find(
+    (key) => key.toLowerCase() === "set-auth-token",
+  );
+  const token = bareToken((name && headers?.[name]?.[0]) || "");
+  if (token === "" || token === bareToken(current.token ?? "")) return;
+  current = { ...current, token };
+  renewed(token);
+}
+
 /**
  * The instance's session in the app: every request to the instance carries
  * the token, requests elsewhere never do, and only the instance may ask for
@@ -41,10 +79,14 @@ export function prepareSession(session: Session): void {
   session.webRequest.onBeforeSendHeaders((details, callback) => {
     const headers = { ...details.requestHeaders };
     delete headers.Authorization;
-    if (current !== undefined && isInstanceUrl(details.url)) {
+    if (current?.token !== undefined && isInstanceUrl(details.url)) {
       headers.Authorization = `Bearer ${current.token}`;
     }
     callback({ requestHeaders: headers });
+  });
+  session.webRequest.onHeadersReceived((details, callback) => {
+    followToken(details.url, details.responseHeaders);
+    callback({});
   });
   const allowed = new Set([
     "notifications",

@@ -162,5 +162,5 @@ test("the link graph draws a square per document and a circle per relative", asy
   expect(root.querySelectorAll('svg [data-kind="document"]')).toHaveLength(1);
   expect(root.querySelectorAll('svg [data-kind="person"]')).toHaveLength(1);
   expect(root.textContent).toContain("Agence Durand");
-  expect(root.textContent).toContain("À quoi sert ce graphe");
+  expect(root.textContent).toContain("L’agent s’en sert");
 });

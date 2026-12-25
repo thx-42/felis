@@ -19,6 +19,7 @@ export function formatMoney(
   return new Intl.NumberFormat(locale, {
     style: "currency",
     currency,
+    trailingZeroDisplay: "stripIfInteger",
   }).format(minor / 10 ** digits);
 }
 
@@ -78,9 +79,11 @@ export function eventPayload(entry: DossierEntry): DossierEvent {
   };
 }
 
+/** A step's day, short enough for its column: the year only when it is not this one. */
 export function formatDay(iso: string, locale: string): string {
+  const sameYear = iso.startsWith(String(new Date().getFullYear()));
   return new Intl.DateTimeFormat(locale, {
-    dateStyle: "medium",
+    ...(sameYear ? { day: "numeric", month: "short" } : { dateStyle: "short" }),
     timeZone: "UTC",
   }).format(new Date(`${iso}T00:00:00Z`));
 }

@@ -46,6 +46,7 @@
     "title": "Der Titel, kurz, so wie die Person ihn nennen würde („Mietquittungen“)",
     "kind": "„app“ für eine App oder eine Seite, „design“ für Boards, die auf einer Leinwand liegen",
     "files": "Die Dateien: Pfad und Textinhalt. Eine Anwendung beginnt mit „src/main.tsx“ (React und TypeScript, von Felis kompiliert) oder, für eine einfache Seite, mit „index.html“; „server.ts“ und „migrations/*.sql“ geben ihr einen Server und eine Datenbank. Ein Design hat „canvas.json“ und ein HTML pro Entwurf.",
+    "myPage": "`true`: Diese Erstellung wird deine Seite – die Seite, die du für deinen Menschen zeichnest und aktuell hältst (seine Arbeit, seine Zahlen). Ein Agent kann nicht die Seite eines anderen machen.",
     "which": "Die id des Artefakts (der Slug, der bei der Erstellung oder durch list_artifacts vergeben wurde)",
     "baseVersion": "Die Version, die du änderst, in der gelesenen Fassung",
     "edits": "Ersetzungen, in Reihenfolge angewendet: Dateipfad, exakt zu ersetzender Text, neuer Text",
@@ -67,7 +68,9 @@
       "poster": "jeder Abschnitt ist ein Plakat: eine Idee pro Bildschirm, in sehr großem Maßstab, ohne Nebentextblock.",
       "stack": "gestapelte Bänder, jedes mit eigener Farbe aus dem Satz und eigenem Maßstab, wie übereinandergelegte Blätter.",
       "margin": "ein breiter redaktioneller Rand: Text in schmaler Spalte, Notizen, Zahlen und Details im Rand, viel bewusster Leerraum."
-    }
+    },
+    "houseStyle": "Dieses Design folgt dem Stil des Bereichs, der vor deinen eigenen Entscheidungen steht:\n{{style}}",
+    "projectStyle": "Dieses Design folgt dem bestehenden Produkt: Übernimm Farben, Schriften und Komponenten des Projekts, um das es im Gespräch geht (Code, Screenshots), mit exakten Werten. Hast du keinen Zugriff, frag vor dem Schreiben danach."
   },
   "chat": {
     "comment": "Kommentar zu „{{board}}“ ({{title}}, Artefakt {{slug}}, v{{version}}, bei {{x}} × {{y}}): {{text}}",
@@ -98,6 +101,8 @@
     "background": "Hintergrund",
     "ink": "Schrift",
     "accent": "Akzent",
-    "font": "Schriftart"
+    "font": "Schriftart",
+    "space": "Abstand",
+    "motion": "Bewegung"
   }
 }

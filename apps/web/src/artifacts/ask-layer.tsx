@@ -19,12 +19,10 @@ function SelectionFrame({ at, count }: { at: Box; count: number }) {
   const { t } = useTranslation("artifacts");
   return (
     <div
-      className="absolute border-[1.5px] border-accent"
+      className="m-selframe"
       style={{ left: at.x, top: at.y, width: at.w, height: at.h }}
     >
-      <span className="absolute bottom-full left-0 mb-1 whitespace-nowrap rounded-xs bg-accent-strong px-1.5 py-0.5 text-[11px] font-medium text-accent-ink">
-        {t("design.picked", { count })}
-      </span>
+      <span>{t("design.picked", { count })}</span>
     </div>
   );
 }
@@ -40,7 +38,7 @@ function Bubble({
   return (
     <div
       className={cn(
-        "pop pointer-events-auto absolute rounded-md p-3",
+        "m-bul m-askbul pointer-events-auto",
         !place && "bottom-20 left-1/2 -translate-x-1/2",
       )}
       style={{
@@ -50,12 +48,7 @@ function Bubble({
     >
       {place ? (
         <i
-          className={cn(
-            "absolute size-2.5 rotate-45 border-line-2 bg-surface",
-            place.below
-              ? "-top-[6px] border-t border-l"
-              : "-bottom-[6px] border-r border-b",
-          )}
+          className={cn("m-bultip", place.below ? "m-above" : "m-below")}
           style={{ left: place.tip - 5 }}
         />
       ) : null}
@@ -136,7 +129,7 @@ export function AskLayer(props: AskProps) {
       {sent ? (
         <small
           role="status"
-          className="t3 absolute bottom-20 left-1/2 -translate-x-1/2 text-xs"
+          className="m-mk-sent absolute bottom-20 left-1/2 -translate-x-1/2"
         >
           {t("design.askSent")}
         </small>

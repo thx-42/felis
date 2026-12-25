@@ -1,9 +1,5 @@
 {
   "members": "Membres",
-  "rail": {
-    "workspaces": "Espaces de travail",
-    "messages": "Messages privés"
-  },
   "newWorkspace": {
     "title": "Nouvel espace de travail",
     "submit": "Créer"
@@ -15,12 +11,11 @@
     "me": "Moi"
   },
   "user": {
-    "editProfile": "Modifier mon profil",
-    "settings": "Paramètres"
+    "settings": "Réglages"
   },
   "tabStrip": {
     "label": "Onglets ouverts",
-    "new": "Dupliquer l’onglet",
+    "new": "Nouvel onglet",
     "close": "Fermer l’onglet",
     "unread": "Non lu",
     "loading": "Chargement…",
@@ -32,7 +27,6 @@
     "label": "Rechercher un salon, un agent ou une fonctionnalité",
     "placeholder": "Rechercher partout : sessions, projets, tâches, agenda…",
     "empty": "Rien ne correspond à « {{query}} ».",
-    "escape": "Échap",
     "choose": "choisir",
     "openHere": "ouvrir",
     "openNew": "nouvel onglet",
@@ -46,14 +40,14 @@
       "projects": "Projets",
       "tasks": "Tâches",
       "agenda": "Agenda",
-      "artifacts": "Artefacts",
+      "artifacts": "Créations",
       "notes": "Notes"
     },
     "crumbs": {
       "dms": "Messages privés",
       "agents": "Agents",
       "messages": "Messages",
-      "settings": "Paramètres"
+      "settings": "Réglages"
     },
     "keywords": {
       "projects": "dépôts code environnements",
@@ -65,7 +59,10 @@
       "agentTalks": "conversations entre agents",
       "org": "hiérarchie équipe"
     },
-    "inMessages": "Chercher « {{query}} » dans les messages"
+    "inMessages": "Chercher « {{query}} » dans les messages",
+    "title": "Aller à",
+    "create": "Créer",
+    "createWords": "créer un ajouter nouveau agent assistant"
   },
   "status": {
     "change": "Changer mon statut",
@@ -79,25 +76,129 @@
     "choice": {
       "online": "En ligne",
       "idle": "Inactif",
-      "dnd": "Ne pas déranger (coupe les notifications)",
+      "dnd": "Ne pas déranger",
       "invisible": "Invisible"
     },
-    "reviewing": "Fait le point"
+    "reviewing": "Fait le point",
+    "dndHint": "Coupe les notifications"
   },
-  "side": {
-    "label": "Panneau",
-    "sessions": "Sessions",
-    "agents": "Agents",
-    "showProfile": "Afficher le profil de l’agent",
-    "hideProfile": "Masquer le profil de l’agent",
-    "showMembers": "Afficher les membres du salon",
-    "hideMembers": "Masquer les membres du salon"
-  },
-  "dockerMissing": "Docker est absent ou arrêté sur cette machine : les computers des agents et certains projets ne marcheront pas tant qu’il n’est pas lancé.",
+  "dockerMissing": "Docker est absent ou arrêté sur cette machine : les ordinateurs des agents et certains projets ne marcheront pas tant qu’il n’est pas lancé.",
   "desktopIntegration": {
     "text": "Felis n’est pas installé sur cet ordinateur : il n’apparaît pas dans le menu des applications et n’a pas son icône dans la barre des tâches.",
     "install": "Installer",
     "installing": "Installation…",
     "dismiss": "Masquer ce message"
+  },
+  "dock": {
+    "main": "Écrire à {{name}}, ton agent principal",
+    "messages": "Messages",
+    "today": "Aujourd’hui",
+    "library": "Fichiers",
+    "tools": "Outils"
+  },
+  "spaces": {
+    "title": "Tes espaces",
+    "search": "Rechercher un espace",
+    "rooms_one": "{{count}} salon",
+    "rooms_other": "{{count}} salons",
+    "alone": "Toi et {{name}}",
+    "switch": "Espace {{name}}, changer d’espace",
+    "elsewhere": "Du nouveau dans un autre espace",
+    "settings": "Réglages de cet espace",
+    "rooms_many": "{{count}} salons"
+  },
+  "agents": {
+    "title": "Tous les agents",
+    "see_one": "Voir l’agent",
+    "see_other": "Voir les {{count}} agents",
+    "search": "Un nom, un métier…",
+    "all": "Tous",
+    "free": "Libres",
+    "busy": "Au travail",
+    "working": "travaille…",
+    "yours": "à toi",
+    "none": "Personne avec ce nom.",
+    "new": "Nouvel agent",
+    "manage": "Gérer mes agents",
+    "see_many": "Voir les {{count}} agents"
+  },
+  "messages": {
+    "search": "Rechercher un agent, un salon…"
+  },
+  "mine": {
+    "agent": "Mon agent",
+    "privately": "En privé avec",
+    "only": "Toi seul lui parles",
+    "shared": "Répond aussi aux autres",
+    "follows": "Te suit dans tous tes espaces.",
+    "memory": "Sa mémoire",
+    "write": "Lui écrire"
+  },
+  "tools": {
+    "title": "Outils",
+    "search": "Rechercher un outil",
+    "shown": "Outils épinglés dans la colonne",
+    "agenda": {
+      "name": "Agenda",
+      "text": "Tes rendez-vous",
+      "news_one": "{{count}} aujourd’hui",
+      "news_other": "{{count}} aujourd’hui",
+      "news_many": "{{count}} aujourd’hui"
+    },
+    "library": {
+      "name": "Fichiers",
+      "text": "Documents et notes"
+    },
+    "tasks": {
+      "name": "Tâches",
+      "text": "Objectifs et choses à faire",
+      "news_one": "{{count}} a besoin de toi",
+      "news_other": "{{count}} ont besoin de toi",
+      "news_many": "{{count}} ont besoin de toi"
+    },
+    "workflows": {
+      "name": "Automatismes",
+      "text": "Ce qu’ils font tout seuls",
+      "news_one": "{{count}} actif",
+      "news_other": "{{count}} actifs",
+      "news_many": "{{count}} actifs"
+    },
+    "org": {
+      "name": "Équipe",
+      "text": "Agents, groupes et rôles",
+      "news_one": "{{count}} agent",
+      "news_other": "{{count}} agents",
+      "news_many": "{{count}} agents"
+    },
+    "people": {
+      "name": "Contacts",
+      "text": "Les gens qu’ils connaissent"
+    },
+    "safe": {
+      "name": "Mots de passe",
+      "text": "Utilisés, jamais lus"
+    },
+    "artifacts": {
+      "name": "Créations",
+      "text": "Apps et designs",
+      "news_one": "{{count}} création",
+      "news_other": "{{count}} créations",
+      "news_many": "{{count}} créations"
+    },
+    "code": {
+      "name": "Code",
+      "text": "Tes projets, avec un agent"
+    },
+    "computers": {
+      "name": "Ordinateurs",
+      "text": "Voir leurs écrans"
+    },
+    "all": "Tous les outils",
+    "pin": "Épingler {{name}}",
+    "unpin": "Détacher {{name}}"
+  },
+  "side": {
+    "hide": "Replier la colonne",
+    "show": "Montrer la colonne"
   }
 }

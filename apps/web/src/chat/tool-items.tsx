@@ -17,7 +17,16 @@ export type ThreadItem = {
   /** Who it is from, as a member id. */
   author: string | undefined;
   /** `continued` when the same author is just above. */
-  render: (continued: boolean) => ReactNode;
+  render: (continued: boolean, last: boolean) => ReactNode;
+  /** An action, which may fold with the ones around it. */
+  action?: Action;
+};
+
+export type Action = {
+  call: ToolCall;
+  steps: readonly ToolCall[];
+  run: Run | undefined;
+  member: SidebarMember | undefined;
 };
 
 /** One tool call of a turn, as a line under its agent. */
@@ -29,18 +38,21 @@ function toolItem(
 ): ThreadItem {
   const run = runsById.get(call.runId);
   const member = run && membersById.get(run.agentMemberId);
+  const made = artifactPublishTools.includes(call.toolName);
   return {
     at: call.startedAt,
     key: `tool-${call.id}`,
     author: run?.agentMemberId,
-    render: (continued) => (
+    ...(made ? {} : { action: { call, steps, run, member } }),
+    render: (continued, last) => (
       <MessageFrame
         member={member}
         run={run}
         at={call.startedAt}
         continued={continued}
+        last={last}
       >
-        {artifactPublishTools.includes(call.toolName) ? (
+        {made ? (
           <ArtifactCallCard call={call} />
         ) : (
           <ToolLine call={call} steps={steps} from={run?.agentMemberId} />

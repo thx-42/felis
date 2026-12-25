@@ -1,4 +1,6 @@
 import {
+  aiSettingsSchema,
+  aiSettingsViewSchema,
   hasRight,
   providerLimitsSchema,
   providerUsageListSchema,
@@ -6,10 +8,10 @@ import {
   workspaceLimitsSchema,
   workspaceLimitsViewSchema,
 } from "@felis/shared";
-import { and, asc, eq } from "drizzle-orm";
+import { and, asc, eq, isNull } from "drizzle-orm";
 import { type Context, Hono } from "hono";
 import type { Database } from "../db/database.ts";
-import { provider } from "../db/schema.ts";
+import { agent, provider } from "../db/schema.ts";
 import { AppError } from "../errors.ts";
 import {
   setWorkspaceLimits,
@@ -17,11 +19,16 @@ import {
   totalOf,
   workspaceLimitsOf,
 } from "../projects/workspace-limits.ts";
+import { agentMonthTokens } from "../providers/agent-cap.ts";
+import { aiSettingsOf, saveAiSettings } from "../providers/ai-settings.ts";
 import type { Pricing } from "../providers/pricing.ts";
+import { spendView } from "../providers/spend.ts";
 import { providerUsage, setProviderLimits } from "../providers/token-cap.ts";
 import { usageReport } from "../providers/usage-report.ts";
 import { readRoleBook } from "../roles/role-book.ts";
 import { requireRight } from "../roles/role-guard.ts";
+import { forgetFull } from "../runs/relay.ts";
+import { codeSettingsRoutes } from "./code-settings.ts";
 import { requireMember, type SessionEnv } from "./session.ts";
 import { jsonBody } from "./validate.ts";
 
@@ -74,6 +81,35 @@ function usageList(db: Database, workspaceId: string, canEdit: boolean) {
   });
 }
 
+/** What the space decided of its accounts, and what its own agents used. */
+function aiView(
+  db: Database,
+  workspaceId: string,
+  canEdit: boolean,
+  pricing: Pricing,
+) {
+  const now = new Date();
+  const agents = db
+    .select({ id: agent.id })
+    .from(agent)
+    .where(
+      and(
+        eq(agent.workspaceId, workspaceId),
+        isNull(agent.ownerUserId),
+        isNull(agent.retiredAt),
+      ),
+    )
+    .all();
+  return aiSettingsViewSchema.parse({
+    settings: aiSettingsOf(db, workspaceId),
+    ...spendView(db, workspaceId, pricing),
+    usedByAgent: Object.fromEntries(
+      agents.map(({ id }) => [id, agentMonthTokens(db, id, now)]),
+    ),
+    canEdit,
+  });
+}
+
 /** A workspace's resource limits and its providers' monthly caps (D-138). */
 export function limitRoutes(db: Database, pricing: Pricing) {
   return new Hono<SessionEnv>()
@@ -102,6 +138,16 @@ export function limitRoutes(db: Database, pricing: Pricing) {
       }
       return context.json(usageReport(db, workspaceId, range.data, pricing));
     })
+    .get("/workspaces/:ws/ai-settings", (context) => {
+      const { workspaceId, canEdit } = membership(db, context);
+      return context.json(aiView(db, workspaceId, canEdit, pricing));
+    })
+    .put("/workspaces/:ws/ai-settings", jsonBody(aiSettingsSchema), (c) => {
+      const workspaceId = requireEditor(db, c);
+      saveAiSettings(db, workspaceId, c.req.valid("json"));
+      forgetFull();
+      return c.json(aiView(db, workspaceId, true, pricing));
+    })
     .put(
       "/workspaces/:ws/providers/:id/limits",
       jsonBody(providerLimitsSchema),
@@ -111,5 +157,6 @@ export function limitRoutes(db: Database, pricing: Pricing) {
         setProviderLimits(db, row.id, context.req.valid("json"));
         return context.json(usageList(db, workspaceId, true));
       },
-    );
+    )
+    .route("/", codeSettingsRoutes(db));
 }

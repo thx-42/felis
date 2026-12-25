@@ -3,7 +3,7 @@ import { expect } from "vitest";
 import {
   answered,
   button,
-  openAgentPage,
+  openPrivateTalk,
   openWorkspace,
   sees,
   shot,
@@ -14,17 +14,10 @@ function composer(page: Page) {
   return page.getByRole("textbox", { name: /^Écrire à / });
 }
 
-async function openDm(page: Page, origin: string): Promise<void> {
-  await page.goto(origin);
-  await openAgentPage(page, "minou");
-  await button(page, "Envoyer un message").click();
-  await page.waitForURL(/\/t\//);
-}
-
 /** Slice 3, additions: the `/` menu, and `/stats` answered by felis alone. */
 export async function offersCommands(world: World): Promise<void> {
   const { page } = world;
-  await openDm(page, world.server.origin);
+  await openPrivateTalk(page, "Minou Chef");
   const calls = world.fake.calls.length;
   await composer(page).fill("/");
   const menu = page.getByRole("listbox", { name: "Suggestions" });
@@ -46,23 +39,28 @@ export async function sendsAFileAndASkill(world: World): Promise<void> {
   const { page, fake } = world;
   const thread = page.url();
   await openWorkspace(page);
-  await page.getByRole("link", { name: "Bibliothèque", exact: true }).click();
-  await page.getByRole("link", { name: "Skills", exact: true }).click();
-  await button(page, "+ Nouvelle skill").click();
+  await page.getByRole("link", { name: "Fichiers", exact: true }).click();
+  await page.getByRole("tab", { name: "Savoir-faire" }).click();
+  await button(page, "Nouveau savoir-faire").click();
   await page.locator("#skill-name").fill("courses");
   await page.locator("#skill-description").fill("Ranger une liste de courses");
   await page
-    .getByRole("textbox", { name: "Corps" })
+    .getByRole("textbox", { name: "La méthode" })
     .fill("Toujours trier par rayon.");
   await button(page, "Enregistrer").click();
   await sees(page, "Ranger une liste de courses");
   await page.goto(thread);
 
-  await page.locator('input[type="file"]').setInputFiles({
-    name: "liste.csv",
-    mimeType: "text/csv",
-    buffer: Buffer.from("pain;2\nlait;1"),
-  });
+  await page.getByRole("button", { name: /^Joindre/ }).click();
+  const plus = page.getByRole("dialog", { name: "Ajouter" });
+  await plus
+    .locator('input[type="file"]')
+    .last()
+    .setInputFiles({
+      name: "liste.csv",
+      mimeType: "text/csv",
+      buffer: Buffer.from("pain;2\nlait;1"),
+    });
   await page
     .getByRole("list", { name: "Fichiers joints" })
     .getByText("liste.csv")

@@ -26,7 +26,7 @@ function Outcome() {
 /** "MCP": the workspace's servers and who may use them. */
 export function McpPage({ workspaceId }: { workspaceId: string }) {
   return (
-    <div className="flex flex-col gap-7">
+    <div>
       <Outcome />
       <ConnectedServers workspaceId={workspaceId} />
       <AddServer workspaceId={workspaceId} />

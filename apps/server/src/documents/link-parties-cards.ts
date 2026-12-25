@@ -105,10 +105,7 @@ export function linkTo(
     ...source,
     libraryKey: state.library,
   });
-  notePartyAbout(actor, candidate.row, party, {
-    ...source,
-    addedBy: state.document.addedBy,
-  });
+  notePartyAbout(actor, candidate.row, party, source);
   noteLinked(state, candidate.row, party.data);
 }
 
@@ -158,9 +155,6 @@ export function createCard(
     ...source,
     libraryKey: state.library,
   });
-  notePartyAbout(actor, row, party, {
-    ...source,
-    addedBy: state.document.addedBy,
-  });
+  notePartyAbout(actor, row, party, source);
   noteLinked(state, row, party.data);
 }

@@ -25,27 +25,22 @@ export function ProjectChat({
   const rights = useProjectAgentRights(workspaceId, project.id).data;
   if (thread.isError) {
     return (
-      <p role="alert" className="p-4 text-danger text-sm">
+      <p role="alert" className="m-err">
         {errorText(thread.error)}
       </p>
     );
   }
   if (thread.data === undefined || members === undefined) return null;
   return (
-    <div className="flex h-full min-h-0 flex-col bg-bg">
-      <header className="flex h-11 flex-none items-center border-b border-line px-4">
-        <h2 className="font-semibold">{project.name}</h2>
-      </header>
-      <div className="flex min-h-0 flex-1 flex-col">
-        <Conversation
-          headless
-          workspaceId={workspaceId}
-          threadId={thread.data.threadId}
-          title={project.name}
-          members={members}
-          present={presentInProject(members, rights)}
-        />
-      </div>
+    <div className="m-code-chat">
+      <Conversation
+        headless
+        workspaceId={workspaceId}
+        threadId={thread.data.threadId}
+        title={project.name}
+        members={members}
+        present={presentInProject(members, rights)}
+      />
     </div>
   );
 }

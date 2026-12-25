@@ -1,5 +1,9 @@
 import { readFileSync } from "node:fs";
-import { type IdleDigest, idleSummarySchema } from "@felis/shared";
+import {
+  type AgentHeader,
+  type IdleDigest,
+  idleSummarySchema,
+} from "@felis/shared";
 import { and, asc, eq, isNull } from "drizzle-orm";
 import type { Logger } from "pino";
 import { parseAgentFile } from "../agents/agent-file.ts";
@@ -42,29 +46,38 @@ export type FailureEntry = {
   retryAfterMs: number;
 };
 
-/** Reads the agent's configured idleReview mode; defaults to "discreet". */
-export function agentIdleReviewMode(
+/** The agent's file as it is now; undefined once retired or unreadable. */
+export function idleHeader(
   db: IdleSummaryDeps["db"],
   agentMemberId: string,
   logger?: Pick<Logger, "warn" | "error">,
-): "active" | "discreet" | "off" {
+): AgentHeader | undefined {
   const row = db
     .select({ filePath: agent.filePath })
     .from(member)
     .innerJoin(agent, eq(agent.id, member.agentId))
     .where(and(eq(member.id, agentMemberId), isNull(agent.retiredAt)))
     .get();
-  if (!row) return "off";
+  if (!row) return undefined;
   try {
-    const { header } = parseAgentFile(readFileSync(row.filePath, "utf8"));
-    return header.idleReview ?? "discreet";
+    return parseAgentFile(readFileSync(row.filePath, "utf8")).header;
   } catch (err) {
     logger?.warn(
       { err, agentMemberId },
       "idle review disabled: agent file unreadable",
     );
-    return "off";
+    return undefined;
   }
+}
+
+/** Reads the agent's configured idleReview mode; defaults to "discreet". */
+export function agentIdleReviewMode(
+  db: IdleSummaryDeps["db"],
+  agentMemberId: string,
+  logger?: Pick<Logger, "warn" | "error">,
+): "active" | "discreet" | "off" {
+  const header = idleHeader(db, agentMemberId, logger);
+  return header ? (header.idleReview ?? "discreet") : "off";
 }
 
 function threadMessages(db: IdleSummaryDeps["db"], threadId: string) {
@@ -146,6 +159,7 @@ async function summarizeOne(
       instructions: translate(locale, "runs:model.idleReview.summarize"),
       message: transcriptOf(deps.db, workspaceId, input.msgs),
       schema: idleSummarySchema,
+      small: true,
       locale,
       signal: AbortSignal.timeout(90_000),
     }),

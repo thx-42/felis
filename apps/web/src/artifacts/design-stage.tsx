@@ -7,6 +7,8 @@ import {
   useReactFlow,
 } from "@xyflow/react";
 import { type ReactNode, useEffect, useRef, useState } from "react";
+import { useDesktop } from "../kit/device.ts";
+import { cn } from "../lib/cn.ts";
 import {
   type BoardNode,
   boardTypes,
@@ -24,6 +26,17 @@ import type { useSaveDesign } from "./use-design-editor.ts";
 const nodeTypes = { ...boardTypes, note: NoteView };
 
 export type Shown = BoardNode | NoteNode;
+
+const toolCursors: Record<Tool, string> = {
+  select: "m-arrow",
+  hand: "m-hand",
+  text: "m-txt",
+  rect: "m-rect",
+  frame: "m-frame",
+  pencil: "m-pen",
+  comment: "m-msg",
+  note: "m-note",
+};
 
 /**
  * The nodes are rebuilt on each change of the design; what the canvas
@@ -52,14 +65,27 @@ function useKept(nodes: Shown[]) {
   return { nodes: shown, onChange };
 }
 
+/** Room for the panel and the tools that float over the canvas. */
+const besidePanel = {
+  top: "60px",
+  right: "330px",
+  bottom: "90px",
+  left: "40px",
+} as const;
+type Padding = number | typeof besidePanel;
+
 /** Frames the page again each time another one opens (D-271). */
-function useFitPage(nodes: Shown[], page: string | undefined) {
+function useFitPage(
+  nodes: Shown[],
+  page: string | undefined,
+  padding: Padding,
+) {
   const flow = useReactFlow();
   const fitted = useRef(page);
   useEffect(() => {
     if (fitted.current === page) return;
     fitted.current = page;
-    void flow.fitView({ padding: 0.1, nodes: shownNodes(nodes) });
+    void flow.fitView({ padding, nodes: shownNodes(nodes) });
   });
 }
 
@@ -79,14 +105,15 @@ function Flow({
 }) {
   const flow = useReactFlow();
   const kept = useKept(nodes);
-  useFitPage(kept.nodes, page);
+  const padding = useDesktop() ? besidePanel : 0.1;
+  useFitPage(kept.nodes, page, padding);
   return (
     <ReactFlow
       nodes={kept.nodes}
       onNodesChange={kept.onChange}
       nodeTypes={nodeTypes}
       fitView
-      fitViewOptions={{ padding: 0.1, nodes: shownNodes(nodes) }}
+      fitViewOptions={{ padding, nodes: shownNodes(nodes) }}
       minZoom={0.05}
       maxZoom={2}
       panOnDrag={tool === "select" || tool === "hand"}
@@ -105,9 +132,9 @@ function Flow({
     >
       <Background
         variant={BackgroundVariant.Dots}
-        gap={16}
-        size={1}
-        color="var(--line)"
+        gap={20}
+        size={1.2}
+        color="var(--line-2)"
       />
     </ReactFlow>
   );
@@ -205,8 +232,14 @@ export function Stage({
   const opened = nodes.flatMap((node) =>
     node.type === "board" && node.data.file === focused ? [node.data] : [],
   );
+  const active = tool ?? "select";
   return (
-    <div className="@container relative min-w-0 flex-1 bg-bg">
+    <div
+      className={cn(
+        "@container relative min-w-0 flex-1 m-dcv m-dflow",
+        toolCursors[active],
+      )}
+    >
       <Flow
         nodes={nodes}
         page={page}

@@ -1,5 +1,5 @@
 import {
-  createGroupSchema,
+  createTeamSchema,
   setPlaceSchema,
   updateGroupSchema,
 } from "@felis/shared";
@@ -40,7 +40,7 @@ export function orgRoutes(db: Database) {
       placeAgent(actor, context.req.param("memberId"), input);
       return context.json(readOrg(db, actor.workspaceId));
     })
-    .post(`${base}/groups`, jsonBody(createGroupSchema), (context) => {
+    .post(`${base}/groups`, jsonBody(createTeamSchema), (context) => {
       const actor = actorOf(context);
       createTeam(actor, context.req.valid("json"));
       return context.json(readOrg(db, actor.workspaceId), 201);

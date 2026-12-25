@@ -1,9 +1,11 @@
-import type { ToolCall } from "@felis/shared";
+import type { ToolCall, ToolCallStatus } from "@felis/shared";
 import { Link } from "@tanstack/react-router";
 import { useTranslation } from "react-i18next";
 import { useAgentTalks } from "../agent-talks/queries.ts";
+import { Icon } from "../kit/icon.tsx";
 import { useWorkspaceId } from "./mentions.tsx";
 import { ToolArguments } from "./tool-arguments.tsx";
+import type { Action } from "./tool-items.tsx";
 import { ToolStatus } from "./tool-status.tsx";
 import { ToolTitle } from "./tool-title.tsx";
 import { toolView } from "./tool-view.ts";
@@ -60,15 +62,13 @@ export function ToolLine({
   const { t } = useTranslation("chat");
   const view = toolView(call);
   return (
-    <details className="max-w-2xl">
-      <summary className="-ml-2 flex min-h-7 cursor-pointer list-none items-center gap-2 rounded-sm px-2 py-0.5 text-[13px] text-ink-3 hover:bg-hover hover:text-ink-2">
+    <details className="m-dids">
+      <summary className="m-did">
         <ToolStatus status={call.status} />
-        <span aria-hidden="true" className="text-ink-3">
-          ·
-        </span>
         <ToolTitle view={view} />
+        <Icon name="go" />
       </summary>
-      <div className="mt-1 flex flex-col gap-2 rounded-md border border-line bg-surface p-3 text-[13px]">
+      <div className="m-steps">
         {view.talksWith ? (
           <TalkOpener
             handle={view.talksWith}
@@ -77,23 +77,59 @@ export function ToolLine({
         ) : null}
         <ToolArguments call={call} />
         {steps.length === 0 ? null : (
-          <div className="flex flex-col gap-1 pl-3">
+          <div className="m-in">
             {steps.map((step) => (
               <ToolLine key={step.id} call={step} />
             ))}
           </div>
         )}
-        <p className="text-xs font-medium text-ink-3">
+        <span>
           {t("tool.result")}
           {call.exitCode !== null && call.exitCode !== 0
             ? ` · ${t("tool.exitCode", { code: call.exitCode })}`
             : ""}
-        </p>
-        <pre className="mono max-h-80 overflow-auto rounded-[10px] border border-line bg-raised px-3.5 py-3 text-xs leading-relaxed whitespace-pre-wrap break-words text-ink-2">
+        </span>
+        <pre className="m-out">
           {call.output === null
             ? t(`tool.status.${call.status}.label`)
             : readable(call.output)}
         </pre>
+      </div>
+    </details>
+  );
+}
+
+/** The state that matters most among several actions. */
+const order: ToolCallStatus[] = ["pending", "running", "error", "denied"];
+
+/** Several actions in a row: one line, opened to see each. */
+export function ToolGroup({ actions }: { actions: readonly Action[] }) {
+  const { t } = useTranslation("chat");
+  const calls = actions.map((action) => action.call);
+  const status =
+    order.find((one) => calls.some((call) => call.status === one)) ?? "done";
+  // While one runs, the line says which.
+  const busy = calls.find((call) => call.status === "running");
+  return (
+    <details className="m-dids">
+      <summary className="m-did">
+        <ToolStatus status={status} />
+        {busy === undefined ? (
+          <span>{t("tool.many", { count: calls.length })}</span>
+        ) : (
+          <ToolTitle view={toolView(busy)} />
+        )}
+        <Icon name="go" />
+      </summary>
+      <div className="m-steps">
+        {actions.map(({ call, steps, run }) => (
+          <ToolLine
+            key={call.id}
+            call={call}
+            steps={steps}
+            from={run?.agentMemberId}
+          />
+        ))}
       </div>
     </details>
   );

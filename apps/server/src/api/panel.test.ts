@@ -13,7 +13,7 @@ import { afterEach, expect, test } from "vitest";
 import { readAgentFile, writeAgentFile } from "../agents/agent-store.ts";
 import { folderComputers } from "../computers/testing.ts";
 import { newId } from "../db/id.ts";
-import { agent, member, provider } from "../db/schema.ts";
+import { agent, member, provider, run } from "../db/schema.ts";
 import { type ScriptedStep, sequenceModel } from "../runs/testing.ts";
 import { createSignedInApp } from "./testing.ts";
 
@@ -130,6 +130,8 @@ test("a question waits in the panel, then the run is done", async () => {
       threadId,
       question: "Markdown ou CSV ?",
       agent: { name: "Moka" },
+      // The reader asked for it: their phone follows it (D-387).
+      mine: true,
     },
   ]);
   expect(waiting.working).toEqual([]);
@@ -143,7 +145,10 @@ test("a question waits in the panel, then the run is done", async () => {
   );
   const after = await panel();
   expect(after.needs).toEqual([]);
-  expect(after.done).toMatchObject([{ threadId, failed: false }]);
+  expect(after.done).toMatchObject([{ threadId, failed: false, mine: true }]);
+  // Work nobody asked for, such as a heartbeat, is not the reader's.
+  server.db.update(run).set({ requesterUserId: null }).run();
+  expect((await panel()).done).toMatchObject([{ threadId, mine: false }]);
   // What ended before "today" is not listed.
   expect((await panel(new Date(Date.now() + 60_000))).done).toEqual([]);
 });

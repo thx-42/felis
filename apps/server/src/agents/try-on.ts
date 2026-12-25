@@ -15,9 +15,12 @@ export function changedLook(
   current: AgentAppearance,
   change: unknown,
 ): AgentAppearance {
-  const named = Object.entries(appearanceChangeSchema.parse(change ?? {}));
+  const wanted = appearanceChangeSchema.parse(change ?? {});
+  const named = Object.entries(wanted);
+  const { headHue: _head, faceHue: _face, neckHue: _neck, ...shared } = current;
   return agentAppearanceSchema.parse({
-    ...current,
+    // One colour asked for all the accessories takes the place of each one's own.
+    ...(wanted.accent === undefined ? current : shared),
     ...Object.fromEntries(named.filter(([, value]) => value !== undefined)),
   });
 }

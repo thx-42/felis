@@ -23,7 +23,7 @@ import { accountFor, payerIn } from "../providers/account.ts";
 import type { CodexPool } from "../providers/codex/pool.ts";
 import { apiKeyRefOf, conversationHeaders } from "../providers/presets.ts";
 import type { Pricing } from "../providers/pricing.ts";
-import { requireTurnAllowed } from "../providers/token-cap.ts";
+import { requireWithinLimits } from "../providers/turn-allowed.ts";
 import type { SecretRegistry } from "../secret-registry.ts";
 import type { createVault } from "../vault/vault.ts";
 import { effortFor } from "./effort.ts";
@@ -38,6 +38,7 @@ import { runFileOf } from "./responder.ts";
 import { callModel, collect } from "./step-stream.ts";
 import { toolsFor } from "./tools.ts";
 import { toolsOfRun } from "./tools-of-run.ts";
+import { cardAgentOf } from "./ui-policy.ts";
 import type { Wakeups } from "./wakeups.ts";
 
 export type Job = {
@@ -110,7 +111,7 @@ export async function startRun(
     });
   }
   const source = accountFor(db, named, payerIn(db, job.threadId));
-  requireTurnAllowed(db, job.runId, named);
+  requireWithinLimits(deps, job, named);
   db.update(run)
     .set({ providerId: named.id, model: modelId })
     .where(eq(run.id, job.runId))
@@ -260,10 +261,7 @@ export async function streamStep(
       signal,
       reasoning,
     );
-    const agent = {
-      memberId: job.agentMemberId,
-      appearance: prepared.file.header.appearance,
-    };
+    const agent = cardAgentOf(deps.db, job, prepared.file.header);
     let current: string | null = null;
     reportActivity(deps, job, current);
     const step = await collect(

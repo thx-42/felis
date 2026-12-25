@@ -1,0 +1,191 @@
+{
+  "back": "返回设置",
+  "title": "智能体界面",
+  "width": "宽度",
+  "view": "显示",
+  "views": {
+    "drawn": "效果",
+    "sent": "描述"
+  },
+  "examples": "示例",
+  "tenRules": "十条规则",
+  "broken_other": "违反 {{count}} 条规则",
+  "compareRules": "对比有无规则",
+  "with": "有",
+  "without": "无",
+  "refused": "显示前已拒绝",
+  "refusedText": "智能体会收到问题所在并重新制作。你只会看到好的版本。",
+  "wouldSend": "在对话中，你的回答会发送给智能体。",
+  "sentHint": "智能体描述内容。边距、大小和手机适配由 felis 负责。",
+  "sizes": {
+    "small": "{{width}} px，小手机",
+    "phone": "{{width}} px，手机",
+    "panel": "{{width}} px，面板",
+    "computer": "{{width}} px，电脑"
+  },
+  "settings": {
+    "drawn": "智能体画的内容",
+    "style": "样式",
+    "styles": {
+      "felis": "Felis",
+      "compact": "紧凑",
+      "contrast": "高对比度"
+    },
+    "checkUi": "显示前检查",
+    "checkUiHint": "看不清或令人困惑的界面会退回给智能体。",
+    "freePages": "允许自由页面",
+    "freePagesHint": "当组件不够用时。始终隔离，没有网络。",
+    "rules": "设计规则",
+    "follows": "设计遵循",
+    "follow": {
+      "house": "我的风格",
+      "project": "项目",
+      "none": "不限"
+    },
+    "followsHint": {
+      "house": "你的颜色、字体和语气。",
+      "project": "智能体沿用你们所谈项目的风格。",
+      "none": "智能体每次自选方向。"
+    },
+    "house": "我的风格",
+    "houseHint": "每次设计前智能体都会阅读。",
+    "housePlaceholder": "颜色、字体、形状、需要避免的内容……",
+    "seeRules": "查看规则",
+    "seeRulesHint": "十条规则，附可试用的示例。",
+    "open": "打开"
+  },
+  "compare": {
+    "name": "比较",
+    "title": "28 路电车附近的三家酒店",
+    "walk_other": "步行 {{count}} 分钟",
+    "which": "哪一家？",
+    "go": "选择这家酒店"
+  },
+  "form": {
+    "name": "询问",
+    "title": "预订球场",
+    "saturday": "21 日周六",
+    "sunday": "22 日周日",
+    "day": "哪一天",
+    "time": "几点",
+    "who": "和谁",
+    "go": "预订球场"
+  },
+  "sliders": {
+    "name": "调整",
+    "title": "旅行预算",
+    "about": "两人的酒店和火车",
+    "nights": "晚数",
+    "price": "每晚价格（欧元）",
+    "go": "按此预算搜索"
+  },
+  "table": {
+    "name": "列出",
+    "title": "厨房装修",
+    "furniture": "家具",
+    "fitting": "安装",
+    "plumbing": "水管",
+    "wiring": "电路",
+    "paid": "已付",
+    "due": "待付",
+    "planned": "计划中",
+    "total": "合计：{{amount}}"
+  },
+  "chart": {
+    "name": "展示",
+    "title": "电费从一月起下降"
+  },
+  "steps": {
+    "name": "推进",
+    "title": "你的护照申请",
+    "photo": {
+      "name": "照片",
+      "text": "已收到"
+    },
+    "proof": {
+      "name": "住址证明",
+      "text": "在你的文件中找到"
+    },
+    "meeting": {
+      "name": "市政厅预约",
+      "text": "3 月 24 日 9:30 可以吗？"
+    },
+    "pickup": {
+      "name": "领取",
+      "text": "三周之后"
+    },
+    "other": "换一天",
+    "go": "预约这个时间"
+  },
+  "day": {
+    "name": "告知",
+    "title": "里斯本，5 月 9 日周六",
+    "hour": "{{hour}} 点",
+    "advice": "不下雨。晚上带件外套。"
+  },
+  "vote": {
+    "name": "投票",
+    "title": "周六吃什么？",
+    "which": "你的选择",
+    "votes_other": "{{count}} 票",
+    "lasagna": "千层面",
+    "curry": "咖喱",
+    "pancakes": "可丽饼",
+    "go": "投给这道菜"
+  },
+  "careless": {
+    "title": "🏨 酒店完整对比",
+    "name": "名称",
+    "price": "价格",
+    "distance": "距离",
+    "note": "评分",
+    "cancel": "取消",
+    "action": "操作",
+    "book": "预订",
+    "ok": "提交",
+    "undo": "取消操作",
+    "more": "了解更多"
+  },
+  "rules": {
+    "question": {
+      "name": "每个界面只问一个问题",
+      "text": "对决定没有帮助的内容留在正文里。"
+    },
+    "primary": {
+      "name": "只有一个主按钮",
+      "text": "它说明会发生什么：“选择这家酒店”，绝不写“提交”。"
+    },
+    "first": {
+      "name": "最重要的最先看到",
+      "text": "价格放大，细节放小。最多三种字号。"
+    },
+    "narrow": {
+      "name": "280 px 起可读",
+      "text": "列会堆叠，表格变成列表。从不横向滚动。"
+    },
+    "touch": {
+      "name": "用手指，不是鼠标",
+      "text": "所有可点的地方至少 44 px。"
+    },
+    "color": {
+      "name": "颜色有含义",
+      "text": "绿色：完成。黄色：需要你。其余为中性。"
+    },
+    "few": {
+      "name": "三个选项，六个字段",
+      "text": "再多，智能体就筛选或分两次问。"
+    },
+    "real": {
+      "name": "真实数据",
+      "text": "缺少的写“待确认”。没有编造的数字，也没有装饰性表情。"
+    },
+    "chart": {
+      "name": "图表说出结论",
+      "text": "标题是要记住的那句话，而不是图表的名称。"
+    },
+    "trace": {
+      "name": "回答留下痕迹",
+      "text": "发送后，只留下你的选择。"
+    }
+  }
+}

@@ -1,285 +1,243 @@
-import type { DevtoolsEntryType, Locale } from "@felis/shared";
+import type { DevtoolsEntry, DevtoolsEntryType, Locale } from "@felis/shared";
 import { Fragment, useMemo } from "react";
 import { useTranslation } from "react-i18next";
 import { currentLocale } from "../i18n/i18n.ts";
+import { SearchField } from "../kit/controls.tsx";
+import { skin } from "../kit/hue.ts";
 import { cn } from "../lib/cn.ts";
-import { EntryBadge, ProblemDot } from "./entry-badge.tsx";
-import { entrySource, entryTitle } from "./trace-export.ts";
+import { EntryLabel, ProblemMark } from "./entry-badge.tsx";
+import { entryTitle } from "./trace-export.ts";
 import {
-  entryColor,
+  durationScaleMs,
+  entryHue,
   severityOf,
   type TraceModel,
   type TracePoint,
 } from "./trace-model.ts";
 import {
-  contextPercent,
   formatCompact,
   formatDuration,
-  formatPercent,
+  type useListFilters,
 } from "./use-trace.ts";
 
-type Filter = {
-  types: ReadonlySet<DevtoolsEntryType>;
-  issuesOnly: boolean;
-};
+type Filters = ReturnType<typeof useListFilters>;
+type Group = "all" | "requests" | "tools" | "auth" | "problems";
+
+const groups: readonly { id: Group; types?: DevtoolsEntryType[] }[] = [
+  { id: "all" },
+  { id: "requests", types: ["REQUEST"] },
+  { id: "tools", types: ["CALL", "RESULT"] },
+  { id: "auth", types: ["AUTH"] },
+];
+
+function sameTypes(
+  current: ReadonlySet<DevtoolsEntryType>,
+  wanted: readonly DevtoolsEntryType[] | undefined,
+): boolean {
+  if (wanted === undefined) return current.size === 0;
+  return (
+    current.size === wanted.length && wanted.every((type) => current.has(type))
+  );
+}
+
+function activeGroup(filters: Filters): Group | undefined {
+  if (filters.issuesOnly) return "problems";
+  return groups.find((group) => sameTypes(filters.types, group.types))?.id;
+}
 
 function haystack(point: TracePoint): string {
   const entry = point.entry;
   const raw = entry.raw === null ? "" : JSON.stringify(entry.raw);
-  const parts = [
-    entryTitle(entry),
-    entrySource(entry),
-    entry.type,
-    entry.content ?? "",
-    raw,
-  ];
-  return parts.join(" ").toLowerCase();
-}
-
-function matches(point: TracePoint, filter: Filter, needle: string): boolean {
-  if (filter.types.size > 0 && !filter.types.has(point.entry.type)) {
-    return false;
-  }
-  if (filter.issuesOnly && point.issues.length === 0) return false;
-  return needle === "" || haystack(point).includes(needle);
+  return [entryTitle(entry), entry.type, entry.content ?? "", raw]
+    .join(" ")
+    .toLowerCase();
 }
 
 function tokenText(point: TracePoint, locale: Locale): string {
   const entry = point.entry;
   if (entry.type === "REQUEST") {
-    const input = entry.inputTokens ?? point.total;
-    const output =
-      entry.outputTokens === null
-        ? "—"
-        : formatCompact(entry.outputTokens, locale);
-    return `${formatCompact(input, locale)} → ${output}`;
+    return formatCompact(entry.inputTokens ?? point.total, locale);
   }
   if (entry.tokens === null) return "";
   const sign = entry.category === null ? "" : "+";
   return `${sign}${formatCompact(entry.tokens, locale)}`;
 }
 
-function gaugeColor(percent: number): string {
-  if (percent >= 90) return "var(--danger)";
-  if (percent >= 75) return "var(--warn)";
-  return "var(--ink-2)";
+function durationWidth(entry: DevtoolsEntry): number {
+  if (entry.durationMs === null || entry.durationMs <= 0) return 0;
+  return Math.max(3, Math.min(100, (entry.durationMs / durationScaleMs) * 100));
 }
 
-function Cascade({
-  entry,
-  model,
+function Row({
+  point,
+  selected,
+  dim,
+  onSelect,
 }: {
-  entry: TracePoint["entry"];
-  model: TraceModel;
+  point: TracePoint;
+  selected: number;
+  dim: boolean;
+  onSelect: (index: number) => void;
 }) {
-  const span = Math.max(model.durationMs, 1);
-  const left = `${Math.max(0, ((entry.at - model.startedAt) / span) * 100)}%`;
-  const width = `${Math.max(0, ((entry.durationMs ?? 0) / span) * 100)}%`;
+  const locale = currentLocale();
+  const entry = point.entry;
+  const indented = /CALL|AUTH|RESULT|THINK/.test(entry.type);
+  const duration = formatDuration(entry.durationMs, locale);
   return (
-    <div className="relative h-[30px]">
-      <i
-        className="absolute top-[12px] h-1.5 min-w-[2px] rounded-[2px]"
-        style={{
-          left,
-          width: entry.durationMs ? width : undefined,
-          background: entryColor(entry),
-          opacity: entry.durationMs ? 0.8 : 0.6,
-        }}
+    <button
+      type="button"
+      className={cn(
+        "m-dr",
+        point.index === selected && "m-on",
+        dim && "m-ft",
+        indented && "m-in",
+      )}
+      style={skin({ h: entryHue(entry) })}
+      title={entryTitle(entry, locale)}
+      aria-current={point.index === selected ? "true" : undefined}
+      onClick={() => onSelect(point.index)}
+    >
+      <i className={entry.type === "THINK" ? "m-g" : undefined} />
+      <EntryLabel type={entry.type} />
+      <span className="m-tt2">{entryTitle(entry, locale)}</span>
+      {severityOf(point) === undefined ? null : <ProblemMark />}
+      <span className="m-nb">{tokenText(point, locale)}</span>
+      <span className="m-wf2">
+        <u style={{ width: `${durationWidth(entry)}%` }} />
+      </span>
+      <span className="m-ms">{duration}</span>
+    </button>
+  );
+}
+
+function Chips({ model, filters }: { model: TraceModel; filters: Filters }) {
+  const { t } = useTranslation("devtools");
+  const locale = currentLocale();
+  const active = activeGroup(filters);
+  const labels: Record<Group, string> = {
+    all: t("filters.all"),
+    requests: t("filters.requests"),
+    tools: t("filters.tools"),
+    auth: t("filters.auth"),
+    problems: t("filters.problems", {
+      problems: formatCompact(model.problemCount, locale),
+    }),
+  };
+  function pick(id: Group): void {
+    if (id === "problems") filters.selectProblems();
+    else if (id === "all") filters.showAll();
+    else
+      filters.selectTypes(groups.find((group) => group.id === id)?.types ?? []);
+  }
+  return (
+    <fieldset className="m-set0 m-chips" aria-label={t("filters.label")}>
+      {["all", "requests", "tools", "auth", "problems"].map((id) => (
+        <button
+          key={id}
+          type="button"
+          className={cn(active === id && "m-on")}
+          aria-pressed={active === id}
+          onClick={() => pick(id as Group)}
+        >
+          {labels[id as Group]}
+        </button>
+      ))}
+    </fieldset>
+  );
+}
+
+function Search({
+  query,
+  onChange,
+}: {
+  query: string;
+  onChange: (value: string) => void;
+}) {
+  const { t } = useTranslation("devtools");
+  return (
+    <div className="m-dls-search">
+      <SearchField
+        placeholder={t("filters.search")}
+        value={query}
+        onChange={onChange}
       />
     </div>
   );
 }
 
-type RowProps = {
-  point: TracePoint;
-  model: TraceModel;
-  selected: number;
-  windowTokens: number;
-  onSelect: (index: number) => void;
-};
-
-function Row({ point, model, selected, windowTokens, onSelect }: RowProps) {
+function Empty() {
   const { t } = useTranslation("devtools");
-  const locale = currentLocale();
-  const entry = point.entry;
-  const percent = contextPercent(point.total, windowTokens);
-  const later = point.index > selected;
-  const cell = "px-2";
-  const right = "px-2 text-right tabular-nums";
-  const select = () => onSelect(point.index);
   return (
-    <tr
-      aria-label={t("list.select", { index: point.index })}
-      className={cn(
-        "cursor-pointer border-b border-line/60 hover:bg-hover/60",
-        point.index === selected && "bg-hover text-ink",
-        later && "opacity-30",
-      )}
-      onClick={select}
-      onKeyDown={(event) => {
-        if (event.key === "Enter" || event.key === " ") {
-          event.preventDefault();
-          select();
-        }
-      }}
-      tabIndex={0}
-    >
-      <td className={cn(cell, "font-mono text-[11px] text-ink-3")}>
-        {point.index}
-      </td>
-      <td className={cell}>
-        <EntryBadge entry={entry} />
-      </td>
-      <td className={cn(cell, "min-w-0 text-ink")}>
-        <div className="flex min-w-0 items-center gap-1.5">
-          <ProblemDot severity={severityOf(point)} />
-          <span className="truncate">{entryTitle(entry)}</span>
-        </div>
-      </td>
-      <td className={cn(cell, "truncate font-mono text-[11.5px]")}>
-        {entrySource(entry)}
-      </td>
-      <td className={right}>{tokenText(point, locale)}</td>
-      <td className={right}>
-        <span className="mr-1.5 inline-block h-[5px] w-[34px] overflow-hidden rounded-full bg-line-2 align-middle">
-          <i
-            className="block h-full rounded-full"
-            style={{
-              width: `${Math.min(100, Math.max(0, percent))}%`,
-              background: gaugeColor(percent),
-            }}
-          />
-        </span>
-        {formatPercent(point.total, windowTokens, locale)}
-      </td>
-      <td className={right}>
-        {formatDuration(entry.durationMs, locale) || "—"}
-      </td>
-      <td className="px-0">
-        <Cascade entry={entry} model={model} />
-      </td>
-    </tr>
+    <p className="m-hint2" style={{ padding: "18px 8px" }}>
+      {t("list.empty")}
+    </p>
   );
 }
 
-function MarkRow({ text }: { text: string }) {
-  return (
-    <tr>
-      <td
-        colSpan={8}
-        className="h-[26px] text-center text-[11.5px] text-ink-3"
-        style={{
-          backgroundImage:
-            "repeating-linear-gradient(135deg, transparent 0 6px, color-mix(in srgb, var(--ink) 3%, transparent) 6px 12px)",
-        }}
-      >
-        {text}
-      </td>
-    </tr>
-  );
+/** Says where a turn starts: at each message someone wrote. */
+function TurnHead({ points, at }: { points: TracePoint[]; at: TracePoint }) {
+  const { t } = useTranslation("devtools");
+  if (at.entry.type === "USER") {
+    const turn = points.filter(
+      (point) => point.entry.type === "USER" && point.index <= at.index,
+    ).length;
+    return <h4>{t("list.turn", { turn })}</h4>;
+  }
+  return at.index === 0 ? <h4>{t("list.start")}</h4> : null;
 }
-
-type ListProps = {
-  model: TraceModel;
-  selected: number;
-  windowTokens: number;
-  query: string;
-  types: ReadonlySet<DevtoolsEntryType>;
-  issuesOnly: boolean;
-  onSelect: (index: number) => void;
-};
 
 export function DevtoolsList({
   model,
   selected,
-  windowTokens,
-  query,
-  types,
-  issuesOnly,
+  step,
+  filters,
   onSelect,
-}: ListProps) {
+  showSearch,
+}: {
+  model: TraceModel;
+  selected: number;
+  step: number;
+  filters: Filters;
+  onSelect: (index: number) => void;
+  showSearch: boolean;
+}) {
   const { t } = useTranslation("devtools");
-  const needle = query.trim().toLowerCase();
+  const needle = filters.query.trim().toLowerCase();
   const rows = useMemo(
     () =>
-      model.points.filter((point) =>
-        matches(point, { types, issuesOnly }, needle),
-      ),
-    [model.points, types, issuesOnly, needle],
+      model.points.filter((point) => {
+        if (filters.types.size > 0 && !filters.types.has(point.entry.type)) {
+          return false;
+        }
+        if (filters.issuesOnly && point.issues.length === 0) return false;
+        return needle === "" || haystack(point).includes(needle);
+      }),
+    [model.points, filters.types, filters.issuesOnly, needle],
   );
-  const head =
-    "sticky top-0 z-[1] border-b border-line bg-panel px-2 py-1.5 text-left text-[11.5px] font-medium whitespace-nowrap text-ink-3";
-  const columns = [
-    "number",
-    "columns.type",
-    "columns.entry",
-    "columns.source",
-    "columns.tokens",
-    "columns.context",
-    "columns.duration",
-    "columns.cascade",
-  ] as const;
-  const mark = t("list.returnTo", { index: selected });
-  let marked = false;
-  const body = rows.map((point) => {
-    const showMark = !marked && point.index > selected;
-    if (showMark) marked = true;
-    return (
-      <Fragment key={point.index}>
-        {showMark ? <MarkRow text={mark} /> : null}
-        <Row
-          point={point}
-          model={model}
-          selected={selected}
-          windowTokens={windowTokens}
-          onSelect={onSelect}
-        />
-      </Fragment>
-    );
-  });
+  const whole = rows.length === model.points.length;
   return (
-    <div className="min-h-0 overflow-auto border-r border-line">
-      <table className="w-full table-fixed border-collapse text-[12.5px]">
-        <colgroup>
-          <col className="w-[38px]" />
-          <col className="w-[84px]" />
-          <col />
-          <col className="w-[100px]" />
-          <col className="w-[96px]" />
-          <col className="w-[104px]" />
-          <col className="w-[62px]" />
-          <col className="w-[20%]" />
-        </colgroup>
-        <thead>
-          <tr>
-            {columns.map((column) => (
-              <th
-                key={column}
-                className={cn(
-                  head,
-                  (column === "columns.tokens" ||
-                    column === "columns.context" ||
-                    column === "columns.duration") &&
-                    "text-right",
-                )}
-              >
-                {t(`list.${column}`)}
-              </th>
-            ))}
-          </tr>
-        </thead>
-        <tbody>
-          {rows.length === 0 ? (
-            <tr>
-              <td colSpan={8} className="h-[60px] text-center text-ink-3">
-                {t("list.empty")}
-              </td>
-            </tr>
-          ) : (
-            body
-          )}
-        </tbody>
-      </table>
+    <div className="m-dls">
+      {showSearch ? (
+        <Search query={filters.query} onChange={filters.setQuery} />
+      ) : null}
+      <Chips model={model} filters={filters} />
+      <section className="m-dll" aria-label={t("list.label")}>
+        {rows.length === 0 ? (
+          <Empty />
+        ) : (
+          rows.map((point) => (
+            <Fragment key={point.index}>
+              {whole ? <TurnHead points={model.points} at={point} /> : null}
+              <Row
+                point={point}
+                selected={selected}
+                dim={point.index > step}
+                onSelect={onSelect}
+              />
+            </Fragment>
+          ))
+        )}
+      </section>
     </div>
   );
 }

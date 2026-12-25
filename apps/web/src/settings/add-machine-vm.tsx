@@ -88,7 +88,7 @@ function VmFields({
         </Labeled>
       </div>
       {accounts.isSuccess && offered.length === 0 ? (
-        <p className="t3 text-sm">{t("vm.noServerAccount")}</p>
+        <p className="m-none">{t("vm.noServerAccount")}</p>
       ) : null}
       <Labeled label={t("machines.wizard.name")}>
         <input

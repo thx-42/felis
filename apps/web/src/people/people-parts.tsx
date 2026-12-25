@@ -1,5 +1,5 @@
 import { useTranslation } from "react-i18next";
-import { cn } from "../lib/cn.ts";
+import { Pill } from "../kit/bits.tsx";
 
 /** The first letters of a name, for the round avatar. */
 export function initials(name: string): string {
@@ -11,29 +11,8 @@ export function initials(name: string): string {
     .join("");
 }
 
-/** A round avatar with the card's initials. */
-export function Avatar({
-  name,
-  size = "md",
-}: {
-  name: string;
-  size?: "md" | "lg";
-}) {
-  return (
-    <span
-      aria-hidden="true"
-      className={cn(
-        "inline-flex flex-none items-center justify-center rounded-full bg-raised font-semibold text-ink-2",
-        size === "lg" ? "size-16 text-2xl" : "size-9 text-sm",
-      )}
-    >
-      {initials(name)}
-    </span>
-  );
-}
-
 /** The orange « À vérifier » chip of provisional cards. */
 export function VerifyChip() {
   const { t } = useTranslation("people");
-  return <span className="chip text-warn">{t("verify")}</span>;
+  return <Pill tone="ask">{t("verify")}</Pill>;
 }

@@ -1,6 +1,7 @@
 import type { AgentFile } from "@felis/shared";
 import { oneAtATime } from "../one-at-a-time.ts";
 import { readAgentFile, writeAgentFile } from "./agent-store.ts";
+import { keepInstructions } from "./instruction-versions.ts";
 
 const inTurn = oneAtATime();
 
@@ -21,7 +22,11 @@ export function changeAgentFile(
   return changingAgentFile(filePath, async () => {
     const current = await readAgentFile(filePath);
     const next = await edit(current);
-    if (next !== current) await writeAgentFile(filePath, next);
+    if (next === current) return next;
+    if (next.body !== current.body) {
+      await keepInstructions(filePath, current.body);
+    }
+    await writeAgentFile(filePath, next);
     return next;
   });
 }

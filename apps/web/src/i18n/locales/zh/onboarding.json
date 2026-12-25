@@ -12,16 +12,15 @@
     "localeLabel": "语言",
     "timezoneLabel": "时区",
     "nameLabel": "工作区名称",
-    "createFailed": "创建失败。",
     "photo": "工作区照片"
   },
   "agent": {
-    "title": "一个新智能体",
+    "title": "创建智能体",
     "createFailed": "创建智能体失败，请稍后重试。",
     "creating": "创建中…",
-    "submit": "见个面",
+    "submit": "创建并与它交谈",
     "kind": {
-      "label": "哪种智能体？",
+      "label": "它将为谁工作？",
       "workspace": {
         "title": "工作区智能体",
         "text": "为整个团队服务"
@@ -31,8 +30,24 @@
         "text": "它跟着你，只有你能和它对话"
       }
     },
-    "next": "接着它会自我介绍，然后由你确认。",
-    "cancel": "取消"
+    "cancel": "取消",
+    "intro": "无需填写表单：告诉它你的期望，它就会成为那样的智能体。",
+    "thinksWith": "它使用的模型",
+    "changeModel": "更改",
+    "steps": {
+      "talk": {
+        "title": "你和它交谈",
+        "text": "用自己的话说出你的需求。"
+      },
+      "proposal": {
+        "title": "它给出提议",
+        "text": "名字、职责和猫咪头像，都可以修改。"
+      },
+      "ready": {
+        "title": "你来确认",
+        "text": "它会加入左侧栏，随时开始工作。"
+      }
+    }
   },
   "tour": {
     "label": "导览",
@@ -98,7 +113,8 @@
     "apiKeys": "API 密钥",
     "subscription": {
       "chatgpt": "ChatGPT（Codex）",
-      "claude": "Claude Pro 或 Max"
+      "claude": "Claude Pro 或 Max",
+      "opencode-free": "OpenCode 免费版（有限额）"
     },
     "state": {
       "connected": "已连接",
@@ -109,7 +125,8 @@
       "ready": "就绪"
     },
     "linkedHint": "你的服务商已连接，之后可以再添加其他服务商。",
-    "addAnother": "添加其他服务商"
+    "addAnother": "添加其他服务商",
+    "free": "免费，无需账户"
   },
   "form": {
     "invalidWorkspace": "请检查名称、图标、语言和时区，然后重试。",

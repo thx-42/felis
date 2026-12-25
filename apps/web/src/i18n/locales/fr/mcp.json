@@ -35,7 +35,7 @@
   },
   "access": {
     "give": "Donner {{server}} à {{agent}}",
-    "needsComputer": "Ce serveur tourne dans un computer : donne d’abord un computer à cet agent.",
+    "needsComputer": "Ce serveur tourne dans un ordinateur : donne d’abord un ordinateur à cet agent.",
     "tools": "Outils",
     "toolsTitle": "{{server}} · outils de {{agent}}",
     "noTools": "Outils pas encore lus.",
@@ -48,7 +48,6 @@
   },
   "catalog": {
     "search": "Rechercher un serveur MCP…",
-    "searchLabel": "Rechercher un serveur MCP",
     "added": "Ajouté",
     "add": "Ajouter",
     "cancel": "Annuler",
@@ -62,12 +61,6 @@
     "unverified": "Non vérifié",
     "unverifiedNote": "Les serveurs tiers non vérifiés sont signalés.",
     "googleServices": "Gmail · Agenda · Drive",
-    "columns": {
-      "name": "Nom",
-      "publisher": "Éditeur",
-      "install": "Installation",
-      "action": "Action"
-    },
     "installTypes": {
       "remote": "Distant",
       "npm": "npm",
@@ -142,7 +135,7 @@
     "env": "Variables d’environnement",
     "envPlaceholder": "API_TOKEN={{vault:nom}}",
     "envHelp": "Une CLE=valeur par ligne.",
-    "computer": "Tourne dans le computer de l’agent qui s’en sert.",
+    "computer": "Tourne dans l’ordinateur de l’agent qui s’en sert.",
     "test": "Tester la connexion",
     "found_one": "✓ {{count}} outil trouvé",
     "found_other": "✓ {{count}} outils trouvés",
@@ -172,7 +165,7 @@
     "title": "Ajouter {{title}} ?",
     "official": "Depuis le catalogue Felis.",
     "remote": "Serveur distant : {{url}}",
-    "local": "Commande lancée dans un computer : {{command}}",
+    "local": "Commande lancée dans un ordinateur : {{command}}",
     "agents": "Qui peut s’en servir",
     "accept": "Ajouter",
     "adding": "Ajout en cours…",

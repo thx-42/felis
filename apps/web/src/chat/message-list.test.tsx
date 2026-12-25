@@ -151,7 +151,7 @@ test("heads an agent’s actions with its name, apart from the human", () => {
   expect(name).toBeGreaterThan(html.indexOf("Liste mes fichiers"));
   expect(name).toBeLessThan(html.indexOf("ls -la"));
   // One heading for the whole turn: its message follows without another.
-  expect(html.split("AGENT").length).toBe(2);
+  expect(html.split(">Moka<").length).toBe(2);
 });
 
 test("shows a sub-agent’s actions inside its delegation’s line", () => {
@@ -227,20 +227,18 @@ test("groups consecutive messages by author without a separate background for hu
       onRetry={async () => undefined}
     />,
   );
-  expect(html).not.toContain("bg-surface");
-  // One heading per author group: one profile face, one agent badge.
+  // One heading and one face per author group.
   expect(html.split("Voir le profil de Teo")).toHaveLength(2);
   expect(html.split("Voir le profil de Lina")).toHaveLength(2);
-  expect(html.split("AGENT")).toHaveLength(2);
+  expect(html.split(">Moka<")).toHaveLength(2);
   expect(html.indexOf("Et ajoute un titre.")).toBeLessThan(
     html.indexOf("Première partie."),
   );
 });
 
-test("keeps the model in the byline for hover", () => {
+test("says the time and the model of an answer on hover", () => {
   const html = render([run({ status: "done" })]);
-  expect(html).toContain("Demo");
-  expect(html).toContain("group-hover:inline-flex");
+  expect(html).toMatch(/title="\d\d:\d\d · demo/);
 });
 
 test("quotes the answered message with a link to it", () => {

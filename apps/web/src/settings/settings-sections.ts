@@ -8,7 +8,8 @@ import { providerTabSchema } from "./provider-tabs.ts";
 export const settingsSections = [
   { id: "profile", group: "account" },
   { id: "security", group: "account" },
-  { id: "preferences", group: "account" },
+  { id: "notifications", group: "account" },
+  { id: "appearance", group: "account" },
   { id: "providers", group: "own" },
   { id: "sensors", group: "own" },
   { id: "gateway", group: "own" },
@@ -19,14 +20,9 @@ export const settingsSections = [
   { id: "updates", group: "app" },
 ] as const;
 
-/** Reached from a page rather than the menu: the cat from the profile, and the parts of
- *  the preferences, which older links still name. */
-const innerSections = [
-  "chat",
-  "appearance",
-  "notifications",
-  "messages",
-] as const;
+/** Reached from a page rather than the menu: the cat from the profile, and what older links
+ *  still name. */
+const innerSections = ["chat", "preferences", "messages"] as const;
 
 export type SettingsSection =
   | (typeof settingsSections)[number]["id"]
@@ -40,10 +36,8 @@ export const settingsSectionSchema = z.enum([
 /** The page of the menu a section belongs to. */
 export function menuSection(section: SettingsSection): SettingsSection {
   if (section === "chat") return "profile";
-  if (section === "appearance" || section === "notifications") {
-    return "preferences";
-  }
-  return section === "messages" ? "preferences" : section;
+  if (section === "preferences") return "appearance";
+  return section === "messages" ? "notifications" : section;
 }
 
 /** The page's search: which section to show. */

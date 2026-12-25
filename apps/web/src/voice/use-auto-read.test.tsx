@@ -86,6 +86,7 @@ test("a new reply is read once it arrives, never the old ones nor mine", () => {
     reading: { kind: "mac", voiceURI: null },
     rate: 1,
     auto: true,
+    sendDictation: false,
   });
   show([old]);
   show([old, mine]);

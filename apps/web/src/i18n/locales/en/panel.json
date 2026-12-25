@@ -1,7 +1,5 @@
 {
   "online": "Connected",
-  "atWork_one": "{{count}} agent at work",
-  "atWork_other": "{{count}} agents at work",
   "offline": "Offline",
   "openFelis": "Open Felis",
   "more": "More actions",
@@ -51,5 +49,7 @@
     "deny": "No",
     "noted": "Your answer is recorded.",
     "someone": "Someone"
-  }
+  },
+  "atWork_one": "{{count}} agent at work",
+  "atWork_other": "{{count}} agents at work"
 }

@@ -30,12 +30,12 @@
     "conversations_many": "{{count}} Unterhaltungen",
     "conversations_other": "{{count}} Unterhaltungen",
     "reconnect": "Neu verbinden",
-    "linkAccount": "Verknüpfen"
+    "linkAccount": "Verknüpfen",
+    "paused": "Pausiert"
   },
   "memberWhatsAppAgent": {
     "title": "Ein Agent in deinem WhatsApp",
-    "hint": "WhatsApp testet Agenten: Du legst einen in den Einstellungen an und felis lässt ihn antworten. Nur für dich.",
-    "add": "Hinzufügen"
+    "hint": "WhatsApp testet Agenten: Du legst einen in den Einstellungen an und felis lässt ihn antworten. Nur für dich."
   },
   "networks": {
     "telegram": {

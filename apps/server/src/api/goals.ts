@@ -11,7 +11,14 @@ import { type Context, Hono } from "hono";
 import { mayAnswer } from "../agents/personal-guard.ts";
 import { findCard } from "../board/board-read.ts";
 import { AppError } from "../errors.ts";
+import { decideAgreement } from "../goals/agreements.ts";
 import { draftGoal } from "../goals/goal-draft.ts";
+import {
+  goalToFollow,
+  linksOf,
+  resultText,
+  taggedResult,
+} from "../goals/goal-follow.ts";
 import {
   changeGoal,
   launchAlways,
@@ -29,8 +36,9 @@ import {
   refuseGoal,
 } from "../goals/goal-store.ts";
 import {
-  goalDetail,
+  goalDetail as detailOf,
   managesGoal,
+  mayDecideGoal,
   seesGoal,
   type Viewer,
 } from "../goals/goal-view.ts";
@@ -75,6 +83,12 @@ function managed(deps: Deps, context: GoalContext) {
   return found;
 }
 
+/** All a page shows of a goal, with those before and after it. */
+const goalDetail = (db: Deps["db"], row: GoalRow, viewer: Viewer) => ({
+  ...detailOf(db, row, viewer),
+  ...linksOf(db, row, viewer),
+});
+
 /** The goal as it is now, once the others were told. */
 function answer(deps: Deps, row: GoalRow, viewer: Viewer) {
   const { goals } = deps.runs;
@@ -97,18 +111,21 @@ function creationRoutes(deps: Deps) {
     })
     .post(`${base}/draft`, jsonBody(draftGoalSchema), async (context) => {
       const { workspaceId, viewer } = viewerOf(deps, context);
-      const { agentMemberId, text } = context.req.valid("json");
+      const { agentMemberId, text, after } = context.req.valid("json");
       const { userId } = viewer;
       requireAgent(db, workspaceId, agentMemberId);
       if (!mayAnswer(db, agentMemberId, userId)) {
         throw new AppError("AGENT_OWNER_ONLY", "goals:errors.ownerOnly");
       }
-      const input = { workspaceId, agentMemberId, userId, text };
+      const before =
+        after && goalToFollow(db, workspaceId, after, viewer, agentMemberId);
+      const result = before ? taggedResult(db, before) : undefined;
+      const input = { workspaceId, agentMemberId, userId, text, result };
       return context.json(await draftGoal(deps, input));
     })
     .post(base, jsonBody(createGoalSchema), (context) => {
       const { workspaceId, viewer } = viewerOf(deps, context);
-      const { cardId, assignee, ...input } = context.req.valid("json");
+      const { cardId, assignee, after, ...input } = context.req.valid("json");
       if (cardId !== undefined) findCard(db, workspaceId, cardId);
       if (cardId !== undefined && openGoalOnCard(db, cardId)) {
         throw new AppError("INVALID_REQUEST", "goals:errors.hasGoal");
@@ -117,8 +134,14 @@ function creationRoutes(deps: Deps) {
       if (!mayAnswer(db, inCharge.memberId, viewer.userId)) {
         throw new AppError("AGENT_OWNER_ONLY", "goals:errors.ownerOnly");
       }
+      const before =
+        after &&
+        goalToFollow(db, workspaceId, after, viewer, inCharge.memberId);
       const row = insertGoal(db, {
         ...input,
+        ...(before && {
+          after: { row: before, news: resultText(db, before) },
+        }),
         workspaceId,
         cardId,
         inCharge,
@@ -140,7 +163,7 @@ function agreementRoutes(deps: Deps) {
     })
     .patch(one, jsonBody(updateGoalSchema), (context) => {
       const { row, viewer } = managed(deps, context);
-      changeGoal(db, row, context.req.valid("json"), viewer.userId);
+      changeGoal(db, row, context.req.valid("json"), viewer);
       return context.json(answer(deps, row, viewer));
     })
     .post(`${one}/launch`, jsonBody(launchGoalSchema), async (context) => {
@@ -156,6 +179,17 @@ function agreementRoutes(deps: Deps) {
     .post(`${one}/refuse`, (context) => {
       const { row, viewer } = managed(deps, context);
       refuseGoal(db, row);
+      return context.json(answer(deps, row, viewer));
+    })
+    .post(`${one}/agreements/:agreementId/decide`, (context) => {
+      const { row, viewer } = goalIn(deps, context);
+      if (!mayDecideGoal(db, row, viewer)) {
+        throw new AppError("FORBIDDEN", "goals:errors.notYours");
+      }
+      const id = context.req.param("agreementId") ?? "";
+      if (!decideAgreement(db, row.id, id, viewer.memberId)) {
+        throw new AppError("NOT_FOUND", "goals:errors.notFound");
+      }
       return context.json(answer(deps, row, viewer));
     });
 }

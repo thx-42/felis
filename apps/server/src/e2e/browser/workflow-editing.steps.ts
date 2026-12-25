@@ -12,7 +12,7 @@ export async function addsABlockByRightClick(world: World): Promise<void> {
   const box = await pane.boundingBox();
   if (box === null) throw new Error("The workflow canvas is not on screen.");
 
-  await page.mouse.click(box.x + box.width * 0.6, box.y + 140, {
+  await page.mouse.click(box.x + box.width * 0.8, box.y + 90, {
     button: "right",
   });
   const library = page.getByRole("region", { name: "Ajouter un bloc" });

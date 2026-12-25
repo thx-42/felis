@@ -1,5 +1,6 @@
 // Naming agents in a message wakes them, one after the other (D-048).
 import {
+  aiSettingsSchema,
   createAgentResponseSchema,
   threadStateSchema,
   workspaceSchema,
@@ -8,7 +9,6 @@ import { eq } from "drizzle-orm";
 import { afterEach, expect, test } from "vitest";
 import { newId } from "../db/id.ts";
 import { agent, member, provider } from "../db/schema.ts";
-import { agentChainLimit } from "../runs/agent-mentions.ts";
 import { scriptedModel } from "../runs/testing.ts";
 import { createSignedInApp } from "./testing.ts";
 
@@ -156,5 +156,5 @@ test("agents naming each other stop after a few turns without a human", async ()
     messages.length -
     1 -
     messages.findLastIndex((m) => m.bodyMd === "Discutez.");
-  expect(afterHuman).toBe(agentChainLimit);
+  expect(afterHuman).toBe(aiSettingsSchema.parse({}).agentTurns);
 });

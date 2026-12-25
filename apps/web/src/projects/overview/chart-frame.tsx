@@ -38,7 +38,7 @@ export function ChartFrame({
         <div
           role="status"
           style={{ left: shown.x + 12, top: shown.y - 36 }}
-          className="pointer-events-none absolute z-10 whitespace-nowrap pop px-2.5 py-1.5 text-xs"
+          className="m-code-tooltip"
         >
           {shown.text}
         </div>

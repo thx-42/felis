@@ -33,6 +33,7 @@ import {
   projectsOf,
   updateProject,
 } from "../projects/project-store.ts";
+import type { Pricing } from "../providers/pricing.ts";
 import type { RunService } from "../runs/service.ts";
 import type { createVault } from "../vault/vault.ts";
 import { projectAgentRoutes } from "./project-agent-routes.ts";
@@ -49,6 +50,7 @@ import {
   startForPerson,
 } from "./project-start.ts";
 import { requireMember, type SessionEnv } from "./session.ts";
+import { sessionChangesRoutes } from "./session-changes-routes.ts";
 import { sessionSideRoutes } from "./session-side-routes.ts";
 import { jsonBody } from "./validate.ts";
 
@@ -195,6 +197,7 @@ export function projectRoutes(deps: {
   runs: RunService;
   /** A project's pages, on their own origin (D-170). */
   preview?: Preview | undefined;
+  pricing?: Pricing | undefined;
 }) {
   const { db, links, gitAccess, projectAgents } = deps;
   const power = powerDepsOf(deps);
@@ -244,6 +247,7 @@ export function projectRoutes(deps: {
     .route("/", projectGitRemoteRoutes(db, links, gitAccess, projectIdOf))
     .route("/", projectAgentRoutes(db, projectAgents, projectIdOf))
     .route("/", projectSessionRoutes(db, links, { workspaceOf, projectIdOf }))
+    .route("/", sessionChangesRoutes(db, links, deps.pricing, { projectIdOf }))
     .route(
       "/",
       sessionSideRoutes(db, links, gitAccess, { workspaceOf, projectIdOf }),
