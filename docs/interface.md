@@ -73,7 +73,8 @@ et reconnaît felis sans voir le logo.
 
 ## 4. Espacement et taille
 
-- Tout est un multiple de 4 px, pris dans `--s-*`.
+- Tout est un multiple de 4 px, pris dans `--s-*`. Seule exception, sur ordinateur : le partage
+  d'Aujourd'hui et de Fichiers en 8 pour 5 (13, 34 et 55 px, D-424).
 - **Deux blocs ne se touchent jamais.** Au moins 8 px entre deux éléments d'un groupe, 12 px entre
   deux contrôles différents (un champ et une liste), 24 px entre deux sections.
 - Les éléments d'une même colonne ont **les mêmes bords** à gauche et à droite.

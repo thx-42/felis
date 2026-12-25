@@ -106,6 +106,7 @@ function FilesHome({
     (one) => one.question !== null && paths.has(one.document.path),
   );
   const reading = all.filter((doc) => isReading(doc.stage));
+  const attention = questions.length + reading.length;
   const loaded = documents.data !== undefined;
   // Nothing to search nor to filter yet.
   const blank = loaded && all.length === 0 && query === "" && !searching;
@@ -134,13 +135,7 @@ function FilesHome({
       ) : null}
       {searching ? (
         <AnswerCard documents={shown} query={settled} onOpen={onOpen} />
-      ) : (
-        <AttentionCards
-          questions={questions}
-          reading={reading}
-          onOpen={onOpen}
-        />
-      )}
+      ) : null}
       {searching || hasFilters(filters) ? (
         <p className="py-2 text-sm text-ink-3">
           {t("library.files.results", { count: shown.length })}
@@ -156,17 +151,30 @@ function FilesHome({
             : t("library.files.filters.empty")}
         </p>
       ) : null}
-      <ShownFiles
-        key={JSON.stringify([settled, filters])}
-        scope={scope}
-        documents={shown}
-        layout={layout}
-        query={settled}
-        onOpen={onOpen}
-      />
-      {searching ? null : (
-        <FilesLeft scope={scope} reading={reading.length > 0} />
-      )}
+      <div className="m-fhome">
+        {searching || attention === 0 ? null : (
+          <div className="m-fask">
+            <AttentionCards
+              questions={questions}
+              reading={reading}
+              onOpen={onOpen}
+            />
+          </div>
+        )}
+        <div className="m-flist">
+          <ShownFiles
+            key={JSON.stringify([settled, filters])}
+            scope={scope}
+            documents={shown}
+            layout={layout}
+            query={settled}
+            onOpen={onOpen}
+          />
+          {searching ? null : (
+            <FilesLeft scope={scope} reading={reading.length > 0} />
+          )}
+        </div>
+      </div>
     </DropArea>
   );
 }

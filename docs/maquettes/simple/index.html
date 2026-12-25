@@ -568,6 +568,21 @@ kbd{font:500 12px var(--mono);opacity:.7;margin-left:6px}
 @media(max-width:360px){.pth{font-size:13.5px}.pth span{padding:6px 5px}}
 @media(max-width:520px) and (max-height:760px){.phs .psh+.psh{display:none}.psh{top:92px}.cam .sway,.vf{translate:0 -64px}.cam .cap{bottom:84px;font-size:18px}.cam .lnk{bottom:26px}}
 /*/nat-css*/
+/* Today and Files on a computer (D-424): 8 for 5, 13px in a group, 34px between two. */
+[data-v=today]{
+& .d .cols{grid-template-columns:minmax(0,8fr) minmax(0,5fr);gap:55px}
+& .d :is(.rpt,.need){margin-bottom:34px}
+& .d .opts{gap:13px}
+& .d .cols .sec{padding:34px 0 13px}
+& .d .cols>div>.sec:first-child{padding-top:0}
+}
+[data-v=files] .d .body:has(>.lst):has(>.pan){display:grid;grid-template-columns:minmax(0,8fr) minmax(0,5fr);column-gap:55px;grid-auto-rows:max-content;align-items:start;
+&>*{grid-column:1/-1}
+&>.tabs{justify-self:start}
+&>.lst{grid-column:1;grid-row:5/span 3}
+&>.row{grid-column:2;grid-row:5}
+&>.pan{grid-column:2;grid-row:6}
+}
 </style>
 </head>
 <body>
@@ -890,7 +905,7 @@ function draw(){
  stage.className='stage '+(dsk()?'desk':'phone');
  stage.innerHTML=`<div class="${dsk()?'scroll':''}"><div class="dev ${S.dev}">${html}</div></div><div class="note"><h2>${nt[0]}</h2><ul>${nt.slice(1).map(n=>`<li><b>${n[0]}</b>${n[1]}</li>`).join('')}</ul><div class="jump" role="group" aria-label="Aller à un écran">${JP.filter(j=>!(dsk()&&j[0]=='messages')).map(j=>`<button data-a="jump:${j[0]}" class="${j[0]==k?'on':''}">${j[1]}</button>`).join('')}</div></div>`;
  if(S.tour&&S.ver=='new')stage.querySelector(TR[S.tour-1][0])?.classList.add('lit');
- for(const g of['ver','dev'])for(const b of document.getElementById(g).children){const on=b.dataset.a==g+':'+S[g];b.className=on?'on':'';b.setAttribute('aria-pressed',on)}
+ document.documentElement.dataset.v=S.v;for(const g of['ver','dev'])for(const b of document.getElementById(g).children){const on=b.dataset.a==g+':'+S[g];b.className=on?'on':'';b.setAttribute('aria-pressed',on)}
  if(!S.anim){const b=stage.querySelector('.body');if(b&&sc)b.scrollTop=sc}
  const sl=stage.querySelector('.side .lst'),so=sl?.querySelector('.on');if(sl){sl.scrollTop=ls||0;if(so){const d=so.getBoundingClientRect().bottom-sl.getBoundingClientRect().bottom;if(d>0)sl.scrollTop+=d+12}}
  const l=document.getElementById('log');if(l)l.scrollTop=1e6;S.anim='';S.seen=null;size();S.fl=0;S.znew=0;for(const e of stage.querySelectorAll('[data-sc]')){const q=S.scr[e.dataset.sc];if(q){e.scrollTop=q[2]?1e6:q[0];e.scrollLeft=q[1]}else if(e.dataset.sc=='cth')e.scrollTop=1e6}S.v=='des'?placeD():place()}

@@ -5968,3 +5968,15 @@ Retour de Teo : ouvrir le navigateur pour se connecter à une app n'a pas de sen
 - **Le navigateur reste le secours des passkeys** : une app sans compte Apple Developer ne sait pas les
   lire. Le bouton « Confirmer ma passkey dans le navigateur » reprend l'approbation par code.
 - « Choisir un autre Felis » ramène aux maisons.
+
+## D-424 — Fibonacci essayé puis annulé ; Aujourd'hui et Fichiers mieux partagés (2026-12-25)
+
+- **Annulé** : la conversion de toutes les marges et colonnes à la suite de Fibonacci, fusionnée avec la
+  PR #153. 94 % des valeurs bougeaient de 3 px au plus, pour environ 260 fichiers touchés. Le guide garde
+  ses multiples de 4.
+- **Gardé, sur ordinateur, pour deux écrans** : Aujourd'hui et Fichiers se partagent en 8 pour 5, séparés de
+  55 px ; dans Aujourd'hui, 13 px dans un groupe et 34 px entre deux.
+- **Fichiers** : ce que l'agent demande et ce qu'il lit passent à droite de la liste, à partir de 1100 px de
+  large. Sans demande ni lecture, la liste prend toute la largeur.
+- Les bords de page restent communs à tous les écrans : le titre ne saute pas de l'un à l'autre.
+- Réglages et le téléphone ne changent pas : l'essai y faisait perdre de la place.

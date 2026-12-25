@@ -13,8 +13,21 @@
   .m-drop.m-near {
     outline-color: var(--accent);
   }
+  /* In a narrow window, the tabs and the filters go under what they would cover. */
+  .m-d .m-big:has(> .m-tabs) {
+    flex-wrap: wrap;
+  }
+  .m-d .m-big:has(> .m-tabs) > :first-child {
+    min-width: max-content !important;
+  }
+  @media (max-width: 1099px) {
+    .m-d .m-big > .m-tabs {
+      order: 1;
+    }
+  }
   .m-d .m-fbar {
     display: flex;
+    flex-wrap: wrap;
     align-items: center;
     gap: 10px;
     padding: 4px 0 10px;
@@ -26,6 +39,27 @@
   }
   .m-d .m-fbar > .m-chips {
     padding: 0;
+  }
+  /* What needs the person stands beside the files, and leaves the list whole. */
+  .m-flist {
+    display: flex;
+    flex-direction: column;
+    min-width: 0;
+  }
+  @media (min-width: 1100px) {
+    .m-d .m-fhome:has(> .m-fask) {
+      display: grid;
+      grid-template-columns: minmax(0, 8fr) minmax(0, 5fr);
+      gap: 55px;
+      align-items: start;
+      padding-top: 13px;
+    }
+    .m-d .m-fask {
+      grid-area: 1 / 2;
+    }
+    .m-d .m-flist {
+      grid-area: 1 / 1;
+    }
   }
   .m-welcome {
     position: relative;

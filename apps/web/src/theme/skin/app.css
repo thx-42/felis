@@ -394,11 +394,21 @@
   /* What waits on the left, the day on the right; one column on a phone. */
   .m-d .m-tdy {
     display: grid;
-    grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr);
-    gap: 48px;
+    grid-template-columns: minmax(0, 8fr) minmax(0, 5fr);
+    gap: 55px;
+  }
+  /* 13 px inside a group, 34 px between two of them. */
+  .m-d .m-tdy .m-sec {
+    padding: 34px 0 13px;
   }
   .m-d .m-tdy .m-sec:first-child {
     padding-top: 0;
+  }
+  .m-d .m-tdy .m-need {
+    margin-bottom: 34px;
+  }
+  .m-d .m-tdy .m-opts {
+    gap: 13px;
   }
 
   /* A computer's agenda fills the screen: only the hours scroll. */
