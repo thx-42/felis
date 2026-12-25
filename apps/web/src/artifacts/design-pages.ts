@@ -5,6 +5,7 @@ import {
   type CanvasNote,
   type CanvasPage,
 } from "@felis/shared";
+import { v4 as uuid } from "uuid";
 
 /** A change of pages, as `POST /api/artifacts/:id/edits` takes it. */
 export type Layout = {
@@ -44,8 +45,8 @@ export function notesOn(
 
 function newPageId(pages: CanvasPage[]): string {
   const taken = new Set(pages.map((page) => page.id));
-  let id = crypto.randomUUID().slice(0, 8);
-  while (taken.has(id)) id = crypto.randomUUID().slice(0, 8);
+  let id = uuid().slice(0, 8);
+  while (taken.has(id)) id = uuid().slice(0, 8);
   return id;
 }
 

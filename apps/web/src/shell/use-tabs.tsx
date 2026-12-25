@@ -8,6 +8,7 @@ import {
   useRef,
   useState,
 } from "react";
+import { v4 as uuid } from "uuid";
 import {
   activateTab,
   activeTab,
@@ -35,7 +36,8 @@ export type TabsApi = {
 
 const TabsContext = createContext<TabsApi | null>(null);
 
-const newId = () => crypto.randomUUID();
+// Not crypto.randomUUID: a phone on plain http has none, and the app stopped there.
+const newId = () => uuid();
 
 const storageKey = (userId: string) => `felis.tabs.${userId}`;
 

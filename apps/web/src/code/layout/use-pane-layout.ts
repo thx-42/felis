@@ -1,4 +1,5 @@
 import { useCallback, useState } from "react";
+import { v4 as uuid } from "uuid";
 import { z } from "zod";
 import {
   canCut,
@@ -24,7 +25,7 @@ export type Notice =
   | { type: "replaced"; from: PaneKind; to: PaneKind };
 
 const storageKey = (projectId: string) => `felis-panes-${projectId}`;
-const newId = () => crypto.randomUUID().slice(0, 8);
+const newId = () => uuid().slice(0, 8);
 
 function fresh(): State {
   return { tree: chatTree("chat"), focus: "chat" };
