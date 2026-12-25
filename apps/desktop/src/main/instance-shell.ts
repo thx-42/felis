@@ -5,6 +5,7 @@ import { instanceLabel } from "./instance-label.ts";
 import { onTokenRenewed, useInstance } from "./instance-session.ts";
 import type { InstanceStore } from "./instances.ts";
 import { logger } from "./log.ts";
+import { sessionRefused } from "./session-check.ts";
 import { type StripStatus, stripChannel } from "./strip-status.ts";
 
 /** Loads the signed-in instance in the window and notices when its session ends. */
@@ -169,12 +170,12 @@ export class InstanceShell {
   }
 
   async #checkSession(url: string): Promise<void> {
-    const origin = this.#origin;
-    if (this.signed === undefined || origin === undefined) return;
+    if (this.signed === undefined) return;
+    const { origin, token } = this.signed;
     if (!url.startsWith(`${origin}/login`)) return;
     // A request sent just before the token was replaced is refused, though
     // the app is still signed in.
-    if (await this.#stillSignedIn(origin)) {
+    if (!(await sessionRefused(origin, token))) {
       void this.#view.instance.webContents
         .loadURL(origin)
         .catch((error: unknown) => {
@@ -183,19 +184,6 @@ export class InstanceShell {
       return;
     }
     if (this.#origin === origin) await this.#forget(origin);
-  }
-
-  async #stillSignedIn(origin: string): Promise<boolean> {
-    try {
-      const answer = await fetch(`${origin}/api/me`, {
-        headers: { authorization: `Bearer ${this.#token}` },
-        signal: AbortSignal.timeout(5_000),
-      });
-      return answer.ok;
-    } catch (error) {
-      logger.warn({ err: error, origin }, "could not check the session");
-      return false;
-    }
   }
 
   #renew(token: string): void {
