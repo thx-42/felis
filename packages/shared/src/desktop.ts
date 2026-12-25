@@ -153,6 +153,9 @@ export type ThisMac = z.infer<typeof thisMacSchema>;
 export type PickedFolder = z.infer<typeof pickedFolderSchema>;
 export type DesktopErrorCode = z.infer<typeof desktopErrorCodeSchema>;
 
+export const signInExitSchema = z.enum(["browser", "instances"]);
+export type SignInExit = z.infer<typeof signInExitSchema>;
+
 /** `window.felisDesktop`, in the Mac app only. Failures reject with an Error whose message is a DesktopErrorCode. */
 export type FelisDesktop = {
   thisMac(): Promise<ThisMac>;
@@ -205,6 +208,11 @@ export type FelisDesktop = {
   setPassword(password: string): Promise<void>;
   /** The password changed in the settings: the app signs in with it now. */
   rememberPassword(password: string): Promise<void>;
+  /**
+   * Leaves the sign-in page: for the browser, which knows the passkeys, or to
+   * choose another felis. Absent from apps that only sign in by browser.
+   */
+  leaveSignIn?: (to: SignInExit) => Promise<void>;
   /** Absent from apps older than the Linux launcher. */
   desktopIntegration?: () => Promise<DesktopIntegration>;
   /** Installs the launcher and icon; a system notification says how it went. */

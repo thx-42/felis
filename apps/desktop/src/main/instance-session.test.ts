@@ -208,3 +208,18 @@ test("a replaced session is followed, from the instance's own sign-in only", () 
   answer(`${instance}/api/auth/get-session`, "next.sig%3D");
   expect(seen).toEqual(["next"]);
 });
+
+test("signing in on the instance's page gives the app its session", () => {
+  const { received } = handlers();
+  const seen: string[] = [];
+  onTokenRenewed((token) => seen.push(token));
+  useInstance({ origin: instance });
+  received(
+    {
+      url: `${instance}/api/sign-in/password`,
+      responseHeaders: { "set-auth-token": ["first.sig"] },
+    },
+    () => undefined,
+  );
+  expect(seen).toEqual(["first"]);
+});

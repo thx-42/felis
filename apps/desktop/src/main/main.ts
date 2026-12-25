@@ -13,14 +13,15 @@ import { type Cipher, InstanceStore } from "./instances.ts";
 import { LauncherController } from "./launcher-controller.ts";
 import { linuxDisplay } from "./linux-desktop.ts";
 import { installLinuxIntegration } from "./linux-integration.ts";
-import { localSession } from "./local-account.ts";
+import { currentHandle } from "./local-account.ts";
 import { isOwnInstance } from "./local-origin.ts";
 import { installLocalPassword } from "./local-password.ts";
 import { installLocalReset } from "./local-reset.ts";
 import { LocalServer } from "./local-server.ts";
+import { startLocal } from "./local-start.ts";
 import { logger } from "./log.ts";
-import { setOpenAtLogin } from "./login.ts";
 import { installPanel } from "./panel/install.ts";
+import { installSignInExit } from "./sign-in-exit.ts";
 import { ThisMacController } from "./this-mac.ts";
 import {
   applyPendingImage,
@@ -255,23 +256,19 @@ async function start(): Promise<void> {
     isOffline: () => shell.failed,
     retry: () => shell.retry(),
     signedIn: (origin, token) => shell.open(origin, token),
+    askPerson: async (origin) =>
+      shell.signIn(
+        origin,
+        (await isLocal(origin)) ? currentHandle(local.files) : undefined,
+      ),
     localOrigin,
     secureStorage: persist,
-    startLocal: async (onBytes) => {
-      // The first time, felis opens at login: its agents keep working (D-202).
-      const first = (await localOrigin()) === undefined;
-      const origin = await local.start(onBytes);
-      if (first && app.isPackaged && (macOS || process.env.APPIMAGE)) {
-        await setOpenAtLogin(true).catch((err: unknown) =>
-          logger.warn({ err }, "could not enable startup at login"),
-        );
-      }
-      return { origin, token: await localSession(origin, local.files, cipher) };
-    },
+    startLocal: (onBytes) => startLocal(local, cipher, onBytes),
     left: () => view.hideLauncher(),
   });
 
   const actions = windowActions(view, shell, launcher);
+  installSignInExit(view, shell, launcher);
   installLocalReset({ local, shell, launcher, view, isLocal });
   local.onMoved = (previous, origin) =>
     void followLocal(store, shell, previous, origin).catch((err: unknown) =>

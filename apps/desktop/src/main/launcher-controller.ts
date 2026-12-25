@@ -25,7 +25,6 @@ import {
 } from "./device-login.ts";
 import { displayHost, instanceOrigin } from "./instance-url.ts";
 import type { InstanceStore } from "./instances.ts";
-import { PersonNeededError } from "./local-account.ts";
 import { logger } from "./log.ts";
 
 type Hooks = {
@@ -38,12 +37,14 @@ type Hooks = {
   isReady(): boolean;
   /** Signed in: load the instance behind the launcher. */
   signedIn(origin: string, token: string): Promise<void>;
+  /** Shows the instance's own sign-in page behind the launcher. */
+  askPerson(origin: string): Promise<void>;
   /** This Mac's own instance, if the app has made one. */
   localOrigin(): Promise<string | undefined>;
-  /** Starts this Mac's instance and signs in to it; resolves with its origin and token. */
+  /** Starts this Mac's instance and signs in to it; no token when only the person can. */
   startLocal(
     onBytes: (done: number, total: number) => void,
-  ): Promise<{ origin: string; token: string }>;
+  ): Promise<{ origin: string; token: string | undefined }>;
   /** Whether it was asked for and did not answer. */
   isOffline(): boolean;
   /** Loads the current instance again. */
@@ -58,6 +59,8 @@ export class LauncherController {
   readonly #hooks: Hooks;
   #mode: LauncherState["mode"] = "first";
   #failure: Failure | undefined;
+  /** The instance to sign in to by browser, as the next page opens. */
+  #browser: string | undefined;
   #host: string | undefined;
   #login:
     | { abort: AbortController; code: DeviceCode; origin: string }
@@ -74,6 +77,13 @@ export class LauncherController {
     this.#mode = mode;
     this.#host = host;
     this.#failure = failure;
+    this.#browser = undefined;
+  }
+
+  /** The next page goes straight to the browser: passkeys only work there. */
+  prepareBrowser(origin: string): void {
+    this.prepare("signin", displayHost(origin));
+    this.#browser = origin;
   }
 
   async #state(): Promise<LauncherState> {
@@ -93,6 +103,7 @@ export class LauncherController {
       ready: this.#hooks.isReady(),
       offline: this.#hooks.isOffline(),
       recent,
+      ...(this.#browser === undefined ? {} : { browser: this.#browser }),
       ...(this.#host === undefined ? {} : { host: this.#host }),
       ...(this.#host !== undefined &&
       local !== undefined &&
@@ -122,6 +133,17 @@ export class LauncherController {
     // Still signed in there: its own page says so if that is no longer true.
     const kept = await this.#store.token(origin);
     if (kept !== undefined) return this.#enter(origin, kept);
+    await this.#askPerson(origin, displayHost(origin));
+  }
+
+  /** An empty host is this computer's own felis. */
+  async #askPerson(origin: string, host: string): Promise<void> {
+    this.#hooks.send(channels.connecting, host);
+    await this.#hooks.askPerson(origin);
+  }
+
+  async #signInByBrowser(origin: string): Promise<void> {
+    this.#login?.abort.abort();
     const abort = new AbortController();
     try {
       const code = await requestCode(origin);
@@ -156,11 +178,13 @@ export class LauncherController {
     this.#hooks.send(channels.connecting, "");
     // About every percent: enough for the progress line.
     let shown = 0;
-    const { origin, token } = await this.#hooks.startLocal((done, total) => {
+    const started = await this.#hooks.startLocal((done, total) => {
       if (total > 0 && done - shown < total / 100 && done < total) return;
       shown = done;
       this.#hooks.send(channels.download, { done, total });
     });
+    const { origin, token } = started;
+    if (token === undefined) return this.#askPerson(origin, "");
     await this.#store.signIn(origin, token);
     await this.#hooks.signedIn(origin, token);
   }
@@ -177,23 +201,25 @@ export class LauncherController {
     };
     handle(channels.state, () => this.#state());
     handle(channels.probe, (input) => this.#probe(text.parse(input)));
-    handle(channels.signIn, (origin) => {
-      const parsed = instanceOrigin(text.parse(origin));
+    const signIn = (run: (origin: string) => Promise<void>, raw: unknown) => {
+      const parsed = instanceOrigin(text.parse(raw));
       if ("error" in parsed)
         throw new Error(`Refused instance address: ${parsed.error}`);
-      this.#signIn(parsed.origin).catch((error: unknown) => {
-        logger.error({ err: error }, "device sign-in failed");
+      run(parsed.origin).catch((error: unknown) => {
+        logger.error({ err: error }, "signing in failed");
         this.#hooks.send(channels.failed, "unreachable");
       });
-    });
+    };
+    handle(channels.signIn, (raw) =>
+      signIn((origin) => this.#signIn(origin), raw),
+    );
+    handle(channels.signInByBrowser, (raw) =>
+      signIn((origin) => this.#signInByBrowser(origin), raw),
+    );
     handle(channels.useLocal, () => {
       if (!this.#hooks.secureStorage)
         return this.#hooks.send(channels.failed, "keyring");
-      this.#useLocal().catch(async (error: unknown) => {
-        const origin = await this.#hooks.localOrigin();
-        if (error instanceof PersonNeededError && origin !== undefined) {
-          return this.#signIn(origin);
-        }
+      this.#useLocal().catch((error: unknown) => {
         logger.error({ err: error }, "felis could not start on this Mac");
         this.#hooks.send(channels.failed, "local");
       });

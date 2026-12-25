@@ -5921,5 +5921,18 @@ scellé ne suffit plus.
 - L'app **suit la nouvelle session** : elle lit `set-auth-token` dans les réponses de `/api/auth/` de
   son instance, et d'elle seule. Une page `/login` n'efface la clé que si le serveur la refuse vraiment.
 - Quand une vraie reconnexion est nécessaire avec un second facteur, ou un mot de passe changé
-  ailleurs, **la personne se connecte dans son navigateur**, comme pour une instance distante. L'app ne
+  ailleurs, **la personne se connecte elle-même**, dans l'app (D-423). L'app ne
   contourne jamais le second facteur, même sur son propre ordinateur.
+
+## D-423 — On se connecte dans l'app Mac, plus dans le navigateur (2026-12-25)
+
+Retour de Teo : ouvrir le navigateur pour se connecter à une app n'a pas de sens.
+
+- L'app affiche **la page de connexion de l'instance** dans sa fenêtre : mot de passe, puis code. C'est
+  la même page que sur le web, y compris pour une instance distante. Sur cet ordinateur, le nom du
+  compte est déjà rempli.
+- L'app prend la session dans la réponse de l'instance (`set-auth-token`), comme en D-422. Le mot de
+  passe et le code ne passent jamais par elle.
+- **Le navigateur reste le secours des passkeys** : une app sans compte Apple Developer ne sait pas les
+  lire. Le bouton « Confirmer ma passkey dans le navigateur » reprend l'approbation par code.
+- « Choisir un autre Felis » ramène aux maisons.

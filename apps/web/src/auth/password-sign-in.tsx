@@ -1,5 +1,6 @@
 import { type FormEvent, useState } from "react";
 import { useTranslation } from "react-i18next";
+import { desktopBridge } from "../desktop/bridge.ts";
 import { i18n } from "../i18n/i18n.ts";
 import { ApiError } from "../lib/api.ts";
 import { signInWithPasskey } from "./actions.ts";
@@ -47,12 +48,15 @@ function useAction(redirect: string | undefined) {
 export function PasswordSignIn({
   onSecondFactor,
   redirect,
+  known = "",
 }: {
+  /** The account the app already knows on this computer. */
+  known?: string | undefined;
   onSecondFactor: (methods: SecondFactorMethod[]) => void;
   redirect: string | undefined;
 }) {
   const { t } = useTranslation("auth");
-  const [handle, setHandle] = useState("");
+  const [handle, setHandle] = useState(known);
   const [password, setPassword] = useState("");
   const { busy, error, run } = useAction(redirect);
 
@@ -210,6 +214,8 @@ export function SecondFactorStep({
 }) {
   const { t } = useTranslation("auth");
   const { busy, error, run } = useAction(redirect);
+  // The app cannot read passkeys: the browser does (D-423).
+  const leave = desktopBridge()?.leaveSignIn;
   const passkey = methods.includes("passkey");
   const code = methods.includes("totp");
   return (
@@ -223,13 +229,23 @@ export function SecondFactorStep({
             disabled={busy}
             onClick={() =>
               void run(async () => {
+                if (leave) {
+                  await leave("browser");
+                  return false;
+                }
                 await signInWithPasskey();
                 return true;
               })
             }
           >
             <PasskeyIcon />
-            {busy ? t("secondFactor.verifying") : t("secondFactor.passkey")}
+            {busy
+              ? t("secondFactor.verifying")
+              : t(
+                  leave
+                    ? "secondFactor.passkeyInBrowser"
+                    : "secondFactor.passkey",
+                )}
           </button>
           <Alert text={error} />
         </>

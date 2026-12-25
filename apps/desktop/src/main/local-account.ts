@@ -35,7 +35,7 @@ export function handleOf(name: string): string {
  * The handle the person has now: they may change it after the installation.
  * Read from the instance's own database, which this app keeps and updates.
  */
-function currentHandle(files: Files): string {
+export function currentHandle(files: Pick<Files, "data">): string {
   const db = new DatabaseSync(join(files.data, "felis.db"), { readOnly: true });
   try {
     const row = db.prepare("select handle from user limit 1").get();
