@@ -5,6 +5,7 @@ import { useTranslation } from "react-i18next";
 import { ModelPicker } from "../agents/model-picker.tsx";
 import { i18n } from "../i18n/i18n.ts";
 import { ApiError, api } from "../lib/api.ts";
+import { ModelLabel } from "../models/model-label.tsx";
 import { useAiSettings } from "../settings/ai-queries.ts";
 import { KindChoice } from "./kind-choice.tsx";
 
@@ -30,6 +31,66 @@ function useBirth(workspaceId: string, onBorn: (threadId: string) => unknown) {
   });
 }
 
+const steps = ["talk", "proposal", "ready"] as const;
+
+/** What comes after the button, so that nobody presses it blindly. */
+function NextSteps() {
+  const { t } = useTranslation("onboarding");
+  return (
+    <ol className="m-nexts">
+      {steps.map((step) => (
+        <li key={step}>
+          <b>{t(`agent.steps.${step}.title`)}</b>
+          <span>{t(`agent.steps.${step}.text`)}</span>
+        </li>
+      ))}
+    </ol>
+  );
+}
+
+type Model = { provider: string; model: string };
+
+/** The space's usual model in one line; the two lists only when wanted. */
+function ThinksWith({
+  workspaceId,
+  model,
+  usual,
+  onChange,
+}: {
+  workspaceId: string;
+  model: Model;
+  usual: boolean;
+  onChange: (model: Model) => void;
+}) {
+  const { t } = useTranslation("onboarding");
+  const [choosing, setChoosing] = useState(false);
+  if (usual && !choosing) {
+    return (
+      <p className="m-thinks">
+        <span>{t("agent.thinksWith")}</span>
+        <ModelLabel model={model.model} />
+        <button
+          type="button"
+          className="m-lk2"
+          onClick={() => setChoosing(true)}
+        >
+          {t("agent.changeModel")}
+        </button>
+      </p>
+    );
+  }
+  return (
+    <div className="grid gap-3 sm:grid-cols-2">
+      <ModelPicker
+        workspaceId={workspaceId}
+        provider={model.provider}
+        model={model.model}
+        onChange={(patch) => onChange({ ...model, ...patch })}
+      />
+    </div>
+  );
+}
+
 /** All an agent needs before it can talk: whose it is, and what it thinks with. */
 export function AgentSetup({
   workspaceId,
@@ -45,8 +106,9 @@ export function AgentSetup({
   onCancel?: (() => void) | undefined;
 }) {
   const { t } = useTranslation("onboarding");
-  const preferred = useAiSettings(workspaceId).data?.settings.defaultModel;
-  const [picked, setPicked] = useState<{ provider: string; model: string }>();
+  const settings = useAiSettings(workspaceId);
+  const preferred = settings.data?.settings.defaultModel;
+  const [picked, setPicked] = useState<Model>();
   const [personal, setPersonal] = useState(personalOnly);
   // The space's own choice, until someone picks another.
   const model = picked ?? preferred ?? { provider: "", model: "" };
@@ -56,18 +118,19 @@ export function AgentSetup({
   const error = failureText(birth.error);
   return (
     <div className="m-form">
-      <p className="t3 text-sm">{t("agent.next")}</p>
+      <p className="t2 text-sm">{t("agent.intro")}</p>
       {personalOnly ? null : (
         <KindChoice personal={choice.personal} onChange={setPersonal} />
       )}
-      <div className="grid gap-3 sm:grid-cols-2">
-        <ModelPicker
+      <NextSteps />
+      {settings.isPending ? null : (
+        <ThinksWith
           workspaceId={workspaceId}
-          provider={choice.provider}
-          model={choice.model}
-          onChange={(patch) => setPicked({ ...model, ...patch })}
+          model={model}
+          usual={preferred != null}
+          onChange={setPicked}
         />
-      </div>
+      )}
       {error === undefined ? null : (
         <p role="alert" className="m-error">
           {error}

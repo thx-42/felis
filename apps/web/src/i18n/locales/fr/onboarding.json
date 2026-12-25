@@ -15,12 +15,12 @@
     "photo": "Photo de l’espace"
   },
   "agent": {
-    "title": "Un nouvel agent",
+    "title": "Créer un agent",
     "createFailed": "La création de l’agent a échoué. Réessaie dans un instant.",
     "creating": "Création…",
-    "submit": "Faire sa connaissance",
+    "submit": "Créer et lui parler",
     "kind": {
-      "label": "Quel genre d’agent ?",
+      "label": "Pour qui travaillera-t-il ?",
       "workspace": {
         "title": "De l’espace",
         "text": "Au service de toute l’équipe"
@@ -30,8 +30,24 @@
         "text": "Il te suit, toi seul lui parles"
       }
     },
-    "next": "Ensuite : il se présente, puis tu valides.",
-    "cancel": "Annuler"
+    "cancel": "Annuler",
+    "intro": "Pas de formulaire à remplir : tu lui dis ce que tu attends de lui, et il devient cet agent.",
+    "thinksWith": "Il réfléchit avec",
+    "changeModel": "Changer",
+    "steps": {
+      "talk": {
+        "title": "Tu lui parles",
+        "text": "Dis-lui ce dont tu as besoin, avec tes mots."
+      },
+      "proposal": {
+        "title": "Il se propose",
+        "text": "Un nom, un métier et une tête de chat, que tu peux changer."
+      },
+      "ready": {
+        "title": "Tu valides",
+        "text": "Il rejoint ta colonne de gauche, prêt à travailler."
+      }
+    }
   },
   "tour": {
     "label": "Visite",

@@ -42,9 +42,10 @@ export function GroupHead({
 }: {
   name: string;
   folded: boolean;
-  addLabel: string;
   onFold: () => void;
-  onAdd: () => void;
+  /** Absent where the list ends with its own way to add. */
+  addLabel?: string;
+  onAdd?: () => void;
   children?: ReactNode;
 }) {
   return (
@@ -54,15 +55,17 @@ export function GroupHead({
         <span className="min-w-0 truncate">{name}</span>
       </button>
       {children}
-      <button
-        type="button"
-        className="m-add"
-        aria-label={addLabel}
-        title={addLabel}
-        onClick={onAdd}
-      >
-        <Icon name="plus" />
-      </button>
+      {onAdd === undefined ? null : (
+        <button
+          type="button"
+          className="m-add"
+          aria-label={addLabel}
+          title={addLabel}
+          onClick={onAdd}
+        >
+          <Icon name="plus" />
+        </button>
+      )}
     </>
   );
 }

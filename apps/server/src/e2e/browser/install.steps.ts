@@ -119,7 +119,7 @@ export async function createFirstAgent(
     chunks: ["Salut !"],
     tool: { name: "ask_choices", input: question },
   });
-  await button(page, "Faire sa connaissance").click();
+  await button(page, "Créer et lui parler").click();
   await answered(page, "À quoi dois-je t’aider ?");
   fake.queue({
     chunks: ["Voici ce que je propose."],

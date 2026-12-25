@@ -60,7 +60,9 @@
       "org": "hierarchy team"
     },
     "inMessages": "Search “{{query}}” in messages",
-    "title": "Go to"
+    "title": "Go to",
+    "create": "Create",
+    "createWords": "create an add a new agent assistant"
   },
   "status": {
     "change": "Change my status",
@@ -116,8 +118,7 @@
     "yours": "yours",
     "none": "Nobody by that name.",
     "new": "New agent",
-    "manage": "Manage my agents",
-    "add": "Add"
+    "manage": "Manage my agents"
   },
   "messages": {
     "search": "Search an agent, a room…"

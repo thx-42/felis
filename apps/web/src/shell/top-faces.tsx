@@ -1,6 +1,5 @@
 import { useState } from "react";
 import { useTranslation } from "react-i18next";
-import { useNewAgent } from "../birth/new-agent.tsx";
 import { AgentLink, isOpen } from "../dms/agent-link.tsx";
 import type { DmEntry } from "../dms/dm-list.ts";
 import { UnreadDot } from "../dms/unread-dot.tsx";
@@ -9,6 +8,7 @@ import { Pix } from "../kit/bits.tsx";
 import { cn } from "../lib/cn.ts";
 import { AgentsSheet } from "./agents-sheet.tsx";
 import { Face } from "./faces.tsx";
+import { NewAgentRow } from "./new-agent-row.tsx";
 
 const shownFaces = 4;
 
@@ -38,8 +38,8 @@ function topFaces(
     : [...top.slice(0, shownFaces - 1), open];
 }
 
-/** The last place of the row: the agents it could not show, or a new one. */
-function LastFace({
+/** The last place of the row: the agents it could not show. */
+function MoreFaces({
   hidden,
   workspaceId,
 }: {
@@ -48,19 +48,17 @@ function LastFace({
 }) {
   const { t } = useTranslation("shell");
   const [all, setAll] = useState(false);
-  const newAgent = useNewAgent();
-  const more = hidden > 0;
   return (
     <>
       <button
         type="button"
         className="m-fac"
-        aria-label={t(more ? "agents.title" : "agents.new")}
-        title={t(more ? "agents.title" : "agents.new")}
-        onClick={() => (more ? setAll(true) : newAgent(workspaceId))}
+        aria-label={t("agents.title")}
+        title={t("agents.title")}
+        onClick={() => setAll(true)}
       >
-        <span className="m-more">{more ? `+${hidden}` : "+"}</span>
-        <span>{t(more ? "agents.all" : "agents.add")}</span>
+        <span className="m-more">+{hidden}</span>
+        <span>{t("agents.all")}</span>
       </button>
       {all ? (
         <AgentsSheet workspaceId={workspaceId} onClose={() => setAll(false)} />
@@ -80,26 +78,29 @@ export function TopFaces({
   const { mine, others } = useSpaceAgents(workspaceId);
   const entries = facesFirst(mine, others);
   const top = topFaces(entries, threadId);
+  const hidden = entries.length - top.length;
   return (
-    <div className="m-facs">
-      {top.map((entry) => (
-        <AgentLink
-          key={entry.agent.id}
-          entry={entry}
-          threadId={threadId}
-          tour={entry === mine ? "dm" : undefined}
-          className={cn("m-fac", isOpen(entry, threadId) && "m-on")}
-        >
-          <Face who={entry.agent} />
-          <UnreadDot count={entry.dm?.muted ? 0 : (entry.dm?.unread ?? 0)} />
-          {entry.agent.busy ? <Pix /> : null}
-          <span>{entry.agent.name}</span>
-        </AgentLink>
-      ))}
-      <LastFace
-        hidden={entries.length - top.length}
-        workspaceId={workspaceId}
-      />
-    </div>
+    <>
+      <div className="m-facs">
+        {top.map((entry) => (
+          <AgentLink
+            key={entry.agent.id}
+            entry={entry}
+            threadId={threadId}
+            tour={entry === mine ? "dm" : undefined}
+            className={cn("m-fac", isOpen(entry, threadId) && "m-on")}
+          >
+            <Face who={entry.agent} />
+            <UnreadDot count={entry.dm?.muted ? 0 : (entry.dm?.unread ?? 0)} />
+            {entry.agent.busy ? <Pix /> : null}
+            <span>{entry.agent.name}</span>
+          </AgentLink>
+        ))}
+        {hidden === 0 ? null : (
+          <MoreFaces hidden={hidden} workspaceId={workspaceId} />
+        )}
+      </div>
+      <NewAgentRow workspaceId={workspaceId} />
+    </>
   );
 }
