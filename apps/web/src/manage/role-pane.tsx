@@ -8,24 +8,20 @@ import {
 import { useState } from "react";
 import { useTranslation } from "react-i18next";
 import { FormDialog } from "../app-views/form-dialog.tsx";
+import { useDesktop } from "../kit/device.ts";
+import { Icon } from "../kit/icon.tsx";
 import { cn } from "../lib/cn.ts";
 import { errorText } from "../settings/errors.ts";
-import { SetCard } from "../settings/kit.tsx";
-import { Button } from "../ui/button.tsx";
-import { LineIcon } from "../ui/line-icon.tsx";
-import { columnsClass } from "./frame.tsx";
-import { icons } from "./icons.ts";
-import { RoleBadge } from "./parts.tsx";
 import type { People, useChangeRoles } from "./queries.ts";
 import { RoleColors, RoleName } from "./role-fields.tsx";
-import { RoleForThem } from "./role-for-them.tsx";
-import { stepFor } from "./role-list.tsx";
 import { RoleMembers, RoleReach } from "./role-members.tsx";
+import { ChiefPhrase, RoleForThem } from "./role-phrase.tsx";
+import { stepFor } from "./role-stairs.tsx";
 import { RoleRights, RoleTeam } from "./role-team.tsx";
 
 type Change = ReturnType<typeof useChangeRoles>;
 
-/** Why the page cannot be changed: a lock, or one's own rank. */
+/** Why the role cannot be changed: a lock, or one's own rank. */
 function Held({
   people,
   role,
@@ -39,27 +35,28 @@ function Held({
   const { book, self } = people;
   const chief = role.chiefMemberId ? people.nameOf(role.chiefMemberId) : "";
   return (
-    <SetCard className="min-h-0 flex-row flex-wrap items-center gap-3.5 p-4">
-      <LineIcon d={icons.lock} className="size-4 flex-none" />
-      <div className="min-w-0 flex-1 basis-60">
-        <strong className="block text-sm font-semibold">
-          {t(role.locked ? "lock.title" : "held.title")}
-        </strong>
-        <span className="text-[13px] text-ink-2">
-          {role.locked
-            ? t(chief ? "lock.textChief" : "lock.text", { name: chief })
-            : t(hasRight(book, self, "roles") ? "held.rank" : "held.right")}
+    <div className="m-pan">
+      <div className="m-flx">
+        <Icon name="lock" />
+        <span className="m-gr">
+          <h3>{t(role.locked ? "lock.title" : "held.title")}</h3>
+          <p>
+            {role.locked
+              ? t(chief ? "lock.textChief" : "lock.text", { name: chief })
+              : t(hasRight(book, self, "roles") ? "held.rank" : "held.right")}
+          </p>
         </span>
+        {onUnlock ? (
+          <button type="button" className="m-bt m-sm" onClick={onUnlock}>
+            {t("lock.open")}
+          </button>
+        ) : null}
       </div>
-      {onUnlock ? (
-        <Button size="sm" variant="secondary" onClick={onUnlock}>
-          {t("lock.open")}
-        </Button>
-      ) : null}
-    </SetCard>
+    </div>
   );
 }
 
+/** Its rank, its lock and its end, beside its colours. */
 function RoleActions({
   people,
   role,
@@ -73,55 +70,54 @@ function RoleActions({
 }) {
   const { t } = useTranslation("manage");
   const roleId = role.id;
-  const lockLabel = t(role.locked ? "lock.open" : "lock.close");
+  const steps = [
+    [-1, "left", t("roles.up")],
+    [1, "go", t("roles.down")],
+  ] as const;
   return (
     <>
-      {role.team && isOwner(people.book, people.self) ? (
-        <button
-          type="button"
-          aria-pressed={role.locked}
-          aria-label={lockLabel}
-          title={lockLabel}
-          className="icon-btn aria-pressed:bg-accent-soft aria-pressed:text-accent"
-          onClick={() =>
-            change.mutate({
-              kind: "update",
-              roleId,
-              role: { locked: !role.locked },
-            })
-          }
-        >
-          <LineIcon d={role.locked ? icons.lock : icons.unlock} />
-        </button>
-      ) : null}
-      {([-1, 1] as const).map((by) => {
+      {steps.map(([by, icon, label]) => {
         const beforeId = stepFor(people, role, by);
-        const label = t(by === -1 ? "roles.up" : "roles.down");
         return (
           <button
             key={by}
             type="button"
+            className="m-ig"
             aria-label={label}
             title={label}
             disabled={beforeId === undefined}
-            className="icon-btn disabled:opacity-30"
             onClick={() => {
               if (beforeId === undefined) return;
               change.mutate({ kind: "move", roleId, beforeId });
             }}
           >
-            <LineIcon d={by === -1 ? icons.up : icons.down} />
+            <Icon name={icon} />
           </button>
         );
       })}
-      <Button
-        size="sm"
-        variant="danger"
+      {role.team && !role.locked && isOwner(people.book, people.self) ? (
+        <button
+          type="button"
+          className="m-ig"
+          aria-label={t("lock.close")}
+          title={t("lock.close")}
+          onClick={() =>
+            change.mutate({ kind: "update", roleId, role: { locked: true } })
+          }
+        >
+          <Icon name="lock" />
+        </button>
+      ) : null}
+      <button
+        type="button"
+        className="m-ig"
+        aria-label={t("delete")}
+        title={t("delete")}
         disabled={role.locked}
         onClick={onDelete}
       >
-        {t("delete")}
-      </Button>
+        <Icon name="trash" />
+      </button>
     </>
   );
 }
@@ -155,7 +151,7 @@ function DeleteRole({
   );
 }
 
-/** One role: what it is called, what it allows, who holds it. */
+/** One role: its name, the sentence of what it allows, then who holds it. */
 export function RolePane({
   people,
   role,
@@ -165,7 +161,7 @@ export function RolePane({
   role: Role;
   change: Change;
 }) {
-  const { t } = useTranslation("manage");
+  const desktop = useDesktop();
   const [deleting, setDeleting] = useState(false);
   const mine = editsRole(people.book, people.self, role);
   const disabled = !mine || role.locked;
@@ -174,31 +170,13 @@ export function RolePane({
     change.mutate({ kind: "update", roleId, role: input });
   const parts = { people, role, disabled, onChange: set };
   return (
-    <div className="flex min-w-0 flex-col gap-6">
-      <SetCard
-        tint="var(--group)"
-        className={cn("min-h-0 gap-3", `org-${role.color}`)}
-      >
-        <div className="relative flex flex-wrap items-center gap-3">
-          <RoleBadge role={role} />
-          <span className="flex min-w-0 flex-1 flex-col">
-            <h2 className="truncate text-[17px] font-semibold">{role.name}</h2>
-            <span className="t3 text-[13px]">
-              {t("roles.count", { count: role.memberIds.length })}
-            </span>
-          </span>
-          {mine ? (
-            <span className="flex flex-wrap items-center gap-1">
-              <RoleActions
-                people={people}
-                role={role}
-                change={change}
-                onDelete={() => setDeleting(true)}
-              />
-            </span>
-          ) : null}
-        </div>
-      </SetCard>
+    <div className="m-rph">
+      <RoleName
+        key={role.name}
+        name={role.name}
+        disabled={disabled}
+        onRename={(name) => set({ name })}
+      />
       {disabled ? (
         <Held
           people={people}
@@ -210,31 +188,34 @@ export function RolePane({
           }
         />
       ) : null}
+      {role.team && role.chiefMemberId ? (
+        <ChiefPhrase {...parts} />
+      ) : role.team ? null : (
+        <RoleForThem {...parts} />
+      )}
+      <div className="m-flx m-rlf">
+        <RoleColors
+          value={role.color}
+          disabled={disabled}
+          onChange={(color) => set({ color })}
+        />
+        <span className="m-gr" />
+        {mine ? (
+          <RoleActions
+            people={people}
+            role={role}
+            change={change}
+            onDelete={() => setDeleting(true)}
+          />
+        ) : null}
+      </div>
       {change.error ? (
-        <p role="alert" className="text-sm text-danger">
+        <p role="alert" className="m-err">
           {errorText(change.error)}
         </p>
       ) : null}
-      <div className={cn(columnsClass, disabled && "opacity-60")}>
-        <div className="flex min-w-0 flex-col gap-5">
-          <SetCard className="min-h-0 gap-4 p-4">
-            <RoleName
-              key={role.name}
-              name={role.name}
-              disabled={disabled}
-              onRename={(name) => set({ name })}
-            />
-            <RoleColors
-              value={role.color}
-              disabled={disabled}
-              onChange={(color) => set({ color })}
-            />
-          </SetCard>
-          <RoleRights {...parts} />
-          {role.team ? null : <RoleForThem {...parts} />}
-          <RoleTeam {...parts} />
-        </div>
-        <div className="flex min-w-0 flex-col gap-5">
+      <div className={cn(desktop && "m-cols")}>
+        <div>
           <RoleMembers
             people={people}
             role={role}
@@ -243,6 +224,10 @@ export function RolePane({
               change.mutate({ kind: on ? "give" : "take", roleId, memberId })
             }
           />
+        </div>
+        <div>
+          <RoleRights {...parts} />
+          <RoleTeam {...parts} />
           <RoleReach people={people} role={role} />
         </div>
       </div>

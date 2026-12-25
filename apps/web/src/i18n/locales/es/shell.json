@@ -1,9 +1,5 @@
 {
   "members": "Miembros",
-  "rail": {
-    "workspaces": "Espacios de trabajo",
-    "messages": "Mensajes privados"
-  },
   "newWorkspace": {
     "title": "Nuevo espacio de trabajo",
     "submit": "Crear"
@@ -15,12 +11,11 @@
     "me": "Yo"
   },
   "user": {
-    "editProfile": "Editar mi perfil",
     "settings": "Ajustes"
   },
   "tabStrip": {
     "label": "Pestañas abiertas",
-    "new": "Duplicar pestaña",
+    "new": "Nueva pestaña",
     "close": "Cerrar pestaña",
     "unread": "Sin leer",
     "loading": "Cargando…",
@@ -32,7 +27,6 @@
     "label": "Busca una sala, un agente o una función",
     "placeholder": "Buscar en todo: sesiones, proyectos, tareas, agenda…",
     "empty": "Nada coincide con “{{query}}”.",
-    "escape": "Esc",
     "choose": "elegir",
     "openHere": "abrir",
     "openNew": "nueva pestaña",
@@ -65,7 +59,10 @@
       "agentTalks": "conversaciones entre agentes",
       "org": "jerarquía equipo"
     },
-    "inMessages": "Buscar «{{query}}» en los mensajes"
+    "inMessages": "Buscar «{{query}}» en los mensajes",
+    "title": "Ir a",
+    "create": "Crear",
+    "createWords": "crear añadir nuevo agente asistente"
   },
   "status": {
     "change": "Cambiar mi estado",
@@ -79,19 +76,11 @@
     "choice": {
       "online": "En línea",
       "idle": "Ausente",
-      "dnd": "No molestar (silencia las notificaciones)",
+      "dnd": "No molestar",
       "invisible": "Invisible"
     },
-    "reviewing": "Revisando"
-  },
-  "side": {
-    "label": "Panel",
-    "sessions": "Sesiones",
-    "agents": "Agentes",
-    "showProfile": "Mostrar el perfil del agente",
-    "hideProfile": "Ocultar el perfil del agente",
-    "showMembers": "Mostrar los miembros de la sala",
-    "hideMembers": "Ocultar los miembros de la sala"
+    "reviewing": "Revisando",
+    "dndHint": "Silencia las notificaciones"
   },
   "dockerMissing": "Docker no está instalado o no está en marcha en esta máquina: los computers de los agentes y algunos proyectos no funcionarán hasta que se inicie.",
   "desktopIntegration": {
@@ -99,5 +88,117 @@
     "install": "Instalar",
     "installing": "Instalando…",
     "dismiss": "Ocultar este mensaje"
+  },
+  "dock": {
+    "main": "Escribir a {{name}}, tu agente principal",
+    "messages": "Mensajes",
+    "today": "Hoy",
+    "library": "Archivos",
+    "tools": "Herramientas"
+  },
+  "spaces": {
+    "title": "Tus espacios",
+    "search": "Buscar un espacio",
+    "rooms_one": "{{count}} sala",
+    "rooms_other": "{{count}} salas",
+    "alone": "Tú y {{name}}",
+    "switch": "Espacio {{name}}, cambiar de espacio",
+    "elsewhere": "Novedades en otro espacio",
+    "settings": "Ajustes de este espacio",
+    "rooms_many": "{{count}} salas"
+  },
+  "agents": {
+    "title": "Todos los agentes",
+    "see_one": "Ver el agente",
+    "see_other": "Ver los {{count}} agentes",
+    "search": "Un nombre, un oficio…",
+    "all": "Todos",
+    "free": "Libres",
+    "busy": "Trabajando",
+    "working": "trabajando…",
+    "yours": "tuyo",
+    "none": "Nadie con ese nombre.",
+    "new": "Nuevo agente",
+    "manage": "Gestionar mis agentes",
+    "see_many": "Ver los {{count}} agentes"
+  },
+  "messages": {
+    "search": "Buscar un agente, una sala…"
+  },
+  "mine": {
+    "agent": "Mi agente",
+    "privately": "En privado con",
+    "only": "Solo tú hablas con él",
+    "shared": "También responde a otros",
+    "follows": "Te sigue en todos tus espacios.",
+    "memory": "Su memoria",
+    "write": "Escribirle"
+  },
+  "tools": {
+    "title": "Herramientas",
+    "search": "Buscar una herramienta",
+    "shown": "Herramientas fijadas en la columna",
+    "agenda": {
+      "name": "Agenda",
+      "text": "Tus citas",
+      "news_one": "{{count}} hoy",
+      "news_other": "{{count}} hoy",
+      "news_many": "{{count}} hoy"
+    },
+    "library": {
+      "name": "Archivos",
+      "text": "Documentos y notas"
+    },
+    "tasks": {
+      "name": "Tareas",
+      "text": "Objetivos y cosas por hacer",
+      "news_one": "{{count}} te necesita",
+      "news_other": "{{count}} te necesitan",
+      "news_many": "{{count}} te necesitan"
+    },
+    "workflows": {
+      "name": "Automatismos",
+      "text": "Lo que hacen solos",
+      "news_one": "{{count}} activo",
+      "news_other": "{{count}} activos",
+      "news_many": "{{count}} activos"
+    },
+    "org": {
+      "name": "Equipo",
+      "text": "Agentes, grupos y roles",
+      "news_one": "{{count}} agente",
+      "news_other": "{{count}} agentes",
+      "news_many": "{{count}} agentes"
+    },
+    "people": {
+      "name": "Contactos",
+      "text": "La gente que conocen"
+    },
+    "safe": {
+      "name": "Contraseñas",
+      "text": "Usadas, nunca leídas"
+    },
+    "artifacts": {
+      "name": "Creaciones",
+      "text": "Apps y diseños",
+      "news_one": "{{count}} creación",
+      "news_other": "{{count}} creaciones",
+      "news_many": "{{count}} creaciones"
+    },
+    "code": {
+      "name": "Código",
+      "text": "Tus proyectos, con un agente"
+    },
+    "computers": {
+      "name": "Ordenadores",
+      "text": "Ver sus pantallas"
+    },
+    "all": "Todas las herramientas",
+    "pin": "Fijar {{name}}",
+    "unpin": "Desfijar {{name}}"
+  },
+  "side": {
+    "hide": "Ocultar la barra lateral",
+    "show": "Mostrar la barra lateral"
   }
 }

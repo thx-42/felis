@@ -3,8 +3,8 @@ import { useTranslation } from "react-i18next";
 import { HandleSelect } from "../picker/handle-select.tsx";
 import {
   type ConfigOf,
+  type FocusBinding,
   NumberField,
-  type RegisterFocus,
   type RoomOption,
   roomChoices,
   SelectField,
@@ -23,7 +23,7 @@ export function MessageForm({
 }: {
   config: ConfigOf<"message">;
   onChange: (config: ConfigOf<"message">) => void;
-  register: RegisterFocus;
+  register: FocusBinding;
   agents: readonly string[];
   humans: readonly string[];
   rooms: readonly RoomOption[];
@@ -83,7 +83,7 @@ export function MessageForm({
         label={t("forms.message.text")}
         value={config.text}
         rows={2}
-        onFocus={register((text) => onChange({ ...config, text }))}
+        onFocus={register}
         onChange={(text) => onChange({ ...config, text })}
       />
     </>
@@ -98,7 +98,7 @@ export function NotifyForm({
 }: {
   config: ConfigOf<"notify">;
   onChange: (config: ConfigOf<"notify">) => void;
-  register: RegisterFocus;
+  register: FocusBinding;
   humans: readonly string[];
 }): JSX.Element {
   const { t } = useTranslation("workflows");
@@ -116,14 +116,14 @@ export function NotifyForm({
         label={t("forms.notify.title")}
         value={config.title}
         maxLength={120}
-        onFocus={register((title) => onChange({ ...config, title }))}
+        onFocus={register}
         onChange={(title) => onChange({ ...config, title })}
       />
       <TextAreaField
         label={t("forms.notify.body")}
         value={config.body}
         rows={3}
-        onFocus={register((body) => onChange({ ...config, body }))}
+        onFocus={register}
         onChange={(body) => onChange({ ...config, body })}
       />
     </>
@@ -137,7 +137,7 @@ export function CalendarEventForm({
 }: {
   config: ConfigOf<"calendar_event">;
   onChange: (config: ConfigOf<"calendar_event">) => void;
-  register: RegisterFocus;
+  register: FocusBinding;
 }): JSX.Element {
   const { t } = useTranslation("workflows");
   return (
@@ -151,14 +151,14 @@ export function CalendarEventForm({
         label={t("forms.calendarEvent.title")}
         value={config.title}
         maxLength={200}
-        onFocus={register((title) => onChange({ ...config, title }))}
+        onFocus={register}
         onChange={(title) => onChange({ ...config, title })}
       />
       <TextField
         label={t("forms.calendarEvent.start")}
         value={config.start}
         maxLength={200}
-        onFocus={register((start) => onChange({ ...config, start }))}
+        onFocus={register}
         onChange={(start) => onChange({ ...config, start })}
       />
       <NumberField

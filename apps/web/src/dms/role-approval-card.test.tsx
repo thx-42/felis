@@ -29,6 +29,7 @@ function approval(
     runId: "r1",
     threadId: "t1",
     workspaceId: "w1",
+    mine: false,
     at,
     agent: {
       memberId: "a1",

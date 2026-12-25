@@ -12,4 +12,10 @@ export const agentHierarchySchema = z.strictObject({
   launchGoals: z.boolean().default(false),
 });
 
+/** The same, with what the schedule knows of its visits. */
+export const agentHierarchyViewSchema = agentHierarchySchema.extend({
+  lastWakeAt: z.iso.datetime().nullable().default(null),
+});
+
+export type AgentHierarchyView = z.infer<typeof agentHierarchyViewSchema>;
 export type AgentHierarchy = z.infer<typeof agentHierarchySchema>;

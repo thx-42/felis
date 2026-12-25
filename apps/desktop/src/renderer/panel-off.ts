@@ -14,7 +14,7 @@ function byId(id: string): HTMLElement {
 }
 
 const cat = byId("cat");
-if (cat instanceof HTMLCanvasElement) drawCat(cat, 4);
+if (cat instanceof HTMLCanvasElement) drawCat(cat, 5, "asleep");
 
 void window.panelOff.state().then((words) => {
   byId("title").textContent = words.title;

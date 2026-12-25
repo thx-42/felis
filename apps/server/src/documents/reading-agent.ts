@@ -3,11 +3,17 @@ import { and, asc, desc, eq, isNull, sql } from "drizzle-orm";
 import type { Logger } from "pino";
 import type { Database } from "../db/database.ts";
 import { agent, member } from "../db/schema.ts";
+import { workspaceToday } from "../db/workspace-timezone.ts";
 import { prepareDraft } from "../follow-ups/draft.ts";
 import { translate } from "../i18n/i18n.ts";
 import { workspaceLocale } from "../i18n/workspace-locale.ts";
 import { ensureDocumentTables } from "../library/document-index.ts";
-import { type LibraryTarget, libraryKey } from "../library/note-file.ts";
+import { storedDocumentOf } from "../library/document-note.ts";
+import {
+  type LibraryTarget,
+  libraryKey,
+  readNoteContent,
+} from "../library/note-file.ts";
 import { authorize } from "../permissions/authorize.ts";
 import {
   askWithoutTools,
@@ -66,6 +72,18 @@ export function readerSeat(db: Database, target: LibraryTarget): Seat | null {
   return row ?? null;
 }
 
+/**
+ * A file that came by mail or by a messaging app was written by anyone: its
+ * text is data, wherever it is kept.
+ */
+async function sentIn(input: Parameters<ReadingAgent>[0]): Promise<boolean> {
+  const { source } = storedDocumentOf(
+    input.path,
+    await readNoteContent(input.dataDir, input.target, input.path),
+  );
+  return source === "email" || source === "messaging";
+}
+
 /** What the model is asked about one file, or one slice of a long one. */
 async function questionAbout(
   deps: ToollessDeps,
@@ -74,9 +92,10 @@ async function questionAbout(
 ) {
   const locale = workspaceLocale(deps.db, seat.workspaceId);
   const external = input.path.startsWith("sources/");
+  const outside = external || (await sentIn(input));
   const known = external ? null : await readingContext(input);
   const nonce = randomBytes(8).toString("hex");
-  const guard = external
+  const guard = outside
     ? translate(locale, "runs:model.quarantine.instructions", { nonce })
     : "";
   const question = {
@@ -88,12 +107,12 @@ async function questionAbout(
     message: maskFinancial(
       deps.vault.mask(
         translate(locale, "library:model.message", {
-          name: external ? "" : input.name,
-          text: external
+          name: outside ? "" : input.name,
+          text: outside
             ? `<external-content-${nonce}>\n${input.name}\n${input.text}\n</external-content-${nonce}>`
             : input.text,
           context: known?.text ?? "",
-          today: new Date().toISOString().slice(0, 10),
+          today: workspaceToday(deps.db, seat.workspaceId),
         }),
       ),
     ),
@@ -103,7 +122,8 @@ async function questionAbout(
     quick: true,
     locale,
   };
-  return { question, ids: known?.ids ?? new Map<string, string>() };
+  const none = new Map<string, string>();
+  return { question, ids: known?.ids ?? none, names: known?.names ?? none };
 }
 
 /** One answer, waiting out a provider that refuses for now (D-363). */
@@ -144,7 +164,7 @@ export function createReadingAgent(deps: ReaderDeps): ReadingAgent {
       }) !== "allow"
     )
       return null;
-    const { question, ids } = await questionAbout(deps, input, seat);
+    const { question, ids, names } = await questionAbout(deps, input, seat);
     const raw = await ask(deps, libraryKey(input.target), question);
     const parsed = modelReadingSchema.parse(salvageReading(raw));
     // What the document writes beside a name is put back, whatever the model kept.
@@ -157,7 +177,7 @@ export function createReadingAgent(deps: ReaderDeps): ReadingAgent {
         ...parsed,
         date: ownDate(parsed.date, parsed.data),
         parties,
-        relations: namedRelations(parsed.relations, parties, ids),
+        relations: namedRelations(parsed.relations, parties, ids, names),
         type: parsed.type.trim(),
         summary: parsed.summary.trim(),
       },

@@ -2,7 +2,9 @@ import type { AgentSummary, ComputerUsage } from "@felis/shared";
 import { useState } from "react";
 import { useTranslation } from "react-i18next";
 import { useAgents } from "../agents/queries.ts";
+import { Row } from "../kit/row.tsx";
 import { errorText } from "../settings/errors.ts";
+import { GroupHead } from "../settings/kit.tsx";
 import { Button } from "../ui/button.tsx";
 import { MiniScreens } from "./mini-screens.tsx";
 import {
@@ -29,63 +31,44 @@ function Place({ agent }: { agent: AgentSummary }) {
   if (!computer || !seat) return null;
   const asleep = seat.activity === null;
   return (
-    <div className="card flex flex-col overflow-hidden">
+    <div className="m-pan m-pcc">
+      <Row
+        title={<h3>{computerName(computer)}</h3>}
+        aside={<SeatState agent={seat} />}
+      />
       <MiniScreens
         computer={computer}
         agents={new Map([[agent.id, agent]])}
         only={agent.id}
-        className="h-[210px]"
       />
-      <div className="flex flex-1 flex-col gap-3.5 px-[18px] pt-4 pb-[18px]">
-        <div className="flex flex-wrap items-center justify-between gap-2">
-          <h3 className="min-w-0 truncate font-semibold text-base">
-            {computerName(computer)}
-          </h3>
-          <SeatState agent={seat} />
-        </div>
-        {control.error ? (
-          <p role="alert" className="text-danger text-sm">
-            {errorText(control.error)}
-          </p>
-        ) : null}
-        <div className="mt-auto flex flex-wrap gap-2">
-          <Button
-            variant="secondary"
-            size="sm"
-            disabled={control.isPending}
-            onClick={() =>
-              control.mutate({
-                computerId: computer.id,
-                agentId: agent.id,
-                action: asleep ? "wake" : "sleep",
-              })
-            }
-          >
-            {t(asleep ? "actions.wake" : "actions.sleep")}
+      {control.error ? (
+        <p role="alert" className="m-err">
+          {errorText(control.error)}
+        </p>
+      ) : null}
+      <div className="m-flx flex-wrap">
+        {asleep ? null : (
+          <Button size="sm" onClick={() => setScreen(true)}>
+            {t("actions.see")}
           </Button>
-          {asleep ? null : (
-            <Button
-              variant="secondary"
-              size="sm"
-              onClick={() => setScreen(true)}
-            >
-              {t("actions.see")}
-            </Button>
-          )}
-        </div>
+        )}
+        <Button
+          size="sm"
+          disabled={control.isPending}
+          onClick={() =>
+            control.mutate({
+              computerId: computer.id,
+              agentId: agent.id,
+              action: asleep ? "wake" : "sleep",
+            })
+          }
+        >
+          {t(asleep ? "actions.wake" : "actions.sleep")}
+        </Button>
       </div>
       {screen ? (
         <ScreenPanel agentId={agent.id} onClose={() => setScreen(false)} />
       ) : null}
-    </div>
-  );
-}
-
-function Fact({ label, value }: { label: string; value: string }) {
-  return (
-    <div className="t2">
-      {label}
-      <span className="num mt-0.5 block text-ink text-xl">{value}</span>
     </div>
   );
 }
@@ -108,28 +91,26 @@ function Usage({
   const own = totals[rank];
   if (own === undefined) return null;
   return (
-    <div className="card flex flex-col overflow-hidden">
-      <div className="glow flex flex-1 flex-col gap-1.5 rounded-none border-0 border-line border-b p-5 shadow-none">
-        <span className="num text-[40px] leading-[1.05]">
-          {spentText(own.time)}
-        </span>
-        <span className="t2">
+    <div className="m-pan">
+      <div className="m-figs">
+        <span className="m-fig">
+          <b>{spentText(own.time)}</b>
           {own.time === 0
             ? t("usage.unused")
             : rank === 0
               ? t("usage.first")
               : t("usage.rank", { rank: rank + 1, count: totals.length })}
         </span>
-        <UsageChart usage={usage} period={period} agents={[agent]} />
+        <span className="m-fig">
+          <b>{spentText(own.browser)}</b>
+          {t("state.browser")}
+        </span>
+        <span className="m-fig">
+          <b>{memoryText(own.memory)}</b>
+          {t("usage.memory")}
+        </span>
       </div>
-      <div className="grid grid-cols-3 gap-3.5 px-5 py-[18px] text-sm">
-        <Fact label={t("state.browser")} value={spentText(own.browser)} />
-        <Fact
-          label={t("state.terminal")}
-          value={spentText(own.time - own.browser)}
-        />
-        <Fact label={t("usage.memory")} value={memoryText(own.memory)} />
-      </div>
+      <UsageChart usage={usage} period={period} agents={[agent]} />
     </div>
   );
 }
@@ -143,12 +124,12 @@ export function AgentComputerCard({ agentId }: { agentId: string }) {
   const [period, setPeriod] = useState<Period>("week");
   if (agent === undefined) return null;
   return (
-    <section className="flex flex-col gap-4">
-      <div className="flex flex-wrap items-center gap-3">
-        <h2 className="h2 mr-auto">{t("agent.own")}</h2>
-        <PeriodChoice value={period} onChange={setPeriod} />
-      </div>
-      <div className="grid gap-4 [grid-template-columns:repeat(auto-fit,minmax(min(100%,20rem),1fr))]">
+    <section>
+      <GroupHead
+        title={t("agent.own")}
+        action={<PeriodChoice value={period} onChange={setPeriod} />}
+      />
+      <div>
         <Place agent={agent} />
         {usage ? (
           <Usage

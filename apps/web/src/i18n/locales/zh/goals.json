@@ -1,11 +1,7 @@
 {
   "goal": "目标",
-  "objective": "目的",
   "reachedWhen": "达成条件",
   "met": "已满足",
-  "givenTo": "交给",
-  "maxTurns": "最大回合数",
-  "turnsLabel": "回合",
   "turns": "{{used}}/{{max}} 回合",
   "alone": "只有 {{name}}",
   "launch": "启动",
@@ -13,7 +9,6 @@
   "refuse": "拒绝",
   "always": "不再询问 {{name}}",
   "open": "打开",
-  "openGoal": "打开目标",
   "pause": "暂停",
   "resume": "恢复",
   "moreTurns": "增加 {{count}} 回合",
@@ -24,8 +19,16 @@
   "stopText": "智能体会停在当前的位置。已经做完的都会保留，你之后还可以要求恢复。",
   "make": "设为目标",
   "makeAgain": "再设一个新目标",
-  "makeHint": "卡片会离开待办，移到目标中。智能体会一直做到最后，你不需要再催它。",
+  "makeHint": "卡片会离开待办。智能体会一直做到完成，不用你催。",
   "team": "团队",
+  "work": {
+    "title": "工作过程",
+    "turn": "第 {{number}} 回合",
+    "thinking": "正在思考…",
+    "empty": "暂无内容。每次搜索和使用的工具都会显示在这里。",
+    "private": "这项工作在私密对话中完成：只有相关的人可以查看。"
+  },
+  "middle": "结果或工作过程",
   "talk": "讨论",
   "deals": "约定",
   "leads": "负责人",
@@ -33,9 +36,9 @@
   "talkEmpty": "暂无内容。智能体为这个目标互相说的话会写在这里。",
   "dealsEmpty": "暂无内容。智能体共同决定的事情会记在这里。",
   "dealWaits": "等待 {{names}}",
-  "dealDone": "已达成一致",
+  "dealDone": "全部同意",
   "dealDecided": "由 {{name}} 决定",
-  "say": "写给团队",
+  "say": "写给团队…",
   "send": "发送",
   "doneIn_one": "用了 {{count}} 回合达成目标",
   "doneIn_other": "用了 {{count}} 回合达成目标",
@@ -73,7 +76,8 @@
     "label": "{{name}} 需要你帮忙",
     "answer": "你的答复",
     "send": "答复",
-    "others": "{{name}} 在等启动这个目标的人的答复。"
+    "others": "{{name}} 在等启动这个目标的人的答复。",
+    "other": "其他回答"
   },
   "form": {
     "title": "标题",
@@ -83,9 +87,26 @@
     "addCriterion": "添加一条标准",
     "removeCriterion": "删除标准 {{number}}",
     "choose": "选择智能体或群组",
-    "suggest": "提议标准",
-    "suggesting": "智能体正在思考…",
-    "wanted": "你想达成什么？"
+    "draft": {
+      "offer": "{{name}} 可以根据你的请求来写，最终由你决定。",
+      "pending": "{{name}} 正在写标准…",
+      "written": "这些标准由 {{name}} 编写：请检查，每条都可以修改。",
+      "run": "让它来写",
+      "again": "重试"
+    },
+    "wanted": "你想达成什么？",
+    "wantedLabel": "你想得到什么",
+    "example": "找一家五月入住的里斯本酒店",
+    "someone": "某人",
+    "phrase_one": "<who>{{who}}</who> 最多用 <turns>{{count}} 轮</turns>，努力程度为<effort>{{effort}}</effort>。",
+    "phrase_other": "<who>{{who}}</who> 最多用 <turns>{{count}} 轮</turns>，努力程度为<effort>{{effort}}</effort>。",
+    "efforts": {
+      "usual": "平常",
+      "low": "低",
+      "medium": "中",
+      "high": "高",
+      "xhigh": "最高"
+    }
   },
   "new": "新建目标",
   "see": "查看",
@@ -94,8 +115,8 @@
   "resumeGoal": "继续“{{title}}”",
   "waiting_one": "{{count}} 个目标需要你",
   "waiting_other": "{{count}} 个目标需要你",
-  "criteria_one": "{{met}}/{{count}} 项标准",
-  "criteria_other": "{{met}}/{{count}} 项标准",
+  "criteria_one": "{{count}} 条标准中 {{met}} 条",
+  "criteria_other": "{{count}} 条标准中 {{met}} 条",
   "upTo_one": "最多 {{count}} 回合",
   "upTo_other": "最多 {{count}} 回合",
   "views": {
@@ -113,5 +134,28 @@
   },
   "effort": "投入",
   "turnsOf_one": "{{used}} / {{max}} 回合",
-  "turnsOf_other": "{{used}} / {{max}} 回合"
+  "turnsOf_other": "{{used}} / {{max}} 回合",
+  "you": "你",
+  "result": "结果",
+  "criteriaTab": "标准",
+  "checkedBy": "另一个模型会逐条核对标准，之后才算达成。",
+  "byTeam": "团队 {{name}}",
+  "sayTo": "写给 {{name}}…",
+  "hand": "交给别人",
+  "handTitle": "由谁接手？",
+  "goOn": "继续",
+  "setMine": "{{name}} 定下了这个目标，正等你同意。",
+  "setBy": "{{name}} 在等同意后开始。",
+  "wasRefused": "已拒绝，{{name}} 不会开始。",
+  "reopenExample": "缺少水费账单",
+  "dealDecide": "决定",
+  "effortLine": "努力程度 {{effort}}",
+  "follow": {
+    "title": "基于此结果继续",
+    "wanted": "接下来呢？",
+    "from": "从「{{title}}」的结果继续。",
+    "example": "预订列表中的第二个选项",
+    "after": "承接自",
+    "next": "后续目标"
+  }
 }

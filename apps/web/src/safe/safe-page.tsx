@@ -1,7 +1,10 @@
+import type { SafeState } from "@felis/shared";
 import { useQueryClient } from "@tanstack/react-query";
 import { useEffect, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
-import { Button } from "../ui/button.tsx";
+import { Icon } from "../kit/icon.tsx";
+import { ToolPage } from "../shell/tool-page.tsx";
+import type { NewKind } from "./kind-fields.tsx";
 import {
   forgetSafe,
   lockOnLeave,
@@ -9,7 +12,7 @@ import {
   pingSafe,
   useSafeState,
 } from "./queries.ts";
-import { SafeOpen } from "./safe-open.tsx";
+import { NewMenu, SafeOpen } from "./safe-open.tsx";
 import { Unlock } from "./unlock.tsx";
 
 const pingEveryMs = 30_000;
@@ -59,25 +62,7 @@ function useCountdown(remainingMs: number | null, since: number) {
   return Math.max(0, Math.ceil(left / 1000));
 }
 
-function LockGlyph() {
-  return (
-    <svg
-      width="14"
-      height="14"
-      viewBox="0 0 24 24"
-      fill="none"
-      stroke="currentColor"
-      strokeWidth="1.7"
-      strokeLinecap="round"
-      strokeLinejoin="round"
-      aria-hidden="true"
-    >
-      <path d="M7 11V8a5 5 0 0 1 10 0v3M6 11h12a1 1 0 0 1 1 1v7a1 1 0 0 1-1 1H6a1 1 0 0 1-1-1v-7a1 1 0 0 1 1-1z" />
-    </svg>
-  );
-}
-
-function LockBar({
+function LockPan({
   remainingMs,
   since,
 }: {
@@ -87,45 +72,81 @@ function LockBar({
   const { t } = useTranslation("safe");
   const queryClient = useQueryClient();
   const seconds = useCountdown(remainingMs, since);
-  const clock = `${Math.floor(seconds / 60)}:${String(seconds % 60).padStart(2, "0")}`;
+  const minutes = Math.ceil(seconds / 60);
   return (
-    <div className="flex h-12 flex-none items-center gap-3 border-b border-line pl-5 pr-4">
-      <span className="t3 flex">
-        <LockGlyph />
-      </span>
-      <span className="t3 text-[13px]">{t("open.locksIn", { clock })}</span>
-      <div className="flex-1" />
-      <Button
-        variant="ghost"
-        size="sm"
-        className="gap-1.5"
-        onClick={() => void lockSafe(queryClient)}
-      >
-        <LockGlyph />
-        {t("open.lock")}
-      </Button>
+    <div className="m-pan">
+      <div className="m-flx">
+        <Icon name="lock" />
+        <span className="m-gr">
+          {seconds > 60
+            ? t("open.locksIn", { count: minutes })
+            : t("open.locksSoon", { count: seconds })}
+        </span>
+        <button
+          type="button"
+          className="m-bt"
+          onClick={() => void lockSafe(queryClient)}
+        >
+          {t("open.lock")}
+        </button>
+      </div>
     </div>
   );
 }
 
-/** The vault space (D-097): locked until signed in again with a 2FA code. */
+/** Nothing is listed before it is opened: only the way in. */
+function LockedPan({ state }: { state: SafeState }) {
+  const { t } = useTranslation("safe");
+  const [opening, setOpening] = useState(false);
+  return (
+    <div className="m-pan">
+      <div className="m-flx">
+        <Icon name="lock" />
+        <span className="m-gr">{t("unlock.title")}</span>
+        <button
+          type="button"
+          className="m-bt m-go"
+          onClick={() => setOpening(true)}
+        >
+          {t("unlock.start")}
+        </button>
+      </div>
+      {opening ? (
+        <Unlock state={state} onClose={() => setOpening(false)} />
+      ) : null}
+    </div>
+  );
+}
+
+/** The passwords of a space (D-097): locked until signed in again with a 2FA code. */
 export function SafePage({ workspaceId }: { workspaceId: string }) {
+  const { t } = useTranslation("safe");
   const state = useSafeState();
   const open = state.data?.unlocked === true;
+  const [creating, setCreating] = useState<NewKind>();
   useOpenLife(open);
   return (
-    <div className="flex min-h-0 flex-1 flex-col bg-bg">
-      {open && state.data ? (
-        <LockBar
-          remainingMs={state.data.remainingMs}
-          since={state.dataUpdatedAt}
-        />
-      ) : null}
+    <ToolPage
+      workspaceId={workspaceId}
+      title={t("title")}
+      text={t("text")}
+      action={open ? <NewMenu onPick={setCreating} /> : null}
+    >
       {state.data === undefined ? null : open ? (
-        <SafeOpen workspaceId={workspaceId} />
+        <>
+          <LockPan
+            remainingMs={state.data.remainingMs}
+            since={state.dataUpdatedAt}
+          />
+          <SafeOpen
+            workspaceId={workspaceId}
+            creating={creating}
+            onCreated={() => setCreating(undefined)}
+          />
+        </>
       ) : (
-        <Unlock state={state.data} />
+        <LockedPan state={state.data} />
       )}
-    </div>
+    </ToolPage>
   );
 }

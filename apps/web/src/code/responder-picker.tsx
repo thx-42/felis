@@ -72,38 +72,44 @@ function ModelMenus({
   const { t } = useTranslation("projects");
   return (
     <>
-      <MenuSelect
-        label={t("code.who.modelLabel")}
-        disabled={disabled}
-        value={value.model}
-        options={models.map((id) => ({
-          id,
-          label: prettyModel(id),
-          icon: <ModelIcon model={id} />,
-        }))}
-        onChange={(id) => onChange({ ...value, model: id })}
-      />
-      <MenuSelect
-        label={t("code.who.effort")}
-        heading={t("code.who.effort")}
-        disabled={disabled}
-        value={value.effort ?? ""}
-        options={[
-          { id: "", label: t("code.who.effortNone") },
-          ...efforts.map((level) => ({
-            id: level,
-            label: t(`code.who.effortLevels.${level}`),
-          })),
-        ]}
-        onChange={(id) => {
-          const { effort: _drop, ...rest } = value;
-          onChange(
-            efforts.includes(id as Effort)
-              ? { ...rest, effort: id as Effort }
-              : rest,
-          );
-        }}
-      />
+      <span className="m-pkr">
+        <MenuSelect
+          label={t("code.who.modelLabel")}
+          disabled={disabled}
+          className="m-code-pick"
+          value={value.model}
+          options={models.map((id) => ({
+            id,
+            label: prettyModel(id),
+            icon: <ModelIcon model={id} />,
+          }))}
+          onChange={(id) => onChange({ ...value, model: id })}
+        />
+      </span>
+      <span className="m-pkr">
+        <MenuSelect
+          label={t("code.who.effort")}
+          heading={t("code.who.effort")}
+          disabled={disabled}
+          className="m-code-pick"
+          value={value.effort ?? ""}
+          options={[
+            { id: "", label: t("code.who.effortNone") },
+            ...efforts.map((level) => ({
+              id: level,
+              label: t(`code.who.effortLevels.${level}`),
+            })),
+          ]}
+          onChange={(id) => {
+            const { effort: _drop, ...rest } = value;
+            onChange(
+              efforts.includes(id as Effort)
+                ? { ...rest, effort: id as Effort }
+                : rest,
+            );
+          }}
+        />
+      </span>
     </>
   );
 }
@@ -148,27 +154,30 @@ export function ResponderPicker({
   ];
   return (
     <>
-      <MenuSelect
-        label={t("code.who.title")}
-        heading={t("code.who.title")}
-        disabled={disabled}
-        value={value.kind === "agent" ? AGENT : value.provider}
-        options={who}
-        onChange={(id) =>
-          onChange(
-            id === AGENT
-              ? agentDraft
-              : {
-                  kind: "model",
-                  provider: id,
-                  model: "",
-                  ...(value.kind === "model" && value.effort !== undefined
-                    ? { effort: value.effort }
-                    : {}),
-                },
-          )
-        }
-      />
+      <span className="m-pkr">
+        <MenuSelect
+          label={t("code.who.title")}
+          heading={t("code.who.title")}
+          disabled={disabled}
+          className="m-code-pick"
+          value={value.kind === "agent" ? AGENT : value.provider}
+          options={who}
+          onChange={(id) =>
+            onChange(
+              id === AGENT
+                ? agentDraft
+                : {
+                    kind: "model",
+                    provider: id,
+                    model: "",
+                    ...(value.kind === "model" && value.effort !== undefined
+                      ? { effort: value.effort }
+                      : {}),
+                  },
+            )
+          }
+        />
+      </span>
       {value.kind === "model" ? (
         <ModelMenus
           value={value}

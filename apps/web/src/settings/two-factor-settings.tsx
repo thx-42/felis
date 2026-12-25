@@ -1,14 +1,16 @@
 import { useQueryClient } from "@tanstack/react-query";
 import { type FormEvent, useState } from "react";
-import { Trans, useTranslation } from "react-i18next";
+import { useTranslation } from "react-i18next";
 import { renderSVG } from "uqr";
 import { authClient } from "../auth/client.ts";
 import { PasswordInput } from "../auth/password-fields.tsx";
-import { cn } from "../lib/cn.ts";
+import { Switch } from "../kit/controls.tsx";
+import { Row } from "../kit/row.tsx";
+import { Sheet } from "../kit/sheet.tsx";
 import { Button } from "../ui/button.tsx";
+import { CopyBlock } from "../ui/copy-block.tsx";
 import { Input } from "../ui/input.tsx";
 import { errorText } from "./errors.ts";
-import { Badge, CardFoot, CardTop, SetCard } from "./kit.tsx";
 import { authError, securityStateKey } from "./password-security.tsx";
 
 export type Enrollment = { totpURI: string; backupCodes: string[] };
@@ -48,48 +50,55 @@ export function Enroll({
   }
 
   return (
-    <form onSubmit={submit} className="flex flex-col gap-3 text-sm">
-      <p>{t("twoFactor.enroll.stepScan")}</p>
-      <img
-        src={qrDataUrl(enrollment.totpURI)}
-        alt={t("twoFactor.enroll.qrAlt")}
-        className="size-44 self-center rounded-sm bg-white p-2"
-      />
-      <p className="t3 text-xs">
-        <Trans
-          t={t}
-          i18nKey="twoFactor.enroll.secretHint"
-          values={{ secret }}
-          components={{ code: <code className="break-all font-mono" /> }}
+    <form onSubmit={submit} className="m-enroll">
+      <div>
+        <p>{t("twoFactor.enroll.stepScan")}</p>
+        <img
+          src={qrDataUrl(enrollment.totpURI)}
+          alt={t("twoFactor.enroll.qrAlt")}
         />
-      </p>
-      <p>{t("twoFactor.enroll.stepBackup")}</p>
-      <ul className="grid grid-cols-2 gap-1 rounded-sm border border-line bg-raised p-2 font-mono text-xs">
-        {enrollment.backupCodes.map((backup) => (
-          <li key={backup}>{backup}</li>
-        ))}
-      </ul>
-      <div className="field">
-        <label htmlFor="totp-confirm" className="label">
-          {t("twoFactor.enroll.stepCode")}
-        </label>
-        <Input
-          id="totp-confirm"
-          value={code}
-          onChange={(event) => setCode(event.target.value)}
-          inputMode="numeric"
-          autoComplete="one-time-code"
-          className="mono"
+        <p className="m-none">{t("twoFactor.enroll.secretHint")}</p>
+        <CopyBlock
+          codes={secret === null ? [] : [secret]}
+          label={t("twoFactor.enroll.copy")}
+          copied={t("twoFactor.enroll.copied")}
         />
       </div>
-      {error === undefined ? null : (
-        <p role="alert" className="text-danger">
-          {error}
-        </p>
-      )}
-      <Button type="submit" disabled={busy || code.trim() === ""}>
-        {busy ? t("twoFactor.enroll.verifying") : t("twoFactor.enroll.submit")}
-      </Button>
+      <div>
+        <p>{t("twoFactor.enroll.stepBackup")}</p>
+        <CopyBlock
+          codes={enrollment.backupCodes}
+          label={t("twoFactor.enroll.copyAll")}
+          copied={t("twoFactor.enroll.copied")}
+        />
+        <div className="field">
+          <label htmlFor="totp-confirm" className="label">
+            {t("twoFactor.enroll.stepCode")}
+          </label>
+          <Input
+            id="totp-confirm"
+            value={code}
+            onChange={(event) => setCode(event.target.value)}
+            inputMode="numeric"
+            autoComplete="one-time-code"
+            className="mono"
+          />
+        </div>
+        {error === undefined ? null : (
+          <p role="alert" className="m-err">
+            {error}
+          </p>
+        )}
+        <Button
+          type="submit"
+          variant="accent"
+          disabled={busy || code.trim() === ""}
+        >
+          {busy
+            ? t("twoFactor.enroll.verifying")
+            : t("twoFactor.enroll.submit")}
+        </Button>
+      </div>
     </form>
   );
 }
@@ -132,7 +141,7 @@ function PasswordGate({
   }
 
   return (
-    <form onSubmit={submit} className="flex flex-col gap-2">
+    <form onSubmit={submit} className="m-form">
       <PasswordInput
         id={`totp-${action}-password`}
         label={t("twoFactor.gate.password")}
@@ -141,66 +150,61 @@ function PasswordGate({
         autoComplete="current-password"
       />
       {error === undefined ? null : (
-        <p role="alert" className="text-sm text-danger">
+        <p role="alert" className="m-err">
           {error}
         </p>
       )}
-      <Button
-        type="submit"
-        variant="secondary"
-        disabled={busy || password === ""}
-      >
+      <Button type="submit" variant="accent" disabled={busy || password === ""}>
         {label}
       </Button>
     </form>
   );
 }
 
+/** The code asked after the password, turned on or off in a sheet. */
 export function TwoFactorSettings({ enabled }: { enabled: boolean }) {
   const { t } = useTranslation("settings");
   const queryClient = useQueryClient();
+  const [open, setOpen] = useState(false);
   const [enrollment, setEnrollment] = useState<Enrollment>();
-  const refresh = () => {
+  const close = () => {
+    setOpen(false);
     setEnrollment(undefined);
+  };
+  const refresh = () => {
+    close();
     void queryClient.invalidateQueries({ queryKey: securityStateKey });
   };
-
   return (
-    <SetCard
-      tint={enabled ? "var(--ok)" : undefined}
-      className="sm:col-span-2 xl:col-span-2"
-    >
-      <CardTop
-        face={
-          <Badge color={enabled ? "var(--ok)" : "var(--ink-3)"} size={40}>
-            2FA
-          </Badge>
-        }
+    <>
+      <Row
         title={t("twoFactor.title")}
+        text={t(enabled ? "twoFactor.enabled" : "twoFactor.disabled")}
+        aside={
+          <Switch
+            label={t("twoFactor.title")}
+            checked={enabled}
+            onChange={() => setOpen(true)}
+          />
+        }
       />
-      <div className="relative flex flex-col gap-3">
-        {enabled ? (
-          <PasswordGate
-            action="disable"
-            label={t("twoFactor.disable")}
-            onPassed={refresh}
-          />
-        ) : null}
-        {!enabled && enrollment === undefined ? (
-          <PasswordGate
-            action="enable"
-            label={t("twoFactor.enable")}
-            onPassed={setEnrollment}
-          />
-        ) : null}
-        {enrollment === undefined ? null : (
-          <Enroll enrollment={enrollment} onDone={refresh} />
-        )}
-      </div>
-      <CardFoot>
-        <i className={cn("dot", !enabled && "off")} />
-        <span>{t(enabled ? "twoFactor.enabled" : "twoFactor.disabled")}</span>
-      </CardFoot>
-    </SetCard>
+      {open ? (
+        <Sheet title={t("twoFactor.title")} onClose={close}>
+          {enrollment === undefined ? (
+            <PasswordGate
+              action={enabled ? "disable" : "enable"}
+              label={t(enabled ? "twoFactor.disable" : "twoFactor.enable")}
+              onPassed={(result) =>
+                enabled || result === undefined
+                  ? refresh()
+                  : setEnrollment(result)
+              }
+            />
+          ) : (
+            <Enroll enrollment={enrollment} onDone={refresh} />
+          )}
+        </Sheet>
+      ) : null}
+    </>
   );
 }

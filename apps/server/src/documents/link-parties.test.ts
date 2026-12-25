@@ -175,34 +175,41 @@ const tie = (
   confidence,
 });
 
+// Two names, two homes: nothing but the reading says they are a couple.
+const lise = "Mme Lise Rossi";
+const apart = () => [
+  person(paul, { Adresse: newHome }),
+  person(lise, { Adresse: oldHome }),
+];
+
 test("a tie worded many ways is one question, gone once a document proves it", () => {
-  read(couple(newHome));
-  for (const word of [
-    "conjoint",
-    "même foyer",
-    "conjoint probable",
-    "co-titulaire",
-  ])
-    read(couple(newHome), [
-      tie(1, paul, anne, word, 70),
-      tie(2, anne, paul, word, 70),
-    ]);
+  read(apart());
+  for (const word of ["conjoint", "conjoint probable", "époux"])
+    read(apart(), [tie(1, paul, lise, word, 70), tie(2, lise, paul, word, 70)]);
   expect(questions()).toHaveLength(1);
-  read(couple(newHome), [
-    tie(2, anne, paul, "épouse", 98, `Acte : ${anne}, son épouse`),
+  read(apart(), [
+    tie(2, lise, paul, "épouse", 98, `Acte : ${lise}, son épouse`),
   ]);
   expect(questions()).toEqual([]);
-  read(couple(newHome), [tie(1, paul, anne, "partenaire", 70)]);
+  read(apart(), [tie(1, paul, lise, "partenaire", 70)]);
   expect(questions()).toEqual([]);
 });
 
 test("a refused tie is not asked again in other words", () => {
-  read(couple(newHome));
-  read(couple(newHome), [tie(1, paul, anne, "conjoint", 70)]);
+  read(apart());
+  read(apart(), [tie(1, paul, lise, "conjoint", 70)]);
   scene.db.update(personQuestion).set({ answer: "no" }).run();
-  read(couple(newHome), [tie(1, paul, anne, "même foyer", 75)]);
+  read(apart(), [tie(1, paul, lise, "même foyer", 75)]);
   expect(questions()).toHaveLength(1);
+  expect(ties()).toEqual([]);
 });
+
+const ties = () =>
+  scene.db
+    .select()
+    .from(cardFact)
+    .all()
+    .filter((one) => one.key.includes(" · "));
 
 test("an identity or another party's evidence is no tie", () => {
   read([...couple(newHome), company("Gaz Azur")]);
@@ -221,12 +228,7 @@ test("an identity or another party's evidence is no tie", () => {
       tie(1, "Gaz Azur", paul, "fournisseur", 97, "Gaz Azur émet la facture"),
     ],
   );
-  const ties = scene.db
-    .select()
-    .from(cardFact)
-    .all()
-    .filter((one) => one.key.includes(" · "));
-  expect(ties.map((one) => one.key)).toEqual(["fournisseur · Gaz Azur"]);
+  expect(ties().map((one) => one.key)).toEqual(["fournisseur · Gaz Azur"]);
 });
 
 test("a household is one circle whatever the postcode, and not the seller's", () => {

@@ -12,16 +12,15 @@
     "localeLabel": "言語",
     "timezoneLabel": "タイムゾーン",
     "nameLabel": "ワークスペース名",
-    "createFailed": "作成に失敗しました。",
     "photo": "ワークスペースの写真"
   },
   "agent": {
-    "title": "新しいエージェント",
+    "title": "エージェントを作成",
     "createFailed": "エージェントの作成に失敗しました。しばらくしてからもう一度お試しください。",
     "creating": "作成中…",
-    "submit": "会ってみる",
+    "submit": "作成して話しかける",
     "kind": {
-      "label": "どんなエージェントにしますか？",
+      "label": "誰のために働きますか？",
       "workspace": {
         "title": "ワークスペースエージェント",
         "text": "チーム全体のために働きます"
@@ -31,8 +30,24 @@
         "text": "あなたに寄り添い、話しかけられるのはあなただけです"
       }
     },
-    "next": "次に自己紹介をして、きみが同意します。",
-    "cancel": "キャンセル"
+    "cancel": "キャンセル",
+    "intro": "フォームの入力は不要です。期待することを伝えると、そのとおりのエージェントになります。",
+    "thinksWith": "使用するモデル",
+    "changeModel": "変更",
+    "steps": {
+      "talk": {
+        "title": "話しかける",
+        "text": "必要なことを自分の言葉で伝えます。"
+      },
+      "proposal": {
+        "title": "提案を受ける",
+        "text": "名前、役割、猫の顔。どれも変更できます。"
+      },
+      "ready": {
+        "title": "承認する",
+        "text": "左の列に加わり、すぐに働けます。"
+      }
+    }
   },
   "tour": {
     "label": "ツアー",
@@ -98,7 +113,8 @@
     "apiKeys": "API キー",
     "subscription": {
       "chatgpt": "ChatGPT（Codex）",
-      "claude": "Claude Pro または Max"
+      "claude": "Claude Pro または Max",
+      "opencode-free": "OpenCode 無料（制限あり）"
     },
     "state": {
       "connected": "接続済み",
@@ -109,7 +125,8 @@
       "ready": "準備完了"
     },
     "linkedHint": "プロバイダーは接続済みです。あとから追加できます。",
-    "addAnother": "別のプロバイダーを追加"
+    "addAnother": "別のプロバイダーを追加",
+    "free": "無料、アカウント不要"
   },
   "form": {
     "invalidWorkspace": "名前、アイコン、言語、タイムゾーンを確認して、もう一度お試しください。",

@@ -4,13 +4,13 @@
     "spawner": "L’ordinateur n’a pas pu faire l’action : {{detail}}",
     "badReply": "Réponse invalide du spawner.",
     "timeout": "Le spawner n’a pas répondu à temps.",
-    "noComputer": "Ce workspace n’a pas encore d’ordinateur.",
+    "noComputer": "Cet espace n’a pas encore d’ordinateur.",
     "processTimeout": "Le processus n’a pas démarré dans l’ordinateur de l’agent. Vérifie que son ordinateur tourne, puis réessaie.",
     "inUse": "Un agent utilise cet ordinateur : attends qu’il ait fini, puis réessaie.",
     "waitEnded": "L’agent a fini son tour avant qu’un ordinateur se libère.",
     "notFound": "Ordinateur introuvable : il a peut-être été supprimé.",
-    "noneAllowed": "Aucun ordinateur n’est permis à cet agent : choisis-en un dans Paramètres du workspace › Ordinateurs ou sur sa fiche.",
-    "full": "Toutes les places de cet ordinateur sont prises : attends qu’un agent ait fini, ou donne-lui plus de mémoire dans Paramètres du workspace › Ordinateurs.",
+    "noneAllowed": "Aucun ordinateur n’est permis à cet agent : choisis-en un dans Réglages › Ordinateurs ou sur sa fiche.",
+    "full": "Toutes les places de cet ordinateur sont prises : attends qu’un agent ait fini, ou donne-lui plus de mémoire dans Réglages › Ordinateurs.",
     "asleep": "Cet agent dort : réveille-le pour voir son écran."
   }
 }

@@ -24,6 +24,7 @@ const where = (handle: string, runId: string) => ({
   threadId: "t-general",
   workspaceId: "ws-home",
   agent: face(handle),
+  mine: true,
 });
 
 const call: ToolCall = {

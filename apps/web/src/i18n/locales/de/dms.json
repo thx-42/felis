@@ -1,10 +1,5 @@
 {
-  "waiting_one": "{{count}} offene Anfrage",
-  "waiting_other": "{{count}} offene Anfragen",
   "today": "Heute",
-  "now": "Aktuell",
-  "history": "Verlauf · 7 Tage",
-  "replies": "Antworten und Erwähnungen",
   "actions": {
     "write_note": "Notiz gespeichert",
     "create_artifact": "Artefakt erstellt",
@@ -14,15 +9,10 @@
     "bash": "Befehl ausgeführt",
     "read_file": "Datei gelesen"
   },
-  "work": "Agentenaktivität",
   "mute": "Stummschalten",
   "unmute": "Stummschaltung aufheben",
   "unread_one": "{{count}} ungelesene Nachricht",
   "unread_other": "{{count}} ungelesene Nachrichten",
-  "unreadStack": {
-    "label": "Ungelesene private Nachrichten",
-    "agent": "{{name}} · ungelesene Nachrichten"
-  },
   "page": {
     "title": "Private Nachrichten",
     "loadError": "Die privaten Nachrichten konnten nicht geladen werden.",
@@ -31,15 +21,18 @@
   "conversations": "Unterhaltungen",
   "openError": "Die private Nachricht konnte nicht geöffnet werden.",
   "agentFallback": "Agent",
-  "space": {
-    "profile": "Profil",
-    "about": "Info",
-    "model": "Modell",
-    "workspace": "Workspace",
-    "screen": "Bildschirm anzeigen",
-    "settings": "Agent-Einstellungen",
-    "personal": "Persönlich",
-    "everywhere": "Alle deine",
-    "agent": "Agent"
-  }
+  "greeting": "Hallo {{name}}",
+  "toAnswer_one": "eine Antwort offen",
+  "toAnswer_other": "{{count}} Antworten offen",
+  "needsYou": "braucht dich",
+  "settled": "Alles erledigt",
+  "settledText": "Deine Agenten machen weiter. Du kannst die App schließen.",
+  "planned": "Auf dem Plan",
+  "working": "In Arbeit",
+  "doneToday": "Heute erledigt",
+  "week": "Die letzten 7 Tage",
+  "back": "Zurück zu heute",
+  "openAgenda": "Kalender",
+  "waiting_one": "{{count}} offene Anfrage",
+  "waiting_other": "{{count}} offene Anfragen"
 }

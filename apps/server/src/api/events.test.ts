@@ -22,7 +22,7 @@ async function setUp() {
   server = await createSignedInApp({
     modelFactory: () => script.current.model,
   });
-  const { ws, agentId } = await workspaceWithMoka(server);
+  const { ws, humanId, agentId } = await workspaceWithMoka(server);
   const moka =
     server.db
       .select({ id: member.id })
@@ -41,7 +41,7 @@ async function setUp() {
   };
   const create = async (body: EventInput) =>
     server.browser.post(`/api/workspaces/${ws}/planned-events`, body);
-  return { ws, input, create, script, start };
+  return { ws, humanId, input, create, script, start };
 }
 
 test("a weekly event shows every week and can be removed", async () => {
@@ -97,6 +97,51 @@ test("when it starts, the agent answers in the private conversation", async () =
   expect(
     messages.filter((row) => row.threadId === ask?.threadId && !row.hidden),
   ).toContainEqual(expect.objectContaining({ bodyMd: "Voici la revue." }));
+});
+
+test("an event keeps its place and invited members, and the agenda shows the place", async () => {
+  const { ws, humanId, input, create } = await setUp();
+  const location = "12 rue des Lilas, Lyon";
+  const created = plannedEventsSchema.parse(
+    await (
+      await create({
+        ...input,
+        repeat: "none",
+        location,
+        participants: [humanId],
+      })
+    ).json(),
+  );
+  expect(created.events[0]).toMatchObject({
+    location,
+    participants: [humanId],
+  });
+  const listed = plannedEventsSchema.parse(
+    await (
+      await server.browser.get(`/api/workspaces/${ws}/planned-events`)
+    ).json(),
+  );
+  expect(listed.events[0]).toMatchObject({
+    location,
+    participants: [humanId],
+  });
+  const from = new Date(
+    new Date(input.start).getTime() - 3_600_000,
+  ).toISOString();
+  const to = new Date(
+    new Date(input.start).getTime() + 3_600_000,
+  ).toISOString();
+  const agenda = agendaSchema.parse(
+    await (
+      await server.browser.get(
+        `/api/workspaces/${ws}/agenda?from=${from}&to=${to}`,
+      )
+    ).json(),
+  );
+  expect(agenda.items.find((item) => item.kind === "planned")).toMatchObject({
+    title: input.title,
+    location,
+  });
 });
 
 test("a single event in the past, or ending before it starts, is refused", async () => {

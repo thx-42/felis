@@ -14,10 +14,7 @@
     "retired": "Deleted"
   },
   "createMenu": {
-    "label": "Create",
-    "room": "New room",
-    "agent": "New agent",
-    "category": "New room category"
+    "agent": "New agent"
   },
   "form": {
     "cancel": "Cancel",
@@ -62,7 +59,6 @@
   },
   "memberRow": {
     "actions": "Actions for {{name}}",
-    "editAgent": "Edit agent",
     "dm": "Direct message",
     "screen": "Show its screen",
     "profile": "View profile",
@@ -121,21 +117,13 @@
   },
   "board": {
     "title": "Tasks",
-    "cardCount_one": "{{count}} card",
-    "cardCount_many": "{{count}} cards",
-    "cardCount_other": "{{count}} cards",
-    "showArchived": "Archived",
-    "showBoard": "Board",
+    "showArchived": "Archived tasks",
     "archivedEmpty": "No archived cards.",
     "restore": "Restore",
-    "addColumn": "+ Column",
+    "addColumn": "Add a column",
     "newColumn": "Column name",
-    "addCard": "+ Add a card",
-    "addCardPlaceholder": "Card title",
     "column": {
-      "actions": "Actions for the column \"{{name}}\"",
       "drag": "Move the column \"{{name}}\"",
-      "rename": "Rename and describe",
       "delete": "Delete the column"
     },
     "card": {
@@ -145,33 +133,22 @@
       "commentCount_many": "{{count}} comments",
       "commentCount_other": "{{count}} comments",
       "panel": "Card details",
-      "close": "Close the details",
       "loading": "Opening the card…",
       "title": "Title",
       "column": "Column",
       "assignees": {
-        "title": "Assignees",
-        "empty": "Nobody yet.",
-        "remove": "Remove {{name}}",
-        "assign": "+ Assign",
-        "teams": "Teams",
+        "title": "Given to",
         "teamHint": "the chief shares out the work",
-        "members": "Members",
-        "team": "team"
+        "others": "{{count}} more"
       },
       "description": {
-        "title": "Description",
-        "empty": "No description yet. Write what to do, with a checklist if needed:",
-        "example": "- [ ] a step to do\n- [x] a step done",
-        "progress": "{{done}}/{{total}}",
         "edit": "Edit",
         "label": "Markdown description",
         "save": "Save",
         "cancel": "Cancel"
       },
       "activity": {
-        "title": "Activity and comments",
-        "empty": "Nothing yet.",
+        "title": "Comments",
         "someone": "someone",
         "created": "{{name}} created the card",
         "moved": "{{name}} moved the card from “{{from}}” to “{{to}}”",
@@ -182,13 +159,20 @@
       },
       "comment": {
         "label": "Comment",
-        "placeholder": "Write a comment (Markdown)",
-        "send": "Send",
-        "hint": "⌘/Ctrl + Enter to send"
+        "placeholder": "Reply",
+        "send": "Send"
       },
       "archive": "Archive",
       "delete": "Delete",
-      "confirmDelete": "Confirm deletion"
+      "confirmDelete": "Confirm deletion",
+      "steps": "Steps",
+      "addStep": "Add a step",
+      "due": {
+        "title": "Due date",
+        "label": "Due date",
+        "clear": "Clear due date",
+        "overdue": "Overdue"
+      }
     },
     "editColumn": {
       "title": "Rename and describe",
@@ -206,22 +190,27 @@
       "submit": "Delete"
     },
     "boards": {
-      "switch": "Board shown: {{name}}. Switch board",
-      "new": "+ New board",
+      "new": "New board",
       "newTitle": "New board",
       "create": "Create the board",
       "name": "Board name",
-      "renameItem": "Rename “{{name}}”",
       "renameTitle": "Rename the board",
       "rename": "Rename",
-      "deleteItem": "Delete “{{name}}”",
       "lastBoard": "The last board can't be deleted",
       "deleteTitle": "Delete “{{name}}”?",
       "deleteHelp_one": "Its columns and its card will be deleted. This can't be undone.",
       "deleteHelp_many": "Its columns and its {{count}} cards will be deleted. This can't be undone.",
       "deleteHelp_other": "Its columns and its {{count}} cards will be deleted. This can't be undone.",
-      "delete": "Delete"
-    }
+      "delete": "Delete",
+      "label": "Boards",
+      "settings": "Set up",
+      "settingsTitle": "This board"
+    },
+    "add": "Add something to do",
+    "addIn": "Add to {{name}}",
+    "addSend": "Add",
+    "columns": "Columns",
+    "noDescription": "Tell the agents what goes there"
   },
   "unnamed": "untitled",
   "entries": {
@@ -250,13 +239,8 @@
   "roomRow": {
     "actions": "Room actions: {{name}}"
   },
-  "workspacePicker": {
-    "label": "Workspace"
-  },
   "heading": {
-    "dm": "Direct message",
-    "threadOf": "Session in {{name}}",
-    "threadWith": "Session with {{name}}"
+    "dm": "Direct message"
   },
   "thread": {
     "notFound": "This thread cannot be found. It may have been deleted.",
@@ -269,14 +253,13 @@
     "empty": "No thread yet. Create one in the left column."
   },
   "talks": {
-    "title": "Between agents",
     "list": "Exchanges between agents",
     "empty": "No exchange between agents yet. They show here when an agent asks another one.",
-    "info": "This exchange",
-    "exchanges": "Exchanges in a row:",
+    "exchanges": "Messages in a row",
     "count": "{{count}}/{{max}}",
-    "between": "Between {{first}} and {{second}}.",
-    "stop": "Stop the exchange"
+    "stop": "Stop the exchange",
+    "back": "All exchanges",
+    "limit": "After {{max}} messages without you, they stop. Write to them to let them go on."
   },
   "org": {
     "title": "Org chart",
@@ -322,13 +305,7 @@
     "sole": "only one writing to you",
     "group": {
       "title": "Group",
-      "name": "Name",
-      "color": "Colour",
-      "chief": "Chief",
-      "empty": "Drag agents here. The first one becomes the chief.",
       "delete": "Delete the group",
-      "makeChief": "♛ Chief",
-      "all": "All settings",
       "deleteConfirm": "Delete the group “{{name}}”?"
     },
     "colors": {
@@ -343,7 +320,6 @@
     }
   },
   "agenda": {
-    "week": "From {{from}} to {{to}}",
     "previous": {
       "month": "Previous month",
       "week": "Previous week",
@@ -361,14 +337,9 @@
       "week": "Week",
       "day": "Day"
     },
-    "more": "+{{count}} more",
     "automations": {
-      "toggle": "Automations",
-      "count_one": "{{count}} automation",
-      "count_many": "{{count}} automations",
-      "count_other": "{{count}} automations",
-      "detailTitle": "Automations on {{date}}",
-      "close": "Close"
+      "toggle": "Show automations",
+      "hint": "What your agents do at set times."
     },
     "kinds": {
       "event": "Calendar",
@@ -387,9 +358,8 @@
       "waiting": "waiting"
     },
     "event": {
-      "add": "+ Event",
+      "add": "Add",
       "addAt": "Add an event on {{day}} at {{hour}}",
-      "addOn": "Add an event on {{day}}",
       "new": "New event",
       "edit": "Event",
       "create": "Create",
@@ -413,38 +383,57 @@
       "hint": "When it starts, the agent is asked the description and answers you in your private conversation.",
       "notMine": "Only its author may change this event.",
       "deleteConfirm": "Confirm deletion",
-      "deleteSeries": "Delete the whole series"
+      "deleteSeries": "Delete the whole series",
+      "color": "Color",
+      "colors": {
+        "275": "Purple",
+        "305": "Mauve",
+        "345": "Pink",
+        "20": "Red",
+        "50": "Orange",
+        "75": "Yellow",
+        "140": "Green",
+        "200": "Blue"
+      },
+      "reminder": "Reminder",
+      "reminders": {
+        "none": "None",
+        "min10": "10 minutes before",
+        "hour1": "1 hour before",
+        "day1": "1 day before"
+      },
+      "location": "Place",
+      "locationPlaceholder": "Address or link",
+      "openLocation": "Open link",
+      "with": "With"
     },
     "series": {
       "times": "{{count}}×",
       "span": "{{kind}} · {{count}} times, from {{from}} to {{to}}"
     },
-    "seriesLabel": "The day's repeats"
+    "hour": "{{hour}}:00",
+    "empty": "Nothing planned.",
+    "count_one": "{{count}} event",
+    "count_other": "{{count}} events"
   },
   "memory": {
     "scopes": "Memories",
     "shared": "Shared memory",
-    "agents": "Agents",
-    "of": "{{name}}’s memory",
-    "add": "+ Add a memory",
-    "budget": "In the prompt: {{used}} / {{budget}} tokens",
+    "add": "Add a memory",
     "type": "Type",
-    "allTypes": "All types",
+    "allTypes": "All",
     "empty": "No memory.",
     "text": "Memory",
     "confidence": "Confidence",
     "expires": "Expires on",
     "save": "Save",
     "cancel": "Cancel",
-    "pinned": "Pinned",
-    "injected": "In the prompt",
     "notInjected": "Searched on demand",
     "expiresOn": "Expires on {{date}}",
     "expired": "Expired on {{date}}",
     "source": "Open the conversation",
     "manual": "Added by hand",
     "pin": "Pin",
-    "unpin": "Unpin",
     "edit": "Edit",
     "forget": "Forget",
     "types": {
@@ -454,18 +443,23 @@
       "temporary": "Temporary"
     },
     "confidences": {
-      "sure": "Confidence: sure",
-      "likely": "Confidence: likely",
-      "guess": "Confidence: guess"
+      "sure": "Sure",
+      "likely": "Likely",
+      "guess": "Guess"
     },
-    "forgetConfirm": "Forget this memory?"
+    "forgetConfirm": "Forget this memory?",
+    "search": "Search memories",
+    "from": "Comes from",
+    "by": "Noted by",
+    "room": "Memories in sight",
+    "roomHint": "{{used}} tokens of {{budget}}. The rest is looked up when needed.",
+    "pinHint": "Always in sight.",
+    "untrue": "No longer true"
   },
   "notes": {
-    "searchLabel": "Full-text search",
     "scopes": "Notes",
     "ownSpace": "My space",
-    "agents": "Agents",
-    "searchPlaceholder": "Search…",
+    "searchPlaceholder": "Search notes",
     "searchEmpty": "No matching note.",
     "treeLabel": "Notes tree",
     "new": "New note",
@@ -474,10 +468,8 @@
     "invalidPath": "Invalid path: folders separated by “/”, without reserved characters.",
     "missingNote": "The note “{{target}}” does not exist yet.",
     "createIt": "Create it",
-    "treeEmpty": "No notes.",
     "emptyTitle": "No notes yet",
     "emptyBody": "Agents write what they learn here, and you can create a note to get started.",
-    "pick": "Pick a note in the tree.",
     "modifiedBy": "modified by <author/> on {{date}}",
     "modified": "modified on {{date}}",
     "edit": "Edit",
@@ -488,13 +480,9 @@
     "delete": "Delete",
     "deleteWarning": "The note goes to the trash.",
     "bodyLabel": "Note body",
-    "backlinks": "Backlinks",
-    "noBacklinks": "No backlinks yet.",
-    "graph": "Link graph",
+    "backlinks": "Mentioned in",
+    "graph": "Map",
     "graphLabel": "{{title}} and its neighbours",
-    "links_one": "{{count}} link",
-    "links_many": "{{count}} links",
-    "links_other": "{{count}} links",
     "openNote": "Open {{title}}",
     "createNote": "Create {{title}}",
     "newName": "Name",
@@ -523,10 +511,31 @@
         "link": "Link"
       }
     },
-    "openPerson": "Open the card of {{name}}"
+    "openPerson": "Open the card of {{name}}",
+    "views": {
+      "label": "Notes view",
+      "list": "List",
+      "map": "Map"
+    },
+    "linkCount_one": "{{count}} link",
+    "linkCount_other": "{{count}} links",
+    "trash": {
+      "button": "Trash",
+      "title": "Trash",
+      "hint": "30 days to change your mind",
+      "empty": "The trash is empty.",
+      "emptyAction": "Empty trash",
+      "emptyConfirm": "Permanently delete every note in the trash?",
+      "restore": "Restore",
+      "restoreOne": "Restore {{title}}",
+      "purge": "Delete permanently",
+      "purgeOne": "Permanently delete {{title}}",
+      "purgeConfirm": "Permanently delete “{{title}}”? This cannot be undone.",
+      "deletedOn": "Deleted on {{date}}"
+    }
   },
   "library": {
-    "title": "Library",
+    "title": "Files",
     "tabsLabel": "Library content",
     "tabs": {
       "notes": "Notes",
@@ -539,9 +548,8 @@
       "dossiers": "Dossiers"
     },
     "files": {
-      "add": "Add files",
+      "add": "Add",
       "adding": "Adding…",
-      "empty": "No files yet. Add a PDF, a photo or a document: the agent reads it and finds it again by its content.",
       "layout": {
         "label": "Layout",
         "list": "List",
@@ -557,10 +565,9 @@
         "noReader": "No agent could read it. Check that a model is configured, then retry.",
         "agentFailed": "The agent could not read it (model unavailable?). Retry reading."
       },
-      "retry": "Retry",
+      "retry": "Read again",
       "retrying": "Retrying…",
-      "searchLabel": "Search files",
-      "searchPlaceholder": "Look for something: an amount, a date, a name…",
+      "searchPlaceholder": "An amount, a name, a date…",
       "stage": {
         "queued": "Waiting",
         "queuedAt": "Waiting · no. {{position}}",
@@ -583,8 +590,6 @@
       "title": "Files",
       "results_one": "{{count}} result",
       "results_other": "{{count}} results",
-      "all_one": "{{count}} file",
-      "all_other": "{{count}} files",
       "filters": {
         "label": "Filters",
         "person": "Person",
@@ -608,14 +613,12 @@
         "open": "Open “{{name}}”"
       },
       "attention": {
-        "question": "A question before taking it on",
         "reading_one": "{{count}} file being read",
         "reading_other": "{{count}} files being read"
       },
       "comments": {
         "count_one": "{{count}} comment",
         "count_other": "{{count}} comments",
-        "title": "Comments",
         "label": "Comment on this file",
         "placeholder": "Comment…",
         "send": "Send",
@@ -625,10 +628,7 @@
         "rename": "Rename the sheet",
         "save": "Save",
         "cancel": "Cancel",
-        "readBy": "What {{name}} read in the file",
-        "read": "What was read in the file",
         "other": "Other",
-        "parties": "Who it concerns",
         "due": "Before {{date}}",
         "showText": "See the read text",
         "method": {
@@ -650,12 +650,11 @@
           "readBy": "Read by",
           "method": "Read from"
         },
-        "readAgain": "Read the file again",
         "readAgainHint": "The agent reads the file again and rewrites what it noted.",
         "tabs": {
           "label": "Parts of the sheet",
           "summary": "Summary",
-          "read": "What was read",
+          "read": "Facts",
           "people_one": "People · {{count}}",
           "people_other": "People · {{count}}",
           "comments_one": "Comments · {{count}}",
@@ -666,28 +665,39 @@
         "pdfLoading": "Opening the PDF…",
         "pdfFailed": "The PDF can’t be shown here. Open it with the link below.",
         "pdfMore": "Showing the first {{count}} of {{total}} pages.",
-        "openFile": "Open the original file"
+        "openFile": "Open the original file",
+        "added": "Added by {{name}}, {{date}}",
+        "talk": "Talk about it",
+        "talkDraft": "About {{name}}: ",
+        "noFacts": "Nothing read yet.",
+        "zoom": "Enlarge the page"
       },
       "peopleEditTitle": "People and companies of {{name}}",
       "waiting": "To classify",
-      "unclassified": "Not classified",
       "ingestion": {
-        "label": "Classification",
-        "auto": "Automatic",
-        "batch": "In batches of 5",
-        "manual": "Manual",
-        "run": "Classify now ({{count}})"
+        "run": "Read now",
+        "waiting_one": "{{count}} file is waiting to be read.",
+        "waiting_other": "{{count}} files are waiting to be read."
       },
       "showMore": "Show more ({{remaining}} remaining)",
       "uncategorized": "Uncategorized",
       "otherTypes": "Other types",
-      "otherPeople": "Other cards"
+      "otherPeople": "Other cards",
+      "welcome": {
+        "title": "Drop your files here",
+        "text": "Quotes, invoices, contracts, photos: your agent reads them and finds them when you need them.",
+        "choose": "Choose files",
+        "then": "Then just ask",
+        "asks": {
+          "amount": "How much was the plumber’s quote?",
+          "date": "When does my insurance end?",
+          "person": "Find the contract signed with Julie"
+        }
+      }
     },
     "skills": {
-      "listLabel": "Skills list",
-      "searchLabel": "Search skills",
       "searchPlaceholder": "Search by name or description…",
-      "new": "+ New skill",
+      "new": "New skill",
       "empty": "Create your first skill with an agent or write it yourself.",
       "assist": "Create with an agent",
       "request": "What do you want to teach your agent?",
@@ -695,9 +705,7 @@
       "prompt": "Help me create a skill in this workspace. Here is my idea: {{idea}}. Ask me any useful questions and suggest the content before saving it.",
       "searchEmpty": "No matching skill.",
       "pick": "Pick a skill in the list.",
-      "by": "by {{name}}",
       "unknownAuthor": "unknown author",
-      "modified": "modified {{date}}",
       "uses_one": "{{count}} use",
       "uses_many": "{{count}} uses",
       "uses_other": "{{count}} uses",
@@ -710,7 +718,6 @@
       "usedTimes_many": "Used {{count}} times (last use on {{date}}).",
       "usedTimes_other": "Used {{count}} times (last use on {{date}}).",
       "usedBy": "Who uses it",
-      "usedByEmpty": "No agent uses it yet.",
       "usesCount_one": "{{count}} use",
       "usesCount_many": "{{count}} uses",
       "usesCount_other": "{{count}} uses",
@@ -744,7 +751,8 @@
         "delete": "Delete",
         "invalid": "Check the name and description before saving.",
         "deleteConfirm": "Delete the skill “{{name}}”?"
-      }
+      },
+      "restoreIt": "Restore"
     },
     "knowledge": {
       "empty": "No links found",
@@ -770,17 +778,7 @@
       "fit": "Show all",
       "sure": "Sure",
       "toConfirm": "To confirm",
-      "factGuess": "To confirm · {{source}}",
-      "you": "You",
       "close": "Close",
-      "openFile": "Open the file",
-      "openCard": "Open the card",
-      "family": {
-        "person": "Person",
-        "company": "Company",
-        "file": "File",
-        "value": "Shared value"
-      },
       "families": {
         "person": "People",
         "company": "Companies",
@@ -788,40 +786,36 @@
         "value": "Addresses, phones…"
       },
       "question": "{{party}}: {{relation}} of {{name}}?",
-      "confidence": "Confidence {{confidence}}%",
-      "yes": "Yes",
-      "no": "No",
       "deadline": "{{title}} · by {{date}}",
       "conflict": {
         "phone": "Two different phone numbers for {{name}}",
         "email": "Two different e-mails for {{name}}",
         "address": "Two different addresses for {{name}}"
       },
-      "similarity": "Weighted profile similarity · {{score}}%. Common fields carry less weight.",
-      "modelEstimate": "AI estimate · {{score}}%. This clue does not establish the relationship.",
-      "currentThreshold": "Current threshold · {{threshold}}%",
       "previous": "Previous items",
       "next": "Next items",
       "noticed": "Noticed in your files",
-      "search": "Search the map",
       "searchHint": "A person, an address, a file…",
-      "stats": "Files {{files}} · Cards {{cards}} · Links {{links}}",
       "rebuild": "Recompute",
-      "rebuildHint": "Recomputes every link from what was already read, without calling the model",
+      "rebuildHint": "felis reads everything again and redraws the links between files, people and places.",
       "views": {
-        "links": "Links",
         "circles": "Circles"
       },
-      "viewLabel": "View",
       "linkCount_one": "{{count}} link",
       "linkCount_many": "{{count}} links",
-      "linkCount_other": "{{count}} links"
+      "linkCount_other": "{{count}} links",
+      "open": "Open",
+      "same": "“{{party}}” and “{{name}}”: the same?",
+      "askSame": "Are these the same?",
+      "askTie": "Is this link right?",
+      "saidYes": "Link confirmed",
+      "saidNo": "Link dismissed",
+      "together_one": "{{count}} file in common",
+      "together_many": "{{count}} files in common",
+      "together_other": "{{count}} files in common"
     },
     "dossiers": {
-      "filterLabel": "Filter dossiers",
       "filterPlaceholder": "Search an issuer, a reference, an excerpt…",
-      "shown": "{{shown}} of {{total}} dossiers",
-      "listLabel": "Dossier list",
       "empty": "No dossier yet. Analysed documents and their events will appear here.",
       "noMatch": "No dossier matches this filter.",
       "detailLabel": "Dossier {{issuer}} · {{reference}}",
@@ -829,7 +823,6 @@
       "noEvents": "No event.",
       "confidence": "Confidence {{confidence}}%",
       "confirmed": "Confirmed",
-      "unconfirmed": "To review",
       "openSource": "Open {{name}}",
       "importedSource": "Imported source · {{name}}",
       "kinds": {
@@ -847,7 +840,6 @@
         "delivery": "Delivery"
       },
       "balances": {
-        "title": "Balances",
         "invoiced": "Invoiced",
         "credited": "Credited",
         "paid": "Paid",
@@ -855,7 +847,6 @@
       },
       "metrics": {
         "title": "Monthly metrics",
-        "empty": "No invoiced cycle in this period.",
         "month": "Month",
         "count": "Cycles",
         "open": "Open",
@@ -878,11 +869,6 @@
         "incompleteCircuit": "Incomplete circuit",
         "duplicate": "Likely duplicate"
       },
-      "anomalies": {
-        "title": "Anomalies",
-        "empty": "No anomaly detected.",
-        "evidenceCount": "Evidence: {{value}}"
-      },
       "actions": {
         "confirm": "Confirm",
         "reject": "Reject",
@@ -895,8 +881,12 @@
         "invalid": "Check the date, amount and currency.",
         "save": "Save",
         "cancel": "Cancel"
-      }
-    }
+      },
+      "steps_one": "{{count}} step",
+      "steps_other": "{{count}} steps",
+      "toCheck": "To check"
+    },
+    "private": "Only you can see them"
   },
   "face": {
     "title": "Workspace icon",
@@ -908,5 +898,62 @@
     "pickImage": "Click to choose an image on your computer.",
     "otherEmoji": "Another emoji",
     "background": "Background colour"
+  },
+  "team": {
+    "tabs": {
+      "agents": "Agents",
+      "roles": "Roles",
+      "talks": "Between agents"
+    },
+    "agent": "Agent",
+    "firstLeads": "The first one you pick will lead.",
+    "leads": "<b>{{chief}}</b> leads <i>{{others}}</i>.",
+    "alone": "<b>{{chief}}</b> leads, alone for now.",
+    "leadsShort": "<b>{{chief}}</b> leads {{others}}",
+    "aloneShort": "<b>{{chief}}</b>, lead",
+    "empty": "Nobody. Add an agent, it will lead.",
+    "under": "Under {{name}}",
+    "whoNext": "Who takes over from {{name}}?",
+    "keep": "Keep {{name}}",
+    "makeChief": "Make lead",
+    "open": "Its place",
+    "remove": "Take out",
+    "needsChief": "A group always keeps a lead: add another agent, or delete the group.",
+    "chiefName": "{{name}}, lead",
+    "pressFace": "Press a face to make it the lead or take it out.",
+    "add": "Add",
+    "addName": "Add {{name}}",
+    "create": "Create the group",
+    "groupName": "Group name",
+    "noGroup": "No group",
+    "answersTo": "Answers to",
+    "groupAnswersTo": "The group answers to",
+    "chiefDecides": "The lead of {{group}} is above it.",
+    "hours": "Between",
+    "directHint": "Whom it tells when something is urgent.",
+    "looks": "Looks in on its own",
+    "looksHint": "Regularly, it checks whether something needs doing.",
+    "profile": "Its full profile",
+    "giveGoal": "Give it a goal",
+    "goalHint": "{{name}} shares out the work and reports back.",
+    "rights": "Its rights",
+    "rightsHint": "What the lead and the members may do.",
+    "agentsStay": "The agents stay.",
+    "top": "leads the space",
+    "personal": "{{name}}, your personal agent, belongs to no group.",
+    "search": "Find an agent",
+    "searchHint": "Free, at work, by trade",
+    "together": "Working together",
+    "togetherHint": "Direct lines, what the leads changed",
+    "directLines": "Direct lines",
+    "callsIn": "In an emergency, tells {{name}}",
+    "callsNobody": "Tells nobody in particular",
+    "noChange": "No lead has changed anything yet.",
+    "proposes": {
+      "create": "{{chief}} would like to create {{name}}.",
+      "update": "{{chief}} would like to change {{name}}.",
+      "retire": "{{chief}} would like to retire {{name}}."
+    },
+    "text": "Agents, groups and roles"
   }
 }

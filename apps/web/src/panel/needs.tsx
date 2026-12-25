@@ -90,11 +90,9 @@ export function Needs({ needs }: { needs: PanelNeed[] }) {
       {needs.map((need) => {
         if (need.kind === "approval" && need.call.role) {
           return (
-            <RoleApprovalCard
-              key={need.call.id}
-              need={need}
-              className="mx-2.5 my-1.5"
-            />
+            <div key={need.call.id} className="mx-2.5 my-1.5">
+              <RoleApprovalCard need={need} />
+            </div>
           );
         }
         return need.kind === "approval" ? (

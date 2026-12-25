@@ -1,11 +1,4 @@
-import {
-  answered,
-  button,
-  openWorkspace,
-  pressInFrame,
-  shot,
-  write,
-} from "./actions.ts";
+import { answered, button, pressInFrame, shot, write } from "./actions.ts";
 import { artifactWindow } from "./artifacts.steps.ts";
 import { openPixel } from "./memory.steps.ts";
 import type { World } from "./world.ts";
@@ -45,7 +38,6 @@ export function add({ db, user }, { title }) {
 /** An app compiled by felis, whose own server keeps the data (D-234, D-235). */
 export async function usesAnAppWithAServer(world: World): Promise<void> {
   const { page, fake } = world;
-  await openWorkspace(page);
   await openPixel(page, world);
   fake.queue(
     {

@@ -104,7 +104,7 @@ export function askMatch(
 
 /**
  * Rights can change after a question is asked: a recipient answers only while
- * they still have access to the card.
+ * they still have access to the card, or brought the document it comes from.
  */
 export function stillRecipient(
   db: Database,
@@ -114,6 +114,10 @@ export function stillRecipient(
 ): boolean {
   if (isPeopleAdmin(db, workspaceId, memberId)) return true;
   if (row.cardId === null) return false;
+  if (row.kind === "fact") {
+    const fact = factPayloadSchema.safeParse(row.payload);
+    if (fact.data?.broughtBy?.includes(memberId)) return true;
+  }
   const cardRow = cardInWorkspace(db, workspaceId, row.cardId);
   return maySeeCard({ memberId }, cardRow);
 }

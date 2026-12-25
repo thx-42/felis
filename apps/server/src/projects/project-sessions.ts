@@ -1,4 +1,5 @@
 import {
+  defaultBranchPrefix,
   type ProjectSession,
   projectSessionSchema,
   type SessionMode,
@@ -12,8 +13,12 @@ import { shellQuote } from "./project-clone.ts";
 
 type SessionRow = typeof projectSession.$inferSelect;
 
-/** A Git branch name for a session: the title's slug and the id's first four. */
-export function sessionBranch(title: string, id: string): string {
+/** A Git branch name for a session: the space's prefix, the title's slug and the id's first four. */
+export function sessionBranch(
+  title: string,
+  id: string,
+  prefix = defaultBranchPrefix,
+): string {
   const slug = title
     .normalize("NFD")
     .replace(/[\u0300-\u036f]/g, "")
@@ -23,7 +28,7 @@ export function sessionBranch(title: string, id: string): string {
     .slice(0, 40)
     .replace(/-+$/g, "");
   const stem = slug === "" ? "travail" : slug;
-  return `session/${stem}-${id.slice(0, 4).toLowerCase()}`;
+  return `${prefix}${stem}-${id.slice(0, 4).toLowerCase()}`;
 }
 
 /** Where a session works in the container: a Git worktree of its own. */

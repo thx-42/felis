@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
+import { Icon } from "../kit/icon.tsx";
 import { cn } from "../lib/cn.ts";
 
 /** How long a choice waits before it is sent, so a wrong click can be undone. */
@@ -49,10 +50,7 @@ export function useUndoable(send: (id: string, yes: boolean) => Promise<void>) {
   return { waiting, choose, undo, error };
 }
 
-const checkPath = "M5 12.5l4.5 4.5L19 7.5";
-const crossPath = "M6 6l12 12M18 6L6 18";
-
-/** True / false as two small keys shaped like the send key, or the undo once chosen. */
+/** True / false as two small marks on a line; then the undo. */
 export function YesNo({
   name,
   waiting,
@@ -69,7 +67,7 @@ export function YesNo({
   const { t } = useTranslation("people");
   if (waiting !== undefined)
     return (
-      <span className="flex flex-none items-center gap-2 text-xs">
+      <span className="flex flex-none items-center gap-2 text-sm">
         <span className={waiting ? "text-ok" : "t3"}>
           {t(waiting ? "check.true" : "check.false")}
         </span>
@@ -87,16 +85,10 @@ export function YesNo({
           disabled={disabled}
           aria-label={t(yes ? "check.markTrue" : "check.markFalse", { name })}
           title={t(yes ? "check.true" : "check.false")}
-          className={cn("btn size-8 rounded-[10px] p-0", yes && "btn-primary")}
+          className={cn("m-ig m-yn", yes && "m-g")}
           onClick={() => onChoose(yes)}
         >
-          <svg
-            aria-hidden="true"
-            viewBox="0 0 24 24"
-            className="size-4 fill-none stroke-current stroke-2 [stroke-linecap:round] [stroke-linejoin:round]"
-          >
-            <path d={yes ? checkPath : crossPath} />
-          </svg>
+          <Icon name={yes ? "ok" : "x"} />
         </button>
       ))}
     </span>

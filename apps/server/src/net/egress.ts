@@ -82,7 +82,8 @@ for (const [network, prefix] of blockedV6) {
 // A separate list: in BlockList, IPv4-mapped ranges also match IPv4 checks.
 mappedV6List.addSubnet("::ffff:0:0", 96, "ipv6");
 
-function bareAddress(address: string): string {
+/** Without the brackets of a URL or the zone of a local address. */
+export function bareAddress(address: string): string {
   const unbracketed =
     address.startsWith("[") && address.endsWith("]")
       ? address.slice(1, -1)

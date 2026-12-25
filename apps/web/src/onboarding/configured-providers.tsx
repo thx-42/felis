@@ -1,4 +1,5 @@
 import type { Provider } from "@felis/shared";
+import type { ReactNode } from "react";
 import { useTranslation } from "react-i18next";
 import { cn } from "../lib/cn.ts";
 import { BrandLogo } from "../models/brand-logo.tsx";
@@ -9,10 +10,49 @@ import {
   useRestartChatgptLogin,
   useSubscriptionStatus,
 } from "../settings/subscription-queries.ts";
-import { Button } from "../ui/button.tsx";
 import { useModels } from "./queries.ts";
 
 type Tone = "ok" | "wait" | "off";
+
+function Brand({ preset }: { preset: Provider["preset"] }) {
+  const { brand } = providerBrand(preset);
+  return (
+    <span aria-hidden="true" className="m-ic">
+      {brand === null ? "{}" : <BrandLogo brand={brand} />}
+    </span>
+  );
+}
+
+function RowHead({
+  provider,
+  tone,
+  state,
+}: {
+  provider: Provider;
+  tone: Tone;
+  state: string;
+}) {
+  const { t } = useTranslation("onboarding");
+  const { label } = providerBrand(provider.preset);
+  const named = [provider.preset, label].includes(provider.name);
+  return (
+    <>
+      <Brand preset={provider.preset} />
+      <span className="m-tx">
+        <b>{named ? label : `${label} · ${provider.name}`}</b>
+        <p>{state}</p>
+      </span>
+      {tone === "ok" ? (
+        <span className="m-pc2 m-g">{t("providers.state.ready")}</span>
+      ) : (
+        <span
+          aria-hidden="true"
+          className={cn("m-dot", tone === "wait" && "bg-warn")}
+        />
+      )}
+    </>
+  );
+}
 
 function Row({
   provider,
@@ -24,70 +64,22 @@ function Row({
   provider: Provider;
   tone: Tone;
   state: string;
-  /** In the list: the row opens its card, which holds the details. */
   onOpen: (() => void) | undefined;
-  children?: React.ReactNode;
+  children?: ReactNode;
 }) {
-  const { t } = useTranslation("onboarding");
-  const { brand, label } = providerBrand(provider.preset);
-  const named = [provider.preset, label].includes(provider.name);
-  const head = (
-    <>
-      <span
-        aria-hidden="true"
-        className="mono grid size-10 flex-none place-items-center rounded-[10px] bg-raised text-base"
-      >
-        {brand === null ? "{}" : <BrandLogo brand={brand} />}
-      </span>
-      <span className="min-w-0 flex-1">
-        <span className="block truncate text-sm font-semibold">
-          {named ? label : `${label} · ${provider.name}`}
-        </span>
-        <span className="t3 block truncate text-[13px]">{state}</span>
-      </span>
-      {tone === "ok" ? (
-        <span className="flex flex-none items-center gap-1.5 text-[13px] text-ok">
-          <svg
-            width="16"
-            height="16"
-            viewBox="0 0 24 24"
-            fill="none"
-            stroke="currentColor"
-            strokeWidth="1.9"
-            strokeLinecap="round"
-            strokeLinejoin="round"
-            aria-hidden="true"
-          >
-            <path d="M5 12.5l4.5 4.5L19 7.5" />
-          </svg>
-          {t("providers.state.ready")}
-        </span>
-      ) : (
-        <span
-          aria-hidden="true"
-          className={cn(
-            "size-2 flex-none rounded-full",
-            tone === "wait" ? "bg-warn" : "bg-line-2",
-          )}
-        />
-      )}
-    </>
-  );
   return (
-    <li className="flex flex-col gap-3 rounded-xl border border-line-2 bg-panel p-3.5">
+    <li className="m-prow-item">
       {onOpen === undefined ? (
-        <>
-          <div className="flex items-center gap-3">{head}</div>
-          {children}
-        </>
+        <div className="m-row m-prow">
+          <RowHead provider={provider} tone={tone} state={state} />
+        </div>
       ) : (
-        <button
-          type="button"
-          onClick={onOpen}
-          className="flex w-full cursor-pointer items-center gap-3 text-left"
-        >
-          {head}
+        <button type="button" onClick={onOpen} className="m-row m-prow">
+          <RowHead provider={provider} tone={tone} state={state} />
         </button>
+      )}
+      {children === undefined ? null : (
+        <div className="m-prow-extra">{children}</div>
       )}
     </li>
   );
@@ -150,17 +142,21 @@ function ChatgptRow({
     >
       {data?.state === "pending" ? <PendingLogin login={data.login} /> : null}
       {data?.state === "error" ? (
-        <p role="alert" className="text-sm text-danger">
+        <p role="alert" className="m-error">
           {data.message}
         </p>
       ) : null}
       {broken ? (
-        <Button size="sm" onClick={() => restart.mutate()}>
+        <button
+          type="button"
+          className="m-bt m-sm"
+          onClick={() => restart.mutate()}
+        >
           {tSettings("providerCard.connect")}
-        </Button>
+        </button>
       ) : null}
       {failure ? (
-        <p role="alert" className="text-sm text-danger">
+        <p role="alert" className="m-error">
           {errorText(failure)}
         </p>
       ) : null}
@@ -181,12 +177,9 @@ export function ConfiguredProviders({
   const { t } = useTranslation("onboarding");
   if (providers.length === 0) return null;
   return (
-    <section
-      aria-label={t("providers.existing")}
-      className="flex flex-col gap-2"
-    >
+    <section aria-label={t("providers.existing")} className="m-psec">
       <h2 className="sr-only">{t("providers.existing")}</h2>
-      <ul className="flex flex-col gap-2">
+      <ul className="m-box m-plist">
         {providers.map((provider) =>
           provider.preset === "chatgpt" ? (
             <ChatgptRow

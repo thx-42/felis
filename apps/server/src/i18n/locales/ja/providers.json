@@ -19,7 +19,10 @@
     "loginRefused": "接続が拒否されました",
     "private": "{{owner}} はこの {{provider}} アカウントを自分専用にしています。「マイスペース」の「プロバイダー」で自分のアカウントを接続してください。",
     "codexTimeout": "Codex が時間内に応答しませんでした。動作を確認して、もう一度操作してください。",
-    "codexAborted": "Codex の操作が中断されました。必要ならもう一度実行してください。"
+    "codexAborted": "Codex の操作が中断されました。必要ならもう一度実行してください。",
+    "replaySubscription": "このアカウントはサブスクリプションです。再生には API キーのアカウントが必要です。",
+    "opencodeDownload": "OpenCodeをダウンロードできませんでした。サーバーのインターネット接続を確認して、もう一度お試しください。",
+    "opencodeUnsupported": "この種類のマシンではOpenCodeの無料モデルを利用できません。別のプロバイダーを選んでください。"
   },
   "prompts": {
     "replyOk": "ok とのみ返信してください",

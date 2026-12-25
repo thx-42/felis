@@ -33,11 +33,6 @@ test("a tab's address tells what it shows", () => {
     workspaceId: "a",
     section: "mcp",
   });
-  expect(tabPlace("/w/a/rooms/r1/settings?section=access")).toEqual({
-    type: "roomSettings",
-    workspaceId: "a",
-    roomId: "r1",
-  });
   expect(tabPlace("/settings")).toEqual({
     type: "settings",
     section: "profile",
@@ -70,10 +65,11 @@ test("the shortcut follows the keyboard: ⌘ on Apple, Ctrl elsewhere", () => {
   expect(commandHeld(ctrl, false)).toBe(true);
 });
 
-test("a new tab starts at the workspace home, or the agents home when private", () => {
-  expect(newTabHref("/w/ws1/t/th-2")).toBe("/w/ws1");
-  expect(newTabHref("/w/ws1/library?tab=notes")).toBe("/w/ws1");
-  expect(newTabHref("/agents/a1?tab=tools")).toBe("/agents");
-  expect(newTabHref("/messages")).toBe("/agents");
-  expect(newTabHref("/settings?section=mcp")).toBe("/settings?section=mcp");
+test("a new tab starts on the day of the space one is in", () => {
+  expect(newTabHref("ws 1")).toBe("/w/ws%201/today");
+  expect(tabPlace(newTabHref("ws 1"))).toEqual({
+    type: "today",
+    workspaceId: "ws 1",
+  });
+  expect(newTabHref(undefined)).toBe("/");
 });

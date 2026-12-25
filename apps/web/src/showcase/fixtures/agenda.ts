@@ -43,6 +43,8 @@ const events: PlannedEvent[] = seeds.map((seed, i) => {
     id: `ev-${i}`,
     title: seed.title,
     description: copy.agenda.plannedDescription.replace("{title}", seed.title),
+    location: null,
+    participants: [],
     start: new Date(start).toISOString(),
     end: new Date(start + seed.minutes * 60_000).toISOString(),
     repeat: "none",

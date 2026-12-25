@@ -18,9 +18,15 @@ function isPdf(doc: DocumentDetail): boolean {
   );
 }
 
-function ReadText({ text, query }: { text: string | null; query: string }) {
+export function ReadText({
+  text,
+  query,
+}: {
+  text: string | null;
+  query: string;
+}) {
   return (
-    <div className="w-full max-w-[560px] rounded-sm border border-line bg-surface p-8 text-sm leading-relaxed shadow-soft whitespace-pre-wrap">
+    <div className="m-pap2 mb-0! w-full whitespace-pre-wrap">
       <Highlight text={text ?? ""} query={query} />
     </div>
   );
@@ -39,7 +45,7 @@ export function FilePreview({
   const { t } = useTranslation("rooms");
   if (!isReadable(doc.status)) {
     return (
-      <div className="flex min-h-[240px] flex-col items-center justify-center gap-3 bg-panel p-7">
+      <div className="m-orig">
         <div className="w-full max-w-[560px]">
           <ReadingSteps scope={scope} doc={doc} />
         </div>
@@ -49,12 +55,8 @@ export function FilePreview({
   const src = documentFileUrl(scope, doc.path);
   if (doc.mediaType.startsWith("image/")) {
     return (
-      <div className="flex min-h-[240px] flex-col items-center justify-center gap-3 bg-panel p-7">
-        <img
-          src={src}
-          alt={doc.name}
-          className="max-h-[70vh] max-w-full rounded-sm object-contain shadow-soft"
-        />
+      <div className="m-orig">
+        <img src={src} alt={doc.name} className="m-pgc" />
       </div>
     );
   }
@@ -70,15 +72,15 @@ export function FilePreview({
   }
   if (isPdf(doc)) {
     return (
-      <div className="bg-panel p-4">
-        <div className="mx-auto w-full max-w-[560px]">
+      <div className="m-orig">
+        <div className="m-pgs">
           <PdfPages url={src} name={doc.name} />
         </div>
       </div>
     );
   }
   return (
-    <div className="flex min-h-[240px] flex-col items-center justify-start gap-3 bg-panel p-7">
+    <div className="m-orig">
       <ReadText text={doc.text} query={query} />
     </div>
   );

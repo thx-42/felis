@@ -4,9 +4,6 @@ import { cn } from "../../lib/cn.ts";
 import { CloseIcon } from "../../ui/close-icon.tsx";
 import type { PaneKind } from "./pane-tree.ts";
 
-const rowClass =
-  "flex min-h-8 w-full cursor-pointer items-center gap-2 rounded-sm px-2 py-1 text-sm outline-none data-[highlighted]:bg-hover data-[state=checked]:bg-hover";
-
 const kinds: readonly PaneKind[] = [
   "chat",
   "browser",
@@ -44,37 +41,34 @@ export function PaneFrame({
     <section
       data-pane={paneId}
       onPointerDownCapture={onFocus}
-      className={cn(
-        "flex h-full min-h-0 min-w-0 flex-col bg-bg",
-        focused && "bg-bg",
-      )}
+      className={cn("m-code-paneframe", focused && "m-on")}
     >
-      <header className="flex h-9 flex-none items-center gap-1 border-b border-line bg-panel px-1.5">
+      <header className="m-flx m-code-panehead">
         <Menu.Root modal={false}>
           <Menu.Trigger
             aria-label={t("code.layout.kindOf", {
               kind: t(`code.layout.kind.${kind}`),
             })}
-            className="flex h-7 items-center gap-1.5 rounded-sm px-2 text-sm text-ink hover:bg-hover focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent"
+            className="m-code-paneheadbtn"
           >
             {t(`code.layout.kind.${kind}`)}
-            <span aria-hidden="true" className="text-ink-3">
+            <span aria-hidden="true" className="m-code-caret">
               ▾
             </span>
           </Menu.Trigger>
-          <Menu.Content
-            align="start"
-            sideOffset={4}
-            className="pop z-30 min-w-44 p-1 text-ink"
-          >
+          <Menu.Content align="start" sideOffset={4} className="m-code-menu">
             <Menu.RadioGroup
               value={kind}
               onValueChange={(next) => onKind(next as PaneKind)}
             >
               {kinds.map((one) => (
-                <Menu.RadioItem key={one} value={one} className={rowClass}>
-                  <span className="flex-1">{t(`code.layout.kind.${one}`)}</span>
-                  <Menu.ItemIndicator className="text-accent">
+                <Menu.RadioItem
+                  key={one}
+                  value={one}
+                  className="m-row m-code-item"
+                >
+                  <span className="m-tx">{t(`code.layout.kind.${one}`)}</span>
+                  <Menu.ItemIndicator className="m-code-check">
                     ✓
                   </Menu.ItemIndicator>
                 </Menu.RadioItem>
@@ -82,10 +76,10 @@ export function PaneFrame({
             </Menu.RadioGroup>
           </Menu.Content>
         </Menu.Root>
-        <span className="flex-1" />
+        <span className="m-gr" />
         <button
           type="button"
-          className="icon-btn size-7"
+          className="m-ig m-code-mini"
           aria-label={t("code.layout.splitRow")}
           title={t("code.layout.splitRow")}
           onClick={() => onSplit("row")}
@@ -94,7 +88,7 @@ export function PaneFrame({
         </button>
         <button
           type="button"
-          className="icon-btn size-7"
+          className="m-ig m-code-mini"
           aria-label={t("code.layout.splitCol")}
           title={t("code.layout.splitCol")}
           onClick={() => onSplit("col")}
@@ -103,7 +97,7 @@ export function PaneFrame({
         </button>
         <button
           type="button"
-          className="icon-btn size-7"
+          className="m-ig m-code-mini"
           aria-label={t("code.layout.close")}
           title={t("code.layout.close")}
           disabled={last}
@@ -112,7 +106,7 @@ export function PaneFrame({
           <CloseIcon size={14} />
         </button>
       </header>
-      <div className="min-h-0 flex-1">{children}</div>
+      <div className="m-code-panebody">{children}</div>
     </section>
   );
 }

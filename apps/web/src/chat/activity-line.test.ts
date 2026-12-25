@@ -59,6 +59,8 @@ describe("activityText", () => {
     expect(one("show_ui")).toBe(
       "Minou est en train de peaufiner une interface…",
     );
-    expect(one("use_skill")).toBe("Minou est en train de consulter une skill…");
+    expect(one("use_skill")).toBe(
+      "Minou est en train de consulter un savoir-faire…",
+    );
   });
 });

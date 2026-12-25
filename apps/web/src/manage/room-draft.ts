@@ -5,25 +5,12 @@ import {
   rightsInRoom,
   roomSettingsSchema,
   usualRights,
-  z,
 } from "@felis/shared";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { useState } from "react";
 import { useSidebarMutation } from "../app-views/room-api.ts";
 import { api, apiVoid } from "../lib/api.ts";
 import type { People } from "./queries.ts";
-
-export const roomSections = [
-  "general",
-  "principal",
-  "access",
-  "permissions",
-] as const;
-export type RoomSection = (typeof roomSections)[number];
-
-export const roomSettingsSearchSchema = z.object({
-  section: z.enum(roomSections).optional().catch(undefined),
-});
 
 const path = (roomId: string) =>
   `/api/rooms/${encodeURIComponent(roomId)}/settings`;
@@ -95,7 +82,7 @@ export function withRight(
     : [...grants, { ...subject, ...usualRights, ...change }];
 }
 
-/** The page being changed, its tabs together, saved at once. */
+/** The room being changed, saved at once. */
 export function useRoomDraft(
   workspaceId: string,
   roomId: string,
@@ -104,16 +91,18 @@ export function useRoomDraft(
   const queryClient = useQueryClient();
   const [saved, setSaved] = useState(stored);
   const [room, setRoom] = useState(stored);
-  const save = useSidebarMutation<void>(workspaceId, () => {
-    const kept = { ...room, name: room.name.trim() };
+  const save = useSidebarMutation<RoomSettings>(workspaceId, (sent) => {
+    const kept = { ...sent, name: sent.name.trim() };
     setSaved(kept);
-    setRoom(kept);
+    // What was typed while it was being saved stays, still to save.
+    setRoom((now) => (now === sent ? kept : now));
     queryClient.setQueryData(key(roomId), kept);
   });
   return {
     saved,
     room,
-    set: (change: Partial<RoomSettings>) => setRoom({ ...room, ...change }),
+    set: (change: Partial<RoomSettings>) =>
+      setRoom((now) => ({ ...now, ...change })),
     dirty: JSON.stringify(saved) !== JSON.stringify(room),
     reset: () => {
       save.reset();
@@ -122,12 +111,13 @@ export function useRoomDraft(
     saving: save.isPending,
     error: save.error?.message,
     save: () =>
-      save.mutate(() =>
-        apiVoid(path(roomId), {
+      save.mutate(async () => {
+        await apiVoid(path(roomId), {
           method: "PUT",
           body: roomSettingsSchema.parse(room),
-        }),
-      ),
+        });
+        return room;
+      }),
   };
 }
 

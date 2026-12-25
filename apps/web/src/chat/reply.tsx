@@ -50,7 +50,7 @@ export function ReplyQuote({ replyToId }: { replyToId: string }) {
     (entry) => entry.id === answered?.authorMemberId,
   );
   if (answered === undefined) {
-    return <p className="t3 text-[13px]">{t("reply.gone")}</p>;
+    return <p className="m-qte">{t("reply.gone")}</p>;
   }
   const name = author?.displayName ?? t("messageFrame.unknownMember");
   return (
@@ -58,9 +58,9 @@ export function ReplyQuote({ replyToId }: { replyToId: string }) {
       type="button"
       onClick={() => jumpTo(replyToId)}
       aria-label={t("reply.jump", { name })}
-      className="t3 flex min-w-0 max-w-full items-center gap-1.5 text-left text-[13px] hover:text-ink"
+      className="m-qte"
     >
-      <LineIcon d={replyIcon} className="size-4 flex-none" />
+      <LineIcon d={replyIcon} className="m-i" />
       <span className="truncate">
         {t("reply.quote", { name, text: excerpt(answered.bodyMd) })}
       </span>
@@ -69,11 +69,19 @@ export function ReplyQuote({ replyToId }: { replyToId: string }) {
 }
 
 /** The message being answered in a thread, and who wrote it. */
-export function useReplying(members: readonly SidebarMember[]) {
-  const [message, setMessage] = useState<Message | undefined>(undefined);
+export function useReplying(
+  members: readonly SidebarMember[],
+  threadId: string,
+) {
+  const [picked, setPicked] = useState<{
+    message: Message | undefined;
+    threadId: string;
+  }>();
+  // The page stays from one thread to the next: a reply belongs to its own.
+  const message = picked?.threadId === threadId ? picked.message : undefined;
   const author = members.find((entry) => entry.id === message?.authorMemberId);
   return {
     reply: message && { message, name: author?.displayName ?? "" },
-    onReply: setMessage,
+    onReply: (message: Message | undefined) => setPicked({ message, threadId }),
   };
 }

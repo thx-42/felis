@@ -28,7 +28,7 @@ export function ImportPreview({
         {t("import.secrets", { count: secrets })}
       </p>
       {servers.length === 0 ? (
-        <p className="text-sm text-ink-3">{t("import.none")}</p>
+        <p className="m-none">{t("import.none")}</p>
       ) : (
         <div className="grid gap-2 sm:grid-cols-2 lg:grid-cols-3">
           {servers.map((server) => (
@@ -170,7 +170,7 @@ export function ImportTab({ workspaceId }: { workspaceId: string }) {
         />
       ) : null}
       {error ? (
-        <p role="alert" className="text-sm text-danger">
+        <p role="alert" className="m-err">
           {errorText(error)}
         </p>
       ) : null}

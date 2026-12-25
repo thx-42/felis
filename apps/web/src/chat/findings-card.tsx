@@ -3,16 +3,18 @@ import { useQueryClient } from "@tanstack/react-query";
 import { Link as RouterLink } from "@tanstack/react-router";
 import { useState } from "react";
 import { useTranslation } from "react-i18next";
+import { Box, Pill } from "../kit/bits.tsx";
+import { Row } from "../kit/row.tsx";
 import { initials } from "../library/knowledge-layout.ts";
 import { useUndoable, YesNo } from "../people/undoable.tsx";
 import { verify } from "../people/verify.ts";
-import { errorText } from "../settings/errors.ts";
 import { Button } from "../ui/button.tsx";
+import { CardError, CardPan } from "./card-pan.tsx";
 
 type Item = FindingsCard["items"][number];
 type Status = Item["status"];
 
-function Row({
+function Finding({
   workspaceId,
   item,
   status,
@@ -30,21 +32,20 @@ function Row({
   const { t } = useTranslation("people");
   const done = status !== "pending";
   return (
-    <li
-      className={`row items-center gap-3 px-3 py-2.5 ${done ? "opacity-60" : ""}`}
-    >
-      <span
-        aria-hidden="true"
-        className="grid size-[30px] flex-none place-items-center rounded-full border border-accent/40 bg-accent-soft text-[11px] font-semibold"
-      >
-        {initials(item.name)}
-      </span>
-      <span className="flex min-w-0 flex-1 flex-col gap-0.5">
-        <span className="text-sm wrap-anywhere">
-          <b className="font-semibold">{item.name}</b> · {item.key} :{" "}
-          {item.value}
+    <Row
+      className={done ? "opacity-60" : undefined}
+      lead={
+        <span aria-hidden="true" className="m-ic text-xs font-semibold">
+          {initials(item.name)}
         </span>
-        <span className="t3 text-xs">
+      }
+      title={
+        <span className="wrap-anywhere">
+          <strong>{item.name}</strong> · {item.key} : {item.value}
+        </span>
+      }
+      text={
+        <>
           {item.path && item.documentTitle ? (
             <RouterLink
               className="underline"
@@ -55,24 +56,27 @@ function Row({
               {item.documentTitle}
             </RouterLink>
           ) : null}
-          {item.confidence !== null ? ` · ${item.confidence} %` : null}
-        </span>
-      </span>
-      {done ? (
-        <span
-          className={`flex-none text-xs ${status === "confirmed" ? "text-ok" : "t3"}`}
-        >
-          {t(status === "confirmed" ? "check.true" : "check.falseRemoved")}
-        </span>
-      ) : (
-        <YesNo
-          name={`${item.name} · ${item.key}`}
-          waiting={waiting}
-          onChoose={onChoose}
-          onUndo={onUndo}
-        />
-      )}
-    </li>
+          {item.path && item.documentTitle && item.confidence !== null
+            ? " · "
+            : null}
+          {item.confidence !== null ? `${item.confidence} %` : null}
+        </>
+      }
+      aside={
+        done ? (
+          <Pill tone={status === "confirmed" ? "good" : "plain"}>
+            {t(status === "confirmed" ? "check.true" : "check.falseRemoved")}
+          </Pill>
+        ) : (
+          <YesNo
+            name={`${item.name} · ${item.key}`}
+            waiting={waiting}
+            onChoose={onChoose}
+            onUndo={onUndo}
+          />
+        )
+      }
+    />
   );
 }
 
@@ -103,16 +107,14 @@ export function FindingsCardView({
     (item) => status(item) === "pending" && waiting[item.id] === undefined,
   );
   return (
-    <section
-      className="card mt-3 px-1.5 pb-2.5 pt-1.5"
-      aria-label={t("check.title")}
+    <CardPan
+      icon="ppl"
+      label={t("check.title")}
+      title={t("check.left", { left: open.length, total: card.items.length })}
     >
-      <p className="m-0 px-3 pb-1.5 pt-2.5 text-xs font-medium text-ink-3">
-        {t("check.left", { left: open.length, total: card.items.length })}
-      </p>
-      <ul className="m-0 flex list-none flex-col p-0">
+      <Box>
         {card.items.map((item) => (
-          <Row
+          <Finding
             key={item.id}
             workspaceId={workspaceId}
             item={item}
@@ -122,24 +124,19 @@ export function FindingsCardView({
             onUndo={() => undo(item.id)}
           />
         ))}
-      </ul>
-      {error ? (
-        <p role="alert" className="px-3 text-xs text-danger">
-          {errorText(error)}
-        </p>
-      ) : null}
+      </Box>
+      <CardError error={error} />
       {open.length > 1 ? (
-        <div className="flex gap-2 px-3 pt-2">
-          <Button
-            size="sm"
-            onClick={() => {
-              for (const item of open) choose(item.id, true);
-            }}
-          >
-            {t("check.allTrue")}
-          </Button>
-        </div>
+        <Button
+          size="sm"
+          className="justify-self-start"
+          onClick={() => {
+            for (const item of open) choose(item.id, true);
+          }}
+        >
+          {t("check.allTrue")}
+        </Button>
       ) : null}
-    </section>
+    </CardPan>
   );
 }

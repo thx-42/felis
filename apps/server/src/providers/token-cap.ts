@@ -5,6 +5,7 @@ import { newId } from "../db/id.ts";
 import { provider, providerSideUsage, run } from "../db/schema.ts";
 import { AppError } from "../errors.ts";
 import { totals } from "../runs/stats.ts";
+import { turnStarted } from "./turn-started.ts";
 
 type ProviderRow = typeof provider.$inferSelect;
 
@@ -99,12 +100,7 @@ export function requireTurnAllowed(
 ): void {
   if (row.monthlyTokenCap === null) return;
   // A new turn has no provider yet; a resumed one keeps going past the cap.
-  const started = db
-    .select({ providerId: run.providerId })
-    .from(run)
-    .where(eq(run.id, runId))
-    .get();
-  if (started?.providerId !== "") return;
+  if (turnStarted(db, runId)) return;
   const used = monthTokens(db, row.id, now);
   if (used.inputTokens + used.outputTokens < row.monthlyTokenCap) return;
   throw new AppError("PROVIDER_TOKEN_CAP", "runs:errors.tokenCap", {

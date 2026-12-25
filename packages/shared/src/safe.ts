@@ -96,6 +96,10 @@ export const safeItemSummarySchema = z.object({
   /** The agent that created a passkey; null for the others. */
   createdByAgentId: z.string().nullable(),
   blocked: z.number().int(),
+  /** The last time an agent used it, and which one; a refused use does not count. */
+  lastUse: z
+    .object({ agentMemberId: z.string(), at: z.iso.datetime() })
+    .nullable(),
   updatedAt: z.iso.datetime(),
 });
 export type SafeItemSummary = z.infer<typeof safeItemSummarySchema>;
@@ -116,9 +120,16 @@ export const safeItemDetailSchema = safeItemSummarySchema.extend({
 });
 export type SafeItemDetail = z.infer<typeof safeItemDetailSchema>;
 
+/** A use of one of the listed items, whoever's conversation it was in. */
+export const safeUseLineSchema = safeUseSchema.extend({ itemId: z.string() });
+export type SafeUseLine = z.infer<typeof safeUseLineSchema>;
+
 export const safeContentsSchema = z.object({
   safes: z.array(safeViewSchema),
   items: z.array(safeItemSummarySchema),
+  /** This month's uses of them, newest first; the count goes past the list. */
+  uses: z.array(safeUseLineSchema),
+  usesCount: z.int().nonnegative(),
 });
 export type SafeContents = z.infer<typeof safeContentsSchema>;
 
@@ -135,6 +146,8 @@ export const saveSafeItemSchema = z.strictObject({
   sites: z.array(siteSchema).max(10),
   ...agentAccess,
   fields: typedFieldsSchema.optional(),
+  /** The `updatedAt` of the item as it was opened: a newer one is kept. */
+  unchangedSince: z.iso.datetime().optional(),
 });
 export type SaveSafeItem = z.infer<typeof saveSafeItemSchema>;
 

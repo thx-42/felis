@@ -24,7 +24,7 @@ export function ElementComment({
   const scope = grouped ? editor.scope : "one";
   return (
     <form
-      className="mt-auto grid gap-2 border-t border-line p-3"
+      className="m-comment"
       onSubmit={(event) => {
         event.preventDefault();
         add.mutate(
@@ -34,21 +34,23 @@ export function ElementComment({
             element: { id: picked.id, scope },
             text: text.trim(),
           },
-          { onSuccess: () => setText("") },
+          { onSuccess: () => setText((now) => (now === text ? "" : now)) },
         );
       }}
     >
-      <small className="t3 text-xs">{t("editor.commentFor")}</small>
+      <small className="m-hint2" style={{ textAlign: "left" }}>
+        {t("editor.commentFor")}
+      </small>
       <textarea
         rows={2}
         value={text}
         maxLength={2000}
         aria-label={t("editor.commentFor")}
         onChange={(event) => setText(event.target.value)}
-        className="textarea"
+        className="m-fld"
       />
       {grouped ? (
-        <fieldset className="grid gap-1 text-xs">
+        <fieldset className="m-0 min-w-0 border-0 p-0 grid gap-1 text-xs">
           <legend className="sr-only">{t("editor.scope")}</legend>
           {(["all", "one"] as const).map((each) => (
             <label key={each} className="flex items-center gap-2">
@@ -64,14 +66,18 @@ export function ElementComment({
         </fieldset>
       ) : null}
       {add.isSuccess ? (
-        <small className="text-xs text-ok">{t("design.sentTo")}</small>
+        <small className="text-xs" style={{ color: "var(--ok)" }}>
+          {t("design.sentTo")}
+        </small>
       ) : null}
       {add.error ? (
-        <small className="text-xs text-danger">{add.error.message}</small>
+        <small role="alert" className="m-err-text">
+          {add.error.message}
+        </small>
       ) : null}
       <button
         type="submit"
-        className="btn btn-accent btn-sm"
+        className="m-bt m-sm m-go"
         disabled={add.isPending || text.trim() === ""}
       >
         {t("design.send")}

@@ -89,17 +89,17 @@ export function DeviceMachineDialog({
         </button>
       </div>
       {copyError ? (
-        <p role="alert" className="text-sm text-danger">
+        <p role="alert" className="m-err">
           {copyError}
         </p>
       ) : null}
-      <p className="t3 text-sm">{t("machines.device.valid")}</p>
+      <p className="m-none">{t("machines.device.valid")}</p>
       {joined === undefined ? null : (
         <p role="status" className="text-sm text-ok">
           {t("machines.device.joined", { name: joined.name })}
         </p>
       )}
-      <p className="t3 text-sm">{t("machines.device.modes")}</p>
+      <p className="m-none">{t("machines.device.modes")}</p>
     </FormDialog>
   );
 }

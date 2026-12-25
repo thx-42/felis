@@ -1,6 +1,8 @@
 import type { GatewayConnection, GatewayConnectionConfig } from "@felis/shared";
 import { useTranslation } from "react-i18next";
-import { Switch } from "../../manage/parts.tsx";
+import { Box } from "../../kit/bits.tsx";
+import { Switch } from "../../kit/controls.tsx";
+import { Row } from "../../kit/row.tsx";
 import { errorText } from "../errors.ts";
 import { useUpdateGatewayConnection } from "./api.ts";
 import { withConfig } from "./helpers.ts";
@@ -26,15 +28,18 @@ function ToggleField({
   onChange: (on: boolean) => void;
 }) {
   return (
-    <div className="field">
-      <div className="flex items-start justify-between gap-3">
-        <span className="flex min-w-0 flex-1 flex-col gap-1">
-          <span className="label">{title}</span>
-          <span className="t3 text-[13px]">{hint}</span>
-        </span>
-        <Switch label={title} on={on} disabled={disabled} onChange={onChange} />
-      </div>
-    </div>
+    <Row
+      title={title}
+      text={hint}
+      aside={
+        <Switch
+          label={title}
+          checked={on}
+          disabled={disabled}
+          onChange={onChange}
+        />
+      }
+    />
   );
 }
 
@@ -55,9 +60,9 @@ export function ProgressFields({
   };
   const disabled = live.isPending;
   return (
-    <>
+    <Box>
       {live.error ? (
-        <p role="alert" className="text-sm text-danger">
+        <p role="alert" className="m-err">
           {errorText(live.error)}
         </p>
       ) : null}
@@ -91,6 +96,6 @@ export function ProgressFields({
           onChange={(streaming) => toggle({ streaming })}
         />
       ) : null}
-    </>
+    </Box>
   );
 }

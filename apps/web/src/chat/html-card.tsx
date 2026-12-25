@@ -110,9 +110,9 @@ export function HtmlCardView({
   }, []);
 
   return (
-    <section className="mt-1 flex flex-col gap-1">
+    <section className="mt-1 grid w-full gap-1.5">
       {card.title === undefined ? null : (
-        <p className="text-sm font-semibold">{card.title}</p>
+        <p className="font-semibold">{card.title}</p>
       )}
       <iframe
         ref={frame}
@@ -120,8 +120,9 @@ export function HtmlCardView({
         src={`/api/messages/${encodeURIComponent(messageId)}/page`}
         sandbox="allow-scripts"
         referrerPolicy="no-referrer"
-        style={{ height }}
-        className="w-full max-w-3xl rounded-md bg-surface ring-1 ring-line ring-inset"
+        // The border is drawn inside the height.
+        style={{ height: height + 2 }}
+        className="w-full max-w-3xl rounded-[16px] border border-line bg-surface"
         onLoad={() =>
           frame.current?.contentWindow?.postMessage(
             { felis: "theme", vars: themeVars() },
@@ -130,7 +131,7 @@ export function HtmlCardView({
         }
       />
       {status === undefined ? null : (
-        <p role="status" className="t3 text-xs">
+        <p role="status" className="m-cdone">
           {status}
         </p>
       )}

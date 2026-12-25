@@ -19,6 +19,10 @@ export const saveSkillSchema = z.strictObject({
   body: z.string().max(50000),
   /** A new skill: an existing one must not be replaced. */
   create: z.boolean().optional(),
+  /** The skill as it was opened: one changed since is kept. */
+  before: z
+    .strictObject({ description: z.string(), body: z.string() })
+    .optional(),
 });
 
 /** Who wrote a revision, or used a skill. */

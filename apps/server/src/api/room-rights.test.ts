@@ -10,6 +10,7 @@ import {
 import { and, eq, isNotNull } from "drizzle-orm";
 import { afterEach, beforeEach, expect, test } from "vitest";
 import { agentReaches, reachOf } from "../artifacts/access.ts";
+import { artifactsText } from "../artifacts/artifact-mention.ts";
 import { postMessage } from "../chat/post-message.ts";
 import { type GrantInput, setGrants } from "../chat/room-grants.ts";
 import { roomTool } from "../chat/room-tools.ts";
@@ -27,8 +28,8 @@ import { createSignedInApp } from "./testing.ts";
 let server: Awaited<ReturnType<typeof createSignedInApp>>;
 let script: ReturnType<typeof sequenceModel>;
 let ws: string, me: string, moka: string;
-let room: { id: string; threadId: string };
-let open: { id: string; threadId: string };
+type Room = { id: string; threadId: string };
+let room: Room, open: Room;
 
 const makeRoom = async (name: string) =>
   createdRoomSchema.parse(
@@ -238,7 +239,6 @@ test("an artifact made in a closed room follows the rights of the room", async (
   const row = server.db.select().from(artifact).get();
   expect(row?.roomId).toBe(room.id);
   const path = `/api/artifacts/${row?.id}`;
-
   only(room.id, moka);
   expect((await server.browser.get(path)).status).toBe(404);
 
@@ -255,6 +255,9 @@ test("an artifact made in a closed room follows the rights of the room", async (
   expect(reachOf(server.db, found, "lea")).toBe("manage");
   expect(agentReaches(server.db, found, mokaAt(room.threadId))).toBe(true);
   expect(agentReaches(server.db, found, mokaAt(open.threadId))).toBe(false);
+  // Named with a # elsewhere, it says nothing of what it holds either.
+  const named = artifactsText(mokaAt(open.threadId), [found.id]).join();
+  expect(named).not.toContain("Plan");
 });
 
 test("what is noted in a closed room never leaves it", async () => {
@@ -277,19 +280,16 @@ test("what is noted in a closed room never leaves it", async () => {
   expect(recalled(room.threadId)).toContain("rachat");
   expect(recalled(open.threadId)).not.toContain("rachat");
   expect(recalled(open.threadId)).toContain("9 h");
-  const search = memoryTool(mokaAt(open.threadId), "search_memory", {
-    query: "rachat",
-  });
+  const query = { query: "rachat" };
+  const search = memoryTool(mokaAt(open.threadId), "search_memory", query);
   expect(search.text).not.toContain("signé");
 
   const path = `/api/workspaces/${ws}/memories`;
   const listed = async () =>
     memoriesSchema.parse(await (await server.browser.get(path)).json())
       .memories;
-  expect((await listed()).map((entry) => entry.text)).toEqual([
-    "Le bureau ouvre à 9 h.",
-  ]);
-  const [known] = await listed();
+  const [known, other] = await listed();
+  expect([known?.text, other]).toEqual(["Le bureau ouvre à 9 h.", undefined]);
   const rewritten = memoryTool(mokaAt(room.threadId), "update_memory", {
     id: known?.id,
     text: "Le rachat est signé, 9 h.",

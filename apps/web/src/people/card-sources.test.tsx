@@ -2,7 +2,7 @@
 import type { PersonCardDetail } from "@felis/shared";
 import { expect, test } from "vitest";
 import { show, waitFor } from "../library/files-testing.tsx";
-import { CardSources } from "./card-sources.tsx";
+import { CardFacts } from "./card-sources.tsx";
 
 const fact = {
   source: "Devis",
@@ -54,17 +54,17 @@ const card: PersonCardDetail = {
   ],
 };
 
-test("sources group each fact under the file it came from, with true or false on the doubtful ones", async () => {
-  const root = await show(<CardSources workspaceId="ws" card={card} />);
-  await waitFor(() => root.querySelectorAll("section").length === 2);
-  const [devis, manual] = [...root.querySelectorAll("section")];
-  expect(devis?.textContent).toContain("Devis toiture");
-  expect(devis?.textContent).toContain("Adresse12 rue des LilasSûr");
-  expect(
-    devis?.querySelector(
-      'button[aria-label="M. et Mme Martin · Lien avec Léo : vrai"]',
-    ),
-  ).not.toBeNull();
-  expect(manual?.textContent).toContain("Léo");
-  expect(manual?.textContent).toContain("06 00 00 00 00");
+test("each fact links to the file it came from, with true or false on the doubtful ones", async () => {
+  const root = await show(<CardFacts workspaceId="ws" card={card} />);
+  await waitFor(() => root.querySelectorAll(".m-row").length === 3);
+  const [address, link, phone] = [...root.querySelectorAll(".m-row")];
+  expect(address?.textContent).toContain("Adresse : 12 rue des Lilas");
+  expect(address?.querySelector("a")?.textContent).toBe("Devis toiture");
+  expect(address?.textContent).toContain("Sûr");
+  for (const answer of ["vrai", "faux"]) {
+    const label = `M. et Mme Martin · Lien avec Léo : ${answer}`;
+    expect(link?.querySelector(`[aria-label="${label}"]`)).not.toBeNull();
+  }
+  expect(phone?.textContent).toContain("Téléphone : 06 00 00 00 00");
+  expect(phone?.querySelector("a")).toBeNull();
 });

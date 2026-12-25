@@ -1,57 +1,70 @@
 {
   "launch": {
-    "opening": "{{host}} を開いています",
-    "secure": "安全な接続",
-    "syncing": "スペースを同期しています",
-    "reconnecting": "{{host}} に再接続しています",
-    "reconnectingLocal": "この コンピューター の Felis に再接続しています",
-    "ready": "準備完了",
-    "startingLocal": "この コンピューター で Felis を起動しています",
-    "account": "アカウントを準備しています",
-    "downloading": "Felis をダウンロードしています · {{done}}/{{total}} MB",
-    "downloadingNoSize": "Felis をダウンロードしています · {{done}} MB",
+    "waking": "Felis を起動しています",
+    "wakingHint": "数秒で会話が開きます。",
+    "opening": "Felis に接続しています",
+    "building": "Felis をダウンロードしています",
+    "downloading": "{{done}}/{{total}} MB",
+    "downloadingNoSize": "{{done}} MB 受信済み",
+    "lighting": "Felis を起動しています",
+    "lightingHint": "ダウンロードが完了しました。アカウントを準備しています。",
+    "welcome": "Felis の準備ができました",
+    "local": "Felis はこのコンピューターで動いています。",
+    "linked": "{{host}} に接続しました。",
     "nightly": "Nightly",
     "development": "Development"
   },
-  "address": {
-    "tagline": "あなたのエージェントを、あなたのインスタンスで、このコンピューター に。",
-    "title": "インスタンスに接続",
-    "hint": "ブラウザで Felis を開くアドレスです。",
-    "label": "アドレス",
+  "home": {
+    "title": "あなたの Felis はどこに住んでいますか？",
+    "hint": "猫たちが暮らし、ファイルが保管される場所です。",
+    "here": "このコンピューター",
+    "hereHint": "すべてアプリにおまかせ。電源が入っている間、猫たちが働きます。",
+    "install": "ここにインストール",
+    "enter": "接続",
+    "away": "別の場所",
+    "awayHint": "昼も夜も動いているサーバーや別のコンピューター。",
+    "address": "Felis のアドレス",
     "placeholder": "felis.example.com",
+    "looking": "探しています…",
     "found": "Felis が見つかりました",
-    "checking": "確認しています…",
-    "continue": "続行",
-    "recent": "このコンピューター で使用済み",
+    "guide": "サーバーがまだない場合はガイドへ",
+    "back": "戻る"
+  },
+  "village": {
+    "title": "どの Felis を開きますか？",
+    "local": "このコンピューター",
     "signedIn": "サインイン済み",
-    "signedOut": "もう一度サインイン",
-    "noInstance": "インスタンスがまだありませんか？",
-    "install": "サーバーに Felis をインストール",
-    "or": "または",
-    "local": "この コンピューター で Felis を使用",
-    "localHint": "サーバーなし: アプリが Felis 自体を実行します。",
-    "localName": "この コンピューター"
+    "signedOut": "再サインインが必要",
+    "add": "追加",
+    "addHint": "別の Felis"
   },
   "code": {
-    "title": "ブラウザで承認",
-    "hint": "{{host}} で開きました。このコードが表示されていることを確認してください。",
-    "waiting": "承認を待っています",
+    "title": "ブラウザで承認してください",
+    "hint": "{{host}} を開きました。このコードが表示されているか確認してください。",
+    "left": "残り {{time}}",
     "reopen": "ページをもう一度開く",
-    "cancel": "キャンセル",
-    "expires": "コードは {{time}} 後に期限切れになります。"
+    "cancel": "キャンセル"
+  },
+  "offline": {
+    "title": "Felis が応答しません",
+    "hint": "{{host}} の電源が切れているか、オフラインかもしれません。",
+    "hintLocal": "このコンピューターの Felis が応答しません。",
+    "again": "{{time}}後に再試行",
+    "retry": "再試行",
+    "change": "別の Felis へ"
   },
   "screen": {
     "consent": {
       "title": "{{agent}} が画面を使用しようとしています",
       "session": "セッション「{{title}}」 · {{workspace}}",
-      "see": "画面上の内容を表示します",
+      "see": "画面の表示を見ます",
       "move": "マウスを動かしてクリックします",
       "type": "キーボードで入力します",
       "where": "範囲",
       "appOnly": "{{app}} のみ",
       "wholeScreen": "画面全体",
       "refuse": "拒否",
-      "grant": "このセッションで許可",
+      "grant": "今回だけ許可",
       "stopHint": "いつでもすべてを停止できます:"
     },
     "banner": {
@@ -124,17 +137,20 @@
   },
   "permissionGuide": {
     "title": {
-      "accessibility": "Felis にクリックと入力を許可",
-      "screen": "Felis に画面の表示を許可"
+      "accessibility": "一覧で Felis をオンにしてください",
+      "screen": "一覧で Felis をオンにしてください"
     },
     "find": {
-      "accessibility": "「アクセシビリティ」の一覧で Felis のスイッチをオンにします。",
-      "screen": "「画面収録」の一覧で Felis のスイッチをオンにします。"
+      "accessibility": "猫がクリックや入力をするには、macOS の許可が必要です。「アクセシビリティ」の一覧にあります。",
+      "screen": "猫が画面を見るには、macOS の許可が必要です。「画面収録」の一覧にあります。"
     },
     "missing": "Felis が見当たらない場合は、このアイコンを一覧にドラッグしてください。",
-    "dragMe": "Felis",
-    "relaunch": "続いて macOS が Felis の終了と再起動を求めるので、受け入れてください。",
-    "done": "許可されました。",
+    "relaunch": "Mac が Felis を開き直すか尋ねたら、許可してください。",
+    "done": "完了です。ありがとう",
+    "doneHint": {
+      "accessibility": "あなたが許可したとき、猫たちがクリックや入力をできます。",
+      "screen": "あなたが許可したとき、猫たちが画面を見られます。"
+    },
     "close": "閉じる"
   },
   "panel": {

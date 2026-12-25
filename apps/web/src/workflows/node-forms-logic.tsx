@@ -4,8 +4,8 @@ import { HandleSelect } from "../picker/handle-select.tsx";
 import {
   type Choice,
   type ConfigOf,
+  type FocusBinding,
   NumberField,
-  type RegisterFocus,
   SelectField,
   TextField,
 } from "./node-forms-fields.tsx";
@@ -25,7 +25,7 @@ export function IfForm({
 }: {
   config: ConfigOf<"if">;
   onChange: (config: ConfigOf<"if">) => void;
-  register: RegisterFocus;
+  register: FocusBinding;
   agents: readonly string[];
 }): JSX.Element {
   const { t } = useTranslation("workflows");
@@ -57,7 +57,7 @@ export function IfForm({
             label={t("forms.if.value")}
             value={config.value}
             maxLength={2000}
-            onFocus={register((value) => onChange({ ...config, value }))}
+            onFocus={register}
             onChange={(value) => onChange({ ...config, value })}
           />
           <SelectField
@@ -72,7 +72,7 @@ export function IfForm({
             label={t("forms.if.expected")}
             value={config.expected}
             maxLength={2000}
-            onFocus={register((expected) => onChange({ ...config, expected }))}
+            onFocus={register}
             onChange={(expected) => onChange({ ...config, expected })}
           />
         </>
@@ -90,7 +90,7 @@ export function IfForm({
             label={t("forms.if.question")}
             value={config.question}
             maxLength={2000}
-            onFocus={register((question) => onChange({ ...config, question }))}
+            onFocus={register}
             onChange={(question) => onChange({ ...config, question })}
           />
         </>

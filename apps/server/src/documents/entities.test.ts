@@ -19,3 +19,15 @@ test("French street variants, duplicate words and phones converge", () => {
   expect(personName("M. MARTIN Paul")).toEqual(personName("Paul Martin"));
   expect(personName("M. et Mme MARTIN").value).toBe("couple:martin");
 });
+
+test("an amount keeps its value whatever marks its thousands", () => {
+  const amount = (text: string) =>
+    entities(text, "file", "Montant").find((one) => one.kind === "money")
+      ?.value;
+  expect(amount("1.234,56 €")).toBe("1234.56EUR");
+  expect(amount("1,234.56 €")).toBe("1234.56EUR");
+  expect(amount("1 234 567,8 €")).toBe("1234567.8EUR");
+  expect(amount("1,234,567 €")).toBe("1234567EUR");
+  expect(amount("0,125 €")).toBe("0.125EUR");
+  expect(amount("42 €")).toBe("42EUR");
+});

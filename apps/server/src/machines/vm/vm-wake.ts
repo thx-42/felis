@@ -14,7 +14,7 @@ import { cloudInit, vmUsername } from "./cloud-init.ts";
 import { hostKeySecret, hostnameOf, publicLineOf } from "./create-machine.ts";
 import { removeOrphan } from "./orphans.ts";
 import type { VmProvider, VmServer } from "./provider.ts";
-import { removeStaleImage } from "./stale-image.ts";
+import { removeStaleImage, staleImageOf } from "./stale-image.ts";
 import { BootFailure, waitForBoot } from "./vm-boot.ts";
 import { closeRun, openRun } from "./vm-hours.ts";
 import type { SleepDeps } from "./vm-sleep.ts";
@@ -216,6 +216,15 @@ async function wake(
   }
   // Awake, the server holds the work now: its next sleep must capture it
   // afresh, even if the old image cannot be deleted yet.
+  // One left by an earlier sleep goes first: only one can be noted.
+  await removeStaleImage(deps, provider, row.id);
+  const left = staleImageOf(deps.db, row.id);
+  if (left !== null) {
+    deps.logger?.error(
+      { machineId: row.id, imageId: left },
+      "An old machine image must be deleted at the provider: felis lets go of it",
+    );
+  }
   update(deps.db, row.id, { imageId: null, staleImageId: row.imageId });
   deps.logger?.info({ machineId: row.id }, "Machine woken from its image");
   await removeStaleImage(deps, provider, row.id);

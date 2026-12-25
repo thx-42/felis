@@ -1,7 +1,6 @@
 import type { PersonCardDetail } from "@felis/shared";
 import { type FormEvent, useState } from "react";
 import { useTranslation } from "react-i18next";
-import { Button } from "../ui/button.tsx";
 import { peopleErrorText } from "./people-errors.ts";
 import type { PeopleLookup } from "./people-lookup.ts";
 import { useAddNote } from "./people-queries.ts";
@@ -20,16 +19,16 @@ function NoteCard({
     timeStyle: "short",
   });
   return (
-    <div className="rounded-xl border border-line bg-surface px-3 py-2.5 text-sm leading-relaxed">
+    <div className="m-pan text-sm leading-relaxed">
       <p className="whitespace-pre-line wrap-anywhere">{note.body}</p>
-      <p className="mt-1 text-xs text-ink-3">
-        {author} · <time dateTime={note.at}>{date}</time>
+      <p className="m-note mt-1">
+        {author}, <time dateTime={note.at}>{date}</time>
       </p>
     </div>
   );
 }
 
-/** The Notes tab: signed notes, the add form and what the agent does with them. */
+/** The Notes of a card: signed notes, the add form and what the agent does with them. */
 export function CardNotes({
   workspaceId,
   card,
@@ -47,42 +46,40 @@ export function CardNotes({
     event.preventDefault();
     const trimmed = body.trim();
     if (trimmed === "" || add.isPending) return;
-    add.mutate({ body: trimmed }, { onSuccess: () => setBody("") });
+    add.mutate(
+      { body: trimmed },
+      { onSuccess: () => setBody((now) => (now === body ? "" : now)) },
+    );
   };
   return (
-    <div className="flex max-w-[720px] flex-col gap-2.5">
-      {card.notes.length === 0 ? (
-        <p className="t3 text-[13px]">{t("card.notesEmpty")}</p>
-      ) : (
-        card.notes.map((note) => (
-          <NoteCard key={note.id} note={note} lookup={lookup} />
-        ))
-      )}
-      <form onSubmit={submit} className="flex gap-2">
+    <>
+      <h3 className="m-sub">{t("card.tabs.notes")}</h3>
+      {card.notes.map((note) => (
+        <NoteCard key={note.id} note={note} lookup={lookup} />
+      ))}
+      <form onSubmit={submit} className="m-box flex items-center gap-2 py-2">
         <input
-          className="input min-w-0 flex-1"
+          className="m-gin"
           value={body}
           onChange={(event) => setBody(event.target.value)}
           placeholder={placeholder}
           aria-label={placeholder}
           autoComplete="off"
         />
-        <Button
+        <button
           type="submit"
-          variant="secondary"
+          className="m-bt m-go m-sm"
           disabled={body.trim() === "" || add.isPending}
         >
           {t("card.noteAdd")}
-        </Button>
+        </button>
       </form>
       {add.isError ? (
-        <p role="alert" className="text-sm text-danger">
+        <p role="alert" className="m-err">
           {peopleErrorText(add.error, t)}
         </p>
       ) : null}
-      <p className="t3 text-[13px] leading-relaxed">
-        {t("card.notesFooter", { name: card.name })}
-      </p>
-    </div>
+      <p className="m-note">{t("card.notesFooter", { name: card.name })}</p>
+    </>
   );
 }

@@ -94,64 +94,90 @@ export async function saveChanges(page: Page): Promise<void> {
   await gone(page.getByText("Tu as des modifications non enregistrées."));
 }
 
-/** From a conversation, the gear beside the workspace's name, then a page (titled `heading` when it differs). */
+type Place = { page: Page; server: { origin: string } };
+
+/** The space's sheet: every other space, and this one's settings. */
+export async function openSpaces(page: Page): Promise<Locator> {
+  await page.getByRole("button", { name: /changer d’espace$/ }).click();
+  const sheet = page.getByRole("dialog", { name: "Tes espaces" });
+  await sheet.waitFor();
+  return sheet;
+}
+
+/** Into the workspace, from wherever one is. */
+export async function openWorkspace(page: Page): Promise<void> {
+  const sheet = await openSpaces(page);
+  await sheet.getByRole("button", { name: /^Maison/ }).click();
+  await page.getByRole("button", { name: /^Espace Maison/ }).waitFor();
+}
+
+/** From the space's sheet to its settings, then a page of the list. */
 export async function openWorkspaceSettings(
-  world: { page: Page; server: { origin: string } },
+  world: Place,
   section: string,
   heading = section,
 ): Promise<void> {
   const { page } = world;
   await page.goto(world.server.origin);
+  await openWorkspace(page);
+  const sheet = await openSpaces(page);
+  await sheet.getByRole("link", { name: "Réglages de cet espace" }).click();
   await page
-    .getByRole("link", { name: "Paramètres du workspace", exact: true })
+    .getByRole("navigation", { name: "Réglages" })
+    .getByRole("link", { name: section, exact: true })
     .click();
-  await page.getByRole("link", { name: section, exact: true }).click();
   await page.getByRole("heading", { name: heading, level: 1 }).waitFor();
 }
 
 const inSettings = (url: URL) => url.pathname.endsWith("/settings");
 
-/** Closes the settings with Échap, once nothing is left unsaved. */
+/** Back to the page the settings were opened from. */
 export async function closeSettings(page: Page): Promise<void> {
-  for (
-    let attempt = 0;
-    attempt < 3 && inSettings(new URL(page.url()));
-    attempt += 1
-  ) {
-    await page.keyboard.press("Escape");
-    await page
-      .waitForURL((url) => !inSettings(url), { timeout: 3000 })
-      .catch(() => undefined);
-  }
-  if (inSettings(new URL(page.url())))
-    throw new Error("Les paramètres ne se ferment pas.");
+  await page
+    .getByRole("navigation", { name: "Réglages" })
+    .getByRole("button", { name: "Retour", exact: true })
+    .click();
+  await page.waitForURL((url) => !inSettings(url));
 }
 
-/** The logo opens the private messages: on a computer, the agents' home. */
-export async function openAgentsSpace(page: Page): Promise<void> {
+/** Another conversation of this room or agent, from the whole list. */
+export async function openSession(page: Page, title: RegExp): Promise<void> {
+  await page.getByRole("button", { name: "Sessions", exact: true }).click();
   await page
-    .getByRole("navigation", { name: "Espaces de travail" })
-    .getByRole("link", { name: "Messages privés", exact: true })
+    .getByRole("dialog", { name: /^Avec / })
+    .getByRole("option", { name: title })
     .click();
-  await page.getByRole("heading", { name: "Aujourd’hui" }).waitFor();
+}
 
-  await page.getByRole("link", { name: "Agents", exact: true }).click();
-  await page.waitForURL(/\/agents$/);
-  // The address moves before the page does.
+/** Every agent one can reach, of all one's spaces. */
+export async function openAgents(page: Page): Promise<void> {
+  await page.goto(new URL("/agents", page.url()).href);
   await page.getByLabel("Rechercher un agent").waitFor();
 }
 
-/** Back from the private messages into the workspace, by the rail. */
-export async function openWorkspace(page: Page): Promise<void> {
+/** From the list to an agent's settings. */
+export async function openAgentPage(page: Page, name: string): Promise<void> {
+  await openAgents(page);
   await page
-    .getByRole("navigation", { name: "Espaces de travail" })
-    .getByRole("link", { name: "Maison", exact: true })
+    .getByRole("listitem")
+    .getByRole("button", { name: new RegExp(`^${name}`) })
     .click();
+  await page.waitForURL(/\/agents\/[^/]+/);
 }
 
-/** From the Agents space to an agent's page: the card shows its profile first. */
-export async function openAgentPage(page: Page, handle: string): Promise<void> {
-  await openAgentsSpace(page);
-  await page.getByRole("link", { name: new RegExp(`@${handle}`) }).click();
-  await page.getByRole("link", { name: "Voir la fiche", exact: true }).click();
+/** From the list to the private conversation with an agent. */
+export async function openPrivateTalk(page: Page, name: string): Promise<void> {
+  await openAgents(page);
+  await page
+    .getByRole("button", { name: new RegExp(`^Message privé · ${name}`) })
+    .click();
+  await page.waitForURL(/\/t\//);
+}
+
+/** The column pins a few tools; the others are on the « Tous les outils » screen. */
+export async function openTool(page: Page, name: string): Promise<void> {
+  await page
+    .getByRole("link", { name: "Tous les outils", exact: true })
+    .click();
+  await page.getByRole("link", { name, exact: true }).click();
 }

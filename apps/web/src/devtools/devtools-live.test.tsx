@@ -74,7 +74,7 @@ test("a running agent shows its reasoning, its words and the call it writes", as
     devtoolsLiveSchema.parse({ at: now, runs: [running], last: null }),
   );
   const text = root.textContent ?? "";
-  expect(text).toContain("@minou");
+  expect(text).toContain("minou");
   expect(text).toContain("Le build cherche dmg-license.");
   expect(text).toContain("Je regarde la note de version.");
   expect(text).toContain('{"url":"https://example.test');

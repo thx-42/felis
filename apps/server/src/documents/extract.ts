@@ -3,6 +3,7 @@ import mammoth from "mammoth";
 import { AppError } from "../errors.ts";
 import { extractPdf } from "./extract-pdf.ts";
 import { recognize } from "./ocr.ts";
+import { assertUnpacks, maxUnpacked } from "./unpack-limit.ts";
 import { unreadNote } from "./unread-note.ts";
 
 export type ReadMethod = DocumentReadMethod;
@@ -132,7 +133,10 @@ async function extractFormat(
 ): Promise<Extracted> {
   const buffer = Buffer.from(bytes);
   const { parseOffice } = await import("officeparser");
-  const doc = await parseOffice(buffer, { fileType });
+  const doc = await parseOffice(buffer, {
+    fileType,
+    decompressionLimits: { maxUncompressedBytes: maxUnpacked },
+  });
   const method =
     fileType === "xlsx" || fileType === "ods" || fileType === "csv"
       ? "spreadsheet"
@@ -188,6 +192,7 @@ async function unreadable<T>(work: Promise<T>): Promise<T> {
 }
 
 async function extractDocx(bytes: Uint8Array): Promise<Extracted> {
+  await assertUnpacks(bytes);
   const result = await mammoth.extractRawText({ buffer: Buffer.from(bytes) });
   return { text: result.value, method: "docx", pages: 1 };
 }

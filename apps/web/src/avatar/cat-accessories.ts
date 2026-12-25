@@ -187,14 +187,16 @@ const neckwear: Record<AgentAppearance["neck"], Drawer> = {
     box(main, [...soft(14, 22, 4, 3), [15, 25, 2, 4], [14, 26, 4, 2]]),
   ],
 };
+const colorsOf = (hue: number): Colors => ({
+  main: `oklch(.62 .18 ${hue})`,
+  shade: `oklch(.42 .13 ${hue})`,
+});
+
 export function drawAccessories(look: AgentAppearance) {
-  const colors = {
-    main: `oklch(.62 .18 ${look.accent})`,
-    shade: `oklch(.42 .13 ${look.accent})`,
-  };
+  const { accent, headHue, faceHue, neckHue } = look;
   return [
-    ...neckwear[look.neck](colors),
-    ...eyewear[look.face](colors),
-    ...headwear[look.head](colors),
+    ...neckwear[look.neck](colorsOf(neckHue ?? accent)),
+    ...eyewear[look.face](colorsOf(faceHue ?? accent)),
+    ...headwear[look.head](colorsOf(headHue ?? accent)),
   ];
 }

@@ -34,12 +34,12 @@ function SendNow({
         disabled={now.isPending}
         onClick={() => now.mutate()}
         title={t("pending.sendNowTitle")}
-        className="btn btn-sm flex-none not-italic disabled:opacity-50"
+        className="m-bt m-sm"
       >
         {t("pending.sendNow")}
       </button>
       {now.error ? (
-        <span role="alert" className="not-italic text-xs text-danger">
+        <span role="alert" className="m-err">
           {errorText(now.error)}
         </span>
       ) : null}
@@ -61,7 +61,7 @@ export function PendingNote({
   const place = useContext(MessageActionsContext);
   const own = place !== undefined && place.selfMemberId === authorMemberId;
   return (
-    <div className="flex items-center justify-between gap-2 text-xs italic text-ink-3">
+    <div className="m-pend">
       <span>{t(`pending.${pending}`)}</span>
       {own && pending === "later" ? (
         <SendNow messageId={messageId} threadId={place.threadId} />

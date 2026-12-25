@@ -9,6 +9,7 @@ const DAY_MS = 86_400_000;
 function instanceHealth(
   db: Database,
   hostDeviceId: string | null,
+  now: number,
 ): HealthItem[] {
   return [
     {
@@ -23,7 +24,7 @@ function instanceHealth(
       recent: [],
     },
     databaseHealth(db),
-    ...machineHealth(db, hostDeviceId),
+    ...machineHealth(db, hostDeviceId, now),
   ];
 }
 
@@ -141,8 +142,9 @@ function toolHealth(db: Database, workspaceId: string): HealthItem[] {
 export function instanceItems(
   db: Database,
   hostDeviceId: string | null,
+  now: number,
 ): HealthItem[] {
-  return instanceHealth(db, hostDeviceId);
+  return instanceHealth(db, hostDeviceId, now);
 }
 
 export function providerItems(

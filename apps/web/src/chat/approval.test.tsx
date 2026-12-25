@@ -39,7 +39,7 @@ function html(mode: "first" | "all", selfMemberId: string): string {
 test("the asker sees the ask went to the workspace managers, no buttons", () => {
   const rendered = html("all", "m-jules");
   expect(rendered).toContain(
-    "J’ai demandé l’accord de ceux qui gèrent le workspace.",
+    "J’ai demandé l’accord de ceux qui gèrent l’espace.",
   );
   expect(rendered).toContain("1 sur 2 ont accepté");
   expect(rendered).not.toContain("<button");
@@ -51,6 +51,6 @@ test("a decider still answers, without always allowing", () => {
   expect(rendered).toContain("Refuser");
   expect(rendered).not.toContain("Passer en accès complet");
   expect(rendered).not.toContain(
-    "J’ai demandé l’accord de ceux qui gèrent le workspace.",
+    "J’ai demandé l’accord de ceux qui gèrent l’espace.",
   );
 });

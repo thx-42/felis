@@ -3,8 +3,8 @@ import { useTranslation } from "react-i18next";
 import {
   type Choice,
   type ConfigOf,
+  type FocusBinding,
   NumberField,
-  type RegisterFocus,
   SelectField,
   TextAreaField,
   TextField,
@@ -29,7 +29,7 @@ export function BashForm({
 }: {
   config: ConfigOf<"bash">;
   onChange: (config: ConfigOf<"bash">) => void;
-  register: RegisterFocus;
+  register: FocusBinding;
 }): JSX.Element {
   const { t } = useTranslation("workflows");
   return (
@@ -43,7 +43,7 @@ export function BashForm({
         label={t("forms.script")}
         value={config.script}
         rows={4}
-        onFocus={register((script) => onChange({ ...config, script }))}
+        onFocus={register}
         onChange={(script) => onChange({ ...config, script })}
       />
       <NumberField
@@ -64,7 +64,7 @@ export function HttpForm({
 }: {
   config: ConfigOf<"http">;
   onChange: (config: ConfigOf<"http">) => void;
-  register: RegisterFocus;
+  register: FocusBinding;
 }): JSX.Element {
   const { t } = useTranslation("workflows");
   return (
@@ -80,14 +80,14 @@ export function HttpForm({
         type="url"
         value={config.url}
         maxLength={2000}
-        onFocus={register((url) => onChange({ ...config, url }))}
+        onFocus={register}
         onChange={(url) => onChange({ ...config, url })}
       />
       <TextAreaField
         label={t("forms.body")}
         value={config.body ?? ""}
         rows={4}
-        onFocus={register((body) => onChange({ ...config, body }))}
+        onFocus={register}
         onChange={(body) => onChange({ ...config, body })}
       />
     </>
@@ -127,7 +127,7 @@ export function ReadFileForm({
 }: {
   config: ConfigOf<"read_file">;
   onChange: (config: ConfigOf<"read_file">) => void;
-  register: RegisterFocus;
+  register: FocusBinding;
 }): JSX.Element {
   const { t } = useTranslation("workflows");
   return (
@@ -141,7 +141,7 @@ export function ReadFileForm({
         label={t("forms.path")}
         value={config.path}
         maxLength={1000}
-        onFocus={register((path) => onChange({ ...config, path }))}
+        onFocus={register}
         onChange={(path) => onChange({ ...config, path })}
       />
     </>

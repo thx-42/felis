@@ -98,8 +98,8 @@ async function show(hostDeviceId: string | null): Promise<HTMLElement> {
 
 const titles = (root: HTMLElement) =>
   ["Ce Mac", "Ce serveur", "Teos-MacBook-Air"].filter((name) =>
-    [...root.querySelectorAll("strong")].some(
-      (title) => title.textContent === name,
+    [...root.querySelectorAll(".m-tx")].some((line) =>
+      line.textContent?.startsWith(name),
     ),
   );
 

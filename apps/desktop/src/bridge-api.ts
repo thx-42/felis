@@ -27,6 +27,7 @@ export const bridgeChannels = {
   needsPassword: "desktop:needs-password",
   setPassword: "desktop:set-password",
   rememberPassword: "desktop:remember-password",
+  leaveSignIn: "desktop:leave-sign-in",
   integration: "desktop:integration",
   installIntegration: "desktop:install-integration",
   dismissIntegration: "desktop:dismiss-integration",

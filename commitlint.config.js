@@ -34,6 +34,7 @@ export default {
         "docs",
         "tooling",
         "desktop",
+        "mobile",
       ],
     ],
     "subject-case": [0],

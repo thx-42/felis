@@ -1,5 +1,6 @@
 {
   "errors": {
+    "ocrUnavailable": "此服务器上的图像读取未能启动，与文件无关。请稍后重新读取；如果仍然如此，请重启 felis。",
     "documentUnreadable": "无法读取此文件：它可能已损坏或受保护。请尝试将其重新导出为 PDF。",
     "documentTooLarge": "文件超过 {{limit}} MB。请选择更小的文件。",
     "documentInvalidPath": "文件路径“{{path}}”无效。请使用“documents/”下的路径，例如“documents/invoice.pdf”。",

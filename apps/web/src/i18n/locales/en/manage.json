@@ -12,13 +12,15 @@
     "general": "General",
     "members": "Members",
     "roles": "Roles",
-    "providers": "Providers",
+    "providers": "AI providers",
     "computers": "Computers",
-    "gateway": "Gateway",
-    "mcp": "Tools (MCP)",
-    "sensors": "Sensors",
+    "gateway": "Messaging apps",
+    "mcp": "Apps",
+    "sensors": "Email and calendars",
     "resources": "Resources",
-    "activity": "Activity log"
+    "activity": "Log",
+    "intake": "Incoming files",
+    "code": "Code"
   },
   "general": {
     "face": "Photo and colour",
@@ -26,7 +28,6 @@
     "timezone": "Time zone",
     "nameless": "The workspace needs a name.",
     "noPhoto": "Choose a photo, or another icon.",
-    "identity": "Workspace",
     "ingest": {
       "title": "Library",
       "run": "Run the ingestion again",
@@ -34,7 +35,7 @@
       "cost": "Do it rarely, for instance after an update: the model reads every file again, which costs credits. No agent can start it.",
       "done": "Links recomputed",
       "confidence": "Automatic validation threshold",
-      "confidenceHint": "From this threshold up, new facts and relations inferred by the model are accepted without review. Below it, a person checks them.",
+      "confidenceHint": "From this threshold up, whatever the model infers is accepted without review. Up to 25 points below, so is what is harmless or backed by other clues. A person only checks the rest.",
       "confidenceUnit": "%",
       "confidenceSave": "Save threshold",
       "confidenceSaved": "Threshold saved",
@@ -84,8 +85,10 @@
         "backfillRunning_one": "Taking back: {{count}} mail gone through",
         "backfillRunning_other": "Taking back: {{count}} mails gone through",
         "backfillDone_one": "Taken back: {{count}} mail gone through",
-        "backfillDone_other": "Taken back: {{count}} mails gone through"
-      }
+        "backfillDone_other": "Taken back: {{count}} mails gone through",
+        "pace": "Filing and pace"
+      },
+      "readingTitle": "Reading documents"
     }
   },
   "members": {
@@ -128,7 +131,7 @@
     "help": "Drag a role to change its rank. Nobody changes anyone above them.",
     "owner": "Owner",
     "ownerHint": "{{name}}, above everyone",
-    "everyone": "Everyone",
+    "everyone": "No role",
     "everyoneHint": "Those without a role",
     "none": "No role",
     "count_one": "{{count}} member",
@@ -136,7 +139,9 @@
     "led": "{{name}} leads",
     "up": "Move up one rank",
     "down": "Move down one rank",
-    "empty": "No roles yet. A role gives rights to humans and agents, or makes them a team."
+    "empty": "No roles yet. A role gives rights to humans and agents, or makes them a team.",
+    "stairs": "From the most to the least power",
+    "who": "Who holds it"
   },
   "rights": {
     "title": "Rights in the workspace",
@@ -159,23 +164,14 @@
     }
   },
   "forThem": {
-    "title": "What agents may do for them",
-    "askHint": "“Ask”: the agent first asks the workspace owner.",
     "answer": {
-      "yes": "Yes",
-      "ask": "Ask",
-      "no": "No"
+      "y": "freely",
+      "a": "after a yes",
+      "n": "never"
     },
     "scope": {
-      "all": "All shared",
-      "mine": "Only their own"
-    },
-    "group": {
-      "talk": "Talk",
-      "documents": "Documents",
-      "organisation": "Calendar, emails and reminders",
-      "actions": "Actions",
-      "workspace": "Workspace"
+      "all": "all shared documents",
+      "mine": "only their own documents"
     },
     "talk": "Talk to the agents",
     "others": "See other people’s conversations",
@@ -194,7 +190,7 @@
     "vault": "Use the vault’s passwords",
     "manage": "Manage people, roles and agents",
     "decide": {
-      "label": "When an answer is needed:",
+      "label": "When it has to ask",
       "first": "the first person to answer decides",
       "all": "everyone must agree (one refusal is enough)"
     }
@@ -202,8 +198,9 @@
   "team": {
     "title": "Team",
     "is": "This role is a team",
-    "hint": "A chief, and a frame in the org chart",
-    "busy": "{{name}} is already in the {{team}} team"
+    "hint": "A lead and agents, shown as a group",
+    "busy": "{{name}} is already in the {{team}} team",
+    "none": "Give this role to an agent first: it will lead."
   },
   "chief": {
     "label": "Chief",
@@ -213,9 +210,9 @@
     "update": "Change its agents",
     "delete": "Delete its agents",
     "power": {
-      "alone": "Alone",
-      "ask": "With my approval",
-      "no": "No"
+      "alone": "freely",
+      "ask": "after my yes",
+      "no": "never"
     },
     "others": "The other members cannot create, change or delete any agent."
   },
@@ -260,7 +257,8 @@
       "partner": "Partner",
       "collaborator": "Collaborator",
       "client": "Client"
-    }
+    },
+    "from": "Start from a template"
   },
   "deleteRole": {
     "title": "Delete the role “{{name}}”?",
@@ -362,7 +360,6 @@
     "yesterday": "Yesterday",
     "for": "for {{name}}",
     "noRequest": "no request",
-    "seeDetail": "see details",
     "before": "Before: {{value}}",
     "after": "After: {{value}}",
     "empty": "Nothing for this filter.",
@@ -415,5 +412,28 @@
       "documentKeptPrivate": "kept « {{name}} » privately",
       "documentKeptShared": "put « {{name}} » in the shared library"
     }
+  },
+  "phrase": {
+    "main": "can talk to the agents <talk>{{talk}}</talk>, read <docScope>{{docScope}}</docScope>, use the calendar <calendar>{{calendar}}</calendar>, send an email <mailsend>{{mailsend}}</mailsend>, pay <pay>{{pay}}</pay> and use the agents’ computer <computer>{{computer}}</computer>.",
+    "more": "With documents: create them <create>{{create}}</create>, receive them in a messaging app <receive>{{receive}}</receive>, send them outside <send>{{send}}</send>, delete them <delete>{{delete}}</delete>. And also: see others’ conversations <others>{{others}}</others>, have their emails read <mailread>{{mailread}}</mailread>, get reminders <remind>{{remind}}</remind>, search the web <web>{{web}}</web>, use the vault <vault>{{vault}}</vault>, manage people and agents <manage>{{manage}}</manage>.",
+    "decide": "When it has to ask, <decide>{{decide}}</decide>.",
+    "chief": "<b>{{name}}</b> leads the team: create an agent <create>{{create}}</create>, change its agents <update>{{update}}</update>, delete one <delete>{{delete}}</delete>.",
+    "owner": "can do everything, and always keeps this role.",
+    "everyone": "holds no role yet. Press a face to give it one.",
+    "hint": "Press a word to change it, a face to see what it may do.",
+    "all": "See the rest",
+    "less": "See less"
+  },
+  "seen": {
+    "agent": "Agent, with all its roles",
+    "person": "Member, with all their roles",
+    "you": "You, with all your roles",
+    "close": "Close",
+    "y": "Alone",
+    "a": "Asks first",
+    "n": "Cannot",
+    "nothing": "nothing",
+    "owner": "The owner always keeps their role.",
+    "roles": "Its roles, one or several. The most permissive wins."
   }
 }

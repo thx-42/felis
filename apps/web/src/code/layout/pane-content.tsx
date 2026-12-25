@@ -22,7 +22,7 @@ function VmPane({ workspaceId }: { workspaceId: string }) {
     .filter((agent) => agent.activity !== null);
   const shown = awake.find((agent) => agent.state === "working") ?? awake[0];
   if (shown === undefined) {
-    return <p className="t3 p-4 text-sm">{t("code.layout.noVm")}</p>;
+    return <p className="m-emp m-code-pad">{t("code.layout.noVm")}</p>;
   }
   return (
     <Screen url={screenUrl(shown)} control={false} className="h-full w-full" />
@@ -53,9 +53,14 @@ export function PaneContent({
   if (kind === "vm") return <VmPane workspaceId={workspaceId} />;
   if (kind === "diff") {
     return session === undefined ? (
-      <p className="t3 p-4 text-sm">{t("code.layout.noReview")}</p>
+      <p className="m-emp m-code-pad">{t("code.layout.noReview")}</p>
     ) : (
-      <SessionDiff workspaceId={workspaceId} session={session} active />
+      <SessionDiff
+        key={session.id}
+        workspaceId={workspaceId}
+        session={session}
+        active
+      />
     );
   }
   if (project.state !== "running") {

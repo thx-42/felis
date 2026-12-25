@@ -29,6 +29,8 @@ export function readsOutside(name: string): boolean {
       "read_workflow",
       "list_workflows",
       "use_skill",
+      "web_search",
+      "web_fetch",
       "list_skills",
     ].includes(name)
   );

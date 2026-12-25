@@ -36,17 +36,10 @@ export function WorkspacePhoto({
   const url = picked ?? current;
   return (
     <div>
-      <label
-        title={t("workspace.photo")}
-        className="relative grid size-14 shrink-0 cursor-pointer place-items-center overflow-hidden rounded-md bg-raised text-2xl font-semibold text-ink shadow-[inset_0_0_0_1.5px_var(--ws)] has-[:focus-visible]:ring-2 has-[:focus-visible]:ring-accent"
-      >
+      <label title={t("workspace.photo")} className="m-wphoto">
         <span className="fade fade-down o-40 h-14 [--fade:var(--ws)]" />
         {url ? (
-          <img
-            src={url}
-            alt=""
-            className="absolute inset-0 size-full object-cover"
-          />
+          <img src={url} alt="" className="relative size-full object-cover" />
         ) : (
           <span className="relative">{fallback}</span>
         )}

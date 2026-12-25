@@ -1,7 +1,5 @@
 {
   "online": "Connecté",
-  "atWork_one": "{{count}} agent au travail",
-  "atWork_other": "{{count}} agents au travail",
   "offline": "Hors ligne",
   "openFelis": "Ouvrir Felis",
   "more": "Autres actions",
@@ -51,5 +49,7 @@
     "deny": "Non",
     "noted": "Ta réponse est notée.",
     "someone": "Quelqu’un"
-  }
+  },
+  "atWork_one": "{{count}} agent au travail",
+  "atWork_other": "{{count}} agents au travail"
 }

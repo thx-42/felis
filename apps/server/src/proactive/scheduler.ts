@@ -12,7 +12,13 @@ const missedAfterMs = 3_600_000;
 export type DueSchedule = {
   id: string;
   workspaceId: string;
-  kind: "workflow" | "heartbeat" | "wakeup" | "event" | "card";
+  kind:
+    | "workflow"
+    | "heartbeat"
+    | "wakeup"
+    | "event"
+    | "event_reminder"
+    | "card";
   refId: string;
   nodeId: string | null;
   payload: Record<string, string> | null;
@@ -127,7 +133,13 @@ export function addWakeup(
 export function removeSchedules(
   db: Database,
   filter: {
-    kind: "workflow" | "heartbeat" | "wakeup" | "event" | "card";
+    kind:
+      | "workflow"
+      | "heartbeat"
+      | "wakeup"
+      | "event"
+      | "event_reminder"
+      | "card";
     refId: string;
   },
 ): void {
@@ -138,9 +150,26 @@ export function removeSchedules(
     .run();
 }
 
+/** How long before its event this reminder row rings, from its payload. */
+function reminderOffsetOf(row: ScheduleRow): number | undefined {
+  const offset = Number(row.payload?.offsetMs);
+  return Number.isFinite(offset) && offset > 0 ? offset : undefined;
+}
+
 /** What becomes of an entry once it has been handled. */
 function advance(deps: SchedulerDeps, row: ScheduleRow, now: Date): NextState {
   if (row.cron !== null) {
+    if (row.kind === "event_reminder") {
+      const offset = reminderOffsetOf(row);
+      if (offset === undefined) return { type: "remove" };
+      // The next occurrence whose reminder is still ahead of now.
+      const start = nextCronTime(
+        row.cron,
+        row.timezone,
+        new Date(now.getTime() + offset),
+      );
+      return { type: "keep", nextAt: new Date(start.getTime() - offset) };
+    }
     return {
       type: "keep",
       nextAt: nextCronTime(row.cron, row.timezone, now),

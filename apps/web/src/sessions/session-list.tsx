@@ -34,8 +34,8 @@ export function ByAge({
     const found = sessions.filter((entry) => ageOf(entry.lastAt) === age);
     if (found.length === 0) return null;
     return (
-      <section key={age} className="flex flex-col gap-1">
-        <h3 className="eyebrow px-1 pt-1">{t(`sessions.age.${age}`)}</h3>
+      <section key={age}>
+        <h3 className="m-ssage">{t(`sessions.age.${age}`)}</h3>
         {found.map(row)}
       </section>
     );

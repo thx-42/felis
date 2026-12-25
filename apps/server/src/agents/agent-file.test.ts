@@ -102,7 +102,7 @@ test("creates Minou, the default agent", () => {
     provider: "opencode-go",
     model: "deepseek-v4.1-flash",
     name: "Minou",
-    description: "Assistant généraliste du workspace",
+    description: "Assistant généraliste de l’espace",
     appearance: agentAppearanceSchema.parse({ hue: 24, pattern: "stripes" }),
   });
   expect(file.body.startsWith("Tu es Minou")).toBe(true);

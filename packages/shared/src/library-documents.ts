@@ -38,17 +38,10 @@ export const documentStatuses = [
 export const documentStatusSchema = z.enum(documentStatuses);
 export type DocumentStatus = z.infer<typeof documentStatusSchema>;
 
-/** When new files are classified: each at once, five together, or on demand. */
-export const ingestionModes = ["auto", "batch", "manual"] as const;
-export const ingestionModeSchema = z.enum(ingestionModes);
-export type IngestionMode = z.infer<typeof ingestionModeSchema>;
-export const ingestionBatchSize = 5;
-export const setIngestionSchema = z.strictObject({ mode: ingestionModeSchema });
+/** New files are read by themselves; these are left, such as after a failure. */
 export const ingestionSchema = z.object({
-  mode: ingestionModeSchema,
   /** Files still to classify among those the reader may release. */
   waiting: z.number().int().nonnegative(),
-  canChange: z.boolean(),
 });
 export type Ingestion = z.infer<typeof ingestionSchema>;
 

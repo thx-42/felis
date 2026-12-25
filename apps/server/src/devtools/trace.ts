@@ -1,5 +1,7 @@
 import type { DevtoolsEntry, DevtoolsTrace } from "@felis/shared";
 import type { Database } from "../db/database.ts";
+import type { Pricing } from "../providers/pricing.ts";
+import { applyCosts } from "./trace-cost.ts";
 import { type Loaded, loadThread, type ToolCallRow } from "./trace-load.ts";
 import { estimate } from "./trace-sizes.ts";
 import { type RunInfo, stepEntries } from "./trace-steps.ts";
@@ -142,17 +144,31 @@ export function threadTrace(
   db: Database,
   threadId: string,
   version: string,
+  pricing?: Pricing | undefined,
 ): DevtoolsTrace {
   const loaded = loadThread(db, threadId);
   const runs = runInfos(loaded);
   const traced = new Set(loaded.steps.map((step) => step.runId));
-  const entries = [
+  const rawEntries = [
     ...messageEntries(loaded),
     ...stepEntries(loaded, runs),
     ...loaded.calls.flatMap((call) => callEntries(call, loaded.deciders)),
     ...runErrors(loaded),
   ].sort(
     (a, b) => a.at - b.at || order.indexOf(a.type) - order.indexOf(b.type),
+  );
+  const runCosts = new Map(
+    loaded.runs.map(({ run }) => [
+      run.id,
+      { providerId: run.providerId, model: run.model },
+    ]),
+  );
+  const priced = applyCosts(
+    db,
+    loaded.place.channel.workspaceId,
+    pricing,
+    rawEntries,
+    runCosts,
   );
   const { thread, channel } = loaded.place;
   return {
@@ -172,6 +188,7 @@ export function threadTrace(
         startedAt: run.startedAt.getTime(),
       };
     }),
-    entries,
+    entries: priced.entries,
+    costUsd: priced.costUsd,
   };
 }

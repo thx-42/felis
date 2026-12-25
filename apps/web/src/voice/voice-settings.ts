@@ -18,6 +18,8 @@ export const voiceSettingsSchema = z.object({
   reading: readingEngineSchema,
   rate: z.union([z.literal(1), z.literal(1.25), z.literal(1.5)]),
   auto: z.boolean(),
+  /** On a phone: what is dictated leaves at once instead of waiting in the box. */
+  sendDictation: z.boolean().default(false),
 });
 
 export type VoiceSettings = z.infer<typeof voiceSettingsSchema>;
@@ -28,6 +30,7 @@ export const defaultVoiceSettings: VoiceSettings = {
   reading: { kind: "mac", voiceURI: null },
   rate: 1,
   auto: false,
+  sendDictation: false,
 };
 
 /** The preferences; anything missing or unreadable means the defaults. */

@@ -95,7 +95,7 @@ export function PersonCodeDialog({
         )}
         <p className="t2 text-sm">{t("addPerson.expiry")}</p>
         {copyError ? (
-          <p role="alert" className="text-sm text-danger">
+          <p role="alert" className="m-err">
             {copyError}
           </p>
         ) : null}
@@ -182,7 +182,7 @@ export function AddPersonDialog({
           onChange={setRoleId}
         />
       </div>
-      <p className="t3 text-sm">{t("addPerson.hint")}</p>
+      <p className="m-none">{t("addPerson.hint")}</p>
     </FormDialog>
   );
 }

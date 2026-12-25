@@ -1,21 +1,21 @@
 import type { ListedArtifact, MakingThread, Sidebar } from "@felis/shared";
 import { Link } from "@tanstack/react-router";
+import type { ReactNode } from "react";
 import { useTranslation } from "react-i18next";
-import { MemberAvatar } from "../avatar/member-avatar.tsx";
 import { useDms } from "../dms/queries.ts";
 import { currentLocale } from "../i18n/i18n.ts";
+import { Dither, Pix } from "../kit/bits.tsx";
+import { hueFor } from "../kit/hash-hue.ts";
+import { skin } from "../kit/hue.ts";
 import { cn } from "../lib/cn.ts";
 import { ArtifactThumb } from "./artifact-thumb.tsx";
 
 const visibilityTone = {
-  private: "text-ink-3",
-  room: "text-ink-3",
-  workspace: "text-human",
-  public: "text-ok",
+  private: "",
+  room: "",
+  workspace: "m-a",
+  public: "m-g",
 } as const;
-
-const titleClass =
-  "truncate font-medium text-ink no-underline after:absolute after:inset-0";
 
 /** Where it was made, when one can go there: a room, or one's own private thread. */
 function usePlace(sidebar: Sidebar | undefined, threadId: string | null) {
@@ -34,18 +34,18 @@ function usePlace(sidebar: Sidebar | undefined, threadId: string | null) {
   return dm ? { threadId, name: t("list.private") } : undefined;
 }
 
-/**
- * Opens on the page it was made on (D-241), in the app beside its
- * conversation, or alone without one to go to.
- */
-function TitleLink({
+function TileLink({
   artifact,
   threadId,
   making,
+  title,
+  children,
 }: {
   artifact: ListedArtifact;
   threadId: string | undefined;
   making: boolean;
+  title: string;
+  children: ReactNode;
 }) {
   if (making && artifact.threadId !== null) {
     return (
@@ -56,24 +56,31 @@ function TitleLink({
           threadId: artifact.threadId,
         }}
         search={{ artifact: artifact.id }}
-        className={titleClass}
+        title={title}
+        className="m-tile"
       >
-        {artifact.title}
+        {children}
       </Link>
     );
   }
   return threadId === undefined ? (
-    <Link to="/a/$slug" params={{ slug: artifact.slug }} className={titleClass}>
-      {artifact.title}
+    <Link
+      to="/a/$slug"
+      params={{ slug: artifact.slug }}
+      title={title}
+      className="m-tile"
+    >
+      {children}
     </Link>
   ) : (
     <Link
       to="/w/$workspaceId/t/$threadId"
       params={{ workspaceId: artifact.workspaceId, threadId }}
       search={{ artifact: artifact.id }}
-      className={titleClass}
+      title={title}
+      className="m-tile"
     >
-      {artifact.title}
+      {children}
     </Link>
   );
 }
@@ -81,15 +88,12 @@ function TitleLink({
 export function ArtifactTile({
   artifact,
   sidebar,
-  making,
-  small = false,
+  making = false,
 }: {
   artifact: ListedArtifact;
   sidebar: Sidebar | undefined;
   /** The reader made it on a page of its own. */
-  making: boolean;
-  /** In the row of recent ones: its picture and its title. */
-  small?: boolean;
+  making?: boolean;
 }) {
   const { t } = useTranslation("artifacts");
   const place = usePlace(sidebar, artifact.threadId);
@@ -99,46 +103,33 @@ export function ArtifactTile({
   const date = new Intl.DateTimeFormat(currentLocale(), {
     dateStyle: "medium",
   }).format(artifact.updatedAt);
+  const meta = [t(`kind.${artifact.kind}`), place?.name].filter(
+    (part): part is string => part !== undefined && part !== "",
+  );
   return (
-    <article className="card relative grid grid-cols-[minmax(0,1fr)] overflow-hidden transition-colors focus-within:border-accent hover:border-line-2 hover:bg-raised">
-      <ArtifactThumb
-        key={`${artifact.id}:${artifact.version}`}
-        artifact={artifact}
-        small={small}
-      />
-      <div
-        className={cn(
-          "grid gap-2 px-3.5 text-sm",
-          small ? "py-2.5" : "pt-3 pb-3.5",
-        )}
-      >
-        <span className="flex items-center gap-2">
-          <TitleLink
+    <TileLink
+      artifact={artifact}
+      threadId={place?.threadId}
+      making={making}
+      title={[author?.displayName, date].filter(Boolean).join(" · ")}
+    >
+      <span className="m-pv" style={skin({ h: hueFor(artifact.id) })}>
+        <Dither />
+        <span className="m-thumb">
+          <ArtifactThumb
+            key={`${artifact.id}:${artifact.version}`}
             artifact={artifact}
-            threadId={place?.threadId}
-            making={making}
           />
-          {small ? null : (
-            <span className="chip ml-auto h-5 flex-none px-2 text-[11px]">
-              {t(`kind.${artifact.kind}`)}
-            </span>
-          )}
         </span>
-        {small ? null : (
-          <span className="t3 flex items-center gap-2 text-xs">
-            {author ? <MemberAvatar member={author} size={18} /> : null}
-            <span className="min-w-0 flex-1 truncate">
-              {[author?.displayName, place?.name, date]
-                .filter((part) => part !== undefined)
-                .join(" · ")}
-            </span>
-            <span className={visibilityTone[artifact.visibility]}>
-              ● {t(`visibility.${artifact.visibility}`)}
-            </span>
-          </span>
-        )}
-      </div>
-    </article>
+      </span>
+      <span className="m-tt">
+        {artifact.title}
+        <small>{meta.join(", ")}</small>
+        <span className={cn("m-pc2", visibilityTone[artifact.visibility])}>
+          {t(`visibility.${artifact.visibility}`)}
+        </span>
+      </span>
+    </TileLink>
   );
 }
 
@@ -146,42 +137,29 @@ export function ArtifactTile({
 export function MakingTile({
   making,
   workspaceId,
-  small = false,
 }: {
   making: MakingThread;
   workspaceId: string;
-  small?: boolean;
 }) {
   const { t } = useTranslation("artifacts");
+  const status = t(
+    making.working ? "making.tile.working" : "making.tile.stopped",
+  );
   return (
-    <article className="card relative grid grid-cols-[minmax(0,1fr)] overflow-hidden transition-colors focus-within:border-accent hover:border-line-2 hover:bg-raised">
-      <div
-        className={cn(
-          "relative grid place-items-center overflow-hidden border-b border-line bg-panel",
-          small ? "h-24" : "h-44",
-        )}
-      >
-        <span className="fade fade-down o-15" aria-hidden="true" />
-        <p
-          className={cn(
-            "t3 relative text-xs",
-            making.working && "animate-pulse",
-          )}
-        >
-          {t(making.working ? "making.tile.working" : "making.tile.stopped")}
-        </p>
-      </div>
-      <div
-        className={cn("grid px-3.5 text-sm", small ? "py-2.5" : "pt-3 pb-3.5")}
-      >
-        <Link
-          to="/w/$workspaceId/artifacts/$threadId"
-          params={{ workspaceId, threadId: making.threadId }}
-          className={titleClass}
-        >
-          {making.title}
-        </Link>
-      </div>
-    </article>
+    <Link
+      to="/w/$workspaceId/artifacts/$threadId"
+      params={{ workspaceId, threadId: making.threadId }}
+      className="m-tile"
+    >
+      <span className="m-pv" style={skin({ h: hueFor(making.threadId) })}>
+        <Dither />
+        {making.working ? <Pix /> : null}
+        <span className="m-mktile-soon">{status}</span>
+      </span>
+      <span className="m-tt">
+        {making.title}
+        <small>{status}</small>
+      </span>
+    </Link>
   );
 }

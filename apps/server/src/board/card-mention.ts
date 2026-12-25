@@ -67,6 +67,7 @@ export function cardsText(
     });
     const body = {
       archived: card.archived,
+      dueDate: card.dueDate ?? null,
       assignees: card.assignees.map((one) => assigneeLabel(db, one)),
       description: card.description,
       activity: card.activity

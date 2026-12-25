@@ -21,8 +21,8 @@ const card: WorkspaceCard = { kind: "workspace", name: "Maison" };
 
 test("offers to create a workspace or wait", () => {
   const html = render(<WorkspaceCardView card={card} messageId="m1" />);
-  expect(html).toContain("Créer un workspace ?");
-  expect(html).toContain("Créer un workspace");
+  expect(html).toContain("Créer un espace ?");
+  expect(html).toContain("Créer un espace");
   expect(html).toContain("Pas maintenant");
 });
 
@@ -80,5 +80,5 @@ test("says no workspace was made after a decline", () => {
       messageId="m1"
     />,
   );
-  expect(html).toContain("Pas de workspace pour l’instant");
+  expect(html).toContain("Pas d’espace pour l’instant");
 });

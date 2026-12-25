@@ -30,7 +30,7 @@ export function healthReport(
     throw new AppError("FORBIDDEN", "api:errors.roleRightMissing");
   }
   const items: HealthItem[] = [];
-  if (instanceAdmin) items.push(...instanceItems(db, hostDeviceId));
+  if (instanceAdmin) items.push(...instanceItems(db, hostDeviceId, now));
   if (workspaceManager) {
     items.push(
       ...providerItems(db, workspaceId, now),

@@ -137,15 +137,15 @@ test("the map names every point, groups the household and shows what to confirm"
   stub();
   const root = await show(<LinksView workspaceId="ws" />);
   await waitFor(() => !!label(root, "Bulletin de notes"));
-  expect(root.textContent).not.toContain("Foyer · 12 rue des Lilas 77000");
-  await act(async () => buttonByText(root, "Adresses, téléphones…1").click());
   expect(root.textContent).toContain("Foyer · 12 rue des Lilas 77000");
   expect(root.textContent).toContain("Parent ? 85 %");
-  await act(async () => buttonByText(root, "Fichiers2").click());
+  await act(async () => buttonByText(root, "Fichiers").click());
   expect(label(root, "Bulletin de notes")).toBeUndefined();
+  await act(async () => buttonByText(root, "Adresses, téléphones…").click());
+  expect(root.textContent).not.toContain("Foyer · 12 rue des Lilas 77000");
 });
 
-test("choosing a person lights its links and opens its card with sources", async () => {
+test("choosing a person lights its links and opens its card on what it is linked to", async () => {
   stub();
   const root = await show(<LinksView workspaceId="ws" />);
   await waitFor(() => !!label(root, "M. et Mme Martin"));
@@ -156,43 +156,39 @@ test("choosing a person lights its links and opens its card with sources", async
     () => root.textContent?.includes("12 rue des Lilas, 77000 Melun") === true,
   );
   const card = root.querySelector('section[aria-label="M. et Mme Martin"]');
-  expect(card?.textContent).toContain("Foyer Martin · 2 liens");
-  expect(card?.textContent).not.toContain("devis.pdf");
-  expect(label(root, "Bulletin de notes")?.className).toContain("opacity-20");
-  expect(label(root, "Devis toiture")?.className).not.toContain("opacity-20");
+  expect(card?.textContent).toContain("Foyer Martin, 3 liens");
+  expect(card?.textContent).toContain("Devis toiture");
+  expect(card?.textContent).not.toContain("Bulletin de notes");
+  expect(label(root, "Bulletin de notes")?.className).toContain("m-off");
+  expect(label(root, "Devis toiture")?.className).not.toContain("m-off");
 });
 
 test("the circles view gathers a circle's people in one named zone", async () => {
   stub();
   const root = await show(<LinksView workspaceId="ws" />);
   await waitFor(() => !!label(root, "Léo Martin"));
-  const tab = [
-    ...root.querySelectorAll<HTMLButtonElement>('[role="tab"]'),
-  ].find((b) => b.textContent === "Cercles");
-  await act(async () => tab?.click());
+  await act(async () => buttonByText(root, "Cercles").click());
   await waitFor(() => root.textContent?.includes("Foyer Martin2") === true);
   expect(label(root, "12 rue des Lilas")).toBeUndefined();
 });
 
-test("answering a question sends it and refreshes the map", async () => {
+test("one question at a time: an answer brings the next, and can be taken back", async () => {
   const posts = stub(4);
   const root = await show(<LinksView workspaceId="ws" />);
-  await waitFor(
-    () =>
-      root.textContent?.includes(
-        "M. et Mme Martin : Parent de Léo Martin ?",
-      ) === true,
-  );
-  const yes = () =>
-    root.querySelector<HTMLButtonElement>(
-      'article button[aria-label$=": vrai"]',
-    );
-  await act(async () => yes()?.click());
-  await act(async () => buttonByText(root, "Annuler").click());
+  const deck = () => root.querySelector("article")?.textContent ?? "";
+  await waitFor(() => deck().includes("Source 1"));
+  expect(deck()).toContain("M. et Mme Martin : Parent de Léo Martin ?");
+  const press = (text: string) =>
+    act(async () => buttonByText(root, text).click());
+  await press("Oui");
+  expect(deck()).toContain("Source 2");
+  expect(root.textContent).toContain("1 / 3");
+  await press("Annuler");
+  expect(deck()).toContain("Source 1");
   expect(posts).toHaveLength(0);
   vi.useFakeTimers();
   try {
-    await act(async () => yes()?.click());
+    await press("Oui");
     await act(async () => {
       await vi.advanceTimersByTimeAsync(5100);
     });
@@ -200,10 +196,8 @@ test("answering a question sends it and refreshes the map", async () => {
     vi.useRealTimers();
   }
   await waitFor(() => posts.length === 1);
-  await waitFor(() => root.textContent?.includes("Source 3") === true);
-  expect(root.querySelectorAll("article")).toHaveLength(2);
-  expect(root.textContent).not.toContain("Source 1");
-  expect(root.textContent).toContain("Estimation IA");
+  await waitFor(() => !root.textContent?.includes("Lien confirmé"));
+  expect(deck()).toContain("Source 2");
   expect(posts[0]).toEqual({
     url: "/api/workspaces/ws/people-cards/questions/q1/answer",
     body: { answer: "yes" },

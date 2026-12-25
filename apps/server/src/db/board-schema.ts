@@ -60,6 +60,8 @@ export const boardCard = sqliteTable(
       .references(() => boardColumn.id, { onDelete: "cascade" }),
     title: text("title").notNull(),
     descriptionMd: text("description_md").notNull(),
+    /** Its due calendar day as YYYY-MM-DD, when it has one. */
+    dueDate: text("due_date"),
     /** A fractional index within the column. */
     position: text("position").notNull(),
     archivedAt: at("archived_at"),

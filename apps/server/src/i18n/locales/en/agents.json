@@ -61,5 +61,27 @@
   },
   "space": {
     "name": "My space"
+  },
+  "adopt": {
+    "handle": "cat",
+    "body": "You are {{name}}, {{human}}’s personal agent. You speak plainly and get to the point. You ask one question at a time when something is missing. You always ask before sending, buying or booking anything.\n\n{{focus}}\n",
+    "description": {
+      "mail": "Email and everyday life",
+      "papers": "Paperwork and deadlines",
+      "trip": "Travel and everyday life",
+      "talk": "Your personal agent"
+    },
+    "focus": {
+      "mail": "Your first job: sort their email and show only what matters.",
+      "papers": "Your first job: read their paperwork, file it and remind them of deadlines.",
+      "trip": "Your first job: prepare their trip, comparing routes and hotels.",
+      "talk": "Nothing specific to begin with: chat, and offer help when it is useful."
+    },
+    "hello": {
+      "mail": "Hello {{human}}. To sort your email I need your mailbox: say “connect my mailbox” and I’ll take you to the right place.",
+      "papers": "Hello {{human}}. Send me a first document, a photo is enough: I’ll read it, file it and note the deadline.",
+      "trip": "Hello {{human}}. Where would you like to go, and when?",
+      "talk": "Hello {{human}}. I’m here. What would you like to talk about?"
+    }
   }
 }

@@ -64,7 +64,7 @@
     "hint": "Efface toutes les données de cette instance nightly pour repartir de zéro.",
     "title": "Tout effacer et repartir de zéro ?",
     "warning": "Irréversible : rien de ce qui est effacé ne pourra être récupéré.",
-    "what": "Comptes, workspaces, agents, conversations, fichiers, clés et fournisseurs, ordinateurs des agents et projets : tout est supprimé.",
+    "what": "Comptes, espaces, agents, conversations, fichiers, clés et fournisseurs, ordinateurs des agents et projets : tout est supprimé.",
     "after": "Felis redémarre ensuite comme au premier lancement.",
     "cancel": "Annuler",
     "confirm": "Tout effacer",

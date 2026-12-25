@@ -16,7 +16,7 @@ export function NoteView({ id, data }: NodeProps<NoteNode>) {
   const { t } = useTranslation("artifacts");
   const [text, setText] = useState(data.text);
   return (
-    <div className="group relative w-52 rounded-md border border-line bg-raised p-2 text-sm text-ink shadow-soft">
+    <div className="m-note-card relative">
       <textarea
         value={text}
         rows={4}
@@ -28,14 +28,14 @@ export function NoteView({ id, data }: NodeProps<NoteNode>) {
         onBlur={() => {
           if (text !== data.text) data.onText(id, text);
         }}
-        className="nodrag w-full resize-none bg-transparent outline-none placeholder:text-ink-3"
+        className="nodrag"
       />
       {data.editable ? (
         <button
           type="button"
           aria-label={t("editor.removeNote")}
           onClick={() => data.onRemove(id)}
-          className="icon-btn absolute top-1 right-1 hidden size-6 text-xs group-hover:flex"
+          className="m-ig"
         >
           <CloseIcon size={12} />
         </button>

@@ -22,7 +22,9 @@
     "useBackup": "Backup-Code verwenden",
     "useCode": "Code der App verwenden",
     "back": "Zurück zu Schritt 1",
-    "invalidPassword": "Falsches Passwort. Versuch es noch einmal."
+    "invalidPassword": "Falsches Passwort. Versuch es noch einmal.",
+    "start": "Öffnen",
+    "sheetTitle": "Tresor öffnen"
   },
   "enroll": {
     "title": "2FA aktivieren, um den Tresor zu öffnen",
@@ -35,21 +37,23 @@
     "lock": "Sperren",
     "search": "Suchen",
     "filters": "Tresor-Filter",
-    "all": "Alle Einträge",
-    "safes": "Tresore",
-    "manage": "Geteilte Tresore verwalten",
-    "kinds": "Typen",
+    "all": "Alle",
     "guard": "Wächter",
-    "blocked": "Kürzlich blockiert",
     "blockedBadge_one": "{{count}} Blockierung",
     "blockedBadge_other": "{{count}} Blockierungen",
-    "allAgents": "alle Agenten",
-    "agents_zero": "keine Agenten",
-    "agents_one": "{{count}} Agent",
-    "agents_other": "{{count}} Agenten",
     "add": "Hinzufügen",
     "empty": "Kein Eintrag vorhanden.",
-    "pick": "Wähle einen Eintrag aus oder erstelle einen."
+    "locksIn_one": "Offen, sperrt sich in {{count}} Min.",
+    "locksIn_other": "Offen, sperrt sich in {{count}} Min.",
+    "locksSoon_one": "Offen, sperrt sich in {{count}} s",
+    "locksSoon_other": "Offen, sperrt sich in {{count}} s",
+    "none": "Noch nichts hier. Füge ein Passwort hinzu und wähle, welche Agenten es benutzen dürfen.",
+    "guard_one": "Der Wächter hat diese Woche {{count}} Nutzung blockiert.",
+    "guard_other": "Der Wächter hat diese Woche {{count}} Nutzungen blockiert.",
+    "showBlocked": "Welche?",
+    "showAll": "Alle zeigen",
+    "lastUse": "Benutzt {{when}} von {{agent}}",
+    "cardAsks": "Jede Zahlung wartet auf dein Einverständnis"
   },
   "fields": {
     "username": "Benutzername",
@@ -65,25 +69,26 @@
     "cvc": "CVC",
     "site": "Website",
     "account": "Konto",
-    "expiryPlaceholder": "MM/JJ"
+    "expiryPlaceholder": "MM/JJ",
+    "kind": "Art"
   },
   "item": {
     "edit": "Bearbeiten",
     "delete": "Löschen",
-    "confirmDelete": "„{{name}}“ löschen? Agenten können den Eintrag dann nicht mehr verwenden.",
     "show": "Anzeigen",
     "hide": "Ausblenden",
     "copy": "Kopieren",
     "copied": "Kopiert",
     "badTotp": "Der 2FA-Schlüssel dieses Eintrags kann nicht gelesen werden: Bearbeite ihn.",
-    "agents": "Agenten, die ihn verwenden dürfen",
+    "agents": "Agenten",
     "allAgents": "Alle Agenten",
-    "noAgent": "Keine",
-    "uses": "Nutzung durch Agenten",
+    "noAgent": "Keiner",
+    "uses": "Wer es benutzt hat",
     "noUse": "Noch keine.",
-    "used": "{{agent}} · {{at}}",
-    "blocked": "{{agent}} · {{at}} · vom Wächter blockiert: {{reason}}",
-    "see": "Ansehen"
+    "blocked": "{{at}}, vom Wächter blockiert: {{reason}}",
+    "onlyAgents": "Nur {{names}}",
+    "deleteTitle": "„{{name}}“ löschen?",
+    "deleteText": "Agenten können es dann nicht mehr benutzen."
   },
   "form": {
     "newTitle": "Neuer Eintrag: {{kind}}",
@@ -113,10 +118,14 @@
       "edit": "Lesen und bearbeiten"
     },
     "delete": "Löschen",
-    "confirmDelete": "Den Tresor „{{name}}“ und alle seine Einträge löschen?",
     "newName": "Neuer geteilter Tresor",
-    "newPlaceholder": "Arbeit",
-    "create": "Erstellen"
+    "create": "Erstellen",
+    "name": "Name des Tresors",
+    "who": "Wer ihn öffnen darf, neben den Eigentümern des Bereichs.",
+    "items_one": "{{count}} Eintrag",
+    "items_other": "{{count}} Einträge",
+    "deleteTitle": "Tresor „{{name}}“ löschen?",
+    "deleteText": "Alles darin wird mitgelöscht."
   },
   "picker": {
     "choose": "Tresorschlüssel wählen",
@@ -125,5 +134,28 @@
     "none": "Kein Schlüssel",
     "type": "Referenz eingeben",
     "list": "Aus dem Tresor wählen"
+  },
+  "title": "Passwörter",
+  "text": "Benutzt, nie gelesen",
+  "import": {
+    "title": "Importieren",
+    "how": "Exportiere deine Passwörter als CSV aus deinem Manager und wähle die Datei. Sie wird im Browser gelesen und verschlüsselt abgelegt.",
+    "formats": "1Password, Bitwarden, Chrome",
+    "file": "Exportierte Datei",
+    "choose": "Wählen",
+    "nothing": "Kein Passwort in dieser Datei gefunden.",
+    "after": "Kein Agent hat Zugriff, bis du es erlaubst. Lösche danach die exportierte Datei.",
+    "found_one": "{{count}} Passwort zum Importieren.",
+    "found_other": "{{count}} Passwörter zum Importieren.",
+    "already_one": "{{count}} schon vorhanden oder unlesbar.",
+    "already_other": "{{count}} schon vorhanden oder unlesbar.",
+    "go_one": "{{count}} Passwort importieren",
+    "go_other": "{{count}} Passwörter importieren"
+  },
+  "uses": {
+    "title": "Wer sie benutzt hat",
+    "none": "Kein Agent hat diesen Monat eines benutzt.",
+    "count_one": "{{count}} Nutzung diesen Monat",
+    "count_other": "{{count}} Nutzungen diesen Monat"
   }
 }

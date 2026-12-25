@@ -90,6 +90,14 @@ async function status(
   row: { id: string; preset: string },
   locale: Locale,
 ) {
+  if (row.preset === "opencode-free") {
+    return {
+      state: "connected",
+      email: null,
+      plan: null,
+      quotas: null,
+    } as const;
+  }
   if (row.preset === "claude") {
     return {
       state: "connected",

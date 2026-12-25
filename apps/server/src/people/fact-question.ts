@@ -22,6 +22,8 @@ export const factPayloadSchema = z.object({
   sourceDocPath: z.string().max(500).nullable(),
   confidence: z.number().int().min(0).max(100),
   addedByMemberId: z.string().nullable(),
+  /** Who brought the document: asked, and heard, even without the card (D-306). */
+  broughtBy: z.array(z.string()).optional(),
 });
 type FactPayload = z.infer<typeof factPayloadSchema>;
 
@@ -65,6 +67,7 @@ export function askFact(
     sourceDocPath: input.sourceDocPath ?? null,
     confidence: input.confidence,
     addedByMemberId: actor.memberId,
+    broughtBy: [...alsoAsk],
   };
   const question = translate(locale, "api:people.factQuestion", {
     name: cardRow.name,

@@ -18,7 +18,8 @@
     "wake": "唤醒",
     "sleep": "休眠",
     "see": "查看屏幕",
-    "configure": "配置"
+    "configure": "配置",
+    "write": "发消息"
   },
   "access": {
     "title": "权限",
@@ -48,7 +49,10 @@
     "waking": "正在唤醒 {{name}}",
     "waiting": "{{name}} 正在等待空位",
     "waitingHint_other": "{{names}} 已在此工作。",
-    "none": "该智能体没有电脑。"
+    "none": "该智能体没有电脑。",
+    "screenOf": "{{name}} 的屏幕",
+    "touch": "点一下屏幕即可接手。",
+    "say": "告诉它要做什么…"
   },
   "screen": {
     "connecting": "正在连接屏幕…",
@@ -57,12 +61,16 @@
     "keyboardLabel": "在电脑键盘上输入"
   },
   "computers": {
-    "title": "电脑",
     "add": "添加",
     "empty": "暂无电脑。",
     "number": "电脑 {{number}}",
-    "nobody": "没有智能体可以使用它。",
-    "addHint": "为智能体提供桌面和浏览器"
+    "addHint": "为智能体提供桌面和浏览器",
+    "wakesFor": "{{name}} 需要时会唤醒",
+    "ask": "让{{name}}来做",
+    "who": "谁来使用？",
+    "whoHint": "选择一个智能体，然后告诉它你想做什么：它会自己打开电脑并使用。",
+    "noOne": "电脑供此工作区的智能体使用，目前还没有智能体。",
+    "newAgent": "创建智能体"
   },
   "dialog": {
     "new": "新电脑",
@@ -101,9 +109,7 @@
   },
   "agent": {
     "legend": "{{name}} 可使用的电脑",
-    "hint": "勾选的电脑会向智能体开放其终端、浏览器和屏幕。若未勾选任何电脑，则智能体无法使用这些功能。",
     "none": "{{name}} 没有电脑：没有终端、没有浏览器、没有屏幕。",
-    "some": "{{name}} 可使用：{{list}}。",
     "first": "创建一台电脑并分配给它",
     "own": "它的电脑"
   }

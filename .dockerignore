@@ -6,6 +6,7 @@ data
 .worktrees
 .claude
 docs
+apps/mobile
 coverage
 dist
 **/dist
