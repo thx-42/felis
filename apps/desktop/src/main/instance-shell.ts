@@ -2,7 +2,7 @@ import { t } from "../i18n.ts";
 import { channels } from "../launcher-api.ts";
 import type { AppWindow } from "./app-window.ts";
 import { instanceLabel } from "./instance-label.ts";
-import { useInstance } from "./instance-session.ts";
+import { onTokenRenewed, useInstance } from "./instance-session.ts";
 import type { InstanceStore } from "./instances.ts";
 import { logger } from "./log.ts";
 import { type StripStatus, stripChannel } from "./strip-status.ts";
@@ -31,6 +31,7 @@ export class InstanceShell {
     this.#isLocal = isLocal;
     this.#view = view;
     this.#store = store;
+    onTokenRenewed((token) => this.#renew(token));
     view.strip.webContents.on("did-finish-load", () =>
       this.#status(this.#online),
     );
@@ -144,7 +145,39 @@ export class InstanceShell {
   async #checkSession(url: string): Promise<void> {
     const origin = this.#origin;
     if (origin === undefined || !url.startsWith(`${origin}/login`)) return;
-    await this.#forget(origin);
+    // A request sent just before the token was replaced is refused, though
+    // the app is still signed in.
+    if (await this.#stillSignedIn(origin)) {
+      void this.#view.instance.webContents
+        .loadURL(origin)
+        .catch((error: unknown) => {
+          logger.warn({ err: error, origin }, "loading the instance failed");
+        });
+      return;
+    }
+    if (this.#origin === origin) await this.#forget(origin);
+  }
+
+  async #stillSignedIn(origin: string): Promise<boolean> {
+    try {
+      const answer = await fetch(`${origin}/api/me`, {
+        headers: { authorization: `Bearer ${this.#token}` },
+        signal: AbortSignal.timeout(5_000),
+      });
+      return answer.ok;
+    } catch (error) {
+      logger.warn({ err: error, origin }, "could not check the session");
+      return false;
+    }
+  }
+
+  #renew(token: string): void {
+    const origin = this.#origin;
+    if (origin === undefined) return;
+    this.#token = token;
+    this.#store.signIn(origin, token).catch((error: unknown) => {
+      logger.error({ err: error }, "could not keep the new session");
+    });
   }
 
   async #forget(origin: string, signedOut = true): Promise<void> {

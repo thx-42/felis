@@ -50,20 +50,17 @@ export function useUndoable(send: (id: string, yes: boolean) => Promise<void>) {
   return { waiting, choose, undo, error };
 }
 
-/** True / false as two small marks on a line, or two keys at the foot of a card; then the undo. */
+/** True / false as two small marks on a line; then the undo. */
 export function YesNo({
   name,
   waiting,
   disabled = false,
-  keys = false,
   onChoose,
   onUndo,
 }: {
   name: string;
   waiting: boolean | undefined;
   disabled?: boolean;
-  /** Two wide keys: the question fills its own card. */
-  keys?: boolean;
   onChoose: (yes: boolean) => void;
   onUndo: () => void;
 }) {
@@ -79,27 +76,19 @@ export function YesNo({
         </button>
       </span>
     );
-  const answers = keys ? [false, true] : [true, false];
   return (
-    <span className={keys ? "m-two" : "flex flex-none gap-1.5"}>
-      {answers.map((yes) => (
+    <span className="flex flex-none gap-1.5">
+      {[true, false].map((yes) => (
         <button
           key={String(yes)}
           type="button"
           disabled={disabled}
           aria-label={t(yes ? "check.markTrue" : "check.markFalse", { name })}
           title={t(yes ? "check.true" : "check.false")}
-          className={cn(
-            keys ? "m-bt" : "m-ig m-yn",
-            yes && (keys ? "m-go" : "m-g"),
-          )}
+          className={cn("m-ig m-yn", yes && "m-g")}
           onClick={() => onChoose(yes)}
         >
-          {keys ? (
-            t(yes ? "questions.yes" : "questions.no")
-          ) : (
-            <Icon name={yes ? "ok" : "x"} />
-          )}
+          <Icon name={yes ? "ok" : "x"} />
         </button>
       ))}
     </span>

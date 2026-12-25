@@ -54,6 +54,14 @@ async function fullName(): Promise<string> {
   return stdout.trim() || userInfo().username;
 }
 
+class RefusedError extends Error {
+  readonly status: number;
+  constructor(path: string, status: number) {
+    super(`${path} answered ${status}`);
+    this.status = status;
+  }
+}
+
 async function post(
   origin: string,
   path: string,
@@ -71,7 +79,7 @@ async function post(
     signal: AbortSignal.timeout(15_000),
   });
   if (!response.ok) {
-    throw new Error(`${path} answered ${response.status}`);
+    throw new RefusedError(path, response.status);
   }
   return response;
 }
@@ -134,11 +142,27 @@ export async function rememberPassword(
   await writeFile(files.account, JSON.stringify(saved), { mode: 0o600 });
 }
 
+/** The app cannot sign in alone: the person does it, in their browser. */
+export class PersonNeededError extends Error {}
+
+const signInSchema = z.looseObject({
+  twoFactorRedirect: z.boolean().optional(),
+});
+
 async function signIn(origin: string, handle: string, password: string) {
   const response = await post(origin, "/api/sign-in/password", {
     handle,
     password,
+  }).catch((error: unknown) => {
+    // The password was changed from another device.
+    if (error instanceof RefusedError && error.status === 401) {
+      throw new PersonNeededError("the kept password is refused");
+    }
+    throw error;
   });
+  if (signInSchema.parse(await response.json()).twoFactorRedirect) {
+    throw new PersonNeededError("a second factor is asked for");
+  }
   return response.headers
     .getSetCookie()
     .map((line) => line.split(";")[0])

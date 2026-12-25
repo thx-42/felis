@@ -56,7 +56,7 @@ async function takesAPersonalAgentAlong(world: World): Promise<void> {
   await picks(page, "Modèle", /demo/i);
   await shot(page, "t9-personal-choice");
   fake.queue({ chunks: [hello] });
-  await button(page, "Faire sa connaissance").click();
+  await button(page, "Créer et lui parler").click();
   await sees(page, hello);
 
   await page.goto(`${origin}/w/${home}`);
@@ -89,18 +89,25 @@ async function givesUpACreation(world: World): Promise<void> {
   await openWorkspace(page);
   await page.waitForURL(/\/w\//);
   await button(page, "Nouvel agent").click();
-  const popup = page.getByRole("dialog", { name: "Un nouvel agent" });
+  const popup = page.getByRole("dialog", { name: "Créer un agent" });
   await picks(popup, "Fournisseur");
   await picks(popup, "Modèle", /demo/i);
   await shot(page, "t9-new-agent");
   fake.queue({ chunks: ["Miaou, qui suis-je ?"] });
-  await popup.getByRole("button", { name: "Faire sa connaissance" }).click();
+  await popup.getByRole("button", { name: "Créer et lui parler" }).click();
   await popup.getByText("Miaou, qui suis-je ?").waitFor();
   await shot(page, "t9-new-agent-birth");
   await popup.getByRole("button", { name: "Annuler la création" }).click();
   await popup.getByRole("button", { name: "Effacer l’agent" }).click();
   await gone(popup);
   await gone(page.getByText("Miaou, qui suis-je ?"));
+  // ⌘K finds it too, by what one wants to do.
+  await page.keyboard.press("ControlOrMeta+k");
+  await page.keyboard.type("créer un agent");
+  await shot(page, "t9-search-new-agent");
+  await page.getByRole("option", { name: "Nouvel agent", exact: true }).click();
+  await popup.getByRole("button", { name: "Annuler" }).click();
+  await gone(popup);
 }
 
 /** One's own space, reached from the private messages, in no workspace. */

@@ -54,7 +54,7 @@ export function humanUploader(
 }
 
 /** Below this the model only guesses: the next file will say it better. */
-const worthSaying = 50;
+export const worthSaying = 50;
 
 /** An open question about what a card is, asked before nobody had to be (D-419). */
 function withdrawAbout(actor: CardActor, cardId: string, key: string): void {

@@ -4,8 +4,13 @@ import { beforeEach, expect, test, vi } from "vitest";
 vi.mock("electron", () => ({ shell: { openExternal: vi.fn() } }));
 
 const { shell } = await import("electron");
-const { guardNavigation, isInstanceUrl, prepareSession, useInstance } =
-  await import("./instance-session.ts");
+const {
+  guardNavigation,
+  isInstanceUrl,
+  onTokenRenewed,
+  prepareSession,
+  useInstance,
+} = await import("./instance-session.ts");
 
 const openExternal = vi.mocked(shell.openExternal);
 const instance = "http://localhost:59762";
@@ -33,10 +38,24 @@ type CheckHandler = (
   details: CheckDetails,
 ) => boolean;
 
+type HeadersListener = (
+  details: { url: string; responseHeaders?: Record<string, string[]> },
+  callback: (answer: object) => void,
+) => void;
+
 function handlers() {
-  const found: { request?: RequestHandler; check?: CheckHandler } = {};
+  const found: {
+    request?: RequestHandler;
+    check?: CheckHandler;
+    received?: HeadersListener;
+  } = {};
   const session = {
-    webRequest: { onBeforeSendHeaders: () => undefined },
+    webRequest: {
+      onBeforeSendHeaders: () => undefined,
+      onHeadersReceived: (listener: HeadersListener) => {
+        found.received = listener;
+      },
+    },
     setPermissionRequestHandler: (handler: RequestHandler) => {
       found.request = handler;
     },
@@ -45,10 +64,14 @@ function handlers() {
     },
   };
   prepareSession(session as unknown as Session);
-  if (found.request === undefined || found.check === undefined) {
+  if (!found.request || !found.check || !found.received) {
     throw new Error("permission handlers were not registered");
   }
-  return { request: found.request, check: found.check };
+  return {
+    request: found.request,
+    check: found.check,
+    received: found.received,
+  };
 }
 
 function granted(
@@ -165,4 +188,23 @@ test("redirects and navigations outside the instance open in the browser", () =>
   );
   expect(fire("will-redirect", `${instance}/chat`)).not.toHaveBeenCalled();
   expect(openExternal).toHaveBeenCalledWith("https://evil.example/");
+});
+
+test("a replaced session is followed, from the instance's own sign-in only", () => {
+  const { received } = handlers();
+  const seen: string[] = [];
+  onTokenRenewed((token) => seen.push(token));
+  const answer = (url: string, token: string) =>
+    received(
+      { url, responseHeaders: { "Set-Auth-Token": [token] } },
+      () => undefined,
+    );
+  answer("https://evil.example/api/auth/x", "stolen.sig");
+  answer(`${instance}/artifacts/a`, "page.sig");
+  answer(`${instance}/api/auth/get-session`, "t.sig");
+  expect(seen).toEqual([]);
+
+  answer(`${instance}/api/auth/two-factor/verify-totp`, "next.sig%3D");
+  answer(`${instance}/api/auth/get-session`, "next.sig%3D");
+  expect(seen).toEqual(["next"]);
 });

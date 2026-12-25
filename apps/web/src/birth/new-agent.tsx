@@ -4,6 +4,7 @@ import { createContext, type ReactNode, useContext, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { cn } from "../lib/cn.ts";
 import { AgentSetup } from "../onboarding/agent-setup.tsx";
+import { useSpace } from "../space/queries.ts";
 import { DitherCorner } from "../ui/dither-corner.tsx";
 import { BirthRoom } from "./birth-room.tsx";
 
@@ -30,6 +31,7 @@ function NewAgentDialog({
 }) {
   const { t } = useTranslation("onboarding");
   const navigate = useNavigate();
+  const own = useSpace();
   const { workspaceId, threadId } = making;
   const close = () => onChange(undefined);
   function born(id: string) {
@@ -64,6 +66,7 @@ function NewAgentDialog({
                 </Dialog.Title>
                 <AgentSetup
                   workspaceId={workspaceId}
+                  personalOnly={own?.id === workspaceId}
                   onBorn={(id) => onChange({ workspaceId, threadId: id })}
                   onCancel={close}
                 />

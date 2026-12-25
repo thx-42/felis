@@ -778,7 +778,6 @@
       "sure": "确定",
       "toConfirm": "待确认",
       "close": "关闭",
-      "openCard": "打开卡片",
       "families": {
         "person": "人物",
         "company": "公司",
@@ -792,9 +791,6 @@
         "email": "{{name}}有两个不同的邮箱",
         "address": "{{name}}有两个不同的地址"
       },
-      "similarity": "加权档案相似度 · {{score}}%。常见值的权重较低。",
-      "modelEstimate": "AI 估计 · {{score}}%。该线索不足以证明关系。",
-      "currentThreshold": "当前阈值 · {{threshold}}%",
       "previous": "上一组",
       "next": "下一组",
       "noticed": "从你的文件中发现",
@@ -808,8 +804,13 @@
       "linkCount_many": "{{count}} 个关联",
       "linkCount_other": "{{count}} 个关联",
       "open": "打开",
-      "rebuildTitle": "如何建立关联",
-      "score": "{{score}}%"
+      "same": "“{{party}}”和“{{name}}”是同一个吗？",
+      "askSame": "是同一个吗？",
+      "askTie": "这个关联对吗？",
+      "saidYes": "已确认关联",
+      "saidNo": "已排除关联",
+      "together_many": "{{count}} 个共同文件",
+      "together_other": "{{count}} 个共同文件"
     },
     "dossiers": {
       "filterPlaceholder": "搜索开票方、编号、摘录…",

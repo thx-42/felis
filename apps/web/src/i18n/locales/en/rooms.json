@@ -779,7 +779,6 @@
       "sure": "Sure",
       "toConfirm": "To confirm",
       "close": "Close",
-      "openCard": "Open the card",
       "families": {
         "person": "People",
         "company": "Companies",
@@ -793,9 +792,6 @@
         "email": "Two different e-mails for {{name}}",
         "address": "Two different addresses for {{name}}"
       },
-      "similarity": "Weighted profile similarity · {{score}}%. Common fields carry less weight.",
-      "modelEstimate": "AI estimate · {{score}}%. This clue does not establish the relationship.",
-      "currentThreshold": "Current threshold · {{threshold}}%",
       "previous": "Previous items",
       "next": "Next items",
       "noticed": "Noticed in your files",
@@ -809,8 +805,14 @@
       "linkCount_many": "{{count}} links",
       "linkCount_other": "{{count}} links",
       "open": "Open",
-      "rebuildTitle": "How links are made",
-      "score": "{{score}}%"
+      "same": "“{{party}}” and “{{name}}”: the same?",
+      "askSame": "Are these the same?",
+      "askTie": "Is this link right?",
+      "saidYes": "Link confirmed",
+      "saidNo": "Link dismissed",
+      "together_one": "{{count}} file in common",
+      "together_many": "{{count}} files in common",
+      "together_other": "{{count}} files in common"
     },
     "dossiers": {
       "filterPlaceholder": "Search an issuer, a reference, an excerpt…",

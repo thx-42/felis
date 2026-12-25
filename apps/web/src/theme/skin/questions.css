@@ -1,0 +1,164 @@
+/* What the library asks: one question at a time, drawn rather than told. */
+@layer components {
+  .m-qhead {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    height: 32px;
+  }
+  .m-qsteps {
+    display: flex;
+    align-items: center;
+    gap: 2px;
+    margin-right: -8px;
+    color: var(--ink-2);
+    font-size: 13px;
+  }
+  .m-qsteps button:disabled {
+    opacity: 0.35;
+  }
+  .m-qdeck article {
+    animation: m-qcome 0.28s cubic-bezier(0.2, 0.8, 0.2, 1);
+  }
+  @keyframes m-qcome {
+    from {
+      opacity: 0;
+      transform: translateX(18px);
+    }
+  }
+  .m-qpair {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(64px, auto) minmax(0, 1fr);
+    align-items: start;
+    margin: 18px 0 14px;
+  }
+  .m-qend {
+    display: grid;
+    justify-items: center;
+    gap: 8px;
+    text-align: center;
+    font-size: 14px;
+    line-height: 1.25;
+  }
+  .m-qend b {
+    font-weight: 600;
+    display: -webkit-box;
+    -webkit-box-orient: vertical;
+    -webkit-line-clamp: 3;
+    overflow: hidden;
+    overflow-wrap: anywhere;
+  }
+  .m-qface {
+    width: 56px;
+    height: 56px;
+    display: grid;
+    place-items: center;
+    border-radius: 16px;
+    position: relative;
+    z-index: 1;
+    background: color-mix(in oklab, oklch(0.7 0.14 var(--h)) 14%, var(--card));
+    color: oklch(0.6 0.15 var(--h));
+  }
+  .m-qface.m-p {
+    border-radius: 50%;
+  }
+  .m-qface svg.m-i {
+    width: 26px;
+    height: 26px;
+  }
+  /* The tie in doubt: dashed, as on the map. */
+  .m-qtie {
+    display: grid;
+    place-items: center;
+    height: 56px;
+    margin: 0 -24px;
+    background:
+      linear-gradient(90deg, var(--warn) 50%, transparent 0) center / 10px 1.5px
+      repeat-x;
+  }
+  .m-qtie > span {
+    max-width: 118px;
+    padding: 4px 10px;
+    border-radius: 99px;
+    background: color-mix(in oklab, var(--warn) 14%, var(--card));
+    color: var(--warn);
+    font-size: 13px;
+    font-weight: 600;
+    line-height: 1.2;
+    text-align: center;
+    overflow-wrap: anywhere;
+  }
+  .m-qtie.m-same > span {
+    font-size: 18px;
+    padding: 2px 12px;
+  }
+  .m-qdeck .m-qask {
+    color: var(--ink);
+    font-size: 16px;
+    font-weight: 600;
+    text-align: center;
+    text-wrap: balance;
+  }
+  .m-qdeck blockquote {
+    margin: 8px 0 0;
+    color: var(--ink-2);
+    font-size: 14px;
+    line-height: 1.45;
+    text-align: center;
+    text-wrap: pretty;
+    display: -webkit-box;
+    -webkit-box-orient: vertical;
+    -webkit-line-clamp: 6;
+    overflow: hidden;
+  }
+  .m-qfile {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    width: fit-content;
+    max-width: 100%;
+    margin: 12px auto 0;
+    padding: 5px 10px;
+    border-radius: 8px;
+    background: var(--hover);
+    color: var(--ink-2);
+    font-size: 13px;
+    text-decoration: none;
+  }
+  .m-qfile:hover {
+    color: var(--ink);
+  }
+  .m-qfile svg.m-i {
+    width: 14px;
+    height: 14px;
+    flex: none;
+  }
+  .m-pan .m-qlast {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    margin-top: 12px;
+    font-size: 13px;
+  }
+  .m-qlast svg.m-i {
+    width: 14px;
+    height: 14px;
+  }
+  .m-qlast button {
+    margin-left: auto;
+    color: var(--accent);
+    font-weight: 600;
+  }
+  .m-qmore {
+    width: 100%;
+    min-height: 36px;
+    color: var(--accent);
+    font-size: 14px;
+    font-weight: 500;
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .m-qdeck article {
+      animation: none;
+    }
+  }
+}

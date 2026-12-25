@@ -32,6 +32,43 @@ export function openOutside(url: string): void {
   if (/^https?:\/\//i.test(url)) void shell.openExternal(url);
 }
 
+/** Told when the instance replaces the session's token. */
+let renewed: (token: string) => void = () => {};
+
+export function onTokenRenewed(listener: (token: string) => void): void {
+  renewed = listener;
+}
+
+/** The token itself, without the signature a cookie adds to it. */
+function bareToken(value: string): string {
+  const [token = ""] = value.split(".");
+  try {
+    return decodeURIComponent(token);
+  } catch {
+    return token;
+  }
+}
+
+/**
+ * A second factor turned on or a new password ends the session and opens
+ * another: its token comes in a header. Without it the app would go on with
+ * the ended one and be signed out (D-422).
+ */
+function followToken(
+  url: string,
+  headers: Record<string, string[]> | undefined,
+): void {
+  if (current === undefined || !isInstanceUrl(url)) return;
+  if (!new URL(url).pathname.startsWith("/api/auth/")) return;
+  const name = Object.keys(headers ?? {}).find(
+    (key) => key.toLowerCase() === "set-auth-token",
+  );
+  const token = bareToken((name && headers?.[name]?.[0]) || "");
+  if (token === "" || token === bareToken(current.token)) return;
+  current = { ...current, token };
+  renewed(token);
+}
+
 /**
  * The instance's session in the app: every request to the instance carries
  * the token, requests elsewhere never do, and only the instance may ask for
@@ -45,6 +82,10 @@ export function prepareSession(session: Session): void {
       headers.Authorization = `Bearer ${current.token}`;
     }
     callback({ requestHeaders: headers });
+  });
+  session.webRequest.onHeadersReceived((details, callback) => {
+    followToken(details.url, details.responseHeaders);
+    callback({});
   });
   const allowed = new Set([
     "notifications",

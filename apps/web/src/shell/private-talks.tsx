@@ -1,8 +1,8 @@
 import { useTranslation } from "react-i18next";
 import { GroupHead, useFolded } from "../app-views/room-category.tsx";
-import { useNewAgent } from "../birth/new-agent.tsx";
 import { AgentRow } from "../dms/agent-row.tsx";
 import type { DmEntry } from "../dms/dm-list.ts";
+import { NewAgentRow } from "./new-agent-row.tsx";
 
 /** In one's own space: the agents one talks with alone, from every space. */
 export function PrivateTalks({
@@ -14,19 +14,12 @@ export function PrivateTalks({
   entries: readonly DmEntry[];
   threadId?: string | undefined;
 }) {
-  const { t } = useTranslation(["shell", "rooms"]);
+  const { t } = useTranslation("shell");
   const [folded, fold] = useFolded("private");
-  const newAgent = useNewAgent();
   return (
     <>
       <div className="m-cat">
-        <GroupHead
-          name={t("shell:mine.privately")}
-          folded={folded}
-          addLabel={t("rooms:createMenu.agent")}
-          onFold={fold}
-          onAdd={() => newAgent(workspaceId)}
-        />
+        <GroupHead name={t("mine.privately")} folded={folded} onFold={fold} />
       </div>
       {folded ? null : (
         <div className="m-talks">
@@ -35,6 +28,7 @@ export function PrivateTalks({
           ))}
         </div>
       )}
+      <NewAgentRow workspaceId={workspaceId} />
     </>
   );
 }

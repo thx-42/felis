@@ -34,6 +34,7 @@ import { computerProcess } from "./mcp/computer-process.ts";
 import { ensureBrowsers } from "./mcp/grants.ts";
 import { startRegistrySync } from "./mcp/registry.ts";
 import { moveReportsToSeats } from "./org/seat-places.ts";
+import { settleAboutQuestions } from "./people/settle-about.ts";
 import { startProactive } from "./proactive/start.ts";
 import { createWorkflowService } from "./proactive/workflows.ts";
 import { createGitAccess, type GitAccess } from "./projects/git-access.ts";
@@ -77,6 +78,7 @@ try {
     registry,
   });
   importAgentSecrets(db, vault);
+  settleAboutQuestions(db);
   await ensureBrowsers(db, vault);
   const setup = createSetup(db);
   const auth = createAuth({ db, origin, secret });
