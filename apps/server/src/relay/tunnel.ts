@@ -13,22 +13,27 @@ const proxyHeaders = new Set(["x-forwarded-for", "cf-connecting-ip"]);
 
 /**
  * The phone shows the pages on an address of its own, http://localhost:<port>.
- * Here they are this instance's: every origin check then means the same.
+ * Here they are this instance's: every origin check then means the same. A
+ * site that made its own name lead to that port stays a stranger.
  */
 function asOwnRequest(request: IncomingMessage, own: URL): void {
-  const page = `http://${request.headers.host}`;
+  const host = request.headers.host ?? "";
+  const isPhone = /^localhost(:\d+)?$/.test(host);
+  const page = `http://${host}`;
   const raw: string[] = [];
   for (let at = 0; at + 1 < request.rawHeaders.length; at += 2) {
     const name = request.rawHeaders[at] ?? "";
     const value = request.rawHeaders[at + 1] ?? "";
     const lower = name.toLowerCase();
     if (proxyHeaders.has(lower)) continue;
-    if (lower === "host") raw.push(name, own.host);
-    else if (lower === "origin" && value === page) raw.push(name, own.origin);
+    if (isPhone && lower === "host") raw.push(name, own.host);
+    else if (isPhone && lower === "origin" && value === page)
+      raw.push(name, own.origin);
     else raw.push(name, value);
   }
   request.rawHeaders = raw;
   for (const name of proxyHeaders) delete request.headers[name];
+  if (!isPhone) return;
   request.headers.host = own.host;
   if (request.headers.origin === page) request.headers.origin = own.origin;
 }

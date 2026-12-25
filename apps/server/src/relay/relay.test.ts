@@ -159,6 +159,15 @@ test("a phone with the access key reaches the web server as if at home", async (
   expect(headers.join()).not.toMatch(/4321|203\.0\.113/);
 });
 
+test("a site whose name leads to the phone's own port stays a stranger", async () => {
+  relay.start(web);
+  const socket = await phone((await connected()).key);
+  const headers = { host: "evil.test:4321", origin: "http://evil.test:4321" };
+  const seen = (await get(socket, "/", headers)).toString();
+  expect(seen).toContain("http://evil.test:4321");
+  expect(seen).not.toContain(origin);
+});
+
 test("a large page arrives whole, and its bytes stay hidden from the relay", async () => {
   relay.start(web);
   const { key } = await connected();
