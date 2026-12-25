@@ -45,6 +45,7 @@ export async function sentDocumentText(
       bytes,
       mediaType: row.mediaType,
       name: row.name,
+      enoughChars: textMax,
     });
     text = extracted?.text.trim() ? extracted.text.slice(0, textMax) : "";
   } catch (error) {
