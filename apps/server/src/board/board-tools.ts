@@ -14,33 +14,28 @@ import { type TextKey, type TextParams, translate } from "../i18n/i18n.ts";
 import { workspaceLocale } from "../i18n/workspace-locale.ts";
 import { type AgentAction, authorize } from "../permissions/authorize.ts";
 import { planningIn } from "../runs/plan.ts";
-import {
-  boardNameOf,
-  boardOfRef,
-  boardsOf,
-  columnOfRef,
-} from "./board-boards.ts";
+import { boardNameOf, boardOfRef, columnOfRef } from "./board-boards.ts";
 import {
   addComment,
   createCard,
   deleteCard,
   updateCard,
 } from "./board-cards.ts";
-import { readBoard, readCard } from "./board-read.ts";
+import { type Place, placeOfCall } from "./board-place.ts";
+import { detailOf } from "./board-tool-card.ts";
 import {
   commentCardInput,
   createCardInput,
   deleteCardInput,
-  listBoardInput,
   readCardInput,
   updateCardInput,
 } from "./board-tool-input.ts";
+import { listBoardText } from "./board-tool-list.ts";
 import {
   activityOf,
   addedOf,
   assigneeLabel,
   assigneesOf,
-  boardMenuText,
   refuseAssignment,
 } from "./board-tool-people.ts";
 
@@ -61,6 +56,8 @@ type Where = {
 };
 type Answer = { text: string; failed: boolean };
 type Written = Answer & { added?: CardAssignee[]; cardId?: string };
+/** What was done, and in which workspace. */
+type Done = Written & { place?: Place };
 type Ready = Where & { locale: Locale };
 const ok = (text: string): Answer => ({ text, failed: false });
 const fail = (
@@ -76,50 +73,6 @@ const actions: Record<string, AgentAction> = {
   comment_card: "board.write",
   delete_card: "board.write",
 };
-
-function detailOf(where: Ready, id: string): CardDetail {
-  try {
-    return readCard(where.db, where.workspaceId, id);
-  } catch (error) {
-    if (error instanceof AppError && error.code === "NOT_FOUND") {
-      throw new AppError("NOT_FOUND", "runs:model.board.noCard", {
-        params: { id },
-      });
-    }
-    throw error;
-  }
-}
-
-function listBoard(where: Ready, raw: unknown): Answer {
-  const { archived, board } = listBoardInput(where.locale).parse(raw);
-  const only = archived ?? false;
-  const boards = boardsOf(where.db, where.workspaceId);
-  if (board === undefined && boards.length > 1) {
-    return ok(boardMenuText(where, only));
-  }
-  const target =
-    board === undefined
-      ? boards[0]
-      : boardOfRef(where.db, where.workspaceId, board);
-  if (!target) throw new AppError("NOT_FOUND", "api:errors.notFound");
-  const read = readBoard(where.db, where.workspaceId, target.id, only);
-  const columns = read.columns.map((column) => ({
-    name: column.name,
-    description: column.description,
-    cards: read.cards
-      .filter((card) => card.columnId === column.id)
-      .map((card) => ({
-        id: card.id,
-        title: card.title,
-        assignees: card.assignees.map((assignee) =>
-          assigneeLabel(where.db, assignee),
-        ),
-        checklist: `${card.checklist.done}/${card.checklist.total}`,
-        comments: card.comments,
-      })),
-  }));
-  return ok(JSON.stringify({ board: read.name, columns }));
-}
 
 function readOne(where: Ready, raw: unknown): Answer {
   const { id } = readCardInput(where.locale).parse(raw);
@@ -137,6 +90,7 @@ function readOne(where: Ready, raw: unknown): Answer {
       board: boardNameOf(where.db, where.workspaceId, card.boardId),
       column,
       description: card.description,
+      dueDate: card.dueDate ?? null,
       assignees: card.assignees.map((assignee) =>
         assigneeLabel(where.db, assignee),
       ),
@@ -167,6 +121,7 @@ function createOne(where: Ready, raw: unknown): Written {
     ...(input.description !== undefined && {
       description: input.description,
     }),
+    ...(input.dueDate !== undefined && { dueDate: input.dueDate }),
     assignees,
   });
   return {
@@ -220,6 +175,7 @@ function updateOne(where: Ready, raw: unknown): Written {
       ...(input.description !== undefined && {
         description: input.description,
       }),
+      ...(input.dueDate !== undefined && { dueDate: input.dueDate }),
       ...(assignees !== undefined && { assignees }),
       ...(move !== undefined && { move }),
       ...(input.archived !== undefined && { archived: input.archived }),
@@ -259,7 +215,10 @@ function deleteOne(where: Ready, raw: unknown): Written {
 }
 
 const handlers: Record<string, (where: Ready, raw: unknown) => Written> = {
-  list_board: listBoard,
+  list_board: (where, raw) => ({
+    text: listBoardText(where, raw),
+    failed: false,
+  }),
   read_card: readOne,
   create_card: createOne,
   update_card: updateOne,
@@ -268,24 +227,21 @@ const handlers: Record<string, (where: Ready, raw: unknown) => Written> = {
 };
 
 /** The board's six tools: each call shows in the conversation (D-132). */
-export function boardTool(
-  where: Where,
-  name: string,
-  input: unknown,
-): Answer & { added?: CardAssignee[]; cardId?: string } {
+export function boardTool(where: Where, name: string, input: unknown): Done {
   const locale = workspaceLocale(where.db, where.workspaceId);
   const action = actions[name];
   const handler = handlers[name];
   if (!action || !handler) return fail(locale, "runs:model.refusedByRule");
+  const place = placeOfCall(where, input);
   const verdict = authorize({
-    actorMemberId: where.agentMemberId,
-    targetMemberId: where.agentMemberId,
+    actorMemberId: place.agentMemberId,
+    targetMemberId: place.agentMemberId,
     action,
     planning: planningIn(where.db, where.threadId),
   });
   if (verdict !== "allow") return fail(locale, "runs:model.refusedByRule");
   try {
-    return handler({ ...where, locale }, input);
+    return { ...handler({ ...where, ...place, locale }, input), place };
   } catch (error) {
     if (error instanceof z.ZodError) {
       return fail(locale, "runs:model.board.invalid", {

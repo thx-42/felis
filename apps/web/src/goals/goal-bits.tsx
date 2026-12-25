@@ -6,53 +6,42 @@ import type {
 } from "@felis/shared";
 import { useTranslation } from "react-i18next";
 import { MemberAvatar } from "../avatar/member-avatar.tsx";
+import { Pill } from "../kit/bits.tsx";
+import { hueFor } from "../kit/hash-hue.ts";
+import { skin } from "../kit/hue.ts";
+import { Icon } from "../kit/icon.tsx";
 import { cn } from "../lib/cn.ts";
-import { PixLoader } from "../ui/pix-loader.tsx";
 import { goalState } from "./goal-state.ts";
 
 export function FlagIcon({ size = 14 }: { size?: number }) {
   return (
-    <svg
-      width={size}
-      height={size}
-      viewBox="0 0 24 24"
-      fill="none"
-      stroke="currentColor"
-      strokeWidth={1.7}
-      strokeLinecap="round"
-      strokeLinejoin="round"
-      aria-hidden="true"
-      className="flex-none"
-    >
-      <path d="M6 21V4M6 5h11l-2.5 4L17 13H6" />
-    </svg>
+    <span className="inline-grid flex-none" style={{ width: size }}>
+      <Icon name="flag" className="size-full!" />
+    </span>
   );
 }
+
+/** The colour a goal or an agent's share takes: its cat's. */
+export const memberHue = (member: SidebarMember | undefined) =>
+  member?.appearance?.hue ?? hueFor(member?.id ?? "");
 
 /** What says the goal is reached, each ticked once it was checked. */
 export function Criteria({ list }: { list: readonly GoalCriterion[] }) {
   const { t } = useTranslation("goals");
   return (
-    <ul className="m-0 mt-1.5 flex list-none flex-col gap-1.5 p-0 text-sm">
+    <ul className="m-gcr list-none p-0">
       {list.map((one) => (
-        <li key={one.id} className="flex items-start gap-2.5">
-          <span
-            className={cn(
-              "mt-[3px] grid size-4 flex-none place-items-center rounded-[5px] border text-[11px] leading-none",
-              one.met ? "border-ok text-ok" : "border-line-2",
-            )}
-          >
-            {one.met ? (
-              <span role="img" aria-label={t("met")}>
-                ✓
-              </span>
-            ) : null}
-          </span>
-          <span className="min-w-0 [overflow-wrap:anywhere]">
+        <li key={one.id} className={cn("flex gap-[11px]", one.met && "m-met")}>
+          {one.met ? (
+            <i role="img" aria-label={t("met")}>
+              <Icon name="ok" />
+            </i>
+          ) : (
+            <i />
+          )}
+          <span>
             {one.text}
-            {one.note === null ? null : (
-              <small className="t3 block text-xs">{one.note}</small>
-            )}
+            {one.note === null || one.met ? null : <small>{one.note}</small>}
           </span>
         </li>
       ))}
@@ -60,46 +49,47 @@ export function Criteria({ list }: { list: readonly GoalCriterion[] }) {
   );
 }
 
+const shownTurns = 20;
+
+/** The turns taken, as pixels, then in figures. */
 export function TurnsBar({ used, max }: { used: number; max: number }) {
+  const { t } = useTranslation("goals");
+  const cells = Math.min(max, shownTurns);
   return (
-    <span className="bar accent h-1 min-w-12 flex-1">
-      <i style={{ width: `${Math.min(100, (used / max) * 100)}%` }} />
-    </span>
+    <>
+      <span className="m-tpx" aria-hidden="true">
+        {Array.from({ length: cells }, (_, index) => (
+          <i
+            // biome-ignore lint/suspicious/noArrayIndexKey: identical marks, never reordered
+            key={index}
+            className={cn(index < (used / max) * cells && "m-f")}
+          />
+        ))}
+      </span>
+      <small className="m-tag">{t("turns", { used, max })}</small>
+    </>
   );
 }
 
-/** « At work », « Needs you »…, with its dot or the working pixels. */
+/** « At work », « Needs you »… */
 export function GoalStateLabel({
   goal,
   mine = false,
-  className,
 }: {
   goal: Pick<GoalSummary, "status" | "paused" | "asks">;
   /** The reader is the one who may launch it. */
   mine?: boolean;
-  className?: string;
 }) {
   const { t } = useTranslation("goals");
-  const state = goalState(goal);
+  const { key, tone } = goalState(goal);
   return (
-    <span
-      className={cn(
-        "t2 inline-flex flex-none items-center gap-1.5 text-[13px] font-normal",
-        className,
-      )}
-    >
-      {state.dot === "busy" ? (
-        <PixLoader />
-      ) : (
-        <span className={cn("dot", state.dot)} aria-hidden="true" />
-      )}
-      {mine && state.key === "approval"
-        ? t("state.approvalMine")
-        : t(`state.${state.key}`)}
-    </span>
+    <Pill tone={tone}>
+      {mine && key === "approval" ? t("state.approvalMine") : t(`state.${key}`)}
+    </Pill>
   );
 }
 
+/** The faces of a team, one over the other. */
 export function Faces({
   ids,
   members,
@@ -110,11 +100,16 @@ export function Faces({
   size?: number;
 }) {
   return (
-    <span className="inline-flex flex-none items-center gap-0.5">
+    <span className="m-fcs m-st3">
       {ids.map((id) => {
         const member = members.find((one) => one.id === id);
         return (
-          <span key={id} title={member?.displayName} className="inline-flex">
+          <span
+            key={id}
+            title={member?.displayName}
+            className="m-av"
+            style={skin({ s: size })}
+          >
             <MemberAvatar member={member} size={size} />
             <span className="sr-only">{member?.displayName}</span>
           </span>

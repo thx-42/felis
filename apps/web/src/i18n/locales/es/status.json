@@ -8,18 +8,14 @@
       "warnings_many": "{{count}} cosas a vigilar",
       "warnings_other": "{{count}} cosas a vigilar"
     },
-    "popoverLabel": "Problemas",
-    "close": "Cerrar",
-    "viewAll": "Ver todo el estado",
-    "see": "Ver",
-    "ask": "Preguntar a {{name}}"
+    "one": "{{name}} tiene un problema"
   },
   "page": {
-    "title": "Estado de felis",
+    "title": "Estado",
     "back": "Volver",
     "refresh": "Comprobar todo",
     "verifiedAt": "Comprobado a las {{time}}",
-    "allGood": "Todo funciona",
+    "allGood": "Todo va bien",
     "askWhy": "Preguntar a {{name}} por qué",
     "footnote": "Esta página funciona incluso cuando los modelos fallan. Ves lo que puedes arreglar: la instancia si la administras, el resto si gestionas el espacio de trabajo. Los mensajes de error nunca muestran una clave ni una contraseña.",
     "noAccess": "No puedes ver el estado de felis: solo los administradores tienen acceso.",
@@ -65,7 +61,10 @@
     "watch": "A vigilar",
     "recent": "Errores recientes",
     "ask": "Preguntar a {{name}}",
-    "openSettings": "Abrir los ajustes"
+    "openSettings": "Abrir los ajustes",
+    "askText": "Lo comprueba y lo explica.",
+    "askAction": "Preguntar",
+    "settings": "Ajustes"
   },
   "facts": {
     "network": "Mensajería",
@@ -216,5 +215,26 @@
       "short": "La solicitud no es válida.",
       "text": "La mensajería rechazó la solicitud de conexión. Revisa los ajustes de la conexión en los ajustes de Gateway."
     }
+  },
+  "backups": {
+    "title": "Copias de seguridad",
+    "last": "Última",
+    "none": "Ninguna",
+    "checked": "Copiada y comprobada",
+    "soon": "La primera se hará en la próxima hora.",
+    "failed": "El último intento falló: comprueba el espacio libre. Felis lo reintenta cada hora.",
+    "keep": "Conservar",
+    "days_one": "{{count}} día",
+    "days_many": "{{count}} días",
+    "days_other": "{{count}} días",
+    "export": "Exportar todos mis datos",
+    "open": "Exportar",
+    "what": "Un solo archivo cifrado: conversaciones, archivos, ajustes y contraseñas. No incluye lo que hay en los ordenadores de tus agentes. Para restaurarlo en otro sitio: pnpm admin:restore.",
+    "passphrase": "Frase secreta del archivo",
+    "passphraseHint": "Al menos 12 caracteres. Guárdala bien: sin ella nadie puede abrir este archivo, tampoco felis.",
+    "password": "Tu contraseña de felis",
+    "code": "Código de tu aplicación",
+    "preparing": "Preparando…",
+    "go": "Descargar"
   }
 }

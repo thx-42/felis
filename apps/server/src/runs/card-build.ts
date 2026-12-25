@@ -24,6 +24,7 @@ import { buildProposeGatewayInput } from "./gateway-card-input.ts";
 import { buildProposeNetworkInput } from "./network-card-input.ts";
 import { htmlScriptProblems } from "./show-html.ts";
 import { shownUi } from "./show-ui.ts";
+import type { UiPolicy } from "./ui-policy.ts";
 
 const cardToolNames = [
   "ask_choices",
@@ -151,13 +152,20 @@ export function plainCard(
   });
 }
 
+/** Who draws the card, and what its space allows; everything, checked, by default. */
+export type CardAgent = {
+  memberId: string;
+  appearance: AgentAppearance;
+  ui?: UiPolicy | undefined;
+};
+
 /**
  * Turns a tool call into the card to show, once authorized. Returns undefined
  * when the call is unknown, refused or malformed.
  */
 export function cardFromCall(
   call: { toolName: string; input: unknown },
-  agent: { memberId: string; appearance: AgentAppearance },
+  agent: CardAgent,
 ): Card | undefined {
   const name = cardToolNames.find((known) => known === call.toolName);
   if (!name) return undefined;
@@ -167,8 +175,9 @@ export function cardFromCall(
     targetMemberId: agent.memberId,
   });
   if (verdict !== "allow") return undefined;
+  if (name === "show_html" && agent.ui?.freePages === false) return undefined;
   if (name === "show_ui") {
-    const shown = shownUi(call.input);
+    const shown = shownUi(call.input, agent.ui?.checkUi);
     return "card" in shown ? shown.card : undefined;
   }
   const proposed =

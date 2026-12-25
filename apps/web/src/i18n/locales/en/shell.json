@@ -1,9 +1,5 @@
 {
   "members": "Members",
-  "rail": {
-    "workspaces": "Workspaces",
-    "messages": "Private messages"
-  },
   "newWorkspace": {
     "title": "New workspace",
     "submit": "Create"
@@ -15,12 +11,11 @@
     "me": "Me"
   },
   "user": {
-    "editProfile": "Edit my profile",
     "settings": "Settings"
   },
   "tabStrip": {
     "label": "Open tabs",
-    "new": "Duplicate tab",
+    "new": "New tab",
     "close": "Close tab",
     "unread": "Unread",
     "loading": "Loading…",
@@ -32,7 +27,6 @@
     "label": "Search for a room, an agent or a feature",
     "placeholder": "Search everything: sessions, projects, tasks, agenda…",
     "empty": "Nothing matches “{{query}}”.",
-    "escape": "Esc",
     "choose": "choose",
     "openHere": "open",
     "openNew": "new tab",
@@ -65,7 +59,10 @@
       "agentTalks": "conversations between agents",
       "org": "hierarchy team"
     },
-    "inMessages": "Search “{{query}}” in messages"
+    "inMessages": "Search “{{query}}” in messages",
+    "title": "Go to",
+    "create": "Create",
+    "createWords": "create an add a new agent assistant"
   },
   "status": {
     "change": "Change my status",
@@ -79,19 +76,11 @@
     "choice": {
       "online": "Online",
       "idle": "Idle",
-      "dnd": "Do not disturb (silences notifications)",
+      "dnd": "Do not disturb",
       "invisible": "Invisible"
     },
-    "reviewing": "Reviewing"
-  },
-  "side": {
-    "label": "Side panel",
-    "sessions": "Sessions",
-    "agents": "Agents",
-    "showProfile": "Show agent profile",
-    "hideProfile": "Hide agent profile",
-    "showMembers": "Show room members",
-    "hideMembers": "Hide room members"
+    "reviewing": "Reviewing",
+    "dndHint": "Silences notifications"
   },
   "dockerMissing": "Docker is missing or not running on this machine: the agents' computers and some projects will not work until it is started.",
   "desktopIntegration": {
@@ -99,5 +88,110 @@
     "install": "Install",
     "installing": "Installing…",
     "dismiss": "Hide this message"
+  },
+  "dock": {
+    "main": "Write to {{name}}, your main agent",
+    "messages": "Messages",
+    "today": "Today",
+    "library": "Files",
+    "tools": "Tools"
+  },
+  "spaces": {
+    "title": "Your spaces",
+    "search": "Search a space",
+    "rooms_one": "{{count}} room",
+    "rooms_other": "{{count}} rooms",
+    "alone": "You and {{name}}",
+    "switch": "{{name}} space, switch space",
+    "elsewhere": "Something new in another space",
+    "settings": "Settings of this space"
+  },
+  "agents": {
+    "title": "All the agents",
+    "see_one": "See the agent",
+    "see_other": "See the {{count}} agents",
+    "search": "A name, a job…",
+    "all": "All",
+    "free": "Free",
+    "busy": "At work",
+    "working": "working…",
+    "yours": "yours",
+    "none": "Nobody by that name.",
+    "new": "New agent",
+    "manage": "Manage my agents"
+  },
+  "messages": {
+    "search": "Search an agent, a room…"
+  },
+  "mine": {
+    "agent": "My agent",
+    "privately": "In private with",
+    "only": "Only you talk to it",
+    "shared": "Answers others too",
+    "follows": "Follows you in all your spaces.",
+    "memory": "Its memory",
+    "write": "Write to it"
+  },
+  "tools": {
+    "title": "Tools",
+    "search": "Search a tool",
+    "shown": "Tools pinned to the column",
+    "agenda": {
+      "name": "Calendar",
+      "text": "Your appointments",
+      "news_one": "{{count}} today",
+      "news_other": "{{count}} today"
+    },
+    "library": {
+      "name": "Files",
+      "text": "Documents and notes"
+    },
+    "tasks": {
+      "name": "Tasks",
+      "text": "Goals and things to do",
+      "news_one": "{{count}} needs you",
+      "news_other": "{{count}} need you"
+    },
+    "workflows": {
+      "name": "Automations",
+      "text": "What they do on their own",
+      "news_one": "{{count}} active",
+      "news_other": "{{count}} active"
+    },
+    "org": {
+      "name": "Team",
+      "text": "Agents, groups and roles",
+      "news_one": "{{count}} agent",
+      "news_other": "{{count}} agents"
+    },
+    "people": {
+      "name": "Contacts",
+      "text": "The people they know"
+    },
+    "safe": {
+      "name": "Passwords",
+      "text": "Used, never read"
+    },
+    "artifacts": {
+      "name": "Creations",
+      "text": "Apps and designs",
+      "news_one": "{{count}} creation",
+      "news_other": "{{count}} creations"
+    },
+    "code": {
+      "name": "Code",
+      "text": "Your projects, with an agent"
+    },
+    "computers": {
+      "name": "Computers",
+      "text": "See their screens"
+    },
+    "all": "All tools",
+    "pin": "Pin {{name}}",
+    "unpin": "Unpin {{name}}"
+  },
+  "side": {
+    "hide": "Hide sidebar",
+    "show": "Show sidebar"
   }
 }

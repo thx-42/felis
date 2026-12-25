@@ -1,6 +1,5 @@
 import { useTranslation } from "react-i18next";
 import { i18n } from "../i18n/i18n.ts";
-import { Input } from "../ui/input.tsx";
 
 /** A new password, typed twice. Returns an error message, or nothing. */
 export function checkNewPassword(
@@ -35,15 +34,16 @@ export function PasswordInput({
   hint?: string;
 }) {
   return (
-    <label htmlFor={id} className="field label">
-      {label}
-      <Input
+    <label htmlFor={id} className="m-field">
+      <span className="m-lb">{label}</span>
+      <input
         id={id}
         type="password"
         value={value}
         onChange={(event) => onChange(event.target.value)}
         autoComplete={autoComplete}
         maxLength={128}
+        className="m-fld"
         {...(hint === undefined ? {} : { "aria-describedby": `${id}-hint` })}
       />
       {hint === undefined ? null : (

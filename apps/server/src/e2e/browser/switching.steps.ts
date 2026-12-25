@@ -1,7 +1,7 @@
 import { z } from "@felis/shared";
 import type { Page } from "playwright";
 import { expect } from "vitest";
-import { conversation } from "./actions.ts";
+import { conversation, openSpaces } from "./actions.ts";
 import type { World } from "./world.ts";
 
 /** What someone sees of the page at one frame. */
@@ -26,7 +26,7 @@ const film = `(() => {
     const list = document.querySelector('section[aria-label^="Messages de"]');
     if (!seen.has(list)) seen.set(list, seen.size);
     window.filmed.push({
-      workspace: document.querySelector("header h2")?.textContent ?? "",
+      workspace: document.querySelector(".m-spc .m-nmw")?.textContent ?? "",
       conversation: seen.get(list),
       // Only the visible text counts: the phone's page is there, hidden.
       loading: /(Ouverture|Chargement).*…/.exec(document.body.innerText)?.[0] ?? "",
@@ -79,10 +79,10 @@ async function fills(world: World, name: string): Promise<void> {
 /** From a workspace to another: one scene, then the next, nothing between. */
 export async function switchesWithoutFlicker(world: World): Promise<void> {
   const { page } = world;
-  const tile = (name: string) =>
-    page
-      .getByRole("navigation", { name: "Espaces de travail" })
-      .getByRole("link", { name, exact: true });
+  const goes = async (name: string) => {
+    const sheet = await openSpaces(page);
+    await sheet.getByRole("button", { name: new RegExp(`^${name}`) }).click();
+  };
   const shows = (text: string) =>
     conversation(page).getByText(text, { exact: true }).waitFor();
   await fills(world, "Atelier");
@@ -93,21 +93,22 @@ export async function switchesWithoutFlicker(world: World): Promise<void> {
     await route.continue();
   });
   await page.goto(world.server.origin);
+  await goes("Atelier");
   await shows("Atelier 20");
   await page.evaluate(film);
 
-  await tile("Bureau").click();
+  await goes("Bureau");
   await shows("Bureau 20");
   expect(await scenes(page)).toHaveLength(2);
 
-  // Again and again on the same tile: nothing moves, nothing is built again.
+  // Again and again on the same space: nothing moves, nothing is built again.
   const visits = await page.evaluate("history.length");
-  for (let click = 0; click < 5; click += 1) await tile("Bureau").click();
+  for (let click = 0; click < 5; click += 1) await goes("Bureau");
   expect(await scenes(page)).toHaveLength(1);
   expect(await page.evaluate("history.length")).toBe(visits);
 
   // Back and forth without waiting: the last click wins.
-  for (const name of ["Atelier", "Bureau", "Atelier"]) await tile(name).click();
+  for (const name of ["Atelier", "Bureau", "Atelier"]) await goes(name);
   await shows("Atelier 20");
   const last = await scenes(page);
   expect(last.at(-1)?.workspace).toBe("Atelier");

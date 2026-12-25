@@ -15,6 +15,7 @@ import * as interfaces from "./interfaces.steps.ts";
 import * as mcp from "./mcp.steps.ts";
 import * as memory from "./memory.steps.ts";
 import { personalSteps } from "./personal.steps.ts";
+import { linksAPhone } from "./phone-link.steps.ts";
 import * as proactive from "./proactive.steps.ts";
 import { givesRoles, makesATeamOfARole } from "./roles.steps.ts";
 import * as rooms from "./rooms.steps.ts";
@@ -41,14 +42,14 @@ function additionSteps(world: () => World): void {
 
 /** Tranche 26: one's own agent first, then a workspace, a tour and place cards. */
 function welcomeSteps(world: () => World): void {
-  test("slice 26. first agent, one's own, born in a chat", () =>
-    install.createFirstAgent(world(), welcome.nuage));
-  test("slice 26. a workspace offered by the agent, made from its card", () =>
-    welcome.acceptsAWorkspace(world()));
+  test("4. a cat adopted, its AI linked and tested, a space made", () =>
+    install.adoptsACat(world(), "Nuage", "Avec ma famille"));
   test("slice 26. the tour on arrival, to the end", () =>
     welcome.takesTheTour(world()));
   test("slice 26. the tour again, left with Escape", () =>
     welcome.replaysTheTour(world()));
+  test("slice 35. the family's space, renamed", () =>
+    welcome.settlesInMaison(world()));
   test("slice 26. a place card leads to the right settings", () =>
     welcome.opensAPlaceCard(world()));
 }
@@ -141,6 +142,8 @@ function proactiveSteps(world: () => World): void {
     makesACardAGoal(world()));
   test("slice 5, 3. a webhook sensor and the notifications", () =>
     proactive.addsASensor(world()));
+  test("an automation deleted from its card", () =>
+    proactive.deletesTheWorkflow(world()));
 }
 
 /** Nothing went wrong unseen, and no secret reached a log. */
@@ -173,6 +176,12 @@ function settingsSteps(world: () => World): void {
   test("slice 4: tabs and ⌘K search", () => tabs.opensTabsAndSearches(world()));
 }
 
+/** What opens a session, and what closes it. */
+function sessionSteps(world: () => World): void {
+  test("15. revoking a session", () => account.revokesASession(world()));
+  test("slice 34. a phone linked by its QR code", () => linksAPhone(world()));
+}
+
 /** The steps follow "Parcours à tester" of docs/tranches/1.md, in order. */
 describe("slice 1 in a real browser", () => {
   let world: World;
@@ -190,8 +199,6 @@ describe("slice 1 in a real browser", () => {
   test("1, 3. setup link, account, photo and password", async () => {
     await install.createAccount(world);
   });
-  test("4. tested provider, key in the vault", () =>
-    install.testsAProvider(world));
   welcomeSteps(() => world);
   test("6. the workspace's agent, born in a chat", () =>
     welcome.bornInTheWorkspace(world));
@@ -213,7 +220,7 @@ describe("slice 1 in a real browser", () => {
   test("12. restart during an answer", () => chat.recoversFromARestart(world));
   test("14. nickname, photo and theme", () => account.editsTheProfile(world));
   test("14 bis. dressing up your cat", () => account.dressesOwnCat(world));
-  test("15. revoking a session", () => account.revokesASession(world));
+  sessionSteps(() => world);
   test("15. passkey as a second factor: add, delete, sign in", () =>
     account.managesPasskeys(world));
   test("13. phone size, by touch", () => account.worksOnAPhone(world));

@@ -3,7 +3,8 @@ import { type Context, Hono } from "hono";
 import type { Database } from "../db/database.ts";
 import { AppError } from "../errors.ts";
 import { workspaceLocale } from "../i18n/workspace-locale.ts";
-import { budgets, injected } from "../memory/memory-block.ts";
+import { injected } from "../memory/memory-block.ts";
+import { ownBudget } from "../memory/own-budget.ts";
 import {
   addPersonalMemory,
   forgetPersonalMemory,
@@ -31,13 +32,14 @@ export function agentMemoryRoutes(db: Database) {
       const now = new Date();
       const rows = listPersonalMemories(db, home);
       const locale = workspaceLocale(db, home.homeWorkspaceId);
-      const { kept, used } = injected(rows, budgets.own, now, locale);
+      const budget = ownBudget(db, home.homeMemberId);
+      const { kept, used } = injected(rows, budget, now, locale);
       const ids = new Set(kept.map((row) => row.id));
       return context.json(
         memoriesSchema.parse({
           memories: rows.map((row) => memoryView(row, ids, now)),
           usedTokens: used,
-          budgetTokens: budgets.own,
+          budgetTokens: budget,
         }),
       );
     })

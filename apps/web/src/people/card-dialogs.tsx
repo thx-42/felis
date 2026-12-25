@@ -5,8 +5,7 @@ import type {
 } from "@felis/shared";
 import { useState } from "react";
 import { useTranslation } from "react-i18next";
-import { FormDialog, fieldClass } from "../app-views/form-dialog.tsx";
-import { cn } from "../lib/cn.ts";
+import { FormDialog, NameField } from "../app-views/form-dialog.tsx";
 import { peopleError } from "./people-errors.ts";
 import {
   useDeleteCard,
@@ -53,30 +52,25 @@ export function MergeDialog({
       onSubmit={submit}
       onClose={onClose}
     >
-      <p className="t2 text-sm leading-relaxed">
+      <p className="m-note leading-relaxed">
         {t("dialogs.mergeHint", { name: card.name })}
       </p>
       {others.length === 0 ? (
-        <p className="t3 text-sm">{t("dialogs.mergeNone")}</p>
+        <p className="m-emp">{t("dialogs.mergeNone")}</p>
       ) : (
-        <fieldset className="flex flex-col gap-1">
-          <legend className="label">{t("dialogs.mergePick")}</legend>
-          <div className="flex max-h-64 flex-col divide-y divide-line overflow-y-auto rounded-lg border border-line bg-surface">
+        <fieldset className="m-0 min-w-0 border-0 p-0">
+          <legend className="m-lb">{t("dialogs.mergePick")}</legend>
+          <div className="m-box max-h-64 overflow-y-auto">
             {others.map((other) => (
               <button
                 key={other.id}
                 type="button"
                 aria-pressed={selected === other.id}
                 onClick={() => setSelected(other.id)}
-                className={cn(
-                  "flex items-center gap-2 px-3 py-2 text-left text-sm hover:bg-hover focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent",
-                  selected === other.id && "bg-hover",
-                )}
+                className="m-row"
               >
-                <span className="min-w-0 flex-1 truncate">{other.name}</span>
-                <span className="text-xs text-ink-3">
-                  {circleName(other.circleId)}
-                </span>
+                <span className="m-tx">{other.name}</span>
+                <span className="m-pc2">{circleName(other.circleId)}</span>
                 {selected === other.id ? (
                   <span aria-hidden="true" className="text-accent">
                     ✓
@@ -118,15 +112,12 @@ export function RenameDialog({
       onSubmit={submit}
       onClose={onClose}
     >
-      <label className="label flex flex-col gap-1">
-        {t("dialogs.cardName")}
-        <input
-          className={fieldClass}
-          value={name}
-          onChange={(event) => setName(event.target.value)}
-          autoComplete="off"
-        />
-      </label>
+      <NameField
+        label={t("dialogs.cardName")}
+        value={name}
+        onChange={setName}
+        maxLength={200}
+      />
     </FormDialog>
   );
 }
@@ -157,7 +148,7 @@ export function DeleteDialog({
       onSubmit={() => remove.mutate(undefined, { onSuccess: onDeleted })}
       onClose={onClose}
     >
-      <p className="t2 text-sm leading-relaxed">{t("dialogs.deleteBody")}</p>
+      <p className="m-note leading-relaxed">{t("dialogs.deleteBody")}</p>
     </FormDialog>
   );
 }

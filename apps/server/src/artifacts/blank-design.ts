@@ -13,9 +13,18 @@ import { createArtifact } from "./artifact-store.ts";
 
 const boardFile = "board.html";
 
+type BlankKey =
+  | "board"
+  | "background"
+  | "ink"
+  | "accent"
+  | "font"
+  | "space"
+  | "motion";
+
 /** One empty board, with the tokens the editor's panel lets a human set. */
 function blankFiles(
-  say: (key: "board" | "background" | "ink" | "accent" | "font") => string,
+  say: (key: BlankKey) => string,
   locale: string,
   format: BoardFormat,
 ): ArtifactFile[] {
@@ -32,6 +41,8 @@ function blankFiles(
   --ink: #16161a; /* @token color "${say("ink")}" */
   --accent: #4a63e6; /* @token color "${say("accent")}" */
   --font: system-ui, sans-serif; /* @token font "${say("font")}" */
+  --space: 16px; /* @token length "${say("space")}" */
+  --motion: 1; /* @token number "${say("motion")}" */
 }
 `,
     },

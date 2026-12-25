@@ -1,7 +1,5 @@
 {
   "online": "Conectado",
-  "atWork_one": "{{count}} agente trabajando",
-  "atWork_other": "{{count}} agentes trabajando",
   "offline": "Sin conexión",
   "openFelis": "Abrir Felis",
   "more": "Más acciones",
@@ -43,7 +41,6 @@
     "total": "Total",
     "cap": "Tope"
   },
-  "atWork_many": "{{count}} agentes trabajando",
   "folders_many": "{{count}} carpetas",
   "roleApproval": {
     "ask": "{{name}} me pide: {{summary}}. ¿Lo hago?",
@@ -53,5 +50,8 @@
     "deny": "No",
     "noted": "Tu respuesta está anotada.",
     "someone": "Alguien"
-  }
+  },
+  "atWork_one": "{{count}} agente trabajando",
+  "atWork_other": "{{count}} agentes trabajando",
+  "atWork_many": "{{count}} agentes trabajando"
 }

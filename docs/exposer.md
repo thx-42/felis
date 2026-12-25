@@ -74,6 +74,15 @@ Sans ce réglage, l'aperçu reste indisponible hors de la machine locale et l'in
 Mot de passe ou second facteur perdu : `docker compose exec felis pnpm admin:recovery-link` imprime un lien à usage
 unique pour en enregistrer une nouvelle. Aucune autre voie de récupération n'existe.
 
+Felis se sauvegarde chaque nuit dans son propre volume. Pour une copie hors de la machine, ouvrez
+**État › Exporter toutes mes données** : le fichier est chiffré par une phrase secrète. Pour le
+remettre sur une instance neuve, felis arrêté et son volume vide :
+
+```sh
+docker compose run --rm -v "$PWD/felis-2026-01-01.felis:/export.felis:ro" \
+  felis pnpm admin:restore /export.felis
+```
+
 Tout l'état (base SQLite et clés) vit dans le volume `felis-data`. Pour le sauvegarder, arrêtez
 le conteneur (`docker compose stop`), puis :
 

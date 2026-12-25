@@ -47,9 +47,11 @@ function show(overrides: Partial<WorkspaceComputer>): string {
   return renderToStaticMarkup(
     <QueryClientProvider client={new QueryClient()}>
       <ComputersList
+        workspaceId="w1"
         computers={[computer]}
         agents={agents}
         onOpen={() => undefined}
+        onWrite={() => undefined}
         onAdd={() => undefined}
       />
     </QueryClientProvider>,
@@ -75,6 +77,8 @@ test("a sleeping computer offers to wake it, if an agent may use it", () => {
   expect(sleeping).toContain("Réveiller");
   expect(sleeping).not.toContain('disabled=""');
   const empty = show({ state: "stopped" });
-  expect(empty).toContain("Aucun agent ne peut s’en servir.");
-  expect(empty).toContain('disabled=""');
+  expect(empty).not.toContain("Réveiller");
+  expect(empty).toContain("Qui s’en sert ?");
+  expect(empty).toMatch(/Boby<\/button>/);
+  expect(empty).toMatch(/Eva<\/button>/);
 });

@@ -54,6 +54,21 @@ export function setHeartbeatSchedule(
   });
 }
 
+/** The next reminder time in a new zone: the event's clock, shifted back. */
+function reminderAfterOffset(
+  cron: string,
+  timezone: string,
+  now: Date,
+  payload: Record<string, string> | null,
+): Date {
+  const offset = Number(payload?.offsetMs);
+  if (!Number.isFinite(offset) || offset <= 0) {
+    return nextCronTime(cron, timezone, now);
+  }
+  const start = nextCronTime(cron, timezone, new Date(now.getTime() + offset));
+  return new Date(start.getTime() - offset);
+}
+
 function storedRhythm(payload: Record<string, string> | null) {
   if (!payload?.rhythm) return null;
   try {
@@ -90,11 +105,13 @@ export function retimeRecurring(
   for (const row of rows) {
     const rhythm = storedRhythm(row.payload);
     const nextAt =
-      row.cron !== null
-        ? nextCronTime(row.cron, timezone, now)
-        : rhythm
+      row.cron === null
+        ? rhythm
           ? nextHeartbeatTime(rhythm, timezone, row.lastAt ?? now)
-          : row.nextAt;
+          : row.nextAt
+        : row.kind === "event_reminder"
+          ? reminderAfterOffset(row.cron, timezone, now, row.payload)
+          : nextCronTime(row.cron, timezone, now);
     db.update(schedule)
       .set({ timezone, nextAt })
       .where(eq(schedule.id, row.id))

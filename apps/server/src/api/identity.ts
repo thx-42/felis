@@ -1,5 +1,6 @@
-import { applyProfileSchema, birthSchema } from "@felis/shared";
+import { adoptSchema, applyProfileSchema, birthSchema } from "@felis/shared";
 import { Hono } from "hono";
+import { adoptAgent } from "../agents/adopt.ts";
 import { applyProfile } from "../agents/apply-profile.ts";
 import { giveBirth } from "../agents/birth.ts";
 import { discardNewborn } from "../agents/discard.ts";
@@ -30,6 +31,22 @@ export function identityRoutes(
         });
         runs.respond(born.threadId);
         return context.json(born, 201);
+      },
+    )
+    .post(
+      "/workspaces/:ws/agents/adopt",
+      jsonBody(adoptSchema),
+      async (context) => {
+        const workspaceId = context.req.param("ws");
+        const { userId } = context.var;
+        requireMember(db, userId, workspaceId);
+        const adopted = await adoptAgent(db, dataDir, {
+          ...context.req.valid("json"),
+          userId,
+          workspaceId,
+        });
+        runs.signals.notify(workspaceId);
+        return context.json(adopted, 201);
       },
     )
     .delete("/agents/:id/birth", async (context) => {

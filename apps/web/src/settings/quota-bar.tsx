@@ -1,6 +1,6 @@
 import type { QuotaWindow } from "@felis/shared";
 import { currentLocale, i18n } from "../i18n/i18n.ts";
-import { cn } from "../lib/cn.ts";
+import { Gauge } from "./kit.tsx";
 
 function timeText(at: Date): string {
   return new Intl.DateTimeFormat(currentLocale(), {
@@ -61,24 +61,14 @@ export function QuotaBar({
   /** The service's own name for the window, when it gives one. */
   label?: string | undefined;
 }) {
-  const high = window.usedPercent >= 80;
-  const tint = high ? "bg-warn" : "bg-accent";
   return (
-    <div className="flex flex-col gap-1">
-      <div className="flex justify-between gap-2 text-sm">
-        <span className="t2">{label ?? quotaLabel(window)}</span>
-        <span className="num">
-          {i18n.t("settings:quotaBar.percent", { value: window.usedPercent })}
-        </span>
-      </div>
-      <div className="bar">
-        <i className={tint} style={{ width: `${window.usedPercent}%` }} />
-      </div>
-      {window.resetsAt === null ? null : (
-        <p className={cn("text-xs", high ? "text-warn" : "t3")}>
-          {resetText(window.resetsAt)}
-        </p>
-      )}
-    </div>
+    <Gauge
+      label={label ?? quotaLabel(window)}
+      hint={window.resetsAt === null ? undefined : resetText(window.resetsAt)}
+      figure={i18n.t("settings:quotaBar.percent", {
+        value: window.usedPercent,
+      })}
+      ratio={window.usedPercent / 100}
+    />
   );
 }

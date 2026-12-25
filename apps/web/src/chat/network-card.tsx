@@ -9,9 +9,8 @@ import { useTranslation } from "react-i18next";
 import { useWorkspaceComputers } from "../computer/queries.ts";
 import { computerName } from "../computer/seat-state.ts";
 import { api } from "../lib/api.ts";
-import { errorText } from "../settings/errors.ts";
 import { Button } from "../ui/button.tsx";
-import { Card, CardTitle } from "../ui/card.tsx";
+import { CardError, CardPan } from "./card-pan.tsx";
 
 type Props = {
   card: LocalNetworkCard;
@@ -58,19 +57,16 @@ function Offer({
   const [only] = computers.length === 1 ? computers : [];
   if (allow.isSuccess) return <Status>{t("networkCard.done")}</Status>;
   return (
-    <Card className="mt-2 flex max-w-xl flex-col gap-2.5 p-4 text-sm">
-      <CardTitle className="font-semibold text-sm">
-        {only
+    <CardPan
+      title={
+        only
           ? t("networkCard.title", { name: computerName(only) })
-          : t("networkCard.titleMany")}
-      </CardTitle>
-      {card.reason ? <p>{card.reason}</p> : null}
-      <p className="t3 text-[13px]">{t("networkCard.risk")}</p>
-      {allow.error ? (
-        <p role="alert" className="text-danger">
-          {errorText(allow.error)}
-        </p>
-      ) : null}
+          : t("networkCard.titleMany")
+      }
+      text={card.reason}
+    >
+      <p className="text-ink-2 text-sm">{t("networkCard.risk")}</p>
+      <CardError error={allow.error} />
       <div className="flex flex-wrap gap-2">
         {computers.map((computer) => (
           <Button
@@ -85,7 +81,7 @@ function Offer({
           </Button>
         ))}
       </div>
-    </Card>
+    </CardPan>
   );
 }
 

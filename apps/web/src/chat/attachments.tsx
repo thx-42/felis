@@ -1,7 +1,9 @@
 import type { Upload } from "@felis/shared";
 import { createContext, useContext } from "react";
 import { useTranslation } from "react-i18next";
-import { CloseIcon } from "../ui/close-icon.tsx";
+import { hueFor } from "../kit/hash-hue.ts";
+import { skin } from "../kit/hue.ts";
+import { Icon } from "../kit/icon.tsx";
 import { fileSize } from "./uploads.ts";
 
 /** The workspace's files by id, to name what a message carries. */
@@ -31,32 +33,36 @@ export function Attachments({
   const { t } = useTranslation("chat");
   if (files.length === 0) return null;
   return (
-    <ul
-      aria-label={t("attachments.label")}
-      className="mt-1 flex flex-wrap gap-2"
-    >
+    <ul aria-label={t("attachments.label")} className="m-files">
       {files.map((file) => (
         <li
           key={file.id}
-          className="flex items-center gap-2 rounded-sm border border-line bg-raised px-2.5 py-1 text-[13px]"
+          className="m-file"
+          style={skin({ h: hueFor(kindOf(file.name)) })}
         >
           <a
             href={`/api/files/${encodeURIComponent(file.id)}`}
             target="_blank"
             rel="noreferrer"
-            className="text-ink underline-offset-2 hover:underline"
           >
-            #{file.name}
+            <span className="m-pdf" aria-hidden="true">
+              <i />
+              <i />
+              <i />
+            </span>
+            <span>
+              <b>{file.name}</b>
+              <small>{fileSize(file.size)}</small>
+            </span>
           </a>
-          <span className="text-xs text-ink-3">{fileSize(file.size)}</span>
           {onRemove ? (
             <button
               type="button"
               aria-label={t("attachments.remove", { name: file.name })}
-              className="text-ink-3 hover:text-danger"
+              className="m-ig"
               onClick={() => onRemove(file.id)}
             >
-              <CloseIcon size={14} />
+              <Icon name="x" />
             </button>
           ) : null}
         </li>
@@ -64,3 +70,5 @@ export function Attachments({
     </ul>
   );
 }
+
+const kindOf = (name: string) => name.split(".").at(-1)?.toLowerCase() ?? "";

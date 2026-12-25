@@ -18,7 +18,8 @@
     "wake": "Réveiller",
     "sleep": "Endormir",
     "see": "Voir l’écran",
-    "configure": "Configurer"
+    "configure": "Configurer",
+    "write": "Lui écrire"
   },
   "access": {
     "title": "Permissions",
@@ -50,7 +51,10 @@
     "waitingHint_one": "{{names}} travaille déjà ici.",
     "waitingHint_many": "{{names}} travaillent déjà ici.",
     "waitingHint_other": "{{names}} travaillent déjà ici.",
-    "none": "Cet agent n’a pas d’ordinateur."
+    "none": "Cet agent n’a pas d’ordinateur.",
+    "screenOf": "L’écran de {{name}}",
+    "touch": "Touche l’écran pour prendre la main.",
+    "say": "Dis-lui quoi faire…"
   },
   "screen": {
     "connecting": "Connexion à l’écran…",
@@ -59,12 +63,16 @@
     "keyboardLabel": "Saisie au clavier de l’ordinateur"
   },
   "computers": {
-    "title": "Ordinateurs",
     "add": "Ajouter",
     "empty": "Aucun ordinateur pour l’instant.",
     "number": "Ordinateur {{number}}",
-    "nobody": "Aucun agent ne peut s’en servir.",
-    "addHint": "Un bureau et un navigateur pour tes agents"
+    "addHint": "Un bureau et un navigateur pour tes agents",
+    "wakesFor": "Se réveille quand {{name}} en a besoin",
+    "ask": "Demander à {{name}}",
+    "who": "Qui s’en sert ?",
+    "whoHint": "Choisis un agent. Demande-lui ensuite ce que tu veux : il allume l’ordinateur et s’en sert tout seul.",
+    "noOne": "Un ordinateur sert aux agents de cet espace, et il n’y en a pas encore.",
+    "newAgent": "Créer un agent"
   },
   "dialog": {
     "new": "Nouvel ordinateur",
@@ -76,7 +84,7 @@
     "nap": "S’endort après",
     "never": "Jamais",
     "agents": "Agents",
-    "noAgents": "Ce workspace n’a pas encore d’agent.",
+    "noAgents": "Cet espace n’a pas encore d’agent.",
     "close": "Fermer",
     "cancel": "Annuler",
     "save": "Enregistrer",
@@ -110,20 +118,18 @@
   },
   "agent": {
     "legend": "Ordinateurs que {{name}} peut utiliser",
-    "hint": "Un ordinateur coché donne à l’agent son terminal, son navigateur et son écran. Sans aucun, il n’a rien de tout cela.",
     "none": "{{name}} n’a aucun ordinateur : ni terminal, ni navigateur, ni écran.",
-    "some": "{{name}} peut utiliser : {{list}}.",
     "first": "Créer un ordinateur et le lui donner",
     "own": "Son ordinateur"
   },
   "networkCard": {
     "title": "Ouvrir le réseau local à {{name}} ?",
     "titleMany": "Ouvrir le réseau local à un ordinateur ?",
-    "risk": "Ses agents pourront joindre les appareils de ton réseau (box, imprimante, NAS…). Tu peux le couper à tout moment dans Paramètres du workspace › Ordinateurs.",
+    "risk": "Ses agents pourront joindre les appareils de ton réseau (box, imprimante, NAS…). Tu peux le couper à tout moment dans Réglages › Ordinateurs.",
     "allow": "Autoriser",
     "allowOn": "Autoriser {{name}}",
     "done": "Réseau local ouvert.",
     "already": "Le réseau local est déjà ouvert.",
-    "none": "{{agent}} n’a pas d’ordinateur dans ce workspace."
+    "none": "{{agent}} n’a pas d’ordinateur dans cet espace."
   }
 }

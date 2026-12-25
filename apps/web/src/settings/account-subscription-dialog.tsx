@@ -149,12 +149,12 @@ function SubscriptionMain({
       {data?.state === "pending" ? (
         <PendingLogin login={data.login} />
       ) : data?.state === "error" ? (
-        <p role="alert" className="text-sm text-danger">
+        <p role="alert" className="m-err">
           {data.message}
         </p>
       ) : null}
       {failure === undefined || failure === null ? null : (
-        <p role="alert" className="text-sm text-danger">
+        <p role="alert" className="m-err">
           {errorText(failure)}
         </p>
       )}

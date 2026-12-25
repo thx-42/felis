@@ -137,7 +137,7 @@ export function PageMenu(props: PageMenuProps) {
   // Nothing to choose: a single board that may not get a second page.
   if (!page && !editable && canvas.boards.length < 2) {
     return inHeader ? null : (
-      <span className="truncate text-[13px] font-medium">{title}</span>
+      <span className="truncate text-[15px] font-medium">{title}</span>
     );
   }
   const onRename = () => setRenaming(true);
@@ -145,7 +145,7 @@ export function PageMenu(props: PageMenuProps) {
     <>
       <ButtonMenu
         label={t("design.pages")}
-        className="btn btn-ghost btn-sm min-w-0"
+        className="m-thp min-w-0"
         entries={entriesOf({ ...props, t, onRename }, goTo)}
       >
         {inHeader ? (
@@ -153,7 +153,11 @@ export function PageMenu(props: PageMenuProps) {
         ) : (
           <>
             <span className="truncate">{title}</span>
-            {page ? <span className="t3 truncate">/ {page.name}</span> : null}
+            {page ? (
+              <span className="truncate" style={{ color: "var(--ink-3)" }}>
+                / {page.name}
+              </span>
+            ) : null}
           </>
         )}
         <Icon name="chevron" size={14} />

@@ -17,6 +17,7 @@ import {
 } from "../people/first-name.ts";
 import { bestCandidate, decide } from "../people/identity-resolve.ts";
 import { statsOf } from "../people/identity-stats.ts";
+import { withdrawMatches } from "../people/match-merge.ts";
 import { matchRejection } from "../people/match-payload.ts";
 import { withoutHonorific } from "../people/name-parse.ts";
 import { ensureNamedMembers } from "../people/named-members.ts";
@@ -186,6 +187,7 @@ export function linkDocumentParties(input: {
       actor,
       parties.map((one) => one.name),
     );
+    withdrawMatches(db, workspaceId, { libraryKey: libraryKey(target), path });
     const state = newState(input, {
       candidates: partyCandidates(db, workspaceId, document.addedBy),
       refused: refusals(db, matchRejection),

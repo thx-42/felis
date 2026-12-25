@@ -1,6 +1,7 @@
-import type { AgentHeartbeat } from "@felis/shared";
+import type { AgentHeader } from "@felis/shared";
 import type { Database } from "../db/database.ts";
 import { workspaceTimezone } from "../db/workspace-timezone.ts";
+import { visitsOf } from "./quiet-hours.ts";
 import { setHeartbeatSchedule } from "./recurring-schedules.ts";
 import { removeSchedules } from "./scheduler.ts";
 
@@ -8,8 +9,9 @@ import { removeSchedules } from "./scheduler.ts";
 export function followHeartbeat(
   db: Database,
   target: { workspaceId: string; memberId: string },
-  heartbeat: AgentHeartbeat | null | undefined,
+  header: Pick<AgentHeader, "heartbeat" | "quietNights"> | null,
 ): void {
+  const heartbeat = header && visitsOf(header);
   if (!heartbeat) {
     removeSchedules(db, { kind: "heartbeat", refId: target.memberId });
     return;

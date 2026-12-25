@@ -6,8 +6,13 @@ import {
   type SessionResponder,
   z,
 } from "@felis/shared";
-import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
-import { api } from "../lib/api.ts";
+import {
+  useMutation,
+  useQueries,
+  useQuery,
+  useQueryClient,
+} from "@tanstack/react-query";
+import { api, apiVoid } from "../lib/api.ts";
 
 const listSchema = z.object({ sessions: z.array(projectSessionSchema) });
 
@@ -29,6 +34,25 @@ export function useProjectSessions(workspaceId: string, projectId: string) {
     enabled: workspaceId !== "" && projectId !== "",
     refetchInterval: 20_000,
   });
+}
+
+/** Every project's sessions in one list, newest first, for the code page. */
+export function useWorkspaceSessions(
+  workspaceId: string,
+  projectIds: readonly string[],
+) {
+  const results = useQueries({
+    queries: projectIds.map((projectId) => ({
+      queryKey: key(workspaceId, projectId),
+      queryFn: async () =>
+        (await api(base(workspaceId, projectId), listSchema)).sessions,
+      enabled: workspaceId !== "" && projectId !== "",
+      refetchInterval: 20_000,
+    })),
+  });
+  return results
+    .flatMap((result) => result.data ?? [])
+    .toSorted((a, b) => b.createdAt.localeCompare(a.createdAt));
 }
 
 /** Opens a session; the list refreshes and the new one is the answer. */
@@ -106,5 +130,25 @@ export function useSetMode(workspaceId: string, session: ProjectSession) {
         body: { mode },
       }),
     onSuccess: refresh,
+  });
+}
+
+/** Ends a conversation, dropping its branch when asked (existing close route). */
+export function useCloseSessions(workspaceId: string) {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: (input: { session: ProjectSession; dropBranch: boolean }) =>
+      apiVoid(
+        `${base(workspaceId, input.session.projectId)}/${encodeURIComponent(input.session.id)}/close`,
+        { method: "POST", body: { dropBranch: input.dropBranch } },
+      ),
+    onSuccess: async (_data, input) => {
+      await queryClient.invalidateQueries({
+        queryKey: key(workspaceId, input.session.projectId),
+      });
+      await queryClient.invalidateQueries({
+        queryKey: ["session-changes", workspaceId, input.session.projectId],
+      });
+    },
   });
 }

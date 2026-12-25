@@ -118,7 +118,11 @@ test("a member and a group are assigned, then an unknown member is refused", asy
   const { ws, send, moka, humanId, firstBoard, openBoard } = await setUp();
   const org = orgSchema.parse(
     await (
-      await send("/org/groups", "POST", { name: "Design", color: "blue" })
+      await send("/org/groups", "POST", {
+        name: "Design",
+        color: "blue",
+        memberIds: [moka],
+      })
     ).json(),
   );
   const groupId = org.groups[0]?.id ?? "";

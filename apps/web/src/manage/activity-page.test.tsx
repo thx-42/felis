@@ -159,7 +159,6 @@ test("clicking a line unfolds its before and after, then folds it", async () => 
   }));
   const root = await page();
   await waitFor(() => root.textContent?.includes("Léa") ?? false);
-  expect(root.textContent).toContain("voir le détail");
   expect(root.textContent).not.toContain("Avant :");
   const line = [...root.querySelectorAll("button")].find((button) =>
     button.textContent?.includes("a mis à jour"),

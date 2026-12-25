@@ -4,6 +4,9 @@ import {
   notePathSchema,
   noteSchema,
   noteSummarySchema,
+  notesGraphSchema,
+  trashIdSchema,
+  trashSchema,
 } from "@felis/shared";
 import { eq } from "drizzle-orm";
 import { type Context, Hono } from "hono";
@@ -22,7 +25,14 @@ import {
 } from "../library/library-store.ts";
 import type { LibraryTarget } from "../library/note-file.ts";
 import { renameNote } from "../library/note-rename.ts";
-import { trashNote } from "../library/trash.ts";
+import { notesGraph } from "../library/notes-graph.ts";
+import {
+  emptyTrash,
+  listTrash,
+  purgeTrashNote,
+  restoreTrashNote,
+  trashNote,
+} from "../library/trash.ts";
 import { personalHome } from "../memory/personal-memory.ts";
 import { viewerOf } from "../people/card-access.ts";
 import { requireMember, type SessionEnv } from "./session.ts";
@@ -66,6 +76,13 @@ function pathOf(context: LibraryContext): string {
   return parsed.data;
 }
 
+function trashIdOf(context: LibraryContext): string {
+  const parsed = trashIdSchema.safeParse(context.req.query("id"));
+  if (!parsed.success)
+    throw new AppError("INVALID_REQUEST", "api:errors.notePath");
+  return parsed.data;
+}
+
 const handleOf = (db: Database, userId: string) =>
   db.select({ handle: user.handle }).from(user).where(eq(user.id, userId)).get()
     ?.handle ?? "human";
@@ -84,6 +101,16 @@ function readRoutes(
       return context.json(
         z.object({ notes: z.array(noteSummarySchema) }).parse({ notes }),
       );
+    })
+    .get(`${prefix}/notes/graph`, async (context) => {
+      const target = resolve(context);
+      const graph = await notesGraph(dataDir, target);
+      return context.json(notesGraphSchema.parse(graph));
+    })
+    .get(`${prefix}/trash`, async (context) => {
+      const target = resolve(context);
+      const notes = await listTrash(dataDir, target);
+      return context.json(trashSchema.parse({ notes }));
     })
     .get(`${prefix}/note`, async (context) => {
       const target = resolve(context);
@@ -154,6 +181,26 @@ function mountLibrary(
     .delete(`${prefix}/note`, async (context) => {
       const target = resolve(context);
       await trashNote(dataDir, target, pathOf(context));
+      return context.body(null, 204);
+    })
+    .post(
+      `${prefix}/trash/restore`,
+      jsonBody(z.strictObject({ id: trashIdSchema })),
+      async (context) => {
+        const target = resolve(context);
+        const { id } = context.req.valid("json");
+        await restoreTrashNote(dataDir, target, id);
+        return context.body(null, 204);
+      },
+    )
+    .delete(`${prefix}/trash/note`, async (context) => {
+      const target = resolve(context);
+      await purgeTrashNote(dataDir, target, trashIdOf(context));
+      return context.body(null, 204);
+    })
+    .delete(`${prefix}/trash`, async (context) => {
+      const target = resolve(context);
+      await emptyTrash(dataDir, target);
       return context.body(null, 204);
     });
 }

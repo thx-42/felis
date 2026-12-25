@@ -72,7 +72,14 @@
     "talkRefused": "你的角色不允许你与此代理交谈。请工作区所有者更改你的角色。",
     "roleDecidesOwner": "此请求正在等待管理工作区的人同意：只有他们可以决定。",
     "alreadyVoted": "你已经回复过此请求。",
-    "askExpired": "此请求已过期：7 天内无人回复，已被拒绝。"
+    "askExpired": "此请求已过期：7 天内无人回复，已被拒绝。",
+    "agentCap": "该智能体已达到本月上限（{{cap}} 个令牌）。请在 设置 › 限额 中提高上限，或等到下个月。",
+    "spendCap": "空间的支出上限（本月 {{cap}} 美元）已达到：按用量计费的账户不再开始新的轮次。请在设置 › 限额中提高上限，或等到下个月。",
+    "repeats": "已停止：智能体不断重复同一操作（{{tool}}）。告诉它卡在哪里，或在设置 › 限额中更改此保护。",
+    "opencodeQuotaReached": "已达到 OpenCode 的免费额度{{time}}。请稍候，或在提供商设置中连接其他 AI。",
+    "opencodeTurnFailed": "OpenCode 失败：{{detail}}",
+    "noOpencode": "此服务器上无法使用 OpenCode。",
+    "opencodeNoDelegate": "OpenCode 的免费模型无法接受委派任务。请选择其他提供商。"
   },
   "model": {
     "skippedAnswer": "人类成员跳过了你的问题，未作回答。请在没有其回答的情况下继续，或换一种方式处理。",
@@ -203,6 +210,7 @@
       "noBoard": "没有看板“{{name}}”。看板：{{boards}}。",
       "ambiguousColumn": "列“{{name}}”存在于多个看板中（{{boards}}）：请指定“board”。",
       "chooseBoard": "有多个看板：请带上“board”（名称或 id）再次调用 list_board 以查看其中一个。",
+      "elsewhere": "你也在这些工作区工作。别人提到的卡片可能在那里：用看板的 id 再次调用 list_board，或用卡片的 id 调用 read_card。请说明它在哪个工作区。",
       "noMember": "此工作区中没有人使用标识 @{{handle}}：请检查拼写，或提供人类或智能体的标识。",
       "noGroup": "没有组“{{name}}”。组：{{groups}}。",
       "noGroups": "此工作区中没有组：请通过标识来分配成员。",
@@ -353,7 +361,8 @@
         "DOCKER_OFFLINE": "这台 Mac 上的 Docker 没有响应：隔离项目无法启动（打开 Docker Desktop）。",
         "DATABASE_UNREACHABLE": "数据库没有响应。"
       }
-    }
+    },
+    "repeats": "已拒绝：你刚刚多次进行了完全相同的调用，结果也相同。请换一种方法，或说明卡在哪里。"
   },
   "tools": {
     "askChoices": "提出一个带有可勾选答案的问题，显示在你的消息下方。 问题会单独显示在一个框里：不要在正文里重复。",
@@ -485,7 +494,7 @@
     "handoverUrl": "你为他们打开的页面地址（如果有）。",
     "handoverTitle": "该页面在浏览器中显示的标题：对方看到的是标题，而不是地址。",
     "editSelfLook": "要更改的猫咪特征：更改后会在所有地方同时以该形象显示。",
-    "listBoard": "列出工作区的看板。指定 `board`（名称或 id）时，显示该看板的每一列及其描述和卡片（id、标题、负责人、清单、评论数）。列的描述说明了何时应把卡片放到该列：选择前请先阅读。不指定 `board` 时，若只有一个看板则显示该看板；否则列出看板（名称、id、卡片数），并要求带上 `board` 再次调用。`archived` 会列出已归档的卡片，而不是其他卡片。",
+    "listBoard": "列出工作区的看板。指定 `board`（名称或 id）时，显示该看板的每一列及其描述和卡片（id、标题、负责人、清单、评论数）。列的描述说明了何时应把卡片放到该列：选择前请先阅读。不指定 `board` 时，若只有一个看板则显示该看板；否则列出看板（名称、id、卡片数），并要求带上 `board` 再次调用。`archived` 会列出已归档的卡片，而不是其他卡片。在与你的人类的私聊中，`otherWorkspaces` 还会给出其他工作区的看板以及那里分配给你的卡片；此时只需看板或卡片的 id 即可操作。",
     "readCard": "读取整张卡片：所属看板、所在列、描述和清单、负责人，以及活动记录（评论和其他事件及其作者）。",
     "createCard": "在某一列中创建卡片，列通过名称（不区分大小写）或 id 指定。`board`（名称或 id）用于选择看板；不指定时，会在唯一看板中查找该列，若列名唯一则在所有看板中查找。通过成员的 handle（人或 agent）或群组来分配：群组会分配给其负责人，由负责人再分配给其成员。任务有步骤时，请在描述中用“- [ ]”写清单。",
     "updateCard": "更改卡片：标题、描述、列、位置、负责人、归档。开始或完成时移动它，工作时在描述中勾选清单（“- [x]”），并保持其最新。提供 `members` 或 `groups` 会替换整个负责人列表，先 `members` 再 `groups`。",
@@ -577,7 +586,10 @@
     },
     "diagnose": "当人类询问为什么某样东西不工作时，读取 felis 的状态（Gateway、提供商、传感器、工具、实例）。只读：用简单的话解释原因并提出步骤，由人类修复。",
     "proposeLocalNetwork": "提议人类向你的电脑开放本地网络。出于安全，默认是切断的：你的电脑可以上网，但无法访问人类身边的设备（路由器、打印机、NAS、智能家居：192.168.x.x、10.x.x.x、172.16 至 172.31、100.64 至 100.127 的地址，以及 .local 名称）。仅在任务需要或人类要求时使用，绝不为了方便。你消息下方的卡片让对方一键同意；在此之前不会有任何改变。之后你的电脑会重启，你可以继续。",
-    "localNetworkReason": "你想访问什么以及原因，用一句话说明"
+    "localNetworkReason": "你想访问什么以及原因，用一句话说明",
+    "boardDueDate": "卡片可选的截止日期，格式为 YYYY-MM-DD（例如 2026-12-31）。",
+    "boardDueDateUpdate": "卡片新的截止日期，格式为 YYYY-MM-DD；传 null 可清除。",
+    "eventLocation": "活动地点：地址或链接（例如 https://…）"
   },
   "guide": {
     "cards": "你的展示工具。一条消息只能携带一张卡片（`ask_choices`、`propose_profile`、`show_ui`、`show_html`、`show_place` 或 `propose_workspace`）：每轮只展示一张。`ask_choices`：提出一个带有可勾选答案的问题；每次调用只问一个问题，写在 `question` 中，不要在正文中重复。",
@@ -587,7 +599,8 @@
       "intro": "`show_ui`：优先用于展示结构化数据（天气、表格、对比、表单、设置、摘要）。使用扁平化的 A2UI 1.0 组件，根组件 id 为“root”，子组件通过 id 引用。值可以是固定值，或通过 {\"@path\": \"/field\"} 绑定到数据；用户输入会更新数据。",
       "components": "组件与属性：Column 和 Row（children、justify、align）、List（children、direction）、Card（child）、Tabs（tabs：[{title, child}]）、Modal（trigger、content）、Divider；Text（文本为 Markdown，variant 为 caption|body）、Image（url、description）、Icon（name，仅限以下：accountCircle、add、arrowBack、arrowForward、attachFile、calendarToday、call、camera、check、close、delete、download、edit、event、error、fastForward、favorite、favoriteOff、folder、help、home、info、locationOn、lock、lockOpen、mail、menu、moreVert、moreHoriz、notificationsOff、notifications、pause、payment、person、phone、photo、play、print、refresh、rewind、search、send、settings、share、shoppingCart、skipNext、skipPrevious、star、starHalf、starOff、stop、upload、visibility、visibilityOff、volumeDown、volumeMute、volumeOff、volumeUp、warning）、Video 和 AudioPlayer（url）；Button（child：一个 Text，variant 为 default|primary|borderless，action）、TextField（label、value、placeholder，variant 为 shortText|longText|number|obscured）、CheckBox（label、value）、ChoicePicker（label、options：[{label, value}]，value：列表，variant 为 mutuallyExclusive|multipleSelection，displayStyle 为 checkbox|chips）、Slider（label、min、max、value）、DateTimeInput（label、value、enableDate、enableTime）。",
       "markdown": "Markdown 只在 Text（variant 为 body）中渲染：绝不要在标题、标签、标签页或说明文字中渲染。图片、视频和声音：只能使用你确定存在的 https URL（已找到，而非猜测）或 data: URL；否则，不要显示图片。你电脑上的文件没有 URL。也不要向用户展示 JSON。",
-      "button": "Button：action = {\"event\": {\"name\": \"send\", \"context\": {\"name\": {\"@path\": \"/name\"}}}}。点击后，它会以用户消息的形式把事件及其上下文发送给你：调用 `show_ui` 后请立即结束本轮。"
+      "button": "Button：action = {\"event\": {\"name\": \"send\", \"context\": {\"name\": {\"@path\": \"/name\"}}}}。点击后，它会以用户消息的形式把事件及其上下文发送给你：调用 `show_ui` 后请立即结束本轮。",
+      "rules": "`show_ui` 的十条规则；违反可测量规则的界面会被 felis 拒绝。1. 每个界面只问一个问题，对决定没有帮助的内容留在正文里。2. 只有一个 primary 按钮，文字说明会发生什么（“选择 Graça”，绝不写“提交”）。3. 最重要的放在最前并放大，细节放小，最多三种字号。4. 280 px 起可读：一个 Row 最多四个元素，表格改成列表。5. 为手指设计。6. 颜色有含义。7. 最多三个选项、六个字段；再多就筛选，或分两次问。8. 真实数据：缺少的写“待确认”；不编造数字，不用装饰性表情。9. 图表的标题就是它的结论。10. 回答之后只留下所选的内容。"
     },
     "showHtml": {
       "intro": "`show_html`：仅在 `show_ui` 不够用时使用（图表、动画、示意图、小游戏、计算器，或明确要求 HTML 页面）。提供 <body> 内容，包括 <style> 和 <script>。框架相互隔离：无网络、无存储、无 Cookie；仅允许加载 https://cdn.jsdelivr.net 的脚本和样式（Chart.js、D3……）。始终使用主题 CSS 变量：--bg、--surface、--sunken、--ink、--muted、--line、--accent、--accent-ink、--ok、--warn、--danger、--font-text。直接在调用中编写代码，不要先在思考中起草完整的 HTML 或 CSS。",
@@ -630,7 +643,7 @@
       "localNetwork": "我提议向我的电脑开放本地网络（{{state}}）。"
     },
     "proposeMcp": "`propose_mcp_server`：当你需要访问某项服务（邮件、代码仓库、笔记、支付……），或被要求添加 MCP 服务器时使用。请自行完成所有准备工作。切勿在对话中索要密钥、令牌或密码：用户会在卡片上填写。用户接受后，你会收到服务器状态：引导用户直至其正常工作，然后通过第一次试用展示它的用途。",
-    "workflows": "工作流：无需你参与即可运行的基于节点的自动化（触发器，然后是脚本、读取、条件、智能体、输出）。当有人要求创建工作流，或重复性任务适合使用工作流时，请完整设计它：用 `list_workflows` 和 `read_workflow` 查看现有内容以及传感器和房间的 id，用 `draft_workflow` 编写完整图，然后用草稿的 id 调用 `propose_workflow`。在用户点击“接受”之前，什么都不会运行：绝不能说它已启用。规则：只能有一个触发器；节点通过 `{{ node_id.field }}` 读取先前节点留下的内容；邮件、Webhook 或日历只能进入隔离节点，由隔离节点提取指定字段；用脚本（bash、http、read_file、mcp）收集，并交由智能体节点判断；带有 maySkip 的智能体节点可能不输出任何内容，其分支会静默停止；if 节点之后，每条链接都带有分支 yes 或 no。机密信息写作 `{{vault:name}}`。http 节点必须完整写出其 https://host：`{{ }}` 值只能填充路径或查询参数。请在注释中解释你的选择，并将同一阶段的步骤归入组中；不要填写位置，它们会自动计算。每个节点留下的字段：{{outputs}}；隔离节点会添加自己的字段。",
+    "workflows": "工作流：无需你参与即可运行的基于节点的自动化（触发器，然后是脚本、读取、条件、智能体、输出）。当有人要求创建工作流，或重复性任务适合使用工作流时，请完整设计它：用 `list_workflows` 和 `read_workflow` 查看现有内容以及传感器和房间的 id，用 `draft_workflow` 编写完整图，然后用草稿的 id 调用 `propose_workflow`。在用户点击“接受”之前，什么都不会运行：绝不能说它已启用。规则：只能有一个触发器；节点通过 `{{ node_id.field }}` 读取先前节点留下的内容；邮件、Webhook 或日历只能进入隔离节点，由隔离节点提取指定字段；用脚本（bash、http、read_file、mcp）收集，并交由智能体节点判断；带有 maySkip 的智能体节点可能不输出任何内容，其分支会静默停止；if 节点之后，每条链接都带有分支 yes 或 no。除触发器外，为每个节点填写 `label`：用对方的语言以两到五个词的动词短语说明它做什么（“查看天气”“比较气温”），不含网址、代码或指令；界面会把它们连成一句话。机密信息写作 `{{vault:name}}`。http 节点必须完整写出其 https://host：`{{ }}` 值只能填充路径或查询参数。请在注释中解释你的选择，并将同一阶段的步骤归入组中；不要填写位置，它们会自动计算。每个节点留下的字段：{{outputs}}；隔离节点会添加自己的字段。",
     "proposeAgent": "`propose_agent`：当被要求创建智能体，或专用智能体明显有帮助时。自己选好一切：名称、角色、精心写的系统提示词、外观、够用的最小权限。人在卡片上修改并接受：在此之前绝不要说智能体已存在。",
     "proposeGateway": "`propose_gateway`：当人类想通过 Telegram、Discord 或 Slack 和你对话时（“我想在 Telegram 上和你聊”）。先用两句话说明接下来会发生什么（创建一个机器人，由你回复），再提出卡片。WhatsApp、iMessage 或 Matrix 请引导到工作区设置的 Gateway 标签页。对方确认后你会收到连接状态：陪同完成配对。"
   },
@@ -652,6 +665,7 @@
     "unknownAuthor": "未知",
     "message": "@{{author}}：{{body}}",
     "aboutArtifact": "这是作品“{{title}}”（{{slug}}）的专属对话：这里提出的要求都与它有关。修改之前，请先用 read_artifact 读取它的文件。",
+    "aboutWorkflow": "此对话专属于自动化“{{name}}”（{{id}}），显示在它的界面旁边：这里的所有要求都与它有关，不要再问是哪一个。先用 read_workflow 读取它。要修改时，用 draft_workflow 并给出 workflowId 画出完整版本，再用 propose_workflow 展示：对方会当场接受。用一两句话回答，不要描述图。",
     "replyTo": "（回复 @{{author}}：“{{excerpt}}”）",
     "steer": "（你在工作期间收到的消息：请从现在起将其考虑在内。）",
     "mcpUnreachable": "MCP 服务器暂时无法连接，其工具不可用：{{servers}}。如果你的任务需要它们，请告知用户。",
@@ -697,7 +711,13 @@
     "deny": "拒绝",
     "roleAsks": "{{name}} 正在等待你的同意",
     "approvalAllowed": "由 {{name}} 决定：已允许",
-    "approvalRefused": "由 {{name}} 决定：已拒绝"
+    "approvalRefused": "由 {{name}} 决定：已拒绝",
+    "eventReminder": "提醒：{{title}}",
+    "eventReminderBody": "{{when}} 开始。",
+    "switched": "{{to}} 接手",
+    "switchedBody": "账户 {{from}} 暂时已满。",
+    "spendNear": "本月支出：{{spent}} / {{cap}} 美元",
+    "spendNearBody": "达到上限后，按用量计费的账户会停止。你可以提高上限。"
   },
   "memory": {
     "guide": "你的记忆。用 `remember` 记录以后有用的内容：permanent（已确认的持久偏好或事实）、mentioned（顺带提及）、inferred（推断，带 confidence）、temporary（临时有效，带 expiresInDays）。按原话记录，不要过度推断：“我在 X”不等于“住在 X”（用 1 天的 temporary，绝不用 permanent）。用 `update_memory` 更正而不是重复添加；有误或被要求时用 `forget_memory` 删除。绝不要记住密码或机密。长期知识放入知识库（`search_library`、`write_note`，用 [[标题]] 链接），不要放这里。本轮未调用 `remember` 时绝不要声称已记住。每条记忆用一句简短的话，不含姓名或 @handle。只记会影响未来回答的内容，不记当前对话或已有记忆可推出的内容。绝不要把其他智能体的任务或一次性细节写入 own 记忆。",
@@ -811,5 +831,13 @@
     "noResults": "没有结果：请换些词试试。",
     "badInput": "查询或地址无效：请提供 1 到 400 个字符的查询，或完整地址。",
     "truncated": "页面已在 60,000 个字符处截断。"
+  },
+  "uiRules": {
+    "several": "{{count}} 个 primary 按钮：只能有一个。",
+    "vague": "按钮“{{label}}”没有说明会发生什么：写动词和对象，例如“预订餐桌”。",
+    "narrow": "{{count}} 个元素并排：手机上无法阅读。最多四个，或改用 Column。",
+    "fields": "{{count}} 个字段：最多六个。只问必要的，或分两次问。",
+    "buttons": "{{count}} 个按钮：最多四个。筛选选项，或使用 ChoicePicker。",
+    "real": "“{{label}}”中有装饰性表情：请去掉，或使用 Icon 组件。"
   }
 }

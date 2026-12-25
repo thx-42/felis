@@ -1,7 +1,7 @@
 {
   "version": "6",
   "dialect": "sqlite",
-  "id": "945743c0-7941-41ba-81a5-643ac2b62f6c",
+  "id": "2817ede3-73a5-46f9-8f49-d65ccd47b5be",
   "prevId": "135df649-83eb-4803-a4ca-d73d32e005bc",
   "tables": {
     "agent": {
@@ -3669,6 +3669,13 @@
           "notNull": true,
           "autoincrement": false
         },
+        "due_date": {
+          "name": "due_date",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": false,
+          "autoincrement": false
+        },
         "position": {
           "name": "position",
           "type": "text",
@@ -4164,14 +4171,6 @@
           "notNull": false,
           "autoincrement": false,
           "default": 15
-        },
-        "local_network": {
-          "name": "local_network",
-          "type": "integer",
-          "primaryKey": false,
-          "notNull": true,
-          "autoincrement": false,
-          "default": false
         },
         "asleep_at": {
           "name": "asleep_at",
@@ -8031,6 +8030,20 @@
           "type": "text",
           "primaryKey": false,
           "notNull": true,
+          "autoincrement": false
+        },
+        "color_hue": {
+          "name": "color_hue",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": false,
+          "autoincrement": false
+        },
+        "reminder": {
+          "name": "reminder",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": false,
           "autoincrement": false
         },
         "agent_member_id": {

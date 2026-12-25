@@ -1,60 +1,87 @@
+<!-- biome-ignore-all lint/a11y/useHeadingContent: the texts come from the catalog at load -->
 <!doctype html>
 <html lang="fr">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self' data:">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; font-src 'self'; img-src 'self' data:">
+<link rel="stylesheet" href="skin.css">
 <link rel="stylesheet" href="launcher.css">
 </head>
 <body>
 <canvas id="scene" aria-hidden="true"></canvas>
+<div class="drag-top" aria-hidden="true"></div>
+<span id="nightly" class="chip" hidden></span>
 
-<main id="address" class="screen" hidden>
-  <section class="side">
-    <canvas id="side-cat" aria-hidden="true"></canvas>
-    <canvas id="side-word" role="img" aria-label="Felis"></canvas>
-    <span id="nightly" class="chip nightly" hidden data-t="launch.nightly"></span>
-    <p class="t2" data-t="address.tagline"></p>
+<main id="screens">
+  <section id="waking" class="middle" hidden>
+    <h1 id="waking-title" class="calm"></h1>
+    <p id="waking-hint" class="lead"></p>
   </section>
-  <section class="form">
-    <!-- biome-ignore lint/a11y/useHeadingContent: the text comes from the catalog at load -->
-    <h1 data-t="address.title"></h1>
-    <p class="t2" data-t="address.hint"></p>
-    <form id="address-form" novalidate>
-      <!-- biome-ignore lint/a11y/noLabelWithoutControl: the text comes from the catalog at load -->
-      <label class="label" for="address-input" data-t="address.label"></label>
-      <div class="input-row">
-        <span class="prefix">https://</span>
-        <input id="address-input" autocomplete="url" spellcheck="false" autocapitalize="off">
-        <span id="found" class="chip ok" hidden data-t="address.found"></span>
+
+  <section id="home" hidden>
+    <header class="headline">
+      <h1 data-t="home.title"></h1>
+      <p class="lead" data-t="home.hint"></p>
+    </header>
+    <div class="halves">
+      <div class="half" data-side="here">
+        <h2 data-t="home.here"></h2>
+        <p class="t2 about" data-t="home.hereHint"></p>
+        <button id="local" class="btn btn-accent btn-lg" type="button"></button>
+        <p id="local-status" class="status" role="alert"></p>
       </div>
-      <p id="address-error" class="error" role="alert"></p>
-      <button id="continue" class="btn btn-accent btn-lg" type="submit" data-t="address.continue"></button>
-    </form>
-    <div class="or t3"><span data-t="address.or"></span></div>
-    <button id="local" class="btn btn-lg" type="button" data-t="address.local"></button>
-    <p class="t3 small" data-t="address.localHint"></p>
-    <div id="recent-block" hidden>
-      <hr>
-      <p class="overline" data-t="address.recent"></p>
-      <ul id="recent"></ul>
+      <div class="half" data-side="away">
+        <h2 data-t="home.away"></h2>
+        <p class="t2 about" data-t="home.awayHint"></p>
+        <form id="address-form" class="field" novalidate>
+          <input id="address-input" autocomplete="url" spellcheck="false" autocapitalize="off">
+          <button id="enter" class="btn btn-accent" type="submit" data-t="home.enter"></button>
+        </form>
+        <p id="address-status" class="status" role="status"></p>
+        <button id="install" class="btn btn-ghost btn-sm" type="button" data-t="home.guide"></button>
+      </div>
     </div>
-    <p class="foot t3"><span data-t="address.noInstance"></span> <button id="install" class="link" type="button" data-t="address.install"></button></p>
+    <button id="home-back" class="btn btn-ghost btn-sm back" type="button" data-t="home.back" hidden></button>
   </section>
-</main>
 
-<main id="code" class="screen centered" hidden>
-  <canvas id="code-cat" class="app-icon" aria-hidden="true"></canvas>
-  <!-- biome-ignore lint/a11y/useHeadingContent: the text comes from the catalog at load -->
-  <h1 data-t="code.title"></h1>
-  <p id="code-hint" class="t2"></p>
-  <div id="tiles" class="tiles" aria-live="polite"></div>
-  <p class="waiting"><span class="pix" aria-hidden="true"></span><span data-t="code.waiting"></span></p>
-  <p id="code-error" class="error" role="alert"></p>
-  <div class="actions">
-    <button id="reopen" class="btn" type="button" data-t="code.reopen"></button>
-    <button id="cancel" class="btn btn-ghost" type="button" data-t="code.cancel"></button>
-  </div>
-  <p id="expires" class="t3 small"></p>
+  <section id="village" hidden>
+    <header class="headline">
+      <h1 data-t="village.title"></h1>
+      <p id="village-status" class="lead" role="alert"></p>
+    </header>
+    <div id="houses" class="houses"></div>
+  </section>
+
+  <section id="building" class="middle" hidden>
+    <h1 data-t="launch.building"></h1>
+    <div id="progress" class="progress" role="progressbar" aria-valuemin="0" aria-valuemax="100"></div>
+    <p id="progress-text" class="lead num"></p>
+  </section>
+
+  <section id="code" class="line" hidden>
+    <div>
+      <h1 data-t="code.title"></h1>
+      <p id="code-hint" class="lead"></p>
+    </div>
+    <div id="tiles" class="tiles"></div>
+    <div class="side">
+      <p class="waiting"><span class="pix" aria-hidden="true"></span><span id="expires" class="num"></span></p>
+      <button id="reopen" class="btn" type="button" data-t="code.reopen"></button>
+      <button id="cancel" class="btn btn-ghost" type="button" data-t="code.cancel"></button>
+    </div>
+  </section>
+
+  <section id="offline" class="line" hidden>
+    <div>
+      <h1 data-t="offline.title"></h1>
+      <p id="offline-hint" class="lead"></p>
+    </div>
+    <p class="waiting"><span class="pix" aria-hidden="true"></span><span id="again" class="num"></span></p>
+    <div class="side">
+      <button id="retry" class="btn btn-accent btn-lg" type="button" data-t="offline.retry"></button>
+      <button id="change" class="btn btn-ghost" type="button" data-t="offline.change"></button>
+    </div>
+  </section>
 </main>
 
 <script src="../../dist/launcher-page.js"></script>

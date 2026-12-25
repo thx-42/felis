@@ -6,10 +6,21 @@ import { DossiersTab } from "./dossiers-tab.tsx";
 import { button, fill, money, stub } from "./dossiers-testing.ts";
 import { show, waitFor } from "./files-testing.tsx";
 
-test("shows the filter, timeline excerpt, source labels, balances, metrics and anomalies", async () => {
+const dossier = (root: HTMLElement, name: string) =>
+  root.querySelector(`section[aria-label="Dossier ${name}"]`);
+
+/** Opens the step of the first folder dated from its quote. */
+async function openQuote(root: HTMLElement) {
+  await waitFor(() => root.querySelector("ol button") !== null);
+  await act(async () =>
+    root.querySelector<HTMLButtonElement>("ol button")?.click(),
+  );
+}
+
+test("shows the first dossier's steps, their proof, source labels, balances, metrics and anomalies", async () => {
   stub(false);
   const root = await show(<DossiersTab workspaceId="ws" />);
-  await waitFor(() => root.textContent?.includes("MK BAT") ?? false);
+  await openQuote(root);
   expect(root.textContent).toContain(money(500000));
   expect(root.textContent).toContain("Devis du 01/03/2021");
   expect(root.textContent).toContain("Source importée · facture.pdf");
@@ -28,38 +39,21 @@ test("shows the filter, timeline excerpt, source labels, balances, metrics and a
   expect(root.textContent).toContain("Réception non prouvée");
 });
 
-test("filters dossiers by text and jumps to a dossier from an anomaly", async () => {
+test("filters dossiers by text and marks the ones to check", async () => {
   stub(false);
   const root = await show(<DossiersTab workspaceId="ws" />);
-  await waitFor(() => root.textContent?.includes("MK BAT") ?? false);
-  const filter = root.querySelector<HTMLInputElement>("#dossiers-filter");
-  expect(filter).not.toBeNull();
-  if (!filter) return;
+  await waitFor(() => dossier(root, "MK BAT · DEV-2021-42") !== null);
+  expect(dossier(root, "MK BAT · DEV-2021-42")?.textContent).toContain(
+    "À vérifier",
+  );
+  expect(dossier(root, "EDF · FACT-9")?.textContent).not.toContain(
+    "À vérifier",
+  );
+  const filter = root.querySelector<HTMLInputElement>('input[type="search"]');
+  if (!filter) throw new Error("missing search field");
   await fill(filter, "EDF");
-  await waitFor(
-    () =>
-      !(
-        root
-          .querySelector('nav[aria-label="Liste des dossiers"]')
-          ?.textContent?.includes("MK BAT") ?? true
-      ),
-  );
-  expect(
-    root.querySelector('nav[aria-label="Liste des dossiers"]')?.textContent,
-  ).toContain("EDF");
-  expect(
-    root.querySelector('section[aria-label="Dossier EDF · FACT-9"]'),
-  ).not.toBeNull();
-  await fill(filter, "");
-  const jump = button(root, "MK BAT · DEV-2021-42");
-  expect(jump).toBeDefined();
-  await act(async () => jump?.click());
-  await waitFor(
-    () =>
-      root.querySelector(
-        'section[aria-label="Dossier MK BAT · DEV-2021-42"]',
-      ) !== null,
-  );
+  await waitFor(() => dossier(root, "MK BAT · DEV-2021-42") === null);
+  expect(dossier(root, "EDF · FACT-9")?.textContent).toContain(money(8000));
 });
 
 test("a manager confirms or rejects an event through PUT", async () => {
@@ -67,7 +61,7 @@ test("a manager confirms or rejects an event through PUT", async () => {
   const root = await show(<DossiersTab workspaceId="ws" />);
   const control = (answer: string) =>
     root.querySelector<HTMLButtonElement>(`button[aria-label$=": ${answer}"]`);
-  await waitFor(() => !!control("vrai"));
+  await openQuote(root);
   const click = async (answer: string) => {
     vi.useFakeTimers();
     try {
@@ -106,6 +100,7 @@ test("a manager confirms or rejects an event through PUT", async () => {
 test("a manager corrects an event's date and amount, refusing invalid input", async () => {
   const calls = stub(true);
   const root = await show(<DossiersTab workspaceId="ws" />);
+  await openQuote(root);
   await waitFor(() => button(root, "Corriger") !== undefined);
   await act(async () => button(root, "Corriger")?.click());
   const date = root.querySelector<HTMLInputElement>("#correction-date-e1");

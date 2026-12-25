@@ -152,7 +152,8 @@ async function show(
   await act(async () => {
     instance.render(<RouterProvider router={router} />);
   });
-  return root;
+  // A sheet hangs from the page itself, not from where it was opened.
+  return document.body;
 }
 
 async function waitFor(check: () => boolean): Promise<void> {
@@ -176,15 +177,15 @@ async function typeInto(input: HTMLInputElement, value: string) {
   });
 }
 
+const sheetText = (root: HTMLElement) =>
+  root.querySelector("dialog")?.textContent ?? "";
+
 test("adding a note posts it to the card notes route and shows it", async () => {
   const calls: Call[] = [];
   const notes: PersonCardDetail["notes"] = [];
   const root = await show("/w/w1/people?card=card-lea", calls, notes);
-  await waitFor(() => root.textContent?.includes("Léa Martin") ?? false);
-  const notesTab = [
-    ...root.querySelectorAll<HTMLButtonElement>('[role="tab"]'),
-  ].find((tab) => tab.textContent === "Notes · 0");
-  await act(async () => notesTab?.click());
+  await waitFor(() => sheetText(root).includes("Léa Martin"));
+  expect(sheetText(root)).toContain("Notes");
   const input = root.querySelector<HTMLInputElement>(
     'input[placeholder="Ajouter une note sur Léa Martin…"]',
   );
@@ -204,13 +205,13 @@ test("adding a note posts it to the card notes route and shows it", async () => 
   const post = calls.find((call) => call.url.endsWith("/card-lea/notes"));
   expect(post?.method).toBe("POST");
   expect(post?.body).toEqual({ body: "Aime le thé vert." });
-  await waitFor(() => root.textContent?.includes("Aime le thé vert.") ?? false);
-  expect(root.textContent).toContain("Notes · 1");
+  await waitFor(() => sheetText(root).includes("Aime le thé vert."));
+  expect(sheetText(root)).toContain("Aime le thé vert.");
 });
 
 const mergeOf = (root: HTMLElement) =>
   [...root.querySelectorAll("button")].find(
-    (button) => button.textContent === "Fusionner avec…",
+    (button) => button.textContent === "Fusionner avec une autre fiche",
   );
 
 test("who does not manage the workspace is not offered what it refuses", async () => {
@@ -219,7 +220,7 @@ test("who does not manage the workspace is not offered what it refuses", async (
     const calls: Call[] = [];
     const root = await show("/w/w1/people?card=card-agence", calls);
     await waitFor(() => calls.some((call) => call.url.endsWith("/roles")));
-    await waitFor(() => root.textContent?.includes("Agence Durand") ?? false);
+    await waitFor(() => sheetText(root).includes("Agence Durand"));
     expect(mergeOf(root)).toBeUndefined();
   } finally {
     manages = true;
@@ -233,12 +234,16 @@ test("merging a card posts the chosen target and opens its page", async () => {
   const mergeButton = mergeOf(root);
   expect(mergeButton).toBeDefined();
   await act(async () => mergeButton?.click());
-  const target = [...root.querySelectorAll("button")].find(
+  const mergeDialog = [...root.querySelectorAll("dialog")].find(
+    (dialog) => dialog.textContent?.includes("Fiche à garder") ?? false,
+  );
+  expect(mergeDialog).toBeDefined();
+  const target = [...(mergeDialog?.querySelectorAll("button") ?? [])].find(
     (button) => button.textContent?.includes("Léa Martin") ?? false,
   );
   expect(target).toBeDefined();
   await act(async () => target?.click());
-  const submit = [...root.querySelectorAll("button")].find(
+  const submit = [...(mergeDialog?.querySelectorAll("button") ?? [])].find(
     (button) => button.textContent === "Fusionner",
   );
   expect(submit).toBeDefined();
@@ -253,6 +258,6 @@ test("merging a card posts the chosen target and opens its page", async () => {
     () =>
       calls.some(
         (call) => call.method === "GET" && call.url.endsWith("/card-lea"),
-      ) && root.querySelector("h1")?.textContent === "Léa Martin",
+      ) && root.querySelector("dialog h1")?.textContent === "Léa Martin",
   );
 });

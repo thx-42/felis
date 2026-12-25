@@ -115,3 +115,6 @@ on(/^\/api\/workspaces\/[^/]+\/workflows\/[^/]+\/runs$/, () => ({
 }));
 on(/^\/api\/workspaces\/[^/]+\/workflow-proposals$/, () => ({ proposals: [] }));
 on(/^\/api\/workspaces\/[^/]+\/sensors$/, () => ({ sensors: [] }));
+on(/^\/api\/workspaces\/[^/]+\/workflows\/[^/]+\/conversation$/, () => ({
+  conversation: null,
+}));

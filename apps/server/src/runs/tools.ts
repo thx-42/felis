@@ -182,6 +182,7 @@ export function toolsFor({
   projects,
   spawner,
   mac,
+  freePages,
   goal,
   inReview,
   manages,
@@ -237,6 +238,7 @@ export function toolsFor({
     ...goalToolSpecs(locale, goal === true),
     ...selfToolSpecs(locale),
   };
+  if (freePages === false) delete all.show_html;
   // Deterministic order preserves provider prompt caches across MCP reconnects (D-282).
   return Object.fromEntries(
     Object.entries(all).sort(([left], [right]) => left.localeCompare(right)),

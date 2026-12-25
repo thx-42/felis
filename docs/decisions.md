@@ -5533,6 +5533,33 @@ L’abonnement ChatGPT refuse toute la demande si un seul champ du format de ré
 depuis D-378, il ne lisait donc plus aucun fichier. Chaque champ facultatif lui est demandé et peut
 valoir null ; les autres fournisseurs gardent le format court. Vérifié avec un vrai appel.
 
+## D-387 — L'app téléphone : Expo, un sous-module, et l'instance dans une vue web (2026-12-22)
+
+- **Expo (React Native), un seul code TypeScript** pour iOS et Android. `expo-widgets` (stable
+  depuis le SDK 56) écrit même l'activité en direct et la Dynamic Island en TypeScript. Remplace
+  Capacitor, envisagé d'abord : à couverture égale, Expo permet de rendre un écran natif plus tard,
+  sans changer d'outil. Tout est MIT.
+- **L'interface reste celle du front**, dans une vue web en plein écran, comme l'app Mac. La
+  réécrire en composants natifs ferait deux interfaces à tenir. Sont natifs : la liaison, les
+  réglages du téléphone, les notifications, l'activité en direct.
+- **Sous-module `apps/mobile`** (demande de Teo), dépôt privé `thx-42/felis-mobile`, avec son
+  propre `pnpm install` : React Native impose ses versions et 500 Mo de dépendances, que les
+  autres worktrees n'ont pas à porter. Il ne peut donc pas importer `@felis/shared` ; il lit
+  `/api/panel` avec ses propres schémas zod, limités à ce qu'il utilise.
+- **Connexion** : l'autorisation d'appareil de l'app Mac (D-192), client `felis-mobile`. Le QR code
+  n'est qu'un point de rendez-vous : 128 bits aléatoires, 5 minutes, un seul usage, gardé haché en
+  mémoire. Il n'accorde rien ; le propriétaire confirme sur l'ordinateur, code à l'appui.
+- **Session de la vue web** : `GET /api/phone-session` échange le jeton contre le cookie habituel,
+  car une vue web n'envoie d'en-tête qu'à sa première requête. Les cookies reçus sont ignorés et la
+  redirection reste sur l'instance.
+- **http seulement sur un réseau privé** : ailleurs, l'app refuse l'adresse.
+- **`mine` dans `/api/panel`** : le tour a été demandé par le lecteur (`run.requester_user_id`).
+- **Autoriser** passe par la route de la carte (D-183). Depuis l'activité, l'app s'ouvre, montre la
+  demande encore en attente, puis déverrouille : un lien `felis://` peut venir de n'importe où.
+- **Le droit `aps-environment` est retiré** tant que le compte Apple est gratuit, sinon la signature
+  échoue. Le relais de notifications (l'éditeur de l'app est le seul expéditeur admis par Apple et
+  Google) attend le compte payant.
+
 ## D-388 — Un script de workflow reçoit les valeurs en variables (2026-12-23)
 
 `{{ node.field }}` était collé tel quel dans le script : le texte d’un mail ou d’une page pouvait y
@@ -5626,3 +5653,361 @@ quand même et la page des machines le dit, comme pour les projets.
 
 Choix de Teo : la page prenait le premier workspace de la personne. Avec plusieurs workspaces, elle
 demande lequel, un bouton par workspace ; avec un seul, rien ne change. Chaque dossier dit où il est.
+
+## D-398 — Une seule référence pour l’interface (2026-12-23)
+
+- Teo a validé la maquette « Felis, plus simple » (`docs/maquettes/simple/`). Elle devient la
+  référence visuelle et remplace l’apparence des maquettes précédentes, dont celle de l’atelier de
+  code (tranche 33) ; le travail serveur de la tranche 33 est gardé.
+- `docs/interface.md` en tire les règles. Sa lecture est obligatoire avant toute modification
+  d’interface (`AGENTS.md`), pour les humains comme pour les agents.
+- Un groupe d’agents, ou un salon à plusieurs agents, a toujours un chef. Le serveur l’applique, et un
+  chef est nommé dans les groupes existants qui n’en ont pas.
+- L’intégration se fait par lots dans la tranche 35, chaque lot utilisable seul.
+
+## D-399 — Choix faits en portant la maquette dans l’app (2026-12-23)
+
+- **Réglages** : une seule liste, sur une page dans la coque. Elle ne s’empile pas dans l’historique.
+- **Studios plein écran** (création, code, objectif, automatisme, agent) : sans colonne ; on en sort
+  par leur bouton de retour.
+- **Agent principal** : une préférence de l’appareil, pas une donnée du compte.
+- **Espaces** : ouverts depuis une feuille, et leur ordre se règle en glissant.
+- **Code** : envoyer un message allume le projet. Sa conversation commune s’ouvre depuis sa page.
+- **Vocabulaire français** : « espace » (plus « workspace »), « savoir-faire » (plus « skill »),
+  « Réglages › … » pour tous les chemins. Les noms techniques lus par les modèles ne changent pas.
+- Ce que la maquette montre et que le serveur ne sait pas faire n’est pas affiché : la liste est
+  dans `docs/tranches/35.md`.
+
+## D-400 — Limites, relais et garde-fous des modèles (2026-12-23)
+
+- **Plafond de dépense** : par espace et par mois, calculé avec les prix publics. Atteint, les appels
+  payés au jeton sont refusés ; les abonnements continuent. Un seuil prévient avant.
+- **Garde-fous** : le même appel d’outil répété est refusé à 6, et le tour s’arrête à 10. Le nombre
+  de tours entre agents et de sous-agents en même temps se règle par espace.
+- **Compte plein** : un message en attente passe au compte suivant choisi dans l’espace. Chaque compte
+  n’est essayé qu’une fois par tour, donc aucune boucle quand tous sont pleins.
+
+## D-401 — Essai à blanc d’un automatisme (2026-12-23)
+
+- Un essai à blanc n’a que les outils d’une **liste blanche** qui lisent. Un outil nouveau n’y entre
+  donc jamais tout seul.
+- Heures de calme : un automatisme prévu pendant ces heures glisse à leur fin.
+- La corbeille des notes se vide après 30 jours, comptés à partir du premier passage qui la voit.
+
+## D-402 — Import de mots de passe (2026-12-23)
+
+- L’export CSV d’un autre gestionnaire est lu **dans le navigateur** (`papaparse`, MIT) : le fichier
+  n’est jamais envoyé, seulement les éléments choisis, par la route habituelle du coffre-fort.
+
+## D-403 — Sauvegardes de l’instance (2026-12-23)
+
+- Chaque nuit, felis copie sa base (copie en ligne de SQLite, vérifiée par `quick_check`) et ses
+  fichiers dans `backups/`, à côté des données. Un même contenu n’y est qu’une fois. On garde 7 ou
+  30 jours, jamais moins que la dernière. Une nuit manquée est rattrapée dans la journée.
+- Ces copies protègent d’une erreur, pas de la perte de la machine : pour cela, il y a **l’export**.
+  L’administrateur redonne son mot de passe (et son code s’il en a un), puis choisit une phrase
+  secrète. Le fichier est chiffré (scrypt, AES-256-GCM) et contient la clé du coffre-fort. felis ne
+  garde pas la phrase ; le lien ne sert qu’une fois.
+- **Restaurer** se fait sur la machine, felis arrêté : `pnpm admin:restore <fichier>`. Tout est
+  déchiffré et vérifié à part avant d’être mis en place, et seulement dans un dossier vide. Pas de
+  restauration par le web : une instance non installée n’a pas à accepter un gros fichier.
+- Les volumes Docker (ordinateurs des agents, projets) ne sont pas inclus : l’écran le dit.
+- Dépendance ajoutée : `tar-stream` (MIT).
+
+## D-404 — La passkey reste un second facteur (2026-12-23)
+
+- La maquette montrait « Entrer avec mon visage ». **D-205 est maintenue** : le mot de passe reste
+  obligatoire et la passkey vient ensuite. « Je n’y arrive pas » explique les codes de secours et la
+  commande de récupération ; pas de lien par e-mail, car felis n’en envoie pas.
+
+## D-405 — Règles des interfaces dessinées par les agents (2026-12-23)
+
+- Dix règles sont dans la consigne de `show_ui`. Felis **mesure** celles qui peuvent l’être
+  (`uiProblems`, partagé par le serveur et l’écran des règles) : un seul bouton principal, au
+  libellé clair ; quatre éléments au plus dans une ligne ; six champs et quatre boutons au plus ;
+  pas d’émoji décoratif. Une carte qui en casse une repart au modèle avec ce qu’il doit changer.
+  La taille des touches et le passage à la ligne sont tenus par la feuille de style.
+- Pas de « recettes » propres à felis : les huit exemples sont de vraies cartes A2UI (D-047), donc
+  rien de nouveau à apprendre pour le modèle ni à maintenir.
+- Réglages d’espace dans `aiSettings` (JSON, sans migration) : style, vérification, pages libres
+  (sans elles, `show_html` n’est ni proposé ni accepté), et ce qu’un design suit (une charte écrite
+  par l’humain, le style du projet, ou un tirage comme avant).
+
+## D-406 — On adopte son chat, puis il pose cinq questions (2026-12-23)
+
+- Le premier passage (`/welcome`) remplace les pages fournisseur, modèle et naissance : une
+  couverture, le choix du chat (couleur, nom), puis nom, protection, IA, première aide et espace,
+  demandés dans la conversation. La naissance par conversation (D-283) reste pour les agents suivants.
+- `POST /workspaces/:ws/agents/adopt`, dans l’espace personnel seulement : l’agent est complet dès
+  sa création, et son premier message vient du catalogue. Aucun modèle n’est appelé avant que la
+  personne écrive.
+- L’avancement est gardé dans l’onglet (`sessionStorage`) : relier ChatGPT peut recharger la page.
+- La clé d’API passe par le formulaire habituel, jamais par un message (règle 3).
+
+## D-407 — Réglages du code par espace (2026-12-23)
+
+- Table `workspace_code` (JSON validé par zod) : branche, préfixe, mode et répondant de départ. Un
+  choix fait dans une conversation l’emporte ; un répondant dont le compte a disparu rend la main à
+  l’agent. Seul le droit « gérer l’espace » les change.
+
+## D-408 — Rejouer une requête dans les devtools (2026-12-23)
+
+- Une seule étape de modèle, avec la liste d’outils enregistrée mais **sans `execute`** : aucun outil
+  ne tourne. Administrateur d’une nightly et membre du fil seulement ; comptes à clé d’API
+  uniquement ; mêmes plafonds qu’un tour neuf, et la consommation est comptée.
+
+## D-409 — La page d’un agent est une création (2026-12-23)
+
+- `agent_page` lie un agent à une création ordinaire, qu’il désigne avec `my_page` en la créant.
+  Mêmes droits, même cadre isolé, même historique : aucun second système de pages.
+- Ses chiffres (tâches finies, en cours, réponses) sont comptés par felis. Le « temps gagné » de la
+  maquette n’est pas affiché : rien ne permet de le mesurer.
+
+## D-410 — Les modèles gratuits d’OpenCode, par son propre programme (2026-12-23)
+
+- **Demande** (Teo) : commencer sans compte ni clé, en disant clairement que c’est limité.
+- **Contrainte** : OpenCode réserve ces modèles à son logiciel (D-028, et sa doc : « Free-tier chat
+  models require OpenCode »). On ne l’imite pas (règle 7) : felis lance le **vrai** `opencode`, non
+  modifié, par le protocole qu’il offre aux autres programmes (ACP, `@agentclientprotocol/sdk`), et
+  s’y annonce `felis`. OpenCode Go reste un appel direct avec une clé.
+- **Installation** : version fixée et empreinte SHA-256 par archive (`providers/opencode/release.ts`),
+  téléchargée dans le dossier de données au premier usage. Elle pèse 230 Mo une fois ouverte : ni
+  l’image ni l’app ne l’embarquent.
+- **Outils** : tous ceux d’OpenCode sont refusés (`"*": "deny"`), le modèle ne les voit pas. Les
+  nôtres passent par un serveur MCP propre au tour, sur `127.0.0.1`, derrière un jeton jetable, puis
+  par le même pont que Claude et Codex, donc par `authorize()`.
+- **Un tour = un processus et un dossier temporaire**, effacé ensuite. Le fil est relu en résumé à
+  chaque tour (D-037) : plus de jetons, mais aucune conversation ne reste chez OpenCode sur le disque.
+- **Limites** : le quota est fixé par OpenCode et semble lié à l’adresse IP. Atteint, il devient
+  `QUOTA_REACHED` avec l’heure de reprise, et les relais prennent la suite. Pas de tâche déléguée.
+- **Vie privée** : certains modèles gratuits gardent les messages. Le premier proposé est
+  `hy4-flash-free`, sans conservation selon OpenCode ; l’écran prévient pour les autres.
+- **Accueil** : la liste de tous les fournisseurs s’ouvre directement dans la conversation, le
+  gratuit en premier, et la conversation reste calée en bas.
+
+## D-411 · Retours sur la refonte : outils épinglés et réglages d’un salon en fiche
+
+- **Colonne** : Aujourd’hui, les outils épinglés (Agenda, Fichiers, Tâches par défaut) et « Tous les
+  outils », qui ouvre l’écran en cartes. On y épingle ou détache à la punaise ; les mêmes choix
+  sont dans Apparence. Le choix reste par appareil (D-132). La barre du téléphone ne change pas.
+- **Réglages d’un salon** : une fiche lue de haut en bas, par-dessus la conversation, à la place
+  de la page à onglets (D-244). Elle refuse de se fermer tant qu’un changement n’est pas
+  enregistré. L’ancienne adresse renvoie à l’espace.
+- **Accueil** : le nom et les salons de l’espace proposé se modifient avant sa création.
+
+## D-412 — La voix sur le téléphone : le moteur de l'app Mac, dans un module natif (2026-12-23)
+
+- **sherpa-onnx 2.0.3**, le moteur et la version de l'app Mac (D-197), appelé par un petit module
+  Expo (Swift et Kotlin) de `felis-mobile`. `react-native-sherpa-onnx` est écarté : resté au moteur
+  1.12, il ajoute FFmpeg et libarchive. FluidAudio (puce neuronale) n'existe que chez Apple : à revoir
+  si Parakeet se montre lent sur iPhone.
+- **Moteur récupéré au `prebuild`**, empreinte vérifiée : le framework iOS sur pub.dev et l'archive
+  Android sur GitHub, publiés par les auteurs. Trop lourd pour git.
+- **Modèles téléchargés fichier par fichier** depuis les dépôts Hugging Face des auteurs, à une
+  révision fixe, chaque fichier vérifié : rien à décompresser sur le téléphone, et une installation
+  coupée reprend aux fichiers déjà bons. Ils restent hors des sauvegardes du téléphone.
+- **Parakeet caché sous 5 Go de mémoire**, Whisper turbo absent (1 Go) : le système tuerait l'app.
+- **`window.felisMobile.voice`** donne à la page les mêmes fonctions que l'app Mac ; Réglages › Voix
+  et la dictée servent donc aux deux. Le micro s'ouvre dans la page, le son est joué par l'app :
+  quatre minutes de voix ne passent pas par la vue web, et la lecture continue écran verrouillé.
+- **Lecture phrase par phrase** : le moteur rend un texte d'un seul bloc, la première phrase
+  n'attend donc plus les autres.
+- **La dictée attend une relecture** sur téléphone (choix de Teo), avec un réglage pour l'envoyer
+  aussitôt. L'app Mac garde l'envoi direct.
+
+## D-413 — Un seul décor pour les apps Mac et téléphone (2026-12-24)
+
+Maquette validée par Teo : Felis est une maison, un chat y habite, et les écrans
+ne changent pas de décor, ils déplacent la caméra et le chat.
+
+- **Un moteur écrit une fois**, dans `apps/desktop/src/scene/` : un canvas, sans dépendance. Aucun
+  moteur de jeu ne se justifie pour un paysage et un chat ; le chat vient du dessin du web.
+- **Sur le téléphone, la même page dans une vue web**, derrière des écrans natifs. `node
+  scripts/phone-scene.ts` (dans `apps/desktop`) la construit en un fichier de 27 Ko commité dans
+  `felis-mobile`, dont le dépôt ne peut rien importer d'ici. À relancer quand le décor change.
+  Skia est écarté : plusieurs Mo et un second dessin à tenir à jour.
+- **Tout ce qui s'affiche est vrai** : la maison monte au rythme du téléchargement, la lumière
+  s'allume quand un Felis répond à l'adresse, l'essai suivant arrive bien à la fin du décompte.
+- **Une instance éteinte au lancement** a son écran (« Personne ne répond ») au lieu d'une attente
+  sans fin. Une instance encore connectée se rouvre sans nouveau code.
+- **Notifications du téléphone demandées à la fin de l'arrivée**, une fois leur usage expliqué, et
+  plus au premier affichage. Le téléphone relié est enregistré avant ces derniers écrans.
+- **Accès à l'écran du Mac** : un liseré de pixels entoure l'écran tant qu'un agent s'en sert. La
+  fenêtre est traversée par les clics et macOS est prié de la laisser hors des captures. Le chat
+  montré est celui de Felis, pas celui de l'agent : les messages entre le serveur et l'app refusent
+  tout champ inconnu, l'ajouter couperait les apps déjà installées.
+- **De vraies maisons et de vraies mascottes** (retour de Teo du 2026-12-24) : plus d'oreilles sur les
+  toits ni de fenêtres qui clignent. Le décor est peint à part puis agrandi, et les chats sont
+  dessinés par-dessus à la résolution de l'écran (`scene/layers.ts`).
+
+## D-414 — L'heure et le menu à l'extérieur des bulles, les devtools à portée (2026-12-24)
+
+Retours de Teo après essai :
+
+- L'heure est hors de la bulle, au niveau de sa dernière ligne, visible sur la dernière bulle d'une
+  suite. Le haut-parleur et le « ⋯ » viennent à côté d'elle au survol ; sous le message quand un
+  tableau ou du code prend toute la largeur.
+- Le statut se lit sous son propre nom, et chaque choix du menu porte son point. La visite ne se
+  relance plus que depuis les réglages.
+- Les devtools (D-276) s'ouvrent aussi depuis la fiche de la conversation, toujours pour
+  l'administrateur d'une nightly seulement. `/devtools` reste.
+
+## D-415 — Ce qu'on demande sur un écran s'y répond (2026-12-24)
+
+Retours de Teo après essai :
+
+- **Un automatisme a sa propre conversation**, ouverte à côté de sa phrase au premier message, une
+  par personne (`workflow_chat`). Elle réutilise les fils d'artefact (`for_artifact`) : hors de la
+  liste des messages, supprimée avec l'automatisme. L'agent sait lequel il modifie. Sa proposition
+  s'affiche à la place de la phrase, avec « Refuser » et « Adopter » ; rien ne change avant.
+- **La phrase dit « En semaine »** au lieu de l'expression cron `1-5`.
+- **Atelier d'une création** : taille « adaptée à la place » par défaut, vrai plein écran, frise des
+  versions seulement à partir de la deuxième et masquable. L'onglet Code montre les fichiers avec
+  leurs lignes ajoutées et retirées, et un éditeur : **CodeMirror 6** (MIT, chargé à la demande,
+  bien plus léger que Monaco). Enregistrer publie une nouvelle version, refusée si une autre est
+  arrivée entre-temps.
+- **Sessions** : une fenêtre de recherche avec le logo de la messagerie d'où vient chacune.
+- **En-têtes sur une ligne** : agenda, tâches (« Tâches / tableau ») et automatismes. Le trait sous
+  les événements de l'agenda et la phrase de conseil disparaissent.
+
+## D-416 — Les réglages prennent la place de la colonne, un onglet neuf ouvre Aujourd'hui (2026-12-24)
+
+Retours de Teo après essai :
+
+- **Une seule navigation à la fois** : sur ordinateur, la liste des réglages (les siens, ceux d'un
+  espace, ceux d'un agent) remplace la colonne des conversations. « Retour », en haut, ramène à la
+  dernière page vue hors des réglages, pas à l'étape précédente de l'historique.
+- **« + » ouvre Aujourd'hui** dans l'espace où on est, au lieu de reprendre la page en cours.
+- **L'agenda pose une répétition à chaque heure où elle a lieu** (complète D-134) : les vues jour et
+  semaine ne dessinent plus un bloc du premier passage au dernier. Plusieurs passages dans la même
+  heure restent un seul repère, avec leur nombre. Le mois et les listes gardent une ligne par jour.
+- **La phrase d'un automatisme ne montre ni adresse, ni script, ni consigne** : chaque étape se dit
+  (« consulte open-meteo.com, puis analyse le résultat, puis t'écrit en privé »), le détail s'ouvre en
+  touchant le mot. L'agent qui dessine un automatisme nomme désormais ses étapes de la même façon.
+- **L'IA n'écrit jamais à la place de la demande** : pour un nouvel objectif, l'agent ne rend que des
+  critères. Ils s'ajoutent à ceux de la personne, et l'écran dit qui les a écrits. Avant, il
+  remplaçait aussi le texte de la demande.
+- **Dans une phrase, un agent nommé porte son visage et un outil son logo**, juste après le nom.
+- **Un objectif montre le travail de ses agents**, tour par tour, à côté du résultat : outils
+  utilisés, ce qu'ils ont rendu, ce que l'agent a dit. Le fil de travail reste celui d'une conversation
+  privée : `workThreadId` n'est donné qu'à qui peut déjà la lire (`readsThread`).
+- **Un objectif atteint se continue** : « Continuer à partir de ce résultat » lance un nouvel
+  objectif lié (`goal.after_goal_id`), dont l'agent reçoit la demande et le compte rendu du premier.
+  « Demander une reprise » reste pour corriger le même. Il faut pouvoir agir sur le premier ; un
+  résultat né dans un salon fermé y reste, et ne se confie pas à un agent qui n'y est pas.
+- **La recherche est à droite de la barre d'onglets**, au même endroit sur toutes les pages, réglages
+  compris. La barre reste donc affichée même avec un seul onglet.
+- **La colonne de gauche se replie** par le bouton au début de la barre d'onglets, ou ⌘\ ; l'app
+  retient ce choix. Repliée, elle disparaît en entier : pas de bande d'icônes à moitié utile.
+- **Une automatisation se supprime** depuis sa carte ou sa page, après confirmation : ses passages et
+  les conversations à son sujet partent avec elle.
+- **Une carte s'ouvre en large sur ordinateur** : son contenu à gauche, ses commentaires à droite.
+- **Les nouveaux fichiers se lisent toujours seuls** (remplace les modes de D-304 et leur table) : le
+  choix entre automatique, par lot et manuel n'aidait personne. Le bouton « Lire maintenant » ne
+  paraît que s'il reste des fichiers, après un échec par exemple.
+- **Fichiers, sans aucun fichier** : ni recherche ni filtres, une zone où les déposer et des exemples
+  de ce qu'on pourra demander. Sur ordinateur, titre, onglets et ajout tiennent sur une ligne, et
+  un fichier se dépose n'importe où sur la page.
+- **La fiche d'un fichier tient dans la fenêtre** sur ordinateur : la page entière à gauche, qui
+  s'agrandit d'un clic, et tout ce qui a été lu à droite, sans changer d'onglet.
+- **La carte des liens ne montre que les axes majeurs** (complète D-311) : dans une grande
+  bibliothèque, seulement les personnes et entreprises, chacune reliée par son lien le plus fort. Un
+  fichier compte comme un lien entre ceux qu'il cite, d'autant moins qu'il en cite beaucoup ; un trait
+  épais dit beaucoup de fichiers communs. Les liens d'une personne sortent tous quand on la choisit,
+  et « Fichiers » les rajoute. Qui n'est relié à personne n'est pas sur cette carte.
+- **Une question à la fois** : les deux noms et le lien proposé sont dessinés, la réponse fait venir la
+  suivante et s'annule pendant cinq secondes. Ni score ni calcul à l'écran. Échéances et
+  contradictions passent dans une liste à part, une ligne chacune.
+- **Docker a une minute pour se relier au démarrage** avant que l'état ne le dise en panne.
+- **Un ordinateur sans agent demande qui s'en sert**, sur sa carte, au lieu d'un « Réveiller » grisé.
+  Son état est sous son nom, réveil et réglages à côté. Le seul agent d'un espace reçoit d'office
+  un nouvel ordinateur (l'interrupteur reste visible avant de créer).
+- **Activer l'A2F tient en deux colonnes sur ordinateur** : QR code et clé d'un côté, codes de secours
+  et saisie de l'autre. Un clic sur un bloc de codes le copie.
+- **Créer un agent se voit toujours** : « Nouvel agent » est écrit sous les visages de la colonne, quel
+  que soit leur nombre, et ⌘K le propose. La fenêtre dit d'abord ce qui va se passer (tu lui parles, il
+  se propose, tu valides) ; le modèle habituel de l'espace est déjà choisi et se change d'un clic. Dans
+  son espace personnel, elle ne propose plus d'agent d'espace.
+
+## D-419 — Ne demander que ce qui compte (2026-12-25)
+
+150 papiers d'une même famille donnaient 26 questions et 30 faits « à vérifier ». Presque toutes les
+réponses étaient évidentes. Le seuil (85 % par défaut) traitait de la même façon une description de
+magasin et une filiation. Complète D-302, D-306 et D-315.
+
+- **« Ce que c'est » ne fait plus jamais l'objet d'une question** : une description ne relie et ne
+  décide rien. Sous 50 % de confiance, elle n'est pas écrite ; un autre fichier la donnera mieux.
+- **Marge de 25 points sous le seuil** (`backedThreshold`) : un lien sans parenté (employeur,
+  fournisseur, tutelle) et un détail descriptif sont retenus sans question. Un lien de parenté l'est
+  si les fiches l'appuient : même nom de famille (nom de naissance compris), et même adresse pour un
+  couple ou une fratrie. Sinon, la question reste posée.
+- **Un détail peu sûr qui identifie une fiche** (SIRET, téléphone, naissance, adresse) reste marqué
+  « à vérifier » sur la fiche. Le message de fin de lecture ne le demande que pour une personne ;
+  personne ne connaît par cœur le SIRET d'un garage. Une valeur absente (« TVA mentionnée, sans
+  numéro ») n'est plus écrite.
+- **Rapprochements** : « 69100 Villeurbanne » seul ne contredit plus une adresse de cette ville ;
+  un organisme nommé avec son lieu (« CAF du Rhône », département tiré du code postal) ou par une
+  partie complète de son nom est la même fiche ; « Famille Lefèvre » n'est personne ; un prénom
+  d'enfant cité à côté d'un proche connu est cet enfant.
+- **Au démarrage**, les questions « Ce que c'est » restées ouvertes sont tranchées selon la même
+  règle, sans appel à un modèle (`settle-about.ts`).
+- **Relire un fichier** retire ses questions ouvertes et les liens retenus sous le seuil, puis
+  refait le tri. Les réponses humaines restent.
+- **Aujourd'hui** ne propose une échéance qu'à partir de 180 jours avant, sauf s'il y a quelque
+  chose à répondre ou à écrire (un passeport valable jusqu'en 2034 attend son heure).
+- **Carte des liens** : un point partagé demande deux origines. Une fiche et le seul fichier qui l'a
+  remplie sont déjà reliés. La phrase qui justifie un lien n'est plus un indice. Une citation
+  partagée porte ses mots, et non plus « … ». Un SIRET n'est plus pris pour une carte bancaire.
+- **Mesure**, en rejouant les 150 lectures enregistrées : 26 questions → 0, 30 faits à vérifier → 2,
+  les mêmes 89 fiches.
+
+## D-421 — En privé, l'agent personnel voit les tâches de tous tes espaces (2026-12-25)
+
+`list_board` ne lisait que l'espace de la conversation. Une carte confiée à Cookie dans « Maison »
+était faite là-bas, puis introuvable quand on lui en parlait dans « Mon espace » : il répondait que le
+tableau était vide.
+
+- Dans la **conversation privée entre un agent personnel et son propriétaire** (`isOwnPrivateThread`),
+  `list_board` ajoute les tableaux des autres espaces et les cartes qui y sont confiées à l'agent.
+  L'id d'un tableau ou d'une carte suffit ensuite pour lire ou agir là-bas.
+- L'agent y agit **avec son siège de cet espace** : `authorize()`, l'historique de la carte et les
+  réveils portent sur le bon espace.
+- **Partout ailleurs, rien ne change** : dans un salon, avec quelqu'un d'autre ou dans un automatisme,
+  l'agent ne voit que l'espace où il est. Un espace quitté par le propriétaire n'est plus lu.
+
+## D-422 — La double authentification ne ferme plus l'app Mac à son propre felis (2026-12-25)
+
+Activer un second facteur, ou changer de mot de passe, remplace la session. L'app Mac gardait la clé
+de l'ancienne : elle se déconnectait, puis ne savait plus se reconnecter seule, car le mot de passe
+scellé ne suffit plus.
+
+- L'app **suit la nouvelle session** : elle lit `set-auth-token` dans les réponses de `/api/auth/` de
+  son instance, et d'elle seule. Une page `/login` n'efface la clé que si le serveur la refuse vraiment.
+- Quand une vraie reconnexion est nécessaire avec un second facteur, ou un mot de passe changé
+  ailleurs, **la personne se connecte elle-même**, dans l'app (D-423). L'app ne
+  contourne jamais le second facteur, même sur son propre ordinateur.
+
+## D-423 — On se connecte dans l'app Mac, plus dans le navigateur (2026-12-25)
+
+Retour de Teo : ouvrir le navigateur pour se connecter à une app n'a pas de sens.
+
+- L'app affiche **la page de connexion de l'instance** dans sa fenêtre : mot de passe, puis code. C'est
+  la même page que sur le web, y compris pour une instance distante. Sur cet ordinateur, le nom du
+  compte est déjà rempli.
+- L'app prend la session dans la réponse de l'instance (`set-auth-token`), comme en D-422. Le mot de
+  passe et le code ne passent jamais par elle.
+- **Le navigateur reste le secours des passkeys** : une app sans compte Apple Developer ne sait pas les
+  lire. Le bouton « Confirmer ma passkey dans le navigateur » reprend l'approbation par code.
+- « Choisir un autre Felis » ramène aux maisons.
+
+## D-424 — Fibonacci essayé puis annulé ; Aujourd'hui et Fichiers mieux partagés (2026-12-25)
+
+- **Annulé** : la conversion de toutes les marges et colonnes à la suite de Fibonacci, fusionnée avec la
+  PR #153. 94 % des valeurs bougeaient de 3 px au plus, pour environ 260 fichiers touchés. Le guide garde
+  ses multiples de 4.
+- **Gardé, sur ordinateur, pour deux écrans** : Aujourd'hui et Fichiers se partagent en 8 pour 5, séparés de
+  55 px ; dans Aujourd'hui, 13 px dans un groupe et 34 px entre deux.
+- **Fichiers** : ce que l'agent demande et ce qu'il lit passent à droite de la liste, à partir de 1100 px de
+  large. Sans demande ni lecture, la liste prend toute la largeur.
+- Les bords de page restent communs à tous les écrans : le titre ne saute pas de l'un à l'autre.
+- Réglages et le téléphone ne changent pas : l'essai y faisait perdre de la place.

@@ -16,6 +16,7 @@ import {
   memoryIn,
   updateMemory,
 } from "../memory/memory-store.ts";
+import { ownBudget } from "../memory/own-budget.ts";
 import { agentMemoryRoutes } from "./agent-memory.ts";
 import { requireMember, type SessionEnv } from "./session.ts";
 import { jsonBody } from "./validate.ts";
@@ -95,7 +96,7 @@ function list(db: Database, context: MemoryContext) {
   const rows = listMemories(db, { workspaceId, ownerMemberId: owner }).filter(
     (row) => sees(db, row, memberId, context.var.userId),
   );
-  const budget = owner === null ? budgets.shared : budgets.own;
+  const budget = owner === null ? budgets.shared : ownBudget(db, owner);
   const locale = workspaceLocale(db, workspaceId);
   const { kept, used } = injected(rows, budget, now, locale);
   const ids = new Set(kept.map((row) => row.id));

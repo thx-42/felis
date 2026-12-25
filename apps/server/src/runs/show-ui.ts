@@ -5,8 +5,10 @@ import {
   defaultLocale,
   type Locale,
   type UiCard,
+  type UiProblem,
   uiCardSchema,
   uiComponentSchema,
+  uiProblems,
 } from "@felis/shared";
 import { z } from "zod";
 import { perLocale, translate } from "../i18n/i18n.ts";
@@ -32,8 +34,11 @@ export const showUiInputs = perLocale(buildInput);
 /** Beyond this, an interface is too big to keep in a message. */
 const uiMaxBytes = 64_000;
 
-/** Why a `show_ui` call was refused: a detail from a validator, or its size. */
-export type UiRefusal = { problem: string } | { tooLarge: true };
+/** Why a `show_ui` call was refused: a detail from a validator, its size, or the rules it breaks. */
+export type UiRefusal =
+  | { problem: string }
+  | { tooLarge: true }
+  | { broken: UiProblem[] };
 
 export type ShownUi = { card: UiCard } | UiRefusal;
 
@@ -52,8 +57,11 @@ function rendererProblem(card: UiCard): string | undefined {
   }
 }
 
-/** A `show_ui` call as a card the browser can draw, or what is wrong in it. */
-export function shownUi(input: unknown): ShownUi {
+/**
+ * A `show_ui` call as a card the browser can draw, or what is wrong in it.
+ * `check`: a card that breaks a design rule is refused too.
+ */
+export function shownUi(input: unknown, check = true): ShownUi {
   // Descriptions do not change validation: any locale's schema will do.
   const parsed = showUiInputs[defaultLocale].safeParse(input);
   if (!parsed.success) return { problem: z.prettifyError(parsed.error) };
@@ -67,13 +75,34 @@ export function shownUi(input: unknown): ShownUi {
     return { tooLarge: true };
   }
   const problem = rendererProblem(card.data);
-  return problem === undefined ? { card: card.data } : { problem };
+  if (problem !== undefined) return { problem };
+  const broken = check ? uiProblems(card.data) : [];
+  return broken.length === 0 ? { card: card.data } : { broken };
+}
+
+/** A broken rule, said to the model with what to change. */
+function brokenText(found: UiProblem, locale: Locale): string {
+  if (found.rule === "narrow")
+    return translate(locale, "runs:uiRules.narrow", { count: found.count });
+  if (found.rule === "real")
+    return translate(locale, "runs:uiRules.real", { label: found.label });
+  if (found.rule === "few")
+    return translate(locale, `runs:uiRules.${found.kind}`, {
+      count: found.count,
+    });
+  return found.kind === "vague"
+    ? translate(locale, "runs:uiRules.vague", { label: found.label })
+    : translate(locale, "runs:uiRules.several", { count: found.count });
+}
+
+function refusalReason(refusal: UiRefusal, locale: Locale): string {
+  if ("problem" in refusal) return refusal.problem.slice(0, 2000);
+  if ("tooLarge" in refusal) return translate(locale, "runs:tools.uiTooLarge");
+  return refusal.broken.map((one) => `- ${brokenText(one, locale)}`).join("\n");
 }
 
 export function uiRefused(refusal: UiRefusal, locale: Locale): string {
-  const problem =
-    "problem" in refusal
-      ? refusal.problem.slice(0, 2000)
-      : translate(locale, "runs:tools.uiTooLarge");
-  return translate(locale, "runs:tools.uiRefused", { problem });
+  return translate(locale, "runs:tools.uiRefused", {
+    problem: refusalReason(refusal, locale),
+  });
 }

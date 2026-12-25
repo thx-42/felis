@@ -10,7 +10,7 @@ import {
 } from "drizzle-orm/sqlite-core";
 import { user } from "./auth-schema.ts";
 // Only read inside references(): the cycle with schema.ts is harmless.
-import { member, thread, workspace } from "./schema.ts";
+import { agent, member, thread, workspace } from "./schema.ts";
 
 const at = (name: string) => integer(name, { mode: "timestamp_ms" });
 
@@ -117,6 +117,16 @@ export const artifactBuild = sqliteTable("artifact_build", {
   style: text("style"),
   /** Its server, only ever run by felis (D-235). */
   server: text("server"),
+});
+
+/** The artifact an agent draws as its own page, kept up to date. */
+export const agentPage = sqliteTable("agent_page", {
+  agentId: text("agent_id")
+    .primaryKey()
+    .references(() => agent.id, { onDelete: "cascade" }),
+  artifactId: text("artifact_id")
+    .notNull()
+    .references(() => artifact.id, { onDelete: "cascade" }),
 });
 
 /** What an app keeps with `felis.storage` (D-122). */

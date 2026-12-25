@@ -1,7 +1,5 @@
 {
   "online": "已连接",
-  "atWork_one": "{{count}} 个智能体工作中",
-  "atWork_other": "{{count}} 个智能体工作中",
   "offline": "离线",
   "openFelis": "打开 Felis",
   "more": "更多操作",
@@ -51,5 +49,7 @@
     "deny": "不",
     "noted": "已记录你的回答。",
     "someone": "某人"
-  }
+  },
+  "atWork_one": "{{count}} 个智能体工作中",
+  "atWork_other": "{{count}} 个智能体工作中"
 }

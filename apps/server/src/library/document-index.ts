@@ -134,7 +134,13 @@ export function forgetDocument(
   const scope = libraryKey(target);
   const sqlite = sqliteOf(db);
   removeFromSearch(sqlite, scope, path);
-  for (const table of ["document_meta", "document_person", "document_text"]) {
+  for (const table of [
+    "document_meta",
+    "document_person",
+    "document_text",
+    // What a long file's first parts said, when its reading stopped midway.
+    "reading_part",
+  ]) {
     sqlite
       .prepare(`DELETE FROM ${table} WHERE library_key = ? AND path = ?`)
       .run(scope, path);

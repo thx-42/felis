@@ -6,7 +6,10 @@ import { sexOfName } from "./name-parse.ts";
 import { profileOf } from "./profile-match.ts";
 import { familyOf, sameFullName } from "./same-name.ts";
 
-function sameHome(left: readonly Field[], right: readonly Field[]): boolean {
+export function sameHome(
+  left: readonly Field[],
+  right: readonly Field[],
+): boolean {
   const addresses = (fields: readonly Field[]) => [
     ...(profileOf(fields).get("address") ?? []),
   ];

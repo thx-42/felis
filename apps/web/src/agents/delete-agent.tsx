@@ -4,7 +4,11 @@ import { useState } from "react";
 import { useTranslation } from "react-i18next";
 import { FormDialog } from "../app-views/form-dialog.tsx";
 import { useSidebar } from "../app-views/queries.ts";
+import { Box } from "../kit/bits.tsx";
+import { Row } from "../kit/row.tsx";
 import { Button } from "../ui/button.tsx";
+import { Select } from "../ui/select.tsx";
+import { useAgentWorkflows, useHandOver } from "./agent-workflows.ts";
 import { useDeleteAgent } from "./queries.ts";
 
 /** The rooms where nobody will answer by default once the agent is gone. */
@@ -29,20 +33,36 @@ function DeleteAgentDialog({
   const navigate = useNavigate();
   const remove = useDeleteAgent(detail.id);
   const rooms = useRoomsLed(detail);
-  const { name } = detail.file.header;
+  const { name, handle } = detail.file.header;
+  const workflows = useAgentWorkflows(detail.workspaceId, handle).data ?? [];
+  const handOver = useHandOver(detail.workspaceId, handle);
+  const heirs = (useSidebar(detail.workspaceId).data?.members ?? []).filter(
+    (one) =>
+      one.agentId &&
+      one.agentId !== detail.id &&
+      !one.retired &&
+      !one.nascent &&
+      !one.personal,
+  );
+  const [heir, setHeir] = useState("");
+  const onSubmit = async () => {
+    try {
+      if (heir) await handOver.mutateAsync({ workflows, to: heir });
+      await remove.mutateAsync();
+      // What was not saved goes with the agent: nothing holds one here.
+      await navigate({ to: "/agents", ignoreBlocker: true });
+    } catch {
+      // Shown in the dialog, from the state of the call that failed.
+    }
+  };
   return (
     <FormDialog
       wide
       danger
       title={t("delete.title", { name })}
       submitLabel={t("delete.submit")}
-      state={remove}
-      onSubmit={() =>
-        remove.mutate(undefined, {
-          // What was not saved goes with the agent: nothing holds one here.
-          onSuccess: () => navigate({ to: "/agents", ignoreBlocker: true }),
-        })
-      }
+      state={handOver.isIdle || handOver.isSuccess ? remove : handOver}
+      onSubmit={() => void onSubmit()}
       onClose={onClose}
     >
       <ul className="t2 flex list-disc flex-col gap-1.5 pl-5 text-sm">
@@ -57,6 +77,29 @@ function DeleteAgentDialog({
           </li>
         )}
       </ul>
+      {workflows.length === 0 ? null : (
+        <Box>
+          <Row
+            title={t("delete.workflows")}
+            text={workflows.map((one) => one.name).join(", ")}
+            aside={
+              <Select
+                className="m-stsel"
+                label={t("delete.workflows")}
+                value={heir}
+                options={[
+                  { id: "", label: t("delete.nobody") },
+                  ...heirs.map((one) => ({
+                    id: one.handle,
+                    label: one.displayName,
+                  })),
+                ]}
+                onChange={setHeir}
+              />
+            }
+          />
+        </Box>
+      )}
       <p className="t3 text-xs">{t("delete.undo")}</p>
     </FormDialog>
   );
@@ -67,14 +110,21 @@ export function DeleteAgent({ detail }: { detail: AgentDetail }) {
   const { t } = useTranslation("agents");
   const [open, setOpen] = useState(false);
   return (
-    <section className="mt-4 flex flex-wrap items-center justify-between gap-3 border-t border-line pt-5">
-      <p className="t3 text-sm">{t("delete.hint")}</p>
-      <Button variant="danger" onClick={() => setOpen(true)}>
-        {t("delete.open")}
-      </Button>
+    <>
+      <Box>
+        <Row
+          title={t("delete.open")}
+          text={t("delete.hint")}
+          aside={
+            <Button variant="danger" size="sm" onClick={() => setOpen(true)}>
+              {t("delete.submit")}
+            </Button>
+          }
+        />
+      </Box>
       {open ? (
         <DeleteAgentDialog detail={detail} onClose={() => setOpen(false)} />
       ) : null}
-    </section>
+    </>
   );
 }

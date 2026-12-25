@@ -52,6 +52,15 @@ test("signing out forgets the token but keeps the address", async () => {
   ]);
 });
 
+test("an instance left for another keeps its own token, until signed out", async () => {
+  await store.signIn("https://a.test", "token-a", 1);
+  await store.signIn("https://b.test", "token-b", 2);
+  expect(await store.token("https://a.test")).toBe("token-a");
+  await store.signOut("https://a.test");
+  expect(await store.token("https://a.test")).toBeUndefined();
+  expect(await store.token("https://never-seen.test")).toBeUndefined();
+});
+
 test("a sign-out and a sign-in at once are both kept", async () => {
   await store.signIn("https://a.test", "token-a", 1);
   await Promise.all([

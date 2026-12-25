@@ -8,10 +8,11 @@ import {
   rolesOf,
 } from "@felis/shared";
 import { useTranslation } from "react-i18next";
-import { MemberAvatar } from "../avatar/member-avatar.tsx";
+import { Box } from "../kit/bits.tsx";
+import { Switch } from "../kit/controls.tsx";
+import { Crown } from "../kit/crown.tsx";
 import { cn } from "../lib/cn.ts";
-import { GroupHead, SetCard } from "../settings/kit.tsx";
-import { Line, Tick } from "./parts.tsx";
+import { MemberFace } from "../org/agent-face.tsx";
 import type { People } from "./queries.ts";
 import { giving, refusalText, type T } from "./refusal.ts";
 
@@ -53,9 +54,8 @@ export function RoleMembers({
   const { t } = useTranslation("manage");
   const { book, self } = people;
   return (
-    <section className="flex flex-col">
-      <GroupHead title={t("sections.members")} />
-      <SetCard className="min-h-0 gap-0 divide-y divide-line p-1.5">
+    <section>
+      <Box title={t("roles.who")}>
         {people.members.map((member) => {
           const held = role.memberIds.includes(member.id);
           const { refusal } = giving(book, {
@@ -64,25 +64,28 @@ export function RoleMembers({
             role,
           });
           return (
-            <Line
-              key={member.id}
-              face={<MemberAvatar member={member} size={32} />}
-              name={member.displayName}
-              hint={hintOf(t, people, role, member.id)}
-            >
+            <div key={member.id} className="m-row">
+              <MemberFace member={member} size={36} />
+              <span className="m-tx">
+                {member.displayName}
+                <p>{hintOf(t, people, role, member.id)}</p>
+              </span>
               {role.team && role.chiefMemberId === member.id ? (
-                <span className="chip accent">{t("chief.label")}</span>
+                <span className="m-tag m-chft">
+                  <Crown />
+                  {t("chief.label")}
+                </span>
               ) : null}
-              <Tick
+              <Switch
                 label={member.displayName}
-                on={held}
+                checked={held}
                 disabled={disabled || refusal !== undefined}
                 onChange={(on) => onGive(member.id, on)}
               />
-            </Line>
+            </div>
           );
         })}
-      </SetCard>
+      </Box>
     </section>
   );
 }
@@ -131,35 +134,25 @@ export function RoleReach({ people, role }: { people: People; role: Role }) {
       ...reachNote(t, people, role, chief, at, member.id),
     }));
   return (
-    <section className="flex flex-col">
-      <GroupHead
+    <section>
+      <Box
         title={
           chief
             ? t("reach.chiefTitle", { name: people.nameOf(chief) })
             : t("reach.title")
         }
-      />
-      <SetCard className="min-h-0 gap-0 p-1.5">
-        <ul className="flex flex-col gap-0.5">
-          {rows.map((row) => (
-            <li
-              key={row.member.id}
-              className={cn(
-                "flex items-center gap-2.5 rounded-sm px-2.5 py-2 text-sm",
-                !row.on && "opacity-45",
-              )}
-            >
-              <MemberAvatar member={row.member} size={28} />
-              <span className="min-w-0 flex-1 truncate">
-                {row.member.displayName}
-              </span>
-              <span className="ml-auto text-right text-[13px] text-ink-3">
-                {row.note}
-              </span>
-            </li>
-          ))}
-        </ul>
-      </SetCard>
+      >
+        {rows.map((row) => (
+          <div
+            key={row.member.id}
+            className={cn("m-row", !row.on && "opacity-45")}
+          >
+            <MemberFace member={row.member} size={30} />
+            <span className="m-tx">{row.member.displayName}</span>
+            <span className="m-tag">{row.note}</span>
+          </div>
+        ))}
+      </Box>
     </section>
   );
 }

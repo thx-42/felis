@@ -92,6 +92,7 @@ export function createCard(
         columnId: column.id,
         title: input.title,
         descriptionMd: input.description ?? "",
+        dueDate: input.dueDate ?? null,
         position: generateKeyBetween(lastPosition(db, column.id), null),
         createdByMemberId: by,
         createdAt: now,
@@ -227,13 +228,18 @@ export function updateCard(
       const moved = findCard(db, workspaceId, cardId);
       setArchived(db, moved, input.archived, by);
     }
-    if (input.title !== undefined || input.description !== undefined) {
+    if (
+      input.title !== undefined ||
+      input.description !== undefined ||
+      input.dueDate !== undefined
+    ) {
       db.update(boardCard)
         .set({
           ...(input.title !== undefined && { title: input.title }),
           ...(input.description !== undefined && {
             descriptionMd: input.description,
           }),
+          ...(input.dueDate !== undefined && { dueDate: input.dueDate }),
           updatedAt: new Date(),
         })
         .where(eq(boardCard.id, cardId))

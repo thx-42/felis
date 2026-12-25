@@ -72,7 +72,14 @@
     "talkRefused": "Your role does not let you talk to this agent. Ask the workspace owner to change your role.",
     "roleDecidesOwner": "This request waits for a yes from those who manage the workspace: only they can decide it.",
     "alreadyVoted": "You already answered this request.",
-    "askExpired": "This request has expired: nobody answered it within 7 days, so it is refused."
+    "askExpired": "This request has expired: nobody answered it within 7 days, so it is refused.",
+    "agentCap": "The agent reached its monthly limit ({{cap}} tokens). Raise it in Settings › Limits, or wait until next month.",
+    "spendCap": "The space’s spending cap (${{cap}} this month) is reached: accounts billed by use start no new turn. Raise it in Settings › Limits, or wait for next month.",
+    "repeats": "Stopped: the agent kept repeating the same action ({{tool}}). Tell it what blocks, or change this safeguard in Settings › Limits.",
+    "opencodeQuotaReached": "OpenCode’s free limit is reached{{time}}. Wait, or link another AI in Settings › AI providers.",
+    "opencodeTurnFailed": "OpenCode failed: {{detail}}",
+    "noOpencode": "OpenCode is not available on this server.",
+    "opencodeNoDelegate": "OpenCode’s free models cannot take delegated tasks. Choose another provider."
   },
   "model": {
     "skippedAnswer": "The human skipped your question without answering. Continue without their answer, or do it another way.",
@@ -203,6 +210,7 @@
       "noBoard": "No board “{{name}}”. Boards: {{boards}}.",
       "ambiguousColumn": "The column “{{name}}” exists in several boards ({{boards}}): give “board”.",
       "chooseBoard": "Several boards: call list_board again with “board” (a name or an id) to see one.",
+      "elsewhere": "You also work in these workspaces. A card someone mentions may be there: call list_board again with the board's id, or read_card with the card's id. Say which workspace it is in.",
       "noMember": "Nobody has the handle @{{handle}} in this workspace: check the spelling, or give a human or agent handle.",
       "noGroup": "No group “{{name}}”. Groups: {{groups}}.",
       "noGroups": "No group in this workspace: assign members by their handle.",
@@ -353,7 +361,8 @@
         "DOCKER_OFFLINE": "Docker does not answer on this Mac: isolated projects cannot start (open Docker Desktop).",
         "DATABASE_UNREACHABLE": "the database does not answer."
       }
-    }
+    },
+    "repeats": "Refused: you just made this exact call several times, with the same result. Change your approach, or say what blocks you."
   },
   "tools": {
     "askChoices": "Ask a question with checkable answers, shown under your message. The question shows in a box of its own: do not repeat it in your text.",
@@ -485,7 +494,7 @@
     "handoverUrl": "The address of the page you opened for them, if any.",
     "handoverTitle": "That page's title, as the browser shows it: the human sees it instead of the address.",
     "editSelfLook": "The traits of your cat to change: it shows that way everywhere at once.",
-    "listBoard": "Lists the workspace's boards. With `board` (a name or an id), shows each column of that board with its description and its cards (id, title, assignees, checklist, comment count). A column's description says when to put a card there: read it before choosing. Without `board`, shows the single board if there is only one; otherwise lists the boards (name, id, card count) and asks to call again with `board`. `archived` lists the archived cards instead of the others.",
+    "listBoard": "Lists the workspace's boards. With `board` (a name or an id), shows each column of that board with its description and its cards (id, title, assignees, checklist, comment count). A column's description says when to put a card there: read it before choosing. Without `board`, shows the single board if there is only one; otherwise lists the boards (name, id, card count) and asks to call again with `board`. `archived` lists the archived cards instead of the others. In a private conversation with your human, `otherWorkspaces` also gives the boards of their other workspaces and the cards assigned to you there; the id of a board or card is then enough to act on it.",
     "readCard": "Reads a whole card: its board, its column, its description and checklist, its assignees, and its activity (comments and other events, with their authors).",
     "createCard": "Creates a card in a column, given by its name (case-insensitive) or its id. `board` (a name or an id) picks the board; without it, the column is looked up in the single board, or in all of them when its name is unique. Assigns members by their handle (humans or agents) or groups: a group goes to its chief, who shares it out among its members by assigning them. Write a description with a checklist “- [ ]” when the task has steps.",
     "updateCard": "Changes a card: title, description, column, position, assignees, archiving. Move it when you start or finish, tick the checklist in its description (“- [x]”) as you work, and keep it up to date. Giving `members` or `groups` replaces the whole list of assignees, with `members` then `groups`.",
@@ -577,7 +586,10 @@
     },
     "diagnose": "Reads felis’s state (Gateway, providers, sensors, tools, instance) when the human asks why something does not work. Read only: explain the cause plainly and suggest the steps; the human repairs.",
     "proposeLocalNetwork": "Offer the human to open the local network to your computer. It is cut by default, for safety: your computer reaches the internet, but not the devices at the human’s place (router, printer, NAS, home automation: addresses 192.168.x.x, 10.x.x.x, 172.16 to 172.31, 100.64 to 100.127, .local names). Use it when a task needs it or when the human asks, never for convenience. A card under your message lets them accept in one click; nothing changes before. Your computer then restarts and you can go on.",
-    "localNetworkReason": "What you want to reach and why, in one sentence"
+    "localNetworkReason": "What you want to reach and why, in one sentence",
+    "boardDueDate": "Optional card due date, as YYYY-MM-DD (for example 2026-12-31).",
+    "boardDueDateUpdate": "New card due date as YYYY-MM-DD, or null to clear it.",
+    "eventLocation": "Where the event takes place: an address or a link (for example https://…)"
   },
   "guide": {
     "cards": "Your display tools. A message carries only one card (`ask_choices`, `propose_profile`, `show_ui`, `show_html`, `show_place` or `propose_workspace`): show only one per turn. `ask_choices`: ask a question with answers to tick; a single question per call, written in `question` without repeating it in your text.",
@@ -587,7 +599,8 @@
       "intro": "`show_ui`: prefer this to display structured data (weather, table, comparison, form, settings, summary). Flat A2UI 1.0 components, the root has the id “root”, children are referred to by their id. A value is fixed, or bound to the data with {\"@path\": \"/field\"}; what the human enters updates the data.",
       "components": "Components and properties: Column and Row (children, justify, align), List (children, direction), Card (child), Tabs (tabs: [{title, child}]), Modal (trigger, content), Divider; Text (text in Markdown, variant caption|body), Image (url, description), Icon (name, only among: accountCircle, add, arrowBack, arrowForward, attachFile, calendarToday, call, camera, check, close, delete, download, edit, event, error, fastForward, favorite, favoriteOff, folder, help, home, info, locationOn, lock, lockOpen, mail, menu, moreVert, moreHoriz, notificationsOff, notifications, pause, payment, person, phone, photo, play, print, refresh, rewind, search, send, settings, share, shoppingCart, skipNext, skipPrevious, star, starHalf, starOff, stop, upload, visibility, visibilityOff, volumeDown, volumeMute, volumeOff, volumeUp, warning), Video and AudioPlayer (url); Button (child: a Text, variant default|primary|borderless, action), TextField (label, value, placeholder, variant shortText|longText|number|obscured), CheckBox (label, value), ChoicePicker (label, options: [{label, value}], value: list, variant mutuallyExclusive|multipleSelection, displayStyle checkbox|chips), Slider (label, min, max, value), DateTimeInput (label, value, enableDate, enableTime).",
       "markdown": "Markdown is only rendered in Text (variant body): never in a title, label, tab or caption. Images, videos and sounds: only an https URL you are sure exists (found, not guessed) or a data: URL; otherwise, no image. A file on your computer has no URL. Do not show JSON to the human either.",
-      "button": "Button: action = {\"event\": {\"name\": \"send\", \"context\": {\"name\": {\"@path\": \"/name\"}}}}. Clicking it sends you the event and its context as a message from the human: end your turn right after `show_ui`."
+      "button": "Button: action = {\"event\": {\"name\": \"send\", \"context\": {\"name\": {\"@path\": \"/name\"}}}}. Clicking it sends you the event and its context as a message from the human: end your turn right after `show_ui`.",
+      "rules": "Ten rules for `show_ui`; felis refuses an interface that breaks a rule it can measure. 1. One question per interface; what does not help decide stays in the text. 2. A single primary button, whose label says what will happen (“Pick Graça”, never “Submit”). 3. The most important first and large, details small, three text sizes at most. 4. Readable from 280 px: four items at most in a Row, a table becomes a list. 5. Made for fingers. 6. Colour has a meaning. 7. Three choices, six fields at most; beyond that, sort or ask two questions. 8. Real data: a gap is written “to be confirmed”; no invented figure, no decorative emoji. 9. A chart’s title is its conclusion. 10. Once answered, only the choice remains."
     },
     "showHtml": {
       "intro": "`show_html`: only when `show_ui` is not enough (chart, animation, diagram, mini-game, calculator, or explicit HTML page request). Give the content of <body> with <style> and <script>. The frame is isolated: no network, no storage, no cookies; only scripts and styles from https://cdn.jsdelivr.net load (Chart.js, D3…). Always use the theme CSS variables: --bg, --surface, --sunken, --ink, --muted, --line, --accent, --accent-ink, --ok, --warn, --danger, --font-text. Write the code directly in the call, without drafting the full HTML or CSS in your reasoning first.",
@@ -630,7 +643,7 @@
       "localNetwork": "I offered to open the local network to my computer ({{state}})."
     },
     "proposeMcp": "`propose_mcp_server`: when you need access to a service (mail, repositories, notes, payments…) or are asked to add an MCP server. Prepare everything yourself. Never ask for a key, token or password in the conversation: the human types them on the card. Once they accept, you receive the server’s state: guide them until it works, then show what it is for with a first try.",
-    "workflows": "Workflows: node-based automations that run without you (a trigger, then scripts, reads, conditions, agents, outputs). When asked for one, or when a repeated task suits one, design it whole: `list_workflows` and `read_workflow` to see what exists and the ids of sensors and rooms, `draft_workflow` to write the full graph, then `propose_workflow` with the draft's id. Nothing runs before the human clicks \"Accept\": never say it is active. Rules: a single trigger; a node reads what an earlier node left with `{{ node_id.field }}`; a mail, a webhook or a calendar only goes to a quarantine node, which extracts the named fields; collect with a script (bash, http, read_file, mcp) and let an agent node judge; an agent node with maySkip may say nothing, and its branch stops silently; after an if, each link has branch yes or no. Secrets are written `{{vault:name}}`. An http node spells out its https://host in full: a `{{ }}` value only fills the path or the query. Explain your choices in comments and gather the steps of one phase in groups; leave positions out, they are computed. Fields each node leaves: {{outputs}}; quarantine adds its own fields.",
+    "workflows": "Workflows: node-based automations that run without you (a trigger, then scripts, reads, conditions, agents, outputs). When asked for one, or when a repeated task suits one, design it whole: `list_workflows` and `read_workflow` to see what exists and the ids of sensors and rooms, `draft_workflow` to write the full graph, then `propose_workflow` with the draft's id. Nothing runs before the human clicks \"Accept\": never say it is active. Rules: a single trigger; a node reads what an earlier node left with `{{ node_id.field }}`; a mail, a webhook or a calendar only goes to a quarantine node, which extracts the named fields; collect with a script (bash, http, read_file, mcp) and let an agent node judge; an agent node with maySkip may say nothing, and its branch stops silently; after an if, each link has branch yes or no. Give every node but the trigger a `label`: what it does, in two to five words, a third-person verb in the person’s language (“checks the weather”, “compares temperatures”), with no address, code or instructions; the screen turns them into a sentence. Secrets are written `{{vault:name}}`. An http node spells out its https://host in full: a `{{ }}` value only fills the path or the query. Explain your choices in comments and gather the steps of one phase in groups; leave positions out, they are computed. Fields each node leaves: {{outputs}}; quarantine adds its own fields.",
     "proposeAgent": "`propose_agent`: when asked to create an agent, or when a dedicated agent would clearly help. Choose everything: name, role, a careful system prompt, look, the narrowest permissions that suffice. The human edits and accepts on the card: never say the agent exists before that.",
     "proposeGateway": "`propose_gateway`: when the human wants to talk to you from Telegram, Discord or Slack (“I’d like to talk to you from Telegram”). Explain in two sentences what will happen (a bot to create, you answering), then offer the card. For WhatsApp, iMessage or Matrix, point to the workspace settings, Gateway tab. Once they accept, you receive the connection’s state: guide them until pairing is done."
   },
@@ -652,6 +665,7 @@
     "unknownAuthor": "unknown",
     "message": "@{{author}}: {{body}}",
     "aboutArtifact": "This is the conversation of the artifact “{{title}}” ({{slug}}): what is asked here is about it. Read its files with read_artifact before changing it.",
+    "aboutWorkflow": "This conversation belongs to the automation “{{name}}” ({{id}}) and is shown beside it on its screen: everything asked here is about it, never ask which one. Read it first with read_workflow. To change it, draw the whole version with draft_workflow, giving workflowId, then show it with propose_workflow: the person accepts it on the spot. Answer in one or two sentences, without describing the graph.",
     "replyTo": "(replying to @{{author}}: “{{excerpt}}”)",
     "steer": "(Messages received while you were working: take them into account from here on.)",
     "mcpUnreachable": "MCP servers unreachable for now, their tools are missing: {{servers}}. Tell the human if your task needs them.",
@@ -697,7 +711,13 @@
     "deny": "Deny",
     "roleAsks": "{{name}} needs your yes",
     "approvalAllowed": "Decided by {{name}}: allowed",
-    "approvalRefused": "Decided by {{name}}: refused"
+    "approvalRefused": "Decided by {{name}}: refused",
+    "eventReminder": "Reminder: {{title}}",
+    "eventReminderBody": "Starts {{when}}.",
+    "switched": "{{to}} takes over",
+    "switchedBody": "The {{from}} account is full for now.",
+    "spendNear": "This month’s spending: ${{spent}} of ${{cap}}",
+    "spendNearBody": "At this cap, accounts billed by use stop. You can raise it."
   },
   "memory": {
     "guide": "Your memory. Use `remember` for what will serve later: permanent (confirmed lasting preference or fact), mentioned (said in passing), inferred (deduced, with confidence), temporary (valid for a while, with expiresInDays). Write the fact as stated without over-generalizing: “I am in X” does not mean “lives in X” (use temporary for 1 day, never permanent). Correct with `update_memory` instead of duplicating; erase with `forget_memory` when wrong or asked. Never remember passwords or secrets. Long knowledge goes in the library (`search_library`, `write_note`, linked with [[Title]]), not here. Never claim you remembered something without calling `remember` in that same turn. Write one short sentence without the person’s name or @handle. Only store what will change a future answer, never what follows from the current thread or an existing memory. Never put another agent’s mission or one-off details in your own memory.",
@@ -811,5 +831,13 @@
     "noResults": "No results: try other words.",
     "badInput": "Invalid query or address: give a query of 1 to 400 characters, or a full address.",
     "truncated": "Page truncated at 60,000 characters."
+  },
+  "uiRules": {
+    "several": "{{count}} primary buttons: only one.",
+    "vague": "The button “{{label}}” does not say what will happen: a verb and its object, like “Book the table”.",
+    "narrow": "{{count}} items side by side: unreadable on a phone. Four at most, or a Column.",
+    "fields": "{{count}} fields: six at most. Ask only what is needed, or ask two questions.",
+    "buttons": "{{count}} buttons: four at most. Sort the choices, or use a ChoicePicker.",
+    "real": "Decorative emoji in “{{label}}”: remove it, or use the Icon component."
   }
 }

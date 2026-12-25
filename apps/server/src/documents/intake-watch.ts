@@ -2,6 +2,8 @@ import { and, eq, gte, sql } from "drizzle-orm";
 import type { Logger } from "pino";
 import { intake } from "../db/intake.ts";
 import { documentText } from "../db/schema.ts";
+import { workspaceTimezone, workspaceToday } from "../db/workspace-timezone.ts";
+import { localTime } from "../follow-ups/times.ts";
 import type { DocumentDeps } from "../library/document-reading-store.ts";
 import { priorObservations, recordEvents } from "../library/dossier-store.ts";
 import { settings } from "../library/intake-settings.ts";
@@ -12,9 +14,10 @@ import { quiet, readingRuntime } from "./reading-queue.ts";
 import { collectRoomFiles } from "./room-files.ts";
 import { collectScanner } from "./scanner.ts";
 
-function pending(db: DocumentDeps["db"], key: string, limit: number) {
-  const start = new Date();
-  start.setUTCHours(0, 0, 0, 0);
+function pending(db: DocumentDeps["db"], id: string, limit: number) {
+  const key = `feed:${id}`;
+  const timezone = workspaceTimezone(db, id);
+  const start = localTime(workspaceToday(db, id), 0, timezone);
   const used =
     db
       .select({ count: sql<number>`count(*)` })
@@ -73,8 +76,7 @@ export async function intakeTick(
     );
   const runtime = readingRuntime(db);
   if (!runtime) return;
-  const key = `feed:${id}`;
-  const rows = pending(db, key, current.dailyLimit);
+  const rows = pending(db, id, current.dailyLimit);
   try {
     await readRows(deps, id, rows);
   } finally {

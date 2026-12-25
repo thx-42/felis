@@ -2,7 +2,6 @@ import { type ReactNode, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { AvatarCropDialog } from "../settings/avatar-crop-dialog.tsx";
 import type { CropRect } from "../settings/crop.ts";
-import { Input } from "../ui/input.tsx";
 import { AccountPhoto } from "./account-photo.tsx";
 
 function AccountFields({
@@ -22,22 +21,23 @@ function AccountFields({
   const { t } = useTranslation("auth");
   return (
     <>
-      <div className="flex items-start gap-3.5">
+      <div className="m-idrow">
         {photo}
-        <label htmlFor="install-display-name" className="field label flex-1">
-          {t("fields.displayName")}
-          <Input
+        <label htmlFor="install-display-name" className="m-field">
+          <span className="m-lb">{t("fields.displayName")}</span>
+          <input
             id="install-display-name"
             value={displayName}
             onChange={(event) => onDisplayName(event.target.value)}
             autoComplete="nickname"
             maxLength={64}
+            className="m-fld"
           />
         </label>
       </div>
-      <label htmlFor="install-handle" className="field label">
-        {t("fields.handle")}
-        <Input
+      <label htmlFor="install-handle" className="m-field">
+        <span className="m-lb">{t("fields.handle")}</span>
+        <input
           id="install-handle"
           value={handle}
           onChange={(event) =>
@@ -46,7 +46,7 @@ function AccountFields({
           autoComplete="off"
           spellCheck={false}
           maxLength={32}
-          className="mono"
+          className="m-fld m-mono"
         />
       </label>
     </>

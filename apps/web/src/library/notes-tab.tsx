@@ -3,32 +3,11 @@ import { useNavigate } from "@tanstack/react-router";
 import { useTranslation } from "react-i18next";
 import { stillHere } from "../app-views/present.ts";
 import { useSidebar } from "../app-views/queries.ts";
-import { MemberAvatar } from "../avatar/member-avatar.tsx";
 import { MentionsProvider } from "../chat/mentions.tsx";
-import { cn } from "../lib/cn.ts";
 import { useSpace } from "../space/queries.ts";
 import { NotesBrowser } from "./notes-browser.tsx";
+import { OwnerChips } from "./owner-chips.tsx";
 import type { LibraryScope } from "./queries.ts";
-
-function ScopeButton(props: {
-  selected: boolean;
-  onClick: () => void;
-  children: React.ReactNode;
-}) {
-  return (
-    <button
-      type="button"
-      aria-pressed={props.selected}
-      onClick={props.onClick}
-      className={cn(
-        "row min-h-11 w-full gap-2.5 text-left font-medium",
-        props.selected && "on",
-      )}
-    >
-      {props.children}
-    </button>
-  );
-}
 
 function personalAgents(members: readonly SidebarMember[]) {
   return stillHere(members).filter(
@@ -60,43 +39,7 @@ function useOpenNote(workspaceId: string, agentId: string | undefined) {
   return { pick, open };
 }
 
-function ScopeList({
-  agents,
-  current,
-  onPick,
-}: {
-  agents: readonly (SidebarMember & { agentId: string })[];
-  current: string | undefined;
-  onPick: (agentId: string | undefined) => void;
-}) {
-  const { t } = useTranslation("rooms");
-  return (
-    <nav
-      aria-label={t("notes.scopes")}
-      className="flex max-h-[45vh] w-full flex-none flex-col gap-px overflow-y-auto border-b border-line bg-(--sidebar) px-3 py-4 md:max-h-none md:w-[244px] md:border-r md:border-b-0"
-    >
-      <ScopeButton
-        selected={current === undefined}
-        onClick={() => onPick(undefined)}
-      >
-        <span>{t("notes.ownSpace")}</span>
-      </ScopeButton>
-      <h3 className="eyebrow px-2.5 pt-4 pb-1.5">{t("notes.agents")}</h3>
-      {agents.map((member) => (
-        <ScopeButton
-          key={member.agentId}
-          selected={current === member.agentId}
-          onClick={() => onPick(member.agentId)}
-        >
-          <MemberAvatar member={member} size={20} />
-          {member.displayName}
-        </ScopeButton>
-      ))}
-    </nav>
-  );
-}
-
-/** The Notes tab: search, tree, rendered note, backlinks and link graph. */
+/** The Notes tab: one's notes, or those a personal agent keeps. */
 export function NotesTab({
   workspaceId,
   note,
@@ -106,6 +49,7 @@ export function NotesTab({
   note: string | undefined;
   agent?: string | undefined;
 }) {
+  const { t } = useTranslation("rooms");
   const own = useSpace()?.id === workspaceId;
   const sidebar = useSidebar(workspaceId);
   const members = sidebar.data?.members ?? [];
@@ -129,11 +73,17 @@ export function NotesTab({
       />
     </MentionsProvider>
   );
-  if (!own) return browser;
+  if (!own || note !== undefined) return browser;
   return (
-    <div className="flex min-h-0 flex-1 flex-col md:flex-row">
-      <ScopeList agents={agents} current={activeAgentId} onPick={pick} />
+    <>
+      <OwnerChips
+        label={t("notes.scopes")}
+        own={t("notes.ownSpace")}
+        agents={agents.map((member) => ({ id: member.agentId, member }))}
+        current={activeAgentId}
+        onPick={pick}
+      />
       {browser}
-    </div>
+    </>
   );
 }

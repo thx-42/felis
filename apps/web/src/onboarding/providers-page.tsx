@@ -1,12 +1,12 @@
-import type { Provider } from "@felis/shared";
+import { type Provider, subscriptionPresetSchema } from "@felis/shared";
 import { useNavigate, useParams } from "@tanstack/react-router";
 import { useState } from "react";
 import { useTranslation } from "react-i18next";
+import { Icon } from "../kit/icon.tsx";
+import { FreeSetup } from "../settings/free-models.tsx";
 import { LentAccounts } from "../settings/lent-accounts.tsx";
 import { ClaudeSetup } from "../settings/subscription-connection.tsx";
 import { useSubscriptionStatus } from "../settings/subscription-queries.ts";
-import { useSpace } from "../space/queries.ts";
-import { Button } from "../ui/button.tsx";
 import { ChatgptConnect } from "./chatgpt-connect.tsx";
 import { ConfiguredProviders } from "./configured-providers.tsx";
 import { OnboardingLayout } from "./onboarding-layout.tsx";
@@ -32,7 +32,7 @@ function ProviderChooser({
 }) {
   const own = providers.filter((entry) => !entry.lent);
   const subscription = (preset: Choice) =>
-    preset === "chatgpt" || preset === "claude"
+    subscriptionPresetSchema.safeParse(preset).success
       ? own.find((entry) => entry.preset === preset)
       : undefined;
   const added = subscription(choice);
@@ -51,6 +51,8 @@ function ProviderChooser({
       />
       {added !== undefined ? null : choice === "chatgpt" ? (
         <ChatgptConnect workspaceId={workspaceId} onConnected={onOpen} />
+      ) : choice === "opencode-free" ? (
+        <FreeSetup workspaceId={workspaceId} onConnected={onOpen} />
       ) : choice === "claude" ? (
         <ClaudeSetup workspaceId={workspaceId} onConnected={onOpen} />
       ) : (
@@ -79,10 +81,9 @@ function useReady(providers: Provider[]): boolean {
 function BackToProviders({ onClick }: { onClick: () => void }) {
   const { t } = useTranslation("onboarding");
   return (
-    <Button variant="ghost" size="sm" className="self-start" onClick={onClick}>
-      <span aria-hidden="true">←</span>
+    <button type="button" className="m-lk2 self-start" onClick={onClick}>
       {t("providers.back")}
-    </Button>
+    </button>
   );
 }
 
@@ -111,26 +112,10 @@ function ProviderList({
 function AddAnother({ onClick }: { onClick: () => void }) {
   const { t } = useTranslation("onboarding");
   return (
-    <Button
-      variant="ghost"
-      size="sm"
-      className="-mt-1 self-start"
-      onClick={onClick}
-    >
-      <svg
-        width="16"
-        height="16"
-        viewBox="0 0 24 24"
-        fill="none"
-        stroke="currentColor"
-        strokeWidth="1.7"
-        strokeLinecap="round"
-        aria-hidden="true"
-      >
-        <path d="M12 5v14M5 12h14" />
-      </svg>
+    <button type="button" className="m-lk2 self-start" onClick={onClick}>
+      <Icon name="plus" className="size-4" />
       {t("providers.addAnother")}
-    </Button>
+    </button>
   );
 }
 
@@ -189,41 +174,21 @@ function ProviderSetup({
         </>
       )}
       {providers.isError ? (
-        <p role="alert" className="text-sm text-danger">
+        <p role="alert" className="m-error">
           {t("providers.loadFailed")}
         </p>
       ) : null}
       {open === undefined ? <LentAccounts workspaceId={workspaceId} /> : null}
       {showingList ? <AddAnother onClick={() => setAdding(true)} /> : null}
-      <Button
-        variant="accent"
-        size="lg"
-        className="w-full"
+      <button
+        type="button"
+        className="m-bt m-go"
         disabled={!ready}
         onClick={onContinue}
       >
         {t("providers.continue")}
-      </Button>
+      </button>
     </OnboardingLayout>
-  );
-}
-
-/** The first run: before any workspace, in one's own space (D-209). */
-export function FirstProvidersPage() {
-  const navigate = useNavigate();
-  const space = useSpace();
-  if (space === undefined) return null;
-  return (
-    <ProviderSetup
-      workspaceId={space.id}
-      step={2}
-      onContinue={() =>
-        void navigate({
-          to: "/welcome/$workspaceId/agent",
-          params: { workspaceId: space.id },
-        })
-      }
-    />
   );
 }
 
@@ -236,7 +201,7 @@ export function ProvidersPage() {
   if (workspaceId === "") {
     return (
       <OnboardingLayout step={undefined} title={t("providers.title")}>
-        <p className="text-sm text-danger">{t("providers.missingWorkspace")}</p>
+        <p className="m-error text-sm">{t("providers.missingWorkspace")}</p>
       </OnboardingLayout>
     );
   }

@@ -72,7 +72,14 @@
     "talkRefused": "あなたのロールではこのエージェントと話せません。ワークスペースのオーナーにロールの変更を依頼してください。",
     "roleDecidesOwner": "この依頼はワークスペースを管理する人の承認待ちです。決められるのはその人たちだけです。",
     "alreadyVoted": "この依頼にはすでに回答しています。",
-    "askExpired": "この依頼は期限切れです。7 日以内に誰も回答しなかったため拒否されます。"
+    "askExpired": "この依頼は期限切れです。7 日以内に誰も回答しなかったため拒否されます。",
+    "agentCap": "エージェントが今月の上限（{{cap}}トークン）に達しました。設定 › 上限で上限を上げるか、来月までお待ちください。",
+    "spendCap": "スペースの支出上限（今月 {{cap}} ドル）に達しました。従量課金のアカウントは新しいターンを始めません。設定 › 上限で引き上げるか、来月までお待ちください。",
+    "repeats": "停止しました。エージェントが同じ操作（{{tool}}）を繰り返していました。何が妨げになっているか伝えるか、設定 › 上限でこの安全策を変更してください。",
+    "opencodeQuotaReached": "OpenCodeの無料枠の上限に達しました{{time}}。しばらく待つか、プロバイダー設定で別のAIを接続してください。",
+    "opencodeTurnFailed": "OpenCodeが失敗しました：{{detail}}",
+    "noOpencode": "このサーバーではOpenCodeを利用できません。",
+    "opencodeNoDelegate": "OpenCodeの無料モデルには作業を委任できません。別のプロバイダーを選んでください。"
   },
   "model": {
     "skippedAnswer": "人間が回答せずに質問をスキップしました。回答なしで続行するか、別の方法で行ってください。",
@@ -203,6 +210,7 @@
       "noBoard": "ボード「{{name}}」はありません。ボード: {{boards}}。",
       "ambiguousColumn": "列「{{name}}」は複数のボード（{{boards}}）に存在します。「board」を指定してください。",
       "chooseBoard": "ボードが複数あります。「board」（名前または id）を付けて list_board を再度呼び出し、1つ表示してください。",
+      "elsewhere": "あなたはこれらのワークスペースでも働いています。話題のカードはそこにあるかもしれません。ボードの id で list_board をもう一度呼び出すか、カードの id で read_card を呼び出してください。どのワークスペースにあるかも伝えてください。",
       "noMember": "このワークスペースにハンドル @{{handle}} の人はいません。綴りを確認するか、人またはエージェントのハンドルを指定してください。",
       "noGroup": "グループ「{{name}}」はありません。グループ: {{groups}}。",
       "noGroups": "このワークスペースにグループはありません。メンバーはハンドルで割り当ててください。",
@@ -353,7 +361,8 @@
         "DOCKER_OFFLINE": "この Mac で Docker が応答しない：隔離されたプロジェクトを起動できない（Docker Desktop を開く）。",
         "DATABASE_UNREACHABLE": "データベースが応答しない。"
       }
-    }
+    },
+    "repeats": "拒否：まったく同じ呼び出しを何度も行い、結果も同じでした。方法を変えるか、何が妨げになっているかを伝えてください。"
   },
   "tools": {
     "askChoices": "選択肢から選べる回答付きの質問をします。メッセージの下に表示されます。 質問は専用の枠に表示されるので、本文で繰り返さないこと。",
@@ -485,7 +494,7 @@
     "handoverUrl": "相手のために開いたページがある場合は、そのアドレスを示します。",
     "handoverTitle": "ブラウザに表示されるそのページのタイトル。相手にはアドレスの代わりにこれが表示されます。",
     "editSelfLook": "変更する猫の特徴です。変更すると、すべての場所で一度にその見た目になります。",
-    "listBoard": "ワークスペースのボードを一覧表示します。`board`（名前または id）を指定すると、そのボードの各列を、説明とカード（id、タイトル、担当者、チェックリスト、コメント数）とともに表示します。列の説明には、どのようなときにカードをそこへ置くかが書かれています。選ぶ前に読んでください。`board` を指定しない場合は、ボードが1つだけならそのボードを表示し、それ以外ならボード（名前、id、カード数）を一覧表示して、`board` を指定して再度呼び出すよう求めます。`archived` を指定すると、ほかのカードの代わりにアーカイブ済みのカードを一覧表示します。",
+    "listBoard": "ワークスペースのボードを一覧表示します。`board`（名前または id）を指定すると、そのボードの各列を、説明とカード（id、タイトル、担当者、チェックリスト、コメント数）とともに表示します。列の説明には、どのようなときにカードをそこへ置くかが書かれています。選ぶ前に読んでください。`board` を指定しない場合は、ボードが1つだけならそのボードを表示し、それ以外ならボード（名前、id、カード数）を一覧表示して、`board` を指定して再度呼び出すよう求めます。`archived` を指定すると、ほかのカードの代わりにアーカイブ済みのカードを一覧表示します。あなたの人間との個人的な会話では、`otherWorkspaces` がほかのワークスペースのボードと、そこであなたに割り当てられたカードも示します。その場合、ボードまたはカードの id だけで操作できます。",
     "readCard": "カード全体を読み取ります。ボード、列、説明とチェックリスト、担当者、アクティビティ（コメントやその他のイベントと、それぞれの投稿者）を表示します。",
     "createCard": "列にカードを作成します。列は名前（大文字と小文字を区別しません）または id で指定します。`board`（名前または id）でボードを選びます。指定しない場合は、ボードが1つだけならそのボード内で、列名が一意ならすべてのボードで列を検索します。メンバーはハンドル（人間またはエージェント）またはグループで割り当てます。グループはそのチーフに割り当てられ、チーフがメンバーに割り当てて分担します。タスクに手順がある場合は、チェックリスト「- [ ]」を含む説明を書いてください。",
     "updateCard": "カードを変更します。タイトル、説明、列、位置、担当者、アーカイブを変更できます。開始時や完了時に移動し、作業に応じて説明内のチェックリストを「- [x]」にチェックし、常に最新の状態に保ってください。`members` または `groups` を指定すると担当者のリスト全体が置き換わり、`members`、次に `groups` の順に適用されます。",
@@ -577,7 +586,10 @@
     },
     "diagnose": "人間が何かが動かない理由を尋ねたときに felis の状態（Gateway、プロバイダー、センサー、ツール、インスタンス）を読む。読み取り専用：原因をわかりやすく説明して手順を提案し、修復は人間が行う。",
     "proposeLocalNetwork": "あなたのコンピューターにローカルネットワークを開くよう人間に提案する。安全のため既定では遮断されている：インターネットには接続できるが、人間の手元の機器（ルーター、プリンター、NAS、スマートホーム：192.168.x.x、10.x.x.x、172.16〜172.31、100.64〜100.127 のアドレス、.local の名前）には接続できない。作業に必要なとき、または人間に頼まれたときだけ使い、便利だからという理由では使わない。メッセージの下のカードから人間がワンクリックで許可でき、それまでは何も変わらない。その後コンピューターが再起動し、作業を続けられる。",
-    "localNetworkReason": "何に接続したいか、その理由を一文で"
+    "localNetworkReason": "何に接続したいか、その理由を一文で",
+    "boardDueDate": "カードの任意の期限（YYYY-MM-DD 形式、例: 2026-12-31）。",
+    "boardDueDateUpdate": "カードの新しい期限（YYYY-MM-DD 形式）。null で削除します。",
+    "eventLocation": "予定の場所：住所またはリンク（例：https://…）"
   },
   "guide": {
     "cards": "表示用のツールです。1つのメッセージに入るカードは1枚だけです（`ask_choices`、`propose_profile`、`show_ui`、`show_html`、`show_place`、`propose_workspace`）：1ターンに1枚だけ表示してください。`ask_choices`：選択肢にチェックを入れて答えられる質問をします。1回の呼び出しにつき質問は1つだけにし、`question` に書き、本文で繰り返さないでください。",
@@ -587,7 +599,8 @@
       "intro": "`show_ui`：構造化データの表示（天気、表、比較、フォーム、設定、要約）に優先して使います。フラットな A2UI 1.0 コンポーネントで、ルートの id は「root」、子要素は id で参照します。値は固定値または {\"@path\": \"/field\"} でデータにバインドでき、人間の入力でデータが更新されます。",
       "components": "コンポーネントとプロパティ：Column と Row（children、justify、align）、List（children、direction）、Card（child）、Tabs（tabs: [{title, child}]）、Modal（trigger、content）、Divider、Text（Markdown のテキスト、variant caption|body）、Image（url、description）、Icon（name、次のいずれか：accountCircle, add, arrowBack, arrowForward, attachFile, calendarToday, call, camera, check, close, delete, download, edit, event, error, fastForward, favorite, favoriteOff, folder, help, home, info, locationOn, lock, lockOpen, mail, menu, moreVert, moreHoriz, notificationsOff, notifications, pause, payment, person, phone, photo, play, print, refresh, rewind, search, send, settings, share, shoppingCart, skipNext, skipPrevious, star, starHalf, starOff, stop, upload, visibility, visibilityOff, volumeDown, volumeMute, volumeOff, volumeUp, warning）、Video と AudioPlayer（url）、Button（child：Text、variant default|primary|borderless、action）、TextField（label、value、placeholder、variant shortText|longText|number|obscured）、CheckBox（label、value）、ChoicePicker（label、options: [{label, value}]、value：リスト、variant mutuallyExclusive|multipleSelection、displayStyle checkbox|chips）、Slider（label、min、max、value）、DateTimeInput（label、value、enableDate、enableTime）。",
       "markdown": "Markdown は Text（variant body）でのみレンダリングされます。タイトル、ラベル、タブ、キャプションでは決して使えません。画像、動画、音声：存在が確実な https URL（推測ではなく、見つけたもの）か data: URL のみ使えます。それ以外は画像を表示しないでください。あなたのコンピューター上のファイルには URL がありません。人に JSON を見せるのもやめてください。",
-      "button": "Button：action = {\"event\": {\"name\": \"send\", \"context\": {\"name\": {\"@path\": \"/name\"}}}}。クリックすると、イベントとそのコンテキストが人からのメッセージとしてあなたに送られます。`show_ui` の直後にターンを終えてください。"
+      "button": "Button：action = {\"event\": {\"name\": \"send\", \"context\": {\"name\": {\"@path\": \"/name\"}}}}。クリックすると、イベントとそのコンテキストが人からのメッセージとしてあなたに送られます。`show_ui` の直後にターンを終えてください。",
+      "rules": "`show_ui` の十の決まり。測れる決まりを破る画面は felis が拒否します。1. 一画面に一つの質問。決めるのに役立たないことは本文に残す。2. primary ボタンは一つだけ。何が起こるかを書く（「Graça を選ぶ」、「送信」は不可）。3. いちばん大事なものを最初に大きく、詳細は小さく、文字の大きさは三つまで。4. 280 px から読める：Row は四つまで、表はリストにする。5. 指で使える。6. 色には意味がある。7. 選択肢は三つ、入力欄は六つまで。それ以上は絞るか二回に分けて聞く。8. 本物のデータ：不明なら「要確認」と書く。数字を作らない、飾りの絵文字を使わない。9. グラフの題名は結論。10. 答えた後は選んだものだけが残る。"
     },
     "showHtml": {
       "intro": "`show_html`：`show_ui` では表現できない場合のみ使います（グラフ、アニメーション、図解、ミニゲーム、電卓、または明示的なHTMLページの依頼）。<body> の内容を <style> と <script> とともに渡します。フレームは隔離されており、ネットワーク・ストレージ・Cookie は使えません。https://cdn.jsdelivr.net のスクリプトとスタイル（Chart.js、D3 など）のみ読み込めます。必ずテーマの CSS 変数（--bg、--surface、--sunken、--ink、--muted、--line、--accent、--accent-ink、--ok、--warn、--danger、--font-text）を使ってください。コードは呼び出しに直接書き、思考の中で HTML や CSS の完全な下書きを作らないでください。",
@@ -630,7 +643,7 @@
       "localNetwork": "自分のコンピューターにローカルネットワークを開くことを提案しました（{{state}}）。"
     },
     "proposeMcp": "`propose_mcp_server`：サービス（メール、リポジトリ、ノート、決済など）へのアクセスが必要なとき、またはMCPサーバーの追加を求められたときに使います。準備はすべて自分で行ってください。会話の中でキー、トークン、パスワードを尋ねないでください。人間がカード上で入力します。承認されると、サーバーの状態を受け取ります。動作するまで案内し、その後、最初の試行でその用途を示してください。",
-    "workflows": "ワークフロー：あなたなしで動作するノードベースの自動化です（トリガー、続いてスクリプト、読み取り、条件、エージェント、出力）。依頼されたとき、または繰り返しのタスクに適しているときは、全体を設計してください。`list_workflows` と `read_workflow` で既存のものとセンサーやルームのIDを確認し、`draft_workflow` でグラフ全体を書き、その下書きのIDを指定して `propose_workflow` を実行します。人間が「承認」をクリックするまで何も実行されません。有効になったとは決して言わないでください。ルール：トリガーは1つ。ノードは、前のノードが `{{ node_id.field }}` で残した値を読み取ります。メール、Webhook、カレンダーは検疫ノードにのみ送られ、検疫ノードが指定されたフィールドを抽出します。スクリプト（bash、http、read_file、mcp）で収集し、エージェントノードに判断させます。maySkip を持つエージェントノードは何も言わないことがあり、そのブランチは静かに停止します。if の後、各リンクには branch の yes または no があります。シークレットは `{{vault:name}}` と書きます。httpノードは https://host を完全に記述します。`{{ }}` の値はパスまたはクエリのみを埋めます。選択の理由をコメントで説明し、1つのフェーズのステップをグループにまとめてください。位置は省略してください。自動計算されます。各ノードが残すフィールド：{{outputs}}。検疫は独自のフィールドを追加します。",
+    "workflows": "ワークフロー：あなたなしで動作するノードベースの自動化です（トリガー、続いてスクリプト、読み取り、条件、エージェント、出力）。依頼されたとき、または繰り返しのタスクに適しているときは、全体を設計してください。`list_workflows` と `read_workflow` で既存のものとセンサーやルームのIDを確認し、`draft_workflow` でグラフ全体を書き、その下書きのIDを指定して `propose_workflow` を実行します。人間が「承認」をクリックするまで何も実行されません。有効になったとは決して言わないでください。ルール：トリガーは1つ。ノードは、前のノードが `{{ node_id.field }}` で残した値を読み取ります。メール、Webhook、カレンダーは検疫ノードにのみ送られ、検疫ノードが指定されたフィールドを抽出します。スクリプト（bash、http、read_file、mcp）で収集し、エージェントノードに判断させます。maySkip を持つエージェントノードは何も言わないことがあり、そのブランチは静かに停止します。if の後、各リンクには branch の yes または no があります。トリガー以外の各ノードには `label` を付けます。その人の言語で、何をするかを短い動詞句で書き（「天気を確認」「気温を比較」）、URL、コード、指示文は入れません。画面ではそれらをつないで一つの文にします。シークレットは `{{vault:name}}` と書きます。httpノードは https://host を完全に記述します。`{{ }}` の値はパスまたはクエリのみを埋めます。選択の理由をコメントで説明し、1つのフェーズのステップをグループにまとめてください。位置は省略してください。自動計算されます。各ノードが残すフィールド：{{outputs}}。検疫は独自のフィールドを追加します。",
     "proposeAgent": "`propose_agent`：エージェントの作成を頼まれたとき、または専用エージェントが明らかに役立つとき。名前、役割、丁寧なシステムプロンプト、外見、足りる範囲で最小の権限をすべて自分で選びます。人間がカード上で編集して承認します。それまでエージェントが存在するとは言わないこと。",
     "proposeGateway": "`propose_gateway`：人間が Telegram、Discord、Slack から話しかけたいとき（「Telegram から話したい」）。何が起きるか（ボットを作る、あなたが返事をする）を二文で説明してからカードを提案する。WhatsApp、iMessage、Matrix はワークスペース設定の Gateway タブへ案内する。承認後に接続の状態が届く：ペアリングが済むまで付き添う。"
   },
@@ -652,6 +665,7 @@
     "unknownAuthor": "不明",
     "message": "@{{author}}：{{body}}",
     "aboutArtifact": "これはアーティファクト「{{title}}」（{{slug}}）専用の会話です。ここで頼まれることはこのアーティファクトについてです。変更する前に read_artifact でファイルを読んでください。",
+    "aboutWorkflow": "この会話は自動化「{{name}}」（{{id}}）専用で、その画面の横に表示されています。ここでの依頼はすべてこの自動化についてのものなので、どれのことか聞き返さないでください。まず read_workflow で読みます。変更するときは workflowId を付けて draft_workflow で全体を作り、propose_workflow で見せてください。相手はその場で承認します。グラフの説明はせず、一、二文で答えてください。",
     "replyTo": "（@{{author}} への返信：「{{excerpt}}」）",
     "steer": "（あなたが作業中に受け取ったメッセージです。以下ではこれらを考慮してください。）",
     "mcpUnreachable": "現在MCPサーバーに接続できず、それらのツールがありません：{{servers}}。タスクにそれらが必要な場合は、人間に伝えてください。",
@@ -697,7 +711,13 @@
     "deny": "拒否",
     "roleAsks": "{{name}} があなたの承認を待っています",
     "approvalAllowed": "{{name}} が決定：許可",
-    "approvalRefused": "{{name}} が決定：拒否"
+    "approvalRefused": "{{name}} が決定：拒否",
+    "eventReminder": "リマインダー：{{title}}",
+    "eventReminderBody": "{{when}} に始まります。",
+    "switched": "{{to}} が引き継ぎます",
+    "switchedBody": "アカウント {{from}} は今のところ上限に達しています。",
+    "spendNear": "今月の支出：{{cap}} ドル中 {{spent}} ドル",
+    "spendNearBody": "この上限に達すると、従量課金のアカウントは止まります。引き上げることもできます。"
   },
   "memory": {
     "guide": "あなたの記憶。後で役立つことを `remember` で残します：permanent（確認済みの永続的な好みや事実）、mentioned（軽く触れたこと）、inferred（推測、confidence付き）、temporary（期間限定、expiresInDays付き）。言われた事実をそのまま書き、過度に一般化しないでください。「Xにいる」は「Xに住んでいる」ではありません（1日の temporary を使い、permanent にはしない）。重複追加せず `update_memory` で修正し、誤りや依頼があれば `forget_memory` で消してください。パスワードや秘密は絶対に記録しないでください。長い知識はここではなくライブラリ（`search_library`、`write_note`、[[タイトル]]でリンク）に入れます。同じターンで `remember` を呼ばずに覚えたと言わないでください。名前や @handle を省き短い一文で書きます。今後の回答を変える事実だけを残し、今の会話や既存の記憶から分かることは残さないでください。他エージェントの任務や一時的な詳細を own に入れないでください。",
@@ -811,5 +831,13 @@
     "noResults": "結果がありません。別の言葉を試してください。",
     "badInput": "クエリまたはアドレスが無効です。1〜400 文字のクエリか、完全なアドレスを指定してください。",
     "truncated": "ページは 60,000 文字で切り詰められました。"
+  },
+  "uiRules": {
+    "several": "primary ボタンが {{count}} 個あります。一つだけにしてください。",
+    "vague": "ボタン「{{label}}」では何が起こるか分かりません。「席を予約する」のように書いてください。",
+    "narrow": "{{count}} 個が横に並んでいます。電話では読めません。四つまで、または Column にしてください。",
+    "fields": "入力欄が {{count}} 個あります。六つまでです。必要なものだけにするか、二回に分けて聞いてください。",
+    "buttons": "ボタンが {{count}} 個あります。四つまでです。選択肢を絞るか ChoicePicker を使ってください。",
+    "real": "「{{label}}」に飾りの絵文字があります。取り除くか Icon を使ってください。"
   }
 }

@@ -6,7 +6,8 @@
   },
   "banner": {
     "choose": "Change banner",
-    "remove": "Remove banner"
+    "remove": "Remove banner",
+    "line": "Banner"
   },
   "profile": {
     "name": "Name",
@@ -19,7 +20,15 @@
     "answersOthersHint": "Unchecked, nobody else can write to or mention it, even through another agent. It never touches your vault for anyone else."
   },
   "instructions": {
-    "label": "Its .md file: role, personality, instructions"
+    "versions": "Previous versions",
+    "versionsHint": "The instructions from before, the last thirty.",
+    "noVersions": "No previous version: the instructions have not changed.",
+    "until": "Until {{date}}",
+    "restore": "Take back",
+    "label": "Its .md file: role, personality, instructions",
+    "help": "Help",
+    "page": "Its page",
+    "pageHint": "A page it draws and keeps up to date: its work, its numbers."
   },
   "effort": {
     "label": "Reasoning effort",
@@ -62,15 +71,6 @@
     "online_other": "{{count}} agents online",
     "newWhere": "Where to create the agent?"
   },
-  "profilePanel": {
-    "label": "Agent profile",
-    "noDescription": "No description yet.",
-    "model": "Model",
-    "workspace": "Workspace",
-    "memberSince": "Member since",
-    "open": "View profile",
-    "close": "Close the profile"
-  },
   "tabs": {
     "label": "Tabs",
     "settingsLabel": "Agent settings",
@@ -89,7 +89,7 @@
       "label": "Memory"
     },
     "library": {
-      "label": "Library"
+      "label": "Notes"
     },
     "appearance": {
       "label": "Appearance"
@@ -98,7 +98,13 @@
       "label": "Computer"
     },
     "tools": {
-      "label": "Tools"
+      "label": "What it can use"
+    },
+    "answers": {
+      "label": "Who it answers"
+    },
+    "initiative": {
+      "label": "Initiative"
     }
   },
   "model": {
@@ -120,8 +126,7 @@
     "none": "No provider connected."
   },
   "activity": {
-    "title": "Right now",
-    "quiet": "All quiet"
+    "title": "Right now"
   },
   "scope": {
     "all": "All",
@@ -137,7 +142,9 @@
     "kept": "Its messages in rooms stay readable. Your private conversations with it leave the list.",
     "rooms_one": "It leads {{rooms}}: choose another agent in the room’s settings, or nobody will answer there.",
     "rooms_other": "It leads {{rooms}}: choose another agent in each room’s settings, or nobody will answer there.",
-    "undo": "You can go back: “Team” page, “Change history”, “Undo”."
+    "undo": "You can change your mind: Agents page, “Trash”, “Bring back”.",
+    "workflows": "Its automations go to",
+    "nobody": "Nobody"
   },
   "idleReview": {
     "label": "Idle review",
@@ -150,6 +157,74 @@
       "active": "Reviews open threads after quiet time and continues directly in the relevant thread.",
       "discreet": "Organizes behind the scenes (memory, library, tasks) without resuming your threads alone. Sometimes offers the active mode when it could move forward without you.",
       "off": "No automatic review while idle."
+    }
+  },
+  "initiative": {
+    "when": "When",
+    "calm": "After a quiet moment",
+    "morning": "In the morning",
+    "evening": "In the evening",
+    "nights": "Never at night",
+    "nightsHint": "From 9 pm to 7 am, it starts nothing on its own.",
+    "checkIn": "Its check-in",
+    "wakes": "Wakes up",
+    "wakesHint": "It checks whether something needs doing, then goes back to sleep.",
+    "hourly": "Every hour",
+    "fourADay": "4 times a day",
+    "every": "Every {{minutes}} min",
+    "never": "Never",
+    "lastWake": "Last woke up",
+    "notYet": "Not yet"
+  },
+  "trash": {
+    "title": "Trash",
+    "count_one": "{{count}} deleted agent",
+    "count_other": "{{count}} deleted agents",
+    "hint": "An agent you bring back keeps its memory and its instructions.",
+    "empty": "The trash is empty.",
+    "deletedOn": "Deleted on {{date}}",
+    "restore": "Bring back"
+  },
+  "memoryRoom": {
+    "label": "Room given",
+    "hint": "What it always keeps in sight.",
+    "small": "Small",
+    "medium": "Medium",
+    "large": "Large"
+  },
+  "presence": {
+    "title": "Its presence",
+    "status": "Status",
+    "hint": "What others see. It answers in any case.",
+    "auto": "Automatic",
+    "online": "Available",
+    "dnd": "Do not disturb",
+    "note": "Message",
+    "notePlaceholder": "Filing the invoices"
+  },
+  "page": {
+    "title": "{{name}}’s page",
+    "back": "Back",
+    "empty": "{{name}} has no page yet: ask it to draw one.",
+    "loadError": "This page could not be loaded.",
+    "askChange": "Ask it for a change",
+    "askDraw": "Ask it to draw its page",
+    "ask": "Ask",
+    "changeDraft": "Change your page.",
+    "drawDraft": "Draw your page: your work and your numbers.",
+    "code": "See the code",
+    "codeHint": "Isolated HTML, no network.",
+    "open": "Open",
+    "visibleBy": "Visible to",
+    "private": "Me",
+    "workspace": "The workspace",
+    "stats": {
+      "tasksDone_one": "task finished this month",
+      "tasksDone_other": "tasks finished this month",
+      "tasksInProgress_one": "task in progress",
+      "tasksInProgress_other": "tasks in progress",
+      "answers_one": "answer given this month",
+      "answers_other": "answers given this month"
     }
   }
 }

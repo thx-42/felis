@@ -1,6 +1,7 @@
-import { Component, type ErrorInfo, type ReactNode } from "react";
+import { Component, type ErrorInfo, type ReactNode, useEffect } from "react";
 import { useTranslation } from "react-i18next";
 import { i18n } from "../i18n/i18n.ts";
+import { shouldReload } from "../lib/stale-app.ts";
 
 function FallbackBox({
   title,
@@ -60,14 +61,17 @@ export class AppErrorBoundary extends Component<
 }
 
 /** TanStack Router fallback for unexpected route loader/render failures. */
-export function RouteErrorScreen({ reset }: { reset?: () => void }) {
+export function RouteErrorScreen() {
   const { t } = useTranslation("common");
+  useEffect(() => {
+    if (shouldReload(sessionStorage)) window.location.reload();
+  }, []);
   return (
     <FallbackBox
       title={t("errors.boundaryTitle")}
       body={t("errors.boundaryBody")}
       actionLabel={t("errors.reload")}
-      onAction={() => (reset ? reset() : window.location.reload())}
+      onAction={() => window.location.reload()}
     />
   );
 }

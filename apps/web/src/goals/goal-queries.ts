@@ -1,5 +1,6 @@
 import {
   type CreateGoal,
+  type DraftGoal,
   type GoalDetail,
   goalDetailSchema,
   goalDraftSchema,
@@ -75,7 +76,8 @@ export type GoalAction =
   | { kind: "launch"; always: boolean }
   | { kind: "refuse" | "pause" | "stop" }
   | { kind: "resume"; addTurns?: number }
-  | { kind: "say" | "reopen"; body: string };
+  | { kind: "say" | "reopen"; body: string }
+  | { kind: "decide"; agreementId: string };
 
 function request(path: string, action: GoalAction): Promise<GoalDetail> {
   const send = (step: string, body: unknown = {}) =>
@@ -99,10 +101,17 @@ function request(path: string, action: GoalAction): Promise<GoalDetail> {
       return send("messages", { body: action.body });
     case "reopen":
       return send("reopen", { body: action.body });
+    case "decide":
+      return send(
+        `agreements/${encodeURIComponent(action.agreementId)}`,
+        "decide",
+      );
     default:
       return send(action.kind);
   }
 }
+
+export type GoalActionHook = ReturnType<typeof useGoalAction>;
 
 /** What a human does to a goal; the answer is the goal as it is now. */
 export function useGoalAction(workspaceId: string, goalId: string) {
@@ -124,7 +133,7 @@ export function useGoalAction(workspaceId: string, goalId: string) {
 /** Criteria written by the agent's model, from what the card says. */
 export function useDraftGoal(workspaceId: string) {
   return useMutation({
-    mutationFn: (body: { text: string; agentMemberId: string }) =>
+    mutationFn: (body: DraftGoal) =>
       api(`${root(workspaceId)}/draft`, goalDraftSchema, { body }),
   });
 }

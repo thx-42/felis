@@ -9,11 +9,6 @@ export function inScope(agent: AgentSummary, scope: Scope): boolean {
   return agent.personal !== true && agent.workspaceId === scope.workspaceId;
 }
 
-export function sameScope(a: Scope, b: Scope): boolean {
-  if (typeof a === "string" || typeof b === "string") return a === b;
-  return a.workspaceId === b.workspaceId;
-}
-
 /** The workspace a new agent goes to: the chosen one, or the only one. */
 export function workspaceFor(
   scope: Scope,

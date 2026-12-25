@@ -1,11 +1,11 @@
 {
-  "title": "People",
-  "intro": "A card for every person and company the agent knows, sorted by circle. The agent files each new card in the right circle; you can move it.",
-  "toVerify_one": "{{count}} card to check.",
-  "toVerify_other": "{{count}} cards to check.",
+  "title": "Contacts",
+  "intro": "The people they know",
+  "toVerify_one": "{{count}} card to check",
+  "toVerify_other": "{{count}} cards to check",
   "newCircle": "New circle",
-  "newCard": "New card",
-  "allCircles": "All circles",
+  "newCard": "Add",
+  "allCircles": "All",
   "circlesLabel": "Circles",
   "loading": "Loading…",
   "empty": "No cards yet.",
@@ -14,31 +14,23 @@
     "member": "Member",
     "person": "Person",
     "company": "Company",
-    "agent": "Agent",
-    "human": "Human"
+    "agent": "Agent"
   },
   "list": {
     "fromDocument": "From “{{doc}}”"
   },
   "card": {
-    "back": "People",
     "circle": "Circle",
     "addedBy": "Added by {{name}}",
     "someone": "someone",
     "me": "me",
-    "actionsLabel": "Actions for {{name}}",
     "confirm": "Looks good",
-    "merge": "Merge with…",
+    "merge": "Merge with another card",
     "delete": "Delete",
     "edit": "Edit",
-    "tabsLabel": "Card sections",
     "tabs": {
-      "info": "Info",
-      "notes": "Notes · {{count}}",
-      "names": "What to call them",
-      "documents": "Documents · {{count}}",
-      "links": "Links",
-      "sources": "Sources · {{count}}"
+      "notes": "Notes",
+      "links": "Links"
     },
     "emptyTitle": "Not much here yet",
     "emptyBody": "The agent will fill in {{name}}’s card as conversations and documents come in. You can also write it yourself.",
@@ -67,9 +59,17 @@
     "documentsAll": "All",
     "documentTypes": "Document types",
     "documentUntyped": "Document",
-    "linksTitle": "What this graph is for",
     "linksHint": "The people, companies and documents linked to {{name}}. The agent uses it to know whom to alert and what to reread.",
-    "linksGraphLabel": "{{name}} and their links"
+    "linksGraphLabel": "{{name}} and their links",
+    "circleLine": "{{kind}}, circle {{circle}}",
+    "know": "What your agents know",
+    "factCheck": "{{confidence}}%, true?",
+    "documentsTitle": "Documents",
+    "nameWith": "with {{name}}",
+    "nameOutside": "with people outside",
+    "nameOther": "Another name, by who it talks to",
+    "confidence": "{{confidence}} %",
+    "conflictOther": "Two different values for {{name}} ({{key}})."
   },
   "dialogs": {
     "newCircleTitle": "New circle",
@@ -93,8 +93,7 @@
     "deleteSubmit": "Delete"
   },
   "errors": {
-    "forbidden": "Only workspace administrators can do that.",
-    "save": "This change could not be saved."
+    "forbidden": "Only workspace administrators can do that."
   },
   "questions": {
     "title": "Should I note this?",
@@ -124,7 +123,6 @@
     "mailDraft": "Send this draft to {{address}}"
   },
   "sources": {
-    "empty": "No source yet.",
     "open": "Open",
     "sure": "Sure"
   },
@@ -141,8 +139,9 @@
   },
   "verify": "To check",
   "connect": {
-    "button": "Connect to an agent",
     "title": "Connect {{name}} to an agent",
-    "hint": "{{name}} joins the workspace with this role, without a felis account. You get a code they send the agent from their messaging app."
+    "hint": "{{name}} joins the workspace with this role, without a felis account. You get a code they send the agent from their messaging app.",
+    "row": "Connect a messaging app",
+    "rowHint": "Send them a code, and they can write to your agents."
   }
 }

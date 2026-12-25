@@ -5,10 +5,10 @@ import type {
 } from "@felis/shared";
 import { useTranslation } from "react-i18next";
 import { MemberAvatar } from "../../avatar/member-avatar.tsx";
-import { cn } from "../../lib/cn.ts";
+import { IconButton } from "../../kit/bits.tsx";
+import { Row } from "../../kit/row.tsx";
 import { Button } from "../../ui/button.tsx";
-import { LineIcon } from "../../ui/line-icon.tsx";
-import { glyphs } from "./glyphs.ts";
+import { GroupHead } from "../kit.tsx";
 import { linkOf } from "./helpers.ts";
 
 function PersonRow({
@@ -30,31 +30,21 @@ function PersonRow({
   const link = linkOf(connection, member.id);
   const unlinkLabel = t("detail.unlink", { name: member.displayName });
   return (
-    <li className="flex min-h-[54px] items-center gap-3 px-3.5 py-2">
-      <MemberAvatar member={member} size={28} />
-      <span className="flex min-w-0 flex-1 flex-col">
-        <span className="truncate text-sm font-medium">
-          {member.displayName}
-          {self ? ` ${t("detail.youSuffix")}` : ""}
-        </span>
-        <span className="truncate text-[13px] text-ink-3">
-          {link ? link.externalLabel : t("detail.notLinkedYet")}
-        </span>
-      </span>
-      <i aria-hidden="true" className={cn("dot", link ? "" : "off")} />
-      {link && canUnlink ? (
-        <button
-          type="button"
-          className="icon-btn disabled:opacity-50"
-          disabled={unlinking}
-          aria-label={unlinkLabel}
-          title={unlinkLabel}
-          onClick={() => onUnlink(member.id)}
-        >
-          <LineIcon d={glyphs.cross} className="size-4" />
-        </button>
-      ) : null}
-    </li>
+    <Row
+      lead={<MemberAvatar member={member} size={32} />}
+      title={`${member.displayName}${self ? ` ${t("detail.youSuffix")}` : ""}`}
+      text={link ? link.externalLabel : t("detail.notLinkedYet")}
+      aside={
+        link && canUnlink ? (
+          <IconButton
+            name="x"
+            label={unlinkLabel}
+            disabled={unlinking}
+            onClick={() => onUnlink(member.id)}
+          />
+        ) : null
+      }
+    />
   );
 }
 
@@ -77,18 +67,18 @@ export function WhoCanTalk({
   const { t } = useTranslation("gateway");
   const selfLink = linkOf(connection, overview.selfMemberId);
   return (
-    <section className="flex flex-col gap-2">
-      <div className="flex min-h-7 items-center gap-2.5">
-        <h2 className="text-sm font-semibold">{t("detail.whoCanTalk")}</h2>
-        <span className="flex-1" />
-        {selfLink ? null : (
-          <Button size="sm" variant="secondary" onClick={onPair}>
-            <LineIcon d={glyphs.link} className="size-4" />
-            {t("detail.linkMyAccount")}
-          </Button>
-        )}
-      </div>
-      <ul className="flex list-none flex-col divide-y divide-line overflow-hidden rounded-2xl border border-line bg-surface p-0">
+    <section>
+      <GroupHead
+        title={t("detail.whoCanTalk")}
+        action={
+          selfLink ? null : (
+            <Button size="sm" onClick={onPair}>
+              {t("detail.linkMyAccount")}
+            </Button>
+          )
+        }
+      />
+      <div className="m-box">
         {humans.map((human) => (
           <PersonRow
             key={human.id}
@@ -100,8 +90,8 @@ export function WhoCanTalk({
             onUnlink={onUnlink}
           />
         ))}
-      </ul>
-      <p className="mt-1 text-[13px] text-ink-3">{t("detail.whoHint")}</p>
+      </div>
+      <p className="m-hint2">{t("detail.whoHint")}</p>
     </section>
   );
 }

@@ -51,10 +51,10 @@ test("opening at login can be turned off from Ce Mac", async () => {
       />,
     );
   await act(async () => render());
-  const toggle = root.querySelector<HTMLInputElement>("input[role=switch]");
-  expect(toggle?.checked).toBe(true);
+  const toggle = root.querySelector<HTMLButtonElement>("[role=switch]");
+  expect(toggle?.getAttribute("aria-checked")).toBe("true");
   await act(async () => toggle?.click());
   expect(asked).toEqual([false]);
-  expect(toggle?.checked).toBe(false);
+  expect(toggle?.getAttribute("aria-checked")).toBe("false");
   act(() => instance.unmount());
 });

@@ -1,5 +1,6 @@
 {
   "errors": {
+    "ocrUnavailable": "Reading images did not start on this server: the file is not at fault. Read it again in a moment; if it goes on, restart felis.",
     "documentUnreadable": "This file could not be read: it may be damaged or protected. Try exporting it again as a PDF.",
     "documentTooLarge": "The file is larger than {{limit}} MB. Choose a smaller file.",
     "documentInvalidPath": "The file path “{{path}}” is invalid. Use a path under “documents/”, for example “documents/invoice.pdf”.",

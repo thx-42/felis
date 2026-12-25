@@ -9,7 +9,14 @@ import {
   catTones,
 } from "@felis/shared";
 
-export type Trait = Exclude<keyof AgentAppearance, "hue" | "accent" | "style">;
+export type Trait =
+  | "tone"
+  | "pattern"
+  | "eyes"
+  | "mood"
+  | "head"
+  | "face"
+  | "neck";
 
 /** Every value of each trait; names come from the `avatar` catalog. */
 export const traitValues = {

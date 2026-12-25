@@ -1,9 +1,10 @@
 import { useTranslation } from "react-i18next";
-import { cn } from "../lib/cn.ts";
-import { errorText } from "../settings/errors.ts";
+import { Box } from "../kit/bits.tsx";
+import { Row } from "../kit/row.tsx";
 import { useConnectServer, useMcpServers } from "../settings/mcp/queries.ts";
 import { stateTones } from "../settings/mcp/server-card.tsx";
 import { Button } from "../ui/button.tsx";
+import { CardError } from "./card-pan.tsx";
 
 /** Where each server of an accepted card stands, and its sign-in if due. */
 export function McpCardServers({
@@ -20,46 +21,44 @@ export function McpCardServers({
   const connect = useConnectServer(workspaceId, messageId);
   const shown = servers.data?.filter((server) => names.includes(server.name));
   return (
-    <div className="flex flex-col gap-2">
-      <p role="status" className="text-sm font-semibold text-ok">
+    <>
+      <p role="status" className="text-ok!">
         {t("card.added")}
       </p>
-      {shown?.length === 0 ? (
-        <p className="t3 text-sm">{t("card.removed")}</p>
+      {shown?.length === 0 ? <p>{t("card.removed")}</p> : null}
+      {shown?.length ? (
+        <Box>
+          {shown.map((server) => (
+            <Row
+              key={server.id}
+              title={server.title}
+              text={
+                <>
+                  <span className={stateTones[server.state]}>
+                    {t(`servers.states.${server.state}`)}
+                  </span>
+                  {server.tools.length > 0
+                    ? ` · ${t("servers.toolCount", { count: server.tools.length })}`
+                    : null}
+                </>
+              }
+              aside={
+                server.state === "connect" ? (
+                  <Button
+                    variant="accent"
+                    size="sm"
+                    disabled={connect.isPending}
+                    onClick={() => connect.mutate(server.name)}
+                  >
+                    {t("servers.connect")}
+                  </Button>
+                ) : null
+              }
+            />
+          ))}
+        </Box>
       ) : null}
-      <ul className="flex flex-col gap-2">
-        {shown?.map((server) => (
-          <li
-            key={server.id}
-            className="flex flex-wrap items-center gap-3 text-sm"
-          >
-            <strong>{server.title}</strong>
-            <span className={cn(stateTones[server.state])}>
-              {t(`servers.states.${server.state}`)}
-            </span>
-            {server.tools.length > 0 ? (
-              <span className="t3">
-                {t("servers.toolCount", { count: server.tools.length })}
-              </span>
-            ) : null}
-            {server.state === "connect" ? (
-              <Button
-                variant="accent"
-                size="sm"
-                disabled={connect.isPending}
-                onClick={() => connect.mutate(server.name)}
-              >
-                {t("servers.connect")}
-              </Button>
-            ) : null}
-          </li>
-        ))}
-      </ul>
-      {servers.error || connect.error ? (
-        <p role="alert" className="text-sm text-danger">
-          {errorText(servers.error ?? connect.error)}
-        </p>
-      ) : null}
-    </div>
+      <CardError error={servers.error ?? connect.error} />
+    </>
   );
 }

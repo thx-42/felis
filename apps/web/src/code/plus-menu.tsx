@@ -2,10 +2,10 @@ import type { Project } from "@felis/shared";
 import * as Menu from "@radix-ui/react-dropdown-menu";
 import { useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
+import { Icon } from "../kit/icon.tsx";
 import { useRecentFiles } from "./draft-queries.ts";
 
-const rowClass =
-  "flex min-h-9 w-full cursor-pointer items-center gap-2.5 rounded-sm px-2 py-1 text-sm outline-none data-[highlighted]:bg-hover";
+const rowClass = "m-row m-code-item";
 
 /**
  * The « + » of a new conversation: a file or an image from the computer, or
@@ -42,46 +42,38 @@ export function PlusMenu({
         <Menu.Trigger
           aria-label={t("code.plus.label")}
           title={t("code.plus.label")}
-          className="icon-btn size-8 text-ink-2"
+          className="m-ig m-pkr-plus"
         >
-          <svg
-            viewBox="0 0 24 24"
-            aria-hidden="true"
-            className="size-5"
-            fill="none"
-            stroke="currentColor"
-            strokeWidth={1.7}
-            strokeLinecap="round"
-          >
-            <path d="M12 5v14M5 12h14" />
-          </svg>
+          <Icon name="plus" />
         </Menu.Trigger>
         <Menu.Portal>
           <Menu.Content
             align="start"
             side="top"
             sideOffset={6}
-            className="pop z-50 max-h-80 min-w-64 overflow-y-auto p-1 text-ink"
+            className="m-code-menu"
           >
             <Menu.Item
               className={rowClass}
               onSelect={() => input.current?.click()}
             >
-              {t("code.plus.upload")}
+              <span className="m-tx">{t("code.plus.upload")}</span>
             </Menu.Item>
             {recent.length === 0 ? null : (
               <>
-                <Menu.Separator className="my-1 h-px bg-line" />
-                <Menu.Label className="eyebrow px-2 pb-1 pt-1.5">
+                <Menu.Separator className="m-code-sep" />
+                <Menu.Label className="m-lb m-code-lbl">
                   {t("code.plus.recent")}
                 </Menu.Label>
                 {recent.map((path) => (
                   <Menu.Item
                     key={path}
-                    className={`${rowClass} mono text-[13px]`}
+                    className={`${rowClass} m-mono`}
                     onSelect={() => onRecent(path)}
                   >
-                    <span className="truncate">{path}</span>
+                    <span className="m-tx">
+                      <span className="truncate">{path}</span>
+                    </span>
                   </Menu.Item>
                 ))}
               </>

@@ -36,7 +36,13 @@ export function ThreadContexts({
   );
   const actions =
     menus.actions && state !== undefined
-      ? { workspaceId, threadId, selfMemberId: state.selfMemberId, rights }
+      ? {
+          workspaceId,
+          threadId,
+          selfMemberId: state.selfMemberId,
+          rights,
+          lastRunId: state.messages.at(-1)?.runId ?? undefined,
+        }
       : undefined;
   const reply =
     menus.reply && rights.write && state !== undefined

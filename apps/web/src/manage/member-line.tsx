@@ -4,10 +4,10 @@ import { useTranslation } from "react-i18next";
 import { ButtonMenu, type MenuEntry } from "../app-views/menu.tsx";
 import { MemberAvatar } from "../avatar/member-avatar.tsx";
 import { useDmSender } from "../dms/use-dm-sender.ts";
+import { Pill } from "../kit/bits.tsx";
+import { Icon } from "../kit/icon.tsx";
 import { networkName } from "../settings/gateway/helpers.ts";
-import { LineIcon } from "../ui/line-icon.tsx";
-import { icons } from "./icons.ts";
-import { LineText, lineClass, RoleDot } from "./parts.tsx";
+import { RoleDot } from "./parts.tsx";
 import type { People, useChangeRoles } from "./queries.ts";
 import { roleEntries } from "./role-menu.tsx";
 
@@ -75,38 +75,36 @@ export function MemberLine(props: RowProps) {
     ? t("manage:roles.owner")
     : t(member.kind === "agent" ? "rooms:org.agent" : "rooms:org.human");
   const name = member.displayName;
+  const hint = [
+    kind,
+    ...(member.networks ?? []).map(networkName),
+    member.noAccount === true ? t("manage:members.noAccount") : null,
+  ]
+    .filter(Boolean)
+    .join(" · ");
   return (
-    <li className={`${lineClass} flex-wrap`}>
-      <MemberAvatar member={member} size={32} />
-      <span className="w-36 flex-none max-md:w-auto max-md:flex-1">
-        <LineText name={name} hint={error ?? kind} />
+    <li className="m-row m-mbr">
+      <MemberAvatar member={member} size={40} />
+      <span className="m-tx">
+        {name}
+        <p>{error ?? hint}</p>
       </span>
-      <span className="flex min-w-0 flex-1 flex-wrap items-center gap-1.5 max-md:order-last max-md:flex-none max-md:basis-full max-md:pl-11">
-        {member.networks?.map((network) => (
-          <span key={network} className="chip">
-            {networkName(network)}
-          </span>
-        ))}
-        {member.noAccount === true ? (
-          <span className="chip text-ink-3">
-            {t("manage:members.noAccount")}
-          </span>
-        ) : null}
+      <span className="m-mbt">
         {rolesOf(book, member.id).map((role) => (
-          <span key={role.id} className="chip">
-            <RoleDot color={role.color} />
+          <Pill key={role.id}>
+            <RoleDot color={role.color} />{" "}
             {role.team && role.chiefMemberId === member.id
               ? t("manage:members.leads", { role: role.name })
               : role.name}
-          </span>
+          </Pill>
         ))}
         {roles.some((entry) => !entry.disabled) ? (
           <ButtonMenu
             label={t("manage:members.rolesOf", { name })}
             entries={roles}
-            className="chip cursor-pointer !px-1.5 hover:bg-hover hover:text-ink max-md:h-8 max-md:!px-2.5"
+            className="m-ig"
           >
-            <LineIcon d={icons.plus} className="size-[13px]" />
+            <Icon name="plus" />
           </ButtonMenu>
         ) : null}
       </span>
@@ -120,9 +118,9 @@ export function MemberLine(props: RowProps) {
               ]
             : entries
         }
-        className="icon-btn max-md:size-[var(--touch)]"
+        className="m-ig"
       >
-        <LineIcon d={icons.more} className="[stroke-width:2.6]" />
+        <Icon name="dots" />
       </ButtonMenu>
     </li>
   );

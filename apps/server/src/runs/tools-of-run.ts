@@ -12,6 +12,7 @@ import type { McpRunTool } from "./mcp-catalog.ts";
 import { projectsOfRun } from "./project-actions.ts";
 import type { ToolsOf } from "./tools.ts";
 import { toolsOffIn } from "./tools-off.ts";
+import { uiPolicyOf } from "./ui-policy.ts";
 
 /** What decides the tools a run is offered, whatever its engine. */
 export function toolsOfRun(
@@ -28,6 +29,7 @@ export function toolsOfRun(
     projects: projectsOfRun(deps, job).length > 0,
     spawner: deps.projects !== undefined,
     mac: deps.mac?.available(),
+    freePages: uiPolicyOf(db, job.agentMemberId).freePages,
     goal: goalOfThread(db, job.threadId) !== undefined,
     gateway: gatewayOfThread(db, job.threadId) !== undefined,
     inReview: isReviewThread(db, job.threadId),

@@ -11,17 +11,18 @@ import {
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { useId, useState } from "react";
 import { useTranslation } from "react-i18next";
-import { EffortPicker } from "../agents/effort-picker.tsx";
-import { ModelPicker } from "../agents/model-picker.tsx";
+import { EffortRows } from "../agents/effort-picker.tsx";
+import { ModelRows } from "../agents/model-picker.tsx";
 import { useAgent } from "../agents/queries.ts";
 import { AgentCat } from "../avatar/cat-avatar.tsx";
+import { Box } from "../kit/bits.tsx";
+import { Switch } from "../kit/controls.tsx";
+import { FieldRow, Row } from "../kit/row.tsx";
 import { api } from "../lib/api.ts";
 import { useHandleAvailability } from "../onboarding/queries.ts";
-import { errorText } from "../settings/errors.ts";
 import { Button } from "../ui/button.tsx";
-import { Card, CardTitle } from "../ui/card.tsx";
-import { Input } from "../ui/input.tsx";
 import { Select } from "../ui/select.tsx";
+import { CardDone, CardError, CardPan } from "./card-pan.tsx";
 
 type Props = {
   card: AgentCard;
@@ -69,132 +70,90 @@ function bodyOf(draft: Draft) {
   });
 }
 
-function TextField({
-  label,
-  value,
-  max,
-  onChange,
-}: {
-  label: string;
-  value: string;
-  max: number;
-  onChange: (value: string) => void;
-}) {
-  const id = useId();
+type FieldsProps = {
+  draft: Draft;
+  set: (patch: Partial<Draft>) => void;
+};
+
+function Powers({ draft, set }: FieldsProps) {
+  const { t } = useTranslation("chat");
   return (
-    <label htmlFor={id} className="field label">
-      {label}
-      <Input
-        id={id}
-        value={value}
-        maxLength={max}
+    <>
+      <Row
+        title={t("agentCard.computer")}
+        aside={
+          <Switch
+            label={t("agentCard.computer")}
+            checked={draft.computer}
+            onChange={(computer) => set({ computer })}
+          />
+        }
+      />
+      {draft.computer ? (
+        <Row
+          title={t("agentCard.access")}
+          aside={
+            <Select
+              label={t("agentCard.access")}
+              value={draft.access}
+              className="m-stsel"
+              options={[
+                { id: "ask", label: t("agentCard.accessAsk") },
+                { id: "full", label: t("agentCard.accessFull") },
+              ]}
+              onChange={(id) => set({ access: id === "ask" ? "ask" : "full" })}
+            />
+          }
+        />
+      ) : null}
+    </>
+  );
+}
+
+/** Who the agent is, and what it is told. */
+function Fields({ draft, set, taken }: FieldsProps & { taken: boolean }) {
+  const { t } = useTranslation("chat");
+  const id = useId();
+  const line = (
+    key: "name" | "handle" | "description",
+    maxLength: number,
+    text?: string,
+  ) => (
+    <FieldRow title={t(`agentCard.${key}`)} text={text} htmlFor={id + key}>
+      <input
+        id={id + key}
+        value={draft[key]}
+        maxLength={maxLength}
         autoComplete="off"
         spellCheck={false}
-        className="font-normal text-ink"
-        onChange={(event) => onChange(event.target.value)}
+        onChange={({ target: { value } }) =>
+          set({
+            [key]:
+              key === "handle" ? value.replace(/^@/, "").toLowerCase() : value,
+          })
+        }
       />
-    </label>
+    </FieldRow>
   );
-}
-
-function Powers({
-  draft,
-  set,
-}: {
-  draft: Draft;
-  set: (patch: Partial<Draft>) => void;
-}) {
-  const { t } = useTranslation("chat");
   return (
-    <div className="flex flex-wrap items-center gap-x-5 gap-y-2">
-      <label className="flex items-center gap-2 text-sm">
-        <input
-          type="checkbox"
-          className="accent-accent"
-          checked={draft.computer}
-          onChange={(event) => set({ computer: event.target.checked })}
-        />
-        {t("agentCard.computer")}
-      </label>
-      <Select
-        label={t("agentCard.access")}
-        placeholder={t("agentCard.access")}
-        value={draft.access}
-        disabled={!draft.computer}
-        className="w-auto min-w-52"
-        options={[
-          { id: "ask", label: t("agentCard.accessAsk") },
-          { id: "full", label: t("agentCard.accessFull") },
-        ]}
-        onChange={(id) => set({ access: id === "ask" ? "ask" : "full" })}
-      />
-    </div>
-  );
-}
-
-/** The two columns of the form: who the agent is, and what it is told. */
-function Fields({
-  draft,
-  set,
-  taken,
-}: {
-  draft: Draft;
-  set: (patch: Partial<Draft>) => void;
-  taken: boolean;
-}) {
-  const { t } = useTranslation("chat");
-  return (
-    <div className="grid gap-4 md:grid-cols-2">
-      <div className="flex flex-col gap-3">
-        <div className="flex items-end gap-3">
-          <button
-            type="button"
-            title={t("agentCard.reroll")}
-            aria-label={t("agentCard.reroll")}
-            onClick={() => set({ appearance: randomAppearance() })}
-            className="grid size-16 flex-none place-items-center rounded-lg bg-raised hover:bg-hover focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent"
-          >
-            <AgentCat agent={draft} size={52} still />
-          </button>
-          <div className="grid min-w-0 flex-1 gap-3 sm:grid-cols-2">
-            <TextField
-              label={t("agentCard.name")}
-              value={draft.name}
-              max={64}
-              onChange={(name) => set({ name })}
-            />
-            <TextField
-              label={t("agentCard.handle")}
-              value={draft.handle}
-              max={32}
-              onChange={(value) =>
-                set({ handle: value.replace(/^@/, "").toLowerCase() })
-              }
-            />
-          </div>
-        </div>
-        {taken ? (
-          <p role="status" className="text-xs text-danger">
-            {t("agentCard.handleTaken")}
-          </p>
-        ) : null}
-        <TextField
-          label={t("agentCard.description")}
-          value={draft.description}
-          max={120}
-          onChange={(description) => set({ description })}
-        />
-      </div>
-      <label className="field label">
-        {t("agentCard.instructions")}
+    <Box>
+      {line("name", 64)}
+      {line("handle", 32, taken ? t("agentCard.handleTaken") : undefined)}
+      {line("description", 120)}
+      <FieldRow
+        tall
+        title={t("agentCard.instructions")}
+        htmlFor={`${id}instructions`}
+      >
         <textarea
-          className="input min-h-48 flex-1 font-normal text-ink"
+          id={`${id}instructions`}
+          rows={6}
           value={draft.instructions}
           maxLength={20000}
           onChange={(event) => set({ instructions: event.target.value })}
         />
-      </label>
-    </div>
+      </FieldRow>
+    </Box>
   );
 }
 
@@ -230,43 +189,53 @@ export function AgentCardView({
   const taken = availability.data?.available === false;
   if (card.createdHandle) {
     return (
-      <p role="status" className="t3 mt-1 text-sm">
+      <CardDone>
         {t("agentCard.created", { handle: card.createdHandle })}
-      </p>
+      </CardDone>
     );
   }
   return (
-    <Card className="mt-2 flex max-w-4xl flex-col gap-4">
-      <CardTitle>{t("agentCard.title", { name: draft.name })}</CardTitle>
-      {card.reason ? <p className="t3 text-sm">{card.reason}</p> : null}
+    <CardPan
+      wide
+      hue={draft.appearance.hue}
+      lead={
+        <button
+          type="button"
+          title={t("agentCard.reroll")}
+          aria-label={t("agentCard.reroll")}
+          onClick={() => set({ appearance: randomAppearance() })}
+          className="m-rr8"
+        >
+          <AgentCat agent={draft} size={56} still />
+        </button>
+      }
+      title={t("agentCard.title", { name: draft.name })}
+      text={card.reason}
+    >
       <Fields draft={draft} set={set} taken={taken} />
-      <div className="grid gap-3 md:grid-cols-3">
-        <ModelPicker
+      <Box>
+        <ModelRows
           workspaceId={workspaceId}
           provider={draft.provider}
           model={draft.model}
           onChange={set}
         />
-        <EffortPicker
+        <EffortRows
           effort={draft.effort}
           effortMax={draft.effortMax}
           onChange={set}
         />
-      </div>
-      <Powers draft={draft} set={set} />
-      {create.error ? (
-        <p role="alert" className="text-sm text-danger">
-          {errorText(create.error)}
-        </p>
-      ) : null}
+        <Powers draft={draft} set={set} />
+      </Box>
+      <CardError error={create.error} />
       <Button
         variant="accent"
-        className="self-start"
+        className="justify-self-start"
         disabled={!body.success || taken || create.isPending}
         onClick={() => body.success && create.mutate(body.data)}
       >
         {create.isPending ? t("agentCard.creating") : t("agentCard.create")}
       </Button>
-    </Card>
+    </CardPan>
   );
 }

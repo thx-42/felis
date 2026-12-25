@@ -32,7 +32,9 @@ function toMcpServer(row: McpServerRow): McpServer {
 }
 
 function configValues(config: McpServerConfig): string[] {
-  if (config.kind === "local") return Object.values(config.env);
+  if (config.kind === "local") {
+    return [...Object.values(config.env), ...config.args];
+  }
   const values = Object.values(config.headers);
   if (config.oauth?.clientSecret) values.push(config.oauth.clientSecret);
   return values;

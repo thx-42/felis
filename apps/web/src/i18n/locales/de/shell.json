@@ -1,9 +1,5 @@
 {
   "members": "Mitglieder",
-  "rail": {
-    "workspaces": "Workspaces",
-    "messages": "Private Nachrichten"
-  },
   "newWorkspace": {
     "title": "Neuer Workspace",
     "submit": "Erstellen"
@@ -15,12 +11,11 @@
     "me": "Ich"
   },
   "user": {
-    "editProfile": "Profil bearbeiten",
     "settings": "Einstellungen"
   },
   "tabStrip": {
     "label": "Offene Tabs",
-    "new": "Tab duplizieren",
+    "new": "Neuer Tab",
     "close": "Tab schließen",
     "unread": "Ungelesen",
     "loading": "Lädt…",
@@ -32,7 +27,6 @@
     "label": "Suche nach einem Raum, einem Agenten oder einer Funktion",
     "placeholder": "Alles durchsuchen: Sitzungen, Projekte, Aufgaben, Kalender…",
     "empty": "Nichts passt zu „{{query}}“.",
-    "escape": "Esc",
     "choose": "auswählen",
     "openHere": "öffnen",
     "openNew": "neuer Tab",
@@ -65,7 +59,10 @@
       "agentTalks": "Unterhaltungen zwischen Agenten",
       "org": "Hierarchie Team"
     },
-    "inMessages": "„{{query}}“ in Nachrichten suchen"
+    "inMessages": "„{{query}}“ in Nachrichten suchen",
+    "title": "Gehe zu",
+    "create": "Erstellen",
+    "createWords": "erstellen hinzufügen neu agent assistent"
   },
   "status": {
     "change": "Status ändern",
@@ -79,19 +76,11 @@
     "choice": {
       "online": "Online",
       "idle": "Abwesend",
-      "dnd": "Bitte nicht stören (schaltet Benachrichtigungen stumm)",
+      "dnd": "Bitte nicht stören",
       "invisible": "Unsichtbar"
     },
-    "reviewing": "Prüft"
-  },
-  "side": {
-    "label": "Seitenleiste",
-    "sessions": "Sitzungen",
-    "agents": "Agenten",
-    "showProfile": "Agentenprofil anzeigen",
-    "hideProfile": "Agentenprofil ausblenden",
-    "showMembers": "Raummitglieder anzeigen",
-    "hideMembers": "Raummitglieder ausblenden"
+    "reviewing": "Prüft",
+    "dndHint": "Schaltet Benachrichtigungen stumm"
   },
   "dockerMissing": "Docker fehlt oder läuft nicht auf diesem Rechner: Die Computer der Agenten und einige Projekte funktionieren erst, wenn es gestartet ist.",
   "desktopIntegration": {
@@ -99,5 +88,110 @@
     "install": "Installieren",
     "installing": "Wird installiert…",
     "dismiss": "Diese Meldung ausblenden"
+  },
+  "dock": {
+    "main": "An {{name}} schreiben, deinen Hauptagenten",
+    "messages": "Nachrichten",
+    "today": "Heute",
+    "library": "Dateien",
+    "tools": "Werkzeuge"
+  },
+  "spaces": {
+    "title": "Deine Bereiche",
+    "search": "Bereich suchen",
+    "rooms_one": "{{count}} Raum",
+    "rooms_other": "{{count}} Räume",
+    "alone": "Du und {{name}}",
+    "switch": "Bereich {{name}}, Bereich wechseln",
+    "elsewhere": "Neues in einem anderen Bereich",
+    "settings": "Einstellungen dieses Bereichs"
+  },
+  "agents": {
+    "title": "Alle Agenten",
+    "see_one": "Den Agenten ansehen",
+    "see_other": "Alle {{count}} Agenten ansehen",
+    "search": "Ein Name, ein Beruf…",
+    "all": "Alle",
+    "free": "Frei",
+    "busy": "Bei der Arbeit",
+    "working": "arbeitet…",
+    "yours": "deiner",
+    "none": "Niemand mit diesem Namen.",
+    "new": "Neuer Agent",
+    "manage": "Meine Agenten verwalten"
+  },
+  "messages": {
+    "search": "Agent oder Raum suchen…"
+  },
+  "mine": {
+    "agent": "Mein Agent",
+    "privately": "Privat mit",
+    "only": "Nur du sprichst mit ihm",
+    "shared": "Antwortet auch anderen",
+    "follows": "Begleitet dich in allen Bereichen.",
+    "memory": "Sein Gedächtnis",
+    "write": "Schreiben"
+  },
+  "tools": {
+    "title": "Werkzeuge",
+    "search": "Werkzeug suchen",
+    "shown": "In der Spalte angeheftete Werkzeuge",
+    "agenda": {
+      "name": "Kalender",
+      "text": "Deine Termine",
+      "news_one": "{{count}} heute",
+      "news_other": "{{count}} heute"
+    },
+    "library": {
+      "name": "Dateien",
+      "text": "Dokumente und Notizen"
+    },
+    "tasks": {
+      "name": "Aufgaben",
+      "text": "Ziele und To-dos",
+      "news_one": "{{count}} braucht dich",
+      "news_other": "{{count}} brauchen dich"
+    },
+    "workflows": {
+      "name": "Automatisierungen",
+      "text": "Was sie allein erledigen",
+      "news_one": "{{count}} aktiv",
+      "news_other": "{{count}} aktiv"
+    },
+    "org": {
+      "name": "Team",
+      "text": "Agenten, Gruppen und Rollen",
+      "news_one": "{{count}} Agent",
+      "news_other": "{{count}} Agenten"
+    },
+    "people": {
+      "name": "Kontakte",
+      "text": "Die Leute, die sie kennen"
+    },
+    "safe": {
+      "name": "Passwörter",
+      "text": "Benutzt, nie gelesen"
+    },
+    "artifacts": {
+      "name": "Kreationen",
+      "text": "Apps und Designs",
+      "news_one": "{{count}} Kreation",
+      "news_other": "{{count}} Kreationen"
+    },
+    "code": {
+      "name": "Code",
+      "text": "Deine Projekte, mit einem Agenten"
+    },
+    "computers": {
+      "name": "Computer",
+      "text": "Ihre Bildschirme sehen"
+    },
+    "all": "Alle Werkzeuge",
+    "pin": "{{name}} anheften",
+    "unpin": "{{name}} lösen"
+  },
+  "side": {
+    "hide": "Seitenleiste ausblenden",
+    "show": "Seitenleiste einblenden"
   }
 }

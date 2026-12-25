@@ -72,7 +72,14 @@
     "talkRefused": "Deine Rolle erlaubt dir nicht, mit diesem Agenten zu sprechen. Bitte den Eigentümer des Workspace, deine Rolle zu ändern.",
     "roleDecidesOwner": "Diese Anfrage wartet auf die Zustimmung derer, die den Workspace verwalten: Nur sie können sie entscheiden.",
     "alreadyVoted": "Du hast diese Anfrage bereits beantwortet.",
-    "askExpired": "Diese Anfrage ist abgelaufen: Niemand hat innerhalb von 7 Tagen geantwortet, sie ist abgelehnt."
+    "askExpired": "Diese Anfrage ist abgelaufen: Niemand hat innerhalb von 7 Tagen geantwortet, sie ist abgelehnt.",
+    "agentCap": "Der Agent hat sein Monatslimit erreicht ({{cap}} Token). Erhöhe es unter Einstellungen › Grenzen oder warte bis zum nächsten Monat.",
+    "spendCap": "Die Ausgabengrenze des Bereichs ({{cap}} $ in diesem Monat) ist erreicht: Konten mit Abrechnung nach Verbrauch starten keinen neuen Zug. Erhöhe sie unter Einstellungen › Grenzen oder warte bis zum nächsten Monat.",
+    "repeats": "Angehalten: Der Agent hat dieselbe Aktion ({{tool}}) endlos wiederholt. Sag ihm, was blockiert, oder ändere diese Schutzgrenze unter Einstellungen › Grenzen.",
+    "opencodeQuotaReached": "Das kostenlose Limit von OpenCode ist erreicht{{time}}. Warte oder verbinde eine andere KI in den Anbieter-Einstellungen.",
+    "opencodeTurnFailed": "OpenCode ist fehlgeschlagen: {{detail}}",
+    "noOpencode": "OpenCode ist auf diesem Server nicht verfügbar.",
+    "opencodeNoDelegate": "Die kostenlosen Modelle von OpenCode können keine delegierten Aufgaben übernehmen. Wähle einen anderen Anbieter."
   },
   "model": {
     "skippedAnswer": "Der Mensch hat deine Frage übersprungen, ohne zu antworten. Mach ohne die Antwort weiter oder mach es auf andere Weise.",
@@ -203,6 +210,7 @@
       "noBoard": "Kein Board „{{name}}“. Boards: {{boards}}.",
       "ambiguousColumn": "Die Spalte „{{name}}“ existiert in mehreren Boards ({{boards}}): Gib „board“ an.",
       "chooseBoard": "Mehrere Boards: Rufe list_board erneut mit „board“ (ein Name oder eine ID) auf, um eines zu sehen.",
+      "elsewhere": "Du arbeitest auch in diesen Workspaces. Eine erwähnte Karte kann dort liegen: Ruf list_board erneut mit der ID des Boards auf oder read_card mit der ID der Karte. Sag, in welchem Workspace sie liegt.",
       "noMember": "Niemand hat den Handle @{{handle}} in diesem Workspace: Prüfe die Schreibweise oder gib den Handle eines Menschen oder eines Agenten an.",
       "noGroup": "Keine Gruppe „{{name}}“. Gruppen: {{groups}}.",
       "noGroups": "Keine Gruppe in diesem Workspace: Weise Mitglieder anhand ihrer Handles zu.",
@@ -353,7 +361,8 @@
         "DOCKER_OFFLINE": "Docker antwortet auf diesem Mac nicht: isolierte Projekte können nicht starten (Docker Desktop öffnen).",
         "DATABASE_UNREACHABLE": "die Datenbank antwortet nicht."
       }
-    }
+    },
+    "repeats": "Abgelehnt: Du hast genau diesen Aufruf gerade mehrmals gemacht, mit demselben Ergebnis. Geh anders vor oder sag, was dich blockiert."
   },
   "tools": {
     "askChoices": "Stelle eine Frage mit auswählbaren Antworten, die unter deiner Nachricht angezeigt werden. Die Frage erscheint in einem eigenen Kasten: wiederhole sie nicht in deinem Text.",
@@ -485,7 +494,7 @@
     "handoverUrl": "Die Adresse der Seite, die du für ihn geöffnet hast, falls vorhanden.",
     "handoverTitle": "Der Titel dieser Seite, wie der Browser ihn zeigt: Der Mensch sieht ihn statt der Adresse.",
     "editSelfLook": "Die Eigenschaften deiner Katze, die du ändern möchtest: Sie wird dann überall gleichzeitig so angezeigt.",
-    "listBoard": "Listet die Boards des Workspaces auf. Mit `board` (ein Name oder eine ID) zeigt es jede Spalte dieses Boards mit ihrer Beschreibung und ihren Karten (ID, Titel, Zuständige, Checkliste, Kommentaranzahl). Die Beschreibung einer Spalte gibt an, wann eine Karte dorthin gehört: Lies sie, bevor du dich entscheidest. Ohne `board` zeigt es das einzige Board, wenn es nur eines gibt; andernfalls listet es die Boards auf (Name, ID, Kartenanzahl) und fordert dazu auf, es erneut mit `board` aufzurufen. `archived` listet stattdessen die archivierten Karten auf.",
+    "listBoard": "Listet die Boards des Workspaces auf. Mit `board` (ein Name oder eine ID) zeigt es jede Spalte dieses Boards mit ihrer Beschreibung und ihren Karten (ID, Titel, Zuständige, Checkliste, Kommentaranzahl). Die Beschreibung einer Spalte gibt an, wann eine Karte dorthin gehört: Lies sie, bevor du dich entscheidest. Ohne `board` zeigt es das einzige Board, wenn es nur eines gibt; andernfalls listet es die Boards auf (Name, ID, Kartenanzahl) und fordert dazu auf, es erneut mit `board` aufzurufen. `archived` listet stattdessen die archivierten Karten auf. In einem privaten Gespräch mit deinem Menschen zeigt `otherWorkspaces` auch die Boards der anderen Workspaces und die Karten, die dir dort zugewiesen sind; die ID eines Boards oder einer Karte genügt dann, um dort zu handeln.",
     "readCard": "Liest eine Karte vollständig: ihr Board, ihre Spalte, ihre Beschreibung samt Checkliste, ihre Zuständigen und ihre Aktivität (Kommentare und andere Ereignisse mit ihren Autoren).",
     "createCard": "Erstellt eine Karte in einer Spalte, angegeben durch ihren Namen (Groß-/Kleinschreibung wird nicht beachtet) oder ihre ID. `board` (ein Name oder eine ID) wählt das Board; ohne Angabe wird die Spalte im einzigen Board gesucht oder in allen, wenn ihr Name eindeutig ist. Weist Mitglieder anhand ihres Handles (Menschen oder Agenten) oder anhand von Gruppen zu: Eine Gruppe geht an ihren Chef, der sie unter ihren Mitgliedern verteilt, indem er sie zuweist. Schreibe eine Beschreibung mit einer Checkliste „- [ ]“, wenn die Aufgabe Schritte hat.",
     "updateCard": "Ändert eine Karte: Titel, Beschreibung, Spalte, Position, Zuständige, Archivierung. Verschiebe sie, wenn du beginnst oder abschließt, hake die Checkliste in ihrer Beschreibung während der Arbeit ab („- [x]“) und halte sie aktuell. Die Angabe von `members` oder `groups` ersetzt die gesamte Liste der Zuständigen, dabei `members` vor `groups`.",
@@ -577,7 +586,10 @@
     },
     "diagnose": "Liest den Zustand von felis (Gateway, Anbieter, Sensoren, Werkzeuge, Instanz), wenn der Mensch fragt, warum etwas nicht funktioniert. Nur lesen: Erkläre die Ursache klar und schlage die Schritte vor; der Mensch repariert.",
     "proposeLocalNetwork": "Biete dem Menschen an, das lokale Netzwerk für deinen Computer zu öffnen. Es ist aus Sicherheitsgründen standardmäßig gesperrt: Dein Computer erreicht das Internet, aber nicht die Geräte beim Menschen (Router, Drucker, NAS, Smart Home: Adressen 192.168.x.x, 10.x.x.x, 172.16 bis 172.31, 100.64 bis 100.127, Namen mit .local). Nutze es, wenn eine Aufgabe es braucht oder der Mensch darum bittet, nie aus Bequemlichkeit. Mit einer Karte unter deiner Nachricht stimmt er mit einem Klick zu; vorher ändert sich nichts. Danach startet dein Computer neu und du kannst weitermachen.",
-    "localNetworkReason": "Was du erreichen willst und warum, in einem Satz"
+    "localNetworkReason": "Was du erreichen willst und warum, in einem Satz",
+    "boardDueDate": "Optionales Fälligkeitsdatum der Karte im Format JJJJ-MM-TT (zum Beispiel 2026-12-31).",
+    "boardDueDateUpdate": "Neues Fälligkeitsdatum der Karte im Format JJJJ-MM-TT oder null, um es zu löschen.",
+    "eventLocation": "Ort des Termins: eine Adresse oder ein Link (zum Beispiel https://…)"
   },
   "guide": {
     "cards": "Deine Anzeige-Werkzeuge. Eine Nachricht enthält nur eine Karte (`ask_choices`, `propose_profile`, `show_ui`, `show_html`, `show_place` oder `propose_workspace`): zeige nur eine pro Turn. `ask_choices`: stelle eine Frage mit Antworten zum Ankreuzen; eine einzige Frage pro Aufruf, geschrieben in `question`, ohne sie in deinem Text zu wiederholen.",
@@ -587,7 +599,8 @@
       "intro": "`show_ui`: bevorzugt für strukturierte Daten (Wetter, Tabelle, Vergleich, Formular, Einstellungen, Übersicht). Flache A2UI-1.0-Komponenten, die Wurzel hat die ID „root“, Kinder werden über ihre ID referenziert. Ein Wert ist fest oder über {\"@path\": \"/feld\"} an die Daten gebunden; Eingaben des Menschen aktualisieren die Daten.",
       "components": "Komponenten und Eigenschaften: Column und Row (children, justify, align), List (children, direction), Card (child), Tabs (tabs: [{title, child}]), Modal (trigger, content), Divider; Text (text in Markdown, variant caption|body), Image (url, description), Icon (name, nur aus: accountCircle, add, arrowBack, arrowForward, attachFile, calendarToday, call, camera, check, close, delete, download, edit, event, error, fastForward, favorite, favoriteOff, folder, help, home, info, locationOn, lock, lockOpen, mail, menu, moreVert, moreHoriz, notificationsOff, notifications, pause, payment, person, phone, photo, play, print, refresh, rewind, search, send, settings, share, shoppingCart, skipNext, skipPrevious, star, starHalf, starOff, stop, upload, visibility, visibilityOff, volumeDown, volumeMute, volumeOff, volumeUp, warning), Video und AudioPlayer (url); Button (child: ein Text, variant default|primary|borderless, action), TextField (label, value, placeholder, variant shortText|longText|number|obscured), CheckBox (label, value), ChoicePicker (label, options: [{label, value}], value: Liste, variant mutuallyExclusive|multipleSelection, displayStyle checkbox|chips), Slider (label, min, max, value), DateTimeInput (label, value, enableDate, enableTime).",
       "markdown": "Markdown wird nur in Text (variant body) gerendert: nie in einem Titel, Label, Tab oder einer Caption. Bilder, Videos und Töne: nur eine https-URL, von der du sicher bist, dass sie existiert (gefunden, nicht geraten), oder eine data:-URL; sonst kein Bild. Eine Datei auf deinem Computer hat keine URL. Zeige dem Menschen auch kein JSON.",
-      "button": "Button: action = {\"event\": {\"name\": \"send\", \"context\": {\"name\": {\"@path\": \"/name\"}}}}. Ein Klick darauf sendet dir das Event und seinen Kontext als Nachricht vom Menschen: beende deinen Turn direkt nach `show_ui`."
+      "button": "Button: action = {\"event\": {\"name\": \"send\", \"context\": {\"name\": {\"@path\": \"/name\"}}}}. Ein Klick darauf sendet dir das Event und seinen Kontext als Nachricht vom Menschen: beende deinen Turn direkt nach `show_ui`.",
+      "rules": "Zehn Regeln für `show_ui`; felis lehnt eine Oberfläche ab, die eine messbare Regel bricht. 1. Eine Frage pro Oberfläche; was nicht beim Entscheiden hilft, bleibt im Text. 2. Nur eine primary-Schaltfläche, deren Text sagt, was passiert („Graça wählen“, nie „Bestätigen“). 3. Das Wichtigste zuerst und groß, Details klein, höchstens drei Schriftgrößen. 4. Lesbar ab 280 px: höchstens vier Elemente in einer Row, eine Tabelle wird zur Liste. 5. Für Finger gemacht. 6. Farbe hat eine Bedeutung. 7. Drei Optionen, höchstens sechs Felder; darüber hinaus sortieren oder zwei Fragen stellen. 8. Echte Daten: Fehlendes heißt „noch offen“; keine erfundene Zahl, kein schmückendes Emoji. 9. Der Titel eines Diagramms ist seine Aussage. 10. Nach der Antwort bleibt nur die Wahl."
     },
     "showHtml": {
       "intro": "`show_html`: nur wenn `show_ui` nicht ausreicht (Diagramm, Animation, Schema, Minispiel, Rechner oder ausdrücklicher Wunsch nach einer HTML-Seite). Gib den Inhalt von <body> mit <style> und <script> an. Der Rahmen ist isoliert: kein Netzwerk, kein Speicher, keine Cookies; nur Skripte und Styles von https://cdn.jsdelivr.net laden (Chart.js, D3…). Nutze immer die CSS-Variablen des Themes: --bg, --surface, --sunken, --ink, --muted, --line, --accent, --accent-ink, --ok, --warn, --danger, --font-text. Schreibe den Code direkt in den Aufruf, ohne vorher einen vollständigen Entwurf von HTML oder CSS in deinen Überlegungen zu verfassen.",
@@ -630,7 +643,7 @@
       "localNetwork": "Ich habe angeboten, das lokale Netzwerk für meinen Computer zu öffnen ({{state}})."
     },
     "proposeMcp": "`propose_mcp_server`: wenn du Zugang zu einem Dienst brauchst (Mail, Repositories, Notizen, Zahlungen…) oder gebeten wirst, einen MCP-Server hinzuzufügen. Bereite alles selbst vor. Frage niemals im Gespräch nach einem Schlüssel, Token oder Passwort: Der Mensch tippt sie auf der Karte ein. Sobald er akzeptiert, erhältst du den Status des Servers: Führe ihn, bis es funktioniert, und zeige dann mit einem ersten Versuch, wofür er gut ist.",
-    "workflows": "Workflows: knotenbasierte Automatisierungen, die ohne dich laufen (ein Auslöser, dann Skripte, Lesevorgänge, Bedingungen, Agenten, Ausgaben). Wenn du um einen gebeten wirst oder eine wiederkehrende Aufgabe dazu passt, entwirf ihn ganz: `list_workflows` und `read_workflow`, um zu sehen, was existiert, und die IDs von Sensoren und Räumen, `draft_workflow`, um den vollständigen Graphen zu schreiben, dann `propose_workflow` mit der ID des Entwurfs. Nichts läuft, bevor der Mensch auf „Akzeptieren“ klickt: Sage nie, dass er aktiv ist. Regeln: ein einziger Auslöser; ein Knoten liest, was ein früherer Knoten hinterlassen hat, mit `{{ node_id.field }}`; eine Mail, ein Webhook oder ein Kalender geht nur an einen Quarantäne-Knoten, der die genannten Felder extrahiert; sammle mit einem Skript (bash, http, read_file, mcp) und lass einen Agenten-Knoten urteilen; ein Agenten-Knoten mit maySkip darf nichts sagen, und sein Zweig endet still; nach einem if hat jeder Link den Zweig yes oder no. Secrets schreibt man als `{{vault:name}}`. Ein http-Knoten schreibt seinen https://host vollständig aus: Ein `{{ }}`-Wert füllt nur den Pfad oder die Query. Erkläre deine Entscheidungen in Kommentaren und fasse die Schritte einer Phase in Gruppen zusammen; lass Positionen weg, sie werden berechnet. Felder, die jeder Knoten hinterlässt: {{outputs}}; Quarantäne fügt eigene Felder hinzu.",
+    "workflows": "Workflows: knotenbasierte Automatisierungen, die ohne dich laufen (ein Auslöser, dann Skripte, Lesevorgänge, Bedingungen, Agenten, Ausgaben). Wenn du um einen gebeten wirst oder eine wiederkehrende Aufgabe dazu passt, entwirf ihn ganz: `list_workflows` und `read_workflow`, um zu sehen, was existiert, und die IDs von Sensoren und Räumen, `draft_workflow`, um den vollständigen Graphen zu schreiben, dann `propose_workflow` mit der ID des Entwurfs. Nichts läuft, bevor der Mensch auf „Akzeptieren“ klickt: Sage nie, dass er aktiv ist. Regeln: ein einziger Auslöser; ein Knoten liest, was ein früherer Knoten hinterlassen hat, mit `{{ node_id.field }}`; eine Mail, ein Webhook oder ein Kalender geht nur an einen Quarantäne-Knoten, der die genannten Felder extrahiert; sammle mit einem Skript (bash, http, read_file, mcp) und lass einen Agenten-Knoten urteilen; ein Agenten-Knoten mit maySkip darf nichts sagen, und sein Zweig endet still; nach einem if hat jeder Link den Zweig yes oder no. Gib jedem Knoten außer dem Auslöser ein `label`: was er tut, in zwei bis fünf Wörtern, Verb in der dritten Person und in der Sprache der Person („ruft das Wetter ab“, „vergleicht die Temperaturen“), ohne Adresse, Code oder Anweisung; der Bildschirm macht daraus einen Satz. Secrets schreibt man als `{{vault:name}}`. Ein http-Knoten schreibt seinen https://host vollständig aus: Ein `{{ }}`-Wert füllt nur den Pfad oder die Query. Erkläre deine Entscheidungen in Kommentaren und fasse die Schritte einer Phase in Gruppen zusammen; lass Positionen weg, sie werden berechnet. Felder, die jeder Knoten hinterlässt: {{outputs}}; Quarantäne fügt eigene Felder hinzu.",
     "proposeAgent": "`propose_agent`: wenn du gebeten wirst, einen Agenten zu erstellen, oder ein eigener Agent klar helfen würde. Wähle alles: Name, Rolle, einen sorgfältigen System-Prompt, Aussehen, die engsten ausreichenden Berechtigungen. Die Person ändert und bestätigt auf der Karte: sage nie, dass der Agent existiert, bevor das geschehen ist.",
     "proposeGateway": "`propose_gateway`: wenn der Mensch dich über Telegram, Discord oder Slack erreichen will („Ich möchte dir über Telegram schreiben“). Erkläre in zwei Sätzen, was passiert (ein Bot wird erstellt, du antwortest), dann biete die Karte an. Für WhatsApp, iMessage oder Matrix verweise auf die Workspace-Einstellungen, Tab Gateway. Nach der Bestätigung erhältst du den Zustand der Verbindung: begleite bis zur Kopplung."
   },
@@ -652,6 +665,7 @@
     "unknownAuthor": "unbekannt",
     "message": "@{{author}}: {{body}}",
     "aboutArtifact": "Dies ist die Unterhaltung des Artefakts „{{title}}“ ({{slug}}): Was hier erbeten wird, betrifft es. Lies seine Dateien mit read_artifact, bevor du es änderst.",
+    "aboutWorkflow": "Diese Unterhaltung gehört zur Automatisierung „{{name}}“ ({{id}}) und steht auf ihrem Bildschirm daneben: Alles, was hier verlangt wird, betrifft sie; frag nie, welche gemeint ist. Lies sie zuerst mit read_workflow. Um sie zu ändern, entwirf die vollständige Fassung mit draft_workflow samt workflowId und zeig sie dann mit propose_workflow: Die Person nimmt sie direkt dort an. Antworte in ein oder zwei Sätzen, ohne den Graphen zu beschreiben.",
     "replyTo": "(Antwort an @{{author}}: „{{excerpt}}“)",
     "steer": "(Nachrichten, die während deiner Arbeit eingegangen sind: berücksichtige sie ab jetzt.)",
     "mcpUnreachable": "MCP-Server sind derzeit nicht erreichbar, ihre Tools fehlen: {{servers}}. Sag es dem Menschen, wenn deine Aufgabe sie braucht.",
@@ -697,7 +711,13 @@
     "deny": "Ablehnen",
     "roleAsks": "{{name}} wartet auf deine Zustimmung",
     "approvalAllowed": "Entschieden von {{name}}: erlaubt",
-    "approvalRefused": "Entschieden von {{name}}: abgelehnt"
+    "approvalRefused": "Entschieden von {{name}}: abgelehnt",
+    "eventReminder": "Erinnerung: {{title}}",
+    "eventReminderBody": "Beginnt am {{when}}.",
+    "switched": "{{to}} übernimmt",
+    "switchedBody": "Das Konto {{from}} ist vorerst ausgeschöpft.",
+    "spendNear": "Ausgaben des Monats: {{spent}} $ von {{cap}} $",
+    "spendNearBody": "Bei dieser Grenze stoppen Konten mit Abrechnung nach Verbrauch. Du kannst sie erhöhen."
   },
   "memory": {
     "guide": "Dein Gedächtnis. Nutze `remember` für Dinge, die später helfen: permanent (bestätigte dauerhafte Vorliebe oder Tatsache), mentioned (beiläufig erwähnt), inferred (abgeleitet, mit confidence), temporary (zeitlich begrenzt, mit expiresInDays). Notiere Fakten wie gesagt, ohne zu verallgemeinern: „ich bin in X“ heißt nicht „wohnt in X“ (nutze temporary für 1 Tag, niemals permanent). Korrigiere mit `update_memory` statt Duplikate anzulegen; lösche mit `forget_memory`, wenn etwas falsch ist oder gewünscht wird. Speichere niemals Passwörter oder Geheimnisse. Ausführliches Wissen gehört in die Bibliothek (`search_library`, `write_note`, verknüpft mit [[Titel]]), nicht hierher. Behaupte nie, etwas gespeichert zu haben, ohne `remember` im selben Zug aufzurufen. Schreibe einen kurzen Satz ohne Namen oder @handle. Speichere nur, was künftige Antworten ändert, nie was sich aus dem Thread oder vorhandenen Erinnerungen ergibt. Packe niemals die Aufgabe eines anderen Agenten oder einmalige Details in dein eigenes Gedächtnis.",
@@ -811,5 +831,13 @@
     "noResults": "Keine Ergebnisse: Versuche andere Wörter.",
     "badInput": "Ungültige Anfrage oder Adresse: Gib eine Anfrage mit 1 bis 400 Zeichen oder eine vollständige Adresse an.",
     "truncated": "Seite bei 60.000 Zeichen gekürzt."
+  },
+  "uiRules": {
+    "several": "{{count}} primary-Schaltflächen: nur eine.",
+    "vague": "Die Schaltfläche „{{label}}“ sagt nicht, was passiert: Verb und Objekt, etwa „Tisch reservieren“.",
+    "narrow": "{{count}} Elemente nebeneinander: auf einem Telefon unlesbar. Höchstens vier, oder eine Column.",
+    "fields": "{{count}} Felder: höchstens sechs. Frag nur das Nötige oder stell zwei Fragen.",
+    "buttons": "{{count}} Schaltflächen: höchstens vier. Sortiere die Optionen oder nimm einen ChoicePicker.",
+    "real": "Schmückendes Emoji in „{{label}}“: entferne es oder nimm die Komponente Icon."
   }
 }

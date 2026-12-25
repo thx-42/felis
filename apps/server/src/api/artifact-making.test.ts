@@ -67,6 +67,7 @@ test("what is asked for waits on the artifacts page, not among the messages", as
     projectId: null,
     forArtifact: true,
     artifact: null,
+    workflowId: null,
   });
 });
 
