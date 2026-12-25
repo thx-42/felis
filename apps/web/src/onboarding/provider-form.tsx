@@ -8,11 +8,7 @@ import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { type FormEvent, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { ApiError, api } from "../lib/api.ts";
-import { Button } from "../ui/button.tsx";
-import { Input } from "../ui/input.tsx";
 import { buildProviderBody } from "./form.ts";
-
-const fieldClass = "field label";
 
 function ProviderFields({
   preset,
@@ -31,21 +27,22 @@ function ProviderFields({
   return (
     <>
       {preset === "openai-compatible" ? (
-        <label htmlFor="provider-base-url" className={fieldClass}>
-          {t("providers.baseUrlLabel")}
-          <Input
+        <label htmlFor="provider-base-url" className="m-field">
+          <span className="m-lb">{t("providers.baseUrlLabel")}</span>
+          <input
             id="provider-base-url"
             type="url"
             value={baseUrl}
             onChange={(event) => onBaseUrl(event.target.value)}
             placeholder={t("providers.baseUrlPlaceholder")}
             autoComplete="off"
+            className="m-fld"
           />
         </label>
       ) : null}
-      <label htmlFor="provider-key" className={fieldClass}>
-        {t("providers.apiKeyLabel")}
-        <Input
+      <label htmlFor="provider-key" className="m-field">
+        <span className="m-lb">{t("providers.apiKeyLabel")}</span>
+        <input
           id="provider-key"
           type="password"
           value={apiKey}
@@ -53,7 +50,7 @@ function ProviderFields({
           autoComplete="off"
           spellCheck={false}
           maxLength={500}
-          className="mono"
+          className="m-fld m-mono"
         />
       </label>
     </>
@@ -113,29 +110,31 @@ export function ProviderForm({
   }
 
   return (
-    <form onSubmit={submit} className="flex flex-col gap-4">
-      <div className="flex flex-col gap-3 rounded-md border border-line bg-panel p-3.5">
-        <ProviderFields
-          preset={preset}
-          baseUrl={baseUrl}
-          apiKey={apiKey}
-          onBaseUrl={setBaseUrl}
-          onApiKey={setApiKey}
-        />
-        {error === undefined ? null : (
-          <p role="alert" className="text-sm text-danger">
-            {error}
-          </p>
-        )}
-        <Button
-          type="submit"
-          variant={submitVariant}
-          size="lg"
-          className="w-full"
-          disabled={mutation.isPending || apiKey.trim() === ""}
-        >
-          {mutation.isPending ? t("providers.testing") : t("providers.submit")}
-        </Button>
+    <form onSubmit={submit} className="m-form">
+      <div className="m-pan">
+        <div className="flex flex-col gap-[13px]">
+          <ProviderFields
+            preset={preset}
+            baseUrl={baseUrl}
+            apiKey={apiKey}
+            onBaseUrl={setBaseUrl}
+            onApiKey={setApiKey}
+          />
+          {error === undefined ? null : (
+            <p role="alert" className="m-error">
+              {error}
+            </p>
+          )}
+          <button
+            type="submit"
+            className={submitVariant === "accent" ? "m-bt m-go" : "m-bt"}
+            disabled={mutation.isPending || apiKey.trim() === ""}
+          >
+            {mutation.isPending
+              ? t("providers.testing")
+              : t("providers.submit")}
+          </button>
+        </div>
       </div>
     </form>
   );

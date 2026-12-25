@@ -41,12 +41,12 @@ export function AccountDialogFrame({
       ref={dialog}
       aria-label={title}
       onClose={(event) => event.target === event.currentTarget && onClose()}
-      className="pop relative m-auto max-h-[92dvh] w-[min(94vw,900px)] overflow-y-auto rounded-xl p-0 text-ink backdrop:bg-bg/70 backdrop:backdrop-blur-[2px] md:overflow-hidden"
+      className="m-dbox relative m-auto max-h-[92dvh] w-[min(94vw,900px)] overflow-y-auto p-0 md:overflow-hidden"
     >
       <div className="grid grid-cols-1 md:max-h-[92dvh] md:grid-cols-[270px_minmax(0,1fr)]">
         {aside}
         <div className="flex min-h-0 min-w-0 flex-col md:overflow-y-auto">
-          <div className="flex items-center gap-2.5 px-6 pt-5">
+          <div className="flex items-center gap-[8px] px-[21px] pt-[21px]">
             <h2 className="h2 min-w-0 truncate">{title}</h2>
             <span className="flex-1" />
             <button
@@ -58,8 +58,10 @@ export function AccountDialogFrame({
               <CloseIcon />
             </button>
           </div>
-          <div className="flex flex-1 flex-col gap-5 px-6 py-5">{main}</div>
-          <footer className="sticky bottom-0 flex flex-wrap items-center gap-2 border-line border-t bg-panel px-5 py-4">
+          <div className="flex flex-1 flex-col gap-[21px] px-[21px] py-[21px]">
+            {main}
+          </div>
+          <footer className="sticky bottom-0 flex flex-wrap items-center gap-2 border-line border-t bg-panel px-[21px] py-[13px]">
             {footer}
           </footer>
         </div>
@@ -105,14 +107,14 @@ export function AccountAside({
         ? t("providerCard.paidOnly", { price: moneyText(paidPrice) })
         : null;
   return (
-    <aside className="relative flex flex-col gap-[18px] overflow-hidden border-line border-b bg-bg p-6 md:border-r md:border-b-0">
+    <aside className="relative flex flex-col gap-[18px] overflow-hidden border-line border-b bg-bg p-[21px] md:border-r md:border-b-0">
       <span
         aria-hidden="true"
         className="fade fade-corner pointer-events-none opacity-25"
         style={{ "--fade": color } as CSSProperties}
       />
-      <div className="relative flex items-center gap-3">
-        <ProviderBadge preset={provider.preset} color={color} size={44} />
+      <div className="relative flex items-center gap-[13px]">
+        <ProviderBadge preset={provider.preset} size={44} />
         <span className="flex min-w-0 flex-col">
           <span className="eyebrow">{kindLabel}</span>
           <b className="truncate text-[17px] font-semibold">{label}</b>
@@ -125,7 +127,7 @@ export function AccountAside({
         <i className={cn("dot", dotTone)} />
         {statusLabel}
       </span>
-      <div className="relative flex flex-col gap-1">
+      <div className="relative flex flex-col gap-[5px]">
         <span className="eyebrow">{t("providerCard.thisMonth")}</span>
         <span className="text-[36px] leading-none font-semibold tracking-[-0.03em]">
           {tokens}
@@ -135,7 +137,7 @@ export function AccountAside({
         )}
       </div>
       {quotas.some((window) => window !== null) ? (
-        <div className="relative flex flex-col gap-3">
+        <div className="m-gslim relative">
           {quotas.map((window) =>
             window === null ? null : (
               <QuotaBar
@@ -172,7 +174,7 @@ export function LimitsSection({
 }) {
   const { t } = useTranslation("settings");
   return (
-    <section className="flex flex-col gap-3">
+    <section>
       <GroupHead
         title={t("providerCard.limits")}
         meta={t(
@@ -189,7 +191,7 @@ export function LimitsSection({
           onDone={onDone}
         />
       ) : (
-        <p className="t3 text-sm">
+        <p className="m-none">
           {usage === null
             ? t("providerCard.noUsage")
             : t("providerCard.readOnly")}

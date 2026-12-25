@@ -19,11 +19,11 @@ function Titled({
   children: React.ReactNode;
 }) {
   return (
-    <div className="card flex min-w-0 flex-col gap-1 p-[18px]">
-      <h3 className="label">{title}</h3>
+    <div className="m-code-chartcard">
+      <h3 className="m-code-chartlabel">{title}</h3>
       {big === undefined ? null : (
-        <p className="text-[32px] font-semibold leading-tight tracking-tight">
-          {big} <span className="t3 text-[15px] font-medium">{small}</span>
+        <p className="m-code-figureval m-mono">
+          {big} <span className="m-code-unit">{small}</span>
         </p>
       )}
       {children}
@@ -100,14 +100,14 @@ export function FortnightCards({ activity }: { activity: ProjectActivity }) {
               `+${n.plain(d?.linesAdded ?? 0)} −${n.plain(d?.linesRemoved ?? 0)}`,
           )}
         />
-        <div className="t2 flex gap-4 text-[12.5px]">
+        <div className="t2 flex gap-[13px] text-[12.5px]">
           <span>
-            <i className="mr-1.5 inline-block size-2.5 rounded-[3px] bg-accent" />
+            <i className="mr-[5px] inline-block size-2.5 rounded-[3px] bg-accent" />
             {t("activity.added")}
           </span>
           <span>
             <i
-              className="mr-1.5 inline-block size-2.5 rounded-[3px]"
+              className="mr-[5px] inline-block size-2.5 rounded-[3px]"
               style={{ background: chartColor.teal }}
             />
             {t("activity.removed")}
@@ -166,13 +166,15 @@ export function CrewCard({
           }))}
         />
       </div>
-      <h3 className="label mt-4">{t("activity.sessions")}</h3>
+      <h3 className="m-code-chartlabel m-code-chartsub">
+        {t("activity.sessions")}
+      </h3>
       <SegmentedBar segments={segments} />
-      <div className="t2 flex flex-wrap gap-x-4 gap-y-1 text-[12.5px]">
+      <div className="t2 flex flex-wrap gap-x-[13px] gap-y-[5px] text-[12.5px]">
         {segments.map((part) => (
           <span key={part.label}>
             <i
-              className="mr-1.5 inline-block size-2.5 rounded-[3px]"
+              className="mr-[5px] inline-block size-2.5 rounded-[3px]"
               style={{ background: part.color }}
             />
             {part.label} {part.value}

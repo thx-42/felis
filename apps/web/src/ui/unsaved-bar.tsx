@@ -17,6 +17,7 @@ export function UnsavedBar({
   onReset,
   onSave,
   stays = () => false,
+  nudge = 0,
 }: {
   dirty: boolean;
   saving: boolean;
@@ -26,6 +27,8 @@ export function UnsavedBar({
   onReset: () => void;
   onSave: () => void;
   stays?: (next: { pathname: string; search: unknown }) => boolean;
+  /** Counts refused ways out that are not moves, such as closing a sheet. */
+  nudge?: number;
 }) {
   const { t } = useTranslation();
   const [nudges, setNudges] = useState(0);
@@ -38,14 +41,15 @@ export function UnsavedBar({
     enableBeforeUnload: () => dirty,
   });
   if (!dirty) return null;
-  const nudged = nudges > 0;
+  const refused = nudges + nudge;
+  const nudged = refused > 0;
   return (
-    <div className="pointer-events-none sticky bottom-2 z-20 mt-auto flex justify-center px-2 pt-6 md:bottom-4">
+    <div className="pointer-events-none sticky bottom-2 z-20 mt-auto flex justify-center px-2 pt-[21px] md:bottom-4">
       <div
-        key={nudges}
+        key={refused}
         role="status"
         className={cn(
-          "pointer-events-auto flex w-full max-w-3xl flex-col gap-2 rounded-lg border bg-raised p-3 text-ink shadow-soft sm:flex-row sm:items-center sm:gap-3 sm:px-4",
+          "pointer-events-auto flex w-full max-w-3xl flex-col gap-2 rounded-lg border bg-raised p-[13px] text-ink shadow-soft sm:flex-row sm:items-center sm:gap-[13px] sm:px-[13px]",
           nudged ? "animate-[nudge_300ms] border-danger" : "border-line-2",
         )}
       >

@@ -1,131 +1,83 @@
-import {
-  type LiveBlock,
-  type LivePhase,
-  type LiveRun,
-  type Locale,
-  z,
-} from "@felis/shared";
+import { type LiveBlock, type LiveRun, type Locale, z } from "@felis/shared";
 import { useMutation } from "@tanstack/react-query";
-import { useEffect, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { currentLocale } from "../i18n/i18n.ts";
+import { skin } from "../kit/hue.ts";
 import { api } from "../lib/api.ts";
-import { Button } from "../ui/button.tsx";
-import { LineIcon } from "../ui/line-icon.tsx";
-import { agentHandle, elapsedSeconds } from "./live-model.ts";
-import { typeColors } from "./trace-model.ts";
+import { Face } from "../shell/faces.tsx";
+import { DevtoolsLiveSide } from "./devtools-live-side.tsx";
+import { elapsedSeconds } from "./live-model.ts";
+import { useAgentFace } from "./use-agent-face.ts";
+import { useSpeed } from "./use-live.ts";
 
-const stopIcon = "M7 7h10v10H7z";
-const pinIcon = "M12 5v14M5 12l7 7 7-7";
-type BadgeType = "REQUEST" | "THINK" | "RESPONSE" | "CALL" | "RESULT";
-
-function LiveBadge({ type }: { type: BadgeType }) {
-  const color = typeColors[type];
-  return (
-    <span
-      className="inline-flex w-[68px] flex-none justify-center rounded-[4px] border px-1 py-1 font-mono text-[10px] font-medium uppercase leading-none tracking-wider"
-      style={{
-        color,
-        borderColor: `color-mix(in srgb, ${color} 38%, transparent)`,
-        backgroundColor: `color-mix(in srgb, ${color} 9%, transparent)`,
-      }}
-    >
-      {type}
-    </span>
-  );
-}
-
-function Spinner() {
-  return (
-    <span
-      aria-hidden="true"
-      className="size-3 flex-none animate-spin rounded-full border-2 border-line-2"
-      style={{ borderTopColor: "var(--c-call)" }}
-    />
-  );
-}
+/** What an agent is doing has its colour, whoever it is. */
+const phaseHues: Record<LiveRun["phase"], number> = {
+  waiting: 275,
+  thinking: 305,
+  writing: 345,
+  calling: 200,
+  tool: 200,
+};
 
 function Caret() {
-  return (
-    <span
-      aria-hidden="true"
-      className="ml-px inline-block h-[15px] w-[7px] animate-pulse bg-ink align-[-2px]"
-    />
-  );
-}
-
-function PhasePill({ phase, color }: { phase: LivePhase; color: string }) {
-  const { t } = useTranslation("devtools");
-  return (
-    <span className="inline-flex flex-none items-center gap-1.5 rounded-full border border-line-2 bg-surface px-2.5 py-1 text-[12.5px] text-ink-2">
-      <i
-        aria-hidden="true"
-        className="size-1.5 animate-pulse rounded-full"
-        style={{ background: color }}
-      />
-      {t(`live.phases.${phase}`)}
-    </span>
-  );
-}
-
-function BlockHeader({
-  type,
-  label,
-  note,
-}: {
-  type: BadgeType;
-  label: string;
-  note?: string | undefined;
-}) {
-  return (
-    <div className="flex items-center gap-2 border-b border-line px-3 py-1.5 text-xs text-ink-3">
-      <LiveBadge type={type} />
-      <span className="truncate">{label}</span>
-      {note === undefined ? null : (
-        <span className="ml-auto flex-none">{note}</span>
-      )}
-    </div>
-  );
+  return <b className="m-car" aria-hidden="true" />;
 }
 
 function Block({ block, caret }: { block: LiveBlock; caret: boolean }) {
   const { t } = useTranslation("devtools");
-  const body =
-    block.kind === "think"
-      ? "whitespace-pre-wrap break-words p-3 text-[13.5px] leading-[1.6] italic text-ink-3"
-      : block.kind === "text"
-        ? "whitespace-pre-wrap break-words p-3 text-[13.5px] leading-[1.6] text-ink"
-        : "whitespace-pre-wrap break-words p-3 font-mono text-[12.5px] leading-[1.55] text-ink-2";
-  const type =
-    block.kind === "think"
-      ? "THINK"
-      : block.kind === "text"
-        ? "RESPONSE"
-        : "CALL";
-  const label =
-    block.kind === "think"
-      ? t("titles.think")
-      : block.kind === "text"
-        ? t("titles.response")
-        : block.tool;
-  const note =
-    block.kind === "call"
-      ? block.done
-        ? t("live.argsComplete")
-        : t("live.writingArgs")
-      : undefined;
-  return (
-    <article className="flex-none overflow-hidden rounded-[var(--r)] border border-line bg-surface">
-      <BlockHeader type={type} label={label} note={note} />
-      <div className={body}>
-        {block.kind === "call" ? block.input : block.text}
+  if (block.kind === "think") {
+    return (
+      <p className="m-live-think">
+        {block.text}
         {caret ? <Caret /> : null}
-      </div>
-    </article>
+      </p>
+    );
+  }
+  if (block.kind === "text") {
+    return (
+      <p className="m-flw">
+        {block.text}
+        {caret ? <Caret /> : null}
+      </p>
+    );
+  }
+  const note = block.done ? t("live.argsComplete") : t("live.writingArgs");
+  return (
+    <div className="m-live-call">
+      <small className="m-live-note">
+        {block.tool} · {note}
+      </small>
+      <p className="m-flw m-live-code">
+        {block.input}
+        {caret ? <Caret /> : null}
+      </p>
+    </div>
   );
 }
 
-function WaitingBlock({
+function Stream({ run }: { run: LiveRun }) {
+  const counts = new Map<string, number>();
+  const items = run.blocks.map((block) => {
+    const base = block.kind === "call" ? `call-${block.tool}` : block.kind;
+    const count = counts.get(base) ?? 0;
+    counts.set(base, count + 1);
+    return { key: `${base}-${count}`, block };
+  });
+  const last = run.blocks.at(-1);
+  return (
+    <div className="m-live-stream">
+      {items.map((item) => (
+        <Block
+          key={item.key}
+          block={item.block}
+          caret={item.block === last && run.phase !== "tool"}
+        />
+      ))}
+    </div>
+  );
+}
+
+function Pending({
   run,
   now,
   locale,
@@ -135,163 +87,85 @@ function WaitingBlock({
   locale: Locale;
 }) {
   const { t } = useTranslation("devtools");
+  if (run.phase === "waiting") {
+    return (
+      <p className="m-live-note" role="status">
+        {t("live.waiting")} · {elapsedSeconds(run.stepStartedAt, now, locale)}
+      </p>
+    );
+  }
+  if (run.tool === null) return null;
   return (
-    <div className="flex flex-none items-center gap-2 rounded-[var(--r)] border border-line bg-surface px-3 py-2.5">
-      <LiveBadge type="REQUEST" />
-      <Spinner />
-      <span className="text-[13.5px] text-ink-2">{t("live.waiting")}</span>
-      <span className="ml-auto font-mono text-[11.5px] text-ink-3 tabular-nums">
-        {elapsedSeconds(run.stepStartedAt, now, locale)}
-      </span>
-    </div>
+    <p className="m-live-note" role="status">
+      {t("live.toolRunning", { tool: run.tool.name })} ·{" "}
+      {elapsedSeconds(run.tool.startedAt, now, locale)}
+    </p>
   );
 }
 
-function ToolBlock({
-  tool,
+export function LiveRunCard({
+  run,
   now,
-  locale,
+  threadId,
+  onOpenHistory,
 }: {
-  tool: NonNullable<LiveRun["tool"]>;
+  run: LiveRun;
   now: number;
-  locale: Locale;
+  threadId: string;
+  onOpenHistory: () => void;
 }) {
-  const { t } = useTranslation("devtools");
-  return (
-    <div className="flex flex-none items-center gap-2 rounded-[var(--r)] border border-line bg-surface px-3 py-2.5">
-      <LiveBadge type="RESULT" />
-      <Spinner />
-      <span className="text-[13.5px] text-ink-2">
-        {t("live.toolRunning", { tool: tool.name })}
-      </span>
-      <span className="ml-auto font-mono text-[11.5px] text-ink-3 tabular-nums">
-        {elapsedSeconds(tool.startedAt, now, locale)}
-      </span>
-    </div>
-  );
-}
-
-function StreamBlocks({
-  blocks,
-  phase,
-}: {
-  blocks: readonly LiveBlock[];
-  phase: LivePhase;
-}) {
-  const counts = new Map<string, number>();
-  const items = blocks.map((block) => {
-    const base = block.kind === "call" ? `call-${block.tool}` : block.kind;
-    const count = counts.get(base) ?? 0;
-    counts.set(base, count + 1);
-    return { key: `${base}-${count}`, block };
-  });
-  const last = blocks.at(-1);
-  return (
-    <>
-      {items.map((item) => (
-        <Block
-          key={item.key}
-          block={item.block}
-          caret={item.block === last && phase !== "tool"}
-        />
-      ))}
-    </>
-  );
-}
-
-function DevtoolsStream({ run, now }: { run: LiveRun; now: number }) {
   const { t } = useTranslation("devtools");
   const locale = currentLocale();
-  const ref = useRef<HTMLDivElement>(null);
-  const [follow, setFollow] = useState(true);
-  // biome-ignore lint/correctness/useExhaustiveDependencies: every snapshot scrolls while the reader follows the bottom.
-  useEffect(() => {
-    const element = ref.current;
-    if (element === null || !follow) return;
-    element.scrollTop = element.scrollHeight;
-  }, [run, follow]);
-  function onScroll(): void {
-    const element = ref.current;
-    if (element === null) return;
-    const atBottom =
-      element.scrollHeight - element.scrollTop - element.clientHeight <= 24;
-    setFollow(atBottom);
-  }
-  return (
-    <div
-      ref={ref}
-      onScroll={onScroll}
-      className="flex min-h-0 flex-1 flex-col gap-3 overflow-auto p-4"
-    >
-      <div className="flex flex-none items-center gap-2.5 text-[11.5px] text-ink-3">
-        <span className="h-px flex-1 bg-line" />
-        <span>
-          {t("titles.request", { index: run.step, model: run.model })}
-        </span>
-        <span className="h-px flex-1 bg-line" />
-      </div>
-      {run.phase === "waiting" ? (
-        <WaitingBlock run={run} now={now} locale={locale} />
-      ) : null}
-      <StreamBlocks blocks={run.blocks} phase={run.phase} />
-      {run.tool === null ? null : (
-        <ToolBlock tool={run.tool} now={now} locale={locale} />
-      )}
-    </div>
-  );
-}
-
-export function DevtoolsLiveFlow({ run, now }: { run: LiveRun; now: number }) {
-  const { t } = useTranslation("devtools");
+  const samples = useSpeed(run);
   const stop = useMutation({
     mutationFn: (runId: string) =>
       api(`/api/runs/${encodeURIComponent(runId)}/cancel`, z.unknown(), {
         body: {},
       }),
   });
-  const phase = run.phase;
-  const phaseColor =
-    phase === "waiting"
-      ? "var(--warn)"
-      : phase === "tool"
-        ? "var(--c-call)"
-        : "var(--accent)";
+  const who = useAgentFace(run.agent);
+  const conversation =
+    run.channel === null ? run.title : `${run.title} · #${run.channel}`;
   return (
-    <section className="flex min-h-0 min-w-0 flex-col bg-bg">
-      <header className="flex flex-none items-center gap-2.5 border-b border-line px-4 py-3">
-        <span className="flex-none text-[14.5px] font-semibold">
-          {agentHandle(run.agent)}
+    <article
+      className="m-pan"
+      style={skin({ h: phaseHues[run.phase] })}
+      aria-label={conversation}
+    >
+      <div className="m-flx">
+        <Face size={44} who={who} />
+        <span className="m-gr">
+          <h3>{who.name}</h3>
+          <p>
+            {run.model}, {t("live.requestLine", { index: run.step })}
+          </p>
+          <small className="m-live-conv">{conversation}</small>
         </span>
-        <span className="min-w-0 truncate text-xs text-ink-3">
-          {run.model} · {run.title}
-          {run.channel === null ? null : ` · #${run.channel}`}
-        </span>
-        <span className="flex-1" />
-        {stop.error === null ? null : (
-          <span role="alert" className="truncate text-xs text-danger">
-            {stop.error.message}
-          </span>
-        )}
-        <PhasePill phase={phase} color={phaseColor} />
         {run.canStop ? (
-          <Button
-            variant="danger"
-            size="sm"
+          <button
+            type="button"
+            className="m-bt m-sm"
             disabled={stop.isPending}
             onClick={() => stop.mutate(run.runId)}
           >
-            <LineIcon d={stopIcon} className="size-4 flex-none" />
             {t("live.stop")}
-          </Button>
+          </button>
         ) : null}
-      </header>
-      <DevtoolsStream run={run} now={now} />
-      <footer className="flex flex-none items-center gap-2 border-t border-line px-4 py-2 text-xs text-ink-3">
-        <LineIcon d={pinIcon} className="size-4 flex-none" />
-        <span>{t("live.follow")}</span>
-        <span className="flex-1" />
-        <span className="truncate">{t("live.historyNote")}</span>
-      </footer>
-    </section>
+      </div>
+      {stop.error === null ? null : (
+        <p role="alert" className="m-err-text">
+          {stop.error.message}
+        </p>
+      )}
+      <small className="m-phs">{t(`live.phases.${run.phase}`)}</small>
+      <Stream run={run} />
+      <Pending run={run} now={now} locale={locale} />
+      <DevtoolsLiveSide
+        run={run}
+        samples={samples}
+        threadId={threadId}
+        onOpenHistory={onOpenHistory}
+      />
+    </article>
   );
 }

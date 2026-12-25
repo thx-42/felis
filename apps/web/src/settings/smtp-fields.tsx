@@ -10,11 +10,11 @@ export function SmtpFields(props: {
 }) {
   const { t } = useTranslation("settings");
   return (
-    <details className="rounded-md border border-line p-3">
+    <details className="rounded-md border border-line p-[13px]">
       <summary className="cursor-pointer text-sm font-medium">
         {t("sensors.smtp.title")}
       </summary>
-      <div className="mt-3 flex flex-col gap-3">
+      <div className="mt-[13px] flex flex-col gap-[13px]">
         <Field
           label={t("sensors.smtp.host")}
           value={props.values.smtpHost}

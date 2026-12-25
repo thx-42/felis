@@ -3,7 +3,9 @@ import { useState } from "react";
 import { useTranslation } from "react-i18next";
 import { FelisCat } from "../avatar/felis-cat.tsx";
 import { desktopBridge } from "../desktop/bridge.ts";
-import { cn } from "../lib/cn.ts";
+import { Dither } from "../kit/bits.tsx";
+import { Switch } from "../kit/controls.tsx";
+import { Row } from "../kit/row.tsx";
 import { Button } from "../ui/button.tsx";
 import { Highlights } from "../updates/highlights.tsx";
 import {
@@ -13,7 +15,7 @@ import {
 } from "../updates/queries.ts";
 import { useUpdates } from "../updates/use-updates.ts";
 import { ChannelRow } from "./channel-row.tsx";
-import { GroupHead, SetCard } from "./kit.tsx";
+import { GroupHead } from "./kit.tsx";
 import { InstallRow, ReleaseLinks } from "./release-links.tsx";
 
 function VersionFace({
@@ -26,17 +28,14 @@ function VersionFace({
   const { t } = useTranslation("updates");
   return (
     <>
-      <span className="grid size-14 flex-none place-items-center rounded-[16px] bg-raised">
-        <FelisCat size={40} />
-      </span>
-      <div className="flex min-w-0 flex-1 flex-col gap-0.5">
-        <strong className="flex items-center gap-2 font-semibold text-xl tracking-tight">
-          <i aria-hidden="true" className={cn("dot", next ? "busy" : "")} />
+      <FelisCat size={56} />
+      <div className="m-gr">
+        <h2>
           {next
             ? t("page.ready", { version: next.version })
             : t("page.upToDate")}
-        </strong>
-        <p className="text-ink-2 text-sm">
+        </h2>
+        <p>
           {next
             ? t("page.youHave", { version: current })
             : t("page.version", { version: current })}
@@ -70,8 +69,9 @@ function VersionCard({
     setSearching(false);
   };
   return (
-    <SetCard tint="var(--accent)" className="min-h-0 gap-4">
-      <div className="relative flex flex-wrap items-center gap-4">
+    <div className="m-pan m-ver">
+      <Dither />
+      <div className="m-flx flex-wrap">
         <VersionFace next={next} current={current} />
         {next ? (
           <Button variant="accent" onClick={() => updates.install("now")}>
@@ -88,11 +88,11 @@ function VersionCard({
         ) : null}
       </div>
       {actions.failed || desktop.failed || updates.failed ? (
-        <p role="alert" className="relative text-danger text-sm">
+        <p role="alert" className="m-err">
           {t("error")}
         </p>
       ) : null}
-    </SetCard>
+    </div>
   );
 }
 
@@ -107,28 +107,11 @@ function AutoRow({
 }) {
   const { t } = useTranslation("updates");
   return (
-    <label className="flex min-h-[54px] items-center gap-3.5 border-line border-t px-3.5 py-2.5 text-sm first:border-t-0">
-      <span className="flex-1">
-        <span className="block font-medium">{t("page.auto")}</span>
-        <span className="t3 text-[13px]">{hint}</span>
-      </span>
-      <input
-        type="checkbox"
-        role="switch"
-        aria-label={t("page.auto")}
-        aria-checked={on}
-        className="peer sr-only"
-        checked={on}
-        onChange={(event) => onChange(event.target.checked)}
-      />
-      <span
-        aria-hidden="true"
-        className={cn(
-          "switch peer-focus-visible:ring-2 peer-focus-visible:ring-accent",
-          on && "on",
-        )}
-      />
-    </label>
+    <Row
+      title={t("page.auto")}
+      text={hint}
+      aside={<Switch label={t("page.auto")} checked={on} onChange={onChange} />}
+    />
   );
 }
 
@@ -155,9 +138,7 @@ function Auto({
   return (
     <>
       {instance ? (
-        <p className="t2 flex min-h-[54px] items-center border-line border-t px-3.5 py-2.5 text-sm first:border-t-0">
-          {t(`page.${instance.updatable}`)}
-        </p>
+        <p className="m-none">{t(`page.${instance.updatable}`)}</p>
       ) : null}
       {app?.updatable ? (
         <AutoRow
@@ -215,15 +196,15 @@ function UpdateSettings({
 }) {
   const hasSettings = instance !== undefined || app?.updatable === true;
   return (
-    <div className="flex flex-col gap-6">
+    <>
       {hasSettings ? (
-        <div className="flex flex-col overflow-hidden rounded-lg border border-line bg-surface">
+        <div className="m-box">
           <Auto instance={instance} app={app} />
           <Channels instance={instance} app={app} />
         </div>
       ) : null}
       {install ? <InstallRow /> : null}
-    </div>
+    </>
   );
 }
 
@@ -241,42 +222,25 @@ export function UpdatesPage() {
   const install = desktopBridge() !== undefined;
   const side = instance !== undefined || app?.updatable === true || install;
   return (
-    <div className="flex flex-col gap-7">
+    <div>
       <VersionCard
         current={current}
         canSearch={instance?.updatable === "yes"}
       />
-      {shown.length === 0 && !side ? (
-        <ReleaseLinks />
-      ) : (
-        <div
-          className={cn(
-            "grid grid-cols-1 items-start gap-6",
-            side && "lg:grid-cols-[minmax(0,1.25fr)_minmax(0,1fr)] lg:gap-8",
-          )}
-        >
-          <div className="flex flex-col gap-6">
-            {shown.length === 0 ? (
-              <ReleaseLinks />
-            ) : (
-              <section className="flex flex-col">
-                <GroupHead
-                  title={
-                    next ? t("news") : t("page.newsOf", { version: current })
-                  }
-                />
-                <div className="card card-pad flex flex-col gap-4">
-                  <Highlights items={shown} />
-                  <ReleaseLinks />
-                </div>
-              </section>
-            )}
+      {shown.length === 0 ? null : (
+        <section>
+          <GroupHead
+            title={next ? t("news") : t("page.newsOf", { version: current })}
+          />
+          <div className="m-pan">
+            <Highlights items={shown} />
           </div>
-          {side ? (
-            <UpdateSettings instance={instance} app={app} install={install} />
-          ) : null}
-        </div>
+        </section>
       )}
+      {side ? (
+        <UpdateSettings instance={instance} app={app} install={install} />
+      ) : null}
+      <ReleaseLinks />
     </div>
   );
 }

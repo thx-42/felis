@@ -1,11 +1,7 @@
 {
   "goal": "ゴール",
-  "objective": "目的",
   "reachedWhen": "達成の条件",
   "met": "満たしています",
-  "givenTo": "担当",
-  "maxTurns": "最大ターン数",
-  "turnsLabel": "ターン",
   "turns": "{{used}}/{{max}} ターン",
   "alone": "{{name}} のみ",
   "launch": "開始",
@@ -13,7 +9,6 @@
   "refuse": "辞退",
   "always": "{{name}} では今後確認しない",
   "open": "開く",
-  "openGoal": "ゴールを開く",
   "pause": "一時停止",
   "resume": "再開",
   "moreTurns": "{{count}} ターン追加",
@@ -24,8 +19,16 @@
   "stopText": "エージェントは今いる所で止まります。すでにやったことは残り、あとから再開を頼めます。",
   "make": "ゴールにする",
   "makeAgain": "新しいゴールにする",
-  "makeHint": "カードは To-do から外れ、ゴールに移ります。エージェントが最後まで取り組み、あなたが何度も声をかけ直す必要はありません。",
+  "makeHint": "カードはやることから外れます。催促しなくても、エージェントが最後まで取り組みます。",
   "team": "チーム",
+  "work": {
+    "title": "作業",
+    "turn": "ターン {{number}}",
+    "thinking": "考えています…",
+    "empty": "まだ何もありません。検索や使ったツールがここに表示されます。",
+    "private": "この作業は非公開の会話で行われました。読めるのは本人だけです。"
+  },
+  "middle": "結果または作業",
   "talk": "ディスカッション",
   "deals": "合意",
   "leads": "チーフ",
@@ -33,9 +36,9 @@
   "talkEmpty": "まだ何もありません。このゴールについてエージェント同士が話したことがここに書かれます。",
   "dealsEmpty": "まだ何もありません。エージェントが一緒に決めたことがここに記されます。",
   "dealWaits": "{{names}} 待ち",
-  "dealDone": "合意済み",
+  "dealDone": "全員合意",
   "dealDecided": "{{name}} が決定",
-  "say": "チームに書く",
+  "say": "チームに書く…",
   "send": "送信",
   "doneIn_one": "{{count}} ターンでゴール達成",
   "doneIn_other": "{{count}} ターンでゴール達成",
@@ -73,7 +76,8 @@
     "label": "{{name}} があなたの助けを必要としています",
     "answer": "あなたの返答",
     "send": "返答する",
-    "others": "{{name}} は、このゴールを始めた人の返答を待っています。"
+    "others": "{{name}} は、このゴールを始めた人の返答を待っています。",
+    "other": "ほかの答え"
   },
   "form": {
     "title": "タイトル",
@@ -83,9 +87,26 @@
     "addCriterion": "基準を追加",
     "removeCriterion": "基準 {{number}} を削除",
     "choose": "エージェントかグループを選ぶ",
-    "suggest": "基準を提案",
-    "suggesting": "エージェントが考えています…",
-    "wanted": "何を実現したいですか？"
+    "draft": {
+      "offer": "{{name}}があなたの依頼をもとに書けます。最後に決めるのはあなたです。",
+      "pending": "{{name}}が基準を書いています…",
+      "written": "{{name}}がこれらの基準を書きました。確認して、自由に変更できます。",
+      "run": "頼む",
+      "again": "もう一度"
+    },
+    "wanted": "何を実現したいですか？",
+    "wantedLabel": "ほしい結果",
+    "example": "5月のリスボンのホテルを探す",
+    "someone": "だれか",
+    "phrase_one": "<who>{{who}}</who>が最大<turns>{{count}}ターン</turns>で、努力<effort>{{effort}}</effort>で取り組みます。",
+    "phrase_other": "<who>{{who}}</who>が最大<turns>{{count}}ターン</turns>で、努力<effort>{{effort}}</effort>で取り組みます。",
+    "efforts": {
+      "usual": "いつもの",
+      "low": "低",
+      "medium": "中",
+      "high": "高",
+      "xhigh": "最大"
+    }
   },
   "new": "新しいゴール",
   "see": "見る",
@@ -94,13 +115,13 @@
   "resumeGoal": "「{{title}}」を再開",
   "waiting_one": "{{count}} 件のゴールがあなたを待っています",
   "waiting_other": "{{count}} 件のゴールがあなたを待っています",
-  "criteria_one": "{{met}}/{{count}} 条件",
-  "criteria_other": "{{met}}/{{count}} 条件",
+  "criteria_one": "{{count}}条件中{{met}}",
+  "criteria_other": "{{count}}条件中{{met}}",
   "upTo_one": "最大 {{count}} ターン",
   "upTo_other": "最大 {{count}} ターン",
   "views": {
     "goals": "ゴール",
-    "todo": "To-do"
+    "todo": "やること"
   },
   "sections": {
     "needs": "あなたの対応待ち",
@@ -113,5 +134,28 @@
   },
   "effort": "工数",
   "turnsOf_one": "{{max}} ターン中 {{used}} ターン",
-  "turnsOf_other": "{{max}} ターン中 {{used}} ターン"
+  "turnsOf_other": "{{max}} ターン中 {{used}} ターン",
+  "you": "あなた",
+  "result": "結果",
+  "criteriaTab": "条件",
+  "checkedBy": "別のモデルがすべての条件を確かめてから、達成とします。",
+  "byTeam": "チーム {{name}}",
+  "sayTo": "{{name}}に書く…",
+  "hand": "ほかに任せる",
+  "handTitle": "だれが引き継ぐ？",
+  "goOn": "続ける",
+  "setMine": "{{name}}がこの目標を立て、あなたの承認を待っています。",
+  "setBy": "{{name}}は承認を待ってから始めます。",
+  "wasRefused": "却下されました。{{name}}は始めません。",
+  "reopenExample": "水道の請求書が足りない",
+  "dealDecide": "決める",
+  "effortLine": "努力 {{effort}}",
+  "follow": {
+    "title": "この結果をもとに続ける",
+    "wanted": "次はどうしますか？",
+    "from": "「{{title}}」の結果から続けます。",
+    "example": "リストの2番目の候補を予約する",
+    "after": "前の目標",
+    "next": "続きの目標"
+  }
 }

@@ -1,15 +1,17 @@
-import type {
-  GoalDetail,
-  GoalPart,
-  OrgGroup,
-  SidebarMember,
-} from "@felis/shared";
+import type { GoalDetail, GoalPart, SidebarMember } from "@felis/shared";
+import { useState } from "react";
 import { useTranslation } from "react-i18next";
 import { MemberAvatar } from "../avatar/member-avatar.tsx";
 import { Markdown } from "../chat/markdown.tsx";
+import { skin } from "../kit/hue.ts";
+import { Icon } from "../kit/icon.tsx";
 import { cn } from "../lib/cn.ts";
-import { Criteria } from "./goal-bits.tsx";
-import { isGoing, partState, rootPart } from "./goal-state.ts";
+import { Criteria, memberHue } from "./goal-bits.tsx";
+import { HandOver } from "./goal-hand.tsx";
+import type { useGoalAction } from "./goal-queries.ts";
+import { isGoing, isOver, partState, rootPart } from "./goal-state.ts";
+
+type Action = ReturnType<typeof useGoalAction>;
 
 /** How far under the goal a part is, to shift it on the page. */
 function depthOf(goal: GoalDetail, part: GoalPart): number {
@@ -24,44 +26,85 @@ function ordered(goal: GoalDetail, parentId: string): GoalPart[] {
     .flatMap((one) => [one, ...ordered(goal, one.id)]);
 }
 
+/** What was asked of one agent, and what it handed back. */
+function Details({ part }: { part: GoalPart }) {
+  const { t } = useTranslation("goals");
+  return (
+    <div className="mt-2 mb-[13px] ml-[52px] grid gap-[13px] text-[15px] text-ink-2 [overflow-wrap:anywhere]">
+      <p className="whitespace-pre-wrap">{part.objective}</p>
+      <Criteria list={part.criteria} />
+      {part.report === null ? null : (
+        <div>
+          <b>{t("report")}</b>
+          <Markdown text={part.report} />
+        </div>
+      )}
+    </div>
+  );
+}
+
 function Part({
+  goal,
   part,
-  depth,
-  member,
+  members,
+  action,
 }: {
+  goal: GoalDetail;
   part: GoalPart;
-  depth: number;
-  member: SidebarMember | undefined;
+  members: readonly SidebarMember[];
+  action: Action;
 }) {
   const { t } = useTranslation("goals");
-  const state = partState(part);
+  const [open, setOpen] = useState(false);
+  const member = members.find((one) => one.id === part.memberId);
+  const { key, look } = partState(part);
+  const root = part.parentId === null;
+  const alone = goal.parts.length === 1;
+  const steered = goal.mayManage && isGoing(rootPart(goal).status);
+  const inside = (
+    <>
+      <MemberAvatar member={member} size={42} writing={part.working} />
+      <span className="m-gr min-w-0">
+        <b>
+          {member?.displayName}
+          {root && !alone ? <small> {t("leads")}</small> : null}
+        </b>
+        {root ? null : <span>{part.title}</span>}
+        <em>{t(`part.${key}`)}</em>
+      </span>
+    </>
+  );
   return (
     <li
-      className="flex flex-col gap-1.5 py-1 pl-3.5"
-      style={{ marginLeft: `${(depth - 1) * 16 + 10}px` }}
+      className={cn("m-gp", look)}
+      style={{
+        ...skin({ h: memberHue(member) }),
+        marginLeft: `${Math.max(0, depthOf(goal, part) - 1) * 13}px`,
+      }}
     >
-      <span className="flex items-center gap-2 text-sm font-semibold">
-        <MemberAvatar member={member} size={22} />
-        <span className="truncate">{member?.displayName}</span>
-      </span>
-      <p className="text-sm [overflow-wrap:anywhere]">{part.title}</p>
-      <span className="t2 inline-flex items-center gap-1.5 text-[13px]">
-        <span className={cn("dot", state.dot)} aria-hidden="true" />
-        {t(`part.${state.key}`)}
-      </span>
-      <details className="text-[13px]">
-        <summary className="t3 cursor-pointer">{t("part.more")}</summary>
-        <p className="t2 mt-1.5 whitespace-pre-wrap [overflow-wrap:anywhere]">
-          {part.objective}
-        </p>
-        <Criteria list={part.criteria} />
-        {part.report === null ? null : (
-          <div className="mt-2">
-            <span className="label">{t("report")}</span>
-            <Markdown text={part.report} />
-          </div>
-        )}
-      </details>
+      {root && !steered ? (
+        <div className="m-flx">{inside}</div>
+      ) : (
+        <button
+          type="button"
+          className="m-flx"
+          aria-expanded={open}
+          onClick={() => setOpen(!open)}
+        >
+          {inside}
+          <Icon name={open ? "down" : "go"} />
+        </button>
+      )}
+      {open && !root ? <Details part={part} /> : null}
+      {open && steered && !isOver(part.status) ? (
+        <div className="mt-2 ml-[52px]">
+          <HandOver
+            workspaceId={goal.workspaceId}
+            from={member}
+            action={action}
+          />
+        </div>
+      ) : null}
     </li>
   );
 }
@@ -70,51 +113,18 @@ function Part({
 export function GoalTeam({
   goal,
   members,
-  groups,
-  showTitle = true,
+  action,
 }: {
   goal: GoalDetail;
   members: readonly SidebarMember[];
-  groups: readonly OrgGroup[];
-  /** The ended goal's page already names its column. */
-  showTitle?: boolean;
+  action: Action;
 }) {
-  const { t } = useTranslation("goals");
   const root = rootPart(goal);
-  const chief = members.find((one) => one.id === root.memberId);
-  const group = groups.find((one) => one.id === goal.groupId);
-  const parts = ordered(goal, root.id);
-  const state = partState(root);
   return (
-    <div className="flex flex-col gap-3.5">
-      {showTitle ? <h2 className="h2">{group?.name ?? t("team")}</h2> : null}
-      <div className="flex flex-col gap-1.5">
-        <span className="flex items-center gap-2 text-sm font-semibold">
-          <MemberAvatar member={chief} size={22} />
-          {chief?.displayName}
-          {parts.length > 0 ? (
-            <span className="t3 text-[13px] font-normal">{t("leads")}</span>
-          ) : null}
-        </span>
-        {isGoing(root.status) ? (
-          <span className="t2 inline-flex items-center gap-1.5 text-[13px]">
-            <span className={cn("dot", state.dot)} aria-hidden="true" />
-            {t(`part.${state.key}`)}
-          </span>
-        ) : null}
-      </div>
-      {parts.length === 0 ? null : (
-        <ul className="m-0 flex list-none flex-col gap-3 p-0">
-          {parts.map((part) => (
-            <Part
-              key={part.id}
-              part={part}
-              depth={depthOf(goal, part)}
-              member={members.find((one) => one.id === part.memberId)}
-            />
-          ))}
-        </ul>
-      )}
-    </div>
+    <ul className="m-0 list-none p-0">
+      {[root, ...ordered(goal, root.id)].map((part) => (
+        <Part key={part.id} {...{ goal, part, members, action }} />
+      ))}
+    </ul>
   );
 }

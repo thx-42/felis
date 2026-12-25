@@ -8,18 +8,14 @@
       "warnings_many": "{{count}} 件に注意",
       "warnings_other": "{{count}} 件に注意"
     },
-    "popoverLabel": "問題",
-    "close": "閉じる",
-    "viewAll": "全体の状態を見る",
-    "see": "表示",
-    "ask": "{{name}}に聞く"
+    "one": "{{name}}に問題があります"
   },
   "page": {
-    "title": "felis の状態",
+    "title": "状態",
     "back": "戻る",
     "refresh": "すべて再確認",
     "verifiedAt": "{{time}} に確認",
-    "allGood": "すべて正常です",
+    "allGood": "すべて順調です",
     "askWhy": "{{name}}に理由を聞く",
     "footnote": "このページはモデルが止まっていても動きます。直せるものだけ表示されます：インスタンスは管理者、それ以外はワークスペースの管理者向けです。エラーメッセージに鍵やパスワードは出ません。",
     "noAccess": "felis の状態を見る権限がありません：管理者だけが見られます。",
@@ -65,7 +61,10 @@
     "watch": "注意点",
     "recent": "最近のエラー",
     "ask": "{{name}}に聞く",
-    "openSettings": "設定を開く"
+    "openSettings": "設定を開く",
+    "askText": "確認して説明します。",
+    "askAction": "聞く",
+    "settings": "設定"
   },
   "facts": {
     "network": "メッセージアプリ",
@@ -216,5 +215,24 @@
       "short": "リクエストが無効です。",
       "text": "メッセージアプリが接続リクエストを拒否しました。Gateway 設定で接続設定を確認してください。"
     }
+  },
+  "backups": {
+    "title": "バックアップ",
+    "last": "最新",
+    "none": "なし",
+    "checked": "コピーして確認済み",
+    "soon": "最初のバックアップは 1 時間以内に作成されます。",
+    "failed": "前回は失敗しました。空き容量を確認してください。felis は 1 時間ごとに再試行します。",
+    "keep": "保存期間",
+    "days_other": "{{count}} 日",
+    "export": "すべてのデータを書き出す",
+    "open": "書き出す",
+    "what": "会話、ファイル、設定、パスワードを 1 つの暗号化ファイルにまとめます。エージェントのコンピュータ内のものは含まれません。別の場所で復元するには: pnpm admin:restore。",
+    "passphrase": "ファイルのパスフレーズ",
+    "passphraseHint": "12 文字以上。大切に保管してください。これがないと felis を含め誰もこのファイルを開けません。",
+    "password": "felis のパスワード",
+    "code": "アプリのコード",
+    "preparing": "準備中…",
+    "go": "ダウンロード"
   }
 }

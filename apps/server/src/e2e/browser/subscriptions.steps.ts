@@ -6,6 +6,7 @@ import {
   button,
   closeSettings,
   openAgentPage,
+  openPrivateTalk,
   openWorkspaceSettings,
   picks,
   saveChanges,
@@ -18,15 +19,15 @@ import type { World } from "./world.ts";
 /** Slice 3, journey 1: ChatGPT connected with a code, quotas shown. */
 export async function connectsChatgpt(world: World): Promise<void> {
   const { page } = world;
-  // Providers open on their usage; accounts are added from their own tab.
-  await openWorkspaceSettings(world, "Fournisseurs", "Consommation");
-  await page.getByRole("link", { name: "Comptes", exact: true }).click();
+  await openWorkspaceSettings(world, "Fournisseurs d’IA");
   await page.getByRole("button", { name: /^Codex/ }).click();
   await button(page, "Se connecter").click();
   await sees(page, "K7QF-2M9D");
   await shot(page, "t3-01-code");
-  await sees(page, "62 %");
+  // Connected, the account closes on one line: its limits are inside.
   await sees(page, /teo@example\.test/);
+  await page.getByRole("button", { name: /teo@example\.test/ }).click();
+  await sees(page, "62 %");
   await shot(page, "t3-02-connected");
   await closeSettings(page);
 }
@@ -41,7 +42,7 @@ export async function answersOnChatgpt(world: World): Promise<void> {
     join(folder, providerId ?? "", "codex", "fake-script.json"),
     JSON.stringify([{ say: "Codex répond." }]),
   );
-  await openAgentPage(page, "minou");
+  await openAgentPage(page, "Minou Chef");
   await page
     .getByRole("link", { name: /^Modèle/ })
     .first()
@@ -50,24 +51,21 @@ export async function answersOnChatgpt(world: World): Promise<void> {
   await picks(page, "Modèle", /gpt-6\.2.sol/i);
   await shot(page, "t3-03-model");
   await saveChanges(page);
-  await button(page, "Envoyer un message").click();
-  await page.waitForURL(/\/t\//);
+  await openPrivateTalk(page, "Minou Chef");
   await write(page, "Bonjour Codex");
   await answered(page, "Codex répond.");
-  // Its profile beside the conversation: the provider by the model.
-  await button(page, "Agents").click();
-  await page
-    .getByRole("complementary", { name: "Agents" })
-    .getByText("via")
-    .waitFor();
+  // Its sheet, from the top of the conversation, names the model.
+  await page.getByTitle("Voir la fiche de Minou Chef").first().click();
+  const sheet = page.getByRole("dialog", { name: "Minou Chef" });
+  await sheet.getByRole("button", { name: /^Modèle.*GPT/s }).waitFor();
   await shot(page, "t3-04-agent-profile");
-  await button(page, "Agents").click();
+  await button(sheet, "Fermer").click();
 }
 
 /** Tranche 29: what the providers were used for, ranked, after the answers above. */
 export async function showsTheUsage(world: World): Promise<void> {
   const { page } = world;
-  await openWorkspaceSettings(world, "Fournisseurs", "Consommation");
+  await openWorkspaceSettings(world, "Consommation");
   await sees(page, "Modèles les plus utilisés");
   await sees(page, "Par agent");
   await page.locator("canvas").first().waitFor();

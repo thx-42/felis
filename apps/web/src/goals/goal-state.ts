@@ -2,19 +2,21 @@ import type { GoalDetail, GoalPart, GoalSummary } from "@felis/shared";
 
 type StateOf = Pick<GoalSummary, "status" | "paused" | "asks">;
 
-/** One word on where a goal stands, and the colour of its dot. */
+/** One word on where a goal stands, and how loud it is. */
 export function goalState({ status, paused, asks }: StateOf) {
-  if (status === "done") return { key: "done", dot: "" } as const;
-  if (status === "refused") return { key: "refused", dot: "off" } as const;
-  if (status === "stopped") return { key: "stopped", dot: "off" } as const;
-  if (status === "proposed") return { key: "proposed", dot: "warn" } as const;
-  if (status === "approval") return { key: "approval", dot: "warn" } as const;
-  if (asks) return { key: "asks", dot: "warn" } as const;
-  if (paused === "turns") return { key: "turns", dot: "warn" } as const;
-  if (paused === "error") return { key: "error", dot: "err" } as const;
-  if (paused === "human") return { key: "paused", dot: "off" } as const;
-  if (status === "checking") return { key: "checking", dot: "busy" } as const;
-  return { key: "working", dot: "busy" } as const;
+  if (status === "done") return { key: "done", tone: "good" } as const;
+  if (status === "refused") return { key: "refused", tone: "plain" } as const;
+  if (status === "stopped") return { key: "stopped", tone: "plain" } as const;
+  if (status === "proposed")
+    return { key: "proposed", tone: "accent" } as const;
+  if (status === "approval") return { key: "approval", tone: "ask" } as const;
+  if (asks) return { key: "asks", tone: "ask" } as const;
+  if (paused === "turns") return { key: "turns", tone: "ask" } as const;
+  if (paused === "error") return { key: "error", tone: "ask" } as const;
+  if (paused === "human") return { key: "paused", tone: "plain" } as const;
+  if (status === "checking")
+    return { key: "checking", tone: "accent" } as const;
+  return { key: "working", tone: "accent" } as const;
 }
 
 export const isOver = (status: GoalPart["status"]) =>
@@ -45,14 +47,26 @@ export function summaryOf(goal: GoalDetail): GoalSummary {
   };
 }
 
-/** What one agent of the team is doing. */
-export function partState(part: GoalPart) {
-  if (part.status === "done") return { key: "checked", dot: "" } as const;
-  if (isOver(part.status)) return { key: "stopped", dot: "off" } as const;
-  if (part.asks) return { key: "asks", dot: "warn" } as const;
-  if (part.status === "review") return { key: "handed", dot: "busy" } as const;
-  if (part.status === "waiting") return { key: "waits", dot: "off" } as const;
+type PartKey =
+  | "checked"
+  | "stopped"
+  | "asks"
+  | "handed"
+  | "waits"
+  | "working"
+  | "next";
+
+/** What one agent of the team is doing, and the class that colours it. */
+export function partState(part: GoalPart): {
+  key: PartKey;
+  look: string;
+} {
+  if (part.status === "done") return { key: "checked", look: "m-checked" };
+  if (isOver(part.status)) return { key: "stopped", look: "" };
+  if (part.asks) return { key: "asks", look: "m-asks" };
+  if (part.status === "review") return { key: "handed", look: "m-work" };
+  if (part.status === "waiting") return { key: "waits", look: "" };
   return part.working
-    ? ({ key: "working", dot: "busy" } as const)
-    : ({ key: "next", dot: "off" } as const);
+    ? { key: "working", look: "m-work" }
+    : { key: "next", look: "" };
 }

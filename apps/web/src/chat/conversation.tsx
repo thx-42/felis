@@ -4,11 +4,12 @@ import { useTranslation } from "react-i18next";
 import { MemberAvatar } from "../avatar/member-avatar.tsx";
 import { useCardIndex } from "../board/board-queries.ts";
 import { i18n } from "../i18n/i18n.ts";
+import { skin } from "../kit/hue.ts";
 import { ApiError } from "../lib/api.ts";
 import type { LibraryScope } from "../library/queries.ts";
 import { useOrg } from "../org/org-queries.ts";
 import { useProjects } from "../projects/queries.ts";
-import { SessionOrigin } from "../sessions/session-row.tsx";
+import { SessionOrigin } from "../sessions/session-origin.tsx";
 import { Button } from "../ui/button.tsx";
 import { ComposerArea } from "./composer-area.tsx";
 import { MentionsProvider } from "./mentions.tsx";
@@ -19,9 +20,11 @@ import {
   ThreadOrigin,
 } from "./message-list.tsx";
 import { usePinnedScroll } from "./pinned-scroll.ts";
+import { readWithoutReply } from "./read-mark.ts";
 import { useReplying } from "./reply.tsx";
 import { useCardActions, useStable } from "./stable-actions.ts";
 import { ThreadContexts } from "./thread-contexts.tsx";
+import { ThreadLook } from "./thread-look.ts";
 import { TemporaryNote, useOpeningFor } from "./thread-opening.tsx";
 import { useUploadFile } from "./uploads.ts";
 import { useSuggestSource } from "./use-suggest-source.ts";
@@ -55,7 +58,9 @@ function ThreadBody({
   thread,
   runAction,
   cards,
+  group,
 }: {
+  group: boolean;
   write: boolean;
   responder: SidebarMember | undefined;
   state: ThreadState | undefined;
@@ -81,15 +86,15 @@ function ThreadBody({
     !state.runs.length
   ) {
     return (
-      <div className="mx-auto flex max-w-[808px] items-center gap-2 px-4 py-5 text-sm text-ink-2 md:px-6">
-        <MemberAvatar member={responder} size={28} />
+      <div className="m-hello">
+        <MemberAvatar member={responder} size={72} />
         {t("conversation.responder", { name: responder.displayName })}
       </div>
     );
   }
   if (state !== undefined) {
     return (
-      <>
+      <ThreadLook.Provider value={{ self: state.selfMemberId, group }}>
         {state.origin === null ? null : (
           <ThreadOrigin message={state.origin} members={members} />
         )}
@@ -105,18 +110,17 @@ function ThreadBody({
           onRetry={onRetry}
           cards={messageCards}
         />
-      </>
+        {readWithoutReply(state) ? (
+          <p className="m-read">{t("conversation.read")}</p>
+        ) : null}
+      </ThreadLook.Provider>
     );
   }
   if (error === null) {
-    return (
-      <p className="px-4 py-8 text-center text-sm text-ink-3">
-        {t("conversation.loading")}
-      </p>
-    );
+    return <p className="m-day">{t("conversation.loading")}</p>;
   }
   return (
-    <div className="flex flex-col items-center gap-3 px-4 py-8 text-center">
+    <div className="flex flex-col items-center gap-[13px] px-[13px] py-[34px] text-center">
       <p className="text-sm text-danger">{error.message}</p>
       <Button variant="secondary" onClick={() => void thread.refetch()}>
         {t("conversation.retry")}
@@ -128,11 +132,7 @@ function ThreadBody({
 /** In place of the field, for someone who may only read the room (D-230). */
 function ReadOnlyNote() {
   const { t } = useTranslation("chat");
-  return (
-    <p className="flex-none border-t border-line px-5 py-4 text-center text-sm text-ink-3">
-      {t("conversation.readOnly")}
-    </p>
-  );
+  return <p className="m-ssf m-ronly">{t("conversation.readOnly")}</p>;
 }
 
 function WritingArea({
@@ -159,26 +159,24 @@ export function Conversation(props: ComponentProps<typeof ConversationBody>) {
   );
 }
 
-function ThreadTitle({
-  title,
-  subtitle,
-  origin,
-}: {
-  title: string;
-  subtitle: string;
-  origin: ThreadState["sessionOrigin"];
-}) {
+/** A plain title, for a conversation that belongs to no agent or room. */
+function PlainHead({ title, actions }: { title: string; actions: ReactNode }) {
   return (
-    <div className="mr-auto flex min-w-0 flex-col">
-      <h1 className="truncate text-[15px] leading-tight font-semibold">
-        {title}
-      </h1>
-      {origin || subtitle ? (
-        <div className="flex min-w-0 items-center gap-2 text-xs text-ink-3">
-          {origin ? <SessionOrigin origin={origin} /> : null}
-          <span className="truncate">{subtitle}</span>
-        </div>
-      ) : null}
+    <header className="m-hd m-plain">
+      <h1 className="m-who">{title}</h1>
+      {actions}
+    </header>
+  );
+}
+
+/** Where a conversation started, when it came from a messaging app. */
+function StartedOn({ state }: { state: ThreadState | undefined }) {
+  const { t } = useTranslation("chat");
+  if (!state?.sessionOrigin) return null;
+  return (
+    <div className="m-ssf">
+      <SessionOrigin origin={state.sessionOrigin} />
+      {t("sessions.startedOn")}
     </div>
   );
 }
@@ -188,7 +186,9 @@ function ConversationBody({
   threadId,
   title,
   to = title,
-  subtitle = "",
+  head,
+  tint = 270,
+  group = false,
   members,
   present = members,
   responder,
@@ -197,7 +197,6 @@ function ConversationBody({
   aside,
   lead,
   around,
-  back,
   actions,
   onApplied = () => undefined,
   skippable = true,
@@ -211,8 +210,12 @@ function ConversationBody({
   title: string;
   /** Whom the field writes to, when the title names the session. */
   to?: string;
-  /** Under the title: a room's description, where a thread comes from. */
-  subtitle?: string;
+  /** At the top, instead of the title: who it is with, and its sessions. */
+  head?: ReactNode;
+  /** The hue washed behind the top. */
+  tint?: number;
+  /** Several speak here: their names and faces show. */
+  group?: boolean;
   members: SidebarMember[];
   /** Who is in this channel, offered by @; everyone by default. */
   present?: SidebarMember[];
@@ -227,8 +230,6 @@ function ConversationBody({
   aside?: (state: ThreadState | undefined) => ReactNode;
   /** What holds the messages instead of the page: a window over the app. */
   around?: (column: ReactNode, state: ThreadState | undefined) => ReactNode;
-  /** At the start of the header, on a phone: the way back to the list. */
-  back?: ReactNode;
   /** Buttons at the end of the header. */
   actions?: ReactNode;
   onApplied?: () => void;
@@ -259,27 +260,24 @@ function ConversationBody({
   const replying = useReplying(members, threadId);
   const shared = { write: rights.write, state, members, thread, runAction };
   const column = (
-    <section className="flex min-h-0 min-w-0 flex-1 flex-col bg-bg">
-      <header
-        hidden={headless}
-        className="flex h-14 flex-none items-center gap-1 border-b border-line px-1 md:px-5"
-      >
-        {back}
-        <ThreadTitle
-          title={title}
-          subtitle={subtitle}
-          origin={state?.sessionOrigin}
-        />
-        {actions}
-      </header>
-      {temporary ? <TemporaryNote /> : null}
+    <section className="m-scr" style={skin({ h: tint })}>
+      {headless ? null : (
+        <>
+          <div className="m-haze" aria-hidden="true" />
+          {head ?? <PlainHead title={title} actions={actions} />}
+        </>
+      )}
+      {temporary ? (
+        <TemporaryNote onLeave={() => window.history.back()} />
+      ) : null}
+      <StartedOn state={state} />
       <section
         ref={scrollRef}
         onScroll={onScroll}
         aria-label={t("conversation.messagesLabel", { title })}
-        className="flex min-h-0 flex-1 flex-col overflow-y-auto"
+        className="m-log"
       >
-        <div ref={contentRef} className="mt-auto">
+        <div ref={contentRef} className={group ? "m-thread m-g" : "m-thread"}>
           {lead}
           <ThreadContexts
             files={files}
@@ -293,6 +291,7 @@ function ConversationBody({
           >
             <ThreadBody
               {...shared}
+              group={group}
               responder={rights.write ? responder : undefined}
               error={thread.error}
               cards={{ onApplied, workspaceId }}
@@ -301,13 +300,14 @@ function ConversationBody({
         </div>
       </section>
       {actionError === undefined ? null : (
-        <p role="alert" className="px-4 py-1 text-xs text-danger">
+        <p role="alert" className="m-err">
           {actionError}
         </p>
       )}
       <WritingArea
         {...shared}
         title={to}
+        workspaceId={workspaceId}
         onAttach={skippable && !temporary ? upload : undefined}
         suggest={source}
         tools={composerTools}

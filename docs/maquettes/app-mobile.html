@@ -1,0 +1,204 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<title>Maquette : felis sur téléphone</title>
+<meta name="claude:search" content="Maquette interactive de l’application felis pour iPhone et Android. On suit une demande faite à un agent, moment par moment, sur l’écran verrouillé, dans la Dynamic Island et dans la notification en direct d’Android, et on répond aux boutons. Plus bas : connexion par QR code, conversation, réponse depuis une notification, réglages. Interface sombre, données d’exemple.">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600;700&family=Geist+Mono:wght@400;500&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="v1.1/ds/felis-ds.css">
+<style>
+*{min-width:0}
+body{background:#08080a;font-size:15px;overflow-x:clip}
+p,h1,h2,h3{margin:0}
+:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.ic{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round;flex:none}
+main{max-width:1240px;margin:0 auto;padding:36px 20px 80px;display:flex;flex-direction:column;gap:72px}
+section{display:flex;flex-direction:column;gap:24px}
+h1{font-size:34px;line-height:1.1;letter-spacing:-.03em;font-weight:600}
+h2{font-size:24px;line-height:1.15;letter-spacing:-.02em;font-weight:600}
+.lead{color:var(--ink-2);max-width:66ch;margin-top:8px}
+.bar2{display:flex;flex-wrap:wrap;gap:12px 24px;align-items:center}
+.seg{flex-wrap:wrap}.seg>*{height:40px;font-size:14px;padding:0 14px}
+.phones{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(330px,100%),1fr));gap:44px 28px;justify-items:center}
+figure{margin:0;width:100%;max-width:350px;display:flex;flex-direction:column;gap:14px}
+figcaption{color:var(--ink-2);font-size:14px;line-height:1.5}figcaption b{display:block;color:var(--ink);font-weight:600;font-size:16px;margin-bottom:2px}
+
+/* téléphones */
+.ph{position:relative;height:720px;border:1px solid var(--line-2);border-radius:46px;overflow:hidden;background:var(--bg);display:flex;flex-direction:column;box-shadow:0 0 0 7px #131316,0 0 0 8px #2b2b31}
+.ph.and{border-radius:32px}
+.st{height:46px;flex:none;display:flex;justify-content:space-between;align-items:center;padding:0 26px;font-weight:600;font-size:14px;position:relative;z-index:3}
+.wall{background:radial-gradient(120% 70% at 50% 100%,#1c2b69 0%,#10183a 45%,#0a0c16 100%)}
+.wall>.fade{--fade:#7b93ff}
+.clock{position:relative;text-align:center;padding-top:22px}.clock span{font-size:15px;color:#d5daf0}.clock b{display:block;font-size:76px;line-height:1;font-weight:600;letter-spacing:-.04em}
+.and .clock{text-align:left;padding:18px 24px 0}.and .clock b{font-weight:400}
+.stack{position:relative;margin-top:auto;padding:0 12px 34px;display:flex;flex-direction:column;gap:8px}
+.and .stack{margin-top:26px}
+.n{background:rgb(38 40 54/.92);border-radius:24px;padding:14px;display:flex;flex-direction:column;gap:12px;font-size:14px}
+.and .n{background:#22242e;border-radius:26px}
+.hd{display:flex;gap:11px;align-items:center}.hd>.x{flex:1}.hd b{font-weight:600;display:block}.hd .sm{color:#b9bccb}
+.sm{font-size:13px;color:var(--ink-2)}
+.time{font:500 13px var(--mono);color:#b9bccb;white-space:nowrap}
+.acts{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.a{height:44px;border:0;border-radius:14px;background:rgb(255 255 255/.12);font-weight:600;font-size:15px;cursor:pointer;color:#fff}
+.a:hover{background:rgb(255 255 255/.18)}.a.y{background:#eef0fa;color:#0b0b0d}.a.y:hover{background:#fff}
+.and .acts{display:flex;gap:4px}.and .a{background:none;color:#a9b8ff;padding:0 12px;height:44px}.and .a:hover{background:rgb(255 255 255/.08)}
+.ask{padding:10px 12px;border-radius:12px;background:rgb(0 0 0/.28);line-height:1.4}
+.okc{color:var(--ok)}.wac{color:var(--warn)}
+.home{position:absolute;bottom:8px;left:50%;translate:-50% 0;width:120px;height:4px;border-radius:9px;background:rgb(255 255 255/.7);z-index:5}
+
+/* Dynamic Island */
+.isl{position:absolute;z-index:4;top:10px;left:50%;translate:-50% 0;background:#000;border-radius:24px;overflow:hidden;color:#fff;border:0;padding:0;text-align:left;width:112px;height:32px;transition:width .4s var(--ease),height .4s var(--ease),border-radius .4s var(--ease)}
+.isl.c{width:206px;cursor:pointer}.isl.e{width:calc(100% - 20px);height:auto;border-radius:38px;padding:16px;display:flex;flex-direction:column;gap:13px;font-size:14px}
+.isl .cp{height:32px;display:flex;justify-content:space-between;align-items:center;padding:0 10px 0 6px}
+.isl .av{width:22px;height:22px;border-radius:7px}
+.lock{display:grid;place-items:center;height:14px;color:#d5daf0}
+
+/* une autre app, dessous */
+.other{flex:1;padding:14px 18px;display:flex;flex-direction:column;gap:12px}
+.other i{display:block;border-radius:10px;background:#19191d}
+.chipl{display:inline-flex;align-items:center;gap:6px;height:26px;padding:0 10px 0 4px;border-radius:99px;background:#a9b8ff;color:#0b1030;font-size:12px;font-weight:600}
+.chipl .av{width:18px;height:18px;border-radius:6px;background:#0b1030}
+
+/* écrans de l’app */
+.top{height:52px;flex:none;display:flex;align-items:center;gap:10px;padding:0 14px;border-bottom:1px solid var(--line)}
+.feed{flex:1;overflow:hidden;padding:16px;display:flex;flex-direction:column;gap:18px;justify-content:flex-end}
+.m{display:flex;gap:10px}.m>div{flex:1}.m b{font-weight:600}.m p{line-height:1.5}
+.cmp{margin:0 10px 8px;border:1px solid var(--line-2);border-radius:var(--r-lg);background:var(--surface);padding:6px 6px 6px 14px;display:flex;align-items:center;gap:6px}
+.kb{background:#1b1c21;padding:8px 4px 26px;display:flex;flex-direction:column;gap:8px}
+.kb div{display:flex;gap:5px;justify-content:center}.kb i{font-style:normal;height:38px;flex:0 1 30px;border-radius:7px;background:#3b3c44;display:grid;place-items:center;font-size:17px}
+.kb i.w{flex:1 1 60px;font-size:14px}
+.setl{padding:12px 16px;display:flex;flex-direction:column;gap:20px;overflow:hidden}
+.setl .card{padding:4px 14px}.li{display:flex;align-items:center;gap:12px;min-height:54px;padding:8px 0}.li+.li{border-top:1px solid var(--line)}.li>span{flex:1}.li small{display:block;color:var(--ink-3);font-size:13px;line-height:1.35}
+.setl h3{font-size:13px;font-weight:500;color:var(--ink-2);margin-bottom:8px}
+button.switch{cursor:pointer;padding:0}
+.li label{flex:1;cursor:pointer}
+.cam{flex:1;position:relative;display:grid;place-items:center;background:linear-gradient(160deg,#25262d,#101014)}
+.qr{width:178px;height:178px;background:#fff;border-radius:16px;padding:14px;position:relative}
+.qr svg{width:100%;height:100%;display:block}
+.cam .qr{rotate:-4deg}.cam::after{content:"";position:absolute;width:226px;height:226px;border:3px solid #fff;border-radius:30px}
+.sheet{padding:20px 18px 34px;display:flex;flex-direction:column;gap:12px;background:var(--surface);border-top:1px solid var(--line-2)}
+.sheet .btn{height:46px;width:100%}
+.pc{display:grid;grid-template-columns:auto minmax(0,1fr);gap:24px;align-items:center;padding:24px;position:relative;overflow:hidden}
+.pc>*:not(.fade){position:relative}
+.conn{display:grid;grid-template-columns:minmax(0,350px) minmax(0,1fr);gap:44px;align-items:center}
+.conn>div{display:flex;flex-direction:column;gap:20px}
+.choix{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(320px,100%),1fr));gap:16px}
+.choix .card{padding:20px;display:flex;flex-direction:column;gap:8px}.choix b{font-size:17px;font-weight:600}.choix p{color:var(--ink-2);line-height:1.5}
+@media(max-width:820px){.conn{grid-template-columns:minmax(0,1fr);justify-items:center}}
+@media(max-width:520px){.pc{grid-template-columns:minmax(0,1fr)}}
+@media(prefers-reduced-motion:reduce){.isl{transition:none}}
+</style>
+</head>
+<body>
+<main>
+<section>
+  <div><h1>felis sur ton téléphone</h1>
+  <p class="lead">Tu as demandé à Moka de comparer trois devis, puis tu as rangé ton téléphone. Choisis un moment, ou réponds avec les boutons des écrans. Données d’exemple.</p></div>
+  <div class="bar2">
+    <div class="seg" id="moment" role="group" aria-label="Moment"></div>
+    <div class="seg" id="place" role="group" aria-label="Où en est le téléphone"></div>
+  </div>
+  <div class="phones" id="live"></div>
+</section>
+
+<section>
+  <div><h2>Dans l’app</h2><p class="lead">Les mêmes écrans que felis sur téléphone aujourd’hui, en plein écran, sans les barres du navigateur.</p></div>
+  <div class="phones" id="app"></div>
+</section>
+
+<section>
+  <div><h2>Relier le téléphone</h2></div>
+  <div class="conn">
+    <figure id="scan"></figure>
+    <div>
+      <div class="card pc"><span class="fade fade-down o-15"></span><div class="qr" id="qr"></div>
+        <div style="display:flex;flex-direction:column;gap:10px"><h2 class="h2">Relier un téléphone</h2><p class="t2">Ouvre felis sur ton téléphone et vise ce code. Il expire dans 5 minutes.</p></div></div>
+      <div class="card pc" style="grid-template-columns:minmax(0,1fr) auto"><div><b>Relier « iPhone de Teo » ?</b><p class="t2">Il aura accès à ton compte.</p></div><div style="display:flex;gap:8px;flex-wrap:wrap"><button class="btn" type="button">Refuser</button><button class="btn btn-primary" type="button">Relier</button></div></div>
+      <p class="t2">Sur l’ordinateur : le code, puis ta confirmation. Rien à taper sur le téléphone, ni adresse ni mot de passe. Sans ordinateur sous la main, on saisit l’adresse de son felis et on se connecte dans le navigateur.</p>
+    </div>
+  </div>
+</section>
+
+<section>
+  <div><h2>Trois choix à confirmer</h2><p class="lead">La maquette montre déjà ce que je te propose.</p></div>
+  <div class="choix">
+    <div class="card"><b>Autoriser demande Face ID</b><p>Quelqu’un qui prend ton téléphone verrouillé peut refuser, jamais autoriser. Sur Android : empreinte ou code.</p></div>
+    <div class="card"><b>L’îlot suit seulement ce que tu as lancé</b><p>Il apparaît quand un travail dure plus de quelques secondes et que tu quittes l’app. Ce que les agents font d’eux-mêmes n’envoie qu’une notification, et seulement s’ils ont besoin de toi ou t’écrivent.</p></div>
+    <div class="card"><b>Plusieurs agents, un seul îlot</b><p>S’ils sont trois à travailler, l’îlot affiche « 3 agents » et passe devant celui qui attend ton accord.</p></div>
+  </div>
+</section>
+</main>
+<script>
+{
+const $=i=>document.getElementById(i);
+const cat=(c='#e7a06b')=>`<span class="av av-cat"><svg viewBox="-1 -2 18 16" shape-rendering="crispEdges" aria-hidden="true"><path fill="${c}" d="M2 0h1v1h1v1h1v1h6v-1h1v-1h1v-1h1v8h1v1h-1v1h-2v1h-8v-1h-2v-1h-1v-1h1z"/><path fill="#fff" opacity=".35" d="M5 8h6v3h-6z"/><path fill="#131316" d="M4 5h2v3h-2zM10 5h2v3h-2z"/><path fill="#fff" d="M4 5h1v1h-1zM10 5h1v1h-1z"/><path fill="#e58a96" d="M7 8h2v1h-2z"/></svg></span>`;
+const ic=d=>`<svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="${d}"/></svg>`;
+const I={back:'M15 5l-7 7 7 7',plus:'M12 5v14M5 12h14',send:'M12 19V5M6 11l6-6 6 6',lock:'M7 11V8a5 5 0 0 1 10 0v3M5 11h14v9H5z',ok:'M5 13l4 4L19 7'};
+const pix='<span class="pix" aria-hidden="true">'+'<i></i>'.repeat(16)+'</span>';
+const st=(t='')=>`<div class="st"><span>15:52</span><span>${t||'5G'}</span></div>`;
+const moments=[['work','Il travaille'],['ask','Il attend ton accord'],['done','C’est fini'],['no','Tu as refusé']];
+const places=[['lock','Écran verrouillé'],['other','Dans une autre app']];
+const S={m:'ask',p:'lock',open:true};
+const T={
+ work:{t:'Moka compare les devis',s:'Lit le devis de Plomberie Morel',r:'1:24'},
+ ask:{t:'Moka attend ton accord',s:'Comparer les devis',r:'2:10'},
+ done:{t:'Moka a terminé',s:'La réponse est partie. Morel est 340 € moins cher.',r:'2:31'},
+ no:{t:'Moka s’est arrêté',s:'Rien n’est envoyé. Le brouillon t’attend dans la conversation.',r:'2:18'}};
+const right=()=>S.m==='work'?`<span class="time">${T.work.r}</span>`:S.m==='ask'?'<span class="dot warn"></span>':S.m==='done'?`<span class="okc">${ic(I.ok)}</span>`:'<span class="dot off"></span>';
+const ask='<div class="ask">Envoyer la réponse à Plomberie Morel : « Bonjour, votre devis nous convient… »</div>';
+const btns=`<div class="acts"><button class="a" type="button" data-go="no">Refuser</button><button class="a y" type="button" data-go="done">Autoriser</button></div>`;
+const stop='<div class="acts"><button class="a" type="button" data-go="no">Arrêter</button></div>';
+const card=()=>{const d=T[S.m];return `<div class="hd">${cat()}<div class="x"><b>${d.t}</b><span class="sm">${d.s}</span></div>${right()}</div>${S.m==='ask'?ask+btns:S.m==='work'?stop:''}`};
+function ios(){
+ if(S.p==='lock')return `<div class="ph wall"><span class="fade fade-up o-25"></span><div class="isl" aria-hidden="true"></div>${st()}<div class="clock"><span>mardi 22 décembre</span><b>15:52</b></div><div class="stack"><div class="n">${card()}</div></div><span class="home"></span></div>`;
+ const big=S.open||S.m==='ask';
+ const isl=big?`<div class="isl e">${card()}</div>`:`<button class="isl c" type="button" data-open aria-label="Agrandir l’îlot"><span class="cp">${cat()}${S.m==='work'?`<span style="display:flex;gap:8px;align-items:center"><span class="time">${T.work.r}</span>${pix}</span>`:right()}</span></button>`;
+ return `<div class="ph">${isl}${st()}${other(big)}<span class="home"></span></div>`;
+}
+const other=b=>`<div class="other" aria-hidden="true" style="padding-top:${b?150:14}px"><i style="height:190px"></i><i style="height:16px;width:80%"></i><i style="height:16px;width:60%"></i><i style="height:150px"></i><i style="height:16px;width:70%"></i></div>`;
+function android(){
+ if(S.p==='lock')return `<div class="ph and wall"><span class="fade fade-up o-25"></span>${st()}<div class="clock"><b>15:52</b><span>mar. 22 décembre</span></div><div class="stack"><div class="n">${card()}</div></div><span class="home"></span></div>`;
+ const lab={work:T.work.r,ask:'Accord',done:'Terminé',no:'Arrêté'}[S.m];
+ return `<div class="ph and"><div class="st"><span style="display:flex;gap:10px;align-items:center">15:52 <span class="chipl">${cat()}${lab}</span></span><span>5G</span></div>${S.m==='ask'?`<div class="stack" style="margin:0;padding:4px 10px"><div class="n">${card()}</div></div>`:''}${other(false)}<span class="home"></span></div>`;
+}
+const caps={
+ lock:{work:'L’activité reste sur l’écran verrouillé et se met à jour seule : l’étape en cours, le temps écoulé. Aucun son.',ask:'Le téléphone vibre. Tu réponds sans ouvrir l’app ; Autoriser passe par Face ID.',done:'Le résultat en une phrase. Un appui ouvre la conversation.',no:'Moka s’arrête là et te dit où retrouver le travail.'},
+ other:{work:'L’îlot suit le travail pendant que tu fais autre chose. Appuie dessus pour l’agrandir.',ask:'L’îlot s’ouvre seul, avec la question et les deux boutons.',done:'L’îlot montre la coche quelques secondes, puis disparaît.',no:'L’îlot se referme.'}};
+const acaps={
+ lock:{work:'Une notification en direct (Android 16 et plus). Sur les versions plus anciennes, une notification fixe, au même contenu.',ask:'Mêmes boutons, avec empreinte ou code pour Autoriser.',done:'La notification devient un résultat, que tu peux balayer.',no:'Même message que sur iPhone.'},
+ other:{work:'Pas de Dynamic Island sur Android : une pastille en haut de l’écran joue le même rôle.',ask:'La notification descend, avec les deux boutons.',done:'La pastille passe à « Terminé », puis s’efface.',no:'La pastille s’efface.'}};
+function draw(){
+ $('moment').innerHTML=moments.map(([k,l])=>`<button type="button" data-go="${k}" aria-pressed="${S.m===k}" class="${S.m===k?'on':''}">${l}</button>`).join('');
+ $('place').innerHTML=places.map(([k,l])=>`<button type="button" data-p="${k}" aria-pressed="${S.p===k}" class="${S.p===k?'on':''}">${l}</button>`).join('');
+ $('live').innerHTML=`<figure>${ios()}<figcaption><b>iPhone</b>${caps[S.p][S.m]}</figcaption></figure><figure>${android()}<figcaption><b>Android</b>${acaps[S.p][S.m]}</figcaption></figure>`;
+}
+document.addEventListener('click',e=>{
+ const b=e.target.closest('button');if(!b)return;
+ let f;
+ if(b.dataset.go){S.m=b.dataset.go;S.open=false;f=`#moment [data-go="${S.m}"]`}
+ else if(b.dataset.p){S.p=b.dataset.p;S.open=false;f=`#place [data-p="${S.p}"]`}
+ else if('open' in b.dataset){S.open=true}
+ else if(b.classList.contains('switch')){b.setAttribute('aria-checked',b.classList.toggle('on'));return}
+ else return;
+ draw();if(f)document.querySelector(f).focus({preventScroll:true});
+});
+draw();
+
+const kb=['azertyuiop','qsdfghjklm','wxcvbn'].map(r=>`<div>${[...r].map(k=>`<i>${k}</i>`).join('')}</div>`).join('')+'<div><i class="w">123</i><i class="w" style="flex-grow:4">espace</i><i class="w">retour</i></div>';
+const sw=(id,l,s,on)=>`<div class="li"><label for="${id}">${l}${s?`<small>${s}</small>`:''}</label><button type="button" id="${id}" class="switch ${on?'on':''}" role="switch" aria-checked="${!!on}"></button></div>`;
+const chat=`<div class="ph">${`<div class="isl" aria-hidden="true"></div>`}${st()}<div class="top">${ic(I.back)}${cat()}<div style="flex:1"><b>Moka</b><div class="sm">Compare les devis</div></div></div><div class="feed"><div class="m"><span class="av av-human">T</span><div><b>Teo</b><p>Compare les trois devis et réponds au meilleur.</p></div></div><div class="m">${cat()}<div><b>Moka</b><p>Je les lis. Je te demanderai avant d’envoyer quoi que ce soit.</p><p class="sm" style="display:flex;gap:8px;align-items:center;margin-top:8px">${pix}<span class="shimmer">Lit le devis de Plomberie Morel</span></p></div></div></div><div class="cmp"><span class="t3" style="flex:1">Écris à Moka</span><span class="icon-btn" style="width:44px;height:44px">${ic(I.plus)}</span><span class="btn btn-primary" style="width:40px;height:38px;padding:0">${ic(I.send)}</span></div><div class="kb" aria-hidden="true">${kb}</div></div>`;
+const reply=`<div class="ph wall"><div class="isl" aria-hidden="true"></div>${st()}<div class="stack" style="margin-top:36px;padding-bottom:16px"><div class="n"><div class="hd">${cat('#9aa3b8')}<div class="x"><b>Suie</b><span class="sm">Maison</span></div><span class="time">15:52</span></div><p style="line-height:1.45">Le rendez-vous chez le dentiste tombe pendant ton appel de jeudi. Je le déplace à vendredi, 9 h ?</p></div><div class="n" style="flex-direction:row;align-items:center;padding:6px 6px 6px 16px;border-radius:26px"><span style="flex:1">Oui, vendredi c’est bien</span><span class="btn btn-primary" style="width:40px;height:38px;padding:0;border-radius:19px">${ic(I.send)}</span></div></div><div class="kb" style="margin-top:auto" aria-hidden="true">${kb}</div><span class="home"></span></div>`;
+const sets=`<div class="ph"><div class="isl" aria-hidden="true"></div>${st()}<div class="top">${ic(I.back)}<b>Notifications</b></div><div class="setl"><div><h3>Me prévenir quand</h3><div class="card">${sw('n1','Un agent attend mon accord','',1)}${sw('n2','Un agent m’écrit','',1)}${sw('n3','Un travail que j’ai lancé est fini','',1)}</div></div><div><h3>Suivre en direct</h3><div class="card">${sw('n4','Travaux en cours','Écran verrouillé et Dynamic Island',1)}</div></div><div><h3>Écran verrouillé</h3><div class="card">${sw('n5','Afficher le contenu','Sinon : « Moka attend ton accord », sans le détail',1)}${sw('n6','Face ID pour autoriser','',1)}</div></div></div><span class="home"></span></div>`;
+$('app').innerHTML=[[chat,'La conversation','Le clavier touche la zone de saisie : la barre d’iOS qui s’intercalait disparaît.'],[reply,'Répondre sans ouvrir l’app','Une question d’un agent reçoit sa réponse depuis la notification, avec l’avatar de l’agent.'],[sets,'Les réglages','Six interrupteurs, propres à ce téléphone. Les conversations en sourdine le restent.']].map(([h,t,d])=>`<figure>${h}<figcaption><b>${t}</b>${d}</figcaption></figure>`).join('');
+
+// QR code dessiné pour la maquette : il ne mène nulle part.
+const N=25,F=[[0,0],[18,0],[0,18]];let q='',seed=7;
+for(let y=0;y<N;y++)for(let x=0;x<N;x++){seed=(seed*1103515245+12345)%2147483648;const f=F.find(([a,b])=>x>=a-1&&x<a+8&&y>=b-1&&y<b+8);let on=(seed>>16)%2;if(f){const i=x-f[0],j=y-f[1],r=Math.max(Math.abs(i-3),Math.abs(j-3));on=r===3||r<2}if(on)q+=`M${x} ${y}h1v1h-1z`}
+const qr=`<svg viewBox="0 0 25 25" shape-rendering="crispEdges" role="img" aria-label="QR code d’exemple"><path fill="#0b0b0d" d="${q}"/></svg>`;
+$('qr').innerHTML=qr;
+$('scan').innerHTML=`<div class="ph"><div class="isl" aria-hidden="true"></div>${st()}<div class="cam"><div class="qr">${qr}</div></div><div class="sheet"><b style="font-size:20px;letter-spacing:-.01em">Vise le code affiché sur ton ordinateur</b><p class="t2">Réglages › Mon compte › Téléphones</p><button class="btn" type="button">Saisir l’adresse</button></div><span class="home"></span></div>`;
+}
+</script>
+</body>
+</html>

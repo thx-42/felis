@@ -24,8 +24,27 @@
     "notify": "通知",
     "calendar_event": "カレンダーに追加"
   },
+  "say": {
+    "httpGet": "{{site}}を確認",
+    "httpSend": "{{site}}にデータを送信",
+    "bash": "スクリプトを実行",
+    "mcp": "{{server}}を使用",
+    "readFile": "{{file}}を読む",
+    "if": "条件を確認",
+    "waitMinutes": "{{count}}分待つ",
+    "waitUntil": "{{until}}まで待つ",
+    "agent": "結果を分析",
+    "otherAgent": "{{name}}に意見を聞く",
+    "quarantine": "届いた内容を整理",
+    "message": "{{name}}に個別に連絡",
+    "messageMe": "あなたに個別に連絡",
+    "messageRoom": "ルームに投稿",
+    "messageIn": "#{{room}}に投稿",
+    "notify": "{{name}}に通知",
+    "notifyMe": "あなたに通知",
+    "calendarEvent": "予定をカレンダーに追加"
+  },
   "summary": {
-    "schedule": "{{cron}}",
     "sensor": "センサー {{sensor}}",
     "manual": "手動で",
     "bash": "{{computer}} · {{script}}",
@@ -155,13 +174,8 @@
     "tool": "ツール",
     "path": "パス",
     "schedule": {
-      "cron": "Cron 式"
-    },
-    "calendar": {
-      "minutesBefore": "開始前の分数"
-    },
-    "manual": {
-      "note": "このトリガーに設定はありません。"
+      "cron": "Cron 式",
+      "advanced": "詳細設定（cron）"
     },
     "if": {
       "mode": "条件",
@@ -214,33 +228,194 @@
     }
   },
   "page": {
-    "empty": "ワークフローがありません。エージェントに作成を依頼するか、新規に作成してください。"
+    "empty": "まだ何も動いていません。エージェントにやりたいことを伝えるか、自動化を作成しましょう。"
   },
   "bar": {
-    "label": "ワークフロー",
-    "runs": "実行履歴",
-    "launch": "▶ 起動",
-    "launching": "起動中…",
-    "active": "アクティブ"
+    "launch": "実行",
+    "launching": "実行中…",
+    "try": "試す",
+    "trying": "試しています…",
+    "active": "有効",
+    "passages": "実行記録"
   },
   "runStatus": {
     "running": "実行中",
     "waiting": "待機中",
-    "done": "完了",
-    "silent": "サイレント",
+    "done": "成功",
+    "silent": "無音",
     "failed": "失敗",
     "interrupted": "中断"
   },
   "runs": {
-    "title": "最近の実行",
-    "close": "閉じる",
-    "time": "日時",
-    "empty": "実行履歴はまだありません。"
+    "title": "実行記録",
+    "empty": "まだ実行記録はありません。",
+    "noSteps": "実行されたステップはありません。",
+    "today": "今日",
+    "yesterday": "昨日",
+    "steps_one": "{{count}} ステップ",
+    "steps_other": "{{count}} ステップ",
+    "durationSeconds": "{{seconds}} 秒",
+    "details": "{{steps}} · {{duration}}",
+    "at": "{{status}} {{time}}",
+    "since": "{{status}} {{time}} から"
   },
   "create": {
-    "open": "+ 新しいワークフロー",
-    "title": "新しいワークフロー",
-    "name": "ワークフロー名",
+    "open": "新規",
+    "title": "新しい自動化",
+    "name": "自動化の名前",
     "submit": "作成"
+  },
+  "clock": {
+    "whole": "{{hour}}:00",
+    "minutes": "{{hour}}:{{minute}}"
+  },
+  "steps": {
+    "schedule": "きっかけ",
+    "mail": "きっかけ",
+    "webhook": "きっかけ",
+    "calendar": "きっかけ",
+    "manual": "きっかけ",
+    "bash": "スクリプト",
+    "http": "呼び出し",
+    "mcp": "アプリ",
+    "read_file": "読み取り",
+    "if": "判断",
+    "wait": "待機",
+    "agent": "任せる",
+    "quarantine": "読み取り",
+    "message": "知らせる",
+    "notify": "通知",
+    "calendar_event": "予定"
+  },
+  "list": {
+    "edit": "編集",
+    "addStep": "ステップを追加",
+    "addStepHint": "時刻、メッセージ、条件、スクリプト、アプリ…",
+    "passages": "実行記録",
+    "passagesHint": "成功したこと、失敗したことと理由",
+    "never": "未実行"
+  },
+  "rail": {
+    "label": "実行記録のタイムライン",
+    "hint": "ドラッグで時間を戻る",
+    "now": "現在に戻る",
+    "selected": "{{time}} · {{status}}",
+    "empty": "まだ実行記録はありません",
+    "timeLabel": "トリガー時刻",
+    "next": "次回：{{time}}",
+    "timeHint": "マーカーをドラッグして時刻を変更"
+  },
+  "trial": {
+    "running": "試しています…",
+    "nothingSent": "テスト実行：何も送信されません。",
+    "would": "実行される予定",
+    "wouldWith": "実行される予定：{{value}}",
+    "done": "見つかりました",
+    "failed": "失敗しました",
+    "skipped": "スキップ",
+    "http": "{{status}} · {{body}}"
+  },
+  "ask": {
+    "label": "変えたいことを教えて…",
+    "send": "送信",
+    "open": "会話をもう一度開く",
+    "close": "会話を閉じる",
+    "conversation": "この自動化についての会話",
+    "proposal": "変更後はこうなります。まだ何も変わっていません。",
+    "decline": "断る",
+    "accept": "採用する"
+  },
+  "phrase": {
+    "or": "または",
+    "noTrigger": "トリガーなし",
+    "run": {
+      "running": "向かっています",
+      "waiting": "待っています",
+      "done": "完了",
+      "silent": "特にない",
+      "failed": "失敗しました",
+      "interrupted": "停止"
+    },
+    "then": "、次に"
+  },
+  "trigger": {
+    "phrase": {
+      "mail": "<sensor>{{sensor}}</sensor> にメールが届く",
+      "webhook": "<sensor>{{sensor}}</sensor> から呼ばれたら",
+      "calendar": "<sensor>{{sensor}}</sensor> の予定が近づく: <lead>{{lead}}</lead>",
+      "manual": "手動で実行したとき"
+    },
+    "headline": {
+      "mail": "{{sensor}} にメールが届く",
+      "webhook": "{{sensor}} から呼び出し",
+      "calendar": "{{sensor}} の予定が近づく",
+      "manual": "手動",
+      "none": "トリガーなし"
+    },
+    "question": {
+      "sensor": "どのセンサー？",
+      "lead": "どれだけ前？"
+    },
+    "lead": {
+      "atStart": "開始時",
+      "minutes": "{{count}}分前"
+    }
+  },
+  "schedule": {
+    "phrase": {
+      "daily": "<when>毎日</when> <time>{{time}}</time>",
+      "weekdays": "<when>平日</when> <time>{{time}}</time>",
+      "weekly": "<when>毎週{{day}}</when> <time>{{time}}</time>",
+      "monthly": "<when>毎月</when> <day>{{day}}日</day> <time>{{time}}</time>",
+      "hourlySharp": "<when>毎時</when><minute>ちょうど</minute>",
+      "hourly": "<when>毎時</when> <minute>{{minute}}分</minute>",
+      "minutely": "<when>毎分</when>",
+      "everyMinutes": "<when>{{count}}分ごと</when>",
+      "custom": "cron 式 <cron>{{cron}}</cron>"
+    },
+    "headline": {
+      "daily": "毎日 {{time}}",
+      "weekdays": "平日 {{time}}",
+      "weekly": "毎週{{day}} {{time}}",
+      "monthly": "毎月{{day}}日 {{time}}",
+      "hourlySharp": "毎時ちょうど",
+      "hourly": "毎時{{minute}}分",
+      "minutely": "毎分",
+      "everyMinutes": "{{count}}分ごと",
+      "custom": "{{cron}}"
+    },
+    "question": {
+      "when": "いつ？",
+      "time": "何時？",
+      "dayOfMonth": "何日？",
+      "minute": "何分？",
+      "cron": "cron 式"
+    },
+    "choice": {
+      "daily": "毎日",
+      "weekdays": "平日",
+      "weekly": "毎週{{day}}",
+      "monthly": "毎月",
+      "hourly": "毎時",
+      "everyMinutes": "{{count}}分ごと",
+      "minutely": "毎分",
+      "dayOfMonth": "{{day}}日"
+    },
+    "minuteOption": "{{minute}}分",
+    "applyCron": "使う"
+  },
+  "editor": {
+    "back": "自動化一覧に戻る"
+  },
+  "views": {
+    "label": "表示",
+    "phrase": "文章",
+    "canvas": "キャンバス"
+  },
+  "delete": {
+    "open": "「{{name}}」を削除",
+    "title": "「{{name}}」を削除しますか？",
+    "confirm": "削除",
+    "text": "今後は実行されません。実行履歴と、これについての会話も消えます。元には戻せません。"
   }
 }

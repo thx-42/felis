@@ -32,7 +32,7 @@ export function WorkflowPreview({
       aria-labelledby={titleId}
       className="m-0 flex h-dvh max-h-none w-dvw max-w-none flex-col bg-bg text-ink backdrop:bg-ink/30"
     >
-      <header className="flex flex-none items-center gap-3 border-b border-line bg-surface px-4 py-2">
+      <header className="flex flex-none items-center gap-[13px] border-b border-line px-[13px] py-2">
         <div className="min-w-0 flex-1">
           <h2 id={titleId} className="truncate text-md font-semibold">
             {t("workflowCard.previewTitle", { name: proposal.name })}

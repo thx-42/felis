@@ -16,11 +16,7 @@
     "share": "共有",
     "fullscreen": "タブで単独表示",
     "more": "その他",
-    "close": "閉じる",
-    "version": "v{{version}}",
     "versionOf": "バージョン {{version}}",
-    "versions": "表示中のバージョン",
-    "latest": "最新",
     "olderNote": "バージョン {{version}}（読み取り専用）",
     "restore": "このバージョンに戻す",
     "rename": "名前を変更",
@@ -28,10 +24,11 @@
     "download": "ファイルをダウンロード",
     "delete": "削除",
     "deleteConfirm": "「{{title}}」とすべてのバージョンを削除しますか？公開リンクは使えなくなります。",
-    "conversation": "会話",
     "loading": "成果物を読み込み中…",
     "notFound": "この成果物は見つかりません。",
-    "back": "戻る"
+    "tabs": "作品のタブ",
+    "access": "アクセス",
+    "data": "データ"
   },
   "share": {
     "title": "閲覧できるユーザー",
@@ -39,8 +36,8 @@
     "room": "ルームを見られるユーザー",
     "workspace": "ワークスペースのメンバー",
     "public": "リンクを知っている全員",
-    "copy": "コピー",
-    "copied": "コピーしました"
+    "copied": "コピーしました",
+    "copyLink": "リンクをコピー"
   },
   "visibility": {
     "private": "自分のみ",
@@ -105,16 +102,46 @@
     }
   },
   "list": {
-    "title": "成果物",
+    "title": "作品",
     "all": "すべて",
     "apps": "アプリ",
     "designs": "デザイン",
     "private": "非公開メッセージ",
-    "search": "成果物を検索",
+    "search": "作品を検索",
     "noMatch": "一致する成果物はありません。",
-    "seeAll": "すべて表示",
-    "collapse": "折りたたむ",
-    "recent": "最近"
+    "templatesTitle": "テンプレートから始める",
+    "documents": "ドキュメント",
+    "noDocuments": "まだドキュメントはありません。上のフォームから頼んでください。",
+    "versions": "以前のバージョン",
+    "models": {
+      "poster": {
+        "title": "ポスター",
+        "hint": "A3、印刷用"
+      },
+      "slides": {
+        "title": "プレゼン",
+        "hint": "16:9、10枚"
+      },
+      "web": {
+        "title": "Web ページ",
+        "hint": "スマホに合わせる"
+      },
+      "card": {
+        "title": "カード",
+        "hint": "誕生日、季節の挨拶"
+      },
+      "dashboard": {
+        "title": "ダッシュボード",
+        "hint": "リアルタイムの数字"
+      },
+      "document": {
+        "title": "ドキュメント",
+        "hint": "A4、送付用"
+      }
+    },
+    "recent": "最近",
+    "seeAll": "すべて見る",
+    "collapse": "閉じる"
   },
   "public": {
     "signIn": "この成果物はワークスペースのメンバー向けです。",
@@ -122,7 +149,6 @@
     "notFound": "この成果物は見つからないか、あなたとは共有されていません。"
   },
   "bridge": {
-    "signIn": "このデータを保存するには Felis にサインインしてください。",
     "failed": "保存に失敗しました。"
   },
   "design": {
@@ -141,7 +167,6 @@
     "noComments": "コメントはまだありません。要素をクリックするか、「ボードにコメント」、または「コメント」を選んで位置を指定してください。",
     "settled": "後のバージョンで解決済み",
     "open": "未解決 · v{{version}} で作成",
-    "note": "ノート",
     "hand": "ハンド",
     "text": "テキスト",
     "rectangle": "長方形",
@@ -160,12 +185,10 @@
     "pageMove": "移動先…",
     "pageEmpty": "このページは空です。",
     "pageAsk": "{{agent}} にこのページを描いてもらう",
-    "nothingSelected": "何も選択されていません。",
-    "empty": "まだ何もありません。",
     "tab": {
-      "properties": "プロパティ",
-      "settings": "設定",
-      "code": "コード"
+      "code": "コード",
+      "style": "スタイル",
+      "layers": "レイヤー"
     },
     "section": {
       "text": "テキスト",
@@ -198,11 +221,7 @@
       "copy": "コピー",
       "copied": "コピーしました",
       "none": "表示するコードはありません。",
-      "export": "エクスポート",
-      "exportBoard": "このボードを HTML で",
-      "exportAll": "デザイン全体を HTML で（.zip）",
-      "exportPng": "このボードを PNG で（{{scale}}×）",
-      "exportAllPng": "デザイン全体を HTML と PNG で（.zip）"
+      "export": "エクスポート"
     },
     "failed": "変更に失敗しました: {{detail}}",
     "agent": "エージェント",
@@ -231,7 +250,36 @@
     "position": "アニメーション内の位置",
     "fullscreenHint": "ボード名をダブルクリックすると全画面で開きます",
     "showPanel": "パネルを表示",
-    "hidePanel": "パネルを隠す"
+    "hidePanel": "パネルを隠す",
+    "toolbar": "ツール",
+    "panel": "デザインパネル",
+    "export": {
+      "png": "このボードを画像として書き出す（{{scale}}×）",
+      "png1": "ボードのサイズの PNG",
+      "png2": "2 倍サイズの PNG",
+      "web": "このボードをウェブページとして書き出す",
+      "webHint": "単体 HTML",
+      "all": "デザイン全体",
+      "allHint": "HTML と画像を zip で",
+      "allPng": "デザイン全体を画像つきで",
+      "allPngHint": "HTML と PNG を zip で"
+    },
+    "zoom": "ズーム",
+    "note": "メモ",
+    "mood": {
+      "title": "雰囲気",
+      "pad": "雰囲気",
+      "calm": "落ち着き",
+      "joyful": "楽しい",
+      "wild": "大胆",
+      "day": "昼",
+      "night": "夜",
+      "space": "余白",
+      "lessSpace": "余白を減らす",
+      "moreSpace": "余白を増やす",
+      "animated": "動き",
+      "hint": "要素をタッチすると、そちらを調整できます。"
+    }
   },
   "problems": {
     "title_one": "ページで{{count}}件のエラーが発生しました。",
@@ -241,7 +289,8 @@
     "sent": "会話でエージェントに送信しました。",
     "error": "エラー: {{detail}}",
     "load": "未読み込み: {{detail}}",
-    "policy": "ページのセキュリティ設定によりブロックされました: {{detail}}"
+    "policy": "ページのセキュリティ設定によりブロックされました: {{detail}}",
+    "correct": "修正する"
   },
   "window": {
     "noConversation": "このアーティファクトの会話は、あなたには公開されていません。",
@@ -311,6 +360,58 @@
     "giveUp": "中止する",
     "giveUpConfirm": "依頼とその会話は削除されます。",
     "deleteToo": "その会話も削除されます。",
-    "resize": "ドラッグして会話の幅を変更"
+    "resize": "ドラッグして会話の幅を変更",
+    "say": "{{name}} にイメージを伝える…"
+  },
+  "versions": {
+    "latest": "現在に戻る",
+    "label": "バージョン",
+    "title": "バージョン",
+    "item": "バージョン {{version}}",
+    "current": "現在",
+    "loading": "バージョンを読み込み中…",
+    "unavailable": "バージョンを表示できません。",
+    "empty": "まだ作品はありません。",
+    "show": "バージョンを表示",
+    "hide": "バージョンを隠す"
+  },
+  "app": {
+    "width": "アプリの幅",
+    "size": "アプリのサイズ",
+    "phone": "電話",
+    "desktop": "コンピューター",
+    "fit": "スペースに合わせる",
+    "tablet": "タブレット",
+    "full": "全画面",
+    "leaveFull": "全画面を終了"
+  },
+  "data": {
+    "title": "作品が保存しているデータ",
+    "rows": "{{total}} 行",
+    "scope": "範囲",
+    "key": "キー",
+    "value": "値",
+    "loading": "データを読み込み中…",
+    "empty": "この作品はまだデータを保存していません。",
+    "scopes": {
+      "shared": "共有",
+      "me": "自分"
+    }
+  },
+  "code": {
+    "files": "ファイル",
+    "new": "新規",
+    "gone": "削除済み",
+    "since": "バージョン {{version}} から",
+    "first": "最初のバージョン",
+    "added": "{{count}} 行追加",
+    "removed": "{{count}} 行削除",
+    "changes": "変更を表示",
+    "save": "保存",
+    "saving": "保存中…",
+    "cancel": "キャンセル",
+    "unsaved": "変更あり、未保存",
+    "readOnly": "読み取り専用",
+    "editor": "{{path}} のコード"
   }
 }

@@ -59,22 +59,6 @@ export function memberSections(
   ];
 }
 
-function SectionTitle({ section }: { section: Section }) {
-  return (
-    <li className="mt-3 mb-1 first:mt-0">
-      <h3 className="eyebrow flex items-center gap-1.5 px-2.5">
-        {section.color ? (
-          <span
-            aria-hidden
-            className={`org-${section.color} org-dot h-2.5 w-2.5 rounded-full`}
-          />
-        ) : null}
-        {section.title} — {section.members.length}
-      </h3>
-    </li>
-  );
-}
-
 export function MembersList({
   members,
   workspaceId,
@@ -96,31 +80,38 @@ export function MembersList({
     none: t("manage:roles.none"),
   });
   return (
-    <div className="p-2">
+    <div>
       <h2 className="sr-only">{t("rooms:membersList.title")}</h2>
       {members.length === 0 ? (
-        <p className="px-2.5 py-2 text-sm text-ink-3">
-          {t("rooms:membersList.empty")}
-        </p>
+        <p className="m-emp">{t("rooms:membersList.empty")}</p>
       ) : (
-        // One list, so that a row changing section keeps its menu open.
-        <ul>
-          {sections
-            .filter((section) => section.members.length > 0)
-            .flatMap((section) => [
-              <SectionTitle key={`section-${section.key}`} section={section} />,
-              ...section.members.map((member) => (
-                <MemberRow
-                  key={member.id}
-                  member={member}
-                  status={statuses?.[member.id]}
-                  workspaceId={workspaceId}
-                  onSelect={setSelected}
-                  chief={chiefs.has(member.id)}
-                />
-              )),
-            ])}
-        </ul>
+        sections
+          .filter((section) => section.members.length > 0)
+          .map((section) => (
+            <section key={section.key}>
+              <h3 className="m-sub m-flx">
+                {section.color ? (
+                  <span
+                    aria-hidden
+                    className={`org-${section.color} org-dot h-2.5 w-2.5 rounded-full`}
+                  />
+                ) : null}
+                {section.title}
+              </h3>
+              <ul className="m-box m-mbrs">
+                {section.members.map((member) => (
+                  <MemberRow
+                    key={member.id}
+                    member={member}
+                    status={statuses?.[member.id]}
+                    workspaceId={workspaceId}
+                    onSelect={setSelected}
+                    chief={chiefs.has(member.id)}
+                  />
+                ))}
+              </ul>
+            </section>
+          ))
       )}
       {selected === undefined ? null : (
         <ProfileCard

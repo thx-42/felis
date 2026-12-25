@@ -9,11 +9,10 @@ import {
 import { useQuery } from "@tanstack/react-query";
 import { useTranslation } from "react-i18next";
 import { currentLocale, i18n } from "../i18n/i18n.ts";
+import { Dither, IconButton, IconTile } from "../kit/bits.tsx";
 import { api } from "../lib/api.ts";
 import { QuotaBar } from "../settings/quota-bar.tsx";
 import { useSubscriptionStatus } from "../settings/subscription-queries.ts";
-import { CloseIcon } from "../ui/close-icon.tsx";
-import { CardHeader } from "./card-header.tsx";
 
 export type Insight = "usage" | "stats";
 
@@ -75,7 +74,7 @@ function Stats({ threadId }: { threadId: string }) {
   if (!stats.data) return <p className="t3">{t("insights.calculating")}</p>;
   const data = stats.data;
   return (
-    <dl className="grid grid-cols-[auto_1fr] gap-x-4 gap-y-1.5">
+    <dl className="grid grid-cols-[auto_1fr] gap-x-[13px] gap-y-[5px]">
       <dt className="t3">{t("insights.stats.messages")}</dt>
       <dd>
         {t("insights.stats.messageCount", {
@@ -167,28 +166,25 @@ export function InsightsPanel({
   return (
     <section
       aria-label={title}
-      className="card mx-4 mb-2 flex flex-col gap-3 p-4 text-sm"
+      className="m-pan mx-[13px] mb-2 grid max-h-[60dvh] gap-[13px] overflow-y-auto text-[15px]"
     >
-      <header className="flex items-center gap-2">
-        <CardHeader icon="stats">
-          <h2 className="font-semibold">{title}</h2>
-        </CardHeader>
-        <span className="t3 mr-auto text-xs">{t("insights.seenByYou")}</span>
-        <button
-          type="button"
-          aria-label={t("insights.close")}
-          className="icon-btn"
-          onClick={onClose}
-        >
-          <CloseIcon />
-        </button>
-      </header>
+      <Dither />
+      <div className="m-flx">
+        <IconTile name="data" />
+        <h2 className="m-gr text-[17px]">
+          {title}
+          <small className="block text-[13px] font-normal text-ink-3">
+            {t("insights.seenByYou")}
+          </small>
+        </h2>
+        <IconButton name="x" label={t("insights.close")} onClick={onClose} />
+      </div>
       {insight === "stats" ? (
         <Stats threadId={threadId} />
       ) : agents.length === 0 ? (
         <p className="t3">{t("insights.noAgent")}</p>
       ) : (
-        <div className="grid gap-4 md:grid-cols-2">
+        <div className="grid gap-[13px] md:grid-cols-2">
           {agents.map((agent) => (
             <Usage key={agent.id} agent={agent} />
           ))}

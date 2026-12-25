@@ -33,11 +33,11 @@ function Frame({
   return (
     <Dialog.Root open onOpenChange={(open) => !open && onClose()}>
       <Dialog.Portal>
-        <Dialog.Overlay className="fixed inset-0 z-40 bg-black/60" />
+        <Dialog.Overlay className="fixed inset-0 z-40 bg-black/40" />
         <Dialog.Content
           aria-describedby={undefined}
           className={cn(
-            "fixed top-1/2 left-1/2 z-40 flex max-h-[92dvh] -translate-x-1/2 -translate-y-1/2 flex-col overflow-hidden rounded-xl border border-line-2 bg-surface text-ink shadow-[var(--shadow-pop)]",
+            "m-dbox fixed top-1/2 left-1/2 z-40 flex max-h-[92dvh] -translate-x-1/2 -translate-y-1/2 flex-col overflow-hidden",
             narrow ? "w-[min(27.5rem,95vw)]" : "w-[min(53.75rem,95vw)]",
           )}
         >
@@ -64,7 +64,7 @@ function Choice<T extends number | null>({
 }) {
   return (
     <fieldset className="min-w-0">
-      <legend className="label mb-1.5">{legend}</legend>
+      <legend className="label mb-[5px]">{legend}</legend>
       <div className="seg flex">
         {values.map((one) => (
           <button
@@ -94,8 +94,8 @@ function AgentSwitches({
   const { t } = useTranslation("computer");
   return (
     <fieldset className="min-w-0">
-      <legend className="label mb-1.5">{t("dialog.agents")}</legend>
-      <div className="-mx-2.5 flex flex-col gap-0.5">
+      <legend className="label mb-[5px]">{t("dialog.agents")}</legend>
+      <div className="-mx-[8px] flex flex-col gap-0.5">
         {agents.map((agent) => {
           const on = picked.includes(agent.id);
           return (
@@ -122,7 +122,7 @@ function AgentSwitches({
           );
         })}
         {agents.length === 0 ? (
-          <p className="t3 px-2.5 text-sm">{t("dialog.noAgents")}</p>
+          <p className="t3 px-[8px] text-sm">{t("dialog.noAgents")}</p>
         ) : null}
       </div>
     </fieldset>
@@ -142,8 +142,8 @@ function Fields({
 }) {
   const { t } = useTranslation("computer");
   return (
-    <div className="grid gap-6 overflow-y-auto px-5 pt-1.5 pb-5 md:grid-cols-2">
-      <div className="flex min-w-0 flex-col gap-5">
+    <div className="grid gap-[21px] overflow-y-auto px-[21px] pt-[5px] pb-[21px] md:grid-cols-2">
+      <div className="flex min-w-0 flex-col gap-[21px]">
         <label className="field">
           <span className="label">{t("dialog.name")}</span>
           <input
@@ -154,7 +154,7 @@ function Fields({
             onChange={(event) => onChange({ name: event.target.value })}
           />
         </label>
-        <div className="grid gap-1.5">
+        <div className="grid gap-[5px]">
           <Choice
             legend={t("dialog.memory")}
             values={computerMemories}
@@ -162,7 +162,7 @@ function Fields({
             text={memoryText}
             onChange={(memoryMb) => onChange({ memoryMb })}
           />
-          <p className="t3 text-sm">
+          <p className="m-none">
             {t("dialog.places", { count: computerPlaces(draft.memoryMb) })}
           </p>
         </div>
@@ -198,18 +198,18 @@ function RemoveDialog({
   const remove = useRemoveComputer();
   return (
     <Frame narrow onClose={onKeep}>
-      <div className="flex flex-col gap-2 px-6 pt-6 pb-5">
+      <div className="flex flex-col gap-2 px-[21px] pt-[21px] pb-[21px]">
         <Dialog.Title className="h1">
           {t("dialog.removeTitle", { name: computerName(computer) })}
         </Dialog.Title>
         <p className="t2">{t("dialog.removeHint")}</p>
         {remove.error ? (
-          <p role="alert" className="text-danger text-sm">
+          <p role="alert" className="m-err">
             {errorText(remove.error)}
           </p>
         ) : null}
       </div>
-      <footer className="flex justify-end gap-2.5 border-line border-t px-5 py-4">
+      <footer className="flex justify-end gap-[8px] border-line border-t px-[21px] py-[13px]">
         <Button variant="secondary" onClick={onKeep}>
           {t("dialog.keep")}
         </Button>
@@ -233,10 +233,8 @@ function known<T extends number | null>(
   return values.find((one) => one === value) ?? otherwise;
 }
 
-function draftOf(computer: WorkspaceComputer | undefined): ComputerConfig {
-  if (!computer) {
-    return { name: "", memoryMb: 2048, sleepAfterMinutes: 15, agentIds: [] };
-  }
+/** The choices already made for a computer. */
+export function draftOf(computer: WorkspaceComputer): ComputerConfig {
   return {
     name: computer.name ?? "",
     memoryMb: known(computerMemories, computer.memoryMb, 2048),
@@ -245,6 +243,17 @@ function draftOf(computer: WorkspaceComputer | undefined): ComputerConfig {
         ? null
         : known(computerNaps, computer.sleepAfterMinutes, 15),
     agentIds: computer.agents.map((agent) => agent.agentId),
+  };
+}
+
+/** A new computer; the only agent of a space gets it, there is no one else. */
+function newDraft(agents: readonly AgentSummary[]): ComputerConfig {
+  const [only, ...others] = agents;
+  return {
+    name: "",
+    memoryMb: 2048,
+    sleepAfterMinutes: 15,
+    agentIds: only && others.length === 0 ? [only.id] : [],
   };
 }
 
@@ -265,7 +274,9 @@ export function ComputerDialog({
   onClose: () => void;
 }) {
   const { t } = useTranslation(["computer", "common"]);
-  const [draft, setDraft] = useState(() => draftOf(computer));
+  const [draft, setDraft] = useState(() =>
+    computer ? draftOf(computer) : newDraft(agents),
+  );
   const [removing, setRemoving] = useState(false);
   const add = useAddComputer(workspaceId);
   const configure = useConfigureComputer(computer?.id ?? "");
@@ -289,7 +300,7 @@ export function ComputerDialog({
           save.mutate({ ...draft, name }, { onSuccess: onClose });
         }}
       >
-        <header className="flex items-center justify-between gap-3 px-5 py-4">
+        <header className="flex items-center justify-between gap-[13px] px-[21px] py-[13px]">
           <Dialog.Title className="h2 min-w-0 truncate">
             {computer ? computerName(computer) : t("dialog.new")}
           </Dialog.Title>
@@ -304,15 +315,15 @@ export function ComputerDialog({
           onChange={(patch) => setDraft({ ...draft, ...patch })}
         />
         {save.error ? (
-          <p role="alert" className="px-5 pb-4 text-danger text-sm">
+          <p role="alert" className="m-err">
             {errorText(save.error)}
           </p>
         ) : null}
-        <footer className="flex flex-wrap items-center gap-2.5 border-line border-t px-5 py-4">
+        <footer className="flex flex-wrap items-center gap-[8px] border-line border-t px-[21px] py-[13px]">
           {computer ? (
             <Button
               variant="ghost"
-              className="btn-danger"
+              className="text-danger"
               onClick={() => setRemoving(true)}
             >
               {t("dialog.remove")}

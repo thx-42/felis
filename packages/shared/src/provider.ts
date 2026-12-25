@@ -13,8 +13,15 @@ export const apiKeyPresetSchema = z.enum([
   "elevenlabs",
 ]);
 
-/** Providers reached through a subscription and its own CLI (D-040, D-041). */
-export const subscriptionPresetSchema = z.enum(["chatgpt", "claude"]);
+/**
+ * Providers reached through their own CLI: a subscription (D-040, D-041), or
+ * the free models OpenCode keeps for its own program (D-410).
+ */
+export const subscriptionPresetSchema = z.enum([
+  "chatgpt",
+  "claude",
+  "opencode-free",
+]);
 
 export const providerPresetSchema = z.enum([
   ...apiKeyPresetSchema.options,

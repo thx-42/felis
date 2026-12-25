@@ -4,6 +4,7 @@ import { createContext, type ReactNode, useContext, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { cn } from "../lib/cn.ts";
 import { AgentSetup } from "../onboarding/agent-setup.tsx";
+import { useSpace } from "../space/queries.ts";
 import { DitherCorner } from "../ui/dither-corner.tsx";
 import { BirthRoom } from "./birth-room.tsx";
 
@@ -30,6 +31,7 @@ function NewAgentDialog({
 }) {
   const { t } = useTranslation("onboarding");
   const navigate = useNavigate();
+  const own = useSpace();
   const { workspaceId, threadId } = making;
   const close = () => onChange(undefined);
   function born(id: string) {
@@ -42,24 +44,29 @@ function NewAgentDialog({
   return (
     <Dialog.Root open onOpenChange={(open) => !open && close()}>
       <Dialog.Portal>
-        <Dialog.Overlay className="fixed inset-0 z-40 bg-black/60" />
+        <Dialog.Overlay className="fixed inset-0 z-40 bg-black/40" />
         <Dialog.Content
           aria-describedby={undefined}
           // A birth under way is only given up by its own button.
           onEscapeKeyDown={(event) => threadId && event.preventDefault()}
           onInteractOutside={(event) => event.preventDefault()}
           className={cn(
-            "fixed left-1/2 top-1/2 z-40 flex max-h-[92dvh] -translate-x-1/2 -translate-y-1/2 flex-col overflow-hidden rounded-lg border border-line bg-surface text-ink shadow-[var(--shadow-pop)]",
-            threadId ? "h-[92dvh] w-[min(72rem,95vw)]" : "w-[min(46rem,95vw)]",
+            "m-newdialog fixed left-1/2 top-1/2 z-40 flex max-h-[92dvh] -translate-x-1/2 -translate-y-1/2 flex-col overflow-hidden text-ink",
+            threadId
+              ? "m-birth h-[92dvh] w-[min(72rem,95vw)]"
+              : "w-[min(32rem,95vw)]",
           )}
         >
           {threadId === undefined ? (
             <div className="relative overflow-y-auto">
               <DitherCorner />
-              <div className="relative flex flex-col gap-4 px-7 py-6 max-sm:px-5">
-                <Dialog.Title className="h1">{t("agent.title")}</Dialog.Title>
+              <div className="relative flex flex-col gap-[13px] px-[21px] py-[21px] max-sm:px-[21px]">
+                <Dialog.Title className="m-newtitle">
+                  {t("agent.title")}
+                </Dialog.Title>
                 <AgentSetup
                   workspaceId={workspaceId}
+                  personalOnly={own?.id === workspaceId}
                   onBorn={(id) => onChange({ workspaceId, threadId: id })}
                   onCancel={close}
                 />

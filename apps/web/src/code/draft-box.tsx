@@ -1,10 +1,14 @@
 import type { Project } from "@felis/shared";
 import { useEffect, useState } from "react";
 import { useTranslation } from "react-i18next";
+import { Icon } from "../kit/icon.tsx";
+import { cn } from "../lib/cn.ts";
 import { CloseIcon } from "../ui/close-icon.tsx";
 import { MenuSelect } from "../ui/menu-select.tsx";
 import { useBranches } from "./draft-queries.ts";
 import { PlusMenu } from "./plus-menu.tsx";
+import { RaceDialog } from "./race-dialog.tsx";
+import type { RaceChoice } from "./race-run.ts";
 import { type ResponderDraft, ResponderPicker } from "./responder-picker.tsx";
 
 /** Where a conversation works: a new branch, the current one, or one that exists. */
@@ -60,6 +64,7 @@ function BranchSelect({
     <MenuSelect
       label={t("code.branch.label")}
       heading={t("code.branch.label")}
+      className="m-code-pick"
       value={id}
       onChange={(next) =>
         onChange(
@@ -118,13 +123,13 @@ function FilePills({
   const { t } = useTranslation("projects");
   if (files.length === 0) return null;
   return (
-    <ul className="flex flex-wrap gap-1.5">
+    <div className="m-flx m-chw">
       {files.map((file) => (
-        <li
+        <span
           key={`${file.name}:${file.size}:${file.lastModified}`}
-          className="chip h-6 gap-1 text-[12px]"
+          className="m-pc2 m-a"
         >
-          <span className="max-w-48 truncate">{file.name}</span>
+          <span className="truncate">{file.name}</span>
           <button
             type="button"
             aria-label={t("code.plus.remove", { name: file.name })}
@@ -132,9 +137,9 @@ function FilePills({
           >
             <CloseIcon size={12} />
           </button>
-        </li>
+        </span>
       ))}
-    </ul>
+    </div>
   );
 }
 
@@ -156,14 +161,22 @@ export type DraftBoxProps = {
   files: readonly File[];
   onFiles: (files: File[]) => void;
   onRemoveFile: (file: File) => void;
+  /** The <form> is outside, on the page or in the panel. */
+  className?: string;
+  /** Runs the same request on several responders at once, when offered. */
+  onRace?: ((choices: readonly RaceChoice[]) => Promise<void>) | undefined;
 };
 
 /** Under the field: attach, who works and answers, where, send. */
-function DraftBar(props: DraftBoxProps) {
+function DraftBar(props: DraftBoxProps & { onOpenRace: () => void }) {
   const { t } = useTranslation("projects");
   const { text, onText, editors, agentMemberId } = props;
+  const raceReady =
+    props.onRace !== undefined &&
+    text.trim() !== "" &&
+    agentMemberId !== undefined;
   return (
-    <div className="flex flex-wrap items-center gap-1">
+    <div className="m-flx m-cbr2">
       <PlusMenu
         workspaceId={props.workspaceId}
         project={props.project}
@@ -175,15 +188,19 @@ function DraftBar(props: DraftBoxProps) {
         }
       />
       {editors.length > 1 ? (
-        <MenuSelect
-          label={t("code.agentLabel")}
-          value={agentMemberId ?? ""}
-          onChange={props.onAgent}
-          options={editors.map((member) => ({
-            id: member.id,
-            label: member.displayName,
-          }))}
-        />
+        <span className="m-pkr">
+          <MenuSelect
+            label={t("code.agentLabel")}
+            className="m-code-pick"
+            side="bottom"
+            value={agentMemberId ?? ""}
+            onChange={props.onAgent}
+            options={editors.map((member) => ({
+              id: member.id,
+              label: member.displayName,
+            }))}
+          />
+        </span>
       ) : null}
       <ResponderPicker
         workspaceId={props.workspaceId}
@@ -194,19 +211,33 @@ function DraftBar(props: DraftBoxProps) {
         value={props.who}
         onChange={props.onWho}
       />
-      <span className="flex-1" />
+      <span className="m-gr" />
       <BranchSelect
         workspaceId={props.workspaceId}
         project={props.project}
         value={props.branch}
         onChange={props.onBranch}
       />
+      {props.onRace === undefined ? null : (
+        <button
+          type="button"
+          className="m-ig"
+          aria-label={t("code.race.start")}
+          title={t("code.race.start")}
+          disabled={!raceReady}
+          onClick={props.onOpenRace}
+        >
+          <Icon name="race" />
+        </button>
+      )}
       <button
         type="submit"
-        className="btn btn-accent"
+        className="m-send2 m-on2"
+        aria-label={t("code.draft.send")}
+        title={t("code.draft.send")}
         disabled={!props.canSend}
       >
-        {t("code.draft.send")}
+        <Icon name="up" />
       </button>
     </div>
   );
@@ -217,16 +248,22 @@ export function DraftBox(props: DraftBoxProps) {
   const { t } = useTranslation("projects");
   const example = useExample();
   const { text, onText, onSend } = props;
+  const [raceOpen, setRaceOpen] = useState(false);
+  const onRace = props.onRace;
+  const agentName =
+    props.editors.find((member) => member.id === props.agentMemberId)
+      ?.displayName ?? "";
   return (
-    <div className="flex flex-col gap-2 rounded-xl border border-line-2 bg-surface p-3 focus-within:shadow-[0_0_0_3px_var(--accent-soft)]">
+    <div className={cn("m-ccp m-code-ccp", props.className)}>
       <FilePills files={props.files} onRemove={props.onRemoveFile} />
       <textarea
+        id="cin"
         aria-label={t("code.draft.label")}
         placeholder={example}
         // The page exists to be typed in.
         // biome-ignore lint/a11y/noAutofocus: asked for by opening a new session
         autoFocus
-        rows={3}
+        rows={2}
         maxLength={10_000}
         value={text}
         onChange={(event) => onText(event.target.value)}
@@ -236,9 +273,17 @@ export function DraftBox(props: DraftBoxProps) {
           event.preventDefault();
           onSend();
         }}
-        className="min-w-0 resize-none bg-transparent outline-none"
       />
-      <DraftBar {...props} />
+      <DraftBar {...props} onOpenRace={() => setRaceOpen(true)} />
+      {raceOpen && onRace !== undefined ? (
+        <RaceDialog
+          workspaceId={props.workspaceId}
+          agentMemberId={props.agentMemberId}
+          agentName={agentName}
+          onSubmit={onRace}
+          onClose={() => setRaceOpen(false)}
+        />
+      ) : null}
     </div>
   );
 }

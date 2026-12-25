@@ -61,7 +61,7 @@ function EntryGraphic({
     return <AgentCat agent={agent} size={24} />;
   }
   const glyph = entry.icon === "agent" ? "agents" : entry.icon;
-  return <Glyph name={glyph} className="size-5 text-ink-2" />;
+  return <Glyph name={glyph} />;
 }
 
 /** A result: its icon and its breadcrumb, "Maison › # voyages › Archiviste". */
@@ -84,16 +84,16 @@ export function PaletteItem({
       value={entry.id}
       aria-label={entry.crumbs.join(" › ")}
       onSelect={() => onChoose(entry)}
-      className="row cursor-pointer data-[selected=true]:bg-hover"
+      className="m-row"
     >
-      <span className="grid w-6 flex-none place-items-center">
+      <span className="m-pal-ic">
         <EntryGraphic entry={entry} agent={agent} />
       </span>
-      <span className="flex min-w-0 flex-wrap items-center gap-1 text-sm text-ink-2">
+      <span className="m-tx flex flex-wrap items-center gap-[5px] text-ink-2">
         {entry.crumbs.map((crumb, index) => (
           <span
             key={entry.crumbs.slice(0, index + 1).join(" › ")}
-            className="flex items-center gap-1 whitespace-nowrap"
+            className="flex items-center gap-[5px] whitespace-nowrap"
           >
             {index === 0 ? null : <span aria-hidden="true">›</span>}
             <Crumb
@@ -105,7 +105,7 @@ export function PaletteItem({
         ))}
       </span>
       {isOpen && query !== "" ? (
-        <span className="chip ml-auto">{t("search.opened")}</span>
+        <span className="m-pc2">{t("search.opened")}</span>
       ) : null}
     </Command.Item>
   );

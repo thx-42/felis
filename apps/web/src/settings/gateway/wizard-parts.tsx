@@ -73,7 +73,7 @@ export function CopyButton({
 
 export function CodeBlock({ code }: { code: string }) {
   return (
-    <div className="flex items-center gap-3 rounded-sm border border-line-2 bg-raised px-4 py-3.5">
+    <div className="flex items-center gap-[13px] rounded-sm border border-line-2 bg-raised px-[13px] py-[13px]">
       <span className="mono flex-1 text-[22px] tracking-[0.08em]">{code}</span>
       <CopyButton value={code} iconOnly />
     </div>
@@ -88,7 +88,7 @@ export function Waiting({
   hint?: string | undefined;
 }) {
   return (
-    <div className="flex flex-wrap items-center gap-2.5 text-[13px]">
+    <div className="flex flex-wrap items-center gap-[8px] text-[13px]">
       <PixLoader />
       <span className="shimmer">{label}</span>
       <span className="flex-1" />
@@ -100,7 +100,7 @@ export function Waiting({
 export function VaultNote({ name }: { name?: string | undefined }) {
   const { t } = useTranslation("gateway");
   return (
-    <span className="t3 inline-flex items-start gap-1.5 text-[13px]">
+    <span className="t3 inline-flex items-start gap-[5px] text-[13px]">
       <LineIcon d={glyphs.lock} className="mt-0.5 size-3.5 flex-none" />
       <span>
         {name ? t("wizard.vaultNote", { name }) : t("wizard.vaultNoteGeneric")}
@@ -195,7 +195,7 @@ export function ExternalLink({
 
 export function WarningBox({ children }: { children: ReactNode }) {
   return (
-    <div className="flex gap-2.5 rounded-sm border border-line-2 px-3 py-2.5 text-[13px] text-ink-2">
+    <div className="flex gap-[8px] rounded-sm border border-line-2 px-[13px] py-[8px] text-[13px] text-ink-2">
       <LineIcon d={glyphs.warn} className="mt-0.5 size-4 flex-none text-warn" />
       <span>{children}</span>
     </div>
@@ -204,7 +204,7 @@ export function WarningBox({ children }: { children: ReactNode }) {
 
 export function SuccessNote({ children }: { children: ReactNode }) {
   return (
-    <div className="flex items-start gap-2.5 text-sm text-ok">
+    <div className="flex items-start gap-[8px] text-sm text-ok">
       <LineIcon d={glyphs.check} className="mt-0.5 size-4 flex-none" />
       <strong className="font-medium text-ink">{children}</strong>
     </div>
@@ -219,14 +219,14 @@ export function StepList({
   index: number;
 }) {
   return (
-    <div className="flex flex-col gap-1">
+    <div className="flex flex-col gap-[5px]">
       {steps.map((step, position) => {
         const done = position < index;
         const now = position === index;
         return (
           <div
             key={step.id}
-            className="grid grid-cols-[28px_minmax(0,1fr)] gap-x-3.5 gap-y-1 py-2.5"
+            className="grid grid-cols-[28px_minmax(0,1fr)] gap-x-[13px] gap-y-[5px] py-[8px]"
           >
             <span
               className={cn(
@@ -256,7 +256,7 @@ export function StepList({
               {step.title}
             </h3>
             {now ? (
-              <div className="col-start-2 flex min-w-0 flex-col gap-3 pt-1 pb-2 text-sm">
+              <div className="col-start-2 flex min-w-0 flex-col gap-[13px] pt-[5px] pb-2 text-sm">
                 {step.content}
               </div>
             ) : null}

@@ -25,7 +25,7 @@ const tools = [
 function Toolbar({ target }: { target: string }) {
   const { t } = useTranslation("rooms");
   return (
-    <markdown-toolbar for={target} className="flex flex-wrap gap-1">
+    <markdown-toolbar for={target} className="m-ntb mb-0!">
       {tools.map(({ Tag, face, key, ...rest }) => (
         <Tag
           key={key}
@@ -35,7 +35,7 @@ function Toolbar({ target }: { target: string }) {
           aria-label={t(`notes.editor.tools.${key}`)}
           title={t(`notes.editor.tools.${key}`)}
           className={cn(
-            "icon-btn h-8 min-w-8 cursor-pointer select-none px-1 text-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent",
+            "m-bt m-sm flex cursor-pointer select-none items-center justify-center",
             "look" in rest && rest.look,
           )}
         >
@@ -109,14 +109,14 @@ export function MarkdownEditor({
           placeholder={placeholder}
           onChange={(event) => onChange(event.target.value)}
           className={cn(
-            "textarea min-h-64 w-full resize-none p-3 font-mono text-sm",
+            "textarea min-h-64 w-full resize-none p-[13px] font-mono text-sm",
             mode === "preview" && "hidden",
           )}
         />
         {mode === "write" ? null : (
           <section
             aria-label={label}
-            className="min-h-64 overflow-auto card card-pad bg-surface"
+            className="min-h-64 overflow-auto m-pan m-md mb-0!"
           >
             {preview(value)}
           </section>

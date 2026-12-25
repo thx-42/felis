@@ -285,7 +285,7 @@ function ChartTip({
   const flip = x > plot.width - 220;
   return (
     <div
-      className="pop pointer-events-none absolute top-0 z-10 flex min-w-[190px] flex-col gap-1.5 px-3 py-2.5 text-[13px]"
+      className="pop pointer-events-none absolute top-0 z-10 flex min-w-[190px] flex-col gap-[5px] px-[13px] py-[8px] text-[13px]"
       style={flip ? { right: plot.width - x + 14 } : { left: x + 14 }}
     >
       <span className="text-xs text-ink-3">{day}</span>
@@ -299,7 +299,7 @@ function ChartTip({
           <span className="num ml-auto">{format(one.values[index] ?? 0)}</span>
         </span>
       ))}
-      <span className="flex items-center gap-2 border-line-2 border-t pt-1.5">
+      <span className="flex items-center gap-2 border-line-2 border-t pt-[5px]">
         {t("usage.total")}
         <span className="num ml-auto">{format(total)}</span>
       </span>

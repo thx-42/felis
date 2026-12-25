@@ -1,15 +1,14 @@
 import type { ProjectSession, SessionDiffScope } from "@felis/shared";
 import { useState } from "react";
 import { useTranslation } from "react-i18next";
-import { FormDialog } from "../app-views/form-dialog.tsx";
 import { useInbox } from "../chat/composer-inbox.ts";
 import { cn } from "../lib/cn.ts";
 import {
   useCheckpoints,
-  useRestoreCheckpoint,
   useSessionDiff,
   useSessionDiffLines,
 } from "./review-queries.ts";
+import { RestoreTurn, TurnTimeline } from "./session-turns.tsx";
 
 const scopes: readonly SessionDiffScope[] = [
   "turn",
@@ -19,13 +18,40 @@ const scopes: readonly SessionDiffScope[] = [
 ];
 
 const lineClass = {
-  add: "bg-ok/10 text-ok",
-  del: "bg-danger/10 text-danger",
-  hunk: "bg-raised text-ink-3",
-  context: "text-ink-2",
+  add: "m-pl",
+  del: "m-mi",
+  hunk: "m-code-hunk",
+  context: "",
 } as const;
 
 const mark = { add: "+", del: "−", hunk: " ", context: " " } as const;
+
+function DiffScopes({
+  scope,
+  onChange,
+}: {
+  scope: SessionDiffScope;
+  onChange: (scope: SessionDiffScope) => void;
+}) {
+  const { t } = useTranslation("projects");
+  return (
+    <div className="m-code-diffbar">
+      <fieldset className="m-sgm" aria-label={t("code.diff.scopes")}>
+        {scopes.map((name) => (
+          <button
+            key={name}
+            type="button"
+            aria-pressed={scope === name}
+            className={cn(scope === name && "m-on")}
+            onClick={() => onChange(name)}
+          >
+            {t(`code.diff.scope.${name}`)}
+          </button>
+        ))}
+      </fieldset>
+    </div>
+  );
+}
 
 /** A comment being written under a line of the diff (D-187). */
 function LineComment({
@@ -43,23 +69,24 @@ function LineComment({
   const inbox = useInbox();
   const [text, setText] = useState("");
   return (
-    <div className="mx-3 my-1 flex flex-col gap-1.5 rounded-md border border-line-2 bg-raised p-2 font-sans">
+    <div className="m-cln m-code-comment">
       <textarea
         // biome-ignore lint/a11y/noAutofocus: the person just asked to comment this line
         autoFocus
         rows={2}
         value={text}
+        placeholder={t("code.diff.commentPlaceholder")}
         aria-label={t("code.diff.commentLabel", { path, line })}
         onChange={(event) => setText(event.target.value)}
-        className="input min-h-14 text-[13px]"
+        className="m-fld m-gta"
       />
-      <div className="flex justify-end gap-1.5">
-        <button type="button" className="btn btn-ghost btn-sm" onClick={onDone}>
+      <div className="m-flx">
+        <button type="button" className="m-bt m-sm" onClick={onDone}>
           {t("code.git.cancel")}
         </button>
         <button
           type="button"
-          className="btn btn-accent btn-sm"
+          className="m-bt m-go m-sm"
           disabled={text.trim() === "" || inbox === undefined}
           onClick={() => {
             inbox?.attach({
@@ -99,43 +126,41 @@ function Lines({
   const [commenting, setCommenting] = useState<number | undefined>(undefined);
   if (lines.data === undefined) return null;
   if (lines.data.binary) {
-    return <p className="t3 px-3 py-2 text-sm">{t("code.diff.binary")}</p>;
+    return <p className="m-emp m-code-diff-msg">{t("code.diff.binary")}</p>;
   }
   return (
-    <div className="mono overflow-x-auto border-t border-line py-1 text-[12px] leading-5">
+    <div className="m-code-lines">
       {lines.data.lines.map((line, index) => {
         const number = line.newLine ?? line.oldLine;
+        const canComment = line.kind !== "hunk" && number !== null;
+        const label = canComment
+          ? t("code.diff.commentLabel", { path, line: number })
+          : undefined;
         return (
           // A diff has no stable ids: the order is its identity.
           // biome-ignore lint/suspicious/noArrayIndexKey: see above
           <div key={index}>
-            <div
-              className={cn(
-                "group flex whitespace-pre px-3",
-                lineClass[line.kind],
-              )}
-            >
-              <span className="w-9 flex-none select-none pr-2 text-right text-ink-3">
-                {number ?? ""}
-              </span>
-              <span className="w-4 flex-none select-none">
-                {mark[line.kind]}
-              </span>
-              <span className="flex-1">{line.text}</span>
-              {line.kind === "hunk" || number === null ? null : (
-                <button
-                  type="button"
-                  className="icon-btn size-5 flex-none opacity-0 focus-visible:opacity-100 group-hover:opacity-100"
-                  aria-label={t("code.diff.commentLabel", {
-                    path,
-                    line: number,
-                  })}
-                  onClick={() => setCommenting(index)}
-                >
-                  +
-                </button>
-              )}
-            </div>
+            {canComment ? (
+              <button
+                type="button"
+                className={cn("m-dl", lineClass[line.kind])}
+                aria-label={label}
+                title={label}
+                onClick={() => setCommenting(index)}
+              >
+                <s>{number}</s>
+                <u>{mark[line.kind]}</u>
+                <span>{line.text}</span>
+              </button>
+            ) : (
+              <div
+                className={cn("m-dl m-code-dl-static", lineClass[line.kind])}
+              >
+                <s>{number ?? ""}</s>
+                <u>{mark[line.kind]}</u>
+                <span>{line.text}</span>
+              </div>
+            )}
             {commenting === index && number !== null ? (
               <LineComment
                 path={path}
@@ -151,45 +176,61 @@ function Lines({
   );
 }
 
-/** Goes back to the end of a turn, once told what that deletes. */
-function RestoreTurn({
+type DiffFile = {
+  path: string;
+  added: number;
+  removed: number;
+};
+
+function DiffPanes({
   workspaceId,
   session,
+  scope,
   turn,
+  files,
+  current,
+  onOpen,
 }: {
   workspaceId: string;
   session: ProjectSession;
+  scope: SessionDiffScope;
   turn: number;
+  files: readonly DiffFile[];
+  current: DiffFile;
+  onOpen: (path: string) => void;
 }) {
-  const { t } = useTranslation("projects");
-  const restore = useRestoreCheckpoint(workspaceId, session);
-  // The turn asked for: it must not move while the dialog is read.
-  const [asked, setAsked] = useState<number | undefined>(undefined);
   return (
-    <>
-      <button
-        type="button"
-        className="btn btn-ghost btn-sm"
-        disabled={restore.isPending}
-        onClick={() => setAsked(turn)}
-      >
-        {t("code.diff.restore", { n: turn })}
-      </button>
-      {asked === undefined ? null : (
-        <FormDialog
-          title={t("code.diff.restoreTitle", { n: asked })}
-          submitLabel={t("code.diff.restoreConfirm")}
-          canSubmit
-          state={restore}
-          onClose={() => setAsked(undefined)}
-          onSubmit={() =>
-            restore.mutate(asked, { onSuccess: () => setAsked(undefined) })
-          }
-        >
-          <p className="text-sm">{t("code.diff.restoreBody", { n: asked })}</p>
-        </FormDialog>
-      )}
-    </>
+    <div className="m-cdf">
+      <div className="m-cfl">
+        {files.map((file) => (
+          <button
+            key={file.path}
+            type="button"
+            aria-pressed={current.path === file.path}
+            className={cn(current.path === file.path && "m-on")}
+            onClick={() => onOpen(file.path)}
+          >
+            <span>{file.path}</span>
+            <span className="m-ad">
+              <b className="m-plus">+{file.added}</b>
+              <b className="m-mns">−{file.removed}</b>
+            </span>
+          </button>
+        ))}
+      </div>
+      <div className="m-cdl">
+        <div className="m-flx m-cdh">
+          <b className="m-mono m-gr">{current.path}</b>
+        </div>
+        <Lines
+          workspaceId={workspaceId}
+          session={session}
+          scope={scope}
+          turn={turn}
+          path={current.path}
+        />
+      </div>
+    </div>
   );
 }
 
@@ -211,71 +252,67 @@ export function SessionDiff({
   const { t } = useTranslation("projects");
   const [scope, setScope] = useState<SessionDiffScope>("uncommitted");
   const [open, setOpen] = useState<string | undefined>(undefined);
+  const [chosenTurn, setChosenTurn] = useState<number | undefined>(undefined);
   const live = session.state === "active";
   const checkpoints = useCheckpoints(workspaceId, session, active && live);
-  const last = checkpoints.data?.at(-1)?.n ?? 1;
+  const list = checkpoints.data ?? [];
+  const last = list.at(-1)?.n ?? 1;
+  const turn =
+    chosenTurn !== undefined && chosenTurn <= last ? chosenTurn : last;
   const diff = useSessionDiff(
     workspaceId,
     session,
     scope,
-    last,
+    turn,
     active && live,
   );
   const files = diff.data?.files ?? [];
-  if (!live) return <p className="t3 p-4 text-sm">{t("code.diff.over")}</p>;
+  const current = files.find((file) => file.path === open) ?? files[0];
+  if (!live) {
+    return <p className="m-emp m-code-diff-msg">{t("code.diff.over")}</p>;
+  }
   return (
-    <div className="flex min-h-0 flex-1 flex-col overflow-y-auto">
-      <div className="flex flex-wrap items-center gap-2 border-b border-line p-2">
-        <div className="seg">
-          {scopes.map((name) => (
-            <button
-              key={name}
-              type="button"
-              aria-pressed={scope === name}
-              className={cn(scope === name && "on")}
-              onClick={() => {
-                setScope(name);
-                setOpen(undefined);
-              }}
-            >
-              {t(`code.diff.scope.${name}`)}
-            </button>
-          ))}
-        </div>
-        {scope === "turn" && last > 1 ? (
-          <RestoreTurn
-            workspaceId={workspaceId}
-            session={session}
-            turn={last - 1}
+    <div className="m-code-diff">
+      <DiffScopes
+        scope={scope}
+        onChange={(next) => {
+          setScope(next);
+          setOpen(undefined);
+        }}
+      />
+      {current === undefined ? (
+        <p className="m-emp m-code-diff-msg">{t("code.diff.empty")}</p>
+      ) : (
+        <DiffPanes
+          workspaceId={workspaceId}
+          session={session}
+          scope={scope}
+          turn={turn}
+          files={files}
+          current={current}
+          onOpen={setOpen}
+        />
+      )}
+      {list.length === 0 ? null : (
+        <div className="m-code-turns">
+          <TurnTimeline
+            checkpoints={list}
+            selected={turn}
+            onSelect={(n) => {
+              setChosenTurn(n);
+              setScope("turn");
+              setOpen(undefined);
+            }}
           />
-        ) : null}
-      </div>
-      {files.length === 0 ? (
-        <p className="t3 p-4 text-sm">{t("code.diff.empty")}</p>
-      ) : null}
-      {files.map((file) => (
-        <div key={file.path} className="flex flex-col">
-          <button
-            type="button"
-            aria-expanded={open === file.path}
-            onClick={() => setOpen(open === file.path ? undefined : file.path)}
-            className="flex h-8 items-center gap-2 px-3 text-left text-[13px] hover:bg-hover"
-          >
-            <span className="mono min-w-0 flex-1 truncate">{file.path}</span>
-            <span className="num text-ok">+{file.added}</span>
-            <span className="num text-danger">−{file.removed}</span>
-          </button>
-          {open === file.path ? (
-            <Lines
+          {scope === "turn" ? (
+            <RestoreTurn
               workspaceId={workspaceId}
               session={session}
-              scope={scope}
-              turn={last}
-              path={file.path}
+              turn={turn}
             />
           ) : null}
         </div>
-      ))}
+      )}
     </div>
   );
 }

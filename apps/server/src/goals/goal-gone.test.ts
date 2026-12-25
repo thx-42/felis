@@ -26,7 +26,7 @@ test("what a deleted agent had in hand is handed to another, who ends it", async
   await browser().get(`/api/agents/${agentId}`, { method: "DELETE" });
   expect((await act(ws, "/launch")).paused).toBe("error");
 
-  // Only the parts of an agent that is gone change hands.
+  // An agent with no part has nothing to hand over, and one that is gone takes nothing.
   expect((await handOver(seats.milo, seats.sora)).status).toBe(400);
   expect((await handOver(seats.moka, seats.moka)).status).toBe(404);
 

@@ -23,7 +23,12 @@ const tweakNameSchema = z.string().regex(/^[a-z][a-z0-9-]{0,39}$/);
 export const tokenChangeSchema = z.strictObject({
   version: z.number().int().positive(),
   token: z.strictObject({
-    name: z.string().trim().min(1).max(80),
+    name: z
+      .string()
+      .trim()
+      .min(1)
+      .max(80)
+      .regex(/^--[\w-]+$/),
     value: z.string().max(200),
   }),
 });
@@ -113,7 +118,12 @@ export function applyDesignEdit(
   const css = stored(db, found, "tokens.css");
   let content: string;
   if ("token" in change) {
-    content = setToken(css, change.token.name, change.token.value);
+    const known = readTokens(css).some(
+      (token) => token.name === change.token.name,
+    );
+    content = known
+      ? setToken(css, change.token.name, change.token.value)
+      : putToken(css, change.token.name, change.token.value);
   } else {
     const tweak = tweakOf(db, found, change.tweak.name);
     content = putToken(css, tweak.var, tweakText(tweak, change.tweak.value));

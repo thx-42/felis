@@ -1,7 +1,7 @@
 import { projectStarterSchema } from "@felis/shared";
 import { useState } from "react";
 import { useTranslation } from "react-i18next";
-import { FormDialog, fieldClass } from "../app-views/form-dialog.tsx";
+import { FormDialog } from "../app-views/form-dialog.tsx";
 import { cn } from "../lib/cn.ts";
 import { VaultItemPicker } from "../safe/vault-item-picker.tsx";
 import { useVmAccounts } from "../settings/vm-queries.ts";
@@ -29,7 +29,32 @@ function starterOf(value: string): ProjectDraft["starter"] {
   return parsed.success ? parsed.data : "none";
 }
 
-function SourceFields({
+function machineChoicesOf(
+  choices: MachineChoice[],
+  names: ReturnType<typeof useMachineNames>,
+  value: string,
+  onChange: (id: string) => void,
+) {
+  return (
+    <fieldset className="m-sgm m-code-machines">
+      {choices.map((machine) => (
+        <button
+          key={machine.id}
+          type="button"
+          aria-pressed={machine.id === value}
+          disabled={!machine.online}
+          title={names.kind(machine)}
+          className={cn(machine.id === value && "m-on")}
+          onClick={() => onChange(machine.id)}
+        >
+          {names.name(machine)}
+        </button>
+      ))}
+    </fieldset>
+  );
+}
+
+function SourceRows({
   workspaceId,
   draft,
   set,
@@ -40,21 +65,36 @@ function SourceFields({
 }) {
   const { t } = useTranslation("projects");
   return (
-    <Section title={t("form.source")}>
-      <Choice
-        values={["empty", "clone"] as const}
-        value={draft.source}
-        label={(kind) => t(`form.sources.${kind}`)}
-        onChange={(source) => set({ source })}
-      />
+    <div className="m-box">
+      <div className="m-row m-code-choice-row">
+        <span className="m-tx">{t("form.source")}</span>
+        <Choice
+          values={["empty", "clone"] as const}
+          value={draft.source}
+          groupLabel={t("form.source")}
+          label={(kind) => t(`form.sources.${kind}`)}
+          onChange={(source) => set({ source })}
+        />
+      </div>
+      <label className="m-row m-fdr">
+        <span className="m-tx">{t("form.name")}</span>
+        <input
+          aria-label={t("form.name")}
+          placeholder={t("form.namePlaceholder")}
+          value={draft.name}
+          maxLength={60}
+          autoComplete="off"
+          onChange={(event) => set({ name: event.target.value })}
+        />
+      </label>
       {draft.source === "empty" ? (
-        <div className="flex flex-col gap-1.5 text-sm">
-          <span className="label">{t("form.starter.label")}</span>
+        <div className="m-row m-code-choice-row">
+          <span className="m-tx">{t("form.starter.label")}</span>
           <MenuSelect
             inline
             side="bottom"
             label={t("form.starter.label")}
-            className={cn(fieldClass, "w-full justify-between")}
+            className="m-code-pick m-code-pjpick"
             value={draft.starter}
             onChange={(starter) => set({ starter: starterOf(starter) })}
             options={starters.map((starter) => ({
@@ -63,94 +103,90 @@ function SourceFields({
             }))}
           />
         </div>
-      ) : null}
-      {draft.source === "clone" ? (
+      ) : (
         <>
-          <input
-            aria-label={t("form.url")}
-            placeholder={t("form.url")}
-            value={draft.url}
-            onChange={(event) => set({ url: event.target.value })}
-            className={cn(fieldClass, "mono")}
-          />
-          <VaultItemPicker
-            workspaceId={workspaceId}
-            use="git"
-            value={draft.credential}
-            onChange={(credential) => set({ credential })}
-            label={t("form.credential")}
-          />
+          <label className="m-row m-fdr">
+            <span className="m-tx">{t("form.url")}</span>
+            <input
+              aria-label={t("form.url")}
+              placeholder={t("form.url")}
+              value={draft.url}
+              spellCheck={false}
+              onChange={(event) => set({ url: event.target.value })}
+              className="m-mono"
+            />
+          </label>
+          <div className="m-row m-code-colrow">
+            <span className="m-tx">{t("form.credential")}</span>
+            <VaultItemPicker
+              workspaceId={workspaceId}
+              use="git"
+              value={draft.credential}
+              onChange={(credential) => set({ credential })}
+              label={t("form.credential")}
+              className="m-code-vault"
+            />
+          </div>
         </>
-      ) : null}
-    </Section>
+      )}
+    </div>
   );
 }
 
-/** A boat VM connects with an SSH key of the vault; its disk is kept 14 days once off (D-164). */
-function BoatKey({
+function WhereRows({
   workspaceId,
-  value,
-  onChange,
+  draft,
+  set,
+  choices,
+  machineId,
 }: {
   workspaceId: string;
-  value: string;
-  onChange: (value: string) => void;
-}) {
-  const { t } = useTranslation("projects");
-  return (
-    <>
-      <VaultItemPicker
-        workspaceId={workspaceId}
-        use="ssh"
-        value={value}
-        onChange={onChange}
-        label={t("form.vmKey")}
-      />
-      <p className="t3 text-xs">{t("form.boatDisk")}</p>
-    </>
-  );
-}
-
-function MachineTiles({
-  choices,
-  value,
-  onChange,
-  children,
-}: {
+  draft: ProjectDraft;
+  set: (patch: Partial<ProjectDraft>) => void;
   choices: MachineChoice[];
-  value: string;
-  onChange: (id: string) => void;
-  children: React.ReactNode;
+  machineId: string;
 }) {
   const { t } = useTranslation("projects");
   const names = useMachineNames();
   return (
-    <Section title={t("form.machine")}>
-      <div className="grid grid-cols-3 gap-2.5">
-        {choices.map((machine) => (
-          <button
-            key={machine.id}
-            type="button"
-            aria-pressed={machine.id === value}
-            disabled={!machine.online}
-            onClick={() => onChange(machine.id)}
-            className={cn(
-              "card flex flex-col gap-1.5 p-3 text-left text-[13px]",
-              machine.id === value && "bg-hover",
-            )}
-          >
-            <span className="flex items-center gap-2 font-semibold">
-              <span className="flex-1 truncate">{names.name(machine)}</span>
-              {machine.kind === "boat" ? null : (
-                <span className={cn("dot", !machine.online && "off")} />
-              )}
-            </span>
-            <span className="t2 text-xs">{names.kind(machine)}</span>
-          </button>
-        ))}
+    <div className="m-box">
+      <div className="m-row m-code-choice-row">
+        <span className="m-tx">{t("form.machine")}</span>
+        {machineChoicesOf(choices, names, machineId, (id) =>
+          set({ machineId: id }),
+        )}
       </div>
-      {children}
-    </Section>
+      {boatAccountOf(machineId) === null ? null : (
+        <div className="m-row m-code-colrow">
+          <p>{t("form.vmKey")}</p>
+          <VaultItemPicker
+            workspaceId={workspaceId}
+            use="ssh"
+            value={draft.vmKeyRef}
+            onChange={(vmKeyRef) => set({ vmKeyRef })}
+            label={t("form.vmKey")}
+            className="m-code-vault"
+          />
+          <p className="m-hint2 m-code-hint">{t("form.boatDisk")}</p>
+        </div>
+      )}
+      <ResourcesField
+        value={draft.resources}
+        onChange={(patch) =>
+          set({ resources: { ...draft.resources, ...patch } })
+        }
+      />
+      <div className="m-row m-code-choice-row">
+        <span className="m-tx">{t("form.idle")}</span>
+        <Choice
+          values={idleChoices}
+          value={draft.idleMinutes}
+          groupLabel={t("form.idle")}
+          label={(minutes) => t(`form.idles.${minutes ?? "never"}`)}
+          onChange={(idleMinutes) => set({ idleMinutes })}
+        />
+      </div>
+    </div>
   );
 }
 
@@ -188,7 +224,7 @@ export function NewProjectDialog({
   const body = projectBody({ ...draft, machineId });
   return (
     <FormDialog
-      wide
+      single
       title={t("form.title")}
       submitLabel={t("form.create")}
       canSubmit={body !== undefined}
@@ -198,46 +234,17 @@ export function NewProjectDialog({
         if (body) create.mutate(body, { onSuccess: onClose });
       }}
     >
-      <Section title={t("form.name")}>
-        <input
-          aria-label={t("form.name")}
-          placeholder={t("form.namePlaceholder")}
-          value={draft.name}
-          maxLength={60}
-          autoComplete="off"
-          onChange={(event) => set({ name: event.target.value })}
-          className={fieldClass}
-        />
-        <p className="t3 text-xs">{t("form.nameHint")}</p>
+      <Section title={t("form.origin")}>
+        <SourceRows workspaceId={workspaceId} draft={draft} set={set} />
+        <p className="m-hint2 m-code-hint">{t("form.nameHint")}</p>
       </Section>
-      <SourceFields workspaceId={workspaceId} draft={draft} set={set} />
-      <MachineTiles
-        choices={choices}
-        value={machineId}
-        onChange={(machineId) => set({ machineId })}
-      >
-        {boatAccountOf(machineId) === null ? null : (
-          <BoatKey
-            workspaceId={workspaceId}
-            value={draft.vmKeyRef}
-            onChange={(vmKeyRef) => set({ vmKeyRef })}
-          />
-        )}
-      </MachineTiles>
-      <Section title={t("form.resources")}>
-        <ResourcesField
-          value={draft.resources}
-          onChange={(patch) =>
-            set({ resources: { ...draft.resources, ...patch } })
-          }
-        />
-      </Section>
-      <Section title={t("form.idle")}>
-        <Choice
-          values={idleChoices}
-          value={draft.idleMinutes}
-          label={(minutes) => t(`form.idles.${minutes ?? "never"}`)}
-          onChange={(idleMinutes) => set({ idleMinutes })}
+      <Section title={t("form.where")}>
+        <WhereRows
+          workspaceId={workspaceId}
+          draft={draft}
+          set={set}
+          choices={choices}
+          machineId={machineId}
         />
       </Section>
     </FormDialog>

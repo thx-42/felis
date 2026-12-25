@@ -2,9 +2,15 @@ import { z } from "@felis/shared";
 import { type AnyRoute, createRoute, useSearch } from "@tanstack/react-router";
 import { type FormEvent, useCallback, useEffect, useState } from "react";
 import { useTranslation } from "react-i18next";
-import { Button } from "../ui/button.tsx";
-import { Input } from "../ui/input.tsx";
+import { Icon } from "../kit/icon.tsx";
 import { AuthLayout } from "./auth-layout.tsx";
+import {
+  claimCode,
+  type DeviceStatus,
+  formatCode,
+  normalizeCode,
+  sendDecision,
+} from "./device-code.ts";
 
 export const deviceSearchSchema = z.object({
   user_code: z.string().optional(),
@@ -18,43 +24,6 @@ export function deviceRoute<Parent extends AnyRoute>(parent: Parent) {
     validateSearch: (search) => deviceSearchSchema.parse(search),
     component: DevicePage,
   });
-}
-
-const deviceStatusSchema = z.object({
-  user_code: z.string(),
-  status: z.enum(["pending", "approved", "denied"]),
-  client_id: z.string().optional(),
-});
-
-type DeviceStatus = z.infer<typeof deviceStatusSchema>;
-
-function normalizeCode(value: string): string {
-  return value.replace(/[^a-zA-Z0-9]/g, "").toUpperCase();
-}
-
-function formatCode(code: string): string {
-  return `${code.slice(0, 4)}-${code.slice(4)}`;
-}
-
-async function claimCode(code: string): Promise<DeviceStatus> {
-  const response = await fetch(
-    `/api/auth/device?user_code=${encodeURIComponent(code)}`,
-    { credentials: "include" },
-  );
-  if (!response.ok) throw new Error(`device claim failed: ${response.status}`);
-  return deviceStatusSchema.parse(await response.json());
-}
-
-async function sendDecision(userCode: string, approve: boolean): Promise<void> {
-  const action = approve ? "approve" : "deny";
-  const response = await fetch(`/api/auth/device/${action}`, {
-    method: "POST",
-    credentials: "include",
-    headers: { "content-type": "application/json" },
-    body: JSON.stringify({ userCode }),
-  });
-  if (!response.ok)
-    throw new Error(`device ${action} failed: ${response.status}`);
 }
 
 /** Claims a code for the signed-in person, then follows its status. */
@@ -116,9 +85,9 @@ function useDecision(code: string | undefined) {
 function CodeLine({ code }: { code: string }) {
   const { t } = useTranslation("auth");
   return (
-    <div className="flex flex-col gap-1">
-      <span className="t3 text-sm">{t("device.codeLabel")}</span>
-      <span className="mono text-2xl tracking-widest">{formatCode(code)}</span>
+    <div className="flex flex-col gap-[5px] text-center">
+      <span className="m-lb">{t("device.codeLabel")}</span>
+      <span className="m-cd9">{formatCode(code)}</span>
     </div>
   );
 }
@@ -126,22 +95,8 @@ function CodeLine({ code }: { code: string }) {
 function Warning() {
   const { t } = useTranslation("auth");
   return (
-    <aside className="flex items-start gap-2.5 rounded-sm border border-warn/40 bg-warn/10 p-3 text-sm text-warn">
-      <svg
-        width="16"
-        height="16"
-        viewBox="0 0 24 24"
-        fill="none"
-        stroke="currentColor"
-        strokeWidth="1.7"
-        strokeLinecap="round"
-        strokeLinejoin="round"
-        aria-hidden="true"
-        className="mt-0.5 flex-none"
-      >
-        <path d="M12 9v4M12 17h.01" />
-        <path d="M10.3 3.9 1.8 18a2 2 0 0 0 1.7 3h17a2 2 0 0 0 1.7-3L13.7 3.9a2 2 0 0 0-3.4 0Z" />
-      </svg>
+    <aside className="m-warn text-sm">
+      <Icon name="info" className="size-4 flex-none" />
       <p>{t("device.warning")}</p>
     </aside>
   );
@@ -157,33 +112,31 @@ function Entry(props: {
   const { t } = useTranslation("auth");
   const complete = normalizeCode(props.code).length === 8;
   return (
-    <form onSubmit={props.onSubmit} className="flex flex-col gap-4">
-      <label htmlFor="device-code" className="field label">
-        {t("device.codeLabel")}
-        <Input
+    <form onSubmit={props.onSubmit} className="m-form">
+      <label htmlFor="device-code" className="m-field">
+        <span className="m-lb">{t("device.codeLabel")}</span>
+        <input
           id="device-code"
           value={props.code}
           onChange={(event) => props.onChange(event.target.value)}
           autoComplete="one-time-code"
           autoCapitalize="characters"
           spellCheck={false}
-          className="mono text-center text-xl tracking-widest"
+          className="m-fld m-cd9"
         />
       </label>
       {props.failed ? (
-        <p role="alert" className="text-sm text-danger">
+        <p role="alert" className="m-error">
           {t("device.expired")}
         </p>
       ) : null}
-      <Button
+      <button
         type="submit"
-        variant="accent"
-        size="lg"
-        className="w-full"
+        className="m-bt m-go"
         disabled={props.busy || !complete}
       >
         {props.busy ? t("device.checking") : t("device.continue")}
-      </Button>
+      </button>
     </form>
   );
 }
@@ -197,32 +150,32 @@ function Review(props: {
 }) {
   const { t } = useTranslation("auth");
   return (
-    <div className="flex flex-col gap-4">
+    <div className="m-form">
       <CodeLine code={props.code} />
-      <p className="text-sm text-ink-2">{t("device.application")}</p>
+      <p className="t2 text-sm">{t("device.application")}</p>
       <Warning />
       {props.failed ? (
-        <p role="alert" className="text-sm text-danger">
+        <p role="alert" className="m-error">
           {t("device.failed")}
         </p>
       ) : null}
-      <div className="flex gap-3">
-        <Button
-          variant="secondary"
-          className="flex-1"
+      <div className="m-two">
+        <button
+          type="button"
+          className="m-bt"
           disabled={props.busy}
           onClick={props.onDeny}
         >
           {t("device.deny")}
-        </Button>
-        <Button
-          variant="accent"
-          className="flex-1"
+        </button>
+        <button
+          type="button"
+          className="m-bt m-go"
           disabled={props.busy}
           onClick={props.onApprove}
         >
           {t("device.approve")}
-        </Button>
+        </button>
       </div>
       <p className="t3 text-xs">{t("device.note")}</p>
     </div>
@@ -249,7 +202,7 @@ export function DevicePage() {
 
   if (status === "approved" || status === "denied") {
     return (
-      <AuthLayout title={t("device.title")}>
+      <AuthLayout hue={200} title={t("device.authorizeTitle")}>
         <Result approved={status === "approved"} />
       </AuthLayout>
     );
@@ -257,7 +210,7 @@ export function DevicePage() {
 
   if (status === "pending" && claim.claimed !== undefined) {
     return (
-      <AuthLayout title={t("device.title")}>
+      <AuthLayout hue={200} title={t("device.authorizeTitle")}>
         <Review
           code={claim.claimed}
           busy={decision.busy}
@@ -270,7 +223,11 @@ export function DevicePage() {
   }
 
   return (
-    <AuthLayout title={t("device.title")}>
+    <AuthLayout
+      hue={200}
+      title={t("device.authorizeTitle")}
+      subtitle={t("device.authorizeSubtitle")}
+    >
       <Entry
         code={claim.code}
         busy={claim.busy}

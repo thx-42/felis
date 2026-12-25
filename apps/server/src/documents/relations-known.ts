@@ -106,6 +106,20 @@ function tiesOf(actor: CardActor, cardId: string, others: readonly string[]) {
   return { facts, questions, refused };
 }
 
+/** A tie said for sure takes the place of guesses, and of itself said less surely. */
+function replaceTies(
+  { db }: CardActor,
+  facts: readonly Tie[],
+  item: { relation: string; confidence: number },
+) {
+  for (const { factId, confirmed, key, confidence } of facts) {
+    const surer =
+      wordOf(key) === fold(item.relation) && confidence < item.confidence;
+    if (factId && (surer || (!confirmed && speaksFor(item.relation, key))))
+      db.delete(cardFact).where(eq(cardFact.id, factId)).run();
+  }
+}
+
 /**
  * The model words one tie a hundred ways (« conjoint », « même foyer »…). Two
  * cards are one subject: a doubt about them is asked once, never again once it
@@ -154,7 +168,7 @@ export function knownTies(actor: CardActor) {
     settle(
       cardId: string,
       others: ReadonlySet<string>,
-      item: { party: string; relation: string },
+      item: { party: string; relation: string; confidence: number },
     ) {
       const { mine, theirs } = both(cardId, others, item.party);
       for (const { questions } of [mine, ...theirs])
@@ -167,9 +181,7 @@ export function knownTies(actor: CardActor) {
               and(eq(personQuestion.id, id), isNull(personQuestion.answer)),
             )
             .run();
-      for (const { factId, confirmed, key } of mine.facts)
-        if (factId && !confirmed && speaksFor(item.relation, key))
-          actor.db.delete(cardFact).where(eq(cardFact.id, factId)).run();
+      replaceTies(actor, mine.facts, item);
     },
     propose(cardId: string, others: ReadonlySet<string>) {
       for (const one of pair(cardId, others)) fresh.add(one);

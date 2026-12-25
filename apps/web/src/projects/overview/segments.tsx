@@ -62,9 +62,12 @@ export function RowBars({
 }) {
   const max = Math.max(1, ...rows.map((row) => row.value));
   return (
-    <ul className="flex flex-col gap-2.5">
+    <ul className="flex flex-col gap-[8px]">
       {rows.map((row) => (
-        <li key={row.label} className="flex items-center gap-3 text-[13px]">
+        <li
+          key={row.label}
+          className="flex items-center gap-[13px] text-[13px]"
+        >
           <span className="w-28 flex-none truncate text-ink-2">
             {row.label}
           </span>

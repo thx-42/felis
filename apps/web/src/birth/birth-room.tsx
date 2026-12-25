@@ -3,15 +3,17 @@ import {
   type SidebarMember,
   type ThreadState,
 } from "@felis/shared";
-import { useState } from "react";
+import { type ReactNode, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { useSidebar } from "../app-views/queries.ts";
 import { CatAvatar } from "../avatar/cat-avatar.tsx";
 import { Conversation } from "../chat/conversation.tsx";
 import { ProposalForm } from "../chat/proposal-form.tsx";
 import { useDms } from "../dms/queries.ts";
+import { Dither } from "../kit/bits.tsx";
+import { skin } from "../kit/hue.ts";
+import { cn } from "../lib/cn.ts";
 import { Steps } from "../onboarding/onboarding-layout.tsx";
-import { Button } from "../ui/button.tsx";
 import { DiscardButton } from "./discard-button.tsx";
 import { givenAnswers, previewAppearance } from "./preview.ts";
 import {
@@ -27,7 +29,7 @@ function usePreviewToggle(member: SidebarMember | undefined) {
   const toggle = member && (
     <button
       type="button"
-      className="icon-btn size-[var(--touch)] flex-none md:hidden"
+      className="m-round m-brtoggle"
       aria-label={t("preview")}
       aria-expanded={open}
       onClick={() => setOpen(!open)}
@@ -68,15 +70,12 @@ function Preview({
   return (
     <aside
       aria-label={t("preview")}
-      className={`${open ? "flex" : "hidden"} md:flex order-first max-h-[45dvh] flex-none flex-col gap-4 overflow-y-auto border-b border-line bg-panel p-3 md:order-last md:max-h-none md:w-[440px] md:border-b-0 md:border-l md:p-7`}
+      className={cn("m-preview md:flex", open ? "flex" : "hidden")}
     >
-      <div className="card overflow-hidden shadow-[var(--shadow-pop)]">
-        <div className="banner hidden h-[130px] md:block">
-          <span className="fade fade-radial o-15 -top-48 left-8 [--fade:var(--accent)]" />
-          <span className="fade fade-up" />
-        </div>
-        <div className="relative flex flex-col gap-3.5 p-4 md:-mt-11 md:px-6 md:pb-6 md:pt-0">
-          <span className="av av-cat av-xl bg-surface shadow-[0_0_0_4px_var(--surface)]">
+      <div className="m-pan m-bprev" style={skin({ h: appearance.hue })}>
+        <Dither className="m-bprev-dith" />
+        <div className="m-bprev-body">
+          <span className="m-av" style={skin({ h: appearance.hue, s: 72 })}>
             <CatAvatar
               seed={member.handle}
               kind="agent"
@@ -84,24 +83,24 @@ function Preview({
               size={72}
             />
           </span>
-          <strong className="h1">{name}</strong>
-          <dl className="hidden flex-col gap-3 text-sm md:flex">
+          <strong className="m-bprev-name">{name}</strong>
+          <dl>
             {givenAnswers(messages).map((entry) => (
               <div key={entry.question}>
                 <dt className="eyebrow">{entry.question}</dt>
-                <dd className="mt-1 leading-snug">{entry.answer}</dd>
+                <dd>{entry.answer}</dd>
               </div>
             ))}
           </dl>
         </div>
       </div>
-      <Button
-        variant="ghost"
-        size="sm"
+      <button
+        type="button"
+        className="m-lk2 self-center"
         onClick={() => setManual((open) => !open)}
       >
         {t(manual ? "backToChat" : "fillMyself")}
-      </Button>
+      </button>
       {manual && member.agentId !== undefined ? (
         <ProposalForm
           agentId={member.agentId}
@@ -144,6 +143,36 @@ function WorkspaceWatch({
   return null;
 }
 
+function BirthHead({
+  member,
+  hue,
+  step,
+  toggle,
+}: {
+  member: SidebarMember;
+  hue: number;
+  step: number;
+  toggle: ReactNode;
+}) {
+  return (
+    <header className="m-hd m-bhd">
+      {toggle}
+      <div className="m-who">
+        <span className="m-av" style={skin({ h: hue, s: 54 })}>
+          <CatAvatar
+            seed={member.handle}
+            kind="agent"
+            appearance={member.appearance ?? fallback}
+            size={54}
+          />
+        </span>
+        <span>{member.displayName}</span>
+        <Steps step={step} />
+      </div>
+    </header>
+  );
+}
+
 /** The first agent's birth, with the onboarding steps above it. */
 function FirstBirth({
   workspaceId,
@@ -163,6 +192,7 @@ function FirstBirth({
   const { t } = useTranslation("birth");
   const { open, toggle } = usePreviewToggle(member);
   const stay = () => undefined;
+  const hue = (member.appearance ?? fallback).hue;
   return (
     <Conversation
       workspaceId={workspaceId}
@@ -173,17 +203,15 @@ function FirstBirth({
       skippable={false}
       headless
       around={(column, state) => (
-        <>
-          <header className="flex h-14 flex-none items-center gap-1 border-b border-line px-2 md:gap-2.5 md:px-5">
-            {toggle}
-            <h1 className="mr-auto truncate text-sm font-semibold">
-              {t("title")}
-            </h1>
-            <div className="w-40 sm:w-56">
-              <Steps step={hasWorkspaceCard(state) ? 4 : 3} />
-            </div>
-          </header>
-          <div className="flex min-h-0 flex-1 flex-col md:flex-row">
+        <div className="m-birth-solo" style={skin({ h: hue })}>
+          <div className="m-haze" aria-hidden="true" />
+          <BirthHead
+            member={member}
+            hue={hue}
+            step={hasWorkspaceCard(state) ? 4 : 3}
+            toggle={toggle}
+          />
+          <div className="m-birth-row">
             {column}
             <WorkspaceWatch state={state} onAnswered={onBorn} />
             <Preview
@@ -194,7 +222,7 @@ function FirstBirth({
               onDiscarded={onDiscarded}
             />
           </div>
-        </>
+        </div>
       )}
     />
   );
@@ -219,7 +247,7 @@ export function BirthRoom({
   const { members, member } = useBornAgent(workspaceId, threadId);
   const { open, toggle } = usePreviewToggle(member);
   if (member === undefined) {
-    return <p className="t3 p-6 text-center text-sm">{t("arriving")}</p>;
+    return <p className="t3 p-[21px] text-center text-sm">{t("arriving")}</p>;
   }
   if (waitForWorkspace) {
     return (

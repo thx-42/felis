@@ -26,4 +26,13 @@ test("nothing is sent until title, description and agent are there", () => {
   };
   expect(inputOf(full)?.start).toBe(new Date(2026, 11, 10, 9).toISOString());
   expect(inputOf({ ...full, end: full.start })).toBeUndefined();
+  const placed = inputOf({
+    ...full,
+    location: "https://meet.example.test/revue",
+    participants: ["m1", "m2"],
+  });
+  expect(placed).toMatchObject({
+    location: "https://meet.example.test/revue",
+    participants: ["m1", "m2"],
+  });
 });

@@ -13,13 +13,13 @@ export function ComposerChips({
   const { t } = useTranslation("chat");
   if (chips.length === 0) return null;
   return (
-    <ul className="flex flex-wrap gap-1.5">
+    <ul className="flex flex-wrap gap-[5px]">
       {chips.map((chip, index) => (
         <li
           // A note has no id and may repeat: its place is its identity.
           // biome-ignore lint/suspicious/noArrayIndexKey: see above
           key={index}
-          className="chip h-7 gap-1.5 border-accent/40 bg-accent-soft pr-1 text-[12px]"
+          className="m-pc2 m-a inline-flex items-center gap-[5px] pr-[5px]!"
         >
           <span className="mono max-w-[260px] truncate">{chip.label}</span>
           <button

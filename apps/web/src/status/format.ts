@@ -7,12 +7,6 @@ import type { TFunction } from "i18next";
 
 export type Tone = "err" | "warn" | "ok";
 
-export function toneColor(tone: Tone): string {
-  if (tone === "err") return "var(--danger)";
-  if (tone === "warn") return "var(--warn)";
-  return "var(--ok)";
-}
-
 const rank: Record<HealthItem["status"], number> = {
   err: 0,
   warn: 1,

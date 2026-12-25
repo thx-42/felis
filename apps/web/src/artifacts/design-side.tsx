@@ -27,49 +27,66 @@ export function DesignSide({
   const { t } = useTranslation("artifacts");
   const flow = useReactFlow();
   return (
-    <div className="flex flex-col gap-3 p-3 text-sm">
-      <b className="eyebrow">{t("design.boards")}</b>
-      <ul className="grid gap-0.5">
-        {canvas.boards.map((board) => (
-          <li key={board.file}>
-            <button
-              type="button"
-              onClick={() =>
-                void flow.fitView({ nodes: [{ id: board.file }], padding: 0.2 })
-              }
-              className="flex w-full justify-between gap-2 row min-h-9 rounded-sm px-2 text-left"
+    <div className="m-mkprop">
+      <div className="m-mkprop">
+        <small className="m-lb" style={{ marginTop: 0 }}>
+          {t("design.boards")}
+        </small>
+        <ul className="m-box" style={{ margin: 0, padding: "2px 13px" }}>
+          {canvas.boards.map((board) => (
+            <li key={board.file}>
+              <button
+                type="button"
+                onClick={() =>
+                  void flow.fitView({
+                    nodes: [{ id: board.file }],
+                    padding: 0.2,
+                  })
+                }
+                className="m-row"
+                style={{ width: "100%" }}
+              >
+                <span className="m-tx">
+                  <b className="truncate">{board.title}</b>
+                </span>
+                <small className="m-hint2">
+                  {board.w} × {board.h}
+                </small>
+              </button>
+            </li>
+          ))}
+        </ul>
+      </div>
+      <div className="m-mkprop">
+        <small className="m-lb">{t("design.comments")}</small>
+        {comments.length === 0 ? (
+          <p className="m-panel-note">{t("design.noComments")}</p>
+        ) : (
+          comments.map((comment, index) => (
+            <div
+              key={comment.id}
+              className="m-pan"
+              style={{
+                margin: 0,
+                padding: "8px 13px",
+                opacity: comment.settled ? 0.65 : 1,
+              }}
             >
-              <span className="truncate">{board.title}</span>
-              <small className="t3 mono text-xs">
-                {board.w} × {board.h}
+              <b style={{ fontSize: 13 }}>
+                {comment.settled ? "✓" : index + 1} · {titleOf(comment.board)}
+                {" · "}
+                {aboutOf(comment, t)}
+              </b>
+              <p style={{ margin: "5px 0", fontSize: 14 }}>{comment.text}</p>
+              <small className="m-hint2" style={{ textAlign: "left" }}>
+                {comment.settled
+                  ? t("design.settled")
+                  : t("design.open", { version: comment.version })}
               </small>
-            </button>
-          </li>
-        ))}
-      </ul>
-      <b className="eyebrow">{t("design.comments")}</b>
-      {comments.length === 0 ? (
-        <small className="t3 text-xs">{t("design.noComments")}</small>
-      ) : (
-        comments.map((comment, index) => (
-          <div
-            key={comment.id}
-            className={`grid gap-1 rounded-sm border border-line bg-surface p-2 ${comment.settled ? "opacity-60" : ""}`}
-          >
-            <b className="text-xs">
-              {comment.settled ? "✓" : index + 1} · {titleOf(comment.board)}
-              {" · "}
-              {aboutOf(comment, t)}
-            </b>
-            <span>{comment.text}</span>
-            <small className="t3 text-xs">
-              {comment.settled
-                ? t("design.settled")
-                : t("design.open", { version: comment.version })}
-            </small>
-          </div>
-        ))
-      )}
+            </div>
+          ))
+        )}
+      </div>
     </div>
   );
 }

@@ -56,7 +56,7 @@ function ProfileProposal({
   const { t } = useTranslation("chat");
   if (card.applied) {
     return (
-      <p role="status" className="t3 mt-1 text-sm">
+      <p role="status" className="t3 mt-[5px] text-sm">
         {t("cardView.applied", { name: card.name, handle: card.handle })}
       </p>
     );

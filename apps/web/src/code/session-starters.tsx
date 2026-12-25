@@ -60,28 +60,22 @@ export function SessionStarters({
 }) {
   const { t } = useTranslation("projects");
   return (
-    <section className="flex flex-col gap-3">
-      <div className="flex items-baseline gap-2.5">
-        <h2 className="text-[15px] font-semibold">
-          {t("code.sessions.title")}
-        </h2>
-        <span className="t3 text-[13px]">{t("code.sessions.empty")}</span>
+    <section className="m-code-starters">
+      <div className="m-flx">
+        <h2>{t("code.sessions.title")}</h2>
+        <span className="m-hint2">{t("code.sessions.empty")}</span>
       </div>
-      <div className="grid gap-3 sm:grid-cols-3">
+      <div className="m-code-startergrid">
         {starters.map(({ key, icon }) => (
           <button
             key={key}
             type="button"
             onClick={() => nav.onNew(project, undefined, key)}
-            className="flex flex-col gap-1.5 rounded-2xl border border-dashed border-line-2 p-4 text-left text-ink-2 transition-colors hover:border-accent hover:text-ink"
+            className="m-code-starter"
           >
             <StarterIcon>{icon}</StarterIcon>
-            <span className="text-sm font-medium text-ink">
-              {t(`code.starters.${key}.title`)}
-            </span>
-            <span className="t3 text-[13px]">
-              {t(`code.starters.${key}.text`)}
-            </span>
+            <b>{t(`code.starters.${key}.title`)}</b>
+            <span>{t(`code.starters.${key}.text`)}</span>
           </button>
         ))}
       </div>

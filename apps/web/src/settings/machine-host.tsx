@@ -1,6 +1,7 @@
 import type { Machine } from "@felis/shared";
 import { useTranslation } from "react-i18next";
-import { cn } from "../lib/cn.ts";
+import { Pill } from "../kit/bits.tsx";
+import { Row } from "../kit/row.tsx";
 
 /** On the Mac app, « Ce serveur » is the Mac's own Docker: it joins the linked Mac's card (D-289). */
 export function foldHost(
@@ -33,21 +34,17 @@ export function HostWays({
     { key: "folders", label: t("projects:machine.hostFolders"), of: device },
   ];
   return (
-    <ul className="flex flex-col border-t border-line pt-3">
+    <ul className="flex flex-col border-t border-line pt-[13px]">
       {ways.map(({ key, label, of }) => (
-        <li
-          key={key}
-          data-way={key}
-          className="flex min-h-9 items-center gap-3 text-sm"
-        >
-          <span className="flex-1">{label}</span>
-          <i
-            className={cn(
-              "dot",
-              of.state === "offline" ? "warn" : of.state !== "online" && "off",
-            )}
+        <li key={key} data-way={key}>
+          <Row
+            title={label}
+            aside={
+              <Pill tone={of.state === "online" ? "good" : "plain"}>
+                {t(`settings:machines.state.${of.state}`)}
+              </Pill>
+            }
           />
-          <span className="t2">{t(`settings:machines.state.${of.state}`)}</span>
         </li>
       ))}
     </ul>

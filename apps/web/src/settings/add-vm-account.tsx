@@ -23,7 +23,7 @@ function AccountFields({
 }) {
   const { t } = useTranslation("settings");
   return (
-    <div className="flex flex-col gap-3.5">
+    <div className="flex flex-col gap-[13px]">
       <div className="seg self-start">
         {vmProviderKindSchema.options.map((kind) => (
           <button

@@ -1,0 +1,422 @@
+/* Goals and things to do: what the mockup leaves to the app. */
+@layer components {
+  .m-d .m-dev:has(> .m-main > .m-old > .m-stu) {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .m-dev:has(> .m-main > .m-old > .m-stu) :is(.m-side, .m-dock) {
+    display: none;
+  }
+  .m-sth h1 {
+    margin: 0;
+    font: inherit;
+  }
+  a.m-round,
+  a.m-gtp,
+  a.m-gnew {
+    color: inherit;
+    text-decoration: none;
+  }
+  .m-gnew {
+    text-align: left;
+    color: var(--ink-3);
+    margin-bottom: 13px;
+  }
+  .m-gcr > .m-met i {
+    background: var(--ok);
+    box-shadow: none;
+    color: var(--bg);
+  }
+  .m-gcr span {
+    min-width: 0;
+    overflow-wrap: anywhere;
+  }
+  .m-gcd .m-gcr {
+    margin: 13px 0;
+    font-size: 15px;
+  }
+  .m-gdl.m-agreed .m-flx {
+    color: var(--ok);
+  }
+  .m-goal-said {
+    color: var(--ink-2);
+    font-size: 15px;
+    white-space: pre-wrap;
+    overflow-wrap: anywhere;
+  }
+  .m-gcd .m-askb {
+    margin-top: 8px;
+  }
+  .m-gq p {
+    color: inherit;
+    font-size: inherit;
+  }
+  .m-gq .streamdown {
+    font-size: inherit;
+    line-height: inherit;
+  }
+  .m-gq > :last-child {
+    min-width: 0;
+    flex: 1;
+  }
+  /* The turns of a goal, over the field that speaks to its agents. */
+  .m-turns {
+    display: flex;
+    gap: 5px;
+    height: 26px;
+  }
+  .m-turns i {
+    flex: 1;
+    min-width: 1px;
+    border-bottom: 2px solid var(--line-2);
+    background: linear-gradient(var(--line-2) 0 0) 0 100% / 100% 5px no-repeat;
+  }
+  .m-turns .m-f {
+    background:
+      repeating-linear-gradient(0deg, transparent 0 5px, var(--bg) 5px 7px),
+      repeating-linear-gradient(
+        90deg,
+        oklch(0.7 0.13 var(--h) / 0.65) 0 5px,
+        transparent 5px 7px
+      );
+  }
+  .m-turns .m-now {
+    border-color: var(--accent);
+  }
+  .m-gm {
+    overflow-wrap: anywhere;
+  }
+  .m-gm > span {
+    min-width: 0;
+  }
+  .m-gob {
+    max-height: 7.8em;
+    overflow-y: auto;
+    white-space: pre-wrap;
+    overflow-wrap: anywhere;
+  }
+  .m-gph2 .m-gms {
+    overflow: visible;
+  }
+
+  /* The board: columns that keep a readable width, however many. */
+  .m-d .m-bd {
+    grid-auto-columns: minmax(210px, 1fr);
+    align-items: start;
+    padding-bottom: 8px;
+  }
+  .m-bd h3 {
+    align-items: center;
+    gap: 5px;
+    margin: 0;
+  }
+  .m-bd h3 > .m-badd {
+    display: grid;
+    place-items: center;
+    width: 24px;
+    height: 24px;
+    border-radius: 7px;
+    color: var(--ink-3);
+    opacity: 0;
+  }
+  .m-badd svg {
+    width: 16px;
+    height: 16px;
+  }
+  .m-bcol:hover .m-badd,
+  .m-badd:focus-visible,
+  .m-p .m-bd h3 > .m-badd {
+    opacity: 1;
+  }
+  .m-bcol {
+    min-width: 0;
+  }
+  .m-askb > svg.m-i {
+    width: 20px;
+    height: 20px;
+  }
+  .m-askb textarea {
+    flex: 1;
+    min-width: 0;
+    max-height: 180px;
+    padding: 13px 0;
+    border: 0;
+    outline: 0;
+    background: none;
+    font: inherit;
+    font-size: 16px;
+    line-height: 22px;
+    color: var(--ink);
+    resize: none;
+    field-sizing: content;
+  }
+  .m-titled {
+    display: block;
+    width: 100%;
+    padding: 0;
+    border: 0;
+    outline: 0;
+    background: none;
+    font: inherit;
+    letter-spacing: inherit;
+    color: inherit;
+    resize: none;
+    field-sizing: content;
+  }
+  .m-tdp .m-pan.m-gcd,
+  .m-tdl > .m-box:has(> .m-row > .m-ic) {
+    margin: 13px 0 0;
+  }
+
+  /* Passwords. */
+  .m-guard {
+    margin: 0;
+    color: var(--ink-2);
+    font-size: 15px;
+  }
+  .m-guard button {
+    color: var(--accent);
+    font-weight: 500;
+  }
+  .m-safe-item {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    margin-top: 13px;
+  }
+  .m-safe-item .m-two {
+    margin: 0;
+  }
+  .m-safe-fact {
+    flex-wrap: wrap;
+  }
+  .m-safe-fact b {
+    min-width: 0;
+    overflow-wrap: anywhere;
+  }
+  .m-safe-fact b.m-hid {
+    overflow: hidden;
+    white-space: nowrap;
+  }
+  .m-guard + .m-sub {
+    margin-top: 21px;
+  }
+  .m-safe-fact b.m-mono {
+    font-family: var(--font-code);
+  }
+  .m-safe-fact > [role="alert"] {
+    flex-basis: 100%;
+  }
+  .m-row p.m-refused {
+    color: var(--warn);
+  }
+}
+
+/* In a sentence, an agent's face and a tool's logo follow their name, on its line. */
+@layer components {
+  .m-nmf {
+    white-space: nowrap;
+  }
+  .m-nmf .m-av {
+    --s: 1.05em !important;
+    display: inline-block;
+    width: 1.05em;
+    height: 1.05em;
+    margin-left: 0.16em;
+    vertical-align: -0.16em;
+  }
+  .wf-mark {
+    display: inline-block;
+    width: 0.72em;
+    height: 0.72em;
+    margin-left: 0.24em;
+    vertical-align: -0.06em;
+  }
+  .wf-mark > svg {
+    display: block;
+    width: 100%;
+    height: 100%;
+  }
+  .wf-mark > span {
+    display: flex;
+    width: 100%;
+    height: 100%;
+    border-radius: 0.16em;
+    font-size: 0.55em;
+  }
+  .wf-mark > span > svg {
+    width: 72%;
+    height: 72%;
+  }
+  .m-gsg {
+    padding: 5px 2px 8px;
+  }
+  .m-gsg p {
+    margin: 0;
+    font-size: 14px;
+    line-height: 1.35;
+    color: var(--ink-2);
+  }
+  .m-gta,
+  .m-gcrt {
+    field-sizing: content;
+  }
+  .m-gta {
+    max-height: 220px;
+    padding: 13px 13px;
+  }
+  textarea.m-gcrt {
+    height: auto;
+    min-height: 44px;
+    padding: 13px 0;
+    line-height: 1.35;
+    resize: none;
+  }
+}
+
+/* A card on a computer: what it is at the left, what was said about it at the right. */
+@layer components {
+  .m-d dialog.m-sheet:has(.m-tdp) {
+    width: min(960px, calc(100vw - 32px));
+    max-height: min(820px, calc(100dvh - 48px));
+  }
+  .m-sh:has(.m-titled) h2 {
+    flex: 1;
+    min-width: 0;
+    margin-right: 13px;
+  }
+  .m-titled {
+    overflow: hidden;
+  }
+  .m-tda {
+    margin-bottom: 13px;
+  }
+  .m-d .m-tdp {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) 377px;
+    gap: 34px;
+  }
+  .m-d .m-tdr {
+    display: flex;
+    flex-direction: column;
+    align-self: stretch;
+    min-height: 0;
+    margin-top: 0;
+    padding-left: 34px;
+    border-left: 1px solid var(--line);
+  }
+  .m-d .m-tdr > .m-sub {
+    margin-top: 0;
+  }
+  .m-d .m-tda {
+    flex: 1 1 0;
+    min-height: 160px;
+    overflow-y: auto;
+    scrollbar-width: none;
+  }
+}
+
+/* The column folds away to the left, under the page's edge. */
+@layer components {
+  .m-d .m-dev {
+    transition: grid-template-columns 0.22s ease;
+  }
+  .m-d .m-dev.m-side-folded {
+    grid-template-columns: 0 minmax(0, 1fr);
+  }
+  .m-d .m-dev > .m-side {
+    width: 288px;
+    justify-self: end;
+  }
+  .m-sdb svg {
+    width: 18px;
+    height: 18px;
+  }
+  /* No column on this page: its button keeps its place, unseen. */
+  .m-app:not(:has(.m-side)) .m-sdb,
+  .m-app:has(.m-main .m-stu) .m-sdb {
+    visibility: hidden;
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .m-d .m-dev {
+      transition: none;
+    }
+  }
+}
+/* The search, at the end of the tabs: the tools come right under the space. */
+@layer components {
+  .m-side > .m-hdx {
+    margin-bottom: 8px;
+  }
+  .m-search.m-tsr {
+    width: 230px;
+    height: 30px;
+    margin-left: auto;
+    padding: 0 8px 0 8px;
+    border-radius: 9px;
+    background: var(--hover);
+    font-size: 14px;
+  }
+  .m-tsr svg {
+    width: 15px;
+    height: 15px;
+  }
+}
+/* The result a new goal goes on from, above what is asked. */
+@layer components {
+  .m-gfrom {
+    display: flex;
+    gap: 8px;
+    align-items: center;
+    margin: 0;
+    color: var(--ink-2);
+    font-size: 15px;
+    overflow-wrap: anywhere;
+  }
+  .m-gfrom svg {
+    flex: none;
+    width: 16px;
+    height: 16px;
+  }
+}
+/* What an agent did for a goal, turn by turn. */
+@layer components {
+  .m-gmd {
+    flex: none;
+    margin-bottom: 13px !important;
+  }
+  .m-gwk {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: 21px;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+  .m-gwt {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: 0;
+    min-width: 0;
+    font-size: 15px;
+    overflow-wrap: anywhere;
+  }
+  /* An address stays on its line; what the step opens gives it whole. */
+  .m-gwt .m-dtl {
+    min-width: 0;
+    flex-wrap: nowrap;
+  }
+  .m-gwt .m-dtl > strong {
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+  .m-gwt > small {
+    font-size: 13px;
+    color: var(--ink-3);
+  }
+  .m-gwn {
+    margin: 0 0 8px;
+    font-size: 15px;
+    font-weight: 600;
+  }
+}

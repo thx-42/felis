@@ -16,7 +16,7 @@ export function MemberMention({
   const content = (
     <>
       {member === undefined ? null : (
-        <span className="mr-1 inline-block align-[-3px]">
+        <span className="mr-[5px] inline-block align-[-3px]">
           <MemberAvatar member={member} size={16} />
         </span>
       )}
@@ -32,7 +32,7 @@ export function MemberMention({
         event.preventDefault();
         onClick();
       }}
-      className={cn(look, "cursor-pointer text-accent")}
+      className={cn(look, "m-ment")}
     >
       {content}
     </button>

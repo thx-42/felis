@@ -1,6 +1,7 @@
 import {
   cardCommentSchema,
   cardDescriptionSchema,
+  cardDueDateSchema,
   cardTitleSchema,
   type Locale,
 } from "@felis/shared";
@@ -48,6 +49,19 @@ function groups(locale: Locale) {
     .describe(translate(locale, "runs:tools.boardGroups"));
 }
 
+function dueDate(locale: Locale) {
+  return cardDueDateSchema
+    .optional()
+    .describe(translate(locale, "runs:tools.boardDueDate"));
+}
+
+function dueDateUpdate(locale: Locale) {
+  return cardDueDateSchema
+    .nullable()
+    .optional()
+    .describe(translate(locale, "runs:tools.boardDueDateUpdate"));
+}
+
 export function listBoardInput(locale: Locale) {
   return z.object({
     archived: z
@@ -70,6 +84,7 @@ export function createCardInput(locale: Locale) {
     description: cardDescriptionSchema
       .optional()
       .describe(translate(locale, "runs:tools.boardDescription")),
+    dueDate: dueDate(locale),
     members: members(locale).optional(),
     groups: groups(locale).optional(),
   });
@@ -84,6 +99,7 @@ export function updateCardInput(locale: Locale) {
     description: cardDescriptionSchema
       .optional()
       .describe(translate(locale, "runs:tools.boardDescription")),
+    dueDate: dueDateUpdate(locale),
     column: column(locale).optional(),
     position: z
       .number()

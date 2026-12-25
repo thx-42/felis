@@ -23,7 +23,7 @@ function Working({ updates }: { updates: UpdatesView }) {
   const { working, othersWorking } = updates;
   const names = useWorkingNames(working, othersWorking);
   return (
-    <div className="flex items-center gap-2.5 text-ink-2 text-sm">
+    <div className="flex items-center gap-[8px] text-ink-2 text-sm">
       <span className="flex flex-none gap-[3px]">
         {working.slice(0, 4).map((agent) => (
           <CatAvatar
@@ -143,7 +143,7 @@ export function UpdateCard({
       className="pop fixed bottom-[68px] left-[78px] z-30 w-[390px] overflow-hidden rounded-lg max-md:inset-x-2 max-md:bottom-[calc(0.5rem+env(safe-area-inset-bottom))] max-md:w-auto max-md:rounded-[26px]"
     >
       <span aria-hidden="true" className="fade fade-down o-25" />
-      <div className="relative flex flex-col gap-4 p-5">
+      <div className="relative flex flex-col gap-[13px] p-[21px]">
         <h2 className="font-semibold text-[22px] tracking-tight">
           {t("title", { version: next.version })}
         </h2>

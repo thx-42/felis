@@ -4,7 +4,7 @@ import { useTranslation } from "react-i18next";
 import { currentLocale } from "../i18n/i18n.ts";
 import { Button } from "../ui/button.tsx";
 import { errorText } from "./errors.ts";
-import { Gauge, GroupHead, SetCard } from "./kit.tsx";
+import { Gauge, GroupHead } from "./kit.tsx";
 import { LimitField } from "./limit-field.tsx";
 import { fieldText, parseGigabytes, parseWhole } from "./limits-model.ts";
 import { useSetWorkspaceLimits } from "./limits-queries.ts";
@@ -56,13 +56,13 @@ function LimitsForm({
   const invalid = Object.values(parsed).includes(undefined);
   return (
     <form
-      className="card flex flex-col gap-3 p-4"
+      className="m-pan flex flex-col gap-[13px]"
       onSubmit={(event) => {
         event.preventDefault();
         submit();
       }}
     >
-      <div className="grid grid-cols-3 gap-3">
+      <div className="grid gap-[13px] sm:grid-cols-3">
         <LimitField
           label={t("resources.limits.cpusField")}
           value={cpus}
@@ -83,10 +83,10 @@ function LimitsForm({
         />
       </div>
       {invalid ? (
-        <p className="t3 text-xs">{t("resources.limits.invalid")}</p>
+        <p className="m-none">{t("resources.limits.invalid")}</p>
       ) : null}
       {save.isError ? (
-        <p role="alert" className="text-sm text-danger">
+        <p role="alert" className="m-err">
           {errorText(save.error)}
         </p>
       ) : null}
@@ -180,11 +180,11 @@ function LimitsGauges({
   usage: ResourceUsage;
 }) {
   return (
-    <SetCard className="min-h-0 gap-4 p-4">
+    <div className="m-box">
       <CpuGauge limit={view.limits.cpus} used={usage.cpus} />
       <MemoryGauge limit={view.limits.memoryBytes} used={usage.memoryBytes} />
       <VmGauge limit={view.limits.vmHours} used={usage.vmHours} />
-    </SetCard>
+    </div>
   );
 }
 
@@ -201,7 +201,7 @@ export function ResourceLimits({
   const { t } = useTranslation("settings");
   const [editing, setEditing] = useState(false);
   return (
-    <section className="flex min-w-0 flex-col">
+    <section>
       <GroupHead
         title={t("resources.limits.title")}
         action={

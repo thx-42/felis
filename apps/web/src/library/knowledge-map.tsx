@@ -1,7 +1,16 @@
 import type { Knowledge } from "@felis/shared";
 import { select } from "d3-selection";
 import { type ZoomTransform, zoom, zoomIdentity } from "d3-zoom";
-import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import {
+  type CSSProperties,
+  useCallback,
+  useEffect,
+  useMemo,
+  useRef,
+  useState,
+} from "react";
+import type { IconName } from "../kit/icon.tsx";
+import { type Axis, loudPoints } from "./knowledge-axes.ts";
 import {
   fold,
   type Link,
@@ -13,16 +22,18 @@ import {
 } from "./knowledge-layout.ts";
 import { Edges, Legend, Zones, ZoomControls } from "./knowledge-map-parts.tsx";
 import { type Family, familyOf, KnowledgePoint } from "./knowledge-point.tsx";
-import { PointCard } from "./knowledge-point-card.tsx";
 
 type Props = {
-  workspaceId: string;
   graph: Knowledge;
+  /** Every tie, when the graph only draws the major ones: those of the chosen point come out. */
+  axes?: Axis[] | undefined;
   focus: string;
   onFocus: (id: string) => void;
   shown: Set<Family>;
   query: string;
   view: MapView;
+  legend?: boolean | undefined;
+  pointIcon?: IconName | undefined;
 };
 
 /** Which points stay lit: around the chosen one, or those the search finds. */
@@ -80,8 +91,8 @@ function useZoom(
     const [top, bottom] = [Math.min(...ys), Math.max(...ys)];
     const scale = Math.min(
       1.2,
-      width / (right - left + 220),
-      height / (bottom - top + 200),
+      width / (right - left + 120),
+      height / (bottom - top + 130),
     );
     const x = width / 2 - ((left + right) / 2) * scale;
     const y = height / 2 - ((top + bottom) / 2) * scale;
@@ -107,41 +118,54 @@ function useZoom(
 }
 
 export default function KnowledgeMap(props: Props) {
-  const { graph, focus, onFocus, shown, query, view } = props;
+  const { graph, axes, focus, onFocus, shown, query, view } = props;
   const all = useMemo(() => layout(graph, view), [graph, view]);
-  const points = all.filter((p) => shown.has(familyOf(p.shape)));
+  const points = useMemo(
+    () => all.filter((p) => shown.has(familyOf(p.shape))),
+    [all, shown],
+  );
   const ids = new Set(points.map((p) => p.id));
   const byId = new Map(points.map((p) => [p.id, p]));
   const edges = uniqueLinks(
-    graph.edges.filter((e) => ids.has(e.from) && ids.has(e.to)),
+    [
+      ...graph.edges,
+      ...(axes ?? []).filter((e) => e.from === focus || e.to === focus),
+    ].filter((e) => ids.has(e.from) && ids.has(e.to)),
   );
   const lit = litPoints(edges, points, focus, query);
+  const loud = loudPoints(edges, points, lit, focus);
   const homes = households(points, edges);
   const box = useRef<HTMLDivElement>(null);
-  const { transform, fit, by } = useZoom(box, all);
+  const { transform, fit, by } = useZoom(box, points);
   useBlur(box, onFocus);
-  const chosen = byId.get(focus);
-  const [cardX, cardY] = chosen
-    ? transform.apply([chosen.x, chosen.y])
-    : [0, 0];
   return (
     <div
       ref={box}
-      className="absolute inset-0 cursor-grab touch-none overflow-hidden bg-[radial-gradient(circle_at_1px_1px,var(--line)_1px,transparent_0)] bg-[length:22px_22px] active:cursor-grabbing"
+      className="m-map cursor-grab touch-none active:cursor-grabbing"
     >
       <div
         key={view}
         className="absolute left-0 top-0 origin-top-left"
-        style={{
-          transform: `translate(${transform.x}px,${transform.y}px) scale(${transform.k})`,
-        }}
+        style={
+          {
+            transform: `translate(${transform.x}px,${transform.y}px) scale(${transform.k})`,
+            // Names keep a readable size when the whole map is in view.
+            "--back": Math.min(2.4, Math.max(1, 0.9 / transform.k)),
+          } as CSSProperties
+        }
       >
         {view === "circles" ? (
           <Zones circles={graph.circles} points={points} />
         ) : (
           <Halos homes={homes} byId={byId} />
         )}
-        <Edges edges={edges} byId={byId} focus={focus} lit={lit} />
+        <Edges
+          edges={edges}
+          byId={byId}
+          focus={focus}
+          lit={lit}
+          crowded={loud !== null}
+        />
         {points.map((p) => (
           <KnowledgePoint
             key={p.id}
@@ -149,21 +173,13 @@ export default function KnowledgeMap(props: Props) {
             selected={p.id === focus}
             dim={lit !== null && !lit.has(p.id)}
             household={homes.has(p.id)}
+            icon={props.pointIcon}
+            tiny={loud !== null && !loud.has(p.id)}
             onSelect={() => onFocus(p.id)}
           />
         ))}
       </div>
-      {chosen ? (
-        <PointCard
-          workspaceId={props.workspaceId}
-          point={chosen}
-          graph={graph}
-          x={cardX}
-          y={cardY}
-          onFocus={onFocus}
-        />
-      ) : null}
-      <Legend />
+      {props.legend === false ? null : <Legend />}
       <ZoomControls by={by} fit={fit} />
     </div>
   );
@@ -179,8 +195,7 @@ function useBlur(
     if (!element) return;
     const blur = (event: MouseEvent) => {
       const target = event.target;
-      if (target instanceof Element && !target.closest("button, a, section"))
-        onFocus("");
+      if (target instanceof Element && !target.closest("button")) onFocus("");
     };
     const onKey = (event: KeyboardEvent) => {
       if (event.key === "Escape") onFocus("");

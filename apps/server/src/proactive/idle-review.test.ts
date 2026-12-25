@@ -5,7 +5,7 @@ import { afterEach, expect, test } from "vitest";
 import { readAgentFile, writeAgentFile } from "../agents/agent-store.ts";
 import { createSignedInApp } from "../api/testing.ts";
 import { postMessage } from "../chat/post-message.ts";
-import { agent, member, message, thread } from "../db/schema.ts";
+import { agent, member, message, thread, workspace } from "../db/schema.ts";
 import { createPresence } from "../presence/presence.ts";
 import { workspaceStatuses } from "../presence/statuses.ts";
 import { sequenceModel } from "../runs/testing.ts";
@@ -218,4 +218,32 @@ test("never digests a conversation that went quiet before the last day", async (
   await reviewer.tick();
   await reviewer.idle();
   expect(counts().summaryCalls).toBe(0);
+});
+
+test("leaves for the morning what it would start at night", async () => {
+  const { agentRow, ws, reviewer, counts } = await setup();
+  const path = agentRow?.filePath ?? "";
+  const file = await readAgentFile(path);
+  await writeAgentFile(path, {
+    ...file,
+    header: { ...file.header, quietNights: true },
+  });
+  // Two minutes from now it is 23:30 somewhere: the space lives there.
+  const soon = new Date(Date.now() + 120_000);
+  const zoneAt = (hour: number) => {
+    const shift = ((hour - soon.getUTCHours() + 36) % 24) - 12;
+    return shift === 0
+      ? "UTC"
+      : `Etc/GMT${shift > 0 ? "-" : "+"}${Math.abs(shift)}`;
+  };
+  const live = (timezone: string) =>
+    server.db.update(workspace).set({ timezone }).where(eq(workspace.id, ws));
+  live(zoneAt(23)).run();
+  await reviewer.tick(soon);
+  await reviewer.idle();
+  expect(counts().reviewCalls).toBe(0);
+  live(zoneAt(12)).run();
+  await reviewer.tick(soon);
+  await reviewer.idle();
+  expect(counts().reviewCalls).toBe(1);
 });

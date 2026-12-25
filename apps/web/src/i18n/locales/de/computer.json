@@ -18,7 +18,8 @@
     "wake": "Wecken",
     "sleep": "Schlafen legen",
     "see": "Bildschirm ansehen",
-    "configure": "Einstellen"
+    "configure": "Einstellen",
+    "write": "Schreiben"
   },
   "access": {
     "title": "Berechtigungen",
@@ -49,7 +50,10 @@
     "waiting": "{{name}} wartet auf einen Platz",
     "waitingHint_one": "{{names}} arbeitet bereits hier.",
     "waitingHint_other": "{{names}} arbeiten bereits hier.",
-    "none": "Dieser Agent hat keinen Computer."
+    "none": "Dieser Agent hat keinen Computer.",
+    "screenOf": "Bildschirm von {{name}}",
+    "touch": "Berühre den Bildschirm, um zu übernehmen.",
+    "say": "Sag, was zu tun ist …"
   },
   "screen": {
     "connecting": "Verbindung zum Bildschirm wird hergestellt…",
@@ -58,12 +62,16 @@
     "keyboardLabel": "Auf der Computer-Tastatur tippen"
   },
   "computers": {
-    "title": "Computer",
     "add": "Hinzufügen",
     "empty": "Noch kein Computer.",
     "number": "Computer {{number}}",
-    "nobody": "Kein Agent kann ihn nutzen.",
-    "addHint": "Ein Desktop und ein Browser für deine Agenten"
+    "addHint": "Ein Desktop und ein Browser für deine Agenten",
+    "wakesFor": "Wacht auf, wenn {{name}} ihn braucht",
+    "ask": "{{name}} fragen",
+    "who": "Wer benutzt ihn?",
+    "whoHint": "Wähle einen Agenten. Bitte ihn dann um etwas: Er schaltet den Computer ein und benutzt ihn selbst.",
+    "noOne": "Ein Computer ist für die Agenten dieses Arbeitsbereichs da, und es gibt noch keinen.",
+    "newAgent": "Agenten erstellen"
   },
   "dialog": {
     "new": "Neuer Computer",
@@ -104,9 +112,7 @@
   },
   "agent": {
     "legend": "Von {{name}} nutzbare Computer",
-    "hint": "Ein angehakter Computer gibt dem Agenten sein Terminal, seinen Browser und seinen Bildschirm. Ohne einen hat er nichts davon.",
     "none": "{{name}} hat keinen Computer: kein Terminal, kein Browser, kein Bildschirm.",
-    "some": "{{name}} kann nutzen: {{list}}.",
     "first": "Erstelle einen Computer und weise ihn ihnen zu",
     "own": "Sein Computer"
   }

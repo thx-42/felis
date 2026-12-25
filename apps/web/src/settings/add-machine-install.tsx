@@ -71,16 +71,16 @@ export function StepList({
 }) {
   const { t } = useTranslation("settings");
   return (
-    <div className="relative flex flex-col gap-1 rounded-md border border-line bg-raised px-4 pt-3.5 pb-3">
+    <div className="relative flex flex-col gap-[5px] rounded-md border border-line bg-raised px-[13px] pt-[13px] pb-[13px]">
       {running === null ? null : (
-        <div className="flex min-h-9 items-center gap-3">
+        <div className="flex min-h-9 items-center gap-[13px]">
           <PixLoader />
           <span className="shimmer font-medium">{running}</span>
         </div>
       )}
-      <ul className="flex flex-col gap-1">
+      <ul className="flex flex-col gap-[5px]">
         {rows.map(({ key, state }) => (
-          <li key={key} className="flex min-h-9 items-start gap-3">
+          <li key={key} className="flex min-h-9 items-start gap-[13px]">
             <StepIcon state={state} />
             <span className={cn("pt-px", state === "pending" && "t3")}>
               {t(`machines.install.steps.${key}`)}
@@ -114,8 +114,8 @@ export function InstallFailure({
     setCopied(true);
   };
   return (
-    <div className="flex flex-col gap-2.5">
-      <p role="alert" className="text-sm text-danger">
+    <div className="flex flex-col gap-[8px]">
+      <p role="alert" className="m-err">
         {message}
       </p>
       {command === null && detail !== "" ? (
@@ -126,7 +126,7 @@ export function InstallFailure({
       {command === null ? null : (
         <div className="flex flex-col gap-2">
           <span className="t2 text-sm">{t("machines.install.command")}</span>
-          <div className="card flex items-center gap-3 px-3.5 py-2.5">
+          <div className="card flex items-center gap-[13px] px-[13px] py-[8px]">
             <code className="mono grow break-all text-sm">{command}</code>
             <Button size="sm" variant="ghost" onClick={() => void copy()}>
               {copied
@@ -135,7 +135,7 @@ export function InstallFailure({
             </Button>
           </div>
           {copyError ? (
-            <p role="alert" className="text-xs text-danger">
+            <p role="alert" className="m-err">
               {copyError}
             </p>
           ) : null}

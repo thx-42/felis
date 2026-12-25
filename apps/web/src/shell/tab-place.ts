@@ -16,6 +16,7 @@ type TabSpace = SearchSpace | "artifacts" | "code";
 export type TabPlace =
   | { type: "thread"; workspaceId: string; threadId: string }
   | { type: "workspace"; workspaceId: string }
+  | { type: "today"; workspaceId: string }
   | { type: "goal"; workspaceId: string; goalId: string }
   | { type: "making"; workspaceId: string; threadId: string }
   | {
@@ -33,7 +34,6 @@ export type TabPlace =
       workspaceId: string;
       section: WorkspaceSection | undefined;
     }
-  | { type: "roomSettings"; workspaceId: string; roomId: string }
   | { type: "other" };
 
 export function tabPlace(href: string): TabPlace {
@@ -50,14 +50,12 @@ export function tabPlace(href: string): TabPlace {
     if (third === "artifacts" && fourth !== undefined) {
       return { type: "making", workspaceId: second, threadId: fourth };
     }
+    if (third === "today") return { type: "today", workspaceId: second };
     if (third === "settings") {
       const section = workspaceSectionSchema.safeParse(
         url.searchParams.get("section"),
       ).data;
       return { type: "workspaceSettings", workspaceId: second, section };
-    }
-    if (third === "rooms" && fourth !== undefined) {
-      return { type: "roomSettings", workspaceId: second, roomId: fourth };
     }
     const space: TabSpace | undefined =
       third === "artifacts" || third === "code"
@@ -88,26 +86,8 @@ export function tabPlace(href: string): TabPlace {
   return { type: "other" };
 }
 
-/**
- * Where a new tab starts: the home of the workspace the page belongs to, or
- * the agents home when it is private; any other page is shown again.
- */
-export function newTabHref(href: string): string {
-  const place = tabPlace(href);
-  switch (place.type) {
-    case "thread":
-    case "workspace":
-    case "goal":
-    case "making":
-    case "space":
-    case "workspaceSettings":
-    case "roomSettings":
-      return `/w/${encodeURIComponent(place.workspaceId)}`;
-    case "agent":
-    case "agents":
-    case "messages":
-      return "/agents";
-    default:
-      return href;
-  }
-}
+/** Where a new tab starts: the day, in the space one is in. */
+export const newTabHref = (workspaceId: string | undefined): string =>
+  workspaceId === undefined
+    ? "/"
+    : `/w/${encodeURIComponent(workspaceId)}/today`;

@@ -18,7 +18,7 @@
     "signInToSave": "Connecte-toi à Felis pour enregistrer ici des données communes.",
     "noConversation": "Cet artefact n'a plus de conversation d'origine : demande la modification dans un salon, en citant son titre.",
     "signInToAsk": "Connecte-toi à Felis pour utiliser l'IA de cette application.",
-    "askMembersOnly": "Seuls les membres du workspace de cette application peuvent utiliser son IA.",
+    "askMembersOnly": "Seuls les membres de l’espace de cette application peuvent utiliser son IA.",
     "agentGone": "L'agent qui a créé cette application n'existe plus : demande à un autre agent de la reprendre.",
     "beginFirst": "Appelle d'abord begin_artifact (titre, genre, plan, announce) : il annonce le mode création à l'humain et te donne les règles d'une page réussie. Puis rappelle create_artifact, dans ce même tour, sans attendre l'humain.",
     "pageProblems": "Rien n'a été publié : la page ne marcherait pas dans le navigateur ({{count}} problème(s)). Corrige chacun et renvoie aussitôt les fichiers complets, dans ce même tour, sans attendre l'humain :",
@@ -42,10 +42,11 @@
     "create": "Crée un artefact : une application web (« app ») ou un design (« design ») qui vit à part de la conversation, avec ses versions, et que l'humain ouvre à côté du chat puis peut partager par un lien. Seulement si on te demande une application, un outil, une page, un site, une maquette ou un design. Toujours dans cet ordre : begin_artifact (une fois par conversation), puis create_artifact en suivant les règles qu'il t'a données. Si un appel est refusé, corrige et rappelle-le aussitôt, dans le même tour, sans attendre l'humain. Avant publication, chaque page est lue comme par un navigateur : une erreur de syntaxe, une ressource interdite ou absente la fait refuser, avec la liste à corriger. Tu ne peux pas partager l'artefact : dis à l'humain qu'il le fait par « Partager ».",
     "edit": "Modifie un artefact : publie une nouvelle version. Préfère des remplacements ciblés (`edits`, chaque `old_text` copié exactement et présent une seule fois) ; `files` remplace ou ajoute des fichiers entiers, `remove` en retire. Donne en `base_version` la version que tu as lue : si elle a changé entre-temps, relis l'artefact et recommence.",
     "read": "Lit un artefact : sa version, sa visibilité et le contenu de ses fichiers (ou d'un seul). À faire avant de le modifier si tu n'as pas son contenu exact. Un design (genre « design ») sert de maquette : pour en faire une application ou l'intégrer à un projet de code, lis-le d'abord et reprends ses jetons (tokens.css), la structure de ses plans et ses textes, au lieu de les réinventer.",
-    "list": "Liste les artefacts du workspace que tu peux atteindre : identifiant, titre, genre, version, visibilité.",
+    "list": "Liste les artefacts de l’espace que tu peux atteindre : identifiant, titre, genre, version, visibilité.",
     "title": "Le titre, court, tel que l'humain le nommerait (« Quittances de loyer »)",
     "kind": "« app » pour une application ou une page, « design » pour des plans posés sur un canevas",
     "files": "Les fichiers : chemin et contenu texte. Une application commence par « src/main.tsx » (React et TypeScript, compilée par Felis), ou par « index.html » pour une page simple ; « server.ts » et « migrations/*.sql » lui donnent un serveur et une base. Un design a « canvas.json » et un HTML par plan.",
+    "myPage": "`true` : cette création devient ta page, celle que tu dessines et tiens à jour pour ton humain (son travail, ses chiffres). Un agent ne peut pas faire la page d’un autre.",
     "which": "L'identifiant de l'artefact (le slug donné à sa création ou par list_artifacts)",
     "baseVersion": "La version que tu modifies, telle que lue",
     "edits": "Remplacements, appliqués dans l'ordre : chemin du fichier, texte exact à remplacer, texte nouveau",
@@ -67,7 +68,9 @@
       "poster": "chaque section est une affiche : une idée par écran, à très grande échelle, sans bloc de texte secondaire.",
       "stack": "des bandes empilées, chacune avec sa couleur du jeu et sa propre échelle, comme des feuillets posés les uns sur les autres.",
       "margin": "une large marge éditoriale : le texte en colonne étroite, notes, chiffres et détails dans la marge, beaucoup de vide assumé."
-    }
+    },
+    "houseStyle": "Ce design suit la charte de l’espace, qui passe avant tes choix de style :\n{{style}}",
+    "projectStyle": "Ce design suit le produit existant : reprends les couleurs, les polices et les composants du projet dont parle la conversation (son code, ses captures), aux valeurs exactes. Si tu n’y as pas accès, demande-les avant d’écrire."
   },
   "chat": {
     "comment": "Commentaire sur « {{board}} » ({{title}}, artefact {{slug}}, v{{version}}, au point {{x}} × {{y}}) : {{text}}",
@@ -98,6 +101,8 @@
     "background": "Fond",
     "ink": "Encre",
     "accent": "Accent",
-    "font": "Police"
+    "font": "Police",
+    "space": "Espace",
+    "motion": "Mouvement"
   }
 }

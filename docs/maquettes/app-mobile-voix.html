@@ -1,0 +1,215 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<title>Maquette : la voix sur téléphone</title>
+<meta name="claude:search" content="Maquette interactive de la voix dans l’application felis pour iPhone et Android. On suit une conversation parlée avec un agent, étape par étape, dans l’app puis écran verrouillé. Plus bas : dictée d’un message, choix des modèles à télécharger, réglages de lecture. Interface sombre, données d’exemple.">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600;700&family=Geist+Mono:wght@400;500&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="v1.1/ds/felis-ds.css">
+<style>
+*{min-width:0}
+body{background:#08080a;font-size:15px;overflow-x:clip}
+p,h1,h2,h3{margin:0}
+:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.ic{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round;flex:none}
+main{max-width:1240px;margin:0 auto;padding:36px 20px 80px;display:flex;flex-direction:column;gap:72px}
+section{display:flex;flex-direction:column;gap:24px}
+h1{font-size:34px;line-height:1.1;letter-spacing:-.03em;font-weight:600}
+h2{font-size:24px;line-height:1.15;letter-spacing:-.02em;font-weight:600}
+.lead{color:var(--ink-2);max-width:66ch;margin-top:8px}
+.bar2{display:flex;flex-wrap:wrap;gap:12px 24px;align-items:center}
+.seg{flex-wrap:wrap}.seg>*{height:40px;font-size:14px;padding:0 14px}
+.phones{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(330px,100%),1fr));gap:44px 28px;justify-items:center}
+figure{margin:0;width:100%;max-width:350px;display:flex;flex-direction:column;gap:14px}
+figcaption{color:var(--ink-2);font-size:14px;line-height:1.5}figcaption b{display:block;color:var(--ink);font-weight:600;font-size:16px;margin-bottom:2px}
+
+/* téléphones */
+.ph{position:relative;height:720px;border:1px solid var(--line-2);border-radius:46px;overflow:hidden;background:var(--bg);display:flex;flex-direction:column;box-shadow:0 0 0 7px #131316,0 0 0 8px #2b2b31}
+.ph.and{border-radius:32px}
+.st{height:46px;flex:none;display:flex;justify-content:space-between;align-items:center;padding:0 26px;font-weight:600;font-size:14px;position:relative;z-index:3}
+.wall{background:radial-gradient(120% 70% at 50% 100%,#1c2b69 0%,#10183a 45%,#0a0c16 100%)}
+.wall>.fade{--fade:#7b93ff}
+.clock{position:relative;text-align:center;padding-top:22px}.clock span{font-size:15px;color:#d5daf0}.clock b{display:block;font-size:76px;line-height:1;font-weight:600;letter-spacing:-.04em}
+.and .clock{text-align:left;padding:18px 24px 0}.and .clock b{font-weight:400}
+.stack{position:relative;margin-top:auto;padding:0 12px 34px;display:flex;flex-direction:column;gap:8px}
+.and .stack{margin-top:26px}
+.n{background:rgb(38 40 54/.92);border-radius:24px;padding:14px;display:flex;flex-direction:column;gap:12px;font-size:14px}
+.and .n{background:#22242e;border-radius:26px}
+.hd{display:flex;gap:11px;align-items:center}.hd>.x{flex:1}.hd b{font-weight:600;display:block}.hd .sm{color:#b9bccb}
+.sm{font-size:13px;color:var(--ink-2)}
+.time{font:500 13px var(--mono);color:#b9bccb;white-space:nowrap}
+.acts{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.a{height:44px;border:0;border-radius:14px;background:rgb(255 255 255/.12);font-weight:600;font-size:15px;cursor:pointer;color:#fff}
+.a:hover{background:rgb(255 255 255/.18)}.a.y{background:#eef0fa;color:#0b0b0d}.a.y:hover{background:#fff}
+.and .acts{display:flex;gap:4px}.and .a{background:none;color:#a9b8ff;padding:0 12px;height:44px}.and .a:hover{background:rgb(255 255 255/.08)}
+.ask{padding:10px 12px;border-radius:12px;background:rgb(0 0 0/.28);line-height:1.4}
+.okc{color:var(--ok)}.wac{color:var(--warn)}
+.home{position:absolute;bottom:8px;left:50%;translate:-50% 0;width:120px;height:4px;border-radius:9px;background:rgb(255 255 255/.7);z-index:5}
+
+/* Dynamic Island */
+.isl{position:absolute;z-index:4;top:10px;left:50%;translate:-50% 0;background:#000;border-radius:24px;overflow:hidden;color:#fff;border:0;padding:0;text-align:left;width:112px;height:32px;transition:width .4s var(--ease),height .4s var(--ease),border-radius .4s var(--ease)}
+.isl.c{width:206px;cursor:pointer}.isl.e{width:calc(100% - 20px);height:auto;border-radius:38px;padding:16px;display:flex;flex-direction:column;gap:13px;font-size:14px}
+.isl .cp{height:32px;display:flex;justify-content:space-between;align-items:center;padding:0 10px 0 6px}
+.isl .av{width:22px;height:22px;border-radius:7px}
+.lock{display:grid;place-items:center;height:14px;color:#d5daf0}
+
+/* une autre app, dessous */
+.other{flex:1;padding:14px 18px;display:flex;flex-direction:column;gap:12px}
+.other i{display:block;border-radius:10px;background:#19191d}
+.chipl{display:inline-flex;align-items:center;gap:6px;height:26px;padding:0 10px 0 4px;border-radius:99px;background:#a9b8ff;color:#0b1030;font-size:12px;font-weight:600}
+.chipl .av{width:18px;height:18px;border-radius:6px;background:#0b1030}
+
+/* écrans de l’app */
+.top{height:52px;flex:none;display:flex;align-items:center;gap:10px;padding:0 14px;border-bottom:1px solid var(--line)}
+.feed{flex:1;overflow:hidden;padding:16px;display:flex;flex-direction:column;gap:18px;justify-content:flex-end}
+.m{display:flex;gap:10px}.m>div{flex:1}.m b{font-weight:600}.m p{line-height:1.5}
+.cmp{margin:0 10px 8px;border:1px solid var(--line-2);border-radius:var(--r-lg);background:var(--surface);padding:6px 6px 6px 14px;display:flex;align-items:center;gap:6px}
+.kb{background:#1b1c21;padding:8px 4px 26px;display:flex;flex-direction:column;gap:8px}
+.kb div{display:flex;gap:5px;justify-content:center}.kb i{font-style:normal;height:38px;flex:0 1 30px;border-radius:7px;background:#3b3c44;display:grid;place-items:center;font-size:17px}
+.kb i.w{flex:1 1 60px;font-size:14px}
+.setl{padding:12px 16px;display:flex;flex-direction:column;gap:20px;overflow:hidden}
+.setl .card{padding:4px 14px}.li{display:flex;align-items:center;gap:12px;min-height:54px;padding:8px 0}.li+.li{border-top:1px solid var(--line)}.li>span{flex:1}.li small{display:block;color:var(--ink-3);font-size:13px;line-height:1.35}
+.setl h3{font-size:13px;font-weight:500;color:var(--ink-2);margin-bottom:8px}
+button.switch{cursor:pointer;padding:0}
+.li label{flex:1;cursor:pointer}
+.cam{flex:1;position:relative;display:grid;place-items:center;background:linear-gradient(160deg,#25262d,#101014)}
+.qr{width:178px;height:178px;background:#fff;border-radius:16px;padding:14px;position:relative}
+.qr svg{width:100%;height:100%;display:block}
+.cam .qr{rotate:-4deg}.cam::after{content:"";position:absolute;width:226px;height:226px;border:3px solid #fff;border-radius:30px}
+.sheet{padding:20px 18px 34px;display:flex;flex-direction:column;gap:12px;background:var(--surface);border-top:1px solid var(--line-2)}
+.sheet .btn{height:46px;width:100%}
+.pc{display:grid;grid-template-columns:auto minmax(0,1fr);gap:24px;align-items:center;padding:24px;position:relative;overflow:hidden}
+.pc>*:not(.fade){position:relative}
+.conn{display:grid;grid-template-columns:minmax(0,350px) minmax(0,1fr);gap:44px;align-items:center}
+.conn>div{display:flex;flex-direction:column;gap:20px}
+.choix{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(320px,100%),1fr));gap:16px}
+.choix .card{padding:20px;display:flex;flex-direction:column;gap:8px}.choix b{font-size:17px;font-weight:600}.choix p{color:var(--ink-2);line-height:1.5}
+@media(max-width:820px){.conn{grid-template-columns:minmax(0,1fr);justify-items:center}}
+@media(max-width:520px){.pc{grid-template-columns:minmax(0,1fr)}}
+@media(prefers-reduced-motion:reduce){.isl{transition:none}}
+
+/* mode conversation */
+.talk{flex:1;position:relative;display:flex;flex-direction:column;align-items:center;padding:8px 22px 40px;text-align:center;overflow:hidden}
+.talk>*:not(.fade){position:relative}
+.face{width:190px;height:190px;margin:34px 0 20px;display:grid;place-items:center;position:relative}
+.face .av{width:128px;height:128px;border-radius:38px;transition:scale .3s var(--ease)}
+.face::before{content:"";position:absolute;inset:0;border-radius:62px;border:2px solid var(--ring,var(--line-2))}
+.speak .face .av{animation:nod .7s ease-in-out infinite alternate}@keyframes nod{to{scale:1.05}}
+.wave{display:flex;gap:4px;align-items:center;height:44px}
+.wave i{width:5px;border-radius:5px;background:currentColor;height:calc(var(--h)*1%);animation:w .6s ease-in-out infinite alternate;animation-delay:calc(var(--d)*-90ms)}
+@keyframes w{to{height:18%}}
+.said{font-size:19px;line-height:1.4;letter-spacing:-.01em;margin-top:14px;max-width:290px}.said .t3{font-size:14px;display:block;margin-bottom:6px;letter-spacing:0}
+.ctl{margin-top:auto;display:flex;gap:18px;align-items:center;justify-content:center;width:100%}
+.rnd{width:60px;height:60px;border-radius:50%;border:0;background:var(--raised);color:var(--ink);display:grid;place-items:center;cursor:pointer}.rnd:hover{background:var(--hover)}
+.rnd.end{background:#e5484d;color:#fff}.rnd.end:hover{background:#f05a5f}.rnd[aria-pressed=true]{background:#fff;color:#0b0b0d}
+.isl .wave,.n .wave{height:20px;gap:3px}.isl .wave i,.n .wave i{width:3px}
+.rec{color:#ff8b8f}
+.mic{width:40px;height:38px;padding:0}
+.mdl{flex-wrap:wrap}.meter{height:5px;border-radius:9px;background:var(--line-2);overflow:hidden;margin-top:8px}.meter i{display:block;height:100%;background:var(--accent)}
+.li .btn{min-height:36px}.li>.okc,.li>.time,.li>.seg{flex:none}.li .seg{flex-wrap:nowrap}.li .seg>*{height:34px;padding:0 9px}
+.and .talk .acts{display:grid;gap:8px}.and .talk .a{background:rgb(255 255 255/.12);color:#fff}.and .talk .a.y{background:#eef0fa;color:#0b0b0d}
+@media(prefers-reduced-motion:reduce){.wave i,.speak .face .av{animation:none}}
+</style>
+</head>
+<body>
+<main>
+<section>
+  <div><h1>Parler avec un agent</h1>
+  <p class="lead">Tu lui parles, il répond à voix haute, même téléphone verrouillé ou avec des écouteurs. Choisis un moment, ou sers-toi des boutons des écrans. Données d’exemple.</p></div>
+  <div class="bar2">
+    <div class="seg" id="moment" role="group" aria-label="Moment"></div>
+    <div class="seg" id="place" role="group" aria-label="Où en est le téléphone"></div>
+  </div>
+  <div class="phones" id="live"></div>
+</section>
+
+<section>
+  <div><h2>Dicter un message, faire lire une réponse</h2><p class="lead">Sans quitter la conversation écrite. Appuie sur le micro du premier téléphone.</p></div>
+  <div class="phones" id="app"></div>
+</section>
+
+<section>
+  <div><h2>Trois choix à confirmer</h2><p class="lead">La maquette montre déjà ce que je te propose.</p></div>
+  <div class="choix">
+    <div class="card"><b>La voix n’autorise jamais rien</b><p>L’agent dit ce qu’il veut faire, mais « Autoriser » reste un bouton, avec Face ID si tu l’as activé. Une voix à la télévision ou un voisin ne peut pas valider un envoi.</p></div>
+    <div class="card"><b>Il répond dès que tu te tais</b><p>Pas de bouton à tenir : un court silence suffit. Pour lui couper la parole, touche l’écran.</p></div>
+    <div class="card"><b>Tout reste écrit</b><p>La conversation parlée s’ajoute au fil habituel, relisible sur l’ordinateur. L’enregistrement de ta voix, lui, n’est pas gardé.</p></div>
+  </div>
+</section>
+</main>
+<script>
+{
+const $=i=>document.getElementById(i);
+const cat=(c='#e7a06b')=>`<span class="av av-cat"><svg viewBox="-1 -2 18 16" shape-rendering="crispEdges" aria-hidden="true"><path fill="${c}" d="M2 0h1v1h1v1h1v1h6v-1h1v-1h1v-1h1v8h1v1h-1v1h-2v1h-8v-1h-2v-1h-1v-1h1z"/><path fill="#fff" opacity=".35" d="M5 8h6v3h-6z"/><path fill="#131316" d="M4 5h2v3h-2zM10 5h2v3h-2z"/><path fill="#fff" d="M4 5h1v1h-1zM10 5h1v1h-1z"/><path fill="#e58a96" d="M7 8h2v1h-2z"/></svg></span>`;
+const ic=d=>`<svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="${d}"/></svg>`;
+const st=(t='')=>`<div class="st"><span>15:52</span><span>${t||'5G'}</span></div>`;
+const pix='<span class="pix" aria-hidden="true">'+'<i></i>'.repeat(16)+'</span>';
+const kb=['azertyuiop','qsdfghjklm','wxcvbn'].map(r=>`<div>${[...r].map(k=>`<i>${k}</i>`).join('')}</div>`).join('')+'<div><i class="w">123</i><i class="w" style="flex-grow:4">espace</i><i class="w">retour</i></div>';
+const sw=(id,l,s,on)=>`<div class="li"><label for="${id}">${l}${s?`<small>${s}</small>`:''}</label><button type="button" id="${id}" class="switch ${on?'on':''}" role="switch" aria-checked="${!!on}"></button></div>`;
+const I={back:'M15 5l-7 7 7 7',plus:'M12 5v14M5 12h14',send:'M12 19V5M6 11l6-6 6 6',x:'M6 6l12 12M18 6L6 18',mic:'M12 4a3 3 0 0 1 3 3v5a3 3 0 0 1-6 0V7a3 3 0 0 1 3-3zM6 12a6 6 0 0 0 12 0M12 18v3',off:'M9 9v3a3 3 0 0 0 5 2M15 11V7a3 3 0 0 0-6-1M6 12a6 6 0 0 0 9 5M18 12v1M12 18v3M4 4l16 16',txt:'M5 6h14M5 12h14M5 18h8',talk:'M4 10v4M8 7v10M12 4v16M16 7v10M20 10v4',vol:'M4 10v4h4l5 4V6L8 10zM17 9a4 4 0 0 1 0 6'};
+const wave=(n=9)=>`<span class="wave" aria-hidden="true">${Array.from({length:n},(_,i)=>`<i style="--h:${[45,80,60,100,70,95,50,85,40][i%9]};--d:${i*3%7}"></i>`).join('')}</span>`;
+const moments=[['hear','Il t’écoute'],['think','Il cherche'],['speak','Il répond'],['ask','Il attend ton accord']];
+const places=[['app','Dans l’app'],['lock','Écran verrouillé'],['other','Dans une autre app']];
+const S={m:'speak',p:'app',mute:false,rec:0};
+const T={
+ hear:{t:'Moka t’écoute',s:'Parle, je t’écoute',who:'Toi',q:'Lequel des trois devis est le moins cher, et est-ce qu’il inclut…',ring:'#fff',c:'#fff'},
+ think:{t:'Moka cherche',s:'Lit le devis de Plomberie Morel',who:'',q:'',ring:'var(--line-2)',c:'var(--ink-2)'},
+ speak:{t:'Moka te répond',s:'Comparer les devis',who:'Moka',q:'Morel, à 2 140 euros. C’est 340 de moins que le suivant, et la dépose est comprise.',ring:'var(--accent)',c:'var(--accent)'},
+ ask:{t:'Moka attend ton accord',s:'Envoyer la réponse à Morel',who:'Moka',q:'Je lui réponds que son devis te convient ?',ring:'var(--warn)',c:'var(--warn)'}};
+const next={hear:'think',think:'speak',speak:'hear',ask:'speak'};
+const mark=()=>S.m==='think'?pix:S.m==='ask'?'<span class="dot warn"></span>':`<span style="color:${T[S.m].c}">${wave(6)}</span>`;
+const btns='<div class="acts"><button class="a" type="button" data-go="hear">Refuser</button><button class="a y" type="button" data-go="speak">Autoriser</button></div>';
+const ctls=()=>`<div class="ctl"><button class="rnd" type="button" data-mute aria-pressed="${S.mute}" aria-label="Couper le micro">${ic(S.mute?I.off:I.mic)}</button><button class="rnd end" type="button" data-p="lock" aria-label="Terminer la conversation">${ic(I.x)}</button><button class="rnd" type="button" aria-label="Revenir à l’écrit">${ic(I.txt)}</button></div>`;
+const talk=()=>{const d=T[S.m];return `<div class="talk ${S.m}" style="--ring:${d.ring}"><span class="fade fade-down o-15"></span><b style="font-size:17px">${S.mute&&S.m==='hear'?'Micro coupé':d.t}</b><span class="sm">Devis plomberie</span><div class="face">${cat()}</div><div style="color:${d.c};min-height:44px;display:grid;place-items:center">${S.m==='think'?`<span class="sm" style="display:flex;gap:8px;align-items:center">${pix}<span class="shimmer">${d.s}</span></span>`:S.m==='ask'?'<span class="dot warn"></span>':wave()}</div>${d.q?`<p class="said"><span class="t3">${d.who}</span>${d.q}</p>`:''}${S.m==='ask'?`<div class="n" style="width:100%;margin-top:16px;background:var(--raised)">${btns}</div>`:''}${ctls()}</div>`};
+const card=()=>{const d=T[S.m];return `<div class="hd">${cat()}<div class="x"><b>${d.t}</b><span class="sm">${d.s}</span></div>${mark()}</div>${S.m==='ask'?`<div class="ask">${d.q}</div>${btns}`:'<div class="acts"><button class="a" type="button" data-mute>'+(S.mute?'Rouvrir le micro':'Couper le micro')+'</button><button class="a" type="button" data-p="app">Ouvrir</button></div>'}`};
+const other=t=>`<div class="other" aria-hidden="true" style="padding-top:${t}px"><i style="height:190px"></i><i style="height:16px;width:80%"></i><i style="height:16px;width:60%"></i><i style="height:150px"></i></div>`;
+const home='<span class="home"></span>';
+function ios(){
+ if(S.p==='app')return `<div class="ph"><div class="isl" aria-hidden="true"></div>${st()}${talk()}${home}</div>`;
+ if(S.p==='lock')return `<div class="ph wall"><span class="fade fade-up o-25"></span><div class="isl" aria-hidden="true"></div>${st()}<div class="clock"><span>mercredi 23 décembre</span><b>15:52</b></div><div class="stack"><div class="n">${card()}</div></div>${home}</div>`;
+ const isl=S.m==='ask'?`<div class="isl e">${card()}</div>`:`<div class="isl c"><span class="cp">${cat()}${mark()}</span></div>`;
+ return `<div class="ph">${isl}${st()}${other(S.m==='ask'?150:14)}${home}</div>`;
+}
+function android(){
+ if(S.p==='app')return `<div class="ph and">${st()}${talk()}${home}</div>`;
+ if(S.p==='lock')return `<div class="ph and wall"><span class="fade fade-up o-25"></span>${st()}<div class="clock"><b>15:52</b><span>mer. 23 décembre</span></div><div class="stack"><div class="n">${card()}</div></div>${home}</div>`;
+ const lab={hear:'Écoute',think:'Cherche',speak:'Parle',ask:'Accord'}[S.m];
+ return `<div class="ph and"><div class="st"><span style="display:flex;gap:10px;align-items:center">15:52 <span class="chipl">${cat()}${lab}</span></span><span>5G</span></div>${S.m==='ask'?`<div class="stack" style="margin:0;padding:4px 10px"><div class="n">${card()}</div></div>`:''}${other(14)}${home}</div>`;
+}
+const caps={app:{hear:'Tes mots s’affichent une fois ta phrase finie. Un court silence, et il répond.',think:'L’étape en cours remplace les ondes. Tu peux verrouiller le téléphone et attendre.',speak:'Le texte suit la voix. Touche l’écran pour lui couper la parole.',ask:'Il pose la question à voix haute, tu réponds avec le bouton.'},
+ lock:{hear:'La conversation continue téléphone en poche. Le système montre toujours que le micro est ouvert.',think:'L’étape en cours reste visible.',speak:'La réponse sort du haut-parleur ou de tes écouteurs.',ask:'Autoriser passe par le déverrouillage, si tu l’as activé.'},
+ other:{hear:'Tu peux lire un mail pendant que tu lui parles.',think:'L’indicateur en haut de l’écran suit son travail.',speak:'Les ondes bougent tant qu’il parle.',ask:'La question s’ouvre en haut de l’écran, avec les deux boutons.'}};
+function draw(){
+ const seg=(a,k,d)=>a.map(([v,l])=>`<button type="button" data-${d}="${v}" aria-pressed="${S[k]===v}" class="${S[k]===v?'on':''}">${l}</button>`).join('');
+ $('moment').innerHTML=seg(moments,'m','go');$('place').innerHTML=seg(places,'p','p');
+ $('live').innerHTML=[['iPhone',ios()],['Samsung',android()]].map(([n,h])=>`<figure>${h}<figcaption><b>${n}</b>${caps[S.p][S.m]}</figcaption></figure>`).join('');
+}
+const cmp=()=>[
+ `<div class="cmp"><span class="t3" style="flex:1">Écris à Moka</span><button class="btn btn-ghost mic" type="button" data-rec aria-label="Dicter">${ic(I.mic)}</button><span class="btn btn-primary mic" title="Parler avec Moka">${ic(I.talk)}</span></div>`,
+ `<div class="cmp"><button class="btn btn-ghost mic" type="button" data-cancel aria-label="Annuler">${ic(I.x)}</button><span class="rec" style="flex:1;display:flex;gap:10px;align-items:center">${wave(18)}<span class="time">0:06</span></span><button class="btn btn-primary mic" type="button" data-rec aria-label="Terminer la dictée">${ic('M5 13l4 4L19 7')}</button></div>`,
+ `<div class="cmp"><span style="flex:1;line-height:1.4;padding:6px 0">Demande aussi à Morel s’il peut venir avant le 10 janvier.</span><button class="btn btn-primary mic" type="button" data-rec aria-label="Envoyer">${ic(I.send)}</button></div>`][S.rec];
+const chat=()=>`<div class="ph"><div class="isl" aria-hidden="true"></div>${st()}<div class="top">${ic(I.back)}${cat()}<div style="flex:1"><b>Moka</b><div class="sm">Devis plomberie</div></div></div><div class="feed"><div class="m"><span class="av av-human">T</span><div><b>Teo</b><p>Lequel est le moins cher ?</p></div></div><div class="m">${cat()}<div><b>Moka</b><p>Morel, à 2 140 €. C’est 340 € de moins que le suivant, et la dépose est comprise.</p><p style="margin-top:8px"><span class="chip">${ic(I.vol).replace('class="ic"','class="ic" style="width:15px;height:15px"')}Écouter</span></p></div></div></div>${cmp()}<div style="height:26px"></div>${home}</div>`;
+const mdl=(n,s,a)=>`<div class="li"><span>${n}<small>${s}</small></span>${a}</div>`;
+const ok='<span class="okc">'+ic('M5 13l4 4L19 7')+'</span>',dl='<button class="btn btn-sm" type="button">Télécharger</button>';
+const models=`<div class="ph"><div class="isl" aria-hidden="true"></div>${st()}<div class="top">${ic(I.back)}<b>Voix sur ce téléphone</b></div><div class="setl"><div><h3>Quand tu parles</h3><div class="card">${mdl('Parakeet v3','Le plus précis, 25 langues. 490 Mo',ok)}${mdl('Canary','Le plus léger : français, anglais, allemand, espagnol. 150 Mo',dl)}</div></div><div><h3>Quand un agent parle</h3><div class="card"><div class="li"><span>Supertonic 3<small>Voix naturelles, 31 langues. 130 Mo</small><span class="meter" style="display:block" role="img" aria-label="Téléchargé à 62 %"><i style="width:62%"></i></span></span><span class="time">62 %</span></div>${mdl('Voix du téléphone','Rien à télécharger',ok)}</div></div><p class="sm">Ta voix reste sur ce téléphone. Seul le texte part vers ton felis.</p></div>${home}</div>`;
+const prefs=`<div class="ph"><div class="isl" aria-hidden="true"></div>${st()}<div class="top">${ic(I.back)}<b>Conversation parlée</b></div><div class="setl"><div><h3>La voix des agents</h3><div class="card">${mdl('Voix','Voix 3','<button class="btn btn-sm" type="button">Écouter</button>')}<div class="li"><span>Vitesse</span><span class="seg"><button type="button" class="on">1×</button><button type="button">1,25×</button><button type="button">1,5×</button></span></div></div></div><div><h3>Pendant la conversation</h3><div class="card">${sw('v1','Continuer écran verrouillé','',1)}${sw('v2','Afficher le texte','Ce que tu dis et ce qu’il répond',1)}</div></div><div><h3>Dans l’écrit</h3><div class="card">${sw('v3','Envoyer dès que j’ai fini de dicter','Sinon, le texte attend ta relecture',0)}${sw('v4','Lire chaque réponse à voix haute','',0)}</div></div></div>${home}</div>`;
+function drawApp(){$('app').innerHTML=[[chat(),'Dicter et écouter','Le micro dicte un message que tu peux relire avant l’envoi. Les ondes ouvrent la conversation parlée.'],[models,'Les modèles','Ils se téléchargent à la demande et se suppriment d’ici. L’app propose d’abord celui qui convient à ton téléphone.'],[prefs,'Les réglages','Propres à ce téléphone, séparés de ceux de ton ordinateur.']].map(([h,t,d])=>`<figure>${h}<figcaption><b>${t}</b>${d}</figcaption></figure>`).join('')}
+document.addEventListener('click',e=>{
+ const b=e.target.closest('button');
+ if(!b){if(e.target.closest('.talk')&&S.m!=='ask'){S.m=next[S.m];draw()}return}
+ const D=b.dataset;let f;
+ if(D.go){S.m=D.go;f=`#moment [data-go="${S.m}"]`}
+ else if(D.p){S.p=D.p;f=`#place [data-p="${S.p}"]`}
+ else if('mute' in D){S.mute=!S.mute;f='#live [data-mute]'}
+ else if('rec' in D||'cancel' in D){S.rec='cancel' in D?0:(S.rec+1)%3;drawApp();document.querySelector('#app [data-rec]').focus({preventScroll:true});return}
+ else if(b.classList.contains('switch')){b.setAttribute('aria-checked',b.classList.toggle('on'));return}
+ else if(b.parentElement.matches('.li .seg')){for(const o of b.parentElement.children)o.classList.toggle('on',o===b);return}
+ else return;
+ draw();document.querySelector(f)?.focus({preventScroll:true});
+});
+draw();drawApp();
+}
+</script>
+</body>
+</html>

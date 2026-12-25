@@ -17,19 +17,21 @@ export function GitKeySection({
   const { t } = useTranslation("projects");
   return (
     <Section title={t("settings.git")}>
-      <div className="flex items-center gap-4 text-[13px]">
-        <span className="t2 w-[120px] flex-none">{t("settings.access")}</span>
-        <VaultItemPicker
-          workspaceId={workspaceId}
-          use="git"
-          value={credential}
-          onChange={onChange}
-          label={t("form.credential")}
-          disabled={readOnly}
-          className="w-[320px]"
-        />
+      <div className="m-box">
+        <div className="m-row">
+          <span className="m-tx">{t("settings.access")}</span>
+          <VaultItemPicker
+            workspaceId={workspaceId}
+            use="git"
+            value={credential}
+            onChange={onChange}
+            label={t("form.credential")}
+            disabled={readOnly}
+            className="m-code-vault m-code-vaultrow"
+          />
+        </div>
       </div>
-      <p className="t3 text-xs">{t("settings.keyUse")}</p>
+      <p className="m-hint2 m-code-hint">{t("settings.keyUse")}</p>
     </Section>
   );
 }

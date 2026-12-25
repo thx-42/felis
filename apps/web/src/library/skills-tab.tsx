@@ -1,13 +1,15 @@
-import type { SkillListItem, SkillRevision } from "@felis/shared";
+import type { SkillListItem } from "@felis/shared";
 import { useNavigate } from "@tanstack/react-router";
 import { useState } from "react";
 import { useTranslation } from "react-i18next";
-import { cn } from "../lib/cn.ts";
+import { AddButton } from "../kit/add-button.tsx";
+import { BackButton } from "../kit/back.tsx";
+import { Box, IconTile, Pill } from "../kit/bits.tsx";
+import { SearchField } from "../kit/controls.tsx";
+import { RowButton } from "../kit/row.tsx";
 import { errorText } from "../settings/errors.ts";
-import { Button } from "../ui/button.tsx";
 import { SkillDetail } from "./skill-detail.tsx";
 import { SkillEditor } from "./skill-editor.tsx";
-import { dateLabel } from "./skill-format.ts";
 import {
   useDeleteSkill,
   useRestoreSkill,
@@ -27,83 +29,11 @@ function matching(
   );
 }
 
-function Centered({
-  children,
-  danger = false,
-}: {
-  children: string;
-  danger?: boolean;
-}) {
-  return (
-    <div className="flex flex-1 items-center justify-center p-6 text-center text-sm">
-      <p
-        role={danger ? "alert" : undefined}
-        className={danger ? "text-danger" : "t2"}
-      >
-        {children}
-      </p>
-    </div>
-  );
-}
-
-function SkillRow({
-  skill,
-  current,
-  onOpen,
-}: {
-  skill: SkillListItem;
-  current: boolean;
-  onOpen: (name: string) => void;
-}) {
-  const { t, i18n } = useTranslation("rooms");
-  const author = skill.meta.createdBy ?? skill.meta.updatedBy;
-  return (
-    <li>
-      <button
-        type="button"
-        aria-current={current ? "page" : undefined}
-        onClick={() => onOpen(skill.name)}
-        className={cn(
-          "row block w-full px-3 py-2.5 text-left",
-          current && "on",
-        )}
-      >
-        <span className="flex items-center gap-2">
-          <span
-            className={cn(
-              "mono flex-1 text-[13px]",
-              current ? "font-medium" : "font-normal",
-            )}
-          >
-            {skill.name}
-          </span>
-          <span className="t3 num text-xs">
-            {t("library.skills.uses", { count: skill.meta.uses })}
-          </span>
-        </span>
-        <span className="t3 mt-0.5 block truncate text-[12.5px]">
-          {skill.description}
-        </span>
-        <span className="t3 block truncate text-xs">
-          {author === null
-            ? t("library.skills.unknownAuthor")
-            : t("library.skills.by", { name: author.name })}
-          {skill.meta.updatedAt === null
-            ? null
-            : ` · ${t("library.skills.modified", {
-                date: dateLabel(skill.meta.updatedAt, i18n.language),
-              })}`}
-        </span>
-      </button>
-    </li>
-  );
-}
-
+/** Every skill: its name, what it is for and how often it served. */
 function SkillShelf({
   skills,
   error,
   query,
-  current,
   onSearch,
   onOpen,
   onNew,
@@ -111,7 +41,6 @@ function SkillShelf({
   skills: readonly SkillListItem[] | undefined;
   error: unknown;
   query: string;
-  current: string | undefined;
   onSearch: (value: string) => void;
   onOpen: (name: string) => void;
   onNew: () => void;
@@ -119,121 +48,105 @@ function SkillShelf({
   const { t } = useTranslation(["rooms", "common"]);
   const rows = matching(skills ?? [], query);
   return (
-    <nav
-      aria-label={t("library.skills.listLabel")}
-      className="flex max-h-[45vh] w-full flex-none flex-col gap-3 overflow-y-auto border-b border-line bg-(--sidebar) px-3 py-4 md:max-h-none md:w-[300px] md:border-r md:border-b-0"
-    >
-      <div className="relative">
-        <span className="t3 pointer-events-none absolute top-[11px] left-[11px] flex">
-          <svg
-            width="15"
-            height="15"
-            viewBox="0 0 24 24"
-            fill="none"
-            stroke="currentColor"
-            strokeWidth="1.7"
-            strokeLinecap="round"
-            strokeLinejoin="round"
-            aria-hidden="true"
-          >
-            <path d="M11 4.5a6.5 6.5 0 1 0 0 13 6.5 6.5 0 0 0 0-13zM20 20l-4-4" />
-          </svg>
-        </span>
-        <input
-          type="search"
-          className="input h-9 pl-[34px]"
-          aria-label={t("library.skills.searchLabel")}
-          placeholder={t("library.skills.searchPlaceholder")}
-          value={query}
-          onChange={(event) => onSearch(event.target.value)}
-        />
+    <>
+      <div className="m-flx">
+        <div className="m-gr">
+          <SearchField
+            placeholder={t("library.skills.searchPlaceholder")}
+            value={query}
+            onChange={onSearch}
+          />
+        </div>
+        <AddButton label={t("library.skills.new")} onClick={onNew} />
       </div>
-      <Button className="w-full" onClick={onNew}>
-        {t("library.skills.new")}
-      </Button>
       {error ? (
-        <p role="alert" className="text-xs text-danger">
+        <p role="alert" className="text-danger">
           {errorText(error)}
         </p>
-      ) : null}
-      {skills === undefined ? (
-        <p className="t3 text-xs">{t("common:loading")}</p>
-      ) : skills.length === 0 ? (
-        <p className="t3 text-xs">{t("library.skills.empty")}</p>
-      ) : rows.length === 0 ? (
-        <p className="t3 text-xs">{t("library.skills.searchEmpty")}</p>
-      ) : (
-        <ul className="flex flex-col gap-px">
+      ) : rows.length ? (
+        <Box>
           {rows.map((skill) => (
-            <SkillRow
+            <RowButton
               key={skill.name}
-              skill={skill}
-              current={skill.name === current}
-              onOpen={onOpen}
+              lead={<IconTile name="note" />}
+              title={skill.name}
+              text={skill.description}
+              aside={
+                <Pill>
+                  {t("library.skills.uses", { count: skill.meta.uses })}
+                </Pill>
+              }
+              onClick={() => onOpen(skill.name)}
             />
           ))}
-        </ul>
+        </Box>
+      ) : (
+        <p className="m-emp">
+          {skills === undefined
+            ? t("common:loading")
+            : t(
+                skills.length
+                  ? "library.skills.searchEmpty"
+                  : "library.skills.empty",
+              )}
+        </p>
       )}
-    </nav>
+    </>
   );
 }
 
-function SkillCentre({
-  item,
-  loading,
-  detail,
-  history,
-  error,
-  restoring,
+/** One skill, read from the list and from its own file. */
+function OpenSkill({
+  workspaceId,
+  name,
   onEdit,
-  onDelete,
-  onRestore,
+  onGone,
 }: {
-  item: SkillListItem | undefined;
-  loading: boolean;
-  detail: ReturnType<typeof useSkill>;
-  history: ReturnType<typeof useSkillHistory>;
-  error: unknown;
-  restoring: boolean;
+  workspaceId: string;
+  name: string;
   onEdit: () => void;
-  onDelete: () => void;
-  onRestore: (revision: SkillRevision) => void;
+  onGone: () => void;
 }) {
   const { t } = useTranslation(["rooms", "common"]);
-  if (item === undefined) {
-    return (
-      <Centered>
-        {loading ? t("common:loading") : t("library.skills.pick")}
-      </Centered>
-    );
-  }
-  if (detail.isError) {
-    return <Centered danger>{errorText(detail.error)}</Centered>;
-  }
-  if (detail.data === undefined) {
-    return <Centered>{t("common:loading")}</Centered>;
-  }
+  const list = useSkillList(workspaceId);
+  const detail = useSkill(workspaceId, name);
+  const history = useSkillHistory(workspaceId, name);
+  const remove = useDeleteSkill(workspaceId);
+  const restore = useRestoreSkill(workspaceId, name);
+  const item = list.data?.find((entry) => entry.name === name);
+  const error =
+    list.error ?? detail.error ?? remove.error ?? restore.error ?? null;
+  const destroy = () => {
+    if (window.confirm(t("library.skills.deleteConfirm", { name })))
+      remove.mutate(name, { onSuccess: onGone });
+  };
   return (
-    <div className="flex min-h-0 flex-1 flex-col">
+    <>
       {error ? (
-        <p role="alert" className="px-10 pt-4 text-sm text-danger">
+        <p role="alert" className="text-danger">
           {errorText(error)}
         </p>
       ) : null}
-      <SkillDetail
-        skill={detail.data}
-        meta={item.meta}
-        history={history.data}
-        restoring={restoring}
-        onEdit={onEdit}
-        onDelete={onDelete}
-        onRestore={onRestore}
-      />
-    </div>
+      {item && detail.data ? (
+        <SkillDetail
+          skill={detail.data}
+          meta={item.meta}
+          history={history.data}
+          restoring={restore.isPending}
+          onEdit={onEdit}
+          onDelete={destroy}
+          onRestore={(revision) => restore.mutate(revision.id)}
+        />
+      ) : error ? null : (
+        <p className="m-emp">
+          {t(list.data && !item ? "library.skills.pick" : "common:loading")}
+        </p>
+      )}
+    </>
   );
 }
 
-/** The Skills tab: the list on the left, the open skill on the right. */
+/** The Skills tab: the list, then the one opened or being written. */
 export function SkillsTab({
   workspaceId,
   skill,
@@ -246,11 +159,6 @@ export function SkillsTab({
   const list = useSkillList(workspaceId);
   const [query, setQuery] = useState("");
   const [editing, setEditing] = useState<{ name: string | null } | null>(null);
-  const open = editing === null ? (skill ?? null) : null;
-  const detail = useSkill(workspaceId, open);
-  const history = useSkillHistory(workspaceId, open);
-  const remove = useDeleteSkill(workspaceId);
-  const restore = useRestoreSkill(workspaceId, open ?? "");
   const go = (name: string | undefined) => {
     setEditing(null);
     void navigate({
@@ -260,59 +168,41 @@ export function SkillsTab({
         name === undefined ? { tab: "skills" } : { tab: "skills", skill: name },
     });
   };
-  const destroy = async (name: string) => {
-    if (!window.confirm(t("library.skills.deleteConfirm", { name }))) return;
-    try {
-      await remove.mutateAsync(name);
-      go(undefined);
-    } catch {
-      // The mutation's error is shown beside the skill.
-    }
-  };
-  const item = list.data?.find((entry) => entry.name === open);
-  return (
-    <div className="flex min-h-0 flex-1 flex-col md:flex-row">
+  if (editing)
+    return (
+      <SkillEditor
+        key={editing.name ?? "new"}
+        workspaceId={workspaceId}
+        name={editing.name}
+        onClose={(saved) => {
+          setEditing(null);
+          if (saved === null) go(undefined);
+          else if (saved !== undefined) go(saved);
+        }}
+      />
+    );
+  if (skill === undefined)
+    return (
       <SkillShelf
         skills={list.data}
         error={list.error}
         query={query}
-        current={open ?? undefined}
         onSearch={setQuery}
         onOpen={go}
         onNew={() => setEditing({ name: null })}
       />
-      <div className="flex min-h-0 min-w-0 flex-1 flex-col">
-        {editing === null ? (
-          <SkillCentre
-            item={item}
-            loading={list.isPending}
-            detail={detail}
-            history={history}
-            error={remove.error ?? restore.error}
-            restoring={restore.isPending}
-            onEdit={() => {
-              if (open !== null) setEditing({ name: open });
-            }}
-            onDelete={() => {
-              if (open !== null) void destroy(open);
-            }}
-            onRestore={(revision) => restore.mutate(revision.id)}
-          />
-        ) : (
-          <div className="overflow-y-auto p-6">
-            <SkillEditor
-              key={editing.name ?? "new"}
-              workspaceId={workspaceId}
-              name={editing.name}
-              onClose={(saved) => {
-                setEditing(null);
-                if (saved === null) go(undefined);
-                else if (saved !== undefined) go(saved);
-              }}
-            />
-          </div>
-        )}
-      </div>
-    </div>
+    );
+  return (
+    <>
+      <BackButton onClick={() => go(undefined)}>
+        {t("library.tabs.skills")}
+      </BackButton>
+      <OpenSkill
+        workspaceId={workspaceId}
+        name={skill}
+        onEdit={() => setEditing({ name: skill })}
+        onGone={() => go(undefined)}
+      />
+    </>
   );
 }

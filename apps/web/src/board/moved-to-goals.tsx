@@ -16,17 +16,17 @@ export function MovedToGoals({
     return () => clearTimeout(timer);
   }, [onClose]);
   return (
-    <div className="pointer-events-none absolute inset-x-0 bottom-6 z-20 flex justify-center px-4">
+    <div className="pointer-events-none fixed inset-x-0 bottom-28 md:bottom-6 z-20 flex justify-center px-[13px]">
       <div
         role="status"
-        className="pop pointer-events-auto flex items-center gap-3 py-2 pr-2 pl-4 text-sm"
+        className="pop pointer-events-auto flex items-center gap-[13px] py-2 pr-2 pl-[13px] text-sm"
       >
         {t("moved")}
         <Link
           to="/w/$workspaceId/tasks"
           params={{ workspaceId }}
           search={{ view: "goals" }}
-          className="btn btn-sm"
+          className="m-bt m-sm inline-grid place-items-center"
         >
           {t("see")}
         </Link>

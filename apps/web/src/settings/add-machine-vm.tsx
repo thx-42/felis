@@ -45,8 +45,8 @@ function VmFields({
   const offered = serverAccounts(accounts.data ?? []);
   const account = offered.find((entry) => entry.id === form.accountId);
   return (
-    <div className="flex flex-col gap-3.5">
-      <div className="grid grid-cols-2 gap-3">
+    <div className="flex flex-col gap-[13px]">
+      <div className="grid grid-cols-2 gap-[13px]">
         <Labeled label={t("machines.wizard.workspace")}>
           <Select
             label={t("machines.wizard.workspace")}
@@ -88,7 +88,7 @@ function VmFields({
         </Labeled>
       </div>
       {accounts.isSuccess && offered.length === 0 ? (
-        <p className="t3 text-sm">{t("vm.noServerAccount")}</p>
+        <p className="m-none">{t("vm.noServerAccount")}</p>
       ) : null}
       <Labeled label={t("machines.wizard.name")}>
         <input

@@ -29,5 +29,5 @@ test("starts a new group after a silence, with its own heading", () => {
     />,
   );
   // Five minutes apart stay together; six make a new heading.
-  expect(html.split("AGENT")).toHaveLength(3);
+  expect(html.split('class="m-nm"')).toHaveLength(3);
 });

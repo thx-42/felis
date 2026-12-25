@@ -200,6 +200,8 @@ export const button = (root: HTMLElement, text: string) =>
   );
 
 export const money = (minor: number) =>
-  new Intl.NumberFormat("fr", { style: "currency", currency: "EUR" }).format(
-    minor / 100,
-  );
+  new Intl.NumberFormat("fr", {
+    style: "currency",
+    currency: "EUR",
+    trailingZeroDisplay: "stripIfInteger",
+  }).format(minor / 100);

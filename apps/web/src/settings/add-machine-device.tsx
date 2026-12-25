@@ -65,7 +65,7 @@ export function DeviceMachineDialog({
     >
       {tabs}
       <p className="text-sm">{t("machines.device.intro")}</p>
-      <div className="flex items-center gap-2 rounded-md border border-line bg-bg p-2.5">
+      <div className="flex items-center gap-2 rounded-md border border-line bg-bg p-[8px]">
         <code className="mono min-w-0 flex-1 break-all text-[13px]">
           {command === "" ? t("machines.device.making") : command}
         </code>
@@ -89,17 +89,17 @@ export function DeviceMachineDialog({
         </button>
       </div>
       {copyError ? (
-        <p role="alert" className="text-sm text-danger">
+        <p role="alert" className="m-err">
           {copyError}
         </p>
       ) : null}
-      <p className="t3 text-sm">{t("machines.device.valid")}</p>
+      <p className="m-none">{t("machines.device.valid")}</p>
       {joined === undefined ? null : (
         <p role="status" className="text-sm text-ok">
           {t("machines.device.joined", { name: joined.name })}
         </p>
       )}
-      <p className="t3 text-sm">{t("machines.device.modes")}</p>
+      <p className="m-none">{t("machines.device.modes")}</p>
     </FormDialog>
   );
 }

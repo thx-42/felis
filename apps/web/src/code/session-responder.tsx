@@ -45,7 +45,7 @@ export function SessionResponder({
         disabled={session.state !== "active"}
       />
       {set.isError ? (
-        <span role="alert" className="text-danger text-xs">
+        <span role="alert" className="m-code-err">
           {errorText(set.error)}
         </span>
       ) : null}

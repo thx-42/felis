@@ -24,9 +24,9 @@ export function UpdateButton({ narrow = false }: { narrow?: boolean }) {
   if (next === null) return null;
   const waiting = phase === "waiting" && names !== "";
   return (
-    <div className={narrow ? "" : "p-2 max-md:px-3"}>
+    <div className={narrow ? "" : "p-2 max-md:px-[13px]"}>
       {updates.failed ? (
-        <p role="alert" className="px-2 pb-2 text-danger text-xs">
+        <p role="alert" className="m-err">
           {t("error")}
         </p>
       ) : null}
@@ -41,7 +41,7 @@ export function UpdateButton({ narrow = false }: { narrow?: boolean }) {
           "bg-accent-soft text-ink focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent",
           narrow
             ? "grid size-[42px] place-items-center rounded-md"
-            : "flex min-h-11 w-full items-center gap-2.5 rounded-md border border-accent/30 px-3 text-left font-medium text-sm",
+            : "flex min-h-11 w-full items-center gap-[8px] rounded-md border border-accent/30 px-[13px] text-left font-medium text-sm",
         )}
       >
         {waiting ? (

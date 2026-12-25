@@ -1,6 +1,8 @@
 import type { UsageReport } from "@felis/shared";
 import { useTranslation } from "react-i18next";
 import { currentLocale } from "../../i18n/i18n.ts";
+import { Box } from "../../kit/bits.tsx";
+import { Row } from "../../kit/row.tsx";
 import { moneyText, tokensText } from "./format.ts";
 import { peak } from "./usage-model.ts";
 
@@ -18,11 +20,9 @@ export function UsageHeat({ report }: { report: UsageReport }) {
   const { t } = useTranslation("settings");
   const max = Math.max(1, ...report.heat.flat());
   return (
-    <section className="flex flex-col gap-2.5 rounded-lg border border-line bg-surface px-4 pt-4 pb-3">
-      <div className="flex flex-wrap items-baseline gap-2.5">
-        <h2 className="text-sm font-semibold">{t("usage.heat")}</h2>
-        <span className="text-[13px] text-ink-3">{t("usage.heatHint")}</span>
-      </div>
+    <div className="m-pan">
+      <h3>{t("usage.heat")}</h3>
+      <p className="mb-[13px]">{t("usage.heatHint")}</p>
       <div className="grid grid-cols-[34px_repeat(24,minmax(0,1fr))] items-center gap-[3px]">
         {report.heat.map((hours, day) => (
           <div key={dayName(day)} className="contents">
@@ -51,7 +51,7 @@ export function UsageHeat({ report }: { report: UsageReport }) {
           </span>
         ))}
       </div>
-    </section>
+    </div>
   );
 }
 
@@ -109,20 +109,14 @@ export function UsageNotes({
     });
   if (notes.length === 0) return null;
   return (
-    <section className="relative flex flex-col gap-2.5 overflow-hidden rounded-lg border border-line bg-surface p-4.5">
-      <span
-        aria-hidden="true"
-        className="fade fade-corner pointer-events-none opacity-15 [--fade:var(--accent)]"
-      />
-      <span className="eyebrow relative">{t("usage.notes.title")}</span>
+    <Box title={t("usage.notes.title")}>
       {notes.map((note) => (
-        <span key={note.title} className="relative flex flex-col gap-1">
-          <strong className="text-[15px] font-semibold">{note.title}</strong>
-          {note.body ? (
-            <span className="text-[13px] text-ink-3">{note.body}</span>
-          ) : null}
-        </span>
+        <Row
+          key={note.title}
+          title={note.title}
+          text={note.body || undefined}
+        />
       ))}
-    </section>
+    </Box>
   );
 }

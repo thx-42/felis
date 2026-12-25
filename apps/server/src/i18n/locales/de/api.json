@@ -62,12 +62,15 @@
     "orgLoop": "Dieser Agent steht bereits über diesem Vorgesetzten: Wähle einen anderen, um eine Schleife zu vermeiden.",
     "orgGroupUnknown": "Diese Gruppe existiert nicht mehr. Lade das Organigramm neu.",
     "orgGroupNameTaken": "Eine Rolle oder ein Team heißt bereits {{name}}: Wähle einen anderen Namen.",
+    "teamNeedsChief": "{{team}} hätte keinen Vorgesetzten mehr: Füge zuerst einen anderen Agenten hinzu oder lösche die Gruppe.",
+    "teamNeedsAgent": "Gib diese Rolle zuerst einem Agenten: Er wird der Vorgesetzte.",
     "orgChiefNotInGroup": "Der Vorgesetzte muss zur Gruppe gehören: Ziehe diesen Agenten zuerst in die Gruppe.",
     "boardAssigneeUnknown": "Diese zugewiesene Person gehört nicht zu diesem Workspace: Wähle stattdessen ein Mitglied oder eine Gruppe aus diesem Workspace.",
     "boardColumnNotEmpty": "Diese Spalte enthält noch Karten: Wähle eine andere Zielspalte oder verschiebe sie zuerst.",
     "boardLastColumn": "Ein Board behält mindestens eine Spalte: Füge eine weitere hinzu, bevor du diese löschst.",
     "boardLastBoard": "Ein Workspace behält mindestens ein Board: Füge ein weiteres hinzu, bevor du dieses löschst.",
     "boardOtherBoard": "Eine Karte wird nicht zwischen Boards verschoben: Wähle eine Spalte desselben Boards.",
+    "phoneLinkExpired": "Dieser QR-Code ist abgelaufen oder wurde schon benutzt. Zeige einen neuen an.",
     "pairingInvalid": "Dieser Kopplungscode ist unbekannt oder abgelaufen. Fordere in den Einstellungen › Geräte einen neuen an.",
     "pairingLocked": "Zu viele Versuche. Warte eine Minute und versuche es dann erneut.",
     "originRefused": "Verbindung abgelehnt: Sie muss von der eigenen Seite von Felis kommen. Prüfe, ob die geöffnete Adresse die der Instanz ist (FELIS_ORIGIN).",
@@ -103,7 +106,14 @@
     "cardHasAccount": "Diese Person hat schon ein felis-Konto: Sie meldet sich damit an, nicht mit einem Code.",
     "cardNotPerson": "Nur die Karte einer Person kann mit einem Agenten verbunden werden, nicht die einer Firma.",
     "cardConnectPrivate": "Diese Karte gehört privat einem Mitglied: Die Verbindung würde der Person dessen Notizen zeigen. Füge sie unter Einstellungen › Mitglieder hinzu.",
-    "ingestionAdminOnly": "Nur Workspace-Admins ändern, wie Dateien eingeordnet werden."
+    "backupDamaged": "Eine Kopie deiner Daten ist beschädigt: felis hat sie nicht behalten. Versuch es erneut; bleibt es dabei, prüfe die Festplatte dieses Rechners.",
+    "backupNoRoom": "Nicht genug Speicherplatz für eine Sicherung: Gib Platz frei und versuch es erneut.",
+    "backupLinkUsed": "Dieser Export-Link wurde schon benutzt oder ist abgelaufen: Wähle „Exportieren“ erneut.",
+    "backupUnknownFile": "Diese Datei ist kein felis-Export.",
+    "backupNotOpened": "Diese Datei lässt sich nicht öffnen: Die Passphrase ist falsch oder die Datei beschädigt.",
+    "backupDataNotEmpty": "Der Ordner {{path}} enthält schon Daten: Wiederhergestellt wird nur in einen leeren Ordner.",
+    "backupOtherKey": "FELIS_VAULT_KEY ist nicht der Schlüssel dieser Sicherung: Entferne die Variable oder setze den früheren Schlüssel.",
+    "opencodeFreeExists": "Die kostenlosen Modelle von OpenCode sind in diesem Bereich schon hinzugefügt."
   },
   "board": {
     "defaultName": "Allgemein",
@@ -160,5 +170,10 @@
       "key": "Was es ist",
       "fromKnowledge": "Wissen des Agenten"
     }
+  },
+  "restore": {
+    "passphrase": "Passphrase des Exports: ",
+    "noFile": "Nenne die Datei: pnpm admin:restore <datei.felis>",
+    "done": "Deine Daten sind zurück. Starte felis wie gewohnt.\n"
   }
 }

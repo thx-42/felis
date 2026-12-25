@@ -97,6 +97,9 @@ const bridge: FelisDesktop = {
   rememberPassword: async (password) => {
     await call(z.null(), bridgeChannels.rememberPassword, password);
   },
+  leaveSignIn: async (to) => {
+    await call(z.null(), bridgeChannels.leaveSignIn, to);
+  },
   desktopIntegration: () =>
     call(desktopIntegrationSchema, bridgeChannels.integration),
   installDesktopIntegration: () =>

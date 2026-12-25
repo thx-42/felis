@@ -62,12 +62,15 @@
     "orgLoop": "Este agente ya está por encima de ese jefe: elige otro para evitar un bucle.",
     "orgGroupUnknown": "Este grupo ya no existe. Recarga el organigrama.",
     "orgGroupNameTaken": "Ya existe un rol o un equipo llamado {{name}}: elige otro nombre.",
+    "teamNeedsChief": "{{team}} se quedaría sin jefe: añade antes otro agente o elimina el grupo.",
+    "teamNeedsAgent": "Da antes este rol a un agente: será el jefe.",
     "orgChiefNotInGroup": "El jefe debe pertenecer al grupo: primero arrastra este agente dentro.",
     "boardAssigneeUnknown": "Este responsable no pertenece a este espacio de trabajo: elige un miembro o un grupo que sí pertenezca.",
     "boardColumnNotEmpty": "Esta columna todavía tiene tarjetas: elige otra columna a la que moverlas o muévelas primero.",
     "boardLastColumn": "Un tablero conserva al menos una columna: añade otra antes de eliminar esta.",
     "boardLastBoard": "Un espacio de trabajo conserva al menos un tablero: añade otro antes de eliminar este.",
     "boardOtherBoard": "Una tarjeta no se mueve entre tableros: elige una columna del mismo tablero.",
+    "phoneLinkExpired": "Este código QR ha caducado o ya se ha usado. Muestra uno nuevo.",
     "pairingInvalid": "Este código de emparejamiento no existe o ha caducado. Pide uno nuevo en Ajustes › Máquinas.",
     "pairingLocked": "Demasiados intentos. Espera un minuto y vuelve a intentarlo.",
     "originRefused": "Conexión rechazada: debe venir de la propia página de Felis. Comprueba que la dirección abierta es la de la instancia (FELIS_ORIGIN).",
@@ -103,7 +106,14 @@
     "cardHasAccount": "Esta persona ya tiene una cuenta de felis: entra con ella, no con un código.",
     "cardNotPerson": "Solo la ficha de una persona puede conectarse a un agente, no la de una empresa.",
     "cardConnectPrivate": "Esta ficha es privada de un miembro: conectarla mostraría sus notas a la persona. Añádela como miembro desde Ajustes › Miembros.",
-    "ingestionAdminOnly": "Solo los administradores del espacio cambian cómo se clasifican los archivos."
+    "backupDamaged": "Una copia de tus datos está dañada: felis no la ha guardado. Inténtalo de nuevo; si continúa, revisa el disco de esta máquina.",
+    "backupNoRoom": "No hay espacio en el disco para una copia de seguridad: libera espacio e inténtalo de nuevo.",
+    "backupLinkUsed": "Este enlace de exportación ya se usó o ha caducado: vuelve a elegir «Exportar».",
+    "backupUnknownFile": "Este archivo no es una exportación de felis.",
+    "backupNotOpened": "Este archivo no se abre: la frase secreta no es correcta o el archivo está dañado.",
+    "backupDataNotEmpty": "La carpeta {{path}} ya contiene datos: solo se restaura en una carpeta vacía.",
+    "backupOtherKey": "FELIS_VAULT_KEY no es la clave de esta copia: quita esa variable o vuelve a poner la clave anterior.",
+    "opencodeFreeExists": "Los modelos gratuitos de OpenCode ya están en este espacio."
   },
   "board": {
     "defaultName": "General",
@@ -160,5 +170,10 @@
       "key": "Qué es",
       "fromKnowledge": "Conocimientos del agente"
     }
+  },
+  "restore": {
+    "passphrase": "Frase secreta de la exportación: ",
+    "noFile": "Indica el archivo: pnpm admin:restore <archivo.felis>",
+    "done": "Tus datos han vuelto. Inicia felis como siempre.\n"
   }
 }

@@ -5,6 +5,8 @@ import type {
 } from "@felis/shared";
 import type { TFunction } from "i18next";
 import { useTranslation } from "react-i18next";
+import { Pill, Pix } from "../kit/bits.tsx";
+import { Icon } from "../kit/icon.tsx";
 import { cn } from "../lib/cn.ts";
 import { errorText } from "../settings/errors.ts";
 import { Button } from "../ui/button.tsx";
@@ -39,10 +41,8 @@ const stepKeys = {
   analysis: "library.files.steps.analysis",
 } as const;
 
-const checkPath = "M3 6.5l2 2 4-4.5";
-
-/** A small chip telling where a file is in its reading, or why it stopped. */
-export function StageChip({
+/** Where a file is in its reading, or why it stopped; nothing once it is read. */
+export function StageMark({
   stage,
   position,
   waiting = false,
@@ -53,54 +53,18 @@ export function StageChip({
   waiting?: boolean;
 }) {
   const { t } = useTranslation("rooms");
-  if (stage === "done") {
-    return (
-      <span
-        role="img"
-        aria-label={t(stageKeys.done)}
-        className="t3 inline-flex flex-none items-center"
-      >
-        <svg
-          width="12"
-          height="12"
-          viewBox="0 0 12 12"
-          fill="none"
-          stroke="currentColor"
-          strokeWidth="1.5"
-          strokeLinecap="round"
-          strokeLinejoin="round"
-          aria-hidden="true"
-        >
-          <path d={checkPath} />
-        </svg>
-      </span>
-    );
-  }
+  if (stage === "done") return null;
   const label = waiting
     ? t("library.files.waiting")
-    : stage === "queued"
-      ? position !== null
-        ? t("library.files.stage.queuedAt", { position })
-        : t(stageKeys.queued)
+    : stage === "queued" && position !== null
+      ? t("library.files.stage.queuedAt", { position })
       : t(stageKeys[stage]);
   return (
-    <span
-      className={cn(
-        "inline-flex flex-none items-center gap-1.5 text-xs",
-        stage === "failed"
-          ? "font-medium text-danger"
-          : stage === "textOnly" && !waiting
-            ? "text-warn"
-            : "t3",
-      )}
-    >
-      {activeStages.has(stage) ? (
-        <span
-          aria-hidden="true"
-          className="inline-block size-1.5 flex-none animate-pulse rounded-full bg-accent"
-        />
-      ) : null}
-      {label}
+    <span className="flex flex-none items-center gap-2">
+      <Pill tone={activeStages.has(stage) || waiting ? "plain" : "ask"}>
+        {label}
+      </Pill>
+      {activeStages.has(stage) ? <Pix /> : null}
     </span>
   );
 }
@@ -112,80 +76,25 @@ function currentStep(stage: DocumentStage): number {
   return 2;
 }
 
-function markerTone(
-  passed: boolean,
-  now: boolean,
-  stage: DocumentStage,
-): string {
-  if (passed) return "border-ok/40 bg-ok/15 text-ok";
-  if (!now) return "border-line text-ink-3";
-  if (stage === "failed") return "border-danger bg-danger/15 text-danger";
-  if (stage === "textOnly") return "border-warn bg-warn/15 text-warn";
-  return "border-accent bg-accent/15 text-accent";
-}
-
 function StepItem({
   step,
   index,
   current,
-  running,
-  stage,
+  stopped,
 }: {
   step: (typeof stepOrder)[number];
   index: number;
   current: number;
-  running: boolean;
-  stage: DocumentStage;
+  stopped: boolean;
 }) {
   const { t } = useTranslation("rooms");
-  const passed = index < current;
   const now = index === current;
   return (
-    <li className="flex min-w-0 flex-1 flex-col gap-1.5">
-      <span className="flex items-center gap-1.5">
-        <span
-          className={cn(
-            "flex size-5 flex-none items-center justify-center rounded-full border text-[11px] font-semibold",
-            markerTone(passed, now, stage),
-            now && running && "animate-pulse",
-          )}
-        >
-          {passed ? (
-            <svg
-              width="12"
-              height="12"
-              viewBox="0 0 12 12"
-              fill="none"
-              stroke="currentColor"
-              strokeWidth="1.5"
-              strokeLinecap="round"
-              strokeLinejoin="round"
-              aria-hidden="true"
-            >
-              <path d={checkPath} />
-            </svg>
-          ) : (
-            index + 1
-          )}
-        </span>
-        {index < stepOrder.length - 1 ? (
-          <span
-            aria-hidden="true"
-            className={cn(
-              "h-px min-w-2 flex-1",
-              passed ? "bg-ok/40" : "bg-line",
-            )}
-          />
-        ) : null}
-      </span>
-      <span
-        className={cn(
-          "text-[11px] leading-tight",
-          passed || now ? "text-ink" : "t3",
-        )}
-      >
-        {t(stepKeys[step])}
-      </span>
+    <li className="m-fact" aria-current={now ? "step" : undefined}>
+      <b className={cn(index > current && "text-ink-3")}>{t(stepKeys[step])}</b>
+      {index < current ? <Icon name="ok" /> : null}
+      {now && !stopped ? <Pix /> : null}
+      {now && stopped ? <Icon name="x" /> : null}
     </li>
   );
 }
@@ -213,33 +122,25 @@ function StopNotice({
   const { t } = useTranslation("rooms");
   const retry = useRetryDocument(scope, path);
   return (
-    <div className="flex flex-col gap-2 rounded-sm border border-line bg-surface p-3">
-      <p
-        role="alert"
-        className={cn(
-          "text-sm leading-snug",
-          stage === "failed" ? "text-danger" : "text-warn",
-        )}
-      >
+    <div className="mt-2 grid gap-[8px]">
+      <p role="alert" className="text-warn!">
         {problemText(stage, problem, t)}
       </p>
-      <div className="flex items-center gap-2">
-        <Button
-          variant="secondary"
-          size="sm"
-          disabled={retry.isPending}
-          onClick={() => retry.mutate()}
-        >
-          {retry.isPending
-            ? t("library.files.retrying")
-            : t("library.files.retry")}
-        </Button>
-        {retry.isError ? (
-          <p role="alert" className="text-xs text-danger">
-            {errorText(retry.error)}
-          </p>
-        ) : null}
-      </div>
+      <Button
+        variant="secondary"
+        className="justify-self-start"
+        disabled={retry.isPending}
+        onClick={() => retry.mutate()}
+      >
+        {retry.isPending
+          ? t("library.files.retrying")
+          : t("library.files.retry")}
+      </Button>
+      {retry.isError ? (
+        <p role="alert" className="text-danger!">
+          {errorText(retry.error)}
+        </p>
+      ) : null}
     </div>
   );
 }
@@ -255,16 +156,15 @@ export function ReadingSteps({
   const current = currentStep(doc.stage);
   const stopped = doc.stage === "textOnly" || doc.stage === "failed";
   return (
-    <div className="flex w-full flex-col gap-3">
-      <ol className="flex w-full items-start gap-1.5">
+    <div className="m-pan">
+      <ol className="m-0 list-none p-0">
         {stepOrder.map((step, index) => (
           <StepItem
             key={step}
             step={step}
             index={index}
             current={current}
-            running={activeStages.has(doc.stage)}
-            stage={doc.stage}
+            stopped={stopped}
           />
         ))}
       </ol>

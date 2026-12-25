@@ -6,7 +6,10 @@ import {
   conversation,
   gone,
   openAgentPage,
-  openAgentsSpace,
+  openAgents,
+  openPrivateTalk,
+  openSession,
+  openWorkspace,
   saveChanges,
   sees,
   shot,
@@ -70,7 +73,7 @@ async function leavesNothingBehind(world: World): Promise<void> {
   await page.getByRole("option", { name: /temp/ }).first().waitFor();
   await composer.press("Enter");
   await composer.press("Enter");
-  await page.getByRole("heading", { name: "Fil temporaire" }).waitFor();
+  await sees(page, "Conversation temporaire");
   const address = new URL(page.url()).pathname.split("/").at(-1);
   fake.queue({ chunks: ["Entre nous."] });
   await write(page, "Un secret.");
@@ -85,17 +88,16 @@ async function leavesNothingBehind(world: World): Promise<void> {
     `${world.server.origin}/api/threads/${address}/messages`,
   );
   expect(gone404.status()).toBe(404);
-  expect(await page.getByRole("link", { name: /Fil temporaire/ }).count()).toBe(
-    0,
-  );
+  expect(
+    await page.getByRole("link", { name: /Conversation temporaire/ }).count(),
+  ).toBe(0);
 }
 
 /** The room opens on its latest session: its first one is in the list. */
 async function firstSession(page: Page): Promise<void> {
   await room(page).click();
-  await page.getByRole("button", { name: "Sessions", exact: true }).click();
-  await page.getByRole("option", { name: /^Montre-moi du gras/ }).click();
-  await page.getByRole("heading", { name: "# général" }).waitFor();
+  await openSession(page, /^Montre-moi du gras/);
+  await page.getByRole("heading", { name: /^#général/ }).waitFor();
 }
 
 export async function keepsThreadsApart(world: World): Promise<void> {
@@ -105,7 +107,7 @@ export async function keepsThreadsApart(world: World): Promise<void> {
   await answered(page, "Cap sur Kyoto.");
 
   // Rewriting forks: the new version is answered in a thread of its own.
-  await onMessage(page, "Prépare le Japon.", "Modifier");
+  await onMessage(page, "Prépare le Japon.", "Modifier et renvoyer");
   await page.getByLabel("Modifier le message").fill("Prépare la Corée.");
   fake.queue({
     chunks: [
@@ -125,7 +127,7 @@ export async function keepsThreadsApart(world: World): Promise<void> {
 
   await firstSession(page);
   await write(page, "/new Courses de <samedi>");
-  await page.getByRole("heading", { name: "Courses de <samedi>" }).waitFor();
+  await page.getByText("Courses de <samedi>").first().waitFor();
 
   await firstSession(page);
   await leavesNothingBehind(world);
@@ -138,14 +140,12 @@ export async function keepsThreadsApart(world: World): Promise<void> {
 
 export async function opensPrivateThreads(world: World): Promise<void> {
   const { page, fake } = world;
-  await openAgentsSpace(page);
+  await openAgents(page);
   await page.getByLabel("Rechercher un agent").fill("min");
   await shot(page, "06-agents");
-  await button(page, "Message privé").click();
+  await button(page, "Message privé · Minou").click();
   await page.waitForURL(/\/t\//);
-  // Private messages: no room, no member list, the agent's sessions beside.
-  await page.getByRole("button", { name: "Sessions", exact: true }).waitFor();
-  await gone(page.getByRole("link", { name: "Équipe", exact: true }));
+  await page.getByRole("heading", { name: /^Minou/ }).waitFor();
   fake.queue({ chunks: ["En privé, je t’écoute."] });
   await write(page, "Tu es là ?");
   await answered(page, "En privé, je t’écoute.");
@@ -156,11 +156,14 @@ export async function stacksUnreadAnswers(world: World): Promise<void> {
   fake.queue({ chunks: ["Réponse pendant ton absence."], blockAfter: 0 });
   await write(page, "Réponds plus tard.");
   await fake.waitBlocked();
-  await page.getByRole("link", { name: "Maison", exact: true }).click();
   // Gone from the private conversation for good, or its answer would be read.
-  await page.getByRole("link", { name: "Équipe", exact: true }).waitFor();
+  await openWorkspace(page);
+  await room(page).click();
+  await page.getByRole("heading", { name: /^#général/ }).waitFor();
   fake.release();
-  const unread = page.getByRole("link", { name: "Minou · messages non lus" });
+  const unread = page.getByRole("link", { name: /Minou/ }).filter({
+    has: page.getByRole("status"),
+  });
   await unread.waitFor({ timeout: 40_000 });
   await shot(page, "07-unread");
   await unread.click();
@@ -170,7 +173,7 @@ export async function stacksUnreadAnswers(world: World): Promise<void> {
 
 export async function editsTheAgent(world: World): Promise<void> {
   const { page, fake } = world;
-  await openAgentPage(page, "minou");
+  await openAgentPage(page, "Minou");
   await page.locator("#agent-edit-name").fill("Minou Chef");
   await page.locator("#agent-edit-description").fill("Cheffe des voyages");
   // The tabs keep what was typed: one save covers them all.
@@ -184,8 +187,7 @@ export async function editsTheAgent(world: World): Promise<void> {
   expect(await page.locator("#agent-edit-body").inputValue()).toContain(
     "alexandrins",
   );
-  await button(page, "Envoyer un message").click();
-  await page.waitForURL(/\/t\//);
+  await openPrivateTalk(page, "Minou Chef");
   fake.queue({ chunks: ["Douze syllabes, voilà."] });
   await write(page, "Un vers ?");
   await answered(page, "Douze syllabes, voilà.");
@@ -254,13 +256,13 @@ export async function answersFromToday({ page, fake }: World) {
     { chunks: ["Je prépare le trajet direct."] },
   );
   await write(page, "Compare les trajets.");
-  await page.getByRole("heading", { name: question }).waitFor();
+  await answered(page, question);
   const today = await page.context().newPage();
   try {
     // The question belongs to this conversation's space, and so does its Today.
     await today.goto(page.url().replace(/\/t\/[^/]+.*$/, "/today"));
     await today.waitForURL("**/w/*/today");
-    const option = today.getByRole("radio", { name: "Train direct" });
+    const option = today.getByRole("button", { name: /Train direct/ });
     await option.waitFor();
     await today.evaluate("document.fonts.ready");
     await today
@@ -273,8 +275,7 @@ export async function answersFromToday({ page, fake }: World) {
     await today.setViewportSize({ width: 390, height: 844 });
     await option.waitFor();
     await shot(today, "phone-today");
-    await option.check();
-    await button(today, "Envoyer").click();
+    await option.click();
     await gone(option);
     await answered(page, "Je prépare le trajet direct.");
   } finally {

@@ -20,7 +20,7 @@ function ColorInput({
   onChange: (value: string) => void;
 }) {
   return (
-    <span className="flex w-36 items-center gap-1.5">
+    <span className="flex items-center gap-[5px]" style={{ width: 132 }}>
       {isHex(value) ? (
         <input
           type="color"
@@ -41,7 +41,7 @@ function ColorInput({
         maxLength={80}
         aria-label={label}
         onChange={(event) => onChange(event.target.value)}
-        className="input mono h-8 w-full min-w-0 px-2 text-xs"
+        className="m-inp min-w-0 flex-1"
       />
     </span>
   );
@@ -63,7 +63,7 @@ function TweakControl({
       );
     case "range":
       return (
-        <span className="flex w-36 items-center gap-2">
+        <span className="flex items-center gap-2" style={{ width: 132 }}>
           <input
             type="range"
             aria-label={tweak.label}
@@ -73,8 +73,12 @@ function TweakControl({
             value={value}
             onChange={(event) => onChange(event.target.value)}
             className="min-w-0 flex-1"
+            style={{ accentColor: "var(--accent)" }}
           />
-          <span className="mono t2 w-12 text-right text-xs">
+          <span
+            className="m-mono text-right text-xs"
+            style={{ width: 44, color: "var(--ink-2)" }}
+          >
             {value}
             {tweak.unit ?? ""}
           </span>
@@ -82,13 +86,13 @@ function TweakControl({
       );
     case "enum":
       return (
-        <span className="seg flex-wrap">
+        <span className="m-sgm flex">
           {tweak.options.map((option) => (
             <button
               key={option.value}
               type="button"
               aria-pressed={value === option.value}
-              className={cn(value === option.value && "on")}
+              className={cn(value === option.value && "m-on")}
               onClick={() => onChange(option.value)}
             >
               {option.label}
@@ -103,7 +107,7 @@ function TweakControl({
           role="switch"
           aria-checked={value === "on"}
           aria-label={tweak.label}
-          className={cn("switch", value === "on" && "on")}
+          className="m-sw"
           onClick={() => onChange(value === "on" ? "off" : "on")}
         />
       );
@@ -120,8 +124,8 @@ function TokenRow({
   onChange: (value: string) => void;
 }) {
   return (
-    <div className="flex items-center justify-between gap-2 text-[13px]">
-      <span className="t2 truncate">{token.label}</span>
+    <div className="m-mkrow">
+      <span className="truncate">{token.label}</span>
       {token.type === "color" ? (
         <ColorInput label={token.label} value={value} onChange={onChange} />
       ) : (
@@ -130,7 +134,8 @@ function TokenRow({
           maxLength={200}
           aria-label={token.label}
           onChange={(event) => onChange(event.target.value)}
-          className="input mono h-8 w-36 min-w-0 px-2 text-xs"
+          className="m-inp"
+          style={{ width: 132 }}
         />
       )}
     </div>
@@ -160,16 +165,13 @@ export function TweaksPanel({
   };
   const groups = tokenGroups(design.tokens);
   if (design.tweaks.length === 0 && groups.length === 0) {
-    return <p className="t3 p-4 text-[13px]">{t("design.tweaks.empty")}</p>;
+    return <p className="m-panel-note">{t("design.tweaks.empty")}</p>;
   }
   return (
-    <div className="grid gap-3 p-3">
+    <div className="m-mkprop">
       {design.tweaks.map((tweak) => (
-        <div
-          key={tweak.name}
-          className="flex items-center justify-between gap-2 text-[13px]"
-        >
-          <span className="t2 truncate">{tweak.label}</span>
+        <div key={tweak.name} className="m-mkrow">
+          <span className="truncate">{tweak.label}</span>
           <TweakControl
             tweak={tweak}
             value={
@@ -186,8 +188,8 @@ export function TweaksPanel({
         </div>
       ))}
       {groups.map((group) => (
-        <div key={group.type} className="grid gap-2">
-          <b className="eyebrow">{t(`design.tweaks.${group.type}`)}</b>
+        <div key={group.type} className="m-mkprop">
+          <small className="m-lb">{t(`design.tweaks.${group.type}`)}</small>
           {group.tokens.map((token) => (
             <TokenRow
               key={token.name}
@@ -205,7 +207,7 @@ export function TweaksPanel({
         </div>
       ))}
       {ops.error ? (
-        <small role="alert" className="text-xs text-danger">
+        <small role="alert" className="m-err-text">
           {t("design.failed", { detail: ops.error })}
         </small>
       ) : null}

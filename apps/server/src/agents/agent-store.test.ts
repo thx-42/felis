@@ -39,7 +39,7 @@ test.each(["../minou", "Minou", "a", "min ou", "minou.md"])(
 
 test("rejects a workspace id that is not a UUID", () => {
   expect(() => agentFilePath(dataDir, "../../etc", "minou")).toThrowError(
-    /workspace/,
+    /identifiant d’espace/,
   );
 });
 

@@ -3,121 +3,116 @@ import { type FormEvent, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { MemberAvatar } from "../avatar/member-avatar.tsx";
 import { Markdown } from "../chat/markdown.tsx";
-import { Byline } from "../chat/message-frame.tsx";
 import { usePinnedScroll } from "../chat/pinned-scroll.ts";
-import { Button } from "../ui/button.tsx";
-import { GoalAsk } from "./goal-ask.tsx";
+import { currentLocale } from "../i18n/i18n.ts";
+import { Icon } from "../kit/icon.tsx";
+import { cn } from "../lib/cn.ts";
+import { useMe } from "../onboarding/queries.ts";
 import type { useGoalAction } from "./goal-queries.ts";
 import { isGoing, rootPart } from "./goal-state.ts";
+import { TurnsStrip } from "./goal-turns.tsx";
 
-type Action = ReturnType<typeof useGoalAction>;
-
-/** The human's word to the team. */
-function Say({ action }: { action: Action }) {
-  const { t } = useTranslation("goals");
-  const [text, setText] = useState("");
-  const submit = (event: FormEvent) => {
-    event.preventDefault();
-    const body = text.trim();
-    if (body) {
-      action.mutate({ kind: "say", body }, { onSuccess: () => setText("") });
-    }
-  };
-  return (
-    <form
-      className="flex flex-none gap-2 border-t border-line p-4"
-      onSubmit={submit}
-    >
-      <input
-        className="input min-w-0 flex-1 max-md:min-h-[var(--touch)]"
-        aria-label={t("say")}
-        placeholder={t("say")}
-        value={text}
-        maxLength={8000}
-        onChange={(event) => setText(event.target.value)}
-      />
-      <Button type="submit" disabled={!text.trim() || action.isPending}>
-        {t("send")}
-      </Button>
-    </form>
-  );
+/** The hour for today, the day before it otherwise. */
+function when(at: string): string {
+  const date = new Date(at);
+  const today = date.toDateString() === new Date().toDateString();
+  return new Intl.DateTimeFormat(currentLocale(), {
+    ...(today ? {} : { day: "numeric", month: "short" }),
+    hour: "2-digit",
+    minute: "2-digit",
+  }).format(date);
 }
 
-/** The discussion of the agents, what they ask, and a place to step in. */
-export function GoalTalk({
-  workspaceId,
+/** The foot of a goal: its turns, and a word to its agents. */
+export function GoalFoot({
   goal,
   members,
   action,
-  embedded = false,
 }: {
-  workspaceId: string;
   goal: GoalDetail;
   members: readonly SidebarMember[];
-  action: Action;
-  /** Inside a column that scrolls as a whole, after the result. */
-  embedded?: boolean;
+  action: ReturnType<typeof useGoalAction>;
+}) {
+  const { t } = useTranslation("goals");
+  const [text, setText] = useState("");
+  const root = rootPart(goal);
+  const chief = members.find((one) => one.id === root.memberId);
+  const team = new Set(goal.parts.map((one) => one.memberId)).size > 1;
+  const label = team
+    ? t("say")
+    : t("sayTo", { name: chief?.displayName ?? "" });
+  const submit = (event: FormEvent) => {
+    event.preventDefault();
+    const body = text.trim();
+    if (body && !action.isPending)
+      action.mutate({ kind: "say", body }, { onSuccess: () => setText("") });
+  };
+  return (
+    <>
+      <TurnsStrip goal={goal} />
+      {goal.mayManage && isGoing(root.status) ? (
+        <form className="m-askb" onSubmit={submit}>
+          <MemberAvatar member={chief} size={30} />
+          <input
+            aria-label={label}
+            placeholder={label}
+            value={text}
+            maxLength={8000}
+            autoComplete="off"
+            onChange={(event) => setText(event.target.value)}
+          />
+          <button
+            type="submit"
+            className="m-send2"
+            aria-label={t("send")}
+            disabled={action.isPending}
+          >
+            <Icon name="up" />
+          </button>
+        </form>
+      ) : null}
+    </>
+  );
+}
+
+/** What the agents say to each other, and what a human told them. */
+export function GoalTalk({
+  goal,
+  members,
+}: {
+  goal: GoalDetail;
+  members: readonly SidebarMember[];
 }) {
   const { t } = useTranslation("goals");
   const { scrollRef, contentRef, onScroll } = usePinnedScroll();
-  const asking = goal.parts.filter((part) => part.asks);
+  const handle = useMe().data?.user.handle;
   return (
-    <>
-      {embedded ? null : (
-        <h2 className="h2 flex-none px-5 pt-5 pb-2 max-md:hidden">
-          {t("talk")}
-        </h2>
-      )}
-      <section
-        ref={scrollRef}
-        onScroll={onScroll}
-        aria-label={t("talk")}
-        className={
-          embedded
-            ? "flex flex-col gap-4"
-            : "min-h-0 flex-1 overflow-y-auto px-5 py-3"
-        }
-      >
-        <div ref={contentRef} className="flex flex-col gap-4">
-          {goal.messages.length === 0 ? (
-            <p className="t3 text-[13px]">{t("talkEmpty")}</p>
-          ) : null}
-          {goal.messages.map((one) => {
-            const member = members.find((entry) => entry.id === one.memberId);
-            return (
-              <article
-                key={one.id}
-                className="grid grid-cols-[auto_minmax(0,1fr)] gap-x-3"
-              >
-                <MemberAvatar member={member} size={30} />
-                <div className="min-w-0">
-                  <Byline member={member} at={one.at} />
-                  <Markdown text={one.body} />
-                </div>
-              </article>
-            );
-          })}
-        </div>
-      </section>
-      {asking.map((part) => {
-        const member = members.find((one) => one.id === part.memberId);
-        if (!part.asks) return null;
-        return part.asks.mine ? (
-          <GoalAsk
-            key={part.id}
-            workspaceId={workspaceId}
-            threadId={part.asks.threadId}
-            member={member}
-          />
-        ) : (
-          <p key={part.id} className="t2 flex-none px-5 pb-3 text-[13px]">
-            {t("ask.others", { name: member?.displayName ?? "" })}
-          </p>
-        );
-      })}
-      {goal.mayManage && isGoing(rootPart(goal).status) ? (
-        <Say action={action} />
-      ) : null}
-    </>
+    <section
+      ref={scrollRef}
+      onScroll={onScroll}
+      aria-label={t("talk")}
+      className="m-gms"
+    >
+      <div ref={contentRef} className="grid gap-[13px]">
+        {goal.messages.length === 0 ? (
+          <p className="m-emp">{t("talkEmpty")}</p>
+        ) : null}
+        {goal.messages.map((one) => {
+          const member = members.find((entry) => entry.id === one.memberId);
+          const mine = member?.kind === "human" && member.handle === handle;
+          return (
+            <article key={one.id} className={cn("m-gm", mine && "m-mine2")}>
+              {mine ? null : <MemberAvatar member={member} size={30} />}
+              <span>
+                <small>
+                  {mine ? t("you") : member?.displayName}, {when(one.at)}
+                </small>
+                {mine ? one.body : <Markdown text={one.body} />}
+              </span>
+            </article>
+          );
+        })}
+      </div>
+    </section>
   );
 }

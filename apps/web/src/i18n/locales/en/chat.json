@@ -9,7 +9,6 @@
     "myCat": "I dressed your cat myself."
   },
   "composer": {
-    "placeholder": "{{label}}…",
     "replyPlaceholder": "Or answer in your own words…",
     "explain": "Explain my refusal",
     "refusalPlaceholder": "Or explain why you refuse…",
@@ -26,7 +25,8 @@
     "skip": "Skip the question",
     "skipTitle": "Skip the question (Escape)",
     "createFailed": "The thread could not be created. Try again.",
-    "tooManyFiles": "No more than {{max}} attached files."
+    "tooManyFiles": "No more than {{max}} attached files.",
+    "message": "Message"
   },
   "dictation": {
     "start": "Dictate",
@@ -35,7 +35,10 @@
     "transcribing": "Transcribing…",
     "micDenied": "The microphone could not open. Allow Felis in your Mac settings.",
     "notInstalled": "Dictation’s model is not installed. Install it in Settings › Voice.",
-    "failed": "Dictation failed. Try again."
+    "failed": "Dictation failed. Try again.",
+    "finish": "Finish dictating",
+    "hintPhone": "Tap the mic to finish",
+    "micDeniedPhone": "The microphone could not open. Allow Felis in your phone settings."
   },
   "mention": {
     "suggestions": "Suggestions",
@@ -84,18 +87,25 @@
     "noAgent": "No agent has worked here yet."
   },
   "messageActions": {
+    "redo": "Redo the reply",
+    "task": "Make it a task",
+    "remember": "Keep in memory",
+    "taskDone": "Added to To do",
+    "rememberDone": "Remembered",
     "editLabel": "Edit the message",
     "editHint": "The edited version goes into a new thread; this message stays.",
     "cancel": "Cancel",
     "sendInThread": "Send in a thread",
-    "edit": "Edit",
-    "fork": "Fork",
+    "edit": "Edit and send again",
+    "fork": "Start again from here",
     "delete": "Delete",
     "menuLabel": "Message actions",
     "deleteTitle": "Delete this message?",
     "deleteConfirm": "Delete",
     "deleteBody": "It is permanently erased. Threads opened from this message remain.",
-    "reply": "Reply"
+    "reply": "Reply",
+    "sheet": "Message",
+    "copy": "Copy"
   },
   "activity": {
     "unknownAgent": "An agent",
@@ -163,6 +173,7 @@
     "roleNoted": "Your answer is recorded."
   },
   "conversation": {
+    "read": "Read",
     "readOnly": "You can read this room, not write in it.",
     "actionFailed": "The action failed. Check your connection and try again.",
     "responder": "{{name}} replies here",
@@ -171,8 +182,7 @@
     "loading": "Loading messages…",
     "retry": "Try again",
     "messagesLabel": "Messages from {{title}}",
-    "members": "Members",
-    "closeMembers": "Close members"
+    "info": "About {{name}}"
   },
   "markdown": {
     "imageFallback": "Image",
@@ -198,7 +208,9 @@
     "label": "Original message"
   },
   "temporaryNote": {
-    "body": "Temporary thread: erased as soon as you leave it. What the agent does on its computer remains."
+    "body": "Nothing is kept.",
+    "title": "Temporary conversation",
+    "leave": "Leave"
   },
   "tool": {
     "using": "Using",
@@ -262,7 +274,9 @@
     "web": {
       "searched": "Searches the web: {{text}}",
       "read": "Reads the page: {{text}}"
-    }
+    },
+    "many_one": "{{count}} action",
+    "many_other": "{{count}} actions"
   },
   "cardView": {
     "applied": "Profile applied: {{name}} (@{{handle}})."
@@ -388,9 +402,6 @@
     },
     "demo": {
       "you": "You",
-      "time": "6:25 PM",
-      "room": "general",
-      "workspace": "Moon Studio",
       "group": "Product",
       "todo": "To do",
       "doing": "In progress",
@@ -451,16 +462,15 @@
   "sessions": {
     "title": "Sessions",
     "nameNeeded": "Give a name: /rename followed by the new name.",
-    "new": "New session",
-    "search": "Search sessions",
+    "new": "New conversation",
+    "search": "Search the conversations",
     "summarize": "Compact",
     "summarizing": "Compacting…",
     "summaryProgress": "New text: {{current}} / {{minimum}} characters",
     "lastSummary": "Last compacted on {{date}}",
     "confirmSummary": "Condense the new exchanges while keeping previous summaries? The history stays visible. This operation uses tokens.",
     "recap": "Summary",
-    "none": "No session.",
-    "all": "See all in the Library",
+    "none": "No conversation.",
     "age": {
       "today": "Today",
       "week": "This week",
@@ -473,7 +483,13 @@
     },
     "current": "open",
     "more": "Conversation actions",
-    "origin": "From {{network}} · {{name}}"
+    "origin": "From {{network}} · {{name}}",
+    "with": "With {{name}}",
+    "allTitle": "All the conversations",
+    "allText": "Here, and from your messaging apps",
+    "everyone": "See those of all the agents",
+    "unread": "Unread",
+    "startedOn": "This conversation started there. You can go on here."
   },
   "agentCard": {
     "title": "New agent: {{name}}",
@@ -533,5 +549,47 @@
     "stopOffers": "Don’t offer again",
     "declinedOnce": "Proposal declined.",
     "declinedForever": "I won’t offer this again."
+  },
+  "plus": {
+    "title": "Add",
+    "photo": "Photo",
+    "file": "File",
+    "note": "Note or file of the space",
+    "goal": "A goal",
+    "goalHint": "It works on it until it is reached",
+    "plan": "Plan first",
+    "planHint": "It shows its steps before acting",
+    "slash": "Type / in the message for the same things."
+  },
+  "info": {
+    "files": "Files",
+    "mute": "Mute",
+    "unmute": "Unmute",
+    "screen": "Screen",
+    "conversations": "Conversations",
+    "newHint": "This one stays in the list.",
+    "temporary": "Temporary conversation",
+    "temporaryHint": "Nothing is kept or remembered.",
+    "setMain": "Make it my main agent",
+    "isMain": "This is your main agent",
+    "mainHint": "Its face stays in the middle, at the bottom of the phone.",
+    "settings": "{{name}}’s settings",
+    "room": "Room settings",
+    "roomHint": "Name, access, people, main agent"
+  },
+  "call": {
+    "start": "Call",
+    "with": "Call {{name}}",
+    "listening": "Listening…",
+    "transcribing": "Writing what you said…",
+    "thinking": "Thinking…",
+    "speaking": "Answering…",
+    "needs": "Waiting for your answer on screen: hang up to give it.",
+    "stopped": "The call is paused.",
+    "unready": "To call, first choose who listens to you and who reads the answers.",
+    "settings": "Set up the voice",
+    "retry": "Resume",
+    "done": "I’m done speaking",
+    "hangUp": "Hang up"
   }
 }

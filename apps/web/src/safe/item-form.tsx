@@ -4,22 +4,25 @@ import type {
   SidebarMember,
   TypedFields,
 } from "@felis/shared";
-import { type FormEvent, useState } from "react";
+import { useState } from "react";
 import { useTranslation } from "react-i18next";
+import { FormDialog } from "../app-views/form-dialog.tsx";
 import { errorText } from "../settings/errors.ts";
-import { Button } from "../ui/button.tsx";
 import { Select } from "../ui/select.tsx";
 import { AgentsPicker } from "./agents-picker.tsx";
 import { blank, KindFields, type NewKind, Text } from "./kind-fields.tsx";
-import { useSafeItem, useSaveItem } from "./queries.ts";
+import { useSaveItem } from "./queries.ts";
 import { useSafeName } from "./safe-labels.tsx";
-import type { Pane } from "./safe-open.tsx";
 
 type Props = {
   workspaceId: string;
   safes: SafeView[];
   members: SidebarMember[];
-  onDone: (id?: string) => void;
+  kind: NewKind | "passkey";
+  /** The item being changed; none when it is a new one. */
+  known: SafeItemDetail | undefined;
+  onClose: () => void;
+  onSaved: (id: string) => void;
 };
 
 function SafeSelect(props: {
@@ -30,7 +33,7 @@ function SafeSelect(props: {
   const { t } = useTranslation("safe");
   const safeName = useSafeName();
   return (
-    <div className="label flex flex-col gap-1.5">
+    <div className="label flex flex-col gap-[5px]">
       {t("form.safe")}
       <Select
         label={t("form.safe")}
@@ -45,31 +48,6 @@ function SafeSelect(props: {
   );
 }
 
-function Actions(props: {
-  error: Error | null;
-  disabled: boolean;
-  onCancel: () => void;
-}) {
-  const { t } = useTranslation("safe");
-  return (
-    <>
-      {props.error ? (
-        <p role="alert" className="text-sm text-danger">
-          {errorText(props.error)}
-        </p>
-      ) : null}
-      <div className="flex gap-2">
-        <Button type="submit" variant="accent" disabled={props.disabled}>
-          {t("form.save")}
-        </Button>
-        <Button variant="ghost" onClick={props.onCancel}>
-          {t("form.cancel")}
-        </Button>
-      </div>
-    </>
-  );
-}
-
 /** What the item holds, or a blank of its kind; a passkey has nothing to type. */
 function startingFields(
   kind: NewKind | "passkey",
@@ -79,15 +57,27 @@ function startingFields(
   return known && known.fields.kind !== "passkey" ? known.fields : blank[kind];
 }
 
-function Form({
-  props,
-  kind,
-  known,
-}: {
-  props: Props;
-  kind: NewKind | "passkey";
-  known: SafeItemDetail | undefined;
-}) {
+/** Its name, which is also how agents call it. */
+function NameLine(props: { value: string; onChange: (name: string) => void }) {
+  const { t } = useTranslation("safe");
+  return (
+    <>
+      <Text
+        id="safe-name"
+        label={t("form.name")}
+        placeholder={t("form.namePlaceholder")}
+        mono
+        {...props}
+      />
+      <small className="t3 -mt-2 text-xs">
+        {t("form.nameHint", { ref: `{{vault:${props.value || "nom"}}}` })}
+      </small>
+    </>
+  );
+}
+
+/** Creating an item, or changing one. */
+export function ItemForm({ kind, known, ...props }: Props) {
   const { t } = useTranslation("safe");
   const save = useSaveItem(props.workspaceId);
   const writable = props.safes.filter((safe) => safe.role !== "read");
@@ -102,8 +92,7 @@ function Form({
     agentIds: known?.agentIds ?? [],
   });
   const [fields, setFields] = useState(() => startingFields(kind, known));
-  function submit(event: FormEvent<HTMLFormElement>) {
-    event.preventDefault();
+  function submit() {
     const data = {
       safeId,
       name: name.trim(),
@@ -115,28 +104,24 @@ function Form({
     };
     save.mutate(
       { id: known?.id, data },
-      { onSuccess: (saved) => props.onDone(saved.id) },
+      { onSuccess: (saved) => props.onSaved(saved.id) },
     );
   }
   return (
-    <form onSubmit={submit} className="card card-pad flex flex-col gap-3.5">
-      <h2 className="h2">
-        {known
-          ? t("form.editTitle", { name: known.name })
-          : t("form.newTitle", { kind: t(`kinds.${kind}`) })}
-      </h2>
-      <SafeSelect safes={writable} value={safeId} onChange={setSafeId} />
-      <Text
-        id="safe-name"
-        label={t("form.name")}
-        value={name}
-        placeholder={t("form.namePlaceholder")}
-        onChange={setName}
-        mono
-      />
-      <small className="t3 -mt-2 text-xs">
-        {t("form.nameHint", { ref: `{{vault:${name || "nom"}}}` })}
-      </small>
+    <FormDialog
+      title={
+        known ? t("form.editTitle", { name: known.name }) : t(`kinds.${kind}`)
+      }
+      submitLabel={t("form.save")}
+      canSubmit={name.trim() !== ""}
+      state={{
+        isPending: save.isPending,
+        error: save.error ? new Error(errorText(save.error)) : null,
+      }}
+      onSubmit={submit}
+      onClose={props.onClose}
+    >
+      <NameLine value={name} onChange={setName} />
       <Text
         id="safe-description"
         label={t("form.description")}
@@ -151,40 +136,14 @@ function Form({
         placeholder="tdac.immigration.go.th"
         onChange={setSites}
       />
+      {writable.length > 1 ? (
+        <SafeSelect safes={writable} value={safeId} onChange={setSafeId} />
+      ) : null}
       <AgentsPicker
         members={props.members}
         value={agents}
         onChange={setAgents}
       />
-      <Actions
-        error={save.error}
-        disabled={save.isPending || name.trim() === ""}
-        onCancel={() => props.onDone(known?.id)}
-      />
-    </form>
-  );
-}
-
-/** Creating an item, or changing one (mockup § 4). */
-export function ItemForm(
-  props: Props & { pane: Extract<Pane, { show: "edit" | "new" }> },
-) {
-  const { pane } = props;
-  const known = useSafeItem(
-    props.workspaceId,
-    pane.show === "edit" ? pane.id : undefined,
-  );
-  if (pane.show === "new")
-    return (
-      <Form key={pane.kind} props={props} kind={pane.kind} known={undefined} />
-    );
-  if (!known.data) return null;
-  return (
-    <Form
-      key={known.data.id}
-      props={props}
-      kind={known.data.kind}
-      known={known.data}
-    />
+    </FormDialog>
   );
 }

@@ -47,7 +47,7 @@ export function VmSizeFields({
   const sizes = useVmSizes(workspaceId, account.id);
   if (sizes.isError) {
     return (
-      <p role="alert" className="text-sm text-danger">
+      <p role="alert" className="m-err">
         {errorText(sizes.error)}
       </p>
     );
@@ -63,8 +63,8 @@ export function VmSizeFields({
     currentLocale(),
   );
   return (
-    <div className="flex flex-col gap-3">
-      <div className={regional ? "grid grid-cols-[160px_1fr] gap-3" : ""}>
+    <div className="flex flex-col gap-[13px]">
+      <div className={regional ? "grid grid-cols-[160px_1fr] gap-[13px]" : ""}>
         {regional ? (
           <div className="field">
             <span className="label">{t("vm.region")}</span>
@@ -86,9 +86,7 @@ export function VmSizeFields({
           />
         </div>
       </div>
-      <p className="t3 text-xs">
-        {t(`vm.priceNote.${priceNoteOf(account.kind)}`)}
-      </p>
+      <p className="m-none">{t(`vm.priceNote.${priceNoteOf(account.kind)}`)}</p>
     </div>
   );
 }

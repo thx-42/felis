@@ -16,11 +16,7 @@
     "share": "Compartir",
     "fullscreen": "Abrir solo en una pestaña",
     "more": "Más",
-    "close": "Cerrar",
-    "version": "v{{version}}",
     "versionOf": "Versión {{version}}",
-    "versions": "Versión mostrada",
-    "latest": "más reciente",
     "olderNote": "Versión {{version}}, solo lectura.",
     "restore": "Volver a esta versión",
     "rename": "Cambiar nombre",
@@ -28,10 +24,11 @@
     "download": "Descargar los archivos",
     "delete": "Eliminar",
     "deleteConfirm": "¿Eliminar «{{title}}» y todas sus versiones? El enlace público dejará de funcionar.",
-    "conversation": "Conversación",
     "loading": "Cargando el artefacto…",
     "notFound": "No se encuentra este artefacto.",
-    "back": "Volver"
+    "tabs": "Pestañas del artefacto",
+    "access": "Acceso",
+    "data": "Datos"
   },
   "share": {
     "title": "¿Quién puede abrirlo?",
@@ -39,8 +36,8 @@
     "room": "Quienes ven la sala",
     "workspace": "Los miembros del espacio de trabajo",
     "public": "Cualquiera con el enlace",
-    "copy": "Copiar",
-    "copied": "Copiado"
+    "copied": "Copiado",
+    "copyLink": "Copiar enlace"
   },
   "visibility": {
     "private": "Solo yo",
@@ -105,16 +102,46 @@
     }
   },
   "list": {
-    "title": "Artefactos",
+    "title": "Creaciones",
     "all": "Todos",
     "apps": "Apps",
     "designs": "Diseños",
     "private": "mensaje privado",
-    "search": "Buscar un artefacto",
+    "search": "Buscar una creación",
     "noMatch": "Ningún artefacto coincide.",
+    "templatesTitle": "Partir de una plantilla",
+    "documents": "Documentos",
+    "noDocuments": "Aún no hay documentos. Pide uno justo arriba.",
+    "versions": "Versiones anteriores",
+    "models": {
+      "poster": {
+        "title": "Cartel",
+        "hint": "A3, para imprimir"
+      },
+      "slides": {
+        "title": "Presentación",
+        "hint": "16:9, diez diapositivas"
+      },
+      "web": {
+        "title": "Página web",
+        "hint": "Se adapta al teléfono"
+      },
+      "card": {
+        "title": "Tarjeta",
+        "hint": "Cumpleaños, felicitaciones"
+      },
+      "dashboard": {
+        "title": "Panel",
+        "hint": "Cifras en directo"
+      },
+      "document": {
+        "title": "Documento",
+        "hint": "A4, para enviar"
+      }
+    },
+    "recent": "Recientes",
     "seeAll": "Ver todo",
-    "collapse": "Ver menos",
-    "recent": "Recientes"
+    "collapse": "Ver menos"
   },
   "public": {
     "signIn": "Este artefacto es para los miembros de su espacio de trabajo.",
@@ -122,7 +149,6 @@
     "notFound": "No se encuentra este artefacto o no está compartido contigo."
   },
   "bridge": {
-    "signIn": "Inicia sesión en Felis para guardar estos datos.",
     "failed": "No se pudo guardar."
   },
   "design": {
@@ -141,7 +167,6 @@
     "noComments": "Aún no hay comentarios. Haz clic en un elemento, en «Comentar en el tablero» o elige «Comentar» para un punto.",
     "settled": "resuelto por una versión posterior",
     "open": "abierto · creado en la v{{version}}",
-    "note": "Nota",
     "hand": "Mano",
     "text": "Texto",
     "rectangle": "Rectángulo",
@@ -160,12 +185,10 @@
     "pageMove": "Mover a…",
     "pageEmpty": "Esta página está vacía.",
     "pageAsk": "Pedir a {{agent}} que dibuje esta página",
-    "nothingSelected": "Nada seleccionado.",
-    "empty": "Aún no hay nada.",
     "tab": {
-      "properties": "Propiedades",
-      "settings": "Ajustes",
-      "code": "Código"
+      "code": "Código",
+      "style": "Estilo",
+      "layers": "Capas"
     },
     "section": {
       "text": "Texto",
@@ -198,11 +221,7 @@
       "copy": "Copiar",
       "copied": "Copiado",
       "none": "No hay código que mostrar.",
-      "export": "Exportar",
-      "exportBoard": "Este tablero como HTML",
-      "exportAll": "Todo el diseño como HTML (.zip)",
-      "exportPng": "Este tablero como PNG ({{scale}}×)",
-      "exportAllPng": "Todo el diseño como HTML y PNG (.zip)"
+      "export": "Exportar"
     },
     "failed": "El cambio falló: {{detail}}",
     "agent": "el agente",
@@ -232,7 +251,36 @@
     "position": "Posición en la animación",
     "fullscreenHint": "Haz doble clic en el nombre de un tablero para abrirlo a pantalla completa",
     "showPanel": "Mostrar el panel",
-    "hidePanel": "Ocultar el panel"
+    "hidePanel": "Ocultar el panel",
+    "toolbar": "Herramientas",
+    "panel": "Panel de diseño",
+    "export": {
+      "png": "Este plan como imagen ({{scale}}×)",
+      "png1": "PNG, al tamaño del plan",
+      "png2": "PNG, el doble de grande",
+      "web": "Este plan como página web",
+      "webHint": "HTML autónomo",
+      "all": "Todo el diseño",
+      "allHint": "HTML e imágenes, en un zip",
+      "allPng": "Todo el diseño, con sus imágenes",
+      "allPngHint": "HTML y PNG, en un zip"
+    },
+    "zoom": "Zoom",
+    "note": "Nota",
+    "mood": {
+      "title": "Ánimo",
+      "pad": "Ánimo",
+      "calm": "Tranquilo",
+      "joyful": "Alegre",
+      "wild": "Loco",
+      "day": "día",
+      "night": "noche",
+      "space": "Espacio",
+      "lessSpace": "Menos espacio",
+      "moreSpace": "Más espacio",
+      "animated": "Animado",
+      "hint": "Toca un elemento para ajustarlo en su lugar."
+    }
   },
   "problems": {
     "title_one": "La página encontró {{count}} error.",
@@ -243,7 +291,8 @@
     "error": "Error: {{detail}}",
     "load": "No cargado: {{detail}}",
     "policy": "Bloqueado por la seguridad de la página: {{detail}}",
-    "title_many": "La página encontró {{count}} errores."
+    "title_many": "La página encontró {{count}} errores.",
+    "correct": "Corregir"
   },
   "window": {
     "noConversation": "La conversación de este artefacto no está abierta para ti.",
@@ -313,6 +362,58 @@
     "giveUp": "Abandonar",
     "giveUpConfirm": "La solicitud y su conversación se eliminarán.",
     "deleteToo": "Su conversación también se eliminará.",
-    "resize": "Arrastra para ajustar el ancho de la conversación"
+    "resize": "Arrastra para ajustar el ancho de la conversación",
+    "say": "Dile a {{name}} lo que imaginas…"
+  },
+  "versions": {
+    "latest": "Volver al presente",
+    "label": "Versiones",
+    "title": "Versiones",
+    "item": "Versión {{version}}",
+    "current": "Actual",
+    "loading": "Cargando versiones…",
+    "unavailable": "Versiones no disponibles.",
+    "empty": "Aún no hay creaciones.",
+    "show": "Mostrar las versiones",
+    "hide": "Ocultar las versiones"
+  },
+  "app": {
+    "width": "Ancho de la aplicación",
+    "size": "Tamaño de la aplicación",
+    "phone": "Teléfono",
+    "desktop": "Ordenador",
+    "fit": "Ajustado al espacio",
+    "tablet": "Tableta",
+    "full": "Pantalla completa",
+    "leaveFull": "Salir de pantalla completa"
+  },
+  "data": {
+    "title": "Datos guardados por la creación",
+    "rows": "{{total}} filas",
+    "scope": "Ámbito",
+    "key": "Clave",
+    "value": "Valor",
+    "loading": "Cargando datos…",
+    "empty": "Esta creación aún no guarda datos.",
+    "scopes": {
+      "shared": "Compartidos",
+      "me": "Míos"
+    }
+  },
+  "code": {
+    "files": "Archivos",
+    "new": "nuevo",
+    "gone": "eliminado",
+    "since": "Desde la versión {{version}}",
+    "first": "Primera versión",
+    "added": "{{count}} líneas añadidas",
+    "removed": "{{count}} líneas eliminadas",
+    "changes": "Ver los cambios",
+    "save": "Guardar",
+    "saving": "Guardando…",
+    "cancel": "Cancelar",
+    "unsaved": "Modificado, aún sin guardar",
+    "readOnly": "Solo lectura",
+    "editor": "Código de {{path}}"
   }
 }

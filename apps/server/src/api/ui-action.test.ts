@@ -1,5 +1,7 @@
 // An interface an agent shows (D-047), and the action a human sends back.
 import {
+  type AiSettings,
+  aiSettingsSchema,
   createAgentResponseSchema,
   threadStateSchema,
   workspaceSchema,
@@ -7,6 +9,7 @@ import {
 import { afterEach, expect, test } from "vitest";
 import { newId } from "../db/id.ts";
 import { provider } from "../db/schema.ts";
+import { saveAiSettings } from "../providers/ai-settings.ts";
 import { type ScriptedStep, sequenceModel } from "../runs/testing.ts";
 import { createSignedInApp } from "./testing.ts";
 
@@ -75,7 +78,9 @@ async function setUp(steps: ScriptedStep[]) {
   );
   await server.runs.idle();
   script = sequenceModel(steps);
-  return { threadId: created.threadId ?? "", script };
+  const allow = (patch: Partial<AiSettings>) =>
+    saveAiSettings(server.db, ws, { ...aiSettingsSchema.parse({}), ...patch });
+  return { threadId: created.threadId ?? "", script, allow };
 }
 
 async function messages(threadId: string) {
@@ -219,4 +224,52 @@ test("a page shown with a refused interface does not leave the agent waiting", a
     bodyMd: "Voilà la page.",
     card: { kind: "html", title: "Dés" },
   });
+});
+
+const vague = {
+  ...form,
+  components: form.components.map((one) =>
+    one.id === "ok_label"
+      ? { ...one, text: "Valider" }
+      : one.id === "ok"
+        ? { ...one, variant: "primary" }
+        : one,
+  ),
+};
+
+test("an interface that breaks a design rule goes back with what to change", async () => {
+  const { threadId, script } = await setUp([
+    { tool: { name: "show_ui", input: vague } },
+    { tool: { name: "show_ui", input: form } },
+  ]);
+  await server.browser.post(`/api/threads/${threadId}/messages`, {
+    bodyMd: "Je veux réserver.",
+  });
+  await server.runs.idle();
+  expect(script.prompts.at(-1)).toContain("ne dit pas ce qui va se passer");
+  expect((await messages(threadId)).at(-1)?.card).toMatchObject({
+    components: form.components,
+  });
+});
+
+test("the space may stop that check, and close whole pages", async () => {
+  const { threadId, script, allow } = await setUp([
+    { tool: { name: "show_ui", input: vague } },
+    { tool: { name: "show_html", input: { html: "<p>Salut</p>" } } },
+    { text: "Je te le dis en mots." },
+  ]);
+  allow({ checkUi: false, freePages: false });
+  const ask = async () => {
+    await server.browser.post(`/api/threads/${threadId}/messages`, {
+      bodyMd: "Montre-moi.",
+    });
+    await server.runs.idle();
+    return (await messages(threadId)).at(-1);
+  };
+  expect((await ask())?.card).toMatchObject({ kind: "ui" });
+  expect(await ask()).toMatchObject({
+    card: null,
+    bodyMd: "Je te le dis en mots.",
+  });
+  expect(script.prompts.at(-1)).not.toContain("`show_html` :");
 });

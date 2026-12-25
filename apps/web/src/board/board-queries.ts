@@ -166,7 +166,7 @@ export function useChangeCard(workspaceId: string) {
     // Shown at once: the next click starts from this one, not from before it.
     onMutate: (change) => {
       if (change.kind !== "update") return;
-      const { description, assignees } = change.body;
+      const { description, assignees, dueDate } = change.body;
       queryClient.setQueryData<CardDetail>(
         cardKey(workspaceId, change.cardId),
         (card) =>
@@ -174,6 +174,7 @@ export function useChangeCard(workspaceId: string) {
             ...card,
             ...(description !== undefined && { description }),
             ...(assignees !== undefined && { assignees }),
+            ...(dueDate !== undefined && { dueDate }),
           },
       );
     },

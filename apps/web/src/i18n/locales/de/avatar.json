@@ -1,12 +1,5 @@
 {
   "random": "Zufällig",
-  "groups": {
-    "coat": "Fell",
-    "face": "Gesicht",
-    "accessories": "Accessoires"
-  },
-  "coatColor": "Farbe",
-  "accessoryColor": "Accessoire-Farbe",
   "colors": {
     "red": "Rot",
     "ginger": "Rostrot",
@@ -108,9 +101,7 @@
   },
   "studio": {
     "title": "Meine Katze",
-    "collection": "Kollektion",
     "undo": "Rückgängig",
-    "presets": "Vorlagen",
     "coatColor": "Fellfarbe",
     "back": "Zurück",
     "preset": {
@@ -121,11 +112,28 @@
       "lilac": "Flieder",
       "mint": "Minze"
     },
-    "new": "Neu",
-    "size": "{{size}} px"
+    "touch": "Ändern: {{zone}}",
+    "shade": "Farbton {{value}}",
+    "nothingWorn": "Wähle zuerst ein Accessoire",
+    "golden": "Immer golden",
+    "itemColor": "Farbe: {{item}}",
+    "ownCoat": "Fell {{tone}}: Wähle Hell oder Pastell, um es zu färben",
+    "keep": "Behalten"
   },
   "style": {
     "classic": "Klassisch",
     "minimal": "Minimalistisch"
+  },
+  "zones": {
+    "style": "Zeichnung",
+    "presets": "Modelle",
+    "head": "Kopf",
+    "face": "Brille",
+    "neck": "Hals",
+    "mood": "Laune",
+    "eyes": "Augen",
+    "hue": "Farbe",
+    "tone": "Fell",
+    "pattern": "Muster"
   }
 }

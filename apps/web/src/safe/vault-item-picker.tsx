@@ -12,7 +12,7 @@ import {
 } from "./vault-choices.ts";
 
 const itemClass =
-  "flex h-8 cursor-pointer select-none items-center gap-2 rounded-sm px-2.5 text-[13px] outline-none data-[highlighted]:bg-hover";
+  "flex h-8 cursor-pointer select-none items-center gap-2 rounded-sm px-[8px] text-[13px] outline-none data-[highlighted]:bg-hover";
 
 function Stroke({ d, size = 14 }: { d: string; size?: number }) {
   return (
@@ -77,7 +77,7 @@ function Shown({ value }: { value: string }) {
 function Typed(props: Props & { onList: (() => void) | undefined }) {
   const { t } = useTranslation("safe");
   return (
-    <span className={cn("flex items-center gap-1.5", props.className)}>
+    <span className={cn("flex items-center gap-[5px]", props.className)}>
       <input
         aria-label={props.label}
         placeholder="{{vault:nom}}"
@@ -141,14 +141,14 @@ export function VaultItemPicker(props: Props) {
         <DropdownMenu.Content
           align="start"
           sideOffset={4}
-          className="pop z-50 max-h-80 min-w-64 overflow-y-auto p-1 text-ink"
+          className="pop z-50 max-h-80 min-w-64 overflow-y-auto p-[5px] text-ink"
         >
           {groups.length === 0 ? (
-            <p className="t3 px-2.5 py-2 text-[13px]">{t("picker.empty")}</p>
+            <p className="t3 px-[8px] py-2 text-[13px]">{t("picker.empty")}</p>
           ) : null}
           {groups.map((group) => (
             <DropdownMenu.Group key={group.safe.id}>
-              <DropdownMenu.Label className="eyebrow px-2.5 pt-2 pb-1">
+              <DropdownMenu.Label className="eyebrow px-[8px] pt-2 pb-[5px]">
                 {safeName(group.safe)}
               </DropdownMenu.Label>
               {group.items.map((item) => (
@@ -170,7 +170,7 @@ export function VaultItemPicker(props: Props) {
               ))}
             </DropdownMenu.Group>
           ))}
-          <DropdownMenu.Separator className="my-1 h-px bg-line" />
+          <DropdownMenu.Separator className="my-[5px] h-px bg-line" />
           {props.value === "" ? null : (
             <DropdownMenu.Item
               className={itemClass}

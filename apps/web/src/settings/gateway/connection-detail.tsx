@@ -1,11 +1,12 @@
 import type { GatewayConnection, GatewayOverview } from "@felis/shared";
 import { useState } from "react";
 import { useTranslation } from "react-i18next";
+import { Pill } from "../../kit/bits.tsx";
+import { Switch } from "../../kit/controls.tsx";
+import { Icon } from "../../kit/icon.tsx";
 import { SettingsPane } from "../../manage/frame.tsx";
-import { Switch } from "../../manage/parts.tsx";
 import type { People } from "../../manage/queries.ts";
 import { Button } from "../../ui/button.tsx";
-import { LineIcon } from "../../ui/line-icon.tsx";
 import { errorText } from "../errors.ts";
 import {
   useDeleteGatewayConnection,
@@ -20,7 +21,6 @@ import {
 import { DetailPanels } from "./detail-panels.tsx";
 import { WhoCanTalk } from "./detail-people.tsx";
 import { ProgressFields } from "./detail-progress.tsx";
-import { glyphs } from "./glyphs.ts";
 import {
   agentsOf,
   humansOf,
@@ -41,20 +41,20 @@ function DownBanner({
   const { t } = useTranslation("gateway");
   const diskAccess = needsDiskAccess(connection);
   return (
-    <div className="flex flex-wrap items-center gap-3.5 rounded-2xl border border-warn/40 bg-warn/5 px-4 py-3.5">
-      <LineIcon d={glyphs.warn} className="size-5 flex-none text-warn" />
-      <span className="flex min-w-[200px] flex-1 flex-col">
-        <strong className="font-semibold">
-          {lastErrorText(connection) ?? t("detail.downTitle")}
-        </strong>
-        <span className="text-[13px] text-ink-2">
+    <div className="m-pan m-flx">
+      <span className="text-warn">
+        <Icon name="info" />
+      </span>
+      <span className="m-gr">
+        <h3>{lastErrorText(connection) ?? t("detail.downTitle")}</h3>
+        <p>
           {diskAccess
             ? t("errors.imessageDiskAccessHint")
             : t("detail.downHint")}
-        </span>
+        </p>
       </span>
       {diskAccess ? null : (
-        <Button size="sm" variant="secondary" onClick={onReconnect}>
+        <Button size="sm" onClick={onReconnect}>
           {t("status.reconnect")}
         </Button>
       )}
@@ -74,16 +74,15 @@ function HeaderActions({
   const { t } = useTranslation("gateway");
   return (
     <>
-      <span className="chip">{statusLabel(connection.status)}</span>
-      <div className="ml-1 flex min-h-8 items-center gap-2.5 px-1">
-        <span className="text-[13px] text-ink-2">{t("detail.active")}</span>
-        <Switch
-          label={t("detail.pauseTitle")}
-          on={!connection.paused}
-          disabled={toggling}
-          onChange={onToggle}
-        />
-      </div>
+      <Pill tone={connection.status === "connected" ? "good" : "plain"}>
+        {statusLabel(connection.status)}
+      </Pill>
+      <Switch
+        label={t("detail.pauseTitle")}
+        checked={!connection.paused}
+        disabled={toggling}
+        onChange={onToggle}
+      />
     </>
   );
 }
@@ -161,49 +160,45 @@ function ConnectionColumns({
   onReconnect: () => void;
 }) {
   return (
-    <div className="grid grid-cols-1 items-start gap-8 lg:grid-cols-[minmax(0,1.15fr)_minmax(0,1fr)]">
-      <div className="flex min-w-0 flex-col gap-5">
-        <IdentityFields
-          agents={editor.agents}
-          agentId={editor.agentId}
-          setAgentId={editor.setAgentId}
-          dirty={editor.dirty}
-          saved={editor.saved}
-          saving={editor.saving}
-          onSave={editor.onSave}
+    <>
+      <IdentityFields
+        agents={editor.agents}
+        agentId={editor.agentId}
+        setAgentId={editor.setAgentId}
+        dirty={editor.dirty}
+        saved={editor.saved}
+        saving={editor.saving}
+        onSave={editor.onSave}
+      />
+      <ProgressFields workspaceId={workspaceId} connection={connection} />
+      {connection.mode === "agent" ? (
+        <AgentBetaNote
+          owner={people.nameOf(connection.ownerMemberId) || ownerNameOf(people)}
         />
-        <ProgressFields workspaceId={workspaceId} connection={connection} />
-        {connection.mode === "agent" ? (
-          <AgentBetaNote
-            owner={
-              people.nameOf(connection.ownerMemberId) || ownerNameOf(people)
+      ) : (
+        <>
+          <GroupPolicyField
+            value={connection.groupPolicy}
+            disabled={editor.live.isPending}
+            onChange={(groupPolicy) =>
+              editor.live.mutate({
+                id: connection.id,
+                input: { groupPolicy },
+              })
             }
           />
-        ) : (
-          <>
-            <GroupPolicyField
-              value={connection.groupPolicy}
-              disabled={editor.live.isPending}
-              onChange={(groupPolicy) =>
-                editor.live.mutate({
-                  id: connection.id,
-                  input: { groupPolicy },
-                })
-              }
-            />
-            <WhoCanTalk
-              connection={connection}
-              overview={overview}
-              humans={editor.humans}
-              unlinking={editor.unlink.isPending}
-              onPair={onPair}
-              onUnlink={(memberId) =>
-                editor.unlink.mutate({ connectionId: connection.id, memberId })
-              }
-            />
-          </>
-        )}
-      </div>
+          <WhoCanTalk
+            connection={connection}
+            overview={overview}
+            humans={editor.humans}
+            unlinking={editor.unlink.isPending}
+            onPair={onPair}
+            onUnlink={(memberId) =>
+              editor.unlink.mutate({ connectionId: connection.id, memberId })
+            }
+          />
+        </>
+      )}
       <DetailPanels
         connection={connection}
         deleting={editor.remove.isPending}
@@ -212,7 +207,7 @@ function ConnectionColumns({
           editor.remove.mutate(connection.id, { onSuccess: editor.onDeleted })
         }
       />
-    </div>
+    </>
   );
 }
 
@@ -236,6 +231,7 @@ export function ConnectionDetail({
   onPair: () => void;
   onDeleted: () => void;
 }) {
+  const { t } = useTranslation("settings");
   const editor = useConnectionEditor({
     workspaceId,
     connection,
@@ -245,6 +241,7 @@ export function ConnectionDetail({
   return (
     <SettingsPane
       title={connection.name}
+      back={t("menu.gateway.name")}
       onBack={onBack}
       badge={<NetworkBadge network={connection.network} size={36} />}
       actions={
@@ -264,7 +261,7 @@ export function ConnectionDetail({
         <DownBanner connection={connection} onReconnect={onReconnect} />
       ) : null}
       {editor.failure ? (
-        <p role="alert" className="text-sm text-danger">
+        <p role="alert" className="m-err">
           {errorText(editor.failure)}
         </p>
       ) : null}

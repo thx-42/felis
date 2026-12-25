@@ -111,7 +111,7 @@ export function slackSteps(ctx: StepContext): WizardStep[] {
       content: (
         <>
           <p className="text-ink-2">{t("steps.slack.createBody")}</p>
-          <pre className="mono max-h-48 overflow-auto rounded-sm border border-line bg-raised p-3 text-xs whitespace-pre">
+          <pre className="mono max-h-48 overflow-auto rounded-sm border border-line bg-raised p-[13px] text-xs whitespace-pre">
             {manifest}
           </pre>
           <div className="flex flex-wrap gap-2">

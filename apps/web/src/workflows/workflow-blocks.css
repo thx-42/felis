@@ -86,7 +86,7 @@
   flex: 1;
   min-width: 0;
   height: 32px;
-  padding: 0 6px;
+  padding: 0 5px;
   color: var(--ink);
   background: var(--raised);
   border: 1px solid var(--line-2);
@@ -96,7 +96,7 @@
 
 .flow-library-family {
   display: flex;
-  gap: 6px;
+  gap: 5px;
   align-items: center;
   margin: var(--s-1) 0 2px;
   color: var(--family);
@@ -121,7 +121,7 @@
   gap: var(--s-2);
   align-items: center;
   width: 100%;
-  padding: 6px;
+  padding: 5px;
   color: var(--ink);
   text-align: left;
   background: transparent;

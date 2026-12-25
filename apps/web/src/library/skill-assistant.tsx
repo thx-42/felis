@@ -45,14 +45,11 @@ export function SkillAssistant({ workspaceId }: { workspaceId: string }) {
   const { t } = useTranslation("rooms");
   const [opened, setOpened] = useState(false);
   return (
-    <details
-      onToggle={() => setOpened(true)}
-      className="peer card mx-auto mb-5 w-full max-w-[720px] p-4"
-    >
+    <details onToggle={() => setOpened(true)} className="peer m-pan">
       <summary className="cursor-pointer text-sm font-semibold text-accent">
         {t("library.skills.assist")}
       </summary>
-      <div className="mt-3">
+      <div className="mt-[13px]">
         {opened && <RequestForm workspaceId={workspaceId} />}
       </div>
     </details>
@@ -74,7 +71,7 @@ function RequestForm({ workspaceId }: { workspaceId: string }) {
     idea.trim() && options.some(({ id }) => id === agentId) && !start.isPending;
   return (
     <form
-      className="flex flex-col gap-3"
+      className="flex flex-col gap-[13px]"
       onSubmit={(event) => {
         event.preventDefault();
         if (ready) start.mutate();

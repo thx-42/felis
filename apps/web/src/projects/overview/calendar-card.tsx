@@ -54,13 +54,13 @@ function MetricTabs({
 }) {
   const { t } = useTranslation("projects");
   return (
-    <div className="seg flex-wrap">
+    <div className="m-sgm m-code-metric">
       {metrics.map((value) => (
         <button
           key={value}
           type="button"
           aria-pressed={metric === value}
-          className={cn(metric === value && "on")}
+          className={cn(metric === value && "m-on")}
           onClick={() => onPick(value)}
         >
           {t(`activity.metric.${value}`)}
@@ -104,19 +104,19 @@ export function CalendarCard({
     (day) => measureOf(day, metric) === calendar.highest,
   );
   return (
-    <div className="card flex min-w-0 flex-col gap-2 p-[18px]">
-      <div className="flex flex-wrap items-center justify-between gap-2">
-        <h3 className="label">{t("activity.daily")}</h3>
+    <div className="m-code-chartcard">
+      <div className="m-flx m-code-charthead">
+        <h3 className="m-code-chartlabel m-gr">{t("activity.daily")}</h3>
         <MetricTabs metric={metric} onPick={setMetric} />
       </div>
-      <div className="flex flex-wrap items-baseline justify-between gap-2">
-        <p className="text-[32px] font-semibold leading-tight tracking-tight">
+      <div className="m-flx m-code-chartsum">
+        <p className="m-code-figureval m-mono">
           {bigTotal}{" "}
-          <span className="t3 text-[15px] font-medium">
+          <span className="m-code-unit">
             {t(`activity.total.${metric}`, { removed: n.plain(removed) })}
           </span>
         </p>
-        <p className="t3 text-xs">
+        <p className="m-hint2 m-code-chartnote">
           {unknown
             ? t("activity.linesOff")
             : metric === "who"
@@ -181,12 +181,12 @@ function Legend({
 }) {
   const { t } = useTranslation("projects");
   return (
-    <div className="t2 flex flex-wrap items-center gap-x-4 gap-y-1 text-[12.5px]">
+    <div className="t2 flex flex-wrap items-center gap-x-[13px] gap-y-[5px] text-[12.5px]">
       {metric === "who"
         ? workers.map((worker) => (
             <span
               key={worker.name}
-              className="inline-flex items-center gap-1.5"
+              className="inline-flex items-center gap-[5px]"
             >
               <i
                 className="size-2.5 rounded-[3px]"
@@ -199,7 +199,7 @@ function Legend({
       {empty ? null : (
         <span className="inline-flex items-center gap-2">
           {t("activity.scaleFrom", { value: low })}
-          <span className="inline-flex gap-1" aria-hidden="true">
+          <span className="inline-flex gap-[5px]" aria-hidden="true">
             {shadeDensity.map((density) => (
               <i
                 key={density}

@@ -1,6 +1,8 @@
 import type { VoiceState } from "@felis/shared";
 import type { ReactNode } from "react";
 import { useTranslation } from "react-i18next";
+import { Pill } from "../kit/bits.tsx";
+import { Row } from "../kit/row.tsx";
 import { cn } from "../lib/cn.ts";
 import { Button } from "../ui/button.tsx";
 import { Select } from "../ui/select.tsx";
@@ -20,7 +22,7 @@ function percentOf(done: number, total: number): number {
 function Progress({ done, total }: { done: number; total: number }) {
   const percent = percentOf(done, total);
   return (
-    <div className="flex w-32 flex-col gap-1.5">
+    <div className="flex w-32 flex-col gap-[5px]">
       <div
         role="progressbar"
         aria-valuemin={0}
@@ -51,7 +53,7 @@ export function ModelControls({
   if (state === undefined) return null;
   if (state.state === "installing") {
     return (
-      <div className="flex items-center gap-3">
+      <div className="flex items-center gap-[13px]">
         <Progress done={state.done} total={state.total} />
         <Button size="sm" variant="ghost" onClick={onRemove} disabled={busy}>
           {t("voice.model.cancel")}
@@ -62,10 +64,7 @@ export function ModelControls({
   if (state.state === "installed") {
     return (
       <div className="flex items-center gap-2">
-        <span className="chip text-ok">
-          <i aria-hidden="true" className="dot" />
-          {t("voice.model.installed")}
-        </span>
+        <Pill tone="good">{t("voice.model.installed")}</Pill>
         <Button size="sm" variant="ghost" onClick={onRemove} disabled={busy}>
           {t("voice.model.remove")}
         </Button>
@@ -74,8 +73,8 @@ export function ModelControls({
   }
   if (state.state === "failed") {
     return (
-      <div className="flex flex-col items-end gap-1.5">
-        <p role="alert" className="text-danger text-xs">
+      <div className="flex flex-col items-end gap-[5px]">
+        <p role="alert" className="m-err">
           {t(`voice.model.failed.${state.reason}`)}
         </p>
         <Button size="sm" onClick={onInstall} disabled={busy}>
@@ -112,25 +111,21 @@ export function EngineRow({
   children?: ReactNode;
 }) {
   return (
-    <div
-      className={cn(
-        "flex flex-col gap-2 border-line border-t px-3.5 py-3 first:border-t-0",
-        chosen && "bg-hover",
-      )}
-    >
-      <div className="flex flex-wrap items-center gap-3">
-        <label className="flex min-w-0 flex-1 items-center gap-3 text-sm">
+    <div className="m-eng">
+      <div className="m-row m-wr">
+        <label className="m-tx m-pick">
           <input
             type="radio"
             name={group}
             checked={chosen}
             disabled={disabled}
             onChange={onChoose}
-            className="accent-accent"
+            className="sr-only"
           />
-          <span className="flex min-w-0 flex-col">
-            <span className="font-medium">{name}</span>
-            <span className="t3 text-xs">{description}</span>
+          <i aria-hidden="true" className={cn("m-dotpick", chosen && "m-on")} />
+          <span className="m-tx">
+            {name}
+            <p>{description}</p>
           </span>
         </label>
         {aside}
@@ -153,18 +148,20 @@ export function EngineSelect({
   onChange: (value: string) => void;
 }) {
   return (
-    <div className="flex items-center gap-3 pl-7 text-sm">
-      <span className="t3 w-16 flex-none">{label}</span>
-      <Select
-        label={label}
-        value={value}
-        options={options.map((option) => ({
-          id: option.value,
-          label: option.label,
-        }))}
-        onChange={onChange}
-        className="flex-1"
-      />
-    </div>
+    <Row
+      title={label}
+      aside={
+        <Select
+          label={label}
+          value={value}
+          options={options.map((option) => ({
+            id: option.value,
+            label: option.label,
+          }))}
+          onChange={onChange}
+          className="m-stsel"
+        />
+      }
+    />
   );
 }

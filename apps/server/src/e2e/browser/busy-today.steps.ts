@@ -1,11 +1,5 @@
 import { expect } from "vitest";
-import {
-  button,
-  openAgentPage,
-  openWorkspace,
-  shot,
-  write,
-} from "./actions.ts";
+import { openPrivateTalk, openWorkspace, shot, write } from "./actions.ts";
 import { openPixel } from "./memory.steps.ts";
 import type { World } from "./world.ts";
 
@@ -26,9 +20,7 @@ export async function busyToday(world: World) {
     if (index === 0) await openPixel(page, world);
     else {
       await page.goto(server.origin);
-      await openAgentPage(page, "nuage");
-      await button(page, "Envoyer un message").click();
-      await page.waitForURL(/\/t\//);
+      await openPrivateTalk(page, "Nuage");
     }
     fake.queue({
       chunks: [],
@@ -47,7 +39,9 @@ export async function busyToday(world: World) {
       page,
       index === 0 ? "Vérifie les hôtels disponibles." : "Prépare le programme.",
     );
-    await page.getByRole("heading", { name: question }).waitFor();
+    await page
+      .getByRole("button", { name: index === 0 ? /De 120 à 180/ : /Ce soir/ })
+      .waitFor();
   }
   await page.goto(`${server.origin}/messages`);
   await page

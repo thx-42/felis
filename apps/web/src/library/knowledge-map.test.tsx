@@ -167,9 +167,8 @@ test("links stay on the point marks across view changes and filters, duplicates 
   for (const point of placed.values()) {
     const button = buttons.get(point.label);
     expect(Number.parseFloat(button?.style.left ?? "")).toBeCloseTo(point.x, 6);
-    const half =
-      point.kind === "file" ? 15 : familyOf(point.shape) === "value" ? 13 : 20;
-    expect(Number.parseFloat(button?.style.top ?? "") + half).toBeCloseTo(
+    const halfMark = 21;
+    expect(Number.parseFloat(button?.style.top ?? "") + halfMark).toBeCloseTo(
       point.y,
       6,
     );

@@ -19,13 +19,7 @@ import {
   MessageForm,
   NotifyForm,
 } from "./node-forms-output.tsx";
-import {
-  CalendarForm,
-  MailForm,
-  ManualForm,
-  ScheduleForm,
-  WebhookForm,
-} from "./node-forms-trigger.tsx";
+import { TriggerForm } from "./node-forms-trigger.tsx";
 import { ReferenceChips } from "./reference-chips.tsx";
 import type { UpstreamField } from "./upstream.ts";
 
@@ -64,18 +58,7 @@ type OutputNode = Extract<
 >;
 
 function triggerBody(node: TriggerNode, onChange: Emit): JSX.Element {
-  switch (node.type) {
-    case "schedule":
-      return <ScheduleForm config={node.config} onChange={onChange} />;
-    case "mail":
-      return <MailForm config={node.config} onChange={onChange} />;
-    case "webhook":
-      return <WebhookForm config={node.config} onChange={onChange} />;
-    case "calendar":
-      return <CalendarForm config={node.config} onChange={onChange} />;
-    case "manual":
-      return <ManualForm />;
-  }
+  return <TriggerForm node={node} onChange={onChange} />;
 }
 
 function actionBody(
@@ -255,7 +238,7 @@ export function NodeForm({
   return (
     <div className="grid min-w-0 gap-2">
       {showsChips ? (
-        <div className="grid min-w-0 gap-1">
+        <div className="grid min-w-0 gap-[5px]">
           <small className="text-xs text-ink-3">{t("forms.incoming")}</small>
           <ReferenceChips fields={upstream} onInsert={insert} />
         </div>

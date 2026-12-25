@@ -53,6 +53,11 @@ export const createGroupSchema = z.strictObject({
   color: groupColorSchema,
 });
 
+/** A group always has a chief: the first of the agents it starts with. */
+export const createTeamSchema = createGroupSchema.extend({
+  memberIds: z.array(z.string().min(1)).min(1).max(100),
+});
+
 export const updateGroupSchema = z.strictObject({
   name: groupNameSchema.optional(),
   color: groupColorSchema.optional(),
@@ -68,4 +73,5 @@ export type OrgPlace = z.infer<typeof orgPlaceSchema>;
 export type Org = z.infer<typeof orgSchema>;
 export type SetPlace = z.infer<typeof setPlaceSchema>;
 export type CreateGroup = z.infer<typeof createGroupSchema>;
+export type CreateTeam = z.infer<typeof createTeamSchema>;
 export type UpdateGroup = z.infer<typeof updateGroupSchema>;

@@ -1,14 +1,17 @@
 import type { Knowledge } from "@felis/shared";
 import { useQueryClient } from "@tanstack/react-query";
 import { Link as RouterLink } from "@tanstack/react-router";
-import type { CSSProperties } from "react";
+import { useState } from "react";
 import { useTranslation } from "react-i18next";
+import { IconButton, IconTile } from "../kit/bits.tsx";
+import { RowButton } from "../kit/row.tsx";
 import { usePersonCard } from "../people/people-queries.ts";
 import { useUndoable, YesNo } from "../people/undoable.tsx";
 import { verify } from "../people/verify.ts";
 import { errorText } from "../settings/errors.ts";
-import type { Placed } from "./knowledge-layout.ts";
-import { familyOf, PointMark } from "./knowledge-point.tsx";
+import type { Axis } from "./knowledge-axes.ts";
+import { neighborhood, shapeOf } from "./knowledge-layout.ts";
+import { shapeIcon } from "./knowledge-point.tsx";
 import { useRefreshKnowledge } from "./knowledge-queries.ts";
 
 /** Three facts at most, the ones to check first, each true or false in place. */
@@ -26,16 +29,13 @@ function TopFacts({ workspaceId, id }: { workspaceId: string; id: string }) {
     .sort((a, b) => Number(a.confirmed) - Number(b.confirmed))
     .slice(0, 3);
   return (
-    <div className="flex flex-col gap-1.5">
+    <div className="py-2">
       {facts.map((fact) => (
-        <div key={fact.id} className="flex items-center gap-2 text-[13px]">
-          <span className="t2 min-w-0 flex-1 truncate">{fact.key}</span>
-          <span
-            className={`max-w-[45%] truncate ${fact.confirmed ? "" : "text-warn"}`}
-            title={fact.value}
-          >
+        <div key={fact.id} className="m-fact">
+          <span className="truncate">{fact.key}</span>
+          <b className={fact.confirmed ? "truncate" : "truncate text-warn"}>
             {fact.value}
-          </span>
+          </b>
           {fact.confirmed ? null : (
             <YesNo
               name={`${card.name} · ${fact.key}`}
@@ -55,79 +55,98 @@ function TopFacts({ workspaceId, id }: { workspaceId: string; id: string }) {
   );
 }
 
-/** The small card over a chosen point: who or what, its circle, a few facts, a way in. */
+const atFirst = 8;
+
+/** What one point is tied to: people and companies first, the closest at the top. */
+function tiedTo(graph: Knowledge, axes: Axis[], id: string) {
+  const byId = new Map(graph.nodes.map((node) => [node.id, node]));
+  const ties = new Map<string, number>();
+  for (const axis of axes)
+    if (axis.from === id || axis.to === id)
+      ties.set(axis.from === id ? axis.to : axis.from, axis.files);
+  for (const near of neighborhood(graph.edges, id))
+    if (near !== id && !ties.has(near)) ties.set(near, 0);
+  return [...ties].flatMap(([other, files]) => {
+    const node = byId.get(other);
+    return node ? [{ node, files }] : [];
+  });
+}
+
+/** The chosen point: who or what it is, a few facts, and what it is linked to. */
 export function PointCard({
   workspaceId,
-  point,
+  id,
   graph,
-  x,
-  y,
+  axes,
   onFocus,
 }: {
   workspaceId: string;
-  point: Placed;
+  id: string;
   graph: Knowledge;
-  x: number;
-  y: number;
+  axes: Axis[];
   onFocus: (id: string) => void;
 }) {
   const { t } = useTranslation("rooms");
-  const family = familyOf(point.shape);
-  const params = { workspaceId };
-  const links = graph.edges.filter(
-    (e) => e.from === point.id || e.to === point.id,
-  ).length;
+  const [all, setAll] = useState(false);
+  const point = graph.nodes.find((node) => node.id === id);
+  if (point === undefined) return null;
+  const others = tiedTo(graph, axes, id);
   const circle = graph.circles.find((c) => c.id === point.circleId)?.name;
-  const place = {
-    "--px": `min(${x + 36}px, calc(100% - 316px))`,
-    "--py": `${Math.max(16, y - 40)}px`,
-  } as CSSProperties;
+  const params = { workspaceId };
   return (
-    <section
-      aria-label={point.label}
-      className="pop fixed inset-x-2 bottom-2 z-10 flex cursor-auto flex-col gap-3 p-3.5 md:absolute md:inset-x-auto md:bottom-auto md:left-[var(--px)] md:top-[var(--py)] md:w-[300px]"
-      style={place}
-    >
-      <div className="flex items-center gap-2.5">
-        <PointMark point={point} small />
-        <span className="flex min-w-0 flex-1 flex-col">
-          <span className="truncate font-semibold">{point.label}</span>
-          <span className="t3 truncate text-xs">
-            {[circle, t("library.links.linkCount", { count: links })]
+    <section aria-label={point.label} className="m-pan">
+      <div className="m-flx">
+        <span className="m-gr min-w-0">
+          <h3 className="wrap-anywhere">{point.label}</h3>
+          <p>
+            {[circle, t("library.links.linkCount", { count: others.length })]
               .filter(Boolean)
-              .join(" · ")}
-          </span>
+              .join(", ")}
+          </p>
         </span>
-        <button
-          type="button"
-          className="icon-btn"
-          aria-label={t("library.links.close")}
+        {point.kind === "file" ? (
+          <RouterLink
+            className="m-bt no-underline"
+            params={params}
+            to="/w/$workspaceId/library"
+            search={{ tab: "files", file: id }}
+          >
+            {t("library.links.open")}
+          </RouterLink>
+        ) : point.kind === "value" ? null : (
+          <RouterLink
+            className="m-bt no-underline"
+            params={params}
+            to="/w/$workspaceId/people"
+            search={{ card: id }}
+          >
+            {t("library.links.open")}
+          </RouterLink>
+        )}
+        <IconButton
+          name="x"
+          label={t("library.links.close")}
           onClick={() => onFocus("")}
-        >
-          ×
-        </button>
+        />
       </div>
-      {family === "person" || family === "company" ? (
-        <TopFacts workspaceId={workspaceId} id={point.id} />
+      {point.kind === "person" || point.kind === "company" ? (
+        <TopFacts workspaceId={workspaceId} id={id} />
       ) : null}
-      {family === "file" ? (
-        <RouterLink
-          className="btn btn-sm self-start no-underline"
-          params={params}
-          to="/w/$workspaceId/library"
-          search={{ tab: "files", file: point.id }}
-        >
-          {t("library.links.openFile")}
-        </RouterLink>
-      ) : family !== "value" ? (
-        <RouterLink
-          className="btn btn-sm self-start no-underline"
-          params={params}
-          to="/w/$workspaceId/people"
-          search={{ card: point.id }}
-        >
-          {t("library.links.openCard")}
-        </RouterLink>
+      {others.slice(0, all ? undefined : atFirst).map(({ node, files }) => (
+        <RowButton
+          key={node.id}
+          lead={<IconTile name={shapeIcon(shapeOf(node, graph.edges))} />}
+          title={node.label}
+          text={
+            files ? t("library.links.together", { count: files }) : undefined
+          }
+          onClick={() => onFocus(node.id)}
+        />
+      ))}
+      {!all && others.length > atFirst ? (
+        <button type="button" className="m-qmore" onClick={() => setAll(true)}>
+          {t("library.files.showMore", { remaining: others.length - atFirst })}
+        </button>
       ) : null}
     </section>
   );

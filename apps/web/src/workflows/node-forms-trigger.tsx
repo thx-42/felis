@@ -1,13 +1,10 @@
 import type { SensorView } from "@felis/shared";
 import type { JSX } from "react";
 import { useTranslation } from "react-i18next";
-import {
-  type ConfigOf,
-  NumberField,
-  SelectField,
-  TextField,
-} from "./node-forms-fields.tsx";
+import { SelectField, TextField } from "./node-forms-fields.tsx";
+import type { TriggerConfig, TriggerNode } from "./phrase-text.ts";
 import { sensorChoices, useWorkspaceSensors } from "./sensor-options.ts";
+import { TriggerPhrase } from "./trigger-phrase.tsx";
 
 export function SensorField({
   kind,
@@ -30,83 +27,29 @@ export function SensorField({
   );
 }
 
-export function ScheduleForm({
-  config,
+/** The settings of a trigger: its phrase, then the cron field when it has one. */
+export function TriggerForm({
+  node,
   onChange,
 }: {
-  config: ConfigOf<"schedule">;
-  onChange: (config: ConfigOf<"schedule">) => void;
+  node: TriggerNode;
+  onChange: (config: TriggerConfig) => void;
 }): JSX.Element {
   const { t } = useTranslation("workflows");
   return (
-    <TextField
-      label={t("forms.schedule.cron")}
-      value={config.cron}
-      maxLength={120}
-      onChange={(cron) => onChange({ ...config, cron })}
-    />
+    <div className="wf-trigger-settings">
+      <TriggerPhrase node={node} variant="form" onChange={onChange} />
+      {node.type === "schedule" ? (
+        <details className="wf-adv">
+          <summary>{t("forms.schedule.advanced")}</summary>
+          <TextField
+            label={t("forms.schedule.cron")}
+            value={node.config.cron}
+            maxLength={120}
+            onChange={(cron) => onChange({ ...node.config, cron })}
+          />
+        </details>
+      ) : null}
+    </div>
   );
-}
-
-export function MailForm({
-  config,
-  onChange,
-}: {
-  config: ConfigOf<"mail">;
-  onChange: (config: ConfigOf<"mail">) => void;
-}): JSX.Element {
-  return (
-    <SensorField
-      kind={["imap", "gmail"]}
-      sensor={config.sensor}
-      onChange={(sensor) => onChange({ ...config, sensor })}
-    />
-  );
-}
-
-export function WebhookForm({
-  config,
-  onChange,
-}: {
-  config: ConfigOf<"webhook">;
-  onChange: (config: ConfigOf<"webhook">) => void;
-}): JSX.Element {
-  return (
-    <SensorField
-      kind="webhook"
-      sensor={config.sensor}
-      onChange={(sensor) => onChange({ ...config, sensor })}
-    />
-  );
-}
-
-export function CalendarForm({
-  config,
-  onChange,
-}: {
-  config: ConfigOf<"calendar">;
-  onChange: (config: ConfigOf<"calendar">) => void;
-}): JSX.Element {
-  const { t } = useTranslation("workflows");
-  return (
-    <>
-      <SensorField
-        kind="caldav"
-        sensor={config.sensor}
-        onChange={(sensor) => onChange({ ...config, sensor })}
-      />
-      <NumberField
-        label={t("forms.calendar.minutesBefore")}
-        value={config.minutesBefore}
-        min={0}
-        max={10_080}
-        onChange={(minutesBefore) => onChange({ ...config, minutesBefore })}
-      />
-    </>
-  );
-}
-
-export function ManualForm(): JSX.Element {
-  const { t } = useTranslation("workflows");
-  return <p className="text-sm text-ink-3">{t("forms.manual.note")}</p>;
 }

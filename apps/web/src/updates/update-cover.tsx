@@ -28,7 +28,7 @@ export function Cover({
       <span aria-hidden="true" className={cn("fade fade-down long", tone)} />
       <div
         role={role}
-        className="relative grid h-full place-content-center justify-items-center gap-[26px] p-7 text-center"
+        className="relative grid h-full place-content-center justify-items-center gap-[26px] p-[34px] text-center"
       >
         <span className="grid size-[104px] place-items-center rounded-[28px] bg-raised">
           <FelisCat size={72} />
@@ -50,13 +50,13 @@ export function InstallingCover({ step }: { step: UpdateStep }) {
       <h2 className="font-semibold text-[28px] tracking-tight">
         {t("cover.title")}
       </h2>
-      <ol className="flex w-[min(320px,80vw)] flex-col gap-3.5 text-left text-[15px]">
+      <ol className="flex w-[min(320px,80vw)] flex-col gap-[13px] text-left text-[15px]">
         {steps.map((one, index) => (
           <li
             key={one}
             aria-current={index === at ? "step" : undefined}
             className={cn(
-              "grid grid-cols-[20px_1fr_auto] items-center gap-3",
+              "grid grid-cols-[20px_1fr_auto] items-center gap-[13px]",
               index === at
                 ? "font-medium"
                 : index < at

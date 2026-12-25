@@ -48,8 +48,8 @@ function useEnds(range: ProjectSampleRange, running: boolean) {
 
 function Card({ title, children }: { title: string; children: ReactNode }) {
   return (
-    <div className="card flex min-w-0 flex-col gap-1 p-[18px]">
-      <h3 className="label">{title}</h3>
+    <div className="m-code-chartcard">
+      <h3 className="m-code-chartlabel">{title}</h3>
       {children}
     </div>
   );
@@ -67,14 +67,14 @@ function Figure({
   const { t } = useTranslation("projects");
   if (value === undefined) {
     return (
-      <p className="t3 pt-1 text-sm">
+      <p className="m-hint2 m-code-chartempty">
         {running ? t("state.starting") : t("env.none")}
       </p>
     );
   }
   return (
-    <p className="text-[32px] font-semibold leading-tight tracking-tight">
-      {value} <span className="t3 text-[15px] font-medium">{unit}</span>
+    <p className="m-code-figureval m-mono">
+      {value} <span className="m-code-unit">{unit}</span>
     </p>
   );
 }
@@ -101,17 +101,17 @@ export function MachineSection({
     (points) => points.at(-1)?.value,
   );
   return (
-    <section className="flex min-w-0 flex-col gap-4 rounded-lg border border-line bg-surface p-4 md:p-6">
-      <div className="flex flex-wrap items-center justify-between gap-2">
-        <h2 className="text-[17px] font-semibold">{t("env.title")}</h2>
+    <section className="m-pan m-code-charts">
+      <div className="m-flx m-code-charthead">
+        <h2 className="m-gr">{t("env.title")}</h2>
         <RangePicker range={range} setRange={setRange} />
       </div>
       {running && !samples.length ? (
-        <p className="t3 text-sm" role="status">
+        <p className="m-hint2 m-code-chartempty" role="status">
           {t("state.starting")}
         </p>
       ) : (
-        <div className="grid grid-cols-[repeat(auto-fit,minmax(280px,1fr))] gap-3.5">
+        <div className="grid grid-cols-[repeat(auto-fit,minmax(280px,1fr))] gap-[13px]">
           <Card title={t("env.cpu")}>
             <Figure
               value={
@@ -150,7 +150,7 @@ export function MachineSection({
             {diskNow === undefined ? (
               <Figure value={undefined} unit="" running={running} />
             ) : (
-              <div className="flex flex-wrap items-center gap-4 pt-2">
+              <div className="flex flex-wrap items-center gap-[13px] pt-2">
                 <Donut
                   used={diskNow}
                   total={project.diskBytes}
@@ -161,7 +161,7 @@ export function MachineSection({
                     total: gb(project.diskBytes),
                   })}
                 />
-                <p className="t2 text-[13px]">
+                <p className="m-hint2 m-code-diskfree">
                   {t("env.diskFree", {
                     free: gb(Math.max(0, project.diskBytes - diskNow)),
                   })}
@@ -184,18 +184,18 @@ function RangePicker({
 }) {
   const { t } = useTranslation("projects");
   return (
-    <div className="seg">
+    <fieldset className="m-sgm">
       {ranges.map((value) => (
         <button
           key={value}
           type="button"
           aria-pressed={range === value}
-          className={cn(range === value && "on")}
+          className={cn(range === value && "m-on")}
           onClick={() => setRange(value)}
         >
           {t(`env.range.${value}`)}
         </button>
       ))}
-    </div>
+    </fieldset>
   );
 }

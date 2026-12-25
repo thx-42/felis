@@ -21,8 +21,8 @@ export function AgentsPicker(props: {
     onChange({ ...value, agentIds: on ? [...others, id] : others });
   }
   return (
-    <fieldset className="flex flex-col gap-1 text-sm">
-      <legend className="label mb-1.5">{t("form.agents")}</legend>
+    <fieldset className="flex flex-col gap-[5px] text-sm">
+      <legend className="label mb-[5px]">{t("form.agents")}</legend>
       <label className="flex items-center gap-2">
         <input
           type="checkbox"

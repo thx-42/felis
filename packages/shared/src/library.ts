@@ -61,6 +61,8 @@ export const noteSummarySchema = z.object({
   title: noteTitleSchema,
   updatedAt: z.iso.datetime(),
   modifiedBy: z.string().nullable(),
+  /** Links from this note to other notes of the library. */
+  linkCount: z.number().int().min(0).optional(),
 });
 
 export const noteLinkSchema = z.object({
@@ -78,6 +80,61 @@ export const librarySearchHitSchema = z.object({
   path: notePathSchema,
   title: noteTitleSchema,
   snippet: z.string(),
+});
+
+/** Every note of a library, and the links between them. */
+export const notesGraphSchema = z.object({
+  nodes: z.array(
+    z.object({
+      path: notePathSchema,
+      title: noteTitleSchema,
+    }),
+  ),
+  edges: z.array(
+    z.object({
+      from: notePathSchema,
+      to: notePathSchema,
+    }),
+  ),
+});
+export type NotesGraph = z.infer<typeof notesGraphSchema>;
+
+/** A note kept in the library's `.trash` folder. */
+export const trashIdSchema = z
+  .string()
+  .min(1)
+  .max(900)
+  .superRefine((value, context) => {
+    const segments = value.split("/");
+    if (segments.some((part) => part === "" || part === "." || part === "..")) {
+      context.addIssue({ code: "custom", message: "invalid trash path" });
+    }
+    if (value.includes("\\")) {
+      context.addIssue({ code: "custom", message: "invalid trash path" });
+    }
+    if (Array.from(value).some((character) => character.charCodeAt(0) < 32)) {
+      context.addIssue({ code: "custom", message: "invalid trash path" });
+    }
+    const last = segments.at(-1) ?? "";
+    if (!last.endsWith(".md")) {
+      context.addIssue({
+        code: "custom",
+        message: "a trashed note is Markdown",
+      });
+    }
+  });
+
+export const trashedNoteSchema = z.object({
+  /** Opaque path inside `.trash`, used to restore or purge this copy. */
+  id: trashIdSchema,
+  path: notePathSchema,
+  title: noteTitleSchema,
+  deletedAt: z.iso.datetime(),
+});
+export type TrashedNote = z.infer<typeof trashedNoteSchema>;
+
+export const trashSchema = z.object({
+  notes: z.array(trashedNoteSchema),
 });
 
 export const libraryNodeKinds = [

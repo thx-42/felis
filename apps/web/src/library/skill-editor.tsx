@@ -10,7 +10,7 @@ import { NoteMarkdown } from "./note-markdown.tsx";
 import { SkillAssistant } from "./skill-assistant.tsx";
 import { useDeleteSkill, useSaveSkill, useSkill } from "./skill-queries.ts";
 
-const labelClass = "label flex flex-col gap-1";
+const labelClass = "label flex flex-col gap-[5px]";
 
 type Draft = { name: string; description: string; body: string };
 
@@ -116,14 +116,14 @@ export function SkillEditorForm({
     draft.description.trim() !== "" &&
     (!creating || skillNameSchema.safeParse(draft.name).success);
   return (
-    <section className="flex flex-col gap-4 mx-auto w-full max-w-[720px]">
-      <h3 className="h2">
+    <section className="flex flex-col gap-[13px]">
+      <h3 className="m-sub">
         {creating
           ? t("library.skills.editor.new")
           : t("library.skills.editor.edit", { name: draft.name })}
       </h3>
       <form
-        className="flex flex-col gap-4"
+        className="flex flex-col gap-[13px]"
         onSubmit={(event) => {
           event.preventDefault();
           onSave();

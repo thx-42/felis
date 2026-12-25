@@ -59,9 +59,9 @@ function Field({
     onSave(reference);
   };
   return (
-    <div className="grid gap-1.5">
+    <div className="m-mkfield">
       {swatches.length > 0 ? (
-        <span className="flex flex-wrap items-center gap-1">
+        <span className="m-mkswatch">
           {swatches.map((token) => (
             <button
               key={token.name}
@@ -70,18 +70,15 @@ function Field({
               aria-label={token.label}
               aria-pressed={value === tokenReference(token)}
               onClick={() => use(token)}
-              className={cn(
-                "size-5 rounded-full border border-line-2",
-                value === tokenReference(token) && "ring-2 ring-accent",
-              )}
+              className={cn(value === tokenReference(token) && "m-on")}
               style={{ background: token.value }}
             />
           ))}
         </span>
       ) : null}
-      <label className="flex items-center justify-between gap-2 text-[13px]">
-        <span className="t2">{t(`editor.property.${property}`)}</span>
-        <span className="flex w-32 items-center gap-1">
+      <label className="m-mkrow">
+        <span>{t(`editor.property.${property}`)}</span>
+        <span className="flex items-center gap-[5px]" style={{ width: 126 }}>
           {colors.has(property) && /^#[0-9A-F]{6}$/i.test(value) ? (
             <input
               type="color"
@@ -101,7 +98,7 @@ function Field({
             onKeyDown={(event) => {
               if (event.key === "Enter") event.currentTarget.blur();
             }}
-            className="input mono h-8 w-full min-w-0 px-2 text-xs"
+            className="m-inp min-w-0 flex-1"
           />
         </span>
       </label>
@@ -120,17 +117,15 @@ function Section({
   const { t } = useTranslation("artifacts");
   const [open, setOpen] = useState(true);
   return (
-    <section className="grid gap-2 border-b border-line px-3 py-2">
+    <section className="m-mksect">
       <button
         type="button"
         aria-expanded={open}
         onClick={() => setOpen(!open)}
-        className="flex h-6 items-center justify-between text-xs font-semibold text-ink-2"
+        className={open ? undefined : "m-closed"}
       >
         {t(`design.section.${name}`)}
-        <span className={open ? "" : "-rotate-90"}>
-          <Icon name="chevron" size={14} />
-        </span>
+        <Icon name="chevron" size={14} />
       </button>
       {open ? children : null}
     </section>
@@ -143,22 +138,25 @@ function PickedHead({ editor }: { editor: DesignEditor }) {
   const [picked, ...more] = editor.picks;
   if (!picked) return null;
   return (
-    <div className="flex items-baseline gap-2 border-b border-line px-3 py-2">
+    <div className="m-panel-head">
       <b className="truncate">
         {more.length > 0
           ? t("design.picked", { count: editor.picks.length })
           : (picked.group ?? picked.tag)}
       </b>
       {more.length === 0 ? (
-        <small className="t3 mono text-xs">{picked.tag}</small>
+        <small className="m-hint2" style={{ textAlign: "left" }}>
+          {picked.tag}
+        </small>
       ) : null}
       <button
         type="button"
         aria-label={t("editor.unpick")}
         onClick={() => editor.setPicked(undefined)}
-        className="icon-btn ml-auto size-6 text-sm"
+        className="m-ig"
+        style={{ marginLeft: "auto" }}
       >
-        <CloseIcon size={14} />
+        <CloseIcon size={15} />
       </button>
     </div>
   );
@@ -199,22 +197,24 @@ export function PropertiesPanel({
       })),
     });
   return (
-    <aside
+    <section
       aria-label={t("editor.properties")}
       // New elements, or the same reloaded: fields start from their look.
       key={picks
         .map((each) => `${each.board}:${each.id}:${JSON.stringify(each.look)}`)
         .join("|")}
-      className="flex min-h-full flex-col"
+      className="m-mkprop"
     >
       <PickedHead editor={editor} />
       {single && picked.group !== null && count > 1 ? (
-        <p className="mx-3 mt-2 rounded-sm bg-hover px-2 py-1.5 text-xs">
+        <p className="m-panel-note">
           {t("editor.group", { group: picked.group, count })}
         </p>
       ) : null}
       {single && picked.text !== null ? (
-        <small className="t3 px-3 pt-2 text-xs">{t("editor.rewrite")}</small>
+        <small className="m-hint2" style={{ textAlign: "left" }}>
+          {t("editor.rewrite")}
+        </small>
       ) : null}
       {sections
         .filter((section) => section.name !== "text" || picks.every(isText))
@@ -240,6 +240,6 @@ export function PropertiesPanel({
           count={count}
         />
       ) : null}
-    </aside>
+    </section>
   );
 }

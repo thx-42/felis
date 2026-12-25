@@ -21,7 +21,7 @@ function whenOf(iso: string): string {
 
 function CommentBody({ body }: { body: string }) {
   return (
-    <div className="streamdown mt-0.5 min-w-0 text-sm">
+    <div className="streamdown min-w-0 text-[15px]">
       <Streamdown rehypePlugins={markdownRehypePlugins} mode="static" skipHtml>
         {body}
       </Streamdown>
@@ -81,50 +81,32 @@ export function CardActivity({
         return t("board.card.activity.restored", { name });
     }
   };
-  return (
-    <section className="flex flex-col gap-3">
-      <h3 className="eyebrow">{t("board.card.activity.title")}</h3>
-      {activity.length === 0 ? (
-        <p className="t3 text-[13px]">{t("board.card.activity.empty")}</p>
-      ) : (
-        <ol className="grid list-none gap-3 text-sm">
-          {activity.map((entry) => {
-            if (entry.kind !== "comment") {
-              return (
-                <li
-                  key={entry.id}
-                  className="t3 flex gap-2 pl-[34px] text-[12.5px]"
-                >
-                  <span
-                    aria-hidden="true"
-                    className="mt-[7px] size-1.5 flex-none rounded-full bg-line-2"
-                  />
-                  <span>{lineOf(entry)}</span>
-                </li>
-              );
-            }
-            const member = members.find(
-              (candidate) => candidate.id === entry.memberId,
-            );
-            return (
-              <li key={entry.id} className="flex gap-3">
-                <MemberAvatar member={member} size={26} />
-                <div className="min-w-0 flex-1">
-                  <p className="flex flex-wrap items-baseline gap-2">
-                    <span className="text-[13px] font-semibold">
-                      {nameOf(entry.memberId)}
-                    </span>
-                    <time dateTime={entry.at} className="t3 text-xs">
-                      {whenOf(entry.at)}
-                    </time>
-                  </p>
-                  <CommentBody body={entry.body} />
-                </div>
-              </li>
-            );
-          })}
-        </ol>
-      )}
-    </section>
+  return activity.length === 0 ? null : (
+    <ol className="m-0 grid list-none gap-[13px] p-0">
+      {activity.map((entry) => {
+        if (entry.kind !== "comment") {
+          return (
+            <li key={entry.id} className="pl-[34px] text-[13px] text-ink-3">
+              {lineOf(entry)}
+            </li>
+          );
+        }
+        const member = members.find(
+          (candidate) => candidate.id === entry.memberId,
+        );
+        return (
+          <li key={entry.id} className="m-gm">
+            <MemberAvatar member={member} size={30} />
+            <div className="min-w-0 flex-1">
+              <small>
+                {nameOf(entry.memberId)},{" "}
+                <time dateTime={entry.at}>{whenOf(entry.at)}</time>
+              </small>
+              <CommentBody body={entry.body} />
+            </div>
+          </li>
+        );
+      })}
+    </ol>
   );
 }

@@ -1,0 +1,803 @@
+/* The conversation in the real app: real text, menus, a field that grows. */
+@layer components {
+  .m-scr {
+    min-height: 0;
+    min-width: 0;
+    flex: 1;
+  }
+  .m-hd > a {
+    text-decoration: none;
+  }
+  .m-d .m-hd .m-who > span:last-child {
+    display: block;
+  }
+  h1.m-who {
+    font-size: 16px;
+  }
+  .m-d .m-hd .m-who small {
+    max-width: 60ch;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+  .m-p .m-hd .m-who small {
+    max-width: 200px;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+  .m-hd.m-plain {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    padding: 13px 13px;
+  }
+  .m-hd.m-plain .m-who {
+    margin-right: auto;
+  }
+
+  /* The thread: one column, the last words at the bottom. */
+  .m-thread {
+    display: flex;
+    flex-direction: column;
+    min-width: 0;
+  }
+  .m-thread > * {
+    flex-shrink: 0;
+  }
+  .m-msg,
+  .m-mwrap {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    min-width: 0;
+  }
+  .m-brow {
+    position: relative;
+    align-self: flex-start;
+    max-width: 78%;
+    min-height: 1px;
+    margin-top: 3px;
+  }
+  .m-brow.m-first {
+    margin-top: 13px;
+  }
+  .m-brow.m-own {
+    align-self: flex-end;
+  }
+  .m-d .m-brow {
+    max-width: min(560px, calc(100% - 124px));
+  }
+  .m-d .m-named .m-brow {
+    max-width: min(560px, calc(100% - 162px));
+  }
+  .m-app .m-brow:has(pre, table) {
+    max-width: 100%;
+  }
+  .m-brow > .m-b {
+    max-width: none;
+    margin: 0;
+    white-space: normal;
+  }
+  .m-b .streamdown > * + * {
+    margin-top: 0.6em;
+  }
+  .m-b.m-me :is(a, strong, button, span) {
+    color: inherit;
+  }
+  .m-b.m-me a {
+    text-decoration: underline;
+  }
+  .m-named .m-brow,
+  .m-named .m-files,
+  .m-named .m-dids,
+  .m-named .m-rnote,
+  .m-named .m-pend,
+  .m-named .m-qte,
+  .m-named > .m-pan,
+  .m-named > .m-plc,
+  .m-named > .m-cdone,
+  .m-named .m-ask {
+    margin-left: 34px;
+  }
+  .m-named .m-brow > .m-b,
+  .m-named .m-did,
+  .m-named .m-file {
+    margin-left: 0;
+  }
+  button.m-nm {
+    align-self: flex-start;
+  }
+  .m-msg > .m-nm:hover {
+    color: var(--ink);
+  }
+  .m-g .m-gav {
+    left: 0;
+    bottom: 0;
+  }
+
+  /*
+   * Outside the bubble, level with its last line: when it was said, and what
+   * can be done with it while one points at it. The last bubble of a run keeps
+   * its time in sight.
+   */
+  .m-mtools {
+    position: absolute;
+    bottom: 0;
+    left: 100%;
+    display: flex;
+    align-items: center;
+    height: 30px;
+    padding-left: 8px;
+    pointer-events: none;
+  }
+  .m-own .m-mtools {
+    right: 100%;
+    left: auto;
+    flex-direction: row-reverse;
+    padding: 0 8px 0 0;
+  }
+  /* A table or code takes the whole width: they go under it. */
+  .m-brow:has(pre, table) .m-mtools {
+    position: static;
+    padding: 0 5px;
+  }
+  .m-mtools > * {
+    opacity: 0;
+    transition: opacity 0.12s;
+  }
+  .m-mtools .m-ig {
+    min-width: 30px;
+    height: 30px;
+  }
+  .m-mtools .m-n2 + .m-ig {
+    margin-inline: 5px 0;
+  }
+  .m-own .m-mtools .m-n2 + .m-ig {
+    margin-inline: 0 5px;
+  }
+  .m-last + .m-mtools > .m-n2,
+  .m-mtools:focus-within > *,
+  .m-d .m-mwrap:hover .m-mtools > *,
+  .m-mtools:has([data-state="open"]) > * {
+    opacity: 1;
+  }
+  .m-mtools:focus-within,
+  .m-d .m-mwrap:hover .m-mtools,
+  .m-mtools:has([data-state="open"]) {
+    pointer-events: auto;
+  }
+  .m-n2 {
+    font: 500 12px var(--font-code);
+    color: var(--ink-3);
+    white-space: nowrap;
+  }
+  .m-qte {
+    display: flex;
+    align-self: flex-start;
+    align-items: center;
+    gap: 5px;
+    max-width: 78%;
+    margin-top: 8px;
+    color: var(--ink-3);
+    font-size: 13px;
+    text-align: left;
+  }
+  .m-own .m-qte {
+    align-self: flex-end;
+  }
+  .m-qte svg {
+    width: 14px;
+    height: 14px;
+    flex: none;
+  }
+  .m-qte + .m-brow {
+    margin-top: 3px;
+  }
+  .m-pend,
+  .m-rnote {
+    display: flex;
+    flex-wrap: wrap;
+    align-self: flex-start;
+    align-items: center;
+    gap: 5px 13px;
+    padding: 5px 5px 0;
+    color: var(--ink-2);
+    font-size: 13px;
+  }
+  .m-own .m-pend {
+    align-self: flex-end;
+  }
+  .m-medit {
+    display: grid;
+    gap: 8px;
+    width: min(560px, 100%);
+    margin-top: 13px;
+  }
+  .m-own .m-medit {
+    align-self: flex-end;
+  }
+  .m-read {
+    align-self: flex-end;
+    padding: 3px 5px 0;
+    font-family: var(--font-mono);
+    font-size: 12px;
+    color: var(--ink-2);
+  }
+  .m-kept {
+    font-size: 13px;
+    color: var(--ok);
+    animation: m-kept 4s forwards;
+  }
+  @keyframes m-kept {
+    85% {
+      opacity: 1;
+    }
+    to {
+      opacity: 0;
+    }
+  }
+  .m-said {
+    max-height: 90px;
+    overflow: hidden;
+    color: var(--ink-2);
+    font-size: 15px;
+  }
+  .m-origin {
+    margin-bottom: 8px;
+  }
+  .m-recap {
+    margin: 5px 0 0;
+    font-size: 15px;
+  }
+  .m-hello {
+    display: grid;
+    justify-items: center;
+    gap: 13px;
+    padding: 34px 21px;
+    color: var(--ink-2);
+    text-align: center;
+  }
+  .m-b.m-ask {
+    margin-top: 3px;
+  }
+  .m-b.m-off {
+    color: var(--ink-3);
+  }
+  .m-b.m-ask small {
+    display: block;
+    font-size: 13px;
+  }
+
+  /* What the agent did. */
+  .m-dids {
+    display: flex;
+    flex-direction: column;
+    max-width: 100%;
+  }
+  .m-did {
+    width: fit-content;
+    max-width: 100%;
+    cursor: pointer;
+    list-style: none;
+  }
+  .m-did::-webkit-details-marker {
+    display: none;
+  }
+  .m-did:hover {
+    color: var(--ink);
+  }
+  .m-did > svg.m-go {
+    flex: none;
+    color: var(--ink-3);
+    transition: rotate 0.15s;
+  }
+  .m-dids[open] > .m-did > svg.m-go {
+    rotate: 90deg;
+  }
+  .m-dids > .m-steps {
+    display: grid;
+    gap: 5px;
+    min-width: 0;
+    margin: 0 0 5px 13px;
+    padding: 5px 0 5px 13px;
+    border-left: 1px solid var(--line-2);
+    font-size: 13px;
+  }
+  .m-steps .m-in {
+    display: grid;
+  }
+  .m-steps .m-did {
+    min-height: 28px;
+    margin: 0;
+    font-size: 13px;
+  }
+  .m-out {
+    max-height: 320px;
+    overflow: auto;
+    padding: 13px 13px;
+    border: 1px solid var(--line);
+    border-radius: 10px;
+    background: var(--card);
+    color: var(--ink-2);
+    font: 12px / 1.6 var(--font-code);
+    white-space: pre-wrap;
+    overflow-wrap: anywhere;
+  }
+  .m-dtl {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0 5px;
+    min-width: 0;
+  }
+  .m-dst {
+    display: grid;
+    flex: none;
+    place-items: center;
+    width: 16px;
+    height: 16px;
+  }
+  .m-dst.m-error svg {
+    color: var(--danger);
+  }
+  .m-dst.m-denied svg {
+    color: var(--ink-3);
+  }
+  .m-dst.m-pending svg {
+    color: var(--warn);
+  }
+  .m-dst > i {
+    width: 12px;
+    height: 12px;
+    border: 2px solid var(--line-2);
+    border-top-color: var(--accent);
+    border-radius: 50%;
+    animation: spin 0.9s linear infinite;
+  }
+
+  /* Files: the paper, its name, its size. */
+  .m-files {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 5px 5px;
+    margin-top: 3px;
+  }
+  .m-own .m-files {
+    justify-content: flex-end;
+  }
+  .m-files .m-file {
+    margin: 0;
+    max-width: 100%;
+  }
+  .m-file > a {
+    display: flex;
+    align-items: center;
+    gap: 13px;
+    min-width: 0;
+    color: inherit;
+    text-decoration: none;
+  }
+  .m-file b {
+    display: block;
+    overflow-wrap: anywhere;
+  }
+  .m-cmpf .m-file {
+    border: 1px solid var(--line-2);
+    background: var(--card);
+  }
+
+  /* Writing. */
+  .m-cmpf {
+    position: relative;
+    z-index: 2;
+    display: flex;
+    flex: none;
+    flex-direction: column;
+    gap: 5px;
+    padding: 5px 13px max(13px, env(safe-area-inset-bottom));
+  }
+  .m-d .m-cmpf {
+    padding: 5px max(21px, calc(50% - 360px)) 21px;
+  }
+  .m-cmpf.m-emb {
+    padding: 0 8px 8px;
+  }
+  .m-cmpf > * {
+    margin-inline: 0;
+  }
+  .m-cmpf .m-cmp,
+  .m-d .m-cmpf .m-cmp {
+    padding: 0;
+  }
+  [data-collapsed="true"] ~ .m-cmp {
+    display: none;
+  }
+  div.m-fld {
+    display: flex;
+    flex: 1;
+    align-items: end;
+    min-width: 0;
+    min-height: 44px;
+    padding: 3px 5px 3px 13px;
+    border: 1px solid var(--line-2);
+    border-radius: 12px;
+    background: var(--card);
+  }
+  .m-d div.m-fld {
+    min-height: 48px;
+    padding-block: 5px;
+  }
+  div.m-fld:focus-within {
+    border-color: var(--accent);
+  }
+  div.m-fld > .relative {
+    align-self: center;
+    padding: 5px 0;
+  }
+  div.m-fld .m-send {
+    display: grid;
+  }
+  .m-send:disabled {
+    background: var(--hover);
+    box-shadow: none;
+    color: var(--ink-3);
+  }
+  .m-mic.m-on {
+    border-radius: 9px;
+    background: var(--accent-soft);
+    color: var(--accent);
+  }
+  .m-lstn {
+    display: flex;
+    align-self: center;
+    gap: 8px;
+    min-width: 0;
+    color: var(--ink-2);
+    font-size: 13px;
+  }
+  .m-ctools {
+    padding: 0 2px;
+  }
+  .m-cmpf .m-typ {
+    margin: 0;
+    align-self: flex-start;
+    max-width: 100%;
+    padding: 8px 13px 8px 13px;
+  }
+  .m-typ .m-gr {
+    min-width: 0;
+  }
+  .m-typ.m-wait {
+    color: var(--warn);
+  }
+  .m-stop {
+    flex: none;
+    min-height: 28px;
+    padding: 0 8px;
+    border-radius: 8px;
+    color: var(--danger);
+    font-size: 13px;
+    font-weight: 500;
+  }
+  .m-stop:hover {
+    background: var(--hover);
+  }
+  .m-err {
+    padding: 2px 13px;
+    color: var(--danger);
+    font-size: 13px;
+  }
+  .m-note {
+    color: var(--ink-3);
+    font-size: 13px;
+  }
+  .m-ronly {
+    padding: 21px;
+  }
+  .m-qst {
+    display: grid;
+    justify-items: start;
+    gap: 5px;
+  }
+  .m-qst .m-opts {
+    max-height: min(46dvh, 420px);
+    margin: 0;
+    padding: 0;
+    border: 0;
+    overflow-y: auto;
+  }
+  .m-qst .m-opt {
+    text-align: left;
+  }
+  .m-qst .m-opt.m-on {
+    box-shadow: inset 0 0 0 1.5px var(--accent);
+  }
+  .m-qst .m-looks {
+    display: flex;
+    flex-wrap: wrap;
+    width: 100%;
+  }
+  .m-looks .m-opt {
+    flex-direction: column;
+    width: 128px;
+    text-align: center;
+  }
+  .m-skp {
+    min-height: 36px;
+    padding: 0 8px;
+    border-radius: 9px;
+    color: var(--ink-2);
+    font-size: 14px;
+    font-weight: 500;
+  }
+  .m-skp:hover {
+    background: var(--hover);
+    color: var(--ink);
+  }
+  .m-crd.m-apr {
+    width: min(100%, 480px);
+    max-height: 60dvh;
+    margin: 0;
+    overflow-y: auto;
+  }
+  .m-apr h3 {
+    margin: 0;
+    font-size: 17px;
+  }
+  .m-refline {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 5px 13px;
+  }
+  .m-rp8 .m-round {
+    width: 36px;
+    height: 36px;
+  }
+  .m-cmp > .m-slm {
+    position: absolute;
+    right: 0;
+    bottom: calc(100% + 6px);
+    left: 0;
+    z-index: 20;
+    max-height: 300px;
+    margin: 0;
+  }
+  .m-slo {
+    display: flex;
+    align-items: center;
+    gap: 13px;
+    min-height: 42px;
+    padding: 0 8px;
+    border-radius: 9px;
+    cursor: pointer;
+  }
+  .m-slo:hover,
+  .m-slo.m-on {
+    background: var(--hover);
+  }
+  .m-slo > span:last-child {
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  /* The sheet of an agent or a room. */
+  .m-sheet > .m-dith.m-top {
+    inset: 0 0 auto;
+    height: 170px;
+    --dh: 170px;
+  }
+  .m-mbrs {
+    padding-block: 0;
+  }
+  .m-mbrs .m-row {
+    flex: 1;
+  }
+  .m-mbrs li + li {
+    border-top: 1px solid var(--line);
+  }
+  .m-hero .m-hndl {
+    color: var(--ink-3);
+    font: 13px var(--font-code);
+  }
+  .m-quick {
+    grid-template-columns: none;
+    grid-auto-columns: 1fr;
+    grid-auto-flow: column;
+  }
+  .m-quick a {
+    text-decoration: none;
+  }
+  .m-val {
+    overflow: hidden;
+    max-width: 180px;
+    color: var(--ink-3);
+    font-size: 15px;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+  /* What an agent proposes, in the thread. */
+  .m-pan.m-cpn {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: 13px;
+    width: min(100%, 520px);
+    margin-top: 5px;
+    margin-bottom: 0;
+  }
+  .m-pan.m-cpn.m-wide {
+    width: min(100%, 680px);
+  }
+  .m-cpn h3 {
+    margin: 0;
+    font-size: 17px;
+    line-height: 1.25;
+    overflow-wrap: anywhere;
+  }
+  .m-cpn > p,
+  .m-cpn form > p {
+    margin: 0;
+    font-size: 15px;
+    overflow-wrap: anywhere;
+  }
+  .m-cpn > form {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: 13px;
+  }
+  .m-cpn .m-box {
+    margin: 0;
+  }
+  .m-cpn .m-box {
+    padding: 2px 13px;
+  }
+  .m-cpn .m-box .m-row {
+    padding: 8px 0;
+  }
+  .m-cpn .m-fdr .m-tx {
+    flex: 1 0 84px;
+  }
+  .m-cpn .m-fdr input {
+    flex: 0 1 56%;
+    width: 0;
+  }
+  .m-cpn .m-tabs button {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+  }
+  .m-cpn .m-tabs svg {
+    flex: none;
+    width: 17px;
+    height: 17px;
+  }
+  .m-pts {
+    display: grid;
+    gap: 8px;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+    font-size: 14px;
+    line-height: 1.35;
+  }
+  .m-pts li {
+    display: flex;
+    gap: 8px;
+  }
+  .m-pts svg {
+    flex: none;
+    width: 16px;
+    height: 16px;
+    margin-top: 1px;
+    color: var(--ok);
+  }
+  .m-cpn .m-two {
+    margin-top: 0;
+  }
+  .m-cks {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 8px;
+  }
+  .m-cdone {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 5px 8px;
+    margin: 5px 0 0;
+    color: var(--ink-2);
+    font-size: 14px;
+  }
+  .m-cdone a {
+    color: var(--accent);
+    font-weight: 500;
+  }
+  .m-wst {
+    display: grid;
+    gap: 13px;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+  .m-wst > li {
+    display: flex;
+    gap: 13px;
+  }
+  .m-wst > li > i {
+    display: grid;
+    flex: none;
+    place-items: center;
+    width: 24px;
+    height: 24px;
+    border-radius: 7px;
+    background: var(--raised);
+    color: var(--ink-2);
+    font: 500 13px var(--font-code);
+  }
+  .m-wst > li > div {
+    display: grid;
+    flex: 1;
+    gap: 8px;
+    min-width: 0;
+    font-size: 15px;
+  }
+  .m-wst b {
+    font-weight: 600;
+    line-height: 24px;
+  }
+  .m-rr8 {
+    display: grid;
+    flex: none;
+    place-items: center;
+    width: 64px;
+    height: 64px;
+    border-radius: 14px;
+  }
+  .m-rr8:hover {
+    background: var(--hover);
+  }
+  .m-plc {
+    width: min(100%, 440px);
+    margin-top: 5px;
+  }
+  .m-named > :is(.m-pan, .m-plc) {
+    max-width: calc(100% - 38px);
+  }
+  .m-pvw {
+    display: grid;
+    align-content: center;
+    gap: 5px;
+    min-height: 208px;
+    pointer-events: none;
+    user-select: none;
+  }
+  .m-pvw .m-box .m-row {
+    min-height: 44px;
+    padding: 8px 13px;
+    font-size: 15px;
+  }
+  .m-pvw .m-b {
+    max-width: 88%;
+    font-size: 14px;
+  }
+  /* Read on one's own blue bubble too: the bubble has the last word. */
+  .m-ment {
+    color: var(--accent);
+    cursor: pointer;
+  }
+}
+/* As drawn, yet as wide as a finger. */
+@layer components {
+  .m-send {
+    position: relative;
+  }
+  .m-send::after {
+    content: "";
+    position: absolute;
+    inset: -4px;
+  }
+}

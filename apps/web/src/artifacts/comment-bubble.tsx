@@ -28,7 +28,8 @@ export function CommentBubble({
           { onSuccess: onDone },
         );
       }}
-      className="absolute top-3 left-3 z-10 grid w-[min(86vw,280px)] gap-2 pop rounded-md p-3 text-sm"
+      className="m-bul m-askbul"
+      style={{ top: 12, left: 12 }}
     >
       <b>
         {pin.x === undefined
@@ -43,19 +44,29 @@ export function CommentBubble({
         maxLength={2000}
         aria-label={t("design.comment")}
         onChange={(event) => setText(event.target.value)}
-        className="textarea"
+        className="m-fld"
+        style={{
+          height: "auto",
+          minHeight: 76,
+          padding: "8px",
+          resize: "none",
+        }}
       />
-      <small className="t3 text-xs">{t("design.sentTo")}</small>
+      <small className="m-hint2" style={{ textAlign: "left" }}>
+        {t("design.sentTo")}
+      </small>
       {add.error ? (
-        <small className="text-xs text-danger">{add.error.message}</small>
+        <small role="alert" className="m-err-text">
+          {add.error.message}
+        </small>
       ) : null}
-      <div className="flex justify-end gap-2">
-        <button type="button" className="btn btn-sm" onClick={onDone}>
+      <div className="m-two">
+        <button type="button" className="m-bt m-sm" onClick={onDone}>
           {t("design.cancel")}
         </button>
         <button
           type="submit"
-          className="btn btn-accent btn-sm"
+          className="m-bt m-sm m-go"
           disabled={add.isPending || text.trim() === ""}
         >
           {t("design.send")}

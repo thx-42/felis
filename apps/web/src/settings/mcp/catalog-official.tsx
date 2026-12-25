@@ -1,11 +1,12 @@
 import type { AddOfficial, Official } from "@felis/shared";
 import { useId, useState } from "react";
 import { useTranslation } from "react-i18next";
+import { Pill } from "../../kit/bits.tsx";
+import { Row } from "../../kit/row.tsx";
 import { Button } from "../../ui/button.tsx";
 import { Input } from "../../ui/input.tsx";
 import { ServiceLogo } from "../../ui/service-logo.tsx";
 import { errorText } from "../errors.ts";
-import { SetCard } from "../kit.tsx";
 
 /** One official server, with its add action. */
 export function OfficialCard({
@@ -17,35 +18,24 @@ export function OfficialCard({
 }) {
   const { t } = useTranslation("mcp");
   return (
-    <SetCard className="min-h-0 justify-between gap-3">
-      <div className="relative flex flex-col gap-1">
-        <strong className="flex items-center gap-2 text-ink">
-          <ServiceLogo name={official.id} title={official.title} />
-          {official.title}
-        </strong>
-        <small className="text-xs text-ink-3">
-          {t(`catalog.effort.${official.needs}`)}
-        </small>
-        {official.id === "google" ? (
-          <small className="text-xs text-ink-3">
-            {t("catalog.googleServices")}
-          </small>
-        ) : null}
-      </div>
-      {official.added ? (
-        <span className="relative text-sm font-medium text-ok">
-          {t("catalog.added")}
-        </span>
-      ) : (
-        <Button
-          variant="secondary"
-          className="relative self-start"
-          onClick={() => onAdd(official)}
-        >
-          {t("catalog.add")}
-        </Button>
-      )}
-    </SetCard>
+    <Row
+      lead={<ServiceLogo name={official.id} title={official.title} />}
+      title={official.title}
+      text={
+        official.id === "google"
+          ? t("catalog.googleServices")
+          : t(`catalog.effort.${official.needs}`)
+      }
+      aside={
+        official.added ? (
+          <Pill tone="good">{t("catalog.added")}</Pill>
+        ) : (
+          <Button size="sm" onClick={() => onAdd(official)}>
+            {t("catalog.add")}
+          </Button>
+        )
+      }
+    />
   );
 }
 
@@ -61,7 +51,7 @@ function TokenCredential({
   const { t } = useTranslation("mcp");
   const id = useId();
   return (
-    <label htmlFor={id} className="flex flex-col gap-1 text-sm">
+    <label htmlFor={id} className="field label">
       {t("catalog.form.token")}
       <Input
         id={id}
@@ -86,8 +76,8 @@ function ClientCredentials({
   const clientIdField = useId();
   const clientSecretField = useId();
   return (
-    <div className="grid gap-3 sm:grid-cols-2">
-      <label htmlFor={clientIdField} className="flex flex-col gap-1 text-sm">
+    <div className="grid gap-[13px] sm:grid-cols-2">
+      <label htmlFor={clientIdField} className="field label">
         {t("catalog.form.clientId")}
         <Input
           id={clientIdField}
@@ -95,10 +85,7 @@ function ClientCredentials({
           onChange={(event) => onChange("clientId", event.target.value)}
         />
       </label>
-      <label
-        htmlFor={clientSecretField}
-        className="flex flex-col gap-1 text-sm"
-      >
+      <label htmlFor={clientSecretField} className="field label">
         {t("catalog.form.clientSecret")}
         <Input
           id={clientSecretField}
@@ -122,7 +109,7 @@ function MethodPicker({
 }) {
   const { t } = useTranslation("mcp");
   return (
-    <div className="flex flex-wrap gap-4">
+    <div className="flex flex-wrap gap-[13px]">
       {(["token", "client"] as const).map((value) => (
         <label key={value} className="flex items-center gap-2 text-sm">
           <input
@@ -176,7 +163,7 @@ export function OfficialForm({
     field === "clientId" ? setClientId(value) : setClientSecret(value);
   return (
     <form
-      className="flex flex-col gap-3 rounded-md border border-line bg-raised p-4"
+      className="m-pan m-form"
       onSubmit={(event) => {
         event.preventDefault();
         submit();
@@ -200,7 +187,7 @@ export function OfficialForm({
         />
       )}
       {error ? (
-        <p role="alert" className="text-sm text-danger">
+        <p role="alert" className="m-err">
           {errorText(error)}
         </p>
       ) : null}

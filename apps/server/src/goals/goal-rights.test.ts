@@ -50,6 +50,8 @@ test("a card becomes a goal, from criteria its agent suggests", async () => {
   expect(draft.criteria).toEqual(aim.criteria);
   const body = {
     ...draft,
+    title: "App",
+    objective: "Une app de dépenses",
     cardId,
     maxTurns: 5,
     assignee: { kind: "member", memberId: seats.moka },

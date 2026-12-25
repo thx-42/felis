@@ -48,7 +48,7 @@ function LimitsFields({
   const { t } = useTranslation("settings");
   return (
     <div
-      className={`grid gap-3 ${subscription ? "sm:grid-cols-2" : "sm:grid-cols-3"}`}
+      className={`grid gap-[13px] ${subscription ? "sm:grid-cols-2" : "sm:grid-cols-3"}`}
     >
       <Field label={t("providerUsage.capField")} value={cap} onChange={onCap} />
       {subscription ? (
@@ -121,7 +121,7 @@ export function ProviderLimitsForm({
   };
   return (
     <form
-      className="flex flex-col gap-3"
+      className="flex flex-col gap-[13px]"
       onSubmit={(event) => {
         event.preventDefault();
         submit();
@@ -138,11 +138,9 @@ export function ProviderLimitsForm({
         onInput={setInput}
         onOutput={setOutput}
       />
-      {invalid ? (
-        <p className="t3 text-xs">{t("providerUsage.invalid")}</p>
-      ) : null}
+      {invalid ? <p className="m-none">{t("providerUsage.invalid")}</p> : null}
       {save.isError ? (
-        <p role="alert" className="text-sm text-danger">
+        <p role="alert" className="m-err">
           {errorText(save.error)}
         </p>
       ) : null}

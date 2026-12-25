@@ -1,5 +1,4 @@
 {
-  "title": "プロジェクト",
   "new": "新規プロジェクト",
   "empty": "ここにはまだプロジェクトがありません。",
   "filters": {
@@ -14,10 +13,6 @@
     "stopping": "停止中",
     "archived": "アーカイブ済み",
     "error": "エラー"
-  },
-  "source": {
-    "empty": "空",
-    "clone": "クローン"
   },
   "sizeLine": "{{cpus}} CPU · {{memory}} · {{disk}} GB",
   "machine": {
@@ -35,7 +30,7 @@
   },
   "form": {
     "title": "新規プロジェクト",
-    "create": "作成",
+    "create": "プロジェクトを作成",
     "name": "名前",
     "namePlaceholder": "kumo-web",
     "nameHint": "小文字、数字、ハイフンのみ使用できます。",
@@ -80,7 +75,10 @@
       "vue-ts": "Vue + TypeScript：Vite",
       "react-ts": "React + TypeScript：Vite",
       "node": "Node.js：シンプルなサーバー"
-    }
+    },
+    "origin": "どこから来るか",
+    "where": "どこで動くか",
+    "size": "サイズ"
   },
   "power": {
     "start": "起動",
@@ -96,9 +94,8 @@
     "delete": "削除"
   },
   "settings": {
-    "title": "プロジェクト設定",
     "save": "保存",
-    "general": "一般",
+    "general": "設定",
     "resources": "リソース",
     "network": "ネットワーク",
     "localNetwork": "ローカルネットワーク",
@@ -306,27 +303,31 @@
     "agentLabel": "作業するエージェント",
     "noEditor": "このプロジェクトを編集できるエージェントがありません。プロジェクト設定で権限を付与してください。",
     "ownBranchHint": "マージするまで、変更は他のセッションと分けて保持されます。",
-    "pick": "左の会話を選んでください。",
     "openAsChat": "会話として開く",
     "stopped": "プロジェクトは停止しています。",
     "state": {
       "merged": "マージ済み",
       "closed": "クローズ済み",
-      "waiting": "待機中"
+      "waiting": "待機中",
+      "working": "作業中",
+      "idle": "待機中",
+      "pullRequest": "プルリクエスト {{n}}"
     },
     "panels": {
-      "diff": "差分",
+      "diff": "変更",
       "preview": "プレビュー",
       "terminal": "ターミナル",
-      "editor": "VS Code"
+      "editor": "VS Code",
+      "label": "パネル",
+      "file": "スレッド",
+      "git": "Git",
+      "files": "ファイル"
     },
-    "foldInbox": "会話を折りたたむ／開く (Ctrl+B)",
-    "manage": "すべてのプロジェクト",
     "diff": {
       "binary": "バイナリファイル：表示できる行はありません。",
       "over": "セッションは終了しました。フォルダーは削除されています。",
       "empty": "ここにレビューするものはありません。",
-      "restore": "ターン {{n}} に戻る",
+      "restore": "コードをこの状態に戻す",
       "scope": {
         "turn": "最後のターン",
         "uncommitted": "未コミット",
@@ -338,7 +339,14 @@
       "commentNote": "{{path}} の {{line}} 行目（「{{code}}」）へのコメント：{{comment}}",
       "restoreTitle": "ターン {{n}} に戻しますか？",
       "restoreBody": "セッションのフォルダーはターン {{n}} 終了時の状態に戻ります。それ以降の変更は、ご自身の編集も含めてすべて削除されます。コミットは残ります。",
-      "restoreConfirm": "戻す"
+      "restoreConfirm": "戻す",
+      "scopes": "範囲",
+      "commentPlaceholder": "ここで何を変えるか書いてください",
+      "turn": "ターン {{n}}",
+      "turnAt": "ターン {{n}}、{{time}}",
+      "backNow": "現在に戻る",
+      "dragHint": "ドラッグしてターンを読み直す",
+      "turns": "会話のターン"
     },
     "who": {
       "title": "応答する相手",
@@ -382,7 +390,11 @@
       "pushed": "プッシュしました。",
       "working": "…",
       "cancel": "キャンセル",
-      "uncommitted": "セッションに未コミットの作業があります：{{files}}。マージする前にコミットしてください。"
+      "uncommitted": "セッションに未コミットの作業があります：{{files}}。マージする前にコミットしてください。",
+      "actions": "セッションの操作",
+      "base": "ベース",
+      "state": "状態",
+      "summary": "マージ"
     },
     "editor": {
       "starting": "VS Code を起動しています…",
@@ -396,18 +408,13 @@
       "linked": "このセッションにリンクされたカード"
     },
     "actions": "プロジェクトの操作",
-    "phone": {
-      "sessions": "会話",
-      "chat": "チャット",
-      "review": "レビュー"
-    },
     "projectChat": "プロジェクトの会話",
     "back": "戻る",
     "fold": "{{name}} を開閉",
     "newSession": "新しい会話",
     "noSession": "会話はまだありません。",
     "draft": {
-      "heading": "何をしましょうか？",
+      "heading": "何を作る？",
       "hint": "作業を説明すると、会話が開いて自動で名前が付きます。",
       "label": "送信するメッセージ",
       "send": "送信",
@@ -473,20 +480,93 @@
         "title": "コードを調べる",
         "text": "触る前に理解する"
       }
+    },
+    "title": "コード",
+    "subtitle": "エージェントと進めるプロジェクト",
+    "newProject": "プロジェクト",
+    "make": {
+      "title": "何を作る？",
+      "hint": "{{name}}、新しいブランチ。送信するとプロジェクトは自動で起動します。",
+      "power": "送信するとプロジェクトが起動します。",
+      "modes": {
+        "label": "何を作るか",
+        "code": "コーディング",
+        "design": "先にデザイン",
+        "app": "ミニアプリ"
+      }
+    },
+    "conversations": "会話",
+    "projects": "プロジェクト",
+    "project": {
+      "short": {
+        "running": "稼働中",
+        "stopped": "停止中",
+        "starting": "起動中",
+        "stopping": "停止処理中",
+        "archived": "アーカイブ済み",
+        "error": "エラー"
+      },
+      "status": {
+        "running": "オンライン",
+        "stopped": "停止中",
+        "starting": "起動中",
+        "stopping": "停止処理中",
+        "archived": "アーカイブ済み",
+        "error": "エラー"
+      }
+    },
+    "files": {
+      "modified": "変更",
+      "mark": "M",
+      "loading": "ファイルを読み込み中…",
+      "truncated": "切り詰められたファイル：一部のみ表示しています。",
+      "empty": "まだファイルがありません。"
+    },
+    "terminal": {
+      "tabs": "ターミナル",
+      "tab": "ターミナル {{n}}",
+      "newTab": "新しいターミナルタブ",
+      "outputLabel": "ターミナルの出力",
+      "attach": "出力を添付"
+    },
+    "run": {
+      "none": "このプロジェクトには起動コマンドがありません。設定で指定してください。"
+    },
+    "race": {
+      "start": "複数のエージェントを競走させる",
+      "pickTitle": "複数のエージェントを競走させる",
+      "pickHint": "回答者を2〜3人選びます：それぞれが自分の会話とブランチを開きます。",
+      "go": "レースを開始",
+      "chosen": "選択済み",
+      "panelTitle": "レース",
+      "panelHint": "同じ依頼を、それぞれのフォルダで。いちばん良い版を残せます。",
+      "close": "閉じる",
+      "working": "作業中",
+      "done": "完了",
+      "view": "見る",
+      "keep": "残す",
+      "files": "{{count}} ファイル",
+      "durationMinutes": "{{minutes}} 分 {{seconds}} 秒",
+      "durationSeconds": "{{seconds}} 秒",
+      "keepTitle": "{{label}} の版を残しますか？",
+      "keepBody": "レースの他の会話はアーカイブまたは削除されます。確認なしには何も起こりません。",
+      "keepAlone": "レースの他の会話はまだありません。",
+      "keepMode": "他の会話の扱い",
+      "modeArchive": "他をアーカイブ",
+      "modeDelete": "他を削除",
+      "modeArchiveHint": "会話は終わり、ブランチは残ります。",
+      "modeDeleteHint": "会話とブランチが削除されます。"
     }
   },
   "newHint": "Git リポジトリまたは空のフォルダー",
   "search": "プロジェクトを検索",
-  "sessionCount_other": "セッション {{count}} 件",
-  "waitingCount_other": "{{count}} 件があなた待ち",
   "stats": {
     "seconds": "{{seconds}} 秒",
     "minutes": "{{minutes}} 分",
     "hours": "{{hours}} 時間 {{minutes}} 分"
   },
   "overview": {
-    "newSession": "新しいセッション",
-    "chat": "会話"
+    "newSession": "新しいセッション"
   },
   "env": {
     "title": "マシン",

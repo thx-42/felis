@@ -19,7 +19,7 @@ function MethodOptions({
   t: TFunction<"gateway">;
 }) {
   return (
-    <fieldset className="m-0 grid min-w-0 grid-cols-1 gap-2.5 border-0 p-0 sm:grid-cols-2">
+    <fieldset className="m-0 grid min-w-0 grid-cols-1 gap-[8px] border-0 p-0 sm:grid-cols-2">
       <legend className="sr-only">{t("steps.imessage.methodAria")}</legend>
       {imessageModes.map((mode) => (
         <button
@@ -28,7 +28,7 @@ function MethodOptions({
           aria-pressed={selected === mode}
           onClick={() => onPick(mode)}
           className={cn(
-            "rounded-sm border px-3.5 py-3 text-left text-sm font-semibold",
+            "rounded-sm border px-[13px] py-[13px] text-left text-sm font-semibold",
             selected === mode
               ? "border-accent bg-accent-soft"
               : "border-line-2 bg-surface hover:bg-hover",
@@ -90,7 +90,7 @@ function MacPicker({
           disabled={!machine.online}
           onClick={() => onPick(machine.id)}
           className={cn(
-            "flex items-center gap-3 rounded-sm border px-3 py-2.5 text-left disabled:cursor-default disabled:opacity-50",
+            "flex items-center gap-[13px] rounded-sm border px-[13px] py-[8px] text-left disabled:cursor-default disabled:opacity-50",
             selectedId === machine.id
               ? "border-accent bg-accent-soft"
               : "border-line-2 bg-surface hover:bg-hover",
@@ -155,9 +155,9 @@ function ImessageChecklist({
   ] as const;
   return (
     <>
-      <ul className="flex list-none flex-col gap-1 p-0">
+      <ul className="flex list-none flex-col gap-[5px] p-0">
         {items.map((item) => (
-          <li key={item.key} className="flex min-h-10 items-center gap-2.5">
+          <li key={item.key} className="flex min-h-10 items-center gap-[8px]">
             <LineIcon
               d={item.icon}
               className={cn(

@@ -7,6 +7,7 @@ import {
   useCallback,
   useState,
 } from "react";
+import type { IconName } from "../kit/icon.tsx";
 import { cn } from "../lib/cn.ts";
 import { LineIcon } from "../ui/line-icon.tsx";
 
@@ -23,6 +24,10 @@ export type MenuEntry =
       /** A tooltip: why it cannot be chosen. */
       title?: string | undefined;
       hint?: string;
+      /** Drawn where the list is a sheet; a menu stays words only. */
+      icon?: IconName | undefined;
+      /** Drawn before the words, such as a status dot. */
+      mark?: ReactNode;
     }
   | { label: string; entries: MenuEntry[] }
   /** A line between two groups, under its own key. */
@@ -70,15 +75,15 @@ type Kit = {
 };
 
 const contentClass =
-  "pop z-30 max-h-[min(340px,calc(100dvh-1rem))] min-w-52 max-w-72 overflow-y-auto p-1 text-ink";
+  "pop z-30 max-h-[min(340px,calc(100dvh-1rem))] min-w-52 max-w-72 overflow-y-auto p-[5px] text-ink";
 const itemClass =
-  "flex h-8 max-md:min-h-[var(--touch)] pointer-coarse:min-h-[var(--touch)] cursor-pointer select-none items-center justify-between gap-3 rounded-sm px-2.5 text-[13px] outline-none data-[highlighted]:bg-hover data-[disabled]:cursor-default data-[disabled]:text-ink-3";
+  "flex h-8 max-md:min-h-[var(--touch)] pointer-coarse:min-h-[var(--touch)] cursor-pointer select-none items-center justify-between gap-[13px] rounded-sm px-[8px] text-[13px] outline-none data-[highlighted]:bg-hover data-[disabled]:cursor-default data-[disabled]:text-ink-3";
 
 function Check({ kit, entry }: { kit: Kit; entry: CheckEntry }) {
   const { checked, disabled = false } = entry;
   return (
     <kit.CheckboxItem
-      className={cn(itemClass, "group h-auto min-h-9 justify-start py-1")}
+      className={cn(itemClass, "group h-auto min-h-9 justify-start py-[5px]")}
       checked={checked}
       disabled={disabled}
       onSelect={(event) => {
@@ -123,7 +128,7 @@ function Entries({
 }) {
   return entries.map((entry) =>
     "separator" in entry ? (
-      <hr key={entry.separator} className="my-1 border-line" />
+      <hr key={entry.separator} className="my-[5px] border-line" />
     ) : "checked" in entry ? (
       <Check key={entry.id} kit={kit} entry={entry} />
     ) : "entries" in entry ? (
@@ -151,14 +156,17 @@ function Entries({
         title={entry.title}
         aria-current={entry.current}
       >
-        {entry.hint ? (
-          <span className="flex max-w-60 flex-col gap-1">
-            {entry.label}
-            <small className="text-xs text-ink-3">{entry.hint}</small>
-          </span>
-        ) : (
-          <span className="truncate">{entry.label}</span>
-        )}
+        <span className="flex min-w-0 items-center gap-[8px]">
+          {entry.mark}
+          {entry.hint ? (
+            <span className="flex max-w-60 flex-col gap-[5px]">
+              {entry.label}
+              <small className="text-xs text-ink-3">{entry.hint}</small>
+            </span>
+          ) : (
+            <span className="truncate">{entry.label}</span>
+          )}
+        </span>
         {entry.current ? (
           <LineIcon
             d="M5 12.5l4.5 4.5L19 7.5"

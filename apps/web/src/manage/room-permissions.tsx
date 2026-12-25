@@ -25,15 +25,10 @@ const everyone = { kind: "role", id: "everyone" } as const;
 const all: RoomRights = { write: true, upload: true, manage: true };
 
 /** On a phone the three rights go under the name, each with its own word. */
-const gridClass =
-  "grid grid-cols-3 items-center gap-x-1 gap-y-1.5 px-3.5 py-2.5 md:min-h-14 md:grid-cols-[minmax(0,1fr)_repeat(3,112px)_44px] md:gap-0 md:py-1.5 md:pr-1.5";
+const gridClass = "m-prm";
 
 function Heading({ children }: { children: ReactNode }) {
-  return (
-    <p className="bg-panel px-3.5 pt-2 pb-1.5 text-[13px] text-ink-3">
-      {children}
-    </p>
-  );
+  return <p className="m-prm-h">{children}</p>;
 }
 
 function Row({
@@ -56,28 +51,20 @@ function Row({
 }) {
   const { t } = useTranslation("manage");
   return (
-    <div className={cn(gridClass, "relative", onChange && "hover:bg-hover")}>
-      <div className="flex min-w-0 items-center gap-3 max-md:col-span-3 max-md:pr-10">
+    <div className={gridClass}>
+      <div className="m-prm-n">
         {face}
         <LineText name={name} hint={hint} />
       </div>
       {rights.map((right) => (
-        <div
-          key={right}
-          className={cn(
-            "flex items-center md:justify-center max-md:-ml-2.5",
-            dim && "opacity-40",
-          )}
-        >
+        <div key={right} className={cn("m-prm-c", dim && "m-dim")}>
           <Tick
             label={`${t(`permissions.${right}`)} : ${name}`}
             on={values[right]}
             disabled={onChange === undefined}
             onChange={(on) => onChange?.({ [right]: on })}
           />
-          <span className="text-[13px] text-ink-2 md:hidden">
-            {t(`permissions.${right}`)}
-          </span>
+          <span className="m-prm-w">{t(`permissions.${right}`)}</span>
         </div>
       ))}
       {onRemove ? (
@@ -86,7 +73,7 @@ function Row({
           aria-label={t("removeNamed", { name })}
           title={t("removeNamed", { name })}
           onClick={onRemove}
-          className="icon-btn max-md:absolute max-md:top-2.5 max-md:right-2 md:justify-self-center"
+          className="m-ig m-prm-x"
         >
           <LineIcon d={icons.cross} className="size-4" />
         </button>
@@ -170,18 +157,10 @@ function Owners({ people }: { people: People }) {
 function Columns() {
   const { t } = useTranslation("manage");
   return (
-    <div
-      aria-hidden="true"
-      className={cn(
-        gridClass,
-        "text-[13px] font-medium text-ink-2 max-md:hidden md:min-h-11",
-      )}
-    >
+    <div aria-hidden="true" className={cn(gridClass, "m-prm-t")}>
       <span>{t("permissions.who")}</span>
       {rights.map((right) => (
-        <span key={right} className="text-center">
-          {t(`permissions.${right}`)}
-        </span>
+        <span key={right}>{t(`permissions.${right}`)}</span>
       ))}
     </div>
   );
@@ -223,11 +202,9 @@ export function RoomPermissions({
   );
   const exceptions = ofKind("member");
   return (
-    <section className="flex flex-col gap-3">
-      <div className="flex flex-wrap items-center gap-3">
-        <p className="mr-auto max-w-[60ch] text-sm text-ink-2">
-          {t("permissions.help")}
-        </p>
+    <section>
+      <div className="m-flx mb-[13px]">
+        <p className="m-shp m-gr">{t("permissions.help")}</p>
         <AddSubject
           workspaceId={workspaceId}
           people={people}
@@ -235,7 +212,7 @@ export function RoomPermissions({
           onAdd={add}
         />
       </div>
-      <div className="divide-y divide-line overflow-hidden rounded-lg border border-line bg-surface">
+      <div className="m-box">
         <Columns />
         <Heading>{t("permissions.default")}</Heading>
         <Owners people={people} />

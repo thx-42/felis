@@ -1,0 +1,106 @@
+/* The team's page: groups, roles, and what agents tell each other. */
+@layer components {
+  .m-formerr {
+    margin: 8px 0 0;
+    padding: 0 13px 13px;
+    color: var(--warn);
+    font-size: 15px;
+  }
+  .m-over {
+    outline: 2px dashed var(--accent);
+    outline-offset: 3px;
+  }
+  .m-top1 {
+    border-radius: 14px;
+    padding: 5px 13px;
+  }
+  /* Over the size every field takes on a phone. */
+  .m-p .m-rph input.m-rnm {
+    font-size: 28px !important;
+  }
+  .m-loose {
+    margin: 21px 0;
+    border-radius: 14px;
+  }
+  .m-alone {
+    margin: 13px 0;
+    font-size: 15px;
+    color: var(--ink-2);
+  }
+  .m-gdot {
+    width: 12px;
+    height: 12px;
+    border-radius: 4px;
+    background: oklch(0.68 0.15 var(--h));
+  }
+  .m-hub .m-grey {
+    background: var(--ink-3);
+  }
+  .m-sheet input.m-gnm {
+    color: inherit;
+    font: inherit !important;
+    letter-spacing: inherit;
+  }
+
+  /* The stairs: too many roles slide sideways instead of shrinking. */
+  .m-d .m-stairs {
+    grid-auto-columns: minmax(104px, 1fr);
+    overflow-x: auto;
+    padding: 13px 3px 3px;
+  }
+  .m-p .m-stairs {
+    grid-template-columns: none;
+    grid-auto-columns: minmax(76px, 1fr);
+    overflow-x: auto;
+    padding: 13px 3px 3px;
+  }
+  .m-stairs .m-add2 {
+    min-width: 34px;
+  }
+  .m-stc.m-before {
+    box-shadow: -3px 0 0 var(--accent);
+  }
+  .m-stc.m-after {
+    box-shadow: 3px 0 0 var(--accent);
+  }
+  .m-stp2 small {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+  }
+  .m-stp2 small .m-i {
+    width: 13px;
+    height: 13px;
+  }
+  .m-lnk {
+    color: var(--accent);
+    font-weight: 500;
+  }
+  .m-rph .m-ig:disabled {
+    opacity: 0.3;
+  }
+  .m-wd:disabled {
+    cursor: default;
+  }
+
+  /* An exchange: one line in the list, its limits beside it once open. */
+  .m-talk {
+    display: -webkit-box;
+    overflow: hidden;
+    color: var(--ink-2);
+    font-size: 15px;
+    -webkit-box-orient: vertical;
+    -webkit-line-clamp: 2;
+  }
+  .m-talkinfo {
+    display: none;
+    width: 280px;
+    flex: none;
+    padding: 21px 13px 0 0;
+  }
+  @media (min-width: 1024px) {
+    .m-talkinfo {
+      display: block;
+    }
+  }
+}

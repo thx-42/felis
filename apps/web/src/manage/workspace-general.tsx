@@ -8,7 +8,7 @@ import {
   workspaceIdentitySchema,
 } from "@felis/shared";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
-import { type CSSProperties, useState } from "react";
+import { useState } from "react";
 import { useTranslation } from "react-i18next";
 import {
   type FaceChoice,
@@ -16,16 +16,17 @@ import {
   lookOf,
   startingChoice,
 } from "../app-views/face-choice.tsx";
+import { Box, Dither } from "../kit/bits.tsx";
+import { Fold } from "../kit/fold.tsx";
+import { hueOf, skin } from "../kit/hue.ts";
+import { FieldRow, Row } from "../kit/row.tsx";
 import { api } from "../lib/api.ts";
 import { timeZones } from "../onboarding/form.ts";
-import { SetCard } from "../settings/kit.tsx";
 import { uploadWorkspacePhoto } from "../settings/upload-avatar.ts";
-import { Input } from "../ui/input.tsx";
+import { SpaceTile } from "../shell/faces.tsx";
 import { Select } from "../ui/select.tsx";
 import { UnsavedBar } from "../ui/unsaved-bar.tsx";
-import { WorkspaceFace } from "../ui/workspace-face.tsx";
-import { columnsClass, SettingsPane } from "./frame.tsx";
-import { WorkspaceIngest } from "./workspace-ingest.tsx";
+import { SettingsPane } from "./frame.tsx";
 
 const zones = timeZones();
 
@@ -90,38 +91,6 @@ function useDraft(workspace: Workspace) {
   };
 }
 
-function localeLine(locale: string): string {
-  const known = locales.find((entry) => entry === locale);
-  return known ? `${localeFlags[known]} ${localeNames[known]}` : locale;
-}
-
-function Identity({ workspace }: { workspace: Workspace }) {
-  const { t } = useTranslation("manage");
-  return (
-    <article className="relative overflow-hidden rounded-lg border border-line bg-surface">
-      <span
-        aria-hidden="true"
-        className="fade fade-down o-25 pointer-events-none"
-        style={{ "--fade": workspace.color } as CSSProperties}
-      />
-      <div className="relative flex flex-wrap items-center gap-[18px] px-[22px] py-[26px]">
-        <span className="grid size-[88px] flex-none place-items-center overflow-hidden rounded-[24px] bg-raised text-[40px] font-semibold tracking-[-0.03em]">
-          <WorkspaceFace workspace={workspace} />
-        </span>
-        <span className="flex min-w-[200px] flex-1 flex-col">
-          <span className="eyebrow">{t("general.identity")}</span>
-          <strong className="truncate text-[24px] font-semibold tracking-[-0.02em]">
-            {workspace.name}
-          </strong>
-          <span className="t3 text-[13px]">
-            {localeLine(workspace.locale)} · {workspace.timezone}
-          </span>
-        </span>
-      </div>
-    </article>
-  );
-}
-
 /** The workspace's name, face, agents' language and time. */
 export function WorkspaceGeneral({
   workspace,
@@ -139,34 +108,29 @@ export function WorkspaceGeneral({
   const noPhoto = faceless && !workspace.avatarUrl;
   return (
     <SettingsPane title={t("sections.general")} onBack={onBack}>
-      <Identity workspace={workspace} />
-      <div className={columnsClass}>
-        <SetCard className="min-h-0 gap-4 p-5">
-          <label htmlFor="workspace-name" className="field label">
-            {t("name")}
-            <Input
-              id="workspace-name"
-              value={identity.name}
-              maxLength={64}
-              autoComplete="off"
-              className="font-normal"
-              onChange={(event) => set({ name: event.target.value })}
-            />
-          </label>
-          <div className="field">
-            <span className="label">{t("general.face")}</span>
-            <FaceFields
-              name={identity.name}
-              current={workspace.avatarUrl}
-              choice={draft.face}
-              onChange={draft.setFace}
-            />
-          </div>
-        </SetCard>
-        <SetCard className="min-h-0 gap-5 p-5">
-          <div className="field label">
-            {t("general.locale")}
+      <div className="m-pan m-flx" style={skin({ h: hueOf(workspace.color) })}>
+        <Dither />
+        <SpaceTile space={workspace} size={64} />
+        <span className="m-gr">
+          <h3>{workspace.name}</h3>
+          <p>{workspace.timezone}</p>
+        </span>
+      </div>
+      <Box>
+        <FieldRow title={t("name")} htmlFor="workspace-name">
+          <input
+            id="workspace-name"
+            value={identity.name}
+            maxLength={64}
+            autoComplete="off"
+            onChange={(event) => set({ name: event.target.value })}
+          />
+        </FieldRow>
+        <Row
+          title={t("general.locale")}
+          aside={
             <Select
+              className="m-stsel"
               label={t("general.locale")}
               value={identity.locale}
               options={locales.map((id) => ({
@@ -175,19 +139,31 @@ export function WorkspaceGeneral({
               }))}
               onChange={(locale) => set({ locale })}
             />
-          </div>
-          <div className="field label">
-            {t("general.timezone")}
+          }
+        />
+        <Row
+          title={t("general.timezone")}
+          aside={
             <Select
+              className="m-stsel"
               label={t("general.timezone")}
               value={identity.timezone}
               options={zones.map((zone) => ({ id: zone, label: zone }))}
               onChange={(timezone) => set({ timezone })}
             />
+          }
+        />
+        <Fold title={t("general.face")}>
+          <div className="py-[13px]">
+            <FaceFields
+              name={identity.name}
+              current={workspace.avatarUrl}
+              choice={draft.face}
+              onChange={draft.setFace}
+            />
           </div>
-        </SetCard>
-      </div>
-      <WorkspaceIngest workspaceId={workspace.id} />
+        </Fold>
+      </Box>
       <UnsavedBar
         dirty={draft.dirty}
         saving={save.isPending}

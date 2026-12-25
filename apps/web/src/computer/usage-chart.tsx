@@ -1,44 +1,13 @@
 import type { AgentSummary, ComputerUsage } from "@felis/shared";
 import { useTranslation } from "react-i18next";
 import { currentLocale } from "../i18n/i18n.ts";
-import { cn } from "../lib/cn.ts";
+import { Segmented } from "../kit/controls.tsx";
 import { spentText } from "./seat-state.ts";
 import { type Period, usageBars } from "./usage-model.ts";
 
 /** An agent's own colour, the one of its cat. */
 export const agentColor = (agent: AgentSummary) =>
   `oklch(.74 .13 ${agent.appearance.hue})`;
-
-/** Two choices or three, in a row. */
-export function Segments<T extends string>({
-  label,
-  values,
-  value,
-  text,
-  onChange,
-}: {
-  label: string;
-  values: readonly T[];
-  value: T;
-  text: (value: T) => string;
-  onChange: (value: T) => void;
-}) {
-  return (
-    <fieldset className="seg" aria-label={label}>
-      {values.map((one) => (
-        <button
-          key={one}
-          type="button"
-          className={cn(one === value && "on")}
-          aria-pressed={one === value}
-          onClick={() => onChange(one)}
-        >
-          {text(one)}
-        </button>
-      ))}
-    </fieldset>
-  );
-}
 
 export function PeriodChoice({
   value,
@@ -49,11 +18,13 @@ export function PeriodChoice({
 }) {
   const { t } = useTranslation("computer");
   return (
-    <Segments
+    <Segmented
       label={t("usage.period")}
-      values={["week", "month"]}
+      options={(["week", "month"] as const).map((id) => ({
+        id,
+        label: t(`usage.${id}`),
+      }))}
       value={value}
-      text={(one) => t(`usage.${one}`)}
       onChange={onChange}
     />
   );
@@ -98,7 +69,7 @@ export function UsageChart({
             `${name(bar.from, index)} ${spentText(totals[index] ?? 0)}`,
         )
         .join(", ")}
-      className="mt-3.5 grid min-h-[170px] flex-1 auto-cols-fr grid-flow-col items-end gap-2.5"
+      className="mt-[13px] grid min-h-[170px] flex-1 auto-cols-fr grid-flow-col items-end gap-[8px]"
     >
       {bars.map((bar, index) => (
         <div
@@ -120,7 +91,7 @@ export function UsageChart({
               />
             ),
           )}
-          <span className="mt-1.5 truncate">{name(bar.from, index)}</span>
+          <span className="mt-[5px] truncate">{name(bar.from, index)}</span>
         </div>
       ))}
     </div>

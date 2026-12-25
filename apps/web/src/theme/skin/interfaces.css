@@ -1,0 +1,191 @@
+/* « Interfaces des agents »: the examples, their width and the rules. */
+@layer components {
+  .m-gui {
+    flex: 1;
+    min-height: 0;
+    display: grid;
+    grid-template-columns: 144px minmax(0, 1fr) 377px;
+    gap: 21px;
+    padding: 8px 21px 21px;
+    position: relative;
+    z-index: 1;
+  }
+  .m-gui > * {
+    min-width: 0;
+    min-height: 0;
+    overflow-y: auto;
+    scrollbar-width: none;
+  }
+  .m-gnv {
+    display: grid;
+    gap: 3px;
+    align-content: start;
+  }
+  .m-gnv button {
+    min-height: 46px;
+    padding: 0 13px;
+    border-radius: 11px;
+    font-weight: 500;
+    text-align: left;
+    color: var(--ink-2);
+  }
+  .m-gnv button:hover {
+    background: var(--hover);
+  }
+  .m-gnv button.m-on {
+    background: var(--card);
+    color: var(--ink);
+    box-shadow: 0 0 0 1px var(--line-2);
+  }
+  .m-gui .m-gst {
+    overflow-x: clip;
+  }
+  .m-gui .m-cpn {
+    width: 100%;
+  }
+  .m-gsd {
+    margin-bottom: 13px;
+  }
+  .m-gui .m-rfs {
+    margin-bottom: 13px;
+  }
+  .m-grl {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    display: grid;
+    gap: 13px;
+  }
+  .m-grl li {
+    display: flex;
+    gap: 13px;
+  }
+  .m-grl i {
+    width: 22px;
+    height: 22px;
+    border-radius: 6px;
+    display: grid;
+    place-items: center;
+    flex: none;
+    background: light-dark(#dcfce7, #12301e);
+    color: var(--ok);
+  }
+  .m-grl i svg {
+    width: 14px;
+    height: 14px;
+  }
+  .m-grl b {
+    font-weight: 600;
+    display: block;
+    line-height: 1.3;
+  }
+  .m-grl small {
+    font-size: 14px;
+    color: var(--ink-2);
+  }
+  .m-grl .m-ko i {
+    background: light-dark(#fee2e2, #3b1618);
+    color: light-dark(#b91c1c, #f87171);
+  }
+  .m-gui.m-one {
+    display: flex;
+    flex-direction: column;
+    overflow-y: auto;
+    gap: 13px;
+    padding: 5px 21px 34px;
+  }
+  .m-gui.m-one > * {
+    flex: none;
+    overflow: visible;
+  }
+  .m-gui.m-one .m-gnv {
+    display: flex;
+    overflow-x: auto;
+    margin: 0 -21px;
+    padding: 2px 21px;
+  }
+  .m-gui.m-one .m-gnv button {
+    flex: none;
+  }
+}
+
+/* What the rules ask, held by felis whatever the agent draws: nothing scrolls sideways, and
+   what is touched is as tall as a finger. Out of the layer: A2UI adopts sheets that have none. */
+.m-a2 {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+.m-a2 a2ui-basic-row {
+  flex-wrap: wrap;
+}
+.m-a2 a2ui-basic-row > * {
+  min-width: 0;
+}
+.m-a2 a2ui-basic-row > a2ui-basic-column {
+  width: auto;
+}
+.m-a2 a2ui-basic-row > a2ui-card {
+  min-width: min(128px, 100%);
+}
+.m-a2 .a2ui-button {
+  min-height: 44px;
+  margin: 0;
+  padding: 0 21px;
+  border-radius: 11px;
+  font-weight: 600;
+}
+.m-a2 {
+  color: var(--ink);
+}
+.m-a2 .a2ui-text,
+.m-a2 .a2ui-text p,
+.m-a2 .a2ui-text :is(h1, h2, h3, h4) {
+  margin: 0;
+  color: inherit;
+}
+.m-a2 .a2ui-text-caption {
+  color: var(--a2ui-text-caption-color);
+  font-size: 14px;
+}
+.m-a2 .a2ui-button.a2ui-button-primary {
+  margin-top: 5px;
+  background: linear-gradient(#6f87fa, #4a63e6);
+  color: #fff;
+}
+.m-a2 .a2ui-chip.a2ui-chip-selected {
+  border-color: var(--accent);
+  background: var(--hover);
+  color: var(--ink);
+}
+.m-a2 .a2ui-text em {
+  font-style: normal;
+}
+.m-a2 .a2ui-options-group label,
+.m-a2 .a2ui-option-label,
+.m-a2 .a2ui-chip {
+  min-height: 44px;
+}
+.m-a2 input:not([type="checkbox"], [type="radio"], [type="range"]) {
+  min-height: 44px;
+}
+.m-a2[data-look="compact"] {
+  --a2ui-font-size: var(--text-sm);
+  --a2ui-font-size-m: var(--text-sm);
+  --a2ui-column-gap: var(--s-1);
+  --a2ui-list-gap: var(--s-1);
+  --a2ui-card-padding: var(--s-2);
+  font-size: var(--text-sm);
+}
+.m-a2[data-look="contrast"] {
+  --a2ui-border: 2px solid var(--ink);
+  --a2ui-card-background: var(--surface);
+  --a2ui-card-border: 2px solid var(--ink);
+  --a2ui-button-border: 2px solid var(--ink);
+  --a2ui-button-background: var(--surface);
+  --a2ui-choicepicker-chip-border: 2px solid var(--ink);
+  --a2ui-divider-border: 2px solid var(--ink);
+  --a2ui-textfield-border: 2px solid var(--ink);
+  --a2ui-datetimeinput-border: 2px solid var(--ink);
+  --a2ui-text-caption-color: var(--ink);
+  --a2ui-slider-track-color: var(--ink);
+}

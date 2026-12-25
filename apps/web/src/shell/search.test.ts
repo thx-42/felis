@@ -1,6 +1,7 @@
 import type { AgentSummary, Dm, Sidebar } from "@felis/shared";
 import { agentAppearanceSchema } from "@felis/shared";
 import { describe, expect, it } from "vitest";
+import { agentTabs } from "../agents/agent-tabs.tsx";
 import { quietRoom } from "../app-views/testing-room.ts";
 import { workspaceSections } from "../manage/workspace-sections.ts";
 import { settingsSections } from "../settings/settings-sections.ts";
@@ -137,15 +138,10 @@ const labels: SearchLabels = {
     mcp: "MCP",
   } as SearchLabels["workspaceSections"],
   agentTabs: {
-    profile: "Profil",
-    model: "Modèle",
-    instructions: "Instructions",
+    ...Object.fromEntries(agentTabs.map((id) => [id, id])),
     memory: "Mémoire",
-    library: "Bibliothèque",
-    appearance: "Apparence",
-    computer: "Ordinateur",
-    tools: "Outils",
-  },
+    model: "Modèle",
+  } as SearchLabels["agentTabs"],
 };
 
 const entries = searchEntries(

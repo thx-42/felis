@@ -20,7 +20,7 @@ export function ModelLabel({
 }) {
   return (
     <span
-      className={`inline-flex items-center gap-1 ${className}`}
+      className={`inline-flex items-center gap-[5px] ${className}`}
       title={model}
     >
       <ModelIcon model={model} />

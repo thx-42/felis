@@ -1,6 +1,7 @@
 import {
   type AgentFile,
   type AgentHierarchy,
+  type AgentHierarchyView,
   agentHierarchySchema,
 } from "@felis/shared";
 import { and, eq } from "drizzle-orm";
@@ -8,7 +9,7 @@ import { Hono } from "hono";
 import { readAgentFile } from "../agents/agent-store.ts";
 import { changeAgentFile } from "../agents/change-agent-file.ts";
 import type { Database } from "../db/database.ts";
-import { handle, member } from "../db/schema.ts";
+import { handle, member, schedule } from "../db/schema.ts";
 import { AppError } from "../errors.ts";
 import { followHeartbeat } from "../proactive/follow-heartbeat.ts";
 import { agentOf, agentToChange } from "./computer.ts";
@@ -30,12 +31,27 @@ const refuse = (name: string) =>
     params: { handle: name },
   });
 
-function view(file: AgentFile): AgentHierarchy {
+/** When its last visit was; null before the first one. */
+function lastWake(db: Database, memberId: string): string | null {
+  const row = db
+    .select({ at: schedule.lastAt })
+    .from(schedule)
+    .where(and(eq(schedule.kind, "heartbeat"), eq(schedule.refId, memberId)))
+    .get();
+  return row?.at?.toISOString() ?? null;
+}
+
+function view(
+  db: Database,
+  memberId: string,
+  file: AgentFile,
+): AgentHierarchyView {
   const { directLine, heartbeat, launchGoals } = file.header;
   return {
     directLine: directLine ?? null,
     heartbeat: heartbeat ?? null,
     launchGoals: launchGoals ?? false,
+    lastWakeAt: lastWake(db, memberId),
   };
 }
 
@@ -64,7 +80,9 @@ export function hierarchyRoutes(db: Database) {
   return new Hono<SessionEnv>()
     .get("/agents/:id/hierarchy", async (context) => {
       const target = agentOf(db, context.var.userId, context.req.param("id"));
-      return context.json(view(await readAgentFile(target.filePath)));
+      return context.json(
+        view(db, target.memberId, await readAgentFile(target.filePath)),
+      );
     })
     .put(
       "/agents/:id/hierarchy",
@@ -85,8 +103,8 @@ export function hierarchyRoutes(db: Database) {
         const next = await changeAgentFile(target.filePath, (file) =>
           withHierarchy(file, input),
         );
-        followHeartbeat(db, target, input.heartbeat);
-        return context.json(view(next));
+        followHeartbeat(db, target, next.header);
+        return context.json(view(db, target.memberId, next));
       },
     );
 }

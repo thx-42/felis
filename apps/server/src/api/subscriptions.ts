@@ -12,6 +12,7 @@ import { provider } from "../db/schema.ts";
 import { AppError } from "../errors.ts";
 import type { ClaudeAccess } from "../providers/claude/access.ts";
 import { freeProviderName } from "../providers/lend.ts";
+import { opencodeOf } from "../providers/opencode/cli.ts";
 import { subscriptionDir } from "../providers/subscriptions.ts";
 import { requireRight } from "../roles/role-guard.ts";
 import type { createVault } from "../vault/vault.ts";
@@ -89,23 +90,71 @@ async function connectClaude(
   return context.json(created, 201);
 }
 
+/** OpenCode's free models: no account and no key, once per space (D-410). */
+async function addOpencodeFree(
+  db: Database,
+  dataDir: string,
+  context: SubscriptionContext,
+) {
+  const workspaceId = requiredParam(context, "ws");
+  requireRight(db, context.var.userId, workspaceId, "workspace");
+  // The first time, this downloads OpenCode's own program.
+  await opencodeOf(dataDir).models();
+  const duplicate = db
+    .select({ id: provider.id })
+    .from(provider)
+    .where(
+      and(
+        eq(provider.workspaceId, workspaceId),
+        eq(provider.preset, "opencode-free"),
+        isNull(provider.lentFromId),
+      ),
+    )
+    .get();
+  if (duplicate) {
+    throw new AppError("PROVIDER_EXISTS", "api:errors.opencodeFreeExists");
+  }
+  const created = providerSchema.parse({
+    id: newId(),
+    preset: "opencode-free",
+    name: freeProviderName(db, workspaceId, "opencode-free"),
+    baseUrl: "",
+    apiKeyRef: null,
+  });
+  db.insert(provider)
+    .values({
+      id: created.id,
+      workspaceId,
+      preset: created.preset,
+      name: created.name,
+      baseUrl: "",
+      apiKeyRef: null,
+    })
+    .run();
+  return context.json(created, 201);
+}
+
 export function subscriptionRoutes(
   db: Database,
   vault: Vault,
   dataDir: string,
   claude: ClaudeAccess,
 ): Hono<SessionEnv> {
-  return new Hono<SessionEnv>().post(
-    "/workspaces/:ws/subscriptions/claude",
-    jsonBody(connectClaudeSchema),
-    (context) =>
-      connectClaude(
-        db,
-        vault,
-        dataDir,
-        claude,
-        context,
-        context.req.valid("json"),
-      ),
-  );
+  return new Hono<SessionEnv>()
+    .post("/workspaces/:ws/subscriptions/opencode-free", (context) =>
+      addOpencodeFree(db, dataDir, context),
+    )
+    .post(
+      "/workspaces/:ws/subscriptions/claude",
+      jsonBody(connectClaudeSchema),
+      (context) =>
+        connectClaude(
+          db,
+          vault,
+          dataDir,
+          claude,
+          context,
+          context.req.valid("json"),
+        ),
+    );
 }

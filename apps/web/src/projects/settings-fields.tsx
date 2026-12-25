@@ -1,12 +1,11 @@
 import type { Project } from "@felis/shared";
 import { useTranslation } from "react-i18next";
-import { fieldClass } from "../app-views/form-dialog.tsx";
-import { cn } from "../lib/cn.ts";
+import { Switch } from "../kit/controls.tsx";
 import { Section } from "./form-parts.tsx";
 import { useRunCommand } from "./ide/run-queries.ts";
 import type { SettingsDraft } from "./project-form.ts";
 
-/** What every tab of the settings receives: the whole draft, kept across tabs. */
+/** What every section of the settings receives: the whole draft, kept across fields. */
 export type TabProps = {
   workspaceId: string;
   project: Project;
@@ -33,27 +32,25 @@ export function NetworkSection({
   const { t } = useTranslation("projects");
   return (
     <Section title={t("settings.network")}>
-      <div className="flex min-h-[46px] items-center gap-4 border-b border-line text-[13px]">
-        <span className="w-[180px] flex-none text-ink-2">
-          {t("settings.localNetwork")}
-        </span>
-        <button
-          type="button"
-          role="switch"
-          aria-checked={draft.localNetwork}
-          aria-label={t("settings.localNetwork")}
-          disabled={readOnly || running}
-          className={cn("switch", draft.localNetwork && "on")}
-          onClick={() => set({ localNetwork: !draft.localNetwork })}
-        />
-        <span className="flex-1" />
-        {running ? (
-          <span className="t3 text-xs">{t("settings.stopFirst")}</span>
-        ) : draft.localNetwork ? null : (
-          <span className="t3 mono text-xs">
-            {t("settings.blocked", { ranges: blockedRanges })}
+      <div className="m-box">
+        <div className="m-row">
+          <span className="m-tx">
+            {t("settings.localNetwork")}
+            {running ? (
+              <p>{t("settings.stopFirst")}</p>
+            ) : draft.localNetwork ? null : (
+              <p className="m-mono">
+                {t("settings.blocked", { ranges: blockedRanges })}
+              </p>
+            )}
           </span>
-        )}
+          <Switch
+            label={t("settings.localNetwork")}
+            checked={draft.localNetwork}
+            disabled={readOnly || running}
+            onChange={(next) => set({ localNetwork: next })}
+          />
+        </div>
       </div>
     </Section>
   );
@@ -83,19 +80,22 @@ function RunCommandField({
   );
   const detected = run.data?.detected ? run.data.command : null;
   return (
-    <input
-      aria-label={t("settings.runCommand")}
-      placeholder={detected ?? t("settings.runCommandExample")}
-      value={draft.runCommand}
-      maxLength={500}
-      autoComplete="off"
-      spellCheck={false}
-      // biome-ignore lint/a11y/noAutofocus: « Lancer » without a command opens the settings on this field.
-      autoFocus={focus}
-      disabled={readOnly}
-      onChange={(event) => set({ runCommand: event.target.value })}
-      className={cn(fieldClass, "mono")}
-    />
+    <label className="m-row m-fdr">
+      <span className="m-tx">{t("settings.runCommand")}</span>
+      <input
+        aria-label={t("settings.runCommand")}
+        placeholder={detected ?? t("settings.runCommandExample")}
+        value={draft.runCommand}
+        maxLength={500}
+        autoComplete="off"
+        spellCheck={false}
+        // biome-ignore lint/a11y/noAutofocus: « Lancer » without a command opens the settings on this field.
+        autoFocus={focus}
+        disabled={readOnly}
+        onChange={(event) => set({ runCommand: event.target.value })}
+        className="m-mono"
+      />
+    </label>
   );
 }
 
@@ -111,17 +111,20 @@ function CheckCommandField({
 }) {
   const { t } = useTranslation("projects");
   return (
-    <input
-      aria-label={t("settings.checkCommand")}
-      placeholder={t("settings.checkCommandDetected")}
-      value={draft.checkCommand}
-      maxLength={500}
-      autoComplete="off"
-      spellCheck={false}
-      disabled={readOnly}
-      onChange={(event) => set({ checkCommand: event.target.value })}
-      className={cn(fieldClass, "mono")}
-    />
+    <label className="m-row m-fdr">
+      <span className="m-tx">{t("settings.checkCommand")}</span>
+      <input
+        aria-label={t("settings.checkCommand")}
+        placeholder={t("settings.checkCommandDetected")}
+        value={draft.checkCommand}
+        maxLength={500}
+        autoComplete="off"
+        spellCheck={false}
+        disabled={readOnly}
+        onChange={(event) => set({ checkCommand: event.target.value })}
+        className="m-mono"
+      />
+    </label>
   );
 }
 
@@ -136,15 +139,17 @@ function NameField({
 }) {
   const { t } = useTranslation("projects");
   return (
-    <input
-      aria-label={t("form.name")}
-      value={draft.name}
-      maxLength={60}
-      autoComplete="off"
-      disabled={readOnly}
-      onChange={(event) => set({ name: event.target.value })}
-      className={fieldClass}
-    />
+    <label className="m-row m-fdr">
+      <span className="m-tx">{t("form.name")}</span>
+      <input
+        aria-label={t("form.name")}
+        value={draft.name}
+        maxLength={60}
+        autoComplete="off"
+        disabled={readOnly}
+        onChange={(event) => set({ name: event.target.value })}
+      />
+    </label>
   );
 }
 
@@ -159,11 +164,9 @@ export function GeneralTab({
 }: TabProps) {
   const { t } = useTranslation("projects");
   return (
-    <>
-      <Section title={t("form.name")}>
+    <Section title={t("settings.general")}>
+      <div className="m-box">
         <NameField draft={draft} readOnly={readOnly} set={set} />
-      </Section>
-      <Section title={t("settings.runCommand")}>
         <RunCommandField
           workspaceId={workspaceId}
           project={project}
@@ -172,10 +175,8 @@ export function GeneralTab({
           focus={focusRunCommand}
           set={set}
         />
-      </Section>
-      <Section title={t("settings.checkCommand")}>
         <CheckCommandField draft={draft} readOnly={readOnly} set={set} />
-      </Section>
-    </>
+      </div>
+    </Section>
   );
 }

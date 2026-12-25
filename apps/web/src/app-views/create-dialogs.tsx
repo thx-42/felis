@@ -4,6 +4,7 @@ import { useState } from "react";
 import { useTranslation } from "react-i18next";
 import { cn } from "../lib/cn.ts";
 import { AgentSelect } from "../picker/agent-select.tsx";
+import { Button } from "../ui/button.tsx";
 import {
   type Access,
   AccessFields,
@@ -65,12 +66,19 @@ function useNewRoom(props: Props & { categoryId: string | null }) {
 export function NewRoomDialog(props: Props & { categoryId: string | null }) {
   const { t } = useTranslation("rooms");
   const room = useNewRoom(props);
+  const [category, setCategory] = useState(false);
+  if (category) return <NewCategoryDialog {...props} />;
   return (
     <FormDialog
       title={t("newRoom.title")}
       submitLabel={t("newRoom.submit")}
       canSubmit={room.name.trim() !== ""}
       state={room.mutation}
+      extra={
+        <Button variant="ghost" onClick={() => setCategory(true)}>
+          {t("newCategory.title")}
+        </Button>
+      }
       onClose={props.onClose}
       onSubmit={() => room.mutation.mutate(room.create)}
     >
@@ -105,7 +113,7 @@ export function NewRoomDialog(props: Props & { categoryId: string | null }) {
           ]}
         />
         {room.agent === "" ? (
-          <p className={cn(fullRow, "t3 -mt-1 text-[13px]")}>
+          <p className={cn(fullRow, "t3 -mt-[5px] text-[13px]")}>
             {t("newRoom.noAgentHint")}
           </p>
         ) : null}

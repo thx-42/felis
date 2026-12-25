@@ -6,7 +6,8 @@
   },
   "banner": {
     "choose": "更换横幅",
-    "remove": "移除横幅"
+    "remove": "移除横幅",
+    "line": "横幅"
   },
   "profile": {
     "name": "名称",
@@ -19,7 +20,15 @@
     "answersOthersHint": "取消勾选后，其他人无法给它发消息或提及它，通过其他智能体也不行。它绝不会替别人动用你的保险库。"
   },
   "instructions": {
-    "label": "其 .md 文件：角色、性格、指令"
+    "versions": "以前的版本",
+    "versionsHint": "之前的指令，最近三十条。",
+    "noVersions": "没有以前的版本：指令未曾更改。",
+    "until": "截至 {{date}}",
+    "restore": "恢复",
+    "label": "其 .md 文件：角色、性格、指令",
+    "help": "帮助",
+    "page": "它的页面",
+    "pageHint": "它自己绘制并持续更新的页面：它的工作、它的数字。"
   },
   "effort": {
     "label": "推理强度",
@@ -62,15 +71,6 @@
     "online_other": "{{count}} 个智能体在线",
     "newWhere": "在哪里创建智能体？"
   },
-  "profilePanel": {
-    "label": "智能体资料",
-    "noDescription": "暂无描述。",
-    "model": "模型",
-    "workspace": "工作区",
-    "memberSince": "加入时间",
-    "open": "查看资料",
-    "close": "关闭资料"
-  },
   "tabs": {
     "label": "标签页",
     "settingsLabel": "智能体设置",
@@ -89,7 +89,7 @@
       "label": "记忆"
     },
     "library": {
-      "label": "库"
+      "label": "笔记"
     },
     "appearance": {
       "label": "外观"
@@ -98,7 +98,13 @@
       "label": "电脑"
     },
     "tools": {
-      "label": "工具"
+      "label": "可以使用的工具"
+    },
+    "answers": {
+      "label": "回复对象"
+    },
+    "initiative": {
+      "label": "主动性"
     }
   },
   "model": {
@@ -120,8 +126,7 @@
     "none": "未连接提供商。"
   },
   "activity": {
-    "title": "当前动态",
-    "quiet": "暂无动态"
+    "title": "当前动态"
   },
   "scope": {
     "all": "全部",
@@ -136,7 +141,9 @@
     "stops": "它正在进行的工作会停止，并且不再在任何地方回复。",
     "kept": "它在房间中的消息仍可阅读。你与它的私聊会从列表中消失。",
     "rooms_other": "它负责 {{rooms}}：请在房间设置中选择其他智能体，否则那里将无人回复。",
-    "undo": "可以撤销：在“团队”页面的“变更历史”中点击“撤销”。"
+    "undo": "你可以反悔：智能体页面，“回收站”，“恢复”。",
+    "workflows": "它的自动化交给",
+    "nobody": "无人"
   },
   "idleReview": {
     "label": "空闲复盘",
@@ -149,6 +156,70 @@
       "active": "空闲一段时间后检查未完成线程，并直接在原线程中继续推进。",
       "discreet": "在后台整理（记忆、资料库、任务），不会自行恢复你的线程。在能独立推进时，偶尔会提议切换为主动模式。",
       "off": "空闲时不进行自动复盘。"
+    }
+  },
+  "initiative": {
+    "when": "时间",
+    "calm": "安静一段时间后",
+    "morning": "早上",
+    "evening": "晚上",
+    "nights": "夜间不打扰",
+    "nightsHint": "21 点到 7 点之间，它不会主动开始任何事。",
+    "checkIn": "小小巡视",
+    "wakes": "醒来",
+    "wakesHint": "看看有没有事要做，然后继续休息。",
+    "hourly": "每小时",
+    "fourADay": "每天 4 次",
+    "every": "每 {{minutes}} 分钟",
+    "never": "从不",
+    "lastWake": "上次醒来",
+    "notYet": "还没有"
+  },
+  "trash": {
+    "title": "回收站",
+    "count_other": "{{count}} 个已删除的智能体",
+    "hint": "恢复的智能体会保留记忆和指令。",
+    "empty": "回收站是空的。",
+    "deletedOn": "删除于 {{date}}",
+    "restore": "恢复"
+  },
+  "memoryRoom": {
+    "label": "分配空间",
+    "hint": "它始终放在眼前的内容。",
+    "small": "小",
+    "medium": "中",
+    "large": "大"
+  },
+  "presence": {
+    "title": "在线状态",
+    "status": "状态",
+    "hint": "其他人看到的内容。无论如何它都会回复。",
+    "auto": "自动",
+    "online": "可用",
+    "dnd": "请勿打扰",
+    "note": "留言",
+    "notePlaceholder": "正在整理发票"
+  },
+  "page": {
+    "title": "{{name}} 的页面",
+    "back": "返回",
+    "empty": "{{name}} 还没有页面：请它画一个。",
+    "loadError": "无法加载此页面。",
+    "askChange": "请它修改",
+    "askDraw": "请它画一个页面",
+    "ask": "请它做",
+    "changeDraft": "修改你的页面。",
+    "drawDraft": "画出你的页面：你的工作和数字。",
+    "code": "查看代码",
+    "codeHint": "隔离的 HTML，无网络。",
+    "open": "打开",
+    "visibleBy": "可见范围",
+    "private": "仅自己",
+    "workspace": "工作区",
+    "stats": {
+      "tasksDone_other": "本月完成的任务",
+      "tasksInProgress_other": "进行中的任务",
+      "answers_other": "本月给出的回复"
     }
   }
 }

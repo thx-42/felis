@@ -1,6 +1,5 @@
 import type { Canvas, ListedArtifact } from "@felis/shared";
 import { type RefObject, useEffect, useRef, useState } from "react";
-import { cn } from "../lib/cn.ts";
 import { ArtifactFrame } from "./artifact-frame.tsx";
 import { useCanvas } from "./design-queries.ts";
 
@@ -65,7 +64,7 @@ type Board = Canvas["boards"][number];
 function DesignThumb({ src, height }: { src: string; height: number }) {
   const boards = useCanvas(src).data?.boards.slice(0, 3) ?? [];
   return (
-    <div className="flex h-full items-center justify-center gap-3 px-4">
+    <div className="flex h-full items-center justify-center gap-2 px-[13px]">
       {boards.map((board: Board) => {
         const scale = height / board.h;
         return (
@@ -94,16 +93,11 @@ function DesignThumb({ src, height }: { src: string; height: number }) {
 }
 
 /**
- * The artifact itself, drawn small. Its page runs only while it is on screen,
- * and only reads: nothing is asked or written from a list.
+ * The artifact itself, drawn small, filling the tile's preview. Its page runs
+ * only while it is on screen, and only reads: nothing is asked or written
+ * from a list.
  */
-export function ArtifactThumb({
-  artifact,
-  small = false,
-}: {
-  artifact: ListedArtifact;
-  small?: boolean;
-}) {
+export function ArtifactThumb({ artifact }: { artifact: ListedArtifact }) {
   const box = useRef<HTMLDivElement>(null);
   const { width, near } = useOnScreen(box);
   // The list brings a newly signed address each time: the first one is kept,
@@ -114,16 +108,11 @@ export function ArtifactThumb({
       ref={box}
       aria-hidden="true"
       inert
-      className={cn(
-        "pointer-events-none relative overflow-hidden border-b border-line bg-panel",
-        small ? "h-24" : "h-44",
-        artifact.kind === "design" &&
-          "bg-[radial-gradient(var(--line-2)_1px,transparent_1px)] bg-size-[14px_14px]",
-      )}
+      className="pointer-events-none relative h-full w-full overflow-hidden bg-panel"
     >
       {near && width > 0 ? (
         artifact.kind === "design" ? (
-          <DesignThumb src={src} height={small ? 72 : 136} />
+          <DesignThumb src={src} height={92} />
         ) : (
           <AppThumb artifact={artifact} src={src} width={width} />
         )

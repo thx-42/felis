@@ -1,0 +1,82 @@
+/* Dressing a cat: it stands in the middle, the choices turn around it. */
+@layer components {
+  .m-dress {
+    --rx: 145px;
+    --ry: 200px;
+    container-type: inline-size;
+    min-width: 0;
+  }
+  .m-ring {
+    --rx: min(430px, calc(50cqw - 44px));
+    position: relative;
+    height: 500px;
+  }
+  .m-dresspage .m-ring {
+    --ry: 212px;
+    flex: 1;
+    height: auto;
+    min-height: 510px;
+  }
+  .m-dress .m-orb {
+    text-align: center;
+  }
+  /* In a card, the cat leaves room for what turns around it. */
+  .m-dress:not(.m-dresspage) .m-bigc {
+    width: 168px;
+    height: 168px;
+    left: -84px;
+    top: -84px;
+  }
+  .m-dress:not(.m-dresspage) .m-orb {
+    width: 74px;
+    margin: -38px -37px;
+    font-size: 12px;
+  }
+  .m-dress:not(.m-dresspage) .m-orb svg {
+    width: 46px;
+    height: 46px;
+  }
+  .m-dresspage .m-ftb > * {
+    min-width: 0;
+  }
+  .m-dress .m-hn {
+    white-space: normal;
+    text-align: center;
+  }
+  .m-dressbar {
+    display: flex;
+    justify-content: flex-end;
+    gap: 5px;
+  }
+  .m-dress:not(.m-dresspage) .m-hrow {
+    flex-wrap: wrap;
+    gap: 5px 13px;
+    margin-bottom: 8px;
+  }
+  .m-dress:not(.m-dresspage) .m-hband {
+    flex: 1 1 260px;
+    max-width: 528px;
+  }
+  .m-dress:not(.m-dresspage) .m-hband button {
+    flex: 1;
+  }
+  .m-dress .m-hband {
+    min-width: 0;
+  }
+  .m-dress .m-hband button {
+    min-width: 0;
+    min-height: 0;
+    padding: 0;
+  }
+  .m-d .m-dresspage .m-zns {
+    margin-inline: -70px;
+  }
+  .m-dressnote {
+    max-width: 520px;
+    margin: 0 auto;
+    padding: 0 21px;
+    font-size: 14px;
+    text-align: center;
+    color: var(--ink-2);
+  }
+}

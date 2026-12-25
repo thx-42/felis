@@ -98,15 +98,21 @@ export function usePullRequest(workspaceId: string, session: ProjectSession) {
   });
 }
 
-function useAfterChange(session: ProjectSession) {
+function useAfterChange(workspaceId: string, session: ProjectSession) {
   const queryClient = useQueryClient();
-  return () =>
-    queryClient.invalidateQueries({ queryKey: ["session-review", session.id] });
+  return async () => {
+    await queryClient.invalidateQueries({
+      queryKey: ["session-review", session.id],
+    });
+    await queryClient.invalidateQueries({
+      queryKey: ["session-changes", workspaceId, session.projectId],
+    });
+  };
 }
 
 /** Commits everything the session changed under the person's message. */
 export function useCommitSession(workspaceId: string, session: ProjectSession) {
-  const after = useAfterChange(session);
+  const after = useAfterChange(workspaceId, session);
   return useMutation({
     mutationFn: (message: string) =>
       api(
@@ -122,7 +128,7 @@ export function useCommitSession(workspaceId: string, session: ProjectSession) {
 }
 
 export function usePushSession(workspaceId: string, session: ProjectSession) {
-  const after = useAfterChange(session);
+  const after = useAfterChange(workspaceId, session);
   return useMutation({
     mutationFn: () =>
       api(`${at(workspaceId, session)}/push`, z.object({ ok: z.boolean() }), {
@@ -142,10 +148,14 @@ export function useMergeSession(workspaceId: string, session: ProjectSession) {
         method: "POST",
         body: { dropBranch },
       }),
-    onSuccess: () =>
-      queryClient.invalidateQueries({
+    onSuccess: async () => {
+      await queryClient.invalidateQueries({
         queryKey: ["project-sessions", workspaceId, session.projectId],
-      }),
+      });
+      await queryClient.invalidateQueries({
+        queryKey: ["session-changes", workspaceId, session.projectId],
+      });
+    },
   });
 }
 
@@ -154,7 +164,7 @@ export function useRestoreCheckpoint(
   workspaceId: string,
   session: ProjectSession,
 ) {
-  const after = useAfterChange(session);
+  const after = useAfterChange(workspaceId, session);
   return useMutation({
     mutationFn: (n: number) =>
       apiVoid(`${at(workspaceId, session)}/checkpoints/${n}/restore`, {

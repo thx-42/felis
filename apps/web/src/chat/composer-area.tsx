@@ -3,6 +3,7 @@ import { Link } from "@tanstack/react-router";
 import { type ReactNode, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { DevtoolsDialog } from "../devtools/devtools-dialog.tsx";
+import { showDevtools, useDevtoolsThread } from "../devtools/open-devtools.ts";
 import { ActivityLine } from "./activity-line.tsx";
 import { Approval } from "./approval.tsx";
 import { Composer } from "./composer.tsx";
@@ -29,7 +30,7 @@ function SteerHint({ state }: { state: ThreadState }) {
   if (!working) return null;
   const delivery = readDelivery();
   return (
-    <p className="px-1 text-xs text-ink-3">
+    <p className="px-[5px] text-xs text-ink-3">
       {t(`composer.steerHint.${delivery}`)}{" "}
       <Link
         to="/settings"
@@ -39,6 +40,63 @@ function SteerHint({ state }: { state: ThreadState }) {
         {t("composer.steerSettings")}
       </Link>
     </p>
+  );
+}
+
+type ComposerAreaProps = {
+  replying: ReturnType<typeof useReplying>;
+  onTemporary: (() => Promise<void>) | undefined;
+  onSession: ((command: SessionCommand) => Promise<void>) | undefined;
+  onNewThread: ((title: string | undefined) => Promise<void>) | undefined;
+  state: ThreadState;
+  threadId: string;
+  workspaceId: string;
+  members: readonly SidebarMember[];
+  title: string;
+  thread: ReturnType<typeof useThread>;
+  runAction: (action: () => Promise<void>) => Promise<void>;
+  onAttach: ((file: File) => Promise<Upload>) | undefined;
+  suggest: SuggestSource;
+  tools: ReactNode;
+};
+
+function Overlays({
+  insight,
+  onInsightClose,
+  devtoolsOpen,
+  onDevtoolsClose,
+  state,
+  threadId,
+  workspaceId,
+  members,
+}: {
+  insight: Insight | undefined;
+  onInsightClose: () => void;
+  devtoolsOpen: boolean;
+  onDevtoolsClose: () => void;
+  state: ThreadState;
+  threadId: string;
+  workspaceId: string;
+  members: readonly SidebarMember[];
+}) {
+  return (
+    <>
+      {insight === undefined ? null : (
+        <InsightsPanel
+          insight={insight}
+          threadId={threadId}
+          agents={threadAgents(state, members)}
+          onClose={onInsightClose}
+        />
+      )}
+      {devtoolsOpen ? (
+        <DevtoolsDialog
+          threadId={threadId}
+          workspaceId={workspaceId}
+          onClose={onDevtoolsClose}
+        />
+      ) : null}
+    </>
   );
 }
 
@@ -52,34 +110,21 @@ export function ComposerArea({
   onAttach,
   suggest,
   threadId,
+  workspaceId,
   onNewThread,
   onTemporary,
   onSession,
   tools,
   replying,
-}: {
-  replying: ReturnType<typeof useReplying>;
-  onTemporary: (() => Promise<void>) | undefined;
-  onSession: ((command: SessionCommand) => Promise<void>) | undefined;
-  onNewThread: ((title: string | undefined) => Promise<void>) | undefined;
-  state: ThreadState;
-  threadId: string;
-  members: readonly SidebarMember[];
-  title: string;
-  thread: ReturnType<typeof useThread>;
-  runAction: (action: () => Promise<void>) => Promise<void>;
-  onAttach: ((file: File) => Promise<Upload>) | undefined;
-  suggest: SuggestSource;
-  tools: ReactNode;
-}) {
+}: ComposerAreaProps) {
   const { t } = useTranslation("chat");
   const [insight, setInsight] = useState<Insight | undefined>(undefined);
   const cancel = (runId: string) => runAction(() => thread.cancel(runId));
-  const [devtoolsOpen, setDevtoolsOpen] = useState(false);
+  const devtoolsOpen = useDevtoolsThread() === threadId;
   function onCommand(command: LocalCommand): void {
     if (command === "devtools") {
       setInsight(undefined);
-      setDevtoolsOpen(true);
+      showDevtools(threadId);
       return;
     }
     setInsight(command);
@@ -90,20 +135,16 @@ export function ComposerArea({
   const agent = members.find((member) => member.id === run?.agentMemberId);
   return (
     <>
-      {insight === undefined ? null : (
-        <InsightsPanel
-          insight={insight}
-          threadId={threadId}
-          agents={threadAgents(state, members)}
-          onClose={() => setInsight(undefined)}
-        />
-      )}
-      {devtoolsOpen ? (
-        <DevtoolsDialog
-          threadId={threadId}
-          onClose={() => setDevtoolsOpen(false)}
-        />
-      ) : null}
+      <Overlays
+        insight={insight}
+        onInsightClose={() => setInsight(undefined)}
+        devtoolsOpen={devtoolsOpen}
+        onDevtoolsClose={() => showDevtools(undefined)}
+        state={state}
+        threadId={threadId}
+        workspaceId={workspaceId}
+        members={members}
+      />
       <Composer
         // One composer per thread: a draft never follows to another one.
         key={threadId}

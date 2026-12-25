@@ -1,11 +1,10 @@
 import type { McpServerStatus } from "@felis/shared";
-import { useState } from "react";
 import { useTranslation } from "react-i18next";
-import { cn } from "../../lib/cn.ts";
+import { Pill } from "../../kit/bits.tsx";
+import { Fold } from "../../kit/fold.tsx";
 import { Button } from "../../ui/button.tsx";
 import { ServiceLogo } from "../../ui/service-logo.tsx";
 import { errorText } from "../errors.ts";
-import { CardTop, SetCard } from "../kit.tsx";
 import { type AccessAgent, withServer } from "./access-grants.ts";
 import { AgentChips } from "./agent-chips.tsx";
 import {
@@ -23,19 +22,12 @@ export const stateTones: Record<McpServerStatus["state"], string> = {
   unchecked: "text-ink-3",
 };
 
-const stateDots: Record<McpServerStatus["state"], string> = {
-  connected: "",
-  connect: "warn",
-  error: "err",
-  unchecked: "off",
-};
-
-const stateTints: Record<McpServerStatus["state"], string | undefined> = {
-  connected: "var(--ok)",
-  connect: "var(--warn)",
-  error: "var(--danger)",
-  unchecked: undefined,
-};
+const pillTones = {
+  connected: "good",
+  connect: "ask",
+  error: "ask",
+  unchecked: "plain",
+} as const;
 
 type Props = {
   workspaceId: string;
@@ -66,7 +58,7 @@ function Actions({ workspaceId, server }: Omit<Props, "agents">) {
   const waiting = server.state === "connect";
   return (
     <>
-      <div className="flex flex-wrap gap-2">
+      <div className="m-flx mt-[13px] flex-wrap justify-end">
         {oauth ? (
           <Button
             variant={waiting ? "accent" : "ghost"}
@@ -90,7 +82,7 @@ function Actions({ workspaceId, server }: Omit<Props, "agents">) {
         <Button
           variant="ghost"
           size="sm"
-          className="btn-danger"
+          className="text-danger"
           disabled={remove.isPending}
           onClick={() => window.confirm(question) && remove.mutate(server.name)}
         >
@@ -98,7 +90,7 @@ function Actions({ workspaceId, server }: Omit<Props, "agents">) {
         </Button>
       </div>
       {error ? (
-        <p role="alert" className="text-sm text-danger">
+        <p role="alert" className="m-err">
           {errorText(error)}
         </p>
       ) : null}
@@ -106,90 +98,62 @@ function Actions({ workspaceId, server }: Omit<Props, "agents">) {
   );
 }
 
-function ServerTop({ server }: { server: McpServerStatus }) {
-  const { t } = useTranslation("mcp");
-  return (
-    <CardTop
-      face={<ServiceLogo name={server.name} title={server.title} />}
-      title={server.title}
-      subtitle={t(
-        server.config.kind === "local" ? "servers.local" : "servers.remote",
-      )}
-      aside={
-        <span
-          className={cn(
-            "flex flex-none items-center gap-2 text-[13px]",
-            stateTones[server.state],
-          )}
-        >
-          <i
-            aria-hidden="true"
-            className={cn("dot", stateDots[server.state])}
-          />
-          {t(`servers.states.${server.state}`)}
-        </span>
-      }
-    />
-  );
-}
-
 /** One connected server: its state, who may use it, and its tools. */
 export function ServerCard({ workspaceId, server, agents }: Props) {
   const { t } = useTranslation("mcp");
-  const [open, setOpen] = useState(false);
   const save = useSetMcpAccess(workspaceId);
   const given = (agent: AccessAgent) =>
     agent.mcp.some((grant) => grant.server === server.name);
   return (
-    <fieldset
-      aria-label={server.title}
-      className="m-0 flex min-w-0 border-0 p-0"
+    <Fold
+      lead={<ServiceLogo name={server.name} title={server.title} />}
+      title={server.title}
+      text={
+        server.tools.length > 0
+          ? t("servers.toolCount", { count: server.tools.length })
+          : t(
+              server.config.kind === "local"
+                ? "servers.local"
+                : "servers.remote",
+            )
+      }
+      aside={
+        <Pill tone={pillTones[server.state]}>
+          {t(`servers.states.${server.state}`)}
+        </Pill>
+      }
+      startOpen={server.state === "connect" || server.state === "error"}
     >
-      <SetCard
-        tint={stateTints[server.state]}
-        className="min-h-0 w-full gap-3.5"
-      >
-        <div className="relative flex flex-col gap-3.5">
-          <ServerTop server={server} />
-          <AgentChips
-            server={server.title}
-            agents={agents}
-            local={server.config.kind === "local"}
-            given={given}
-            disabled={save.isPending}
-            onToggle={(agent) =>
-              save.mutate({
-                memberId: agent.memberId,
-                mcp: withServer(agent.mcp, server.name, !given(agent)),
-              })
-            }
-          />
-          {save.error ? (
-            <p role="alert" className="text-sm text-danger">
-              {errorText(save.error)}
-            </p>
-          ) : null}
-          {server.tools.length > 0 ? (
-            <Button
-              variant="secondary"
-              size="sm"
-              className="self-start"
-              aria-expanded={open}
-              onClick={() => setOpen(!open)}
-            >
-              {t("servers.toolCount", { count: server.tools.length })}
-            </Button>
-          ) : null}
-          {open ? (
+      <fieldset aria-label={server.title} className="contents">
+        <AgentChips
+          server={server.title}
+          agents={agents}
+          local={server.config.kind === "local"}
+          given={given}
+          disabled={save.isPending}
+          onToggle={(agent) =>
+            save.mutate({
+              memberId: agent.memberId,
+              mcp: withServer(agent.mcp, server.name, !given(agent)),
+            })
+          }
+        />
+        {save.error ? (
+          <p role="alert" className="m-err">
+            {errorText(save.error)}
+          </p>
+        ) : null}
+        {server.tools.length > 0 ? (
+          <Fold title={t("servers.toolCount", { count: server.tools.length })}>
             <ServerTools
               server={server}
               holders={agents.filter(given)}
               save={save}
             />
-          ) : null}
-          <Actions workspaceId={workspaceId} server={server} />
-        </div>
-      </SetCard>
-    </fieldset>
+          </Fold>
+        ) : null}
+        <Actions workspaceId={workspaceId} server={server} />
+      </fieldset>
+    </Fold>
   );
 }

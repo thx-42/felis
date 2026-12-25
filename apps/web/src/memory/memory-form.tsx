@@ -19,7 +19,7 @@ function ExpiryField(props: {
 }) {
   const { t } = useTranslation("rooms");
   return (
-    <label className="label flex flex-col gap-1">
+    <label className="label flex flex-col gap-[5px]">
       {t("memory.expires")}
       <input
         type="date"
@@ -66,8 +66,8 @@ export function MemoryForm({
     });
   };
   return (
-    <form className="flex flex-col gap-2 card card-pad" onSubmit={submit}>
-      <label className="label flex flex-col gap-1">
+    <form className="m-pan flex flex-col gap-[13px]" onSubmit={submit}>
+      <label className="label flex flex-col gap-[5px]">
         {t("memory.text")}
         <textarea
           className="textarea min-h-20 py-2"
@@ -77,7 +77,7 @@ export function MemoryForm({
         />
       </label>
       <div className="flex flex-wrap gap-2">
-        <div className="label flex flex-col gap-1">
+        <div className="label flex flex-col gap-[5px]">
           {t("memory.type")}
           <Select
             label={t("memory.type")}
@@ -92,7 +92,7 @@ export function MemoryForm({
           />
         </div>
         {type === "inferred" ? (
-          <div className="label flex flex-col gap-1">
+          <div className="label flex flex-col gap-[5px]">
             {t("memory.confidence")}
             <Select
               label={t("memory.confidence")}
@@ -113,7 +113,7 @@ export function MemoryForm({
           <ExpiryField value={expires} onChange={setExpires} />
         ) : null}
       </div>
-      <div className="flex gap-2">
+      <div className="flex justify-end gap-2">
         <Button type="submit" variant="accent" disabled={!ready || saving}>
           {t("memory.save")}
         </Button>

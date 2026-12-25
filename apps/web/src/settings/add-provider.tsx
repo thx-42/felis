@@ -1,4 +1,8 @@
-import type { Provider } from "@felis/shared";
+import {
+  type Provider,
+  type SubscriptionPreset,
+  subscriptionPresetSchema,
+} from "@felis/shared";
 import { useEffect, useId, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { ChatgptConnect } from "../onboarding/chatgpt-connect.tsx";
@@ -7,9 +11,10 @@ import { type Choice, ProviderPicker } from "../onboarding/provider-picker.tsx";
 import { Button } from "../ui/button.tsx";
 import { CloseIcon } from "../ui/close-icon.tsx";
 import { DitherCorner } from "../ui/dither-corner.tsx";
+import { FreeSetup } from "./free-models.tsx";
 import { ClaudeSetup } from "./subscription-connection.tsx";
 
-export type AddProviderKind = "key" | "chatgpt" | "claude";
+export type AddProviderKind = "key" | SubscriptionPreset;
 
 function firstChoice(kind: AddProviderKind | undefined): Choice {
   return kind === undefined || kind === "key" ? "opencode-go" : kind;
@@ -29,13 +34,16 @@ function ChoiceSetup({
 }) {
   const { t } = useTranslation("onboarding");
   if (
-    (choice === "chatgpt" || choice === "claude") &&
+    subscriptionPresetSchema.safeParse(choice).success &&
     providers.some((entry) => !entry.lent && entry.preset === choice)
   ) {
-    return <p className="t3 text-sm">{t("providers.state.connected")}</p>;
+    return <p className="m-none">{t("providers.state.connected")}</p>;
   }
   if (choice === "chatgpt") {
     return <ChatgptConnect workspaceId={workspaceId} onConnected={onAdded} />;
+  }
+  if (choice === "opencode-free") {
+    return <FreeSetup workspaceId={workspaceId} onConnected={onAdded} />;
   }
   if (choice === "claude") {
     return <ClaudeSetup workspaceId={workspaceId} onConnected={onAdded} />;
@@ -74,10 +82,10 @@ export function AddProvider({
       ref={dialog}
       aria-labelledby={titleId}
       onClose={(event) => event.target === event.currentTarget && onClose()}
-      className="pop relative m-auto max-h-[92dvh] w-[min(92vw,560px)] overflow-y-auto overflow-x-hidden rounded-xl p-0 text-ink backdrop:bg-bg/70 backdrop:backdrop-blur-[2px]"
+      className="m-dbox relative m-auto max-h-[92dvh] w-[min(92vw,560px)] overflow-y-auto overflow-x-hidden p-0"
     >
       <DitherCorner />
-      <div className="relative flex flex-col gap-4 px-7 py-6 max-sm:px-5">
+      <div className="relative flex flex-col gap-[13px] px-[34px] py-[21px] max-sm:px-[21px]">
         <header className="flex items-center gap-2">
           <h2 id={titleId} className="h1 flex-1">
             {t("addProvider.title")}

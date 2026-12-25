@@ -8,8 +8,9 @@ import { cn } from "../lib/cn.ts";
 import { ModelLabel } from "../models/model-label.tsx";
 import { Badge } from "../ui/badge.tsx";
 import { useProfileOpener } from "./mentions.tsx";
+import { useThreadLook } from "./thread-look.ts";
 
-function timeOf(iso: string): string | undefined {
+export function timeOf(iso: string): string | undefined {
   if (iso.length === 0) return undefined;
   const date = new Date(iso);
   if (Number.isNaN(date.valueOf())) return undefined;
@@ -76,7 +77,7 @@ export function Byline({
       )}
       {run === undefined ? null : (
         <span
-          className="hidden items-center gap-1 text-xs text-ink-3 group-focus-within:inline-flex group-hover:inline-flex"
+          className="hidden items-center gap-[5px] text-xs text-ink-3 group-focus-within:inline-flex group-hover:inline-flex"
           title={runTitle(run)}
         >
           <span aria-hidden="true">·</span>
@@ -88,14 +89,15 @@ export function Byline({
 }
 
 /**
- * One thing a member put in the thread. Their name and avatar head their
- * group, unless it continues what is just above.
+ * One thing a member put in the thread. Among several, their name opens their
+ * group and their face closes it; one's own words sit at the right.
  */
 export function MessageFrame({
   member,
   run,
   at,
   continued,
+  last = true,
   writing = false,
   title,
   above,
@@ -110,77 +112,68 @@ export function MessageFrame({
   run?: Run | undefined;
   at?: string | undefined;
   continued: boolean;
+  /** Nothing of the same author follows it. */
+  last?: boolean;
   writing?: boolean;
   title?: string | undefined;
   children: ReactNode;
 }) {
   const { t } = useTranslation("chat");
+  const look = useThreadLook();
   const mood = useRunMood(run);
   const profile = useProfileOpener(member);
-  const body = (
-    <div
-      className={cn(
-        "flex min-w-0 flex-col gap-1",
-        continued ? undefined : "pt-0.5",
-      )}
-    >
-      {continued ? null : (
-        <Byline
-          member={member}
-          run={run}
-          at={at}
-          onOpenProfile={profile.onOpen}
-        />
-      )}
-      {above}
-      {children}
-    </div>
+  const mine = member !== undefined && member.id === look.self;
+  const named = look.group && !mine;
+  const name = member?.displayName ?? t("messageFrame.unknownMember");
+  const time = at === undefined ? undefined : timeOf(at);
+  const said = [time, title ?? runTitle(run)].filter(Boolean).join(" · ");
+  const face = (
+    <MemberAvatar member={member} size={30} writing={writing} mood={mood} />
   );
-  if (continued) {
-    return (
-      <article
-        id={anchor}
-        className="group relative ml-14 min-w-0 md:pr-8"
-        title={title}
-      >
-        {body}
-      </article>
-    );
-  }
   return (
     <article
       id={anchor}
-      className="group relative grid grid-cols-[auto_minmax(0,1fr)] gap-x-3 md:pr-8"
-      title={title}
+      className={cn("m-msg", mine && "m-own", named && "m-named")}
+      title={said || undefined}
     >
-      {profile.onOpen === undefined ? (
-        <div className="self-start">
-          <MemberAvatar
-            member={member}
-            size={44}
-            writing={writing}
-            mood={mood}
-          />
-        </div>
+      {continued ? null : named ? (
+        <Named name={name} onOpen={profile.onOpen} />
       ) : (
-        <button
-          type="button"
-          onClick={profile.onOpen}
-          aria-label={t("messageFrame.openProfile", {
-            name: member?.displayName,
-          })}
-          className="self-start rounded-md"
-        >
-          <MemberAvatar
-            member={member}
-            size={44}
-            writing={writing}
-            mood={mood}
-          />
-        </button>
+        <span className="sr-only">{name}</span>
       )}
+      {above}
+      {children}
+      {named && last ? (
+        profile.onOpen === undefined ? (
+          <span className="m-gav">{face}</span>
+        ) : (
+          <button
+            type="button"
+            className="m-gav"
+            onClick={profile.onOpen}
+            aria-label={t("messageFrame.openProfile", { name })}
+          >
+            {face}
+          </button>
+        )
+      ) : null}
       {profile.card}
-      {body}
     </article>
+  );
+}
+
+function Named({
+  name,
+  onOpen,
+}: {
+  name: string;
+  onOpen: (() => void) | undefined;
+}) {
+  return onOpen === undefined ? (
+    <span className="m-nm">{name}</span>
+  ) : (
+    <button type="button" className="m-nm" onClick={onOpen}>
+      {name}
+    </button>
   );
 }

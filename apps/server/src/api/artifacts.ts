@@ -1,5 +1,6 @@
 import {
   type ArtifactSummary,
+  artifactFileSchema,
   artifactLimits,
   artifactVisibilitySchema,
   newDesignSchema,
@@ -9,6 +10,7 @@ import { type Context, Hono } from "hono";
 import { z } from "zod";
 import { reachOf, readsAsMember } from "../artifacts/access.ts";
 import { dropAppData } from "../artifacts/app/backend.ts";
+import { listData } from "../artifacts/artifact-data.ts";
 import {
   deleteArtifact,
   getArtifact,
@@ -20,12 +22,13 @@ import {
 } from "../artifacts/artifact-store.ts";
 import { createBlankDesign } from "../artifacts/blank-design.ts";
 import { artifactConversation } from "../artifacts/conversation.ts";
+import { documentsAmong } from "../artifacts/documents.ts";
 import {
   dropArtifactConversation,
   listMakingThreads,
   newMakingThread,
 } from "../artifacts/making.ts";
-import { restoreVersion } from "../artifacts/publish.ts";
+import { publishVersion, restoreVersion } from "../artifacts/publish.ts";
 import { signFiles } from "../artifacts/token.ts";
 import { threadWriter } from "../chat/threads.ts";
 import type { Database } from "../db/database.ts";
@@ -45,6 +48,11 @@ const restoreSchema = z.strictObject({
   version: z.number().int().positive(),
   /** The version the caller was looking at: refused if it moved since. */
   base: z.number().int().positive().optional(),
+});
+/** Files a human rewrote in the code editor, from the version they read. */
+const rewriteSchema = z.strictObject({
+  version: z.number().int().positive(),
+  files: z.array(artifactFileSchema).min(1).max(artifactLimits.files),
 });
 
 /** The relative address a frame loads a version from, granted for a while. */
@@ -122,6 +130,45 @@ function creationRoutes(db: Database) {
     });
 }
 
+/** The creations this human may open, each with what its thumbnail loads. */
+function listed(
+  db: Database,
+  key: Parameters<typeof contentUrl>[0],
+  workspaceId: string,
+  userId: string,
+) {
+  const reachable = listArtifacts(db, workspaceId).filter((found) =>
+    readsAsMember(reachOf(db, found, userId)),
+  );
+  const documents = documentsAmong(db, reachable);
+  return reachable.map((found) => ({
+    ...found,
+    document: documents.has(found.id),
+    contentUrl: contentUrl(key, found, { userId }),
+  }));
+}
+
+/** A version's code, read, and rewritten by hand. */
+function codeRoutes(db: Database) {
+  return new Hono<SessionEnv>()
+    .get("/artifacts/:id/files", (context) => {
+      const found = readable(db, context);
+      const files = readFiles(db, found.id, versionOf(context, found));
+      return context.json({ files });
+    })
+    .post("/artifacts/:id/files", jsonBody(rewriteSchema), (context) => {
+      const found = managed(db, context);
+      const { version, files } = context.req.valid("json");
+      const artifact = publishVersion(db, found.id, {
+        baseVersion: version,
+        authorMemberId: requireMember(db, context.var.userId, found.workspaceId)
+          .id,
+        files,
+      });
+      return context.json({ artifact });
+    });
+}
+
 /** Members' side: the list, a version to show, its code, sharing (D-121). */
 export function artifactRoutes(
   db: Database,
@@ -131,17 +178,11 @@ export function artifactRoutes(
 ) {
   return new Hono<SessionEnv>()
     .route("/", creationRoutes(db))
+    .route("/", codeRoutes(db))
     .get("/workspaces/:ws/artifacts", (context) => {
       const workspaceId = context.req.param("ws");
       requireMember(db, context.var.userId, workspaceId);
-      const artifacts = listArtifacts(db, workspaceId)
-        .filter((found) =>
-          readsAsMember(reachOf(db, found, context.var.userId)),
-        )
-        .map((found) => ({
-          ...found,
-          contentUrl: contentUrl(key, found, { userId: context.var.userId }),
-        }));
+      const artifacts = listed(db, key, workspaceId, context.var.userId);
       const making = listMakingThreads(db, context.var.userId, workspaceId);
       return context.json({ artifacts, making });
     })
@@ -152,6 +193,7 @@ export function artifactRoutes(
         artifact: found,
         version,
         versions: listVersions(db, found.id),
+        mayEdit: reachOf(db, found, context.var.userId) === "manage",
         contentUrl: contentUrl(
           key,
           found,
@@ -166,10 +208,9 @@ export function artifactRoutes(
       const threadId = artifactConversation(db, found, userId);
       return context.json({ threadId });
     })
-    .get("/artifacts/:id/files", (context) => {
+    .get("/artifacts/:id/data", (context) => {
       const found = readable(db, context);
-      const files = readFiles(db, found.id, versionOf(context, found));
-      return context.json({ files });
+      return context.json({ rows: listData(db, found.id, context.var.userId) });
     })
     .patch("/artifacts/:id", jsonBody(changeSchema), (context) => {
       const found = managed(db, context);

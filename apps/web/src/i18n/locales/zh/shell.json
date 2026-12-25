@@ -1,9 +1,5 @@
 {
   "members": "成员",
-  "rail": {
-    "workspaces": "工作区",
-    "messages": "私信"
-  },
   "newWorkspace": {
     "title": "新建工作区",
     "submit": "创建"
@@ -15,12 +11,11 @@
     "me": "我的"
   },
   "user": {
-    "editProfile": "编辑我的个人资料",
     "settings": "设置"
   },
   "tabStrip": {
     "label": "已打开的标签页",
-    "new": "复制标签页",
+    "new": "新建标签页",
     "close": "关闭标签页",
     "unread": "未读",
     "loading": "加载中…",
@@ -32,7 +27,6 @@
     "label": "搜索房间、智能体或功能",
     "placeholder": "搜索全部：会话、项目、任务、日程…",
     "empty": "没有与“{{query}}”匹配的结果。",
-    "escape": "Esc",
     "choose": "选择",
     "openHere": "打开",
     "openNew": "新标签页",
@@ -65,7 +59,10 @@
       "agentTalks": "智能体之间的对话",
       "org": "层级 团队"
     },
-    "inMessages": "在消息中搜索“{{query}}”"
+    "inMessages": "在消息中搜索“{{query}}”",
+    "title": "前往",
+    "create": "创建",
+    "createWords": "创建 添加 新建 智能体 助手"
   },
   "status": {
     "change": "更改我的状态",
@@ -79,19 +76,11 @@
     "choice": {
       "online": "在线",
       "idle": "空闲",
-      "dnd": "请勿打扰（静音通知）",
+      "dnd": "请勿打扰",
       "invisible": "隐身"
     },
-    "reviewing": "复盘中"
-  },
-  "side": {
-    "label": "侧栏",
-    "sessions": "会话",
-    "agents": "智能体",
-    "showProfile": "显示智能体资料",
-    "hideProfile": "隐藏智能体资料",
-    "showMembers": "显示房间成员",
-    "hideMembers": "隐藏房间成员"
+    "reviewing": "复盘中",
+    "dndHint": "静音通知"
   },
   "dockerMissing": "此机器上没有 Docker 或未运行：在启动之前，智能体的电脑和部分项目将无法使用。",
   "desktopIntegration": {
@@ -99,5 +88,110 @@
     "install": "安装",
     "installing": "正在安装…",
     "dismiss": "隐藏此消息"
+  },
+  "dock": {
+    "main": "给你的主代理 {{name}} 写信",
+    "messages": "消息",
+    "today": "今天",
+    "library": "文件",
+    "tools": "工具"
+  },
+  "spaces": {
+    "title": "你的空间",
+    "search": "搜索空间",
+    "rooms_one": "{{count}} 个房间",
+    "rooms_other": "{{count}} 个房间",
+    "alone": "你和 {{name}}",
+    "switch": "空间 {{name}}，切换空间",
+    "elsewhere": "其他空间有新内容",
+    "settings": "此空间的设置"
+  },
+  "agents": {
+    "title": "所有代理",
+    "see_one": "查看代理",
+    "see_other": "查看 {{count}} 个代理",
+    "search": "名字或职责…",
+    "all": "全部",
+    "free": "空闲",
+    "busy": "工作中",
+    "working": "工作中…",
+    "yours": "你的",
+    "none": "没有这个名字的代理。",
+    "new": "新代理",
+    "manage": "管理我的代理"
+  },
+  "messages": {
+    "search": "搜索代理或房间…"
+  },
+  "mine": {
+    "agent": "我的代理",
+    "privately": "私聊",
+    "only": "只有你能和它说话",
+    "shared": "也回复其他人",
+    "follows": "在你的所有空间陪伴你。",
+    "memory": "它的记忆",
+    "write": "写给它"
+  },
+  "tools": {
+    "title": "工具",
+    "search": "搜索工具",
+    "shown": "固定在侧栏的工具",
+    "agenda": {
+      "name": "日历",
+      "text": "你的日程",
+      "news_one": "今天 {{count}} 项",
+      "news_other": "今天 {{count}} 项"
+    },
+    "library": {
+      "name": "文件",
+      "text": "文档和笔记"
+    },
+    "tasks": {
+      "name": "任务",
+      "text": "目标和待办",
+      "news_one": "{{count}} 项需要你",
+      "news_other": "{{count}} 项需要你"
+    },
+    "workflows": {
+      "name": "自动化",
+      "text": "它们自动做的事",
+      "news_one": "{{count}} 个启用",
+      "news_other": "{{count}} 个启用"
+    },
+    "org": {
+      "name": "团队",
+      "text": "代理、小组和角色",
+      "news_one": "{{count}} 个代理",
+      "news_other": "{{count}} 个代理"
+    },
+    "people": {
+      "name": "联系人",
+      "text": "它们认识的人"
+    },
+    "safe": {
+      "name": "密码",
+      "text": "只使用，从不读取"
+    },
+    "artifacts": {
+      "name": "作品",
+      "text": "应用和设计",
+      "news_one": "{{count}} 个作品",
+      "news_other": "{{count}} 个作品"
+    },
+    "code": {
+      "name": "代码",
+      "text": "和代理一起的项目"
+    },
+    "computers": {
+      "name": "电脑",
+      "text": "查看它们的屏幕"
+    },
+    "all": "全部工具",
+    "pin": "固定{{name}}",
+    "unpin": "取消固定{{name}}"
+  },
+  "side": {
+    "hide": "收起侧边栏",
+    "show": "显示侧边栏"
   }
 }

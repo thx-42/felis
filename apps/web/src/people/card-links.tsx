@@ -166,7 +166,7 @@ function GraphSvg({
   );
 }
 
-/** The Liens tab: the card at the centre, its documents and relatives around. */
+/** The Liens of a card: the card at the centre, its documents and relatives around. */
 export function CardLinks({
   workspaceId,
   card,
@@ -196,14 +196,15 @@ export function CardLinks({
     });
   };
   return (
-    <div className="grid gap-6 lg:grid-cols-[minmax(0,1.4fr)_minmax(0,1fr)] lg:items-start">
-      <div className="card card-pad flex items-center justify-center">
+    <>
+      <h3 className="m-sub">{t("card.tabs.links")}</h3>
+      <div className="m-pan flex items-center justify-center">
         {graph.isError ? (
-          <p role="alert" className="text-sm text-danger">
+          <p role="alert" className="m-err">
             {errorText(graph.error)}
           </p>
         ) : graph.data === undefined ? (
-          <p className="t3 text-sm">{t("loading")}</p>
+          <p className="m-emp">{t("loading")}</p>
         ) : (
           <GraphSvg
             workspaceId={workspaceId}
@@ -213,12 +214,7 @@ export function CardLinks({
           />
         )}
       </div>
-      <div className="card card-pad flex flex-col gap-3">
-        <h2 className="text-sm font-semibold">{t("card.linksTitle")}</h2>
-        <p className="t2 text-[13px] leading-relaxed">
-          {t("card.linksHint", { name: card.name })}
-        </p>
-      </div>
-    </div>
+      <p className="m-note">{t("card.linksHint", { name: card.name })}</p>
+    </>
   );
 }

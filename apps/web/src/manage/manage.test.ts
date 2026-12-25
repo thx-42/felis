@@ -9,8 +9,8 @@ import { expect, test } from "vitest";
 import { i18n } from "../i18n/i18n.ts";
 import { membersFound } from "./members-page.tsx";
 import type { People } from "./queries.ts";
-import { stepFor } from "./role-list.tsx";
 import { roleEntries } from "./role-menu.tsx";
+import { stepFor } from "./role-stairs.tsx";
 import { closedEntry, problemOf, withRight } from "./room-draft.ts";
 import { sectionsFor } from "./workspace-sections.ts";
 
@@ -125,7 +125,7 @@ test("the settings show only the pages one's roles open, Gateway and the log for
   const forAll = ["gateway", "activity"];
   expect(sectionsFor(book, "camille")).toEqual(["members", "roles", ...forAll]);
   expect(sectionsFor(book, "milo")).toEqual(forAll);
-  expect(sectionsFor(book, "leo")).toHaveLength(10);
+  expect(sectionsFor(book, "leo")).toHaveLength(12);
 });
 
 test("closing a room keeps its answering team and oneself inside", () => {
