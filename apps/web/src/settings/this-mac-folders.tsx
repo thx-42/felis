@@ -1,6 +1,5 @@
 import type {
   ChosenFolder,
-  CreateProject,
   FelisDesktop,
   PickedFolder,
   Project,
@@ -15,29 +14,27 @@ import { LineIcon } from "../ui/line-icon.tsx";
 import { errorText } from "./errors.ts";
 import { GroupHead } from "./kit.tsx";
 import { RowIcon } from "./section.tsx";
+import type { MacProjects, MacWorkspace } from "./this-mac-projects.ts";
 
 const dropIcon = "M12 4v10M8 10l4 4 4-4M4 19h16";
 
 type FolderInput = {
   mac: ThisMac & { machineId: string };
-  workspaceId: string | undefined;
   bridge: FelisDesktop;
-  createProject: (body: CreateProject) => Promise<Project>;
-  deleteProject: (projectId: string) => Promise<void>;
-  startProject: (projectId: string) => Promise<void>;
+  projects: MacProjects;
   onChanged: (mac: ThisMac) => void;
-  onOpenProject: (projectId: string) => void;
 };
 
 /** Makes the project, attaches the folder to it, then opens its code space. */
 async function openFolder(
   input: FolderInput,
-  picked: PickedFolder | null,
+  picked: PickedFolder,
+  workspaceId: string,
 ): Promise<string | null> {
-  if (picked === null || input.workspaceId === undefined) return null;
+  const { projects } = input;
   let project: Project;
   try {
-    project = await input.createProject({
+    project = await projects.createProject(workspaceId, {
       name: projectNameOf(picked.name),
       machineId: input.mac.machineId,
       source: { kind: "empty" },
@@ -52,7 +49,7 @@ async function openFolder(
   } catch {
     // Without its folder the project is of no use: it goes, or says why not.
     try {
-      await input.deleteProject(project.id);
+      await projects.deleteProject(project.id);
     } catch (failure) {
       return errorText(failure);
     }
@@ -61,23 +58,56 @@ async function openFolder(
   // Opened means running: the code space shows its terminal at once. A failed
   // start stays on this page, where the folder is listed and can be opened.
   try {
-    await input.startProject(project.id);
+    await projects.startProject(workspaceId, project.id);
   } catch (failure) {
     return errorText(failure);
   }
-  input.onOpenProject(project.id);
+  projects.onOpenProject(workspaceId, project.id);
   return null;
+}
+
+/** Opens a folder at once with one workspace, else asks in which one. */
+function useOpening(
+  input: FolderInput,
+  setError: (text: string | null) => void,
+) {
+  const [busy, setBusy] = useState(false);
+  /** Picked, while the person says in which workspace it opens. */
+  const [asking, setAsking] = useState<PickedFolder | null>(null);
+  const { workspaces } = input.projects;
+
+  const openIn = async (picked: PickedFolder, workspaceId: string) => {
+    setAsking(null);
+    setBusy(true);
+    try {
+      setError(await openFolder(input, picked, workspaceId));
+    } finally {
+      setBusy(false);
+    }
+  };
+
+  const confide = async (picked: PickedFolder | null) => {
+    const [first, second] = workspaces;
+    if (picked === null || first === undefined) return;
+    if (second === undefined) await openIn(picked, first.id);
+    else setAsking(picked);
+  };
+
+  return {
+    busy,
+    setBusy,
+    asking,
+    openIn,
+    confide,
+    cancel: () => setAsking(null),
+  };
 }
 
 function useFolderActions(input: FolderInput) {
   const { t } = useTranslation("settings");
   const [error, setError] = useState<string | null>(null);
-  const [busy, setBusy] = useState(false);
 
-  const confide = async (picked: PickedFolder | null) => {
-    const message = await openFolder(input, picked);
-    if (message !== null) setError(message);
-  };
+  const { busy, setBusy, confide, ...opening } = useOpening(input, setError);
 
   const pick = async () => {
     setError(null);
@@ -117,24 +147,65 @@ function useFolderActions(input: FolderInput) {
     setError(null);
     try {
       // The project goes first, while felis-node still knows the folder.
-      await input.deleteProject(folder.projectId);
+      await input.projects.deleteProject(folder.projectId);
       input.onChanged(await input.bridge.forgetFolder(folder.projectId));
     } catch {
       setError(t("mac.folders.removeFailed"));
     }
   };
 
-  return { error, busy, pick, drop, show, forget };
+  return { error, busy, pick, drop, show, forget, ...opening };
+}
+
+/** One click on a workspace opens the folder there. */
+function WorkspaceChoice({
+  name,
+  workspaces,
+  onPick,
+  onCancel,
+}: {
+  name: string;
+  workspaces: readonly MacWorkspace[];
+  onPick: (workspaceId: string) => void;
+  onCancel: () => void;
+}) {
+  const { t } = useTranslation("settings");
+  return (
+    <fieldset className="mb-2.5 rounded-lg border border-line-2 bg-surface px-3.5 py-3">
+      <legend className="sr-only">{t("mac.folders.where", { name })}</legend>
+      <p aria-hidden="true" className="mb-2.5 font-semibold text-sm">
+        {t("mac.folders.where", { name })}
+      </p>
+      <div className="flex flex-wrap items-center gap-2">
+        {workspaces.map((workspace) => (
+          <Button
+            key={workspace.id}
+            size="sm"
+            variant="secondary"
+            onClick={() => onPick(workspace.id)}
+          >
+            {workspace.name}
+          </Button>
+        ))}
+        <Button size="sm" variant="ghost" onClick={onCancel}>
+          {t("mac.folders.cancel")}
+        </Button>
+      </div>
+    </fieldset>
+  );
 }
 
 function FolderRow({
   folder,
+  workspace,
   onOpen,
   onShow,
   onForget,
 }: {
   folder: ChosenFolder;
-  onOpen: () => void;
+  /** Named when folders may be in several. */
+  workspace: string | undefined;
+  onOpen: (() => void) | undefined;
   onShow: () => void;
   onForget: () => void;
 }) {
@@ -147,11 +218,16 @@ function FolderRow({
       <div className="flex min-w-0 flex-1 flex-col">
         <span className="truncate font-semibold text-sm">{folder.name}</span>
         <span className="mono truncate text-ink-3 text-xs">{folder.path}</span>
+        {workspace === undefined ? null : (
+          <span className="t3 truncate text-xs">{workspace}</span>
+        )}
       </div>
       <span className="chip text-warn">{t("mac.folders.notIsolated")}</span>
-      <Button size="sm" variant="ghost" onClick={onOpen}>
-        {t("mac.folders.openCode")}
-      </Button>
+      {onOpen === undefined ? null : (
+        <Button size="sm" variant="ghost" onClick={onOpen}>
+          {t("mac.folders.openCode")}
+        </Button>
+      )}
       <Button size="sm" variant="ghost" onClick={onShow}>
         {t("mac.folders.showInFinder")}
       </Button>
@@ -191,7 +267,9 @@ function DropZone({
 /** The folders given to agents, and the ways to give another one. */
 export function ThisMacFolders(input: FolderInput) {
   const { t } = useTranslation("settings");
-  const { error, busy, pick, drop, show, forget } = useFolderActions(input);
+  const { workspaces, workspaceOf, onOpenProject } = input.projects;
+  const { error, busy, pick, drop, show, forget, asking, openIn, cancel } =
+    useFolderActions(input);
   return (
     <section>
       <GroupHead
@@ -207,16 +285,28 @@ export function ThisMacFolders(input: FolderInput) {
           {error}
         </p>
       )}
+      {asking === null ? null : (
+        <WorkspaceChoice
+          name={asking.name}
+          workspaces={workspaces}
+          onPick={(workspaceId) => void openIn(asking, workspaceId)}
+          onCancel={cancel}
+        />
+      )}
       <ul className="flex flex-col divide-y divide-line overflow-hidden rounded-lg border border-line bg-surface">
-        {input.mac.folders.map((folder) => (
-          <FolderRow
-            key={folder.projectId}
-            folder={folder}
-            onOpen={() => input.onOpenProject(folder.projectId)}
-            onShow={() => show(folder.projectId)}
-            onForget={() => void forget(folder)}
-          />
-        ))}
+        {input.mac.folders.map((folder) => {
+          const home = workspaceOf(folder.projectId);
+          return (
+            <FolderRow
+              key={folder.projectId}
+              folder={folder}
+              workspace={workspaces.length > 1 ? home?.name : undefined}
+              onOpen={home && (() => onOpenProject(home.id, folder.projectId))}
+              onShow={() => show(folder.projectId)}
+              onForget={() => void forget(folder)}
+            />
+          );
+        })}
         {input.mac.folders.length === 0 ? (
           <li className="t3 px-3.5 py-3 text-sm">{t("mac.folders.empty")}</li>
         ) : null}

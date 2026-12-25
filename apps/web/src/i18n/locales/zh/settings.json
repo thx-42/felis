@@ -508,7 +508,9 @@
       "pickFailed": "无法选取该文件夹。请稍后重试。",
       "attachFailed": "已选取该文件夹，但无法将其委托给 Felis。",
       "showFailed": "无法打开 Finder。",
-      "removeFailed": "无法移除该文件夹。"
+      "removeFailed": "无法移除该文件夹。",
+      "where": "在哪个工作区中打开“{{name}}”？",
+      "cancel": "取消"
     },
     "permissions": {
       "title": "macOS 权限",

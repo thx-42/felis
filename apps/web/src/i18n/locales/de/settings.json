@@ -508,7 +508,9 @@
       "pickFailed": "Der Ordner konnte nicht ausgewählt werden. Versuch es gleich noch einmal.",
       "attachFailed": "Der Ordner wurde ausgewählt, konnte aber nicht an Felis anvertraut werden.",
       "showFailed": "Der Finder konnte nicht geöffnet werden.",
-      "removeFailed": "Der Ordner konnte nicht entfernt werden."
+      "removeFailed": "Der Ordner konnte nicht entfernt werden.",
+      "where": "In welchem Workspace soll „{{name}}“ geöffnet werden?",
+      "cancel": "Abbrechen"
     },
     "permissions": {
       "title": "macOS-Berechtigungen",

@@ -510,7 +510,9 @@
       "pickFailed": "Le dossier n’a pas pu être choisi. Réessaie dans un instant.",
       "attachFailed": "Le dossier a été choisi, mais il n’a pas pu être confié à Felis.",
       "showFailed": "Le Finder n’a pas pu être ouvert.",
-      "removeFailed": "Le dossier n’a pas pu être retiré."
+      "removeFailed": "Le dossier n’a pas pu être retiré.",
+      "where": "Dans quel workspace ouvrir « {{name}} » ?",
+      "cancel": "Annuler"
     },
     "permissions": {
       "title": "Autorisations de macOS",

@@ -2,6 +2,7 @@ import {
   type CreateProject,
   type Machine,
   machinesSchema,
+  type Project,
   type ProjectSampleRange,
   projectActivitySchema,
   projectSamplesSchema,
@@ -10,19 +11,51 @@ import {
   type UpdateProject,
   z,
 } from "@felis/shared";
-import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
+import {
+  useMutation,
+  useQueries,
+  useQuery,
+  useQueryClient,
+} from "@tanstack/react-query";
 import { ApiError, api, apiVoid } from "../lib/api.ts";
+
+const powerReplySchema = z.object({ project: projectSchema });
 
 const base = (workspaceId: string) =>
   `/api/workspaces/${encodeURIComponent(workspaceId)}/projects`;
 
+const projectsQuery = (workspaceId: string) => ({
+  queryKey: ["projects", workspaceId],
+  queryFn: () => api(base(workspaceId), projectsSchema),
+  enabled: workspaceId !== "",
+});
+
 export function useProjects(workspaceId: string) {
-  return useQuery({
-    queryKey: ["projects", workspaceId],
-    queryFn: () => api(base(workspaceId), projectsSchema),
-    enabled: workspaceId !== "",
-  });
+  return useQuery(projectsQuery(workspaceId));
 }
+
+/** The projects of several workspaces, once each list is there. */
+export function useProjectsOf(workspaceIds: readonly string[]): Project[] {
+  const results = useQueries({ queries: workspaceIds.map(projectsQuery) });
+  return results.flatMap((result) => result.data?.projects ?? []);
+}
+
+/** The same changes as the hooks below, the workspace known only on asking. */
+export const projectRequests = {
+  create: (workspaceId: string, body: CreateProject) =>
+    api(base(workspaceId), projectSchema, { method: "POST", body }),
+  power: (workspaceId: string, projectId: string, action: "start" | "stop") =>
+    api(
+      `${base(workspaceId)}/${encodeURIComponent(projectId)}/${action}`,
+      powerReplySchema,
+      { method: "POST", body: {} },
+    ),
+  remove: (workspaceId: string, project: { id: string; name: string }) =>
+    apiVoid(`${base(workspaceId)}/${encodeURIComponent(project.id)}`, {
+      method: "DELETE",
+      body: { confirm: project.name },
+    }),
+};
 
 /** The environment's readings of a range; a running project adds one a minute. */
 export function useProjectSamples(
@@ -93,7 +126,7 @@ export function useCreateProject(workspaceId: string) {
   const queryClient = useQueryClient();
   return useMutation({
     mutationFn: (body: CreateProject) =>
-      api(base(workspaceId), projectSchema, { method: "POST", body }),
+      projectRequests.create(workspaceId, body),
     onSuccess: async () => {
       await queryClient.invalidateQueries({
         queryKey: ["projects", workspaceId],
@@ -101,8 +134,6 @@ export function useCreateProject(workspaceId: string) {
     },
   });
 }
-
-const powerReplySchema = z.object({ project: projectSchema });
 
 function useInvalidate(workspaceId: string) {
   const queryClient = useQueryClient();
@@ -114,11 +145,7 @@ function usePower(workspaceId: string, action: "start" | "stop") {
   const invalidate = useInvalidate(workspaceId);
   return useMutation({
     mutationFn: (projectId: string) =>
-      api(
-        `${base(workspaceId)}/${encodeURIComponent(projectId)}/${action}`,
-        powerReplySchema,
-        { method: "POST", body: {} },
-      ),
+      projectRequests.power(workspaceId, projectId, action),
     onSettled: invalidate,
   });
 }
@@ -169,10 +196,7 @@ export function useDeleteProject(workspaceId: string) {
   const invalidate = useInvalidate(workspaceId);
   return useMutation({
     mutationFn: (project: { id: string; name: string }) =>
-      apiVoid(`${base(workspaceId)}/${encodeURIComponent(project.id)}`, {
-        method: "DELETE",
-        body: { confirm: project.name },
-      }),
+      projectRequests.remove(workspaceId, project),
     onSuccess: invalidate,
   });
 }
