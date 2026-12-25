@@ -37,9 +37,9 @@ export function AvatarCropDialog({
       ref={dialog}
       onClose={onCancel}
       aria-labelledby={titleId}
-      className="m-dbox m-auto w-[min(92vw,420px)] p-5"
+      className="m-dbox m-auto w-[min(92vw,420px)] p-[21px]"
     >
-      <div className="flex flex-col gap-3">
+      <div className="flex flex-col gap-[13px]">
         <h2 id={titleId} className="h2">
           {t("avatar.cropTitle")}
         </h2>
@@ -58,7 +58,7 @@ export function AvatarCropDialog({
             />
           )}
         </div>
-        <label className="flex items-center gap-3 text-sm">
+        <label className="flex items-center gap-[13px] text-sm">
           <span className="flex-none">{t("avatar.zoom")}</span>
           <input
             type="range"

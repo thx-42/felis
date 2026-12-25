@@ -65,7 +65,7 @@ function AccountCard({
       title={account.name}
       text={[t(`vm.kinds.${account.kind}`), ...defaults].join(" · ")}
     >
-      <div className="m-flx mt-3 justify-end">
+      <div className="m-flx mt-[13px] justify-end">
         {account.kind === "boat" ? null : (
           <VmSleepField workspaceId={workspaceId} account={account} />
         )}

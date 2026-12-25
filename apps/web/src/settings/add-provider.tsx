@@ -85,7 +85,7 @@ export function AddProvider({
       className="m-dbox relative m-auto max-h-[92dvh] w-[min(92vw,560px)] overflow-y-auto overflow-x-hidden p-0"
     >
       <DitherCorner />
-      <div className="relative flex flex-col gap-4 px-7 py-6 max-sm:px-5">
+      <div className="relative flex flex-col gap-[13px] px-[34px] py-[21px] max-sm:px-[21px]">
         <header className="flex items-center gap-2">
           <h2 id={titleId} className="h1 flex-1">
             {t("addProvider.title")}

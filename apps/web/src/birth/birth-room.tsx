@@ -247,7 +247,7 @@ export function BirthRoom({
   const { members, member } = useBornAgent(workspaceId, threadId);
   const { open, toggle } = usePreviewToggle(member);
   if (member === undefined) {
-    return <p className="t3 p-6 text-center text-sm">{t("arriving")}</p>;
+    return <p className="t3 p-[21px] text-center text-sm">{t("arriving")}</p>;
   }
   if (waitForWorkspace) {
     return (

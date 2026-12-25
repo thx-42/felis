@@ -10,7 +10,10 @@ function Note({ children, alert }: { children: string; alert?: boolean }) {
   return (
     <p
       role={alert ? "alert" : undefined}
-      className={cn("p-4 text-center text-sm", alert ? "text-danger" : "t3")}
+      className={cn(
+        "p-[13px] text-center text-sm",
+        alert ? "text-danger" : "t3",
+      )}
     >
       {children}
     </p>

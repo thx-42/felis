@@ -42,8 +42,8 @@ export function PairingDialog({
   return (
     <GatewayDialog narrow label={title} onClose={onClose}>
       <div className="flex min-h-0 flex-col">
-        <div className="flex flex-col gap-4 p-6">
-          <div className="flex items-center gap-3">
+        <div className="flex flex-col gap-[13px] p-[21px]">
+          <div className="flex items-center gap-[13px]">
             <NetworkBadge network={connection.network} size={36} />
             <h2 className="h2 min-w-0">{title}</h2>
           </div>
@@ -63,7 +63,7 @@ export function PairingDialog({
             />
           )}
         </div>
-        <footer className="flex justify-end gap-2 border-line border-t px-5 py-3.5">
+        <footer className="flex justify-end gap-2 border-line border-t px-[21px] py-[13px]">
           {linked ? (
             <Button variant="accent" onClick={onClose}>
               {t("wizard.done")}

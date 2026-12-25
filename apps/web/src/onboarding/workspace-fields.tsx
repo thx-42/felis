@@ -35,7 +35,7 @@ function WorkspaceOptions({
 }) {
   const { t } = useTranslation("onboarding");
   return (
-    <div className="grid gap-x-4 gap-y-3.5 sm:grid-cols-2">
+    <div className="grid gap-x-[13px] gap-y-[13px] sm:grid-cols-2">
       <div className={fieldClass}>
         <span className="m-lb">{t("workspace.localeLabel")}</span>
         <Select
@@ -139,8 +139,8 @@ export function WorkspaceFields({
 }) {
   const { t } = useTranslation("onboarding");
   return (
-    <div className="flex flex-col gap-4">
-      <div className="flex items-end gap-4">
+    <div className="flex flex-col gap-[13px]">
+      <div className="flex items-end gap-[13px]">
         <FacePicker name={form.name} face={form.face} onChange={form.setFace} />
         <label htmlFor="workspace-name" className={cn(fieldClass, "flex-1")}>
           <span className="m-lb">{t("workspace.nameLabel")}</span>

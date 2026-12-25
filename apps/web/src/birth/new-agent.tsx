@@ -60,7 +60,7 @@ function NewAgentDialog({
           {threadId === undefined ? (
             <div className="relative overflow-y-auto">
               <DitherCorner />
-              <div className="relative flex flex-col gap-4 px-6 py-6 max-sm:px-5">
+              <div className="relative flex flex-col gap-[13px] px-[21px] py-[21px] max-sm:px-[21px]">
                 <Dialog.Title className="m-newtitle">
                   {t("agent.title")}
                 </Dialog.Title>

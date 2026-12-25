@@ -7,7 +7,7 @@ export function LoginHelp({ onBack }: { onBack: () => void }) {
   return (
     <AuthLayout hue={20} title={t("help.title")}>
       <div className="m-form text-sm">
-        <section className="flex flex-col gap-1">
+        <section className="flex flex-col gap-[5px]">
           <h2 className="font-semibold">{t("help.phone")}</h2>
           <p className="t3">{t("help.phoneText")}</p>
         </section>

@@ -31,10 +31,10 @@ function OptionList({
     option.label.toLocaleLowerCase().includes(needle.trim().toLowerCase()),
   );
   return (
-    <div className="flex flex-col gap-1">
+    <div className="flex flex-col gap-[5px]">
       {searchable ? (
         <input
-          className="input mb-1 h-9 text-sm"
+          className="input mb-[5px] h-9 text-sm"
           aria-label={t("library.files.filters.find")}
           placeholder={t("library.files.filters.find")}
           value={needle}
@@ -42,7 +42,7 @@ function OptionList({
         />
       ) : null}
       {shown.length === 0 ? (
-        <p className="t3 px-2 py-1.5 text-sm">
+        <p className="t3 px-2 py-[5px] text-sm">
           {t("library.files.filters.none")}
         </p>
       ) : null}
@@ -102,7 +102,7 @@ function FilterButton({
         <Popover.Content
           align="start"
           sideOffset={6}
-          className="pop z-50 max-h-80 w-64 overflow-y-auto p-1.5 text-ink"
+          className="pop z-50 max-h-80 w-64 overflow-y-auto p-[5px] text-ink"
         >
           <OptionList
             options={options}

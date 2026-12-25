@@ -15,7 +15,7 @@ export type SelectOption = {
 };
 
 export const rowClass =
-  "flex min-h-9 w-full cursor-pointer items-center gap-2.5 rounded-sm px-2 py-1 text-sm outline-none data-[disabled]:opacity-50 data-[highlighted]:bg-hover data-[state=checked]:bg-hover";
+  "flex min-h-9 w-full cursor-pointer items-center gap-[8px] rounded-sm px-2 py-[5px] text-sm outline-none data-[disabled]:opacity-50 data-[highlighted]:bg-hover data-[state=checked]:bg-hover";
 
 /**
  * A field that picks one value among several, drawn like the other inputs:
@@ -73,14 +73,14 @@ export function Select({
         <Menu.Content
           align="start"
           sideOffset={6}
-          className="pop z-[70] max-h-72 min-w-[var(--radix-dropdown-menu-trigger-width)] overflow-y-auto p-1 text-ink"
+          className="pop z-[70] max-h-72 min-w-[var(--radix-dropdown-menu-trigger-width)] overflow-y-auto p-[5px] text-ink"
         >
           <Menu.RadioGroup value={value} onValueChange={onChange}>
             {options.map((option, index) => (
               <div key={option.id}>
                 {option.group !== undefined &&
                 option.group !== options[index - 1]?.group ? (
-                  <Menu.Label className="eyebrow px-2 pb-1 pt-1.5">
+                  <Menu.Label className="eyebrow px-2 pb-[5px] pt-[5px]">
                     {option.group}
                   </Menu.Label>
                 ) : null}

@@ -65,7 +65,7 @@ function DeleteAgentDialog({
       onSubmit={() => void onSubmit()}
       onClose={onClose}
     >
-      <ul className="t2 flex list-disc flex-col gap-1.5 pl-5 text-sm">
+      <ul className="t2 flex list-disc flex-col gap-[5px] pl-[21px] text-sm">
         <li>{t("delete.stops")}</li>
         <li>{t("delete.kept")}</li>
         {rooms.length === 0 ? null : (

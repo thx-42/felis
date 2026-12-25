@@ -28,7 +28,7 @@ export function VmSleepField({
     update.mutate({ id: account.id, sleepAfterHours: parsed });
   };
   return (
-    <span className="flex flex-col items-end gap-1">
+    <span className="flex flex-col items-end gap-[5px]">
       <span className="flex items-center gap-2">
         <span className="t3 text-xs">{t("vm.sleepAfter")}</span>
         <Input

@@ -32,7 +32,7 @@ export function DesignSide({
         <small className="m-lb" style={{ marginTop: 0 }}>
           {t("design.boards")}
         </small>
-        <ul className="m-box" style={{ margin: 0, padding: "2px 12px" }}>
+        <ul className="m-box" style={{ margin: 0, padding: "2px 13px" }}>
           {canvas.boards.map((board) => (
             <li key={board.file}>
               <button
@@ -68,7 +68,7 @@ export function DesignSide({
               className="m-pan"
               style={{
                 margin: 0,
-                padding: "10px 12px",
+                padding: "8px 13px",
                 opacity: comment.settled ? 0.65 : 1,
               }}
             >
@@ -77,7 +77,7 @@ export function DesignSide({
                 {" · "}
                 {aboutOf(comment, t)}
               </b>
-              <p style={{ margin: "4px 0", fontSize: 14 }}>{comment.text}</p>
+              <p style={{ margin: "5px 0", fontSize: 14 }}>{comment.text}</p>
               <small className="m-hint2" style={{ textAlign: "left" }}>
                 {comment.settled
                   ? t("design.settled")

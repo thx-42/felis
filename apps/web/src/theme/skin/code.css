@@ -6,23 +6,23 @@
   }
   .m-code-start h3 {
     font-size: 24px;
-    margin-bottom: 12px;
+    margin-bottom: 13px;
   }
   .m-code-start-form {
-    margin-top: 12px;
+    margin-top: 13px;
   }
   .m-code-start-hint {
     display: flex;
     flex-wrap: wrap;
     align-items: center;
     gap: 2px;
-    margin-top: 10px !important;
+    margin-top: 8px !important;
     font-size: 14px !important;
     color: var(--ink-2);
   }
   .m-code-start-down {
     text-align: left;
-    margin-bottom: 6px;
+    margin-bottom: 5px;
   }
   .m-code-first {
     width: 100%;
@@ -67,7 +67,7 @@
     padding: 0 8px !important;
     font-size: 14px !important;
     font-weight: 500;
-    gap: 6px;
+    gap: 5px;
     color: var(--ink-2);
     white-space: nowrap;
   }
@@ -91,7 +91,7 @@
     max-width: 320px;
     max-height: 320px;
     overflow-y: auto;
-    padding: 6px;
+    padding: 5px;
     border: 1px solid var(--line-2);
     border-radius: 14px;
     background: var(--card);
@@ -101,7 +101,7 @@
   }
   .m-code-menu .m-code-item {
     min-height: 38px;
-    padding: 7px 9px;
+    padding: 8px 8px;
     border-radius: 8px;
     width: 100%;
     cursor: pointer;
@@ -122,13 +122,13 @@
   }
   .m-code-sep {
     height: 1px;
-    margin: 5px 4px;
+    margin: 5px 5px;
     border: 0;
     background: var(--line);
   }
   .m-code-lbl {
     margin: 0;
-    padding: 4px 9px 5px;
+    padding: 5px 8px 5px;
     font-size: 12px;
   }
 
@@ -136,7 +136,7 @@
   .m-code-row {
     display: flex;
     align-items: center;
-    gap: 4px;
+    gap: 5px;
   }
   .m-code-row > .m-row {
     flex: 1;
@@ -152,8 +152,8 @@
   .m-code-filters {
     display: flex;
     align-items: center;
-    gap: 12px;
-    margin-bottom: 4px;
+    gap: 13px;
+    margin-bottom: 5px;
   }
   .m-code-filters .m-chips {
     flex: 1;
@@ -177,7 +177,7 @@
   .m-p .m-code-filters {
     flex-direction: column-reverse;
     align-items: stretch;
-    gap: 6px;
+    gap: 5px;
   }
   .m-p .m-code-filters .m-search {
     width: 100%;
@@ -213,7 +213,7 @@
     flex: 1;
     min-width: 0;
     text-align: left;
-    padding: 4px 6px;
+    padding: 5px 5px;
     border-radius: 7px;
     font-size: 13px;
     font-weight: 600;
@@ -231,7 +231,7 @@
   }
   .m-cts .m-ctr-chat {
     min-height: 34px;
-    padding: 4px 8px;
+    padding: 5px 8px;
     color: var(--ink-2);
     font-size: 13px;
   }
@@ -256,7 +256,7 @@
     color: var(--warn);
   }
   .m-code-inbox-new {
-    margin-top: 10px;
+    margin-top: 8px;
     border-top: 1px solid var(--line);
   }
 
@@ -277,8 +277,8 @@
   }
   .m-code-ctools {
     flex-wrap: wrap;
-    gap: 2px 4px;
-    padding: 0 2px 4px;
+    gap: 2px 5px;
+    padding: 0 2px 5px;
   }
   .m-code-actions {
     display: flex;
@@ -286,7 +286,7 @@
     align-items: center;
     justify-content: flex-end;
     min-width: 0;
-    gap: 4px;
+    gap: 5px;
   }
   .m-flx > .m-bt,
   .m-flx > a.m-bt,
@@ -294,13 +294,13 @@
     display: inline-flex;
     align-items: center;
     justify-content: center;
-    gap: 6px;
+    gap: 5px;
   }
   .m-code-actions a.m-bt,
   .m-code-sheetactions a.m-bt {
     display: inline-flex;
     align-items: center;
-    gap: 6px;
+    gap: 5px;
   }
   .m-code-err {
     color: var(--danger);
@@ -346,32 +346,32 @@
     display: flex;
     max-width: 1080px;
     margin: 0 auto;
-    padding: 22px 28px 52px;
+    padding: 21px 34px 55px;
     flex-direction: column;
-    gap: 26px;
+    gap: 21px;
   }
   .m-code-ovsec {
     display: flex;
     flex-direction: column;
-    gap: 12px;
+    gap: 13px;
   }
   .m-code-ovsec > .m-sec {
     padding: 0;
   }
   .m-code-ovgrid {
     display: grid;
-    grid-template-columns: repeat(auto-fit, minmax(min(100%, 420px), 1fr));
-    gap: 14px;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 377px), 1fr));
+    gap: 13px;
   }
   .m-code-ovempty {
-    padding: 14px 16px;
+    padding: 13px 13px;
     border: 1px solid var(--line);
     border-radius: 12px;
     text-align: left;
   }
   .m-p .m-code-ovbody {
-    padding: 16px 16px 36px;
-    gap: 22px;
+    padding: 13px 13px 34px;
+    gap: 21px;
   }
 
   /* The changes panel. */
@@ -387,11 +387,11 @@
     flex-wrap: wrap;
     align-items: center;
     gap: 8px;
-    padding: 8px 10px;
+    padding: 8px 8px;
     border-bottom: 1px solid var(--line);
   }
   .m-code-diff-msg {
-    padding: 14px 16px;
+    padding: 13px 13px;
   }
   .m-code-diff .m-cdf {
     display: flex;
@@ -411,13 +411,13 @@
   }
   .m-code-diff .m-cdh {
     flex: none;
-    padding: 9px 14px;
+    padding: 8px 13px;
   }
   .m-code-lines {
     min-height: 0;
     flex: 1;
     overflow: auto;
-    padding-bottom: 20px;
+    padding-bottom: 21px;
     font: 13px / 1.6 var(--font-code);
     scrollbar-width: none;
   }
@@ -434,13 +434,13 @@
     display: flex;
     width: 100%;
     min-height: 26px;
-    padding: 2px 14px 2px 0;
+    padding: 2px 13px 2px 0;
     white-space: pre-wrap;
   }
   .m-code-dl-static s {
     width: 44px;
     flex: none;
-    padding-right: 10px;
+    padding-right: 8px;
     text-align: right;
     color: var(--ink-3);
     text-decoration: none;
@@ -511,12 +511,12 @@
     overflow-y: auto;
     flex-direction: column;
     align-items: center;
-    padding: 26px 18px 20px;
+    padding: 21px 21px 21px;
   }
   .m-code-new-head {
     width: 100%;
     max-width: 760px;
-    margin-bottom: 16px;
+    margin-bottom: 13px;
     text-align: center;
   }
   .m-code-new-head h2 {
@@ -524,7 +524,7 @@
     letter-spacing: -0.02em;
   }
   .m-code-new-head p {
-    margin-top: 4px;
+    margin-top: 5px;
     color: var(--ink-2);
     font-size: 14px;
   }
@@ -538,15 +538,15 @@
     flex-direction: column;
     align-items: center;
     justify-content: center;
-    gap: 10px;
-    padding: 16px;
+    gap: 8px;
+    padding: 13px;
     text-align: center;
   }
   .m-code-new > .m-code-off {
     width: 100%;
     max-width: 760px;
     flex: none;
-    padding: 0 0 10px;
+    padding: 0 0 8px;
   }
 
   /* The phone's atelier: one strip of tabs, then the panel. */
@@ -587,8 +587,8 @@
     display: flex;
     flex: none;
     flex-direction: column;
-    gap: 4px;
-    padding: 10px 16px;
+    gap: 5px;
+    padding: 8px 13px;
     border-bottom: 1px solid var(--line);
     background: var(--panel);
     font-size: 13px;
@@ -610,7 +610,7 @@
     color: var(--ink-2);
   }
   .m-code-pad {
-    padding: 16px;
+    padding: 13px;
   }
   .m-code-term {
     display: flex;
@@ -621,8 +621,8 @@
   .m-code-termbar {
     flex: none;
     flex-wrap: wrap;
-    gap: 6px;
-    padding: 6px 10px;
+    gap: 5px;
+    padding: 5px 8px;
     border-bottom: 1px solid var(--line);
   }
   .m-code-termhost {
@@ -645,7 +645,7 @@
   .m-code-starters {
     display: flex;
     flex-direction: column;
-    gap: 12px;
+    gap: 13px;
   }
   .m-code-starters h2 {
     font-size: 15px;
@@ -653,14 +653,14 @@
   }
   .m-code-startergrid {
     display: grid;
-    grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
-    gap: 12px;
+    grid-template-columns: repeat(auto-fit, minmax(144px, 1fr));
+    gap: 13px;
   }
   .m-code-starter {
     display: flex;
     flex-direction: column;
-    gap: 6px;
-    padding: 16px;
+    gap: 5px;
+    padding: 13px;
     border: 1.5px dashed var(--line-2);
     border-radius: 16px;
     text-align: left;
@@ -684,7 +684,7 @@
   .m-code-form {
     display: flex;
     flex-direction: column;
-    gap: 6px;
+    gap: 5px;
   }
   .m-code-formsec {
     display: flex;
@@ -692,7 +692,7 @@
   }
   .m-code-formsec > .m-sub {
     margin: 0;
-    padding: 12px 2px 7px;
+    padding: 13px 2px 8px;
     font-size: 15px;
     font-weight: 500;
     color: var(--ink-2);
@@ -702,8 +702,8 @@
   }
   .m-code-choice-row {
     flex-wrap: wrap;
-    gap: 6px 12px;
-    padding: 9px 0;
+    gap: 5px 13px;
+    padding: 8px 0;
   }
   .m-code-choice-row > .m-tx {
     flex: 1 1 auto;
@@ -714,8 +714,8 @@
   }
   .m-code-colrow {
     flex-wrap: wrap;
-    gap: 6px;
-    padding: 9px 0;
+    gap: 5px;
+    padding: 8px 0;
   }
   .m-code-colrow > .m-tx,
   .m-code-colrow > p:not(.m-hint2) {
@@ -736,13 +736,13 @@
   .m-code-custom {
     display: flex;
     flex-wrap: wrap;
-    gap: 8px 12px;
-    padding: 8px 0 10px;
+    gap: 8px 13px;
+    padding: 8px 0 8px;
   }
   .m-code-figure {
     display: inline-flex;
     align-items: center;
-    gap: 6px;
+    gap: 5px;
     font-size: 13px;
     color: var(--ink-2);
   }
@@ -754,18 +754,18 @@
     font-size: 14px;
   }
   .m-code-hint {
-    margin: 4px 0 0;
+    margin: 5px 0 0;
     font-size: 12px;
     text-align: left;
   }
   .m-code-boxempty {
-    padding: 10px 0;
+    padding: 8px 0;
     text-align: left;
   }
   .m-code-varadd {
     flex-wrap: wrap;
-    gap: 6px;
-    margin-top: 6px;
+    gap: 5px;
+    margin-top: 5px;
   }
   .m-code-varname {
     width: 140px;
@@ -782,7 +782,7 @@
     border: 1px solid var(--line-2) !important;
     border-radius: 9px !important;
     background: var(--bg) !important;
-    padding: 0 10px !important;
+    padding: 0 8px !important;
     font-size: 13px !important;
     color: var(--ink);
   }
@@ -801,7 +801,7 @@
     border: 1px solid var(--line-2) !important;
     border-radius: 9px !important;
     background: var(--bg) !important;
-    padding: 0 10px !important;
+    padding: 0 8px !important;
     font-size: 13px !important;
   }
   .m-code-vault button {
@@ -821,7 +821,7 @@
     border: 1px solid var(--line-2) !important;
     border-radius: 9px !important;
     background: var(--bg) !important;
-    padding: 0 10px !important;
+    padding: 0 8px !important;
     font-size: 13px !important;
     color: var(--ink);
   }
@@ -831,7 +831,7 @@
   }
   .m-code-agentrow {
     flex-wrap: wrap;
-    gap: 6px 10px;
+    gap: 5px 8px;
   }
   .m-code-agentname {
     flex: 1 1 110px;
@@ -857,8 +857,8 @@
     display: flex;
     flex-wrap: wrap;
     align-items: center;
-    gap: 16px;
-    padding: 20px;
+    gap: 13px;
+    padding: 21px;
   }
   .m-code-statecard h2 {
     font-size: 20px;
@@ -876,8 +876,8 @@
   .m-code-charts {
     display: flex;
     flex-direction: column;
-    gap: 14px;
-    padding: 16px;
+    gap: 13px;
+    padding: 13px;
   }
   .m-code-charthead {
     flex-wrap: wrap;
@@ -896,8 +896,8 @@
     display: flex;
     min-width: 0;
     flex-direction: column;
-    gap: 4px;
-    padding: 16px;
+    gap: 5px;
+    padding: 13px;
     border: 1px solid var(--line);
     border-radius: 16px;
     background: var(--card);
@@ -908,7 +908,7 @@
     color: var(--ink-3);
   }
   .m-code-chartlabel.m-code-chartsub {
-    margin-top: 14px;
+    margin-top: 13px;
   }
   .m-code-figureval {
     font-size: 30px;
@@ -923,7 +923,7 @@
     letter-spacing: 0;
   }
   .m-code-chartempty {
-    padding-top: 6px;
+    padding-top: 5px;
     text-align: left;
   }
   .m-code-chartnote {
@@ -942,7 +942,7 @@
     position: absolute;
     z-index: 10;
     white-space: nowrap;
-    padding: 6px 10px;
+    padding: 5px 8px;
     border-radius: 8px;
     background: var(--ink);
     color: var(--bg);
@@ -954,18 +954,18 @@
     flex: 1;
     min-height: 0;
     gap: 8px;
-    padding: 10px 12px;
+    padding: 8px 13px;
     overflow: hidden;
   }
   .m-code-browserbar {
     display: flex;
     flex: none;
     flex-direction: column;
-    gap: 6px;
+    gap: 5px;
   }
   .m-code-browserhist,
   .m-code-browseropts {
-    gap: 4px;
+    gap: 5px;
   }
   .m-code-addressform {
     display: flex;
@@ -974,7 +974,7 @@
   }
   .m-code-url {
     height: 36px;
-    padding: 0 10px;
+    padding: 0 8px;
     font-size: 12.5px;
     border-radius: 9px;
   }
@@ -1016,7 +1016,7 @@
     flex-direction: column;
     gap: 8px;
     overflow-y: auto;
-    padding: 16px;
+    padding: 13px;
   }
   .m-code-sessions .m-chips {
     padding: 0;
@@ -1028,15 +1028,15 @@
   .m-code-sessionrow .m-tx p {
     display: flex;
     align-items: center;
-    gap: 6px;
+    gap: 5px;
   }
   .m-code-sessmeta {
     flex: none;
-    gap: 6px;
+    gap: 5px;
   }
   @media (min-width: 768px) {
     .m-code-sessions {
-      padding: 16px 28px;
+      padding: 13px 34px;
     }
   }
 
@@ -1053,14 +1053,14 @@
     flex: none;
     gap: 2px;
     min-height: 38px;
-    padding: 2px 4px 2px 6px;
+    padding: 2px 5px 2px 5px;
     border-bottom: 1px solid var(--line);
     background: var(--panel);
   }
   .m-code-paneheadbtn {
     display: flex;
     align-items: center;
-    gap: 4px;
+    gap: 5px;
     min-height: 30px;
     padding: 0 8px;
     border-radius: 8px;
@@ -1096,7 +1096,7 @@
     height: 15px;
   }
   .m-code-tools {
-    gap: 6px;
+    gap: 5px;
   }
   .m-code-tools svg {
     width: 14px;
@@ -1119,7 +1119,7 @@
   .m-code-cardsessions {
     display: flex;
     flex-direction: column;
-    gap: 6px;
+    gap: 5px;
   }
   .m-code-cardlink {
     color: inherit;
@@ -1129,8 +1129,8 @@
     font-size: 13px;
   }
   .m-code-cardnew {
-    gap: 6px;
-    margin-top: 4px;
+    gap: 5px;
+    margin-top: 5px;
   }
   .m-code-confirmtext {
     text-align: left;
@@ -1143,7 +1143,7 @@
   .m-code-gitbtn {
     display: inline-flex;
     align-items: center;
-    gap: 6px;
+    gap: 5px;
   }
   .m-code-gitbtn svg {
     width: 16px;
@@ -1153,13 +1153,13 @@
     display: flex;
     flex-wrap: wrap;
     gap: 8px;
-    padding: 4px 0 12px;
+    padding: 5px 0 13px;
   }
   .m-code-git {
     display: flex;
     flex-direction: column;
-    gap: 10px;
-    padding: 10px 12px;
+    gap: 8px;
+    padding: 8px 13px;
     overflow-y: auto;
     scrollbar-width: none;
   }
@@ -1190,8 +1190,8 @@
     z-index: 40;
     display: flex;
     align-items: center;
-    gap: 10px;
-    padding: 8px 10px 8px 14px;
+    gap: 8px;
+    padding: 8px 8px 8px 13px;
     border: 1px solid var(--line-2);
     border-radius: 12px;
     background: var(--card);
@@ -1201,7 +1201,7 @@
     transform: translateX(-50%);
   }
   .m-cts > .m-cnw {
-    margin-bottom: 10px;
+    margin-bottom: 8px;
   }
   /* Timeline of turns under the changes, and the restore button. */
   .m-code-turns {
@@ -1209,7 +1209,7 @@
     display: flex;
     flex-direction: column;
     gap: 8px;
-    padding: 10px 14px 12px;
+    padding: 8px 13px 13px;
     border-top: 1px solid var(--line);
     background: var(--bg);
     position: relative;
@@ -1237,7 +1237,7 @@
     display: flex;
     flex-direction: column;
     gap: 1px;
-    padding: 6px 4px;
+    padding: 5px 5px;
   }
   .m-code-filelist > button,
   .m-code-folder {
@@ -1281,7 +1281,7 @@
     flex: 1;
     min-height: 0;
     margin: 0;
-    padding-bottom: 20px;
+    padding-bottom: 21px;
     overflow: auto;
     font: 13px / 1.6 var(--font-code);
     white-space: pre-wrap;
@@ -1298,14 +1298,14 @@
     flex: 1;
     min-height: 0;
     flex-direction: column;
-    gap: 12px;
-    padding: 12px 14px;
+    gap: 13px;
+    padding: 13px 13px;
     overflow-y: auto;
     scrollbar-width: none;
   }
   .m-code-racehead {
     align-items: flex-start;
-    gap: 10px;
+    gap: 8px;
   }
   .m-code-racehead .m-gr p {
     margin: 2px 0 0;
@@ -1314,13 +1314,13 @@
   }
   .m-code-racelist {
     display: grid;
-    gap: 10px;
+    gap: 8px;
   }
   .m-code-racerow {
     display: flex;
     flex-direction: column;
     gap: 8px;
-    padding: 12px;
+    padding: 13px;
   }
   .m-code-racerowhead {
     align-items: center;
@@ -1329,7 +1329,7 @@
   .m-code-racestats {
     flex-wrap: wrap;
     align-items: center;
-    gap: 4px 10px;
+    gap: 5px 8px;
     font-size: 13px;
     color: var(--ink-2);
   }
@@ -1346,9 +1346,9 @@
   }
   .m-code-racenames {
     display: grid;
-    gap: 4px;
+    gap: 5px;
     margin: 0;
-    padding-left: 18px;
+    padding-left: 21px;
     font-size: 13px;
     color: var(--ink-2);
   }

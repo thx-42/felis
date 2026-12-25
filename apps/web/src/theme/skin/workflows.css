@@ -17,19 +17,19 @@
     border-radius: 50%;
   }
   .wf-pan-foot {
-    margin-top: 14px;
+    margin-top: 13px;
   }
   .m-flow div {
     overflow-wrap: anywhere;
   }
   .wf-addbox {
-    margin-top: 14px;
+    margin-top: 13px;
   }
   .wf-empty {
     display: grid;
     justify-items: center;
-    gap: 12px;
-    padding: 32px 0;
+    gap: 13px;
+    padding: 34px 0;
     text-align: center;
   }
   .wf-empty .m-emp {
@@ -50,17 +50,17 @@
     flex-wrap: wrap;
     align-items: center;
     gap: 8px;
-    padding: 4px 16px 10px;
+    padding: 5px 13px 8px;
     position: relative;
     z-index: 2;
   }
   .m-p .wf-tools {
-    padding: 2px 10px 8px;
+    padding: 2px 8px 8px;
   }
   /* On a computer they share the title's line. */
   .m-sth .wf-tools {
     padding: 0;
-    margin-right: 6px;
+    margin-right: 5px;
   }
   .wf-active {
     display: flex;
@@ -77,7 +77,7 @@
   }
   .wf-issue-banner {
     flex: none;
-    padding: 6px 16px;
+    padding: 5px 13px;
     border-bottom: 1px solid var(--warn);
     background: color-mix(in oklch, var(--warn) 10%, transparent);
     color: var(--warn);
@@ -88,7 +88,7 @@
     font-weight: 600;
   }
   .wf-editor-msg {
-    padding: 24px;
+    padding: 21px;
   }
   .wf-phrase-sce {
     position: relative;
@@ -100,7 +100,7 @@
     position: relative;
   }
   .wf-mid {
-    padding-bottom: 24px;
+    padding-bottom: 21px;
   }
   .wf-phrase-wrap {
     position: relative;
@@ -157,7 +157,7 @@
     display: grid;
     gap: 8px;
     align-items: start;
-    padding: 10px 12px;
+    padding: 8px 13px;
   }
   .wf-panel p {
     margin: 0;
@@ -179,10 +179,10 @@
   }
   .wf-node-sheet {
     display: grid;
-    gap: 12px;
+    gap: 13px;
   }
   .wf-node-sheet .m-lb {
-    margin: 0 0 6px;
+    margin: 0 0 5px;
   }
   .wf-del {
     color: var(--danger);
@@ -190,8 +190,8 @@
 
   .wf-trial-note {
     max-width: 1040px;
-    margin: 10px auto 0;
-    padding: 0 24px;
+    margin: 8px auto 0;
+    padding: 0 21px;
     color: var(--ink-3);
     font-size: 13px;
     text-align: left;
@@ -231,8 +231,8 @@
     display: flex;
     flex: none;
     align-items: center;
-    gap: 9px;
-    padding: 6px 8px 6px 14px;
+    gap: 8px;
+    padding: 5px 8px 5px 13px;
     border-bottom: 1px solid var(--line);
   }
   .wf-talk > header b {
@@ -285,8 +285,8 @@
     flex: none;
     align-items: center;
     gap: 8px;
-    margin: 0 16px;
-    padding: 6px 6px 6px 14px;
+    margin: 0 13px;
+    padding: 5px 5px 5px 13px;
     border: 1px solid var(--line-2);
     border-radius: 12px;
     background: var(--card);
@@ -300,16 +300,16 @@
   /* Passages and the time rail */
   .wf-passages {
     display: grid;
-    gap: 6px;
+    gap: 5px;
   }
   .wf-run-name {
-    margin: 0 0 4px;
+    margin: 0 0 5px;
     color: var(--ink-3);
     font-size: 14px;
   }
   .m-pan.wf-run {
-    padding: 14px;
-    margin: 0 0 10px;
+    padding: 13px;
+    margin: 0 0 8px;
   }
   .wf-run-on {
     border-color: var(--accent);
@@ -317,7 +317,7 @@
   .wf-run-head {
     display: flex;
     align-items: center;
-    gap: 10px;
+    gap: 8px;
     width: 100%;
     color: inherit;
     text-align: left;
@@ -348,9 +348,9 @@
   }
   .wf-run-steps {
     display: grid;
-    gap: 6px;
-    margin-top: 10px;
-    padding-top: 10px;
+    gap: 5px;
+    margin-top: 8px;
+    padding-top: 8px;
     border-top: 1px solid var(--line);
   }
   .wf-run-step {
@@ -398,8 +398,8 @@
   }
   .wf-hour {
     display: grid;
-    gap: 6px;
-    margin-top: 4px;
+    gap: 5px;
+    margin-top: 5px;
   }
   .wf-hour-track {
     position: relative;

@@ -16,8 +16,8 @@
   .m-d .m-fbar {
     display: flex;
     align-items: center;
-    gap: 10px;
-    padding: 4px 0 10px;
+    gap: 8px;
+    padding: 5px 0 8px;
   }
   .m-d .m-fbar > .m-search {
     flex: 1;
@@ -33,13 +33,13 @@
     flex-direction: column;
     align-items: center;
     justify-content: center;
-    gap: 10px;
+    gap: 8px;
     min-height: min(560px, 68dvh);
-    margin-top: 6px;
+    margin-top: 5px;
     border: 1px solid var(--line);
     border-radius: 18px;
     background: var(--card);
-    padding: 40px 24px 32px;
+    padding: 34px 21px 34px;
     overflow: hidden;
     text-align: center;
   }
@@ -47,7 +47,7 @@
     position: relative;
   }
   .m-welcome > h2 {
-    margin-top: 14px;
+    margin-top: 13px;
     font-size: 24px;
     letter-spacing: -0.02em;
   }
@@ -64,7 +64,7 @@
     display: grid;
     grid-template-columns: repeat(3, 62px);
     justify-content: center;
-    padding-top: 58px;
+    padding-top: 55px;
   }
   .m-papers > :first-child {
     position: absolute;
@@ -117,7 +117,7 @@
     translate: 14px -4px;
   }
   .m-fasks {
-    margin-top: 26px;
+    margin-top: 21px;
   }
   .m-fasks > small {
     color: var(--ink-3);
@@ -128,7 +128,7 @@
     flex-wrap: wrap;
     justify-content: center;
     gap: 8px;
-    margin-top: 10px;
+    margin-top: 8px;
   }
   .m-fasks li {
     border-radius: 14px 14px 4px 14px;
@@ -140,7 +140,7 @@
   /* One file, in the height of the window: the page beside what it says. */
   .m-d .m-body:has(> .m-fsheet) {
     overflow: hidden;
-    padding: 0 28px 20px;
+    padding: 0 34px 21px;
   }
   .m-d .m-body > .m-fsheet {
     display: flex;
@@ -153,8 +153,8 @@
     display: flex;
     flex: none;
     align-items: center;
-    gap: 12px;
-    padding: 12px 0;
+    gap: 13px;
+    padding: 13px 0;
   }
   .m-d .m-fsheet > header > .m-backto {
     align-self: center;
@@ -163,7 +163,7 @@
   .m-ftitle {
     display: flex;
     align-items: center;
-    gap: 6px;
+    gap: 5px;
     min-width: 0;
     margin: 2px 0 8px;
   }
@@ -184,8 +184,8 @@
   .m-fmarks {
     display: flex;
     flex-wrap: wrap;
-    gap: 6px;
-    margin-bottom: 12px;
+    gap: 5px;
+    margin-bottom: 13px;
   }
   /* On one line: the marks that do not fit are left out. */
   .m-fsheet .m-fmarks {
@@ -198,7 +198,7 @@
   .m-factions {
     display: flex;
     gap: 8px;
-    margin-top: 12px;
+    margin-top: 13px;
   }
   .m-fsheet .m-factions {
     flex: none;
@@ -212,7 +212,7 @@
     flex: 1;
     grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
     grid-template-rows: minmax(0, 1fr);
-    gap: 18px;
+    gap: 21px;
     min-height: 0;
   }
   /* Enlarged, the page takes the place of what was read. */
@@ -235,7 +235,7 @@
   }
   .m-fside > .m-tabs {
     flex: none;
-    margin: 0 0 10px;
+    margin: 0 0 8px;
   }
   .m-fside > [role="tabpanel"] {
     flex: 1;

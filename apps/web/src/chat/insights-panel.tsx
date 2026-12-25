@@ -74,7 +74,7 @@ function Stats({ threadId }: { threadId: string }) {
   if (!stats.data) return <p className="t3">{t("insights.calculating")}</p>;
   const data = stats.data;
   return (
-    <dl className="grid grid-cols-[auto_1fr] gap-x-4 gap-y-1.5">
+    <dl className="grid grid-cols-[auto_1fr] gap-x-[13px] gap-y-[5px]">
       <dt className="t3">{t("insights.stats.messages")}</dt>
       <dd>
         {t("insights.stats.messageCount", {
@@ -166,7 +166,7 @@ export function InsightsPanel({
   return (
     <section
       aria-label={title}
-      className="m-pan mx-4 mb-2 grid max-h-[60dvh] gap-3 overflow-y-auto text-[15px]"
+      className="m-pan mx-[13px] mb-2 grid max-h-[60dvh] gap-[13px] overflow-y-auto text-[15px]"
     >
       <Dither />
       <div className="m-flx">
@@ -184,7 +184,7 @@ export function InsightsPanel({
       ) : agents.length === 0 ? (
         <p className="t3">{t("insights.noAgent")}</p>
       ) : (
-        <div className="grid gap-4 md:grid-cols-2">
+        <div className="grid gap-[13px] md:grid-cols-2">
           {agents.map((agent) => (
             <Usage key={agent.id} agent={agent} />
           ))}

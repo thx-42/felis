@@ -76,13 +76,13 @@
   --text-xl: 22px;
   --text-2xl: 28px;
 
-  --s-1: 4px;
+  /* Spacing is the Fibonacci sequence (D-424): 2 and 3 are written as such, then these. */
+  --s-1: 5px;
   --s-2: 8px;
-  --s-3: 12px;
-  --s-4: 16px;
-  --s-6: 24px;
-  --s-8: 32px;
-  --s-12: 48px;
+  --s-3: 13px;
+  --s-4: 21px;
+  --s-5: 34px;
+  --s-6: 55px;
 
   --r-xs: 6px;
   --r-sm: 8px;

@@ -88,7 +88,7 @@ function Search(props: Listed) {
             )}
           />
           {found.isSuccess && sessions.length === 0 ? (
-            <p className="m-hint2 p-6">{t("sessions.none")}</p>
+            <p className="m-hint2 p-[21px]">{t("sessions.none")}</p>
           ) : null}
           {found.isError ? (
             <p role="alert" className="m-err">

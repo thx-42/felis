@@ -35,7 +35,7 @@ export function DesktopIntegrationBanner() {
   return (
     <div
       role="status"
-      className="flex items-center gap-3 border-b border-line bg-raised px-4 py-2 text-sm text-ink-2"
+      className="flex items-center gap-[13px] border-b border-line bg-raised px-[13px] py-2 text-sm text-ink-2"
     >
       <span aria-hidden="true">⚠</span>
       <p className="min-w-0 flex-1">{t("desktopIntegration.text")}</p>
@@ -43,7 +43,7 @@ export function DesktopIntegrationBanner() {
         type="button"
         disabled={busy}
         onClick={() => void run(bridge.installDesktopIntegration)}
-        className="shrink-0 rounded-md bg-ink px-3 py-1 font-medium text-bg disabled:opacity-60"
+        className="shrink-0 rounded-md bg-ink px-[13px] py-[5px] font-medium text-bg disabled:opacity-60"
       >
         {t(
           busy ? "desktopIntegration.installing" : "desktopIntegration.install",
@@ -55,7 +55,7 @@ export function DesktopIntegrationBanner() {
         aria-label={t("desktopIntegration.dismiss")}
         title={t("desktopIntegration.dismiss")}
         onClick={() => void run(bridge.dismissDesktopIntegration)}
-        className="shrink-0 rounded-md px-2 py-1 text-ink-3 hover:text-ink"
+        className="shrink-0 rounded-md px-2 py-[5px] text-ink-3 hover:text-ink"
       >
         ×
       </button>

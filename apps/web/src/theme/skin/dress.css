@@ -46,11 +46,11 @@
   .m-dressbar {
     display: flex;
     justify-content: flex-end;
-    gap: 6px;
+    gap: 5px;
   }
   .m-dress:not(.m-dresspage) .m-hrow {
     flex-wrap: wrap;
-    gap: 6px 14px;
+    gap: 5px 13px;
     margin-bottom: 8px;
   }
   .m-dress:not(.m-dresspage) .m-hband {
@@ -74,7 +74,7 @@
   .m-dressnote {
     max-width: 520px;
     margin: 0 auto;
-    padding: 0 20px;
+    padding: 0 21px;
     font-size: 14px;
     text-align: center;
     color: var(--ink-2);

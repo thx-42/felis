@@ -3,7 +3,7 @@
   .m-hd .m-who .m-ssname {
     display: flex;
     align-items: center;
-    gap: 6px;
+    gap: 5px;
     min-width: 0;
   }
   .m-hd .m-who .m-ssname > span:last-child {
@@ -52,9 +52,9 @@
     display: flex;
     flex: none;
     align-items: center;
-    gap: 12px;
+    gap: 13px;
     height: 58px;
-    padding: 0 10px 0 18px;
+    padding: 0 8px 0 21px;
     border-bottom: 1px solid var(--line);
     color: var(--ink-3);
   }
@@ -77,14 +77,14 @@
     padding: 8px;
   }
   .m-ssage {
-    padding: 12px 12px 4px;
+    padding: 13px 13px 5px;
     font-size: 13px;
     font-weight: 500;
     color: var(--ink-3);
   }
   .m-row.m-ssrow {
     min-height: 54px;
-    padding: 8px 12px;
+    padding: 8px 13px;
     border-radius: 12px;
     cursor: pointer;
   }
@@ -106,7 +106,7 @@
   .m-sst {
     display: flex;
     align-items: center;
-    gap: 9px;
+    gap: 8px;
     min-width: 0;
   }
   .m-row .m-tx .m-sst b {
@@ -146,14 +146,14 @@
   .m-ssall {
     flex: none;
     border-top: 1px solid var(--line);
-    padding: 4px 10px;
+    padding: 5px 8px;
   }
   .m-ssall button {
     display: flex;
     align-items: center;
-    gap: 6px;
+    gap: 5px;
     min-height: 40px;
-    padding: 0 10px;
+    padding: 0 8px;
     font-size: 14px;
     color: var(--accent);
   }

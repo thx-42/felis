@@ -6,7 +6,7 @@ body {
 body {
   display: grid;
   place-items: center;
-  padding: 12px;
+  padding: 13px;
   overflow: auto;
   user-select: none;
 }
@@ -14,7 +14,7 @@ body {
   position: relative;
   width: 100%;
   max-width: 540px;
-  padding-top: 72px;
+  padding-top: 89px;
 }
 /* The cat looks over the card. */
 .peek {
@@ -32,9 +32,9 @@ body {
 }
 .card {
   position: relative;
-  padding: 28px;
+  padding: 34px;
   display: grid;
-  gap: 20px;
+  gap: 21px;
   background: var(--bg);
   border-radius: 20px;
   box-shadow:
@@ -43,7 +43,7 @@ body {
 }
 header {
   display: grid;
-  gap: 6px;
+  gap: 5px;
   text-align: center;
 }
 h1 {
@@ -72,10 +72,10 @@ h1 {
   list-style: none;
   display: grid;
   grid-template-columns: repeat(3, 1fr);
-  gap: 10px;
+  gap: 8px;
 }
 .can li {
-  padding: 0 8px 12px;
+  padding: 0 8px 13px;
   border-radius: 14px;
   background: var(--card);
   overflow: hidden;
@@ -88,7 +88,7 @@ h1 {
   display: flex;
   align-items: center;
   justify-content: center;
-  gap: 6px;
+  gap: 5px;
 }
 .see i {
   width: 62px;
@@ -195,7 +195,7 @@ h1 {
   display: flex;
   align-items: center;
   justify-content: center;
-  gap: 12px;
+  gap: 13px;
 }
 .label {
   font-size: 14px;
@@ -214,10 +214,10 @@ h1 {
   position: relative;
   height: 34px;
   max-width: 220px;
-  padding: 0 12px;
+  padding: 0 13px;
   display: inline-flex;
   align-items: center;
-  gap: 6px;
+  gap: 5px;
   border-radius: 6px;
   color: var(--ink-2);
   font-size: 14px;
@@ -240,7 +240,7 @@ h1 {
 }
 .actions {
   display: flex;
-  gap: 10px;
+  gap: 8px;
 }
 .actions .btn {
   flex: 1;

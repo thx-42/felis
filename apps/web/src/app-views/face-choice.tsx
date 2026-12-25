@@ -73,7 +73,7 @@ function Colors({
   return (
     <fieldset className="field m-0 border-0 p-0">
       <legend className="m-lb mb-2 p-0">{t("face.background")}</legend>
-      <div className="grid grid-cols-4 gap-2.5 sm:grid-cols-2">
+      <div className="grid grid-cols-4 gap-[8px] sm:grid-cols-2">
         {WORKSPACE_COLORS.map((color) => (
           <button
             key={color}
@@ -108,11 +108,11 @@ export function FaceFields({
   const set = (change: Partial<FaceChoice>) =>
     onChange({ ...choice, ...change });
   return (
-    <div className="grid gap-x-7 gap-y-4 sm:grid-cols-[7.5rem_1fr]">
-      <div className="order-2 sm:order-1 sm:pt-11">
+    <div className="grid gap-x-[34px] gap-y-[13px] sm:grid-cols-[7.5rem_1fr]">
+      <div className="order-2 sm:order-1 sm:pt-[34px]">
         <Colors value={choice.color} onChange={(color) => set({ color })} />
       </div>
-      <div className="order-1 flex min-w-0 flex-col gap-3 sm:order-2">
+      <div className="order-1 flex min-w-0 flex-col gap-[13px] sm:order-2">
         <Tabs
           label={t("face.title")}
           value={choice.kind}
@@ -124,7 +124,7 @@ export function FaceFields({
           role="tabpanel"
           aria-label={t(`face.${choice.kind}`)}
           className={cn(
-            "flex min-h-32 flex-col gap-3 overflow-y-auto",
+            "flex min-h-32 flex-col gap-[13px] overflow-y-auto",
             choice.kind === "cat" ? "max-h-[72dvh]" : "max-h-[55dvh]",
           )}
         >

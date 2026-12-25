@@ -177,7 +177,7 @@ export function BoardPage({ workspaceId }: { workspaceId: string }) {
       }
     >
       {error ? (
-        <p role="alert" className="mb-3 text-sm text-danger">
+        <p role="alert" className="mb-[13px] text-sm text-danger">
           {errorText(error)}
         </p>
       ) : null}

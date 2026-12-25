@@ -89,7 +89,7 @@ export function ManagedConnection({
         onClick={onOpen}
       />
       {down && onReconnect ? (
-        <div className="m-flx justify-end pb-3">
+        <div className="m-flx justify-end pb-[13px]">
           <Button size="sm" onClick={onReconnect}>
             {t("status.reconnect")}
           </Button>

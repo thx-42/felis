@@ -38,7 +38,7 @@ function InfoSection({
   return (
     <div className="min-w-0 text-left">
       <h3 className="eyebrow">{title}</h3>
-      <div className="mt-1 text-sm">{children}</div>
+      <div className="mt-[5px] text-sm">{children}</div>
     </div>
   );
 }
@@ -90,7 +90,7 @@ function Identity({
   const label = useStatusLabel();
   const isAgent = member.kind === "agent";
   return (
-    <div className="flex min-w-0 flex-1 flex-col items-center gap-1 md:items-start md:pt-3">
+    <div className="flex min-w-0 flex-1 flex-col items-center gap-[5px] md:items-start md:pt-[13px]">
       <OwnerLine member={member} owner={owner} onOwner={onOwner} />
       <h2 className="h2 flex items-center gap-2 text-xl">
         {member.displayName}
@@ -130,7 +130,7 @@ function Actions({
 }: ContentProps) {
   const { t } = useTranslation("rooms");
   return (
-    <div className="flex w-full flex-col gap-2 md:w-auto md:flex-row md:pt-4">
+    <div className="flex w-full flex-col gap-2 md:w-auto md:flex-row md:pt-[13px]">
       {canSendDm ? (
         <Button variant="accent" disabled={pending} onClick={onSendDm}>
           {pending ? t("profileCard.opening") : t("profileCard.sendMessage")}
@@ -163,11 +163,11 @@ function ProfileContent(props: ContentProps) {
   const { member, agent, error } = props;
   const isAgent = member.kind === "agent";
   return (
-    <div className="flex flex-col gap-4 px-5 pb-5">
-      <div className="flex flex-col items-center gap-3 text-center md:flex-row md:items-start md:gap-4 md:text-left">
+    <div className="flex flex-col gap-[13px] px-[21px] pb-[21px]">
+      <div className="flex flex-col items-center gap-[13px] text-center md:flex-row md:items-start md:gap-[13px] md:text-left">
         <span
           className={cn(
-            "-mt-10 grid size-20 flex-none place-items-center",
+            "-mt-[34px] grid size-20 flex-none place-items-center",
             member.avatarUrl && "rounded-full border border-line bg-panel",
           )}
         >
@@ -179,7 +179,7 @@ function ProfileContent(props: ContentProps) {
         <Actions {...props} />
       </div>
       <ProfileGroup member={member} workspaceId={props.workspaceId} />
-      <div className="grid gap-4 border-t border-line pt-4 md:grid-cols-[minmax(0,2fr)_minmax(0,1fr)_minmax(0,1fr)]">
+      <div className="grid gap-[13px] border-t border-line pt-[13px] md:grid-cols-[minmax(0,2fr)_minmax(0,1fr)_minmax(0,1fr)]">
         <InfoSection title={t("profileCard.about")}>
           {member.description === undefined || member.description === ""
             ? t("profileCard.noDescription")

@@ -79,7 +79,7 @@ export function AttentionCards({
             <button
               key={doc.path}
               type="button"
-              className="mt-1 block max-w-full truncate text-left text-sm text-ink-2 hover:text-ink"
+              className="mt-[5px] block max-w-full truncate text-left text-sm text-ink-2 hover:text-ink"
               onClick={() => onOpen(doc.path)}
             >
               {titleOf(doc)}

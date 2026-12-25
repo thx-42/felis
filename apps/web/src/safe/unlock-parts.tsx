@@ -4,7 +4,7 @@ import { cn } from "../lib/cn.ts";
 export function CodeCells({ code }: { code: string }) {
   const digits = code.replace(/\s/g, "").slice(0, 6);
   return (
-    <div aria-hidden="true" className="flex justify-center gap-2.5">
+    <div aria-hidden="true" className="flex justify-center gap-[8px]">
       {Array.from({ length: 6 }, (_, index) => (
         <span
           // biome-ignore lint/suspicious/noArrayIndexKey: six fixed cells

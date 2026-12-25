@@ -24,7 +24,7 @@ function MethodOptions({
   t: TFunction<"gateway">;
 }) {
   return (
-    <fieldset className="m-0 grid min-w-0 grid-cols-1 gap-2.5 border-0 p-0 sm:grid-cols-2">
+    <fieldset className="m-0 grid min-w-0 grid-cols-1 gap-[8px] border-0 p-0 sm:grid-cols-2">
       <legend className="sr-only">{t("steps.whatsapp.methodAria")}</legend>
       {whatsappModes.map((mode) => (
         <button
@@ -33,7 +33,7 @@ function MethodOptions({
           aria-pressed={selected === mode}
           onClick={() => onPick(mode)}
           className={cn(
-            "rounded-sm border px-3.5 py-3 text-left text-sm font-semibold",
+            "rounded-sm border px-[13px] py-[13px] text-left text-sm font-semibold",
             selected === mode
               ? "border-accent bg-accent-soft"
               : "border-line-2 bg-surface hover:bg-hover",
@@ -149,11 +149,11 @@ function AgentCreateContent({
 }) {
   return (
     <>
-      <div className="flex flex-wrap items-start gap-5">
+      <div className="flex flex-wrap items-start gap-[21px]">
         <div className="flex flex-none flex-col items-center gap-2">
           <MemberAvatar member={agent} size={88} />
         </div>
-        <ol className="flex min-w-[220px] flex-1 list-decimal flex-col gap-2 pl-5 text-sm text-ink-2">
+        <ol className="flex min-w-[220px] flex-1 list-decimal flex-col gap-2 pl-[21px] text-sm text-ink-2">
           <li>{t("steps.whatsapp.agentStep1")}</li>
           <li>{t("steps.whatsapp.agentStep2", { agent: agentName })}</li>
           <li>{t("steps.whatsapp.agentStep3")}</li>

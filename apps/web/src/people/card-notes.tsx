@@ -21,7 +21,7 @@ function NoteCard({
   return (
     <div className="m-pan text-sm leading-relaxed">
       <p className="whitespace-pre-line wrap-anywhere">{note.body}</p>
-      <p className="m-note mt-1">
+      <p className="m-note mt-[5px]">
         {author}, <time dateTime={note.at}>{date}</time>
       </p>
     </div>

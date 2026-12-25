@@ -7,7 +7,7 @@ import { CodeBlock, CopyButton, Waiting } from "./wizard-parts.tsx";
 function PhoneCodeInstructions() {
   const { t } = useTranslation("gateway");
   return (
-    <ol className="flex list-decimal flex-col gap-2 pl-5 text-sm text-ink-2">
+    <ol className="flex list-decimal flex-col gap-2 pl-[21px] text-sm text-ink-2">
       <li>{t("steps.whatsapp.codeStep1")}</li>
       <li>{t("steps.whatsapp.codeStep2")}</li>
       <li>{t("steps.whatsapp.codeStep3")}</li>
@@ -18,7 +18,7 @@ function PhoneCodeInstructions() {
 function QrInstructions() {
   const { t } = useTranslation("gateway");
   return (
-    <ol className="flex list-decimal flex-col gap-2 pl-5 text-sm text-ink-2">
+    <ol className="flex list-decimal flex-col gap-2 pl-[21px] text-sm text-ink-2">
       <li>{t("steps.whatsapp.qrStep1")}</li>
       <li>{t("steps.whatsapp.qrStep2")}</li>
       <li>{t("steps.whatsapp.qrStep3")}</li>
@@ -84,7 +84,7 @@ export function WhatsAppAuthStep({
   }
   const qr = data?.phase === "qr" ? data.qr : undefined;
   return (
-    <div className="flex flex-wrap items-center gap-5 max-sm:flex-col max-sm:items-start">
+    <div className="flex flex-wrap items-center gap-[21px] max-sm:flex-col max-sm:items-start">
       {qr ? (
         <QrCode value={qr} label={t("steps.whatsapp.qrStepTitle")} />
       ) : (
@@ -99,9 +99,9 @@ export function WebhookBlock({ connectionId }: { connectionId: string }) {
   const { t } = useTranslation("gateway");
   const url = `${window.location.origin}/gateway/whatsapp/${connectionId}`;
   return (
-    <div className="flex flex-col gap-1.5">
+    <div className="flex flex-col gap-[5px]">
       <span className="label">{t("steps.whatsapp.cloudWebhookLabel")}</span>
-      <div className="flex flex-wrap items-center gap-2 rounded-sm border border-line-2 bg-raised px-3 py-2">
+      <div className="flex flex-wrap items-center gap-2 rounded-sm border border-line-2 bg-raised px-[13px] py-2">
         <code className="mono min-w-0 flex-1 break-all text-xs">{url}</code>
         <CopyButton value={url} iconOnly />
       </div>

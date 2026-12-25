@@ -21,7 +21,7 @@ function CopyButton({ text }: { text: string }) {
     setCopied(true);
   };
   return (
-    <span className="flex flex-col items-end gap-1">
+    <span className="flex flex-col items-end gap-[5px]">
       <Button variant="ghost" size="sm" onClick={() => void copy()}>
         {copied ? t("followUps.copied") : t("followUps.copy")}
       </Button>
@@ -50,7 +50,7 @@ export function FollowUpDraft({
   const write = useDraftFollowUp(workspaceId);
   if (followUp.draft !== null) {
     return (
-      <div className="flex flex-col gap-1.5">
+      <div className="flex flex-col gap-[5px]">
         <textarea
           className="input min-h-40 w-full py-2 text-sm leading-relaxed"
           aria-label={t("followUps.draft")}
@@ -67,7 +67,7 @@ export function FollowUpDraft({
   }
   if (!followUp.draftOffered) return null;
   return (
-    <div className="flex flex-col items-start gap-1.5">
+    <div className="flex flex-col items-start gap-[5px]">
       <Button
         variant="secondary"
         disabled={write.isPending}

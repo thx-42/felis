@@ -10,7 +10,7 @@ export function ReferenceChips({
   onInsert: (reference: string) => void;
 }): JSX.Element {
   return (
-    <div className="flex flex-wrap gap-1">
+    <div className="flex flex-wrap gap-[5px]">
       {fields.map(({ node, field }) => (
         <button
           key={`${node}.${field}`}

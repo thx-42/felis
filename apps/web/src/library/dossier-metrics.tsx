@@ -26,22 +26,22 @@ export function DossierMetrics({
         <table className="w-full border-collapse text-left text-sm">
           <thead>
             <tr className="t3 border-line border-b text-xs">
-              <th className="py-1.5 pr-3 font-medium">
+              <th className="py-[5px] pr-[13px] font-medium">
                 {t("library.dossiers.metrics.month")}
               </th>
-              <th className="py-1.5 pr-3 font-medium">
+              <th className="py-[5px] pr-[13px] font-medium">
                 {t("library.dossiers.metrics.count")}
               </th>
-              <th className="py-1.5 pr-3 font-medium">
+              <th className="py-[5px] pr-[13px] font-medium">
                 {t("library.dossiers.metrics.open")}
               </th>
-              <th className="py-1.5 pr-3 font-medium">
+              <th className="py-[5px] pr-[13px] font-medium">
                 {t("library.dossiers.metrics.missing")}
               </th>
-              <th className="py-1.5 pr-3 font-medium">
+              <th className="py-[5px] pr-[13px] font-medium">
                 {t("library.dossiers.metrics.median")}
               </th>
-              <th className="py-1.5 font-medium">
+              <th className="py-[5px] font-medium">
                 {t("library.dossiers.metrics.p90")}
               </th>
             </tr>
@@ -52,16 +52,16 @@ export function DossierMetrics({
                 key={row.from}
                 className="border-line border-b last:border-b-0"
               >
-                <td className="py-1.5 pr-3">
+                <td className="py-[5px] pr-[13px]">
                   {formatMonth(row.from, i18n.language)}
                 </td>
-                <td className="num py-1.5 pr-3">{row.count}</td>
-                <td className="num py-1.5 pr-3">{row.open}</td>
-                <td className="num py-1.5 pr-3">{row.missing}</td>
-                <td className="num py-1.5 pr-3">
+                <td className="num py-[5px] pr-[13px]">{row.count}</td>
+                <td className="num py-[5px] pr-[13px]">{row.open}</td>
+                <td className="num py-[5px] pr-[13px]">{row.missing}</td>
+                <td className="num py-[5px] pr-[13px]">
                   {dayValue(row.medianDays, i18n.language, unit)}
                 </td>
-                <td className="num py-1.5">
+                <td className="num py-[5px]">
                   {dayValue(row.p90Days, i18n.language, unit)}
                 </td>
               </tr>

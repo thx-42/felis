@@ -5968,3 +5968,17 @@ Retour de Teo : ouvrir le navigateur pour se connecter à une app n'a pas de sen
 - **Le navigateur reste le secours des passkeys** : une app sans compte Apple Developer ne sait pas les
   lire. Le bouton « Confirmer ma passkey dans le navigateur » reprend l'approbation par code.
 - « Choisir un autre Felis » ramène aux maisons.
+
+## D-424 — Les espaces et les colonnes suivent la suite de Fibonacci (2026-12-25)
+
+Demande de Teo à la revue de la PR #153. Le guide imposait des multiples de 4 ; environ un quart des
+valeurs tombaient par hasard dans la suite.
+
+- Chaque marge, retrait et écart prend le terme le plus proche (le plus grand en cas d'égalité) :
+  4 et 6 → 5 ; 7, 9 et 10 → 8 ; 11, 12, 14 et 16 → 13 ; 18 à 26 → 21 ; 28 à 44 → 34 ; 48 à 60 → 55.
+  Web, app Mac, téléphone et maquette.
+- La colonne principale passe de 300 à 288 px (233 + 55 : à 233, « Mots de passe » touchait
+  « Créations »), les autres colonnes à 233 ou 377 px ; les rapports presque égaux (1,05 à 1,15) deviennent 1:1, les
+  autres 3:2, 8:5 ou 2:1.
+- Les tailles d'objets ne changent pas : les zones à toucher restent de 44 px et 32 px.
+- La maquette `docs/maquettes/simple/index.html` montre l'avant et l'après (bascule « Espacements »).

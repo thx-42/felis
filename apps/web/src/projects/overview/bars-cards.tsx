@@ -100,14 +100,14 @@ export function FortnightCards({ activity }: { activity: ProjectActivity }) {
               `+${n.plain(d?.linesAdded ?? 0)} −${n.plain(d?.linesRemoved ?? 0)}`,
           )}
         />
-        <div className="t2 flex gap-4 text-[12.5px]">
+        <div className="t2 flex gap-[13px] text-[12.5px]">
           <span>
-            <i className="mr-1.5 inline-block size-2.5 rounded-[3px] bg-accent" />
+            <i className="mr-[5px] inline-block size-2.5 rounded-[3px] bg-accent" />
             {t("activity.added")}
           </span>
           <span>
             <i
-              className="mr-1.5 inline-block size-2.5 rounded-[3px]"
+              className="mr-[5px] inline-block size-2.5 rounded-[3px]"
               style={{ background: chartColor.teal }}
             />
             {t("activity.removed")}
@@ -170,11 +170,11 @@ export function CrewCard({
         {t("activity.sessions")}
       </h3>
       <SegmentedBar segments={segments} />
-      <div className="t2 flex flex-wrap gap-x-4 gap-y-1 text-[12.5px]">
+      <div className="t2 flex flex-wrap gap-x-[13px] gap-y-[5px] text-[12.5px]">
         {segments.map((part) => (
           <span key={part.label}>
             <i
-              className="mr-1.5 inline-block size-2.5 rounded-[3px]"
+              className="mr-[5px] inline-block size-2.5 rounded-[3px]"
               style={{ background: part.color }}
             />
             {part.label} {part.value}

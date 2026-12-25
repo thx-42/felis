@@ -19,7 +19,7 @@ export function NightlyMark({ version = built }: { version?: string }) {
       role="note"
       title={version}
       className={cn(
-        "mono rounded-xs px-1 py-0.5 text-center font-semibold text-[9px] uppercase",
+        "mono rounded-xs px-[5px] py-0.5 text-center font-semibold text-[9px] uppercase",
         development ? "bg-danger/15 text-danger" : "bg-warn/15 text-warn",
       )}
     >

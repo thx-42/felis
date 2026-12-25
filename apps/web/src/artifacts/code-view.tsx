@@ -152,7 +152,7 @@ export default function CodeView({
     files[0];
   if (error || !ready || file === undefined) {
     return (
-      <p role={error ? "alert" : undefined} className="m-hint2 p-6">
+      <p role={error ? "alert" : undefined} className="m-hint2 p-[21px]">
         {error ? errorText(error) : t("panel.loading")}
       </p>
     );

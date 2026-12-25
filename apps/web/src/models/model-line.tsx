@@ -15,7 +15,7 @@ export function ModelLine({ agent }: { agent: AgentSummary }) {
   return (
     <div className="flex flex-col gap-0.5">
       <ModelLabel model={agent.model} />
-      <span className="inline-flex items-center gap-1 text-xs text-ink-3">
+      <span className="inline-flex items-center gap-[5px] text-xs text-ink-3">
         {t("profileCard.via")}{" "}
         {brand?.brand ? <BrandLogo brand={brand.brand} /> : null}
         {brand?.label ?? agent.provider}

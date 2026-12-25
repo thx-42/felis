@@ -154,7 +154,7 @@ export function WorkspaceGeneral({
           }
         />
         <Fold title={t("general.face")}>
-          <div className="py-3">
+          <div className="py-[13px]">
             <FaceFields
               name={identity.name}
               current={workspace.avatarUrl}

@@ -48,7 +48,7 @@ export function CommentBubble({
         style={{
           height: "auto",
           minHeight: 76,
-          padding: "9px 10px",
+          padding: "8px",
           resize: "none",
         }}
       />

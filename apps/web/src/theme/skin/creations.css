@@ -5,7 +5,7 @@
     display: grid;
     place-items: center;
     min-height: min(560px, 62dvh);
-    padding: 36px 0;
+    padding: 34px 0;
   }
   .m-mkhero > .m-dith {
     inset: 0 -40px;
@@ -15,7 +15,7 @@
   .m-mkhero > div:last-child {
     position: relative;
     display: grid;
-    gap: 16px;
+    gap: 13px;
     width: min(760px, 100%);
   }
   .m-mkhero h2 {
@@ -27,7 +27,7 @@
   .m-mkask {
     display: grid;
     gap: 8px;
-    padding: 14px;
+    padding: 13px;
     border: 1px solid var(--line-2);
     border-radius: 20px;
     background: var(--card);
@@ -38,7 +38,7 @@
   }
   .m-mkask textarea {
     min-width: 0;
-    padding: 4px 6px;
+    padding: 5px 5px;
     border: 0;
     outline: 0;
     background: none;
@@ -62,7 +62,7 @@
   }
   .m-mkask .m-mk-pick {
     min-height: 40px;
-    padding: 0 10px;
+    padding: 0 8px;
     border-radius: 10px;
     font-size: 14px;
     color: var(--ink-2);
@@ -73,7 +73,7 @@
   .m-mkstarts {
     display: grid;
     grid-template-columns: repeat(4, minmax(0, 1fr));
-    gap: 10px;
+    gap: 8px;
   }
   .m-p .m-mkstarts {
     grid-template-columns: repeat(2, minmax(0, 1fr));
@@ -81,10 +81,10 @@
   .m-mkstart {
     display: flex;
     align-items: center;
-    gap: 10px;
+    gap: 8px;
     min-width: 0;
     min-height: 60px;
-    padding: 9px 11px;
+    padding: 8px 13px;
     border: 1px solid var(--line);
     border-radius: 14px;
     background: var(--card);
@@ -155,7 +155,7 @@
     display: flex;
     overflow-x: auto;
     scrollbar-width: none;
-    padding-bottom: 20px;
+    padding-bottom: 21px;
   }
   .m-mkline > * {
     flex: 0 0 200px;
@@ -172,7 +172,7 @@
     place-items: center;
     min-width: 0;
     min-height: 0;
-    margin: 0 12px 12px;
+    margin: 0 13px 13px;
     overflow: hidden;
   }
   .m-p .m-appstage {
@@ -262,7 +262,7 @@
   }
   .m-cdside > p {
     margin: 0;
-    padding: 6px 8px;
+    padding: 5px 8px;
     font-size: 13px;
     color: var(--ink-3);
   }
@@ -317,7 +317,7 @@
     align-items: center;
     gap: 8px;
     min-height: 50px;
-    padding: 5px 10px 5px 16px;
+    padding: 5px 8px 5px 13px;
     border-bottom: 1px solid var(--line);
   }
   .m-cdbar b {
@@ -356,7 +356,7 @@
     overflow: hidden;
   }
   .m-cdside small {
-    margin-left: 7px;
+    margin-left: 8px;
     color: var(--ink-3);
     font-size: 11px;
   }

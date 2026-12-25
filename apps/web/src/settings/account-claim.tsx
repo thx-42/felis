@@ -36,7 +36,7 @@ function ClaimFound({
   return (
     <>
       <Row lead={<IconTile name="ppl" />} title={found.name} text={line} />
-      <div className="m-flx pb-3">
+      <div className="m-flx pb-[13px]">
         <Button size="sm" variant="accent" disabled={busy} onClick={onConfirm}>
           {t("claim.confirm")}
         </Button>

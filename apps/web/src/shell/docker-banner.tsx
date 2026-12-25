@@ -33,7 +33,7 @@ export function DockerBanner() {
   return (
     <p
       role="status"
-      className="border-b border-line bg-raised px-4 py-2 text-sm text-ink-2"
+      className="border-b border-line bg-raised px-[13px] py-2 text-sm text-ink-2"
     >
       <span aria-hidden="true">⚠ </span>
       {t("dockerMissing")}

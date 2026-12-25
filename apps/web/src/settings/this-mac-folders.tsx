@@ -140,7 +140,7 @@ function FolderRow({
 }) {
   const { t } = useTranslation("settings");
   return (
-    <li className="flex min-h-[54px] flex-wrap items-center gap-2.5 px-3.5 py-2.5">
+    <li className="flex min-h-[54px] flex-wrap items-center gap-[8px] px-[13px] py-[8px]">
       <RowIcon>
         <path d="M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z" />
       </RowIcon>
@@ -180,7 +180,7 @@ function DropZone({
       onClick={() => void onPick()}
       onDragOver={(event) => event.preventDefault()}
       onDrop={onDrop}
-      className="flex min-h-[54px] w-full items-center justify-center gap-2 rounded-lg border border-line-2 border-dashed px-4 text-ink-3 text-sm hover:bg-surface"
+      className="flex min-h-[54px] w-full items-center justify-center gap-2 rounded-lg border border-line-2 border-dashed px-[13px] text-ink-3 text-sm hover:bg-surface"
     >
       <LineIcon d={dropIcon} className="size-4" />
       {label}
@@ -218,10 +218,12 @@ export function ThisMacFolders(input: FolderInput) {
           />
         ))}
         {input.mac.folders.length === 0 ? (
-          <li className="t3 px-3.5 py-3 text-sm">{t("mac.folders.empty")}</li>
+          <li className="t3 px-[13px] py-[13px] text-sm">
+            {t("mac.folders.empty")}
+          </li>
         ) : null}
       </ul>
-      <div className="mt-2.5">
+      <div className="mt-[8px]">
         <DropZone
           label={t("mac.folders.drop")}
           busy={busy}

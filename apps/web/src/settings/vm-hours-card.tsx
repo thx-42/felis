@@ -31,7 +31,7 @@ function CapForm({
   const parsed = parseWhole(text);
   return (
     <form
-      className="flex flex-wrap items-end gap-2 py-3"
+      className="flex flex-wrap items-end gap-2 py-[13px]"
       onSubmit={(event) => {
         event.preventDefault();
         if (parsed === undefined) return;

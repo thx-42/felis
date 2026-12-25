@@ -89,11 +89,11 @@ export function PaletteItem({
       <span className="m-pal-ic">
         <EntryGraphic entry={entry} agent={agent} />
       </span>
-      <span className="m-tx flex flex-wrap items-center gap-1 text-ink-2">
+      <span className="m-tx flex flex-wrap items-center gap-[5px] text-ink-2">
         {entry.crumbs.map((crumb, index) => (
           <span
             key={entry.crumbs.slice(0, index + 1).join(" › ")}
-            className="flex items-center gap-1 whitespace-nowrap"
+            className="flex items-center gap-[5px] whitespace-nowrap"
           >
             {index === 0 ? null : <span aria-hidden="true">›</span>}
             <Crumb

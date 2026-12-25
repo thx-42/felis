@@ -22,7 +22,7 @@ export function TalkFaces({
   size: number;
 }) {
   return (
-    <span className="flex flex-none gap-1.5">
+    <span className="flex flex-none gap-[5px]">
       {talk.agents
         .flatMap(
           ({ memberId }) => members.find((one) => one.id === memberId) ?? [],

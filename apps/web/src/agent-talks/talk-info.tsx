@@ -32,7 +32,7 @@ export function TalkInfo({
           aria-valuenow={exchanges}
           aria-valuemin={0}
           aria-valuemax={maxExchanges}
-          className="bar my-3 h-1.5"
+          className="bar my-[13px] h-1.5"
         >
           <i
             style={{
@@ -43,7 +43,7 @@ export function TalkInfo({
         <p>{t("talks.limit", { max: maxExchanges })}</p>
         <button
           type="button"
-          className="m-bt mt-3 w-full"
+          className="m-bt mt-[13px] w-full"
           disabled={running === undefined}
           onClick={() => running && onStop(running.id)}
         >

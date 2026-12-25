@@ -31,7 +31,7 @@ export function AddTask({
     ? t("board.addIn", { name: column.name })
     : t("board.add");
   return (
-    <form className="m-askb mb-3.5" onSubmit={submit}>
+    <form className="m-askb mb-[13px]" onSubmit={submit}>
       <Icon name="plus" className="flex-none text-ink-2" />
       <input
         ref={input}

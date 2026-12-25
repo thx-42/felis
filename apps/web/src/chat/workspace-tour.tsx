@@ -52,7 +52,11 @@ function Slide({
   const { t } = useTranslation("chat");
   const base = `workspaceCard.tour.${slide.key}` as const;
   return (
-    <div id={panelId} role="tabpanel" className="grid gap-4 sm:grid-cols-2">
+    <div
+      id={panelId}
+      role="tabpanel"
+      className="grid gap-[13px] sm:grid-cols-2"
+    >
       <div className="grid content-center gap-2">
         <h4 className="font-semibold text-[16px] leading-tight">
           {t(`${base}.title`)}
@@ -89,7 +93,7 @@ export function WorkspaceTour({
   return (
     <CardPan wide icon="home" title={title} text={text} hue={slide.hue}>
       <fieldset
-        className="m-0 grid min-w-0 gap-3 border-0 p-0"
+        className="m-0 grid min-w-0 gap-[13px] border-0 p-0"
         onPointerEnter={() => setHeld(true)}
         onPointerLeave={() => setHeld(false)}
         onFocus={() => setHeld(true)}

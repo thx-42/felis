@@ -22,7 +22,7 @@ function percentOf(done: number, total: number): number {
 function Progress({ done, total }: { done: number; total: number }) {
   const percent = percentOf(done, total);
   return (
-    <div className="flex w-32 flex-col gap-1.5">
+    <div className="flex w-32 flex-col gap-[5px]">
       <div
         role="progressbar"
         aria-valuemin={0}
@@ -53,7 +53,7 @@ export function ModelControls({
   if (state === undefined) return null;
   if (state.state === "installing") {
     return (
-      <div className="flex items-center gap-3">
+      <div className="flex items-center gap-[13px]">
         <Progress done={state.done} total={state.total} />
         <Button size="sm" variant="ghost" onClick={onRemove} disabled={busy}>
           {t("voice.model.cancel")}
@@ -73,7 +73,7 @@ export function ModelControls({
   }
   if (state.state === "failed") {
     return (
-      <div className="flex flex-col items-end gap-1.5">
+      <div className="flex flex-col items-end gap-[5px]">
         <p role="alert" className="m-err">
           {t(`voice.model.failed.${state.reason}`)}
         </p>

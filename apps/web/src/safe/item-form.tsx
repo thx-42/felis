@@ -33,7 +33,7 @@ function SafeSelect(props: {
   const { t } = useTranslation("safe");
   const safeName = useSafeName();
   return (
-    <div className="label flex flex-col gap-1.5">
+    <div className="label flex flex-col gap-[5px]">
       {t("form.safe")}
       <Select
         label={t("form.safe")}

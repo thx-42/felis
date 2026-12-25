@@ -20,7 +20,7 @@ function ColorInput({
   onChange: (value: string) => void;
 }) {
   return (
-    <span className="flex items-center gap-1.5" style={{ width: 132 }}>
+    <span className="flex items-center gap-[5px]" style={{ width: 132 }}>
       {isHex(value) ? (
         <input
           type="color"

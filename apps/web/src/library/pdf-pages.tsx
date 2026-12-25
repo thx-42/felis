@@ -69,12 +69,12 @@ export function PdfPages({ url, name }: { url: string; name: string }) {
     return () => controller.abort();
   }, [url]);
   return (
-    <div className="flex flex-col gap-3">
+    <div className="flex flex-col gap-[13px]">
       <div
         ref={box}
         role="img"
         aria-label={t("library.files.preview", { name })}
-        className="flex flex-col gap-3"
+        className="flex flex-col gap-[13px]"
       />
       {state === "loading" ? (
         <p className="t3 text-sm">{t("library.files.sheet.pdfLoading")}</p>

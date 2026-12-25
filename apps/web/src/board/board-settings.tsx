@@ -191,7 +191,7 @@ export function BoardSettings({
           onClick={() => setOpen({ kind: "add" })}
         />
       </Box>
-      <Box className="mt-4">
+      <Box className="mt-[13px]">
         <RowButton
           title={t("board.showArchived")}
           onClick={() => setOpen({ kind: "archived" })}

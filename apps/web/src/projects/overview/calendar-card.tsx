@@ -181,12 +181,12 @@ function Legend({
 }) {
   const { t } = useTranslation("projects");
   return (
-    <div className="t2 flex flex-wrap items-center gap-x-4 gap-y-1 text-[12.5px]">
+    <div className="t2 flex flex-wrap items-center gap-x-[13px] gap-y-[5px] text-[12.5px]">
       {metric === "who"
         ? workers.map((worker) => (
             <span
               key={worker.name}
-              className="inline-flex items-center gap-1.5"
+              className="inline-flex items-center gap-[5px]"
             >
               <i
                 className="size-2.5 rounded-[3px]"
@@ -199,7 +199,7 @@ function Legend({
       {empty ? null : (
         <span className="inline-flex items-center gap-2">
           {t("activity.scaleFrom", { value: low })}
-          <span className="inline-flex gap-1" aria-hidden="true">
+          <span className="inline-flex gap-[5px]" aria-hidden="true">
             {shadeDensity.map((density) => (
               <i
                 key={density}

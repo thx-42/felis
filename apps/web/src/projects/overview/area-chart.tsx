@@ -38,7 +38,7 @@ export function AreaChart({
           viewBox={`0 0 ${W} ${H}`}
           role="img"
           aria-label={`${from} → ${to}`}
-          className="mt-3 block w-full overflow-visible"
+          className="mt-[13px] block w-full overflow-visible"
         >
           <title>{`${from} → ${to}`}</title>
           <clipPath id={clip}>

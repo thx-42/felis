@@ -64,7 +64,7 @@ function AccountLine({
       startOpen={startOpen ?? false}
     >
       {children}
-      <div className="m-flx mt-3">
+      <div className="m-flx mt-[13px]">
         <span className="t3 m-gr">
           {month.cost === null
             ? null

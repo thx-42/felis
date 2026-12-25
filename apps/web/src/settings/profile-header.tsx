@@ -69,7 +69,7 @@ export function PictureRow({
         )
       }
       aside={
-        <span className="flex gap-1.5">
+        <span className="flex gap-[5px]">
           {remove === undefined ? null : (
             <Button
               variant="ghost"

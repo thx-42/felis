@@ -133,7 +133,7 @@ function Library(
         onChange={setFilter}
       />
       {shown.length + started.length === 0 ? (
-        <p className="m-hint2 p-6">
+        <p className="m-hint2 p-[21px]">
           {t(filter === "documents" ? "list.noDocuments" : "list.noMatch")}
         </p>
       ) : (
@@ -183,7 +183,7 @@ export function ArtifactsPage({
         />
       )}
       {list.isError ? (
-        <p role="alert" className="m-err-text py-3">
+        <p role="alert" className="m-err-text py-[13px]">
           {errorText(list.error)}
         </p>
       ) : null}

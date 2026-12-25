@@ -168,7 +168,7 @@ function Search({
 function Empty() {
   const { t } = useTranslation("devtools");
   return (
-    <p className="m-hint2" style={{ padding: "18px 8px" }}>
+    <p className="m-hint2" style={{ padding: "21px 8px" }}>
       {t("list.empty")}
     </p>
   );

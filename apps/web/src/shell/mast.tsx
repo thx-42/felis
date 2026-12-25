@@ -13,7 +13,7 @@ export function Mast({
   return (
     <div className="m-mast">
       <SpaceSwitch workspaceId={workspaceId} />
-      <span className="flex items-center gap-1">
+      <span className="flex items-center gap-[5px]">
         {children}
         <Account round />
       </span>

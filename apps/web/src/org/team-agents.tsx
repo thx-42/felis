@@ -209,7 +209,7 @@ export function TeamAgents({ workspaceId }: { workspaceId: string }) {
       ))}
       <div className="m-org">
         {tops.length > 0 ? (
-          <div className="flex flex-wrap justify-center gap-8">
+          <div className="flex flex-wrap justify-center gap-[34px]">
             {tops.map((one) => (
               <Free key={one.id} top member={one} {...shared} />
             ))}

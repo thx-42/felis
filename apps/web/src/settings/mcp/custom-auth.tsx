@@ -19,7 +19,7 @@ function OAuthFields({
   const { t } = useTranslation("mcp");
   const callback = `${window.location.origin}/api/mcp/oauth/callback`;
   return (
-    <div className="grid gap-4 sm:grid-cols-2">
+    <div className="grid gap-[13px] sm:grid-cols-2">
       <label htmlFor="mcp-custom-client-id" className={labelClass}>
         {t("custom.auth.clientId")}
         <Input
@@ -61,7 +61,7 @@ function HeaderFields({
 }) {
   const { t } = useTranslation("mcp");
   return (
-    <div className="grid gap-4 sm:grid-cols-2">
+    <div className="grid gap-[13px] sm:grid-cols-2">
       <label htmlFor="mcp-custom-header-name" className={labelClass}>
         {t("custom.auth.headerName")}
         <Input

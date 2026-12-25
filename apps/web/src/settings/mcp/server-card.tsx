@@ -58,7 +58,7 @@ function Actions({ workspaceId, server }: Omit<Props, "agents">) {
   const waiting = server.state === "connect";
   return (
     <>
-      <div className="m-flx mt-3 flex-wrap justify-end">
+      <div className="m-flx mt-[13px] flex-wrap justify-end">
         {oauth ? (
           <Button
             variant={waiting ? "accent" : "ghost"}

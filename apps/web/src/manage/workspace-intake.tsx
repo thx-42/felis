@@ -128,7 +128,7 @@ function IntakeForm({
         sensorValid={sensorValid}
         error={save.error}
       />
-      <div className="m-flx mb-5">
+      <div className="m-flx mb-[21px]">
         <Button type="submit" disabled={!valid || pending}>
           {t("general.ingest.intake.save")}
         </Button>

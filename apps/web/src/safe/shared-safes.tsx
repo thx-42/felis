@@ -97,7 +97,7 @@ function SafeSheet(props: {
       {safe.role === "owner" && safe.name !== null ? (
         <button
           type="button"
-          className="m-bt mt-3.5 w-full text-danger"
+          className="m-bt mt-[13px] w-full text-danger"
           onClick={() => setDeleting(true)}
         >
           {t("safes.delete")}

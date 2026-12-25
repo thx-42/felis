@@ -6,7 +6,7 @@
   }
   .m-d .m-dev {
     display: grid;
-    grid-template-columns: 300px minmax(0, 1fr);
+    grid-template-columns: 288px minmax(0, 1fr);
     grid-template-rows: minmax(0, 1fr);
   }
   .m-d .m-dev:not(:has(> .m-side)),
@@ -36,7 +36,7 @@
   }
   .m-p .m-mast,
   .m-p .m-hd {
-    padding-top: max(10px, env(safe-area-inset-top));
+    padding-top: max(8px, env(safe-area-inset-top));
   }
   .m-dock {
     bottom: max(14px, env(safe-area-inset-bottom));
@@ -139,10 +139,10 @@
   /* The status reads under the name, over the line that leads to the settings. */
   .m-side .m-inline .m-acc {
     min-height: 54px;
-    padding-bottom: 26px;
+    padding-bottom: 21px;
   }
   .m-side .m-inline .m-acc .m-av {
-    margin-bottom: -18px;
+    margin-bottom: -21px;
   }
   .m-mystatus {
     position: absolute;
@@ -150,10 +150,10 @@
     left: 56px;
     display: flex;
     align-items: center;
-    gap: 6px;
+    gap: 5px;
     max-width: calc(100% - 64px);
     height: 22px;
-    padding: 0 6px;
+    padding: 0 5px;
     border-radius: 7px;
     font-size: 13px;
     color: var(--ink-2);
@@ -253,17 +253,17 @@
     min-width: 0;
   }
   .m-toolcards {
-    grid-template-columns: repeat(auto-fill, minmax(160px, 1fr));
-    margin-top: 14px;
+    grid-template-columns: repeat(auto-fill, minmax(144px, 1fr));
+    margin-top: 13px;
   }
   .m-d .m-toolcards {
-    grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+    grid-template-columns: repeat(auto-fill, minmax(233px, 1fr));
   }
   /* ⌘K */
   dialog.m-pal[open] {
     display: flex;
     flex-direction: column;
-    padding: 14px 16px 12px;
+    padding: 13px 13px 13px;
   }
   .m-pal [cmdk-root] {
     display: flex;
@@ -274,7 +274,7 @@
     display: flex;
     align-items: center;
     justify-content: space-between;
-    margin-bottom: 10px;
+    margin-bottom: 8px;
   }
   .m-pal-head h2 {
     font-size: 17px;
@@ -284,10 +284,10 @@
     max-height: min(430px, 56dvh);
     overflow-y: auto;
     scrollbar-width: none;
-    margin-top: 6px;
+    margin-top: 5px;
   }
   .m-pal-group [cmdk-group-heading] {
-    padding: 10px 4px 6px;
+    padding: 8px 5px 5px;
     font-size: 14px;
     font-weight: 500;
     color: var(--ink-2);
@@ -297,15 +297,15 @@
     border: 1px solid var(--line);
     border-radius: 16px;
     background: var(--card);
-    padding: 4px;
+    padding: 5px;
   }
   .m-pal-list [cmdk-list-sizer] > .m-row {
-    margin-top: 10px;
-    padding: 4px 14px;
+    margin-top: 8px;
+    padding: 5px 13px;
   }
   .m-pal-list .m-row {
     min-height: 44px;
-    padding: 5px 10px;
+    padding: 5px 8px;
     border-radius: 12px;
     cursor: pointer;
     font-size: 15px;
@@ -328,14 +328,14 @@
     height: 18px;
   }
   .m-pal-empty {
-    padding: 24px;
+    padding: 21px;
     text-align: center;
     color: var(--ink-3);
   }
   .m-pal-help {
     display: flex;
-    gap: 16px;
-    padding: 10px 4px 0;
+    gap: 13px;
+    padding: 8px 5px 0;
     font-size: 12px;
     color: var(--ink-3);
   }
@@ -394,8 +394,8 @@
   /* What waits on the left, the day on the right; one column on a phone. */
   .m-d .m-tdy {
     display: grid;
-    grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr);
-    gap: 48px;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    gap: 55px;
   }
   .m-d .m-tdy .m-sec:first-child {
     padding-top: 0;

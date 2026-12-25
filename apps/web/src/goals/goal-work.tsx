@@ -146,7 +146,7 @@ export function GoalWork({
     );
   }
   return (
-    <div className="grid gap-6">
+    <div className="grid gap-[21px]">
       {shown.map(({ part, threadId }) => (
         <AgentWork
           key={part.id}

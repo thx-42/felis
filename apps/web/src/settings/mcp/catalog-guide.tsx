@@ -83,7 +83,7 @@ export function CatalogGuide({ official }: { official: string }) {
   if (!steps) return null;
   return (
     <div className="flex flex-col gap-2">
-      <ol className="flex list-decimal flex-col gap-1 pl-5 text-sm">
+      <ol className="flex list-decimal flex-col gap-[5px] pl-[21px] text-sm">
         {steps.map((step) => (
           <li key={step.key}>
             {t(`catalog.guide.${step.key}` as "catalog.guide.copy")}{" "}

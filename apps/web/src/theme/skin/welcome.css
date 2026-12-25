@@ -19,7 +19,7 @@
     max-width: 11rem;
     height: 36px;
     min-height: 36px;
-    padding: 0 10px;
+    padding: 0 8px;
     background: var(--bg);
     font-size: 14px;
   }
@@ -33,7 +33,7 @@
     max-width: none;
   }
   .m-lgc > .m-stp {
-    margin: 4px auto;
+    margin: 5px auto;
   }
   /* The mockup's input field; chat.css gives .m-fld to the composer box. */
   input.m-fld,
@@ -43,7 +43,7 @@
     width: 100%;
     height: 46px;
     min-height: 46px;
-    padding: 0 12px;
+    padding: 0 13px;
     border: 1px solid var(--line-2);
     border-radius: 11px;
     background: var(--bg);
@@ -72,7 +72,7 @@
   .m-field {
     display: flex;
     flex-direction: column;
-    gap: 6px;
+    gap: 5px;
     min-width: 0;
   }
   .m-field .m-lb,
@@ -85,19 +85,19 @@
     border: 1px solid var(--line-2);
     background: var(--bg);
     color: var(--ink);
-    padding: 0 12px;
+    padding: 0 13px;
     font-size: 15px;
   }
   .m-form {
     display: flex;
     flex-direction: column;
-    gap: 12px;
+    gap: 13px;
     width: 100%;
   }
   .m-idrow {
     display: flex;
     align-items: flex-end;
-    gap: 12px;
+    gap: 13px;
   }
   .m-idrow .m-field {
     flex: 1;
@@ -131,7 +131,7 @@
     display: block;
     max-width: 100%;
     overflow-x: auto;
-    padding: 10px 12px;
+    padding: 8px 13px;
     border: 1px solid var(--line);
     border-radius: 10px;
     background: var(--panel);
@@ -152,7 +152,7 @@
     display: flex;
     align-items: flex-start;
     gap: 8px;
-    padding: 12px;
+    padding: 13px;
     border: 1px solid var(--warn);
     border-radius: 12px;
     background: var(--bg);
@@ -185,7 +185,7 @@
   .m-or {
     display: flex;
     align-items: center;
-    gap: 12px;
+    gap: 13px;
     color: var(--ink-3);
     font-size: 12px;
   }
@@ -205,7 +205,7 @@
     display: block;
     width: 100%;
     height: 46px;
-    padding: 0 16px;
+    padding: 0 13px;
     border: 0;
     border-bottom: 1px solid var(--line);
     background: transparent;
@@ -220,11 +220,11 @@
   .m-ppick [cmdk-list] {
     max-height: 260px;
     overflow-y: auto;
-    padding: 4px 8px 8px;
+    padding: 5px 8px 8px;
   }
   .m-ppick [cmdk-group-heading] {
     display: block;
-    padding: 8px 8px 4px;
+    padding: 8px 8px 5px;
     color: var(--ink-3);
     font-size: 12px;
     font-weight: 500;
@@ -232,7 +232,7 @@
   .m-ppick [cmdk-item] {
     display: flex;
     align-items: center;
-    gap: 10px;
+    gap: 8px;
     min-height: 44px;
     padding: 0 8px;
     border-radius: 10px;
@@ -246,18 +246,18 @@
     font-weight: 600;
   }
   .m-ppick [cmdk-empty] {
-    padding: 10px 8px;
+    padding: 8px 8px;
     color: var(--ink-3);
     font-size: 14px;
   }
   .m-psec {
     display: flex;
     flex-direction: column;
-    gap: 4px;
+    gap: 5px;
   }
   .m-plist {
-    margin: 0 0 12px;
-    padding: 2px 16px;
+    margin: 0 0 13px;
+    padding: 2px 13px;
     list-style: none;
   }
   .m-prow-item {
@@ -278,13 +278,13 @@
   }
   .m-prow .m-dot {
     margin-left: auto;
-    margin-right: 4px;
+    margin-right: 5px;
   }
   .m-prow-extra {
     display: flex;
     flex-direction: column;
     gap: 8px;
-    padding: 0 0 12px;
+    padding: 0 0 13px;
   }
   /* Whose the new agent is. */
   .m-kind {
@@ -294,7 +294,7 @@
     min-width: 0;
   }
   .m-kind .m-lb {
-    margin: 0 0 6px;
+    margin: 0 0 5px;
     padding: 0;
   }
   .m-kind-opts {
@@ -306,8 +306,8 @@
     position: relative;
     display: flex;
     flex-direction: column;
-    gap: 4px;
-    padding: 12px;
+    gap: 5px;
+    padding: 13px;
     border: 1px solid var(--line-2);
     border-radius: 14px;
     background: var(--card);
@@ -455,7 +455,7 @@
     justify-content: center;
     flex: none;
     min-height: 56px;
-    padding: max(10px, env(safe-area-inset-top)) 16px 8px;
+    padding: max(8px, env(safe-area-inset-top)) 13px 8px;
   }
   .m-bhd .m-who {
     margin: 0;
@@ -470,18 +470,18 @@
     translate: 0 -50%;
   }
   .m-bhd .m-stp {
-    margin-top: 4px;
+    margin-top: 5px;
   }
   .m-preview {
     order: -1;
     flex: none;
     flex-direction: column;
-    gap: 16px;
+    gap: 13px;
     max-height: 45dvh;
     overflow-y: auto;
     border-bottom: 1px solid var(--line);
     background: var(--panel);
-    padding: 12px;
+    padding: 13px;
   }
   .m-bprev {
     margin: 0;
@@ -499,8 +499,8 @@
     display: flex;
     flex-direction: column;
     align-items: center;
-    gap: 12px;
-    padding: 24px 20px 20px;
+    gap: 13px;
+    padding: 21px 21px 21px;
     text-align: center;
   }
   .m-bprev-name {
@@ -511,7 +511,7 @@
   .m-bprev dl {
     display: flex;
     flex-direction: column;
-    gap: 12px;
+    gap: 13px;
     width: 100%;
     margin: 0;
     text-align: left;
@@ -535,7 +535,7 @@
     gap: 8px;
     width: 100%;
     min-height: 36px;
-    padding: 6px 10px;
+    padding: 5px 8px;
     border-radius: 10px;
     color: var(--ink-2);
     font-size: 14px;
@@ -552,7 +552,7 @@
   .m-nexts {
     counter-reset: next;
     display: grid;
-    gap: 12px;
+    gap: 13px;
     margin: 0;
     padding: 0;
     list-style: none;
@@ -561,7 +561,7 @@
     counter-increment: next;
     display: grid;
     grid-template-columns: 26px 1fr;
-    column-gap: 12px;
+    column-gap: 13px;
     font-size: 14px;
     line-height: 1.35;
   }
@@ -589,7 +589,7 @@
     display: flex;
     flex-wrap: wrap;
     align-items: center;
-    gap: 6px;
+    gap: 5px;
     margin: 0;
     color: var(--ink-2);
     font-size: 14px;
@@ -615,7 +615,7 @@
       max-height: none;
       border-bottom: 0;
       border-left: 1px solid var(--line);
-      padding: 28px;
+      padding: 34px;
     }
     .m-bprev dl {
       display: flex;

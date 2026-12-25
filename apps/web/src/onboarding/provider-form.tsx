@@ -112,7 +112,7 @@ export function ProviderForm({
   return (
     <form onSubmit={submit} className="m-form">
       <div className="m-pan">
-        <div className="flex flex-col gap-3">
+        <div className="flex flex-col gap-[13px]">
           <ProviderFields
             preset={preset}
             baseUrl={baseUrl}

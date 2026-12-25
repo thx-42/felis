@@ -78,7 +78,7 @@ export function CardEnd({
   const { t } = useTranslation("rooms");
   const [confirming, setConfirming] = useState(false);
   return (
-    <div className="m-flx mt-4 *:flex-1">
+    <div className="m-flx mt-[13px] *:flex-1">
       {onArchive ? (
         <button
           type="button"

@@ -64,7 +64,7 @@ type Board = Canvas["boards"][number];
 function DesignThumb({ src, height }: { src: string; height: number }) {
   const boards = useCanvas(src).data?.boards.slice(0, 3) ?? [];
   return (
-    <div className="flex h-full items-center justify-center gap-2 px-3">
+    <div className="flex h-full items-center justify-center gap-2 px-[13px]">
       {boards.map((board: Board) => {
         const scale = height / board.h;
         return (

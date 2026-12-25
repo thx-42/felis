@@ -49,7 +49,7 @@
   --a2ui-spacing-s: var(--s-2);
   --a2ui-spacing-m: var(--s-3);
   --a2ui-spacing-l: var(--s-4);
-  --a2ui-spacing-xl: var(--s-6);
+  --a2ui-spacing-xl: var(--s-5);
 
   --a2ui-audioplayer-background: var(--surface);
   --a2ui-audioplayer-border-radius: var(--r-sm);
@@ -77,9 +77,9 @@
   --a2ui-checkbox-gap: var(--s-2);
   --a2ui-checkbox-label-font-size: var(--text-sm);
   --a2ui-checkbox-margin: var(--s-2) 0;
-  --a2ui-checkbox-size: var(--s-4);
+  --a2ui-checkbox-size: 16px;
 
-  --a2ui-choicepicker-checkbox-size: var(--s-4);
+  --a2ui-choicepicker-checkbox-size: 16px;
   --a2ui-choicepicker-chip-background: var(--raised);
   --a2ui-choicepicker-chip-background-selected: var(--hover);
   --a2ui-choicepicker-chip-border: 1px solid var(--line);
@@ -107,7 +107,7 @@
   --a2ui-divider-spacing: var(--s-2);
 
   --a2ui-icon-color: var(--ink);
-  --a2ui-icon-size: var(--s-6);
+  --a2ui-icon-size: 24px;
 
   --a2ui-image-border-radius: var(--r-sm);
 

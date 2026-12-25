@@ -203,7 +203,7 @@ export function RoomPermissions({
   const exceptions = ofKind("member");
   return (
     <section>
-      <div className="m-flx mb-3">
+      <div className="m-flx mb-[13px]">
         <p className="m-shp m-gr">{t("permissions.help")}</p>
         <AddSubject
           workspaceId={workspaceId}

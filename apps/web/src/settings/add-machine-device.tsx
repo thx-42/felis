@@ -65,7 +65,7 @@ export function DeviceMachineDialog({
     >
       {tabs}
       <p className="text-sm">{t("machines.device.intro")}</p>
-      <div className="flex items-center gap-2 rounded-md border border-line bg-bg p-2.5">
+      <div className="flex items-center gap-2 rounded-md border border-line bg-bg p-[8px]">
         <code className="mono min-w-0 flex-1 break-all text-[13px]">
           {command === "" ? t("machines.device.making") : command}
         </code>

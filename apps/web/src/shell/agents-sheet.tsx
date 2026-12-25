@@ -48,7 +48,7 @@ export function AgentsSheet({
           onChange={setState}
         />
       )}
-      <div className="m-box mt-3">
+      <div className="m-box mt-[13px]">
         {shown.map((entry) => (
           <AgentRow
             key={entry.agent.id}

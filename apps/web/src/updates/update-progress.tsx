@@ -24,7 +24,7 @@ function Installed({
   return (
     <div
       role="status"
-      className="pop fixed top-[70px] right-5 z-40 flex w-[min(380px,calc(100vw-40px))] items-center gap-3 rounded-lg p-3.5 text-sm max-md:top-3.5"
+      className="pop fixed top-[70px] right-5 z-40 flex w-[min(380px,calc(100vw-40px))] items-center gap-[13px] rounded-lg p-[13px] text-sm max-md:top-3.5"
     >
       <span className="grid size-[38px] flex-none place-items-center rounded-md bg-raised">
         <FelisCat size={28} />

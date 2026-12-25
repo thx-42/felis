@@ -61,9 +61,9 @@ export function PersonCodeDialog({
       narrow
       onClose={onClose}
     >
-      <div className="flex flex-col gap-4 px-7 py-6">
+      <div className="flex flex-col gap-[13px] px-[34px] py-[21px]">
         <h2 className="h1">{t("addPerson.codeTitle", { name })}</h2>
-        <div className="mono rounded-md bg-raised py-4 text-center text-[40px] font-semibold tracking-[0.25em]">
+        <div className="mono rounded-md bg-raised py-[13px] text-center text-[40px] font-semibold tracking-[0.25em]">
           {code.code}
         </div>
         {reach.length === 0 ? (
@@ -75,7 +75,7 @@ export function PersonCodeDialog({
               {reach.map((one) => (
                 <li
                   key={`${one.network}:${one.name}:${one.accountLabel}`}
-                  className="flex items-center gap-2.5 rounded-md border border-line bg-surface px-3 py-2"
+                  className="flex items-center gap-[8px] rounded-md border border-line bg-surface px-[13px] py-2"
                 >
                   <NetworkBadge network={one.network} size={24} />
                   <span className="flex min-w-0 flex-1 flex-col">
@@ -99,7 +99,7 @@ export function PersonCodeDialog({
             {copyError}
           </p>
         ) : null}
-        <div className="flex flex-wrap items-center justify-end gap-2 pt-1">
+        <div className="flex flex-wrap items-center justify-end gap-2 pt-[5px]">
           <Button variant="secondary" onClick={() => void copy()}>
             {copied ? t("addPerson.copied") : t("addPerson.copy")}
           </Button>

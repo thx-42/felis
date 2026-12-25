@@ -118,7 +118,7 @@ export function NotesTrash({
           <Button
             variant="ghost"
             size="sm"
-            className="mt-3 self-start text-danger"
+            className="mt-[13px] self-start text-danger"
             disabled={busy}
             onClick={emptyIt}
           >

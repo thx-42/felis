@@ -82,11 +82,11 @@ export function CardActivity({
     }
   };
   return activity.length === 0 ? null : (
-    <ol className="m-0 grid list-none gap-3 p-0">
+    <ol className="m-0 grid list-none gap-[13px] p-0">
       {activity.map((entry) => {
         if (entry.kind !== "comment") {
           return (
-            <li key={entry.id} className="pl-10 text-[13px] text-ink-3">
+            <li key={entry.id} className="pl-[34px] text-[13px] text-ink-3">
               {lineOf(entry)}
             </li>
           );

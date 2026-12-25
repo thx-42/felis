@@ -85,7 +85,7 @@ function useDecision(code: string | undefined) {
 function CodeLine({ code }: { code: string }) {
   const { t } = useTranslation("auth");
   return (
-    <div className="flex flex-col gap-1 text-center">
+    <div className="flex flex-col gap-[5px] text-center">
       <span className="m-lb">{t("device.codeLabel")}</span>
       <span className="m-cd9">{formatCode(code)}</span>
     </div>

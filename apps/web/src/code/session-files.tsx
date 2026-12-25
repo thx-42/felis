@@ -60,7 +60,7 @@ function FileTree({
           <span
             key={row.key}
             className="m-code-folder"
-            style={{ paddingLeft: `${10 + row.depth * 16}px` }}
+            style={{ paddingLeft: `${8 + row.depth * 13}px` }}
           >
             {row.name}
           </span>
@@ -70,7 +70,7 @@ function FileTree({
             type="button"
             aria-pressed={chosen === row.path}
             className={cn(chosen === row.path && "m-on")}
-            style={{ paddingLeft: `${10 + row.depth * 16}px` }}
+            style={{ paddingLeft: `${8 + row.depth * 13}px` }}
             onClick={() => onChoose(row.path ?? "")}
           >
             <span>{row.name}</span>

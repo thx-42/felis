@@ -107,7 +107,7 @@ export function DoneToday({
   });
   return (
     <>
-      <h2 className="m-sec flex items-baseline justify-between gap-3">
+      <h2 className="m-sec flex items-baseline justify-between gap-[13px]">
         {title}
         {action}
       </h2>

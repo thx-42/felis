@@ -36,7 +36,7 @@ function DesktopOpener({ workspaceId }: { workspaceId: string }) {
   }, [visit, threadId, navigate, router, workspaceId]);
 
   return (
-    <div className="relative flex flex-1 items-center justify-center p-6 text-center text-sm text-ink-3">
+    <div className="relative flex flex-1 items-center justify-center p-[21px] text-center text-sm text-ink-3">
       {/* Without a room, the members still open from here. */}
       {sidebar.data === undefined ? null : (
         <div className="absolute right-5 top-2.5">

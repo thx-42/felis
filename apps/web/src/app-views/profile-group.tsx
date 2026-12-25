@@ -5,7 +5,7 @@ import { useSidebar } from "./queries.ts";
 import "../org/org-tree.css";
 
 const tag =
-  "inline-flex items-center gap-1.5 rounded-sm border border-line px-2 py-0.5 text-xs";
+  "inline-flex items-center gap-[5px] rounded-sm border border-line px-2 py-0.5 text-xs";
 
 /** An agent's group and place in this workspace's chart, on its card (D-131). */
 export function ProfileGroup({

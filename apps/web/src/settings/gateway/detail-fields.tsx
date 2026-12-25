@@ -49,7 +49,7 @@ export function IdentityFields({
         }
       />
       {dirty ? (
-        <div className="m-flx justify-end pb-3">
+        <div className="m-flx justify-end pb-[13px]">
           <Button size="sm" variant="accent" disabled={saving} onClick={onSave}>
             {t("detail.save")}
           </Button>

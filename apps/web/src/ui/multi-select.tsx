@@ -61,7 +61,7 @@ export function MultiSelect({
         <Menu.Content
           align="start"
           sideOffset={6}
-          className="pop z-[70] max-h-72 min-w-[var(--radix-dropdown-menu-trigger-width)] overflow-y-auto p-1 text-ink"
+          className="pop z-[70] max-h-72 min-w-[var(--radix-dropdown-menu-trigger-width)] overflow-y-auto p-[5px] text-ink"
         >
           {options.map((option) => (
             <Menu.CheckboxItem

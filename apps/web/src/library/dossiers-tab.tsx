@@ -50,7 +50,7 @@ function ReportView({
         value={needle}
         onChange={setNeedle}
       />
-      <div className="mt-3">
+      <div className="mt-[13px]">
         {shown.map((dossier, index) => (
           <DossierCard
             key={dossier.id}

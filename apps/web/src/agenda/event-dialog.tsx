@@ -73,7 +73,7 @@ export function EventDialog({
       }}
       onClose={onClose}
     >
-      <fieldset disabled={!mine} className="flex flex-col gap-3">
+      <fieldset disabled={!mine} className="flex flex-col gap-[13px]">
         <EventFields
           draft={draft}
           members={stillHere(members)}

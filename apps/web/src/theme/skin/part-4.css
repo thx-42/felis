@@ -1,7 +1,7 @@
 /* Generated once from docs/maquettes/simple/index.html: same rules, prefixed m-. */
 @layer components {
   .m-dr.m-in .m-k {
-    padding-left: 10px;
+    padding-left: 8px;
   }
   .m-dr .m-tt2 {
     overflow: hidden;
@@ -62,10 +62,10 @@
     display: none;
   }
   .m-p .m-dls .m-chips {
-    padding: 4px 16px 8px;
+    padding: 5px 13px 8px;
   }
   .m-ddt {
-    padding: 12px 16px;
+    padding: 13px 13px;
     display: flex;
     flex-direction: column;
   }
@@ -80,7 +80,7 @@
     letter-spacing: -0.01em;
   }
   .m-dhd {
-    margin-bottom: 12px;
+    margin-bottom: 13px;
     gap: 2px;
   }
   .m-dbd {
@@ -90,7 +90,7 @@
     scrollbar-width: none;
   }
   .m-dbd h4 {
-    margin: 16px 0 8px;
+    margin: 13px 0 8px;
     font-size: 14px;
     font-weight: 500;
     color: var(--ink-2);
@@ -130,10 +130,10 @@
   .m-cls :is(button, a) {
     display: flex;
     align-items: center;
-    gap: 9px;
+    gap: 8px;
     width: 100%;
     min-height: 36px;
-    padding: 0 6px;
+    padding: 0 5px;
     border-radius: 7px;
     font-size: 14px;
     text-align: left;
@@ -161,7 +161,7 @@
     min-height: 44px;
   }
   .m-dwn {
-    padding: 16px 18px;
+    padding: 13px 21px;
     overflow-y: auto;
     scrollbar-width: none;
   }
@@ -189,8 +189,8 @@
   .m-dpc {
     display: flex;
     align-items: baseline;
-    gap: 9px;
-    margin: 16px 0 8px;
+    gap: 8px;
+    margin: 13px 0 8px;
     font-size: 14px;
     color: var(--ink-2);
     flex-wrap: wrap;
@@ -204,16 +204,16 @@
   .m-ctl {
     display: flex;
     align-items: center;
-    gap: 9px;
+    gap: 8px;
     min-height: 30px;
     font-size: 14px;
   }
   .m-dwn .m-hint2 {
-    margin-top: 12px;
+    margin-top: 13px;
   }
   .m-dfr {
     flex: none;
-    padding: 10px 20px 16px;
+    padding: 8px 21px 13px;
     border-top: 1px solid var(--line);
     position: relative;
     z-index: 1;
@@ -230,7 +230,7 @@
   .m-dgr {
     position: relative;
     display: flex;
-    gap: 4px;
+    gap: 5px;
     height: 92px;
     align-items: stretch;
     touch-action: none;
@@ -282,7 +282,7 @@
     height: 64px;
   }
   .m-p .m-dfr {
-    padding-bottom: 30px;
+    padding-bottom: 34px;
   }
   .m-dpd {
     flex: 1;
@@ -303,16 +303,16 @@
     min-height: 0;
     overflow-y: auto;
     display: grid;
-    grid-template-columns: repeat(auto-fit, minmax(min(420px, 100%), 1fr));
-    gap: 16px;
-    padding: 16px 20px;
+    grid-template-columns: repeat(auto-fit, minmax(min(377px, 100%), 1fr));
+    gap: 13px;
+    padding: 13px 21px;
     align-content: start;
     position: relative;
     z-index: 1;
   }
   .m-phs {
     display: block;
-    margin: 18px 0 4px;
+    margin: 21px 0 5px;
     font-weight: 600;
     font-size: 15px;
     color: light-dark(oklch(0.47 0.13 var(--h)), oklch(0.8 0.1 var(--h)));
@@ -327,9 +327,9 @@
   }
   .m-lvb {
     display: flex;
-    gap: 22px;
+    gap: 21px;
     align-items: end;
-    margin-top: 18px;
+    margin-top: 21px;
     font-size: 13px;
     color: var(--ink-2);
   }
@@ -353,7 +353,7 @@
   .m-ad {
     font: 500 13px var(--font-code);
     display: inline-flex;
-    gap: 6px;
+    gap: 5px;
     white-space: nowrap;
     flex: none;
   }
@@ -370,7 +370,7 @@
     flex: 1;
     min-height: 0;
     display: grid;
-    grid-template-columns: 240px minmax(0, 1fr) minmax(0, 1.12fr);
+    grid-template-columns: 233px minmax(0, 1fr) minmax(0, 1fr);
     border-top: 1px solid var(--line);
     position: relative;
     z-index: 1;
@@ -385,23 +385,24 @@
   .m-cts {
     overflow-y: auto;
     scrollbar-width: none;
-    padding: 12px 10px;
+    padding: 13px 8px;
   }
   .m-cts h4 {
     margin: 0;
-    padding: 16px 8px 5px;
+    padding: 13px 8px 5px;
     font-size: 13px;
     font-weight: 500;
     color: var(--ink-3);
   }
   .m-cnw {
+    white-space: nowrap;
     width: 100%;
     display: flex;
     align-items: center;
-    gap: 7px;
+    gap: 8px;
     min-height: 42px;
     font-size: 14px;
-    padding: 0 11px;
+    padding: 0 13px;
   }
   .m-cnw svg {
     width: 17px;
@@ -413,7 +414,7 @@
   .m-ctr {
     display: flex;
     align-items: center;
-    gap: 10px;
+    gap: 8px;
     width: 100%;
     padding: 8px;
     border-radius: 10px;
@@ -462,8 +463,8 @@
   }
   .m-ccp {
     flex: none;
-    margin: 0 14px 14px;
-    padding: 10px;
+    margin: 0 13px 13px;
+    padding: 8px;
     border: 1px solid var(--line-2);
     border-radius: 14px;
     background: var(--card);
@@ -474,7 +475,7 @@
     border-color: var(--accent);
   }
   .m-p .m-scr > .m-ccp {
-    margin-bottom: 28px;
+    margin-bottom: 34px;
   }
   .m-pan .m-ccp {
     margin: 0;
@@ -502,8 +503,8 @@
   }
   .m-chw {
     flex-wrap: wrap;
-    gap: 6px;
-    padding-bottom: 7px;
+    gap: 5px;
+    padding-bottom: 8px;
   }
   .m-chw .m-pc2 {
     display: inline-flex;
@@ -527,7 +528,7 @@
   .m-pkr > :is(button, a) {
     display: flex;
     align-items: center;
-    gap: 6px;
+    gap: 5px;
     min-height: 36px;
     padding: 0 8px;
     border-radius: 8px;
@@ -545,14 +546,14 @@
   }
   .m-p .m-pkr > :is(button, a) {
     min-height: 44px;
-    padding: 0 6px;
+    padding: 0 5px;
     font-size: 13.5px;
   }
   .m-on2 {
     visibility: visible !important;
   }
   .m-ctb {
-    padding: 9px 12px;
+    padding: 8px 13px;
     border-bottom: 1px solid var(--line);
     flex: none;
   }
@@ -575,14 +576,14 @@
   }
   .m-cfl {
     flex: none;
-    padding: 7px 10px;
+    padding: 8px 8px;
     border-bottom: 1px solid var(--line);
   }
   .m-cfl :is(button, a) {
     display: flex;
     justify-content: space-between;
     align-items: center;
-    gap: 10px;
+    gap: 8px;
     width: 100%;
     min-height: 36px;
     padding: 0 8px;
@@ -610,7 +611,7 @@
     scrollbar-width: none;
   }
   .m-cdh {
-    padding: 9px 14px;
+    padding: 8px 13px;
     font-size: 13px;
   }
   .m-cdh b {
@@ -620,14 +621,14 @@
     white-space: nowrap;
   }
   .m-cdl pre {
-    margin: 0 0 20px;
+    margin: 0 0 21px;
     font: 13px / 1.6 var(--font-code);
   }
   .m-dl {
     display: flex;
     width: 100%;
     min-height: 26px;
-    padding: 2px 14px 2px 0;
+    padding: 2px 13px 2px 0;
     font: inherit;
     white-space: pre-wrap;
     overflow-wrap: anywhere;
@@ -637,7 +638,7 @@
     width: 44px;
     flex: none;
     text-align: right;
-    padding-right: 10px;
+    padding-right: 8px;
     color: var(--ink-3);
     text-decoration: none;
   }
@@ -666,7 +667,7 @@
   .m-cln {
     display: flex;
     gap: 8px;
-    padding: 8px 14px 8px 44px;
+    padding: 8px 13px 8px 34px;
     background: var(--card);
   }
   .m-cln input {
@@ -675,14 +676,14 @@
     border: 1px solid var(--line-2);
     border-radius: 9px;
     background: var(--bg);
-    padding: 0 10px;
+    padding: 0 8px;
     font: 16px Geist;
   }
   .m-cav {
     display: flex;
     flex-direction: column;
-    gap: 12px;
-    padding: 12px 14px;
+    gap: 13px;
+    padding: 13px 13px;
     overflow-y: auto;
   }
   .m-p .m-cav > .m-flx {
@@ -713,9 +714,9 @@
   .m-bdn {
     display: flex;
     justify-content: space-between;
-    gap: 10px;
+    gap: 8px;
     width: 100%;
-    padding: 0 2px 12px;
+    padding: 0 2px 13px;
     font-size: 20px;
     font-weight: 500;
     color: var(--ink-2);
@@ -750,7 +751,7 @@
     overflow-y: auto;
     scrollbar-width: none;
     z-index: 5;
-    padding: 12px;
+    padding: 13px;
     border-radius: 16px;
     border: 1px solid var(--line-2);
     background: var(--card);
@@ -762,11 +763,11 @@
   .m-dfp .m-chs :is(button, a) {
     min-height: 36px;
     font-size: 14px;
-    padding: 0 10px;
+    padding: 0 8px;
   }
   .m-dfp .m-cdx {
-    padding: 10px 12px;
-    margin-bottom: 10px;
+    padding: 8px 13px;
+    margin-bottom: 8px;
   }
   .m-ly {
     display: flex;
@@ -777,7 +778,7 @@
     flex: 1;
     display: flex;
     align-items: center;
-    gap: 10px;
+    gap: 8px;
     min-height: 42px;
     padding: 0 8px;
     font-size: 15px;
@@ -817,7 +818,7 @@
     width: 1px;
     height: 22px;
     background: var(--line-2);
-    margin: 0 4px;
+    margin: 0 5px;
   }
   .m-tlb .m-zv {
     font: 500 13px var(--font-code);
@@ -828,11 +829,11 @@
     color: #fff;
   }
   .m-dph.m-sce {
-    padding: 4px 20px 0;
+    padding: 5px 21px 0;
   }
   .m-dph .m-dpb {
     width: 290px;
-    margin: 0 auto 12px;
+    margin: 0 auto 13px;
   }
   .m-dph .m-bdw {
     width: auto !important;
@@ -842,7 +843,7 @@
   }
   .m-dph .m-sgm {
     display: flex;
-    margin-bottom: 12px;
+    margin-bottom: 13px;
   }
   .m-pro .m-ftb {
     border-top: 1px solid var(--line);
@@ -858,7 +859,7 @@
     transform: translateX(-50%);
     display: flex;
     align-items: center;
-    gap: 4px;
+    gap: 5px;
     padding: 5px 8px;
     border-radius: 15px;
     background: #1a1a1d;
@@ -878,7 +879,7 @@
     min-height: 0;
     overflow-y: auto;
     scrollbar-width: none;
-    padding: 6px 24px 20px;
+    padding: 5px 21px 21px;
     position: relative;
     z-index: 1;
     display: flex;
@@ -890,7 +891,7 @@
   }
   .m-apb {
     flex: none;
-    margin: 0 auto 4px;
+    margin: 0 auto 5px;
     width: 100%;
     max-width: 760px;
   }
@@ -906,7 +907,7 @@
     background: var(--bg);
   }
   .m-p .m-apw {
-    padding: 4px 16px 16px;
+    padding: 5px 13px 13px;
   }
   .m-stp2 {
     min-height: 74px;
@@ -920,7 +921,7 @@
     top: 4px;
   }
   .m-p .m-hd:has(.m-mnb) > .m-round {
-    margin-right: 50px;
+    margin-right: 55px;
   }
   .m-d .m-mon:not(.m-mini) > :is(button, a) {
     min-height: 82px;
@@ -930,7 +931,7 @@
     flex: none;
   }
   .m-st3 > * + * {
-    margin-left: -9px;
+    margin-left: -8px;
   }
   .m-tpx {
     display: flex;
@@ -958,16 +959,16 @@
     line-height: 1.2;
   }
   .m-gcd {
-    padding: 15px 16px;
+    padding: 13px 13px;
   }
   .m-gcd .m-chs {
     position: relative;
   }
   .m-gq {
     display: flex;
-    gap: 10px;
+    gap: 8px;
     align-items: center;
-    margin: 14px 0 12px !important;
+    margin: 13px 0 13px !important;
     color: var(--ink) !important;
     font-size: 16px !important;
     line-height: 1.35;
@@ -980,7 +981,7 @@
     padding: 8px 0 0;
   }
   .m-gft {
-    margin-top: 14px;
+    margin-top: 13px;
   }
   .m-p .m-gtp {
     flex-wrap: wrap;
@@ -994,7 +995,7 @@
     text-align: left;
   }
   .m-tdc .m-flx {
-    margin-top: 9px;
+    margin-top: 8px;
     color: var(--ink-2);
     font-size: 14px;
   }
@@ -1023,14 +1024,14 @@
   .m-gta {
     height: auto;
     min-height: 76px;
-    padding: 11px 12px;
+    padding: 13px 13px;
     resize: none;
     display: block;
   }
   .m-phr.m-gph {
     font-size: 22px;
     line-height: 1.7;
-    margin: 16px 0 0;
+    margin: 13px 0 0;
   }
   .m-gin {
     flex: 1;
@@ -1045,12 +1046,12 @@
     width: 540px;
   }
   .m-sheet .m-rwb {
-    margin-top: 10px;
+    margin-top: 8px;
   }
   .m-gtop {
     position: relative;
     z-index: 1;
-    padding: 4px 24px 16px;
+    padding: 5px 21px 13px;
     flex: none;
   }
   .m-gob {
@@ -1067,14 +1068,14 @@
     font-size: 15px;
   }
   .m-gtop .m-pan {
-    margin: 14px 0 0;
+    margin: 13px 0 0;
     max-width: 820px;
   }
   .m-g3c {
     flex: 1;
     min-height: 0;
     display: grid;
-    grid-template-columns: 1fr 1.25fr 1fr;
+    grid-template-columns: 1fr 1.5fr 1fr;
     border-top: 1px solid var(--line);
     position: relative;
     z-index: 1;
@@ -1084,7 +1085,7 @@
     min-height: 0;
     overflow-y: auto;
     scrollbar-width: none;
-    padding: 16px 20px;
+    padding: 13px 21px;
   }
   .m-g3c > * + * {
     border-left: 1px solid var(--line);
@@ -1101,10 +1102,10 @@
   }
   .m-gh {
     font-size: 16px;
-    margin: 0 0 12px;
+    margin: 0 0 13px;
   }
   .m-gp {
-    padding: 9px 0;
+    padding: 8px 0;
   }
   .m-gp + .m-gp {
     border-top: 1px solid var(--line);
@@ -1141,12 +1142,12 @@
     color: var(--accent);
   }
   .m-gp > p {
-    margin: 8px 0 10px 52px;
+    margin: 8px 0 8px 55px;
     font-size: 15px;
     color: var(--ink-2);
   }
   .m-gp > .m-bt {
-    margin-left: 52px;
+    margin-left: 55px;
   }
   .m-gms {
     display: grid;
@@ -1155,7 +1156,7 @@
   }
   .m-gm {
     display: flex;
-    gap: 10px;
+    gap: 8px;
     font-size: 15px;
     line-height: 1.4;
   }
@@ -1168,7 +1169,7 @@
     justify-content: end;
   }
   .m-mine2 > span {
-    padding: 9px 13px;
+    padding: 8px 13px;
     border-radius: 14px 14px 4px 14px;
     background: var(--mine);
     color: #fff;
@@ -1179,12 +1180,12 @@
   }
   .m-gcr {
     display: grid;
-    gap: 11px;
-    margin-bottom: 12px;
+    gap: 13px;
+    margin-bottom: 13px;
   }
   .m-gcr > div {
     display: flex;
-    gap: 11px;
+    gap: 13px;
   }
   .m-gcr i {
     width: 20px;
@@ -1214,8 +1215,8 @@
   .m-gdl {
     border: 1px solid var(--line);
     border-radius: 12px;
-    padding: 12px;
-    margin-bottom: 9px;
+    padding: 13px;
+    margin-bottom: 8px;
     background: var(--card);
     font-size: 14px;
   }
@@ -1224,7 +1225,7 @@
     font-size: 15px;
   }
   .m-gdl p {
-    margin: 2px 0 10px;
+    margin: 2px 0 8px;
     color: var(--ink-2);
   }
   .m-gdl .m-flx {
@@ -1240,16 +1241,16 @@
     scrollbar-width: none;
     position: relative;
     z-index: 1;
-    padding: 0 20px 20px;
+    padding: 0 21px 21px;
   }
   .m-gph2 .m-gtop {
-    padding: 4px 0 14px;
+    padding: 5px 0 13px;
   }
   .m-gph2 .m-gob {
     font-size: 20px;
   }
   .m-gph2 > .m-sgm {
-    margin-bottom: 16px;
+    margin-bottom: 13px;
   }
   .m-dr:has(> i.m-g) .m-k {
     color: var(--ink-3);
@@ -1259,8 +1260,8 @@
   }
   .m-d .m-gtop {
     display: grid;
-    grid-template-columns: 1fr minmax(0, 1.05fr);
-    gap: 0 32px;
+    grid-template-columns: 1fr minmax(0, 1fr);
+    gap: 0 34px;
     align-items: start;
   }
   .m-d .m-gtop .m-pan {

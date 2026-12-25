@@ -47,7 +47,7 @@ function Relay({
       lead={brand === null ? null : <BrandLogo brand={brand} />}
       title={name}
       aside={
-        <span className="ml-auto flex items-center gap-1">
+        <span className="ml-auto flex items-center gap-[5px]">
           <Select
             className="m-stsel"
             label={t("relay.model", { name })}

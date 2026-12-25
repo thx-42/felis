@@ -35,7 +35,7 @@ export function matrixSteps(ctx: StepContext): WizardStep[] {
       id: "e2ee",
       title: t("steps.matrix.e2eeTitle"),
       content: (
-        <div className="flex items-center gap-4 py-1">
+        <div className="flex items-center gap-[13px] py-[5px]">
           <span className="flex flex-1 flex-col">
             <span className="font-medium text-ink">
               {t("steps.matrix.e2eeLabel")}

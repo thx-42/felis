@@ -34,7 +34,7 @@ export function CalendarChart({
   return (
     <ChartFrame>
       {(tip) => (
-        <div ref={box} className="overflow-x-auto pb-1">
+        <div ref={box} className="overflow-x-auto pb-[5px]">
           <svg
             viewBox={`0 0 ${LEFT + 26 * STEP} 124`}
             role="img"

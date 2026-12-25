@@ -30,7 +30,7 @@ export function NewCircleDialog({
       onSubmit={submit}
       onClose={onClose}
     >
-      <label className="label flex flex-col gap-1">
+      <label className="label flex flex-col gap-[5px]">
         {t("dialogs.circleName")}
         <input
           className={fieldClass}
@@ -76,7 +76,7 @@ export function NewCardDialog({
       onSubmit={submit}
       onClose={onClose}
     >
-      <label className="label flex flex-col gap-1">
+      <label className="label flex flex-col gap-[5px]">
         {t("dialogs.cardName")}
         <input
           className={fieldClass}

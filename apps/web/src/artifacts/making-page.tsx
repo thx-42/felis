@@ -74,13 +74,13 @@ function NotYet({
     <section
       aria-label={t("making.label")}
       style={skin({ h: hueFor(threadId) })}
-      className="m-sce m-stu relative grid place-items-center overflow-hidden p-6"
+      className="m-sce m-stu relative grid place-items-center overflow-hidden p-[21px]"
     >
       <div className="m-sky">
         <Dither />
       </div>
       {state === undefined ? null : (
-        <div className="m-mid2 grid max-w-sm justify-items-center gap-3 text-center">
+        <div className="m-mid2 grid max-w-sm justify-items-center gap-[13px] text-center">
           <p
             role="status"
             className={cn("m-gob", stands === "running" && "animate-pulse")}
@@ -261,7 +261,10 @@ export function MakingPage({
     return (
       <p
         role={list.error ? "alert" : undefined}
-        className={cn("p-7 text-sm", list.error ? "m-err-text" : "m-hint2")}
+        className={cn(
+          "p-[34px] text-sm",
+          list.error ? "m-err-text" : "m-hint2",
+        )}
       >
         {list.error ? errorText(list.error) : t("panel.loading")}
       </p>

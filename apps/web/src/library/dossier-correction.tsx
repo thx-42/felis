@@ -31,7 +31,7 @@ function CorrectionFields({
   return (
     <div className="flex flex-wrap items-end gap-2">
       <label
-        className="label flex flex-col gap-1 text-xs"
+        className="label flex flex-col gap-[5px] text-xs"
         htmlFor={`correction-date-${entryId}`}
       >
         {t("library.dossiers.actions.date")}
@@ -44,7 +44,7 @@ function CorrectionFields({
         />
       </label>
       <label
-        className="label flex flex-col gap-1 text-xs"
+        className="label flex flex-col gap-[5px] text-xs"
         htmlFor={`correction-amount-${entryId}`}
       >
         {t("library.dossiers.actions.amount")}
@@ -57,7 +57,7 @@ function CorrectionFields({
         />
       </label>
       <label
-        className="label flex flex-col gap-1 text-xs"
+        className="label flex flex-col gap-[5px] text-xs"
         htmlFor={`correction-currency-${entryId}`}
       >
         {t("library.dossiers.actions.currency")}
@@ -157,7 +157,7 @@ export function DossierCorrection({
           {errorText(error)}
         </span>
       ) : null}
-      <span className="flex gap-1.5">
+      <span className="flex gap-[5px]">
         <Button size="sm" type="submit" disabled={pending}>
           {t("library.dossiers.actions.save")}
         </Button>

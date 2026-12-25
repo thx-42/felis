@@ -13,10 +13,10 @@ export function FreeSetup({
   const { t } = useTranslation("settings");
   const add = useAddFreeModels(workspaceId);
   return (
-    <div className="flex flex-col gap-3">
+    <div className="flex flex-col gap-[13px]">
       <div className="text-sm">
         <p className="font-semibold text-warn">{t("freeModels.title")}</p>
-        <ul className="mt-2 flex list-disc flex-col gap-1.5 pl-4">
+        <ul className="mt-2 flex list-disc flex-col gap-[5px] pl-[13px]">
           <li>{t("freeModels.limit")}</li>
           <li>{t("freeModels.speed")}</li>
           <li>{t("freeModels.privacy")}</li>

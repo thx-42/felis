@@ -42,7 +42,7 @@ function Assignee({
   const group = groups.find((entry) => entry.id === assignee.groupId);
   return group ? (
     <span
-      className={`org-${group.color} inline-flex min-w-0 items-center gap-1.5`}
+      className={`org-${group.color} inline-flex min-w-0 items-center gap-[5px]`}
     >
       <span aria-hidden className="org-dot size-2.5 flex-none rounded-full" />
       <span className="truncate">{group.name}</span>
@@ -78,7 +78,7 @@ function CardBody({
           {comments > 0 ? (
             <span
               title={t("board.card.commentCount", { count: comments })}
-              className="inline-flex items-center gap-1.5"
+              className="inline-flex items-center gap-[5px]"
             >
               <Icon name="msg" />
               {comments}
@@ -88,7 +88,7 @@ function CardBody({
             <span
               title={overdue ? t("board.card.due.overdue") : undefined}
               className={cn(
-                "inline-flex items-center gap-1.5",
+                "inline-flex items-center gap-[5px]",
                 overdue && "text-danger",
               )}
             >
