@@ -4,8 +4,9 @@
 // staying sequential when cold so peak memory stays bounded on an 8 GB machine.
 import { spawn } from "node:child_process";
 import { existsSync, mkdirSync } from "node:fs";
-import { join } from "node:path";
+import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
+import { dropStaleTypes } from "./type-cache.ts";
 
 const root = fileURLToPath(new URL("../", import.meta.url));
 const cacheDir = join(root, "node_modules", ".cache", "tsc");
@@ -42,25 +43,29 @@ function run(command: string, args: string[]): Promise<number> {
   });
 }
 
+const cacheOf = (name: string) => join(cacheDir, `${name}.tsbuildinfo`);
+
 function checkProject([name, tsconfig]: Project): Promise<number> {
   return run(tscBin, [
     "-p",
     tsconfig,
     "--incremental",
     "--tsBuildInfoFile",
-    join(cacheDir, `${name}.tsbuildinfo`),
+    cacheOf(name),
   ]);
 }
 
 mkdirSync(cacheDir, { recursive: true });
+for (const [name, tsconfig] of [...smallProjects, ...largeProjects]) {
+  const sources = join(root, dirname(tsconfig), "src");
+  if (existsSync(sources)) dropStaleTypes(cacheOf(name), sources);
+}
 
 const biome = process.argv.includes("--with-biome")
   ? run(bin("biome"), ["ci"])
   : Promise.resolve(0);
 
-const allLargeWarm = largeProjects.every(([name]) =>
-  existsSync(join(cacheDir, `${name}.tsbuildinfo`)),
-);
+const allLargeWarm = largeProjects.every(([name]) => existsSync(cacheOf(name)));
 
 const smallDone = Promise.all(smallProjects.map(checkProject));
 let largeCodes: number[];
