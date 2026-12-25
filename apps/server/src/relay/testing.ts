@@ -1,7 +1,60 @@
+import { randomBytes } from "node:crypto";
 import { once } from "node:events";
-import { type RequestOptions, request } from "node:http";
+import { createServer, type RequestOptions, request } from "node:http";
+import type { AddressInfo } from "node:net";
 import type { Duplex } from "node:stream";
 import { connect, type TLSSocket } from "node:tls";
+import type WebSocket from "ws";
+import { createWebSocketStream, WebSocketServer } from "ws";
+import { maxMessageBytes } from "./link.ts";
+
+/** The instance's side of PROTOCOL.md; the real relay has its own tests. */
+export async function startFakeRelay() {
+  const waiting = new Map<string, (socket: WebSocket) => void>();
+  const server = createServer();
+  const relay = {
+    url: "",
+    proofs: [] as string[],
+    /** Where the instance waits. */
+    control: undefined as WebSocket | undefined,
+    /** The relay's end of the last tunnel. */
+    tunnel: undefined as WebSocket | undefined,
+    /** The phone's end: raw bytes joined to the instance by the relay. */
+    async call(): Promise<Duplex> {
+      const ticket = randomBytes(8).toString("hex");
+      const answered = new Promise<WebSocket>((resolve) =>
+        waiting.set(ticket, resolve),
+      );
+      relay.control?.send(ticket);
+      relay.tunnel = await answered;
+      // An instance that cuts is often what a test wants: no error to report.
+      return createWebSocketStream(relay.tunnel).on("error", () => {});
+    },
+    stop(): void {
+      server.closeAllConnections();
+      server.close();
+    },
+  };
+  const sockets = new WebSocketServer({ server, maxPayload: maxMessageBytes });
+  sockets.on("connection", (socket, { url = "" }) => {
+    if (url === "/v1/instance") {
+      socket.once("message", (proof) => {
+        relay.proofs.push(proof.toString());
+        relay.control = socket;
+        socket.send("ready");
+      });
+      socket.send(randomBytes(32));
+      return;
+    }
+    waiting.get(url.replace("/v1/accept/", ""))?.(socket);
+  });
+  server.listen(0, "127.0.0.1");
+  await once(server, "listening");
+  relay.url = `ws://127.0.0.1:${(server.address() as AddressInfo).port}`;
+  return relay;
+}
+
+export type FakeRelay = Awaited<ReturnType<typeof startFakeRelay>>;
 
 /** The phone's end of a tunnel: TLS to the instance, then HTTP in it. */
 export async function secure(raw: Duplex): Promise<TLSSocket> {

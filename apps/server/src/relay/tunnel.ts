@@ -5,6 +5,8 @@ import type { RelayIdentity } from "./identity.ts";
 import { hashOf, type PhoneKeys, phoneKeyBytes } from "./phone-keys.ts";
 
 const greetingMs = 10_000;
+/** Twice what a relay allows one instance: only a hostile one goes further. */
+const maxOpen = 256;
 const recheckMs = 10_000;
 const refusal =
   "HTTP/1.1 401 Unauthorized\r\ncontent-length: 0\r\nconnection: close\r\n\r\n";
@@ -98,6 +100,10 @@ export function tunnelsInto(
 
   /** `raw` carries TLS that only the phone and this instance can read. */
   function add(raw: Duplex): void {
+    if (open.size >= maxOpen) {
+      raw.on("error", () => {}).destroy();
+      return;
+    }
     const socket = new TLSSocket(raw, {
       isServer: true,
       minVersion: "TLSv1.3",

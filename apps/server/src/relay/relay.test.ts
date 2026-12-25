@@ -2,7 +2,6 @@ import { createHash, randomBytes, X509Certificate } from "node:crypto";
 import { once } from "node:events";
 import { mkdtemp, rm } from "node:fs/promises";
 import { createServer, type Server } from "node:http";
-import type { AddressInfo } from "node:net";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import type { Duplex } from "node:stream";
@@ -12,14 +11,18 @@ import { createAdaptorServer } from "@hono/node-server";
 import { eq } from "drizzle-orm";
 import { afterEach, beforeEach, expect, test, vi } from "vitest";
 import type WebSocket from "ws";
-import { createWebSocketStream, WebSocketServer } from "ws";
 import { createSignedInApp } from "../api/testing.ts";
 import { mobileClientId } from "../auth/auth.ts";
 import { session } from "../db/schema.ts";
 import { createTestDatabase } from "../db/testing.ts";
-import { maxMessageBytes } from "./link.ts";
 import { createRelay, type Relay } from "./relay.ts";
-import { get, secure, send } from "./testing.ts";
+import {
+  type FakeRelay,
+  get,
+  secure,
+  send,
+  startFakeRelay,
+} from "./testing.ts";
 
 const origin = "http://localhost:8787";
 const quiet = { info: () => {}, warn: () => {} };
@@ -29,51 +32,22 @@ let database: Awaited<ReturnType<typeof createTestDatabase>>;
 let dataDir: string;
 let web: Server;
 let relay: Relay;
-let relayServer: Server;
-let relayUrl: string;
-let proofs: string[];
-let control: WebSocket | undefined;
-let waiting: Map<string, (socket: WebSocket) => void>;
-
-/** The instance's side of PROTOCOL.md; the real relay has its own tests. */
-function serveRelay(): Server {
-  const server = createServer();
-  const sockets = new WebSocketServer({
-    server,
-    maxPayload: maxMessageBytes,
-  });
-  sockets.on("connection", (socket, { url = "" }) => {
-    if (url === "/v1/instance") {
-      socket.once("message", (proof) => {
-        proofs.push(proof.toString());
-        control = socket;
-        socket.send("ready");
-      });
-      socket.send(randomBytes(32));
-      return;
-    }
-    waiting.get(url.replace("/v1/accept/", ""))?.(socket);
-  });
-  return server;
-}
-
-async function listen(server: Server): Promise<number> {
-  server.listen(0, "127.0.0.1");
-  await once(server, "listening");
-  return (server.address() as AddressInfo).port;
-}
+let far: FakeRelay;
 
 function newRelay(own = origin, db = database.db): Promise<Relay> {
-  return createRelay({ db, dataDir, origin: own, relayUrl, logger: quiet });
+  return createRelay({
+    db,
+    dataDir,
+    origin: own,
+    relayUrl: far.url,
+    logger: quiet,
+  });
 }
 
 beforeEach(async () => {
   database = await createTestDatabase();
   dataDir = await mkdtemp(join(tmpdir(), "felis-relay-"));
-  proofs = [];
-  waiting = new Map();
-  relayServer = serveRelay();
-  relayUrl = `ws://127.0.0.1:${await listen(relayServer)}`;
+  far = await startFakeRelay();
   web = createServer((incoming, response) => {
     if (incoming.url === "/big")
       return response.end(Buffer.alloc(3_000_000, 7));
@@ -84,10 +58,10 @@ beforeEach(async () => {
 
 afterEach(async () => {
   relay.stop();
-  relayServer.closeAllConnections();
-  relayServer.close();
+  far.stop();
   web.close();
   vi.useRealTimers();
+  vi.restoreAllMocks();
   await database.cleanup();
   await rm(dataDir, { recursive: true, force: true });
 });
@@ -99,20 +73,9 @@ async function connected(): Promise<RelayAddress> {
   return address;
 }
 
-/** The phone's end: raw bytes joined to the instance by the relay. */
-async function call(): Promise<Duplex> {
-  const ticket = randomBytes(8).toString("hex");
-  const answered = new Promise<WebSocket>((resolve) =>
-    waiting.set(ticket, resolve),
-  );
-  control?.send(ticket);
-  // An instance that cuts is often what a test wants: no error to report.
-  return createWebSocketStream(await answered).on("error", () => {});
-}
-
 /** A connection of the phone that scanned the QR code holding `key`. */
 async function phone(key: string, raw?: Duplex): Promise<TLSSocket> {
-  const socket = await secure(raw ?? (await call()));
+  const socket = await secure(raw ?? (await far.call()));
   socket.write(Buffer.from(key, "base64url"));
   return socket;
 }
@@ -144,7 +107,7 @@ test("a site whose name leads to the phone's own port stays a stranger", async (
 test("a large page arrives whole, and its bytes stay hidden from the relay", async () => {
   relay.start(web);
   const { key } = await connected();
-  const raw = await call();
+  const raw = await far.call();
   const passed: Buffer[] = [];
   raw.on("data", (chunk: Buffer) => passed.push(chunk));
   const socket = await secure(raw);
@@ -170,12 +133,12 @@ test("whatever a hostile relay sends, felis stays up and serves nothing", async 
   const served = vi.fn();
   web.on("request", served);
   for (let round = 0; round < 60; round++) {
-    const raw = await call();
+    const raw = await far.call();
     // Noise, noise that starts like TLS, then a cut at any moment.
     if (round % 2) raw.write(Buffer.from([22, 3, 1, 2, 0, 1]));
     raw.write(randomBytes(round * 50));
     if (round % 3 === 0) raw.destroy();
-    control?.send(randomBytes(20).toString("latin1"));
+    far.control?.send(randomBytes(20).toString("latin1"));
   }
   expect(served).not.toHaveBeenCalled();
   expect((await send(await phone(key), "/")).status).toBe(200);
@@ -184,7 +147,7 @@ test("whatever a hostile relay sends, felis stays up and serves nothing", async 
 test("the id is the hash of the key the phone will see, and survives a restart", async () => {
   relay.start(web);
   const { id } = await connected();
-  const socket = await secure(await call());
+  const socket = await secure(await far.call());
   const der = socket.getPeerCertificate().raw;
   const spki = new X509Certificate(der).publicKey.export({
     format: "der",
@@ -203,7 +166,7 @@ test("another relay, or none, is a setting that is kept", async () => {
   await relay.configure({ enabled: false, url: null });
   expect(relay.state().status).toBe("off");
   expect(relay.address()).toBeNull();
-  const own = `ws://localhost:${new URL(relayUrl).port}`;
+  const own = `ws://localhost:${new URL(far.url).port}`;
   await relay.configure({ enabled: true, url: own });
   expect((await connected()).url).toBe(own);
   relay.stop();
@@ -215,7 +178,47 @@ test("an instance with an https address calls no relay", async () => {
   relay = await newRelay("https://felis.example.com");
   relay.start(web);
   expect(relay.state().status).toBe("direct");
-  expect(proofs).toEqual([]);
+  expect(far.proofs).toEqual([]);
+});
+
+test("a slow line is not a dead one", async () => {
+  vi.useFakeTimers({ toFake: ["Date", "setInterval", "clearInterval"] });
+  relay.start(web);
+  const raw = await connected().then(far.call);
+  const socket = await phone(relay.address()?.key ?? "", raw);
+  // The relay reads no further than a phone on a weak network can take: the
+  // answer to a ping waits behind the bytes sent before it.
+  far.tunnel?.pause();
+  vi.advanceTimersByTime(75_000);
+  far.tunnel?.resume();
+  expect((await send(socket, "/")).status).toBe(200);
+  // Longer than any relay would wait: nobody is there.
+  far.tunnel?.pause();
+  vi.advanceTimersByTime(120_000);
+  const closed = once(far.tunnel as WebSocket, "close");
+  far.tunnel?.resume();
+  await closed;
+});
+
+/** Lets the sockets work while the clocks stand still. */
+async function until(done: () => boolean) {
+  while (!done()) await new Promise((resolve) => setImmediate(resolve));
+}
+
+test("two copies of an instance do not push each other out every second", async () => {
+  relay.start(web);
+  await connected();
+  vi.useFakeTimers({ toFake: ["setTimeout", "clearTimeout"] });
+  vi.spyOn(Math, "random").mockReturnValue(1);
+  for (const wait of [1_000, 2_000, 4_000]) {
+    far.control?.terminate();
+    await until(() => relay.state().status === "connecting");
+    vi.advanceTimersByTime(wait - 1);
+    // Not dialing yet.
+    expect(vi.getTimerCount()).toBe(1);
+    vi.advanceTimersByTime(1);
+    await until(() => relay.state().status === "connected");
+  }
 });
 
 /** The real felis behind the relay, and a phone linked by its owner. */
@@ -254,7 +257,7 @@ test("a phone's key lives as long as its session, and no longer", async () => {
   expect((await send(await phone(shown), "/api/health")).status).toBe(401);
   // Long after the QR codes, only the phone that signed in still gets in.
   vi.setSystemTime(Date.now() + 60 * 60_000);
-  const raw = await call();
+  const raw = await far.call();
   const socket = await phone(key, raw);
   expect((await send(socket, "/api/health")).status).toBe(200);
   expect((await send(await phone(unused), "/api/health")).status).toBe(401);
