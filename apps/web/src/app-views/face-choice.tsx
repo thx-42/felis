@@ -21,6 +21,18 @@ import { EmojiChoice } from "./emoji-choice.tsx";
 const kinds = ["initials", "image", "cat", "emoji"] as const;
 type Kind = (typeof kinds)[number];
 
+/** The name of each swatch for a screen reader, in `WORKSPACE_COLORS` order. */
+const colorNames = [
+  "blue",
+  "green",
+  "pink",
+  "gold",
+  "red",
+  "teal",
+  "violet",
+  "orange",
+] as const;
+
 /** What was chosen to stand for a workspace, with its colour. */
 export type FaceChoice = {
   kind: Kind;
@@ -74,11 +86,11 @@ function Colors({
     <fieldset className="field m-0 border-0 p-0">
       <legend className="m-lb mb-2 p-0">{t("face.background")}</legend>
       <div className="grid grid-cols-4 gap-2.5 sm:grid-cols-2">
-        {WORKSPACE_COLORS.map((color) => (
+        {WORKSPACE_COLORS.map((color, index) => (
           <button
             key={color}
             type="button"
-            aria-label={color}
+            aria-label={t(`org.colors.${colorNames[index] ?? "blue"}`)}
             aria-pressed={color === value}
             onClick={() => onChange(color)}
             style={{ background: color }}

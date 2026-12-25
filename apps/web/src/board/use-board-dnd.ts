@@ -16,9 +16,10 @@ import {
   columnDropOf,
   dropOf,
 } from "./board-dnd.ts";
+import { showAtOnce } from "./board-optimistic.ts";
 import { boardKey, useChangeCard, useChangeColumn } from "./board-queries.ts";
 
-function handleDragEnd({
+async function handleDragEnd({
   event,
   board,
   workspaceId,
@@ -37,15 +38,13 @@ function handleDragEnd({
   const overId = event.over ? String(event.over.id) : undefined;
   if (!board || overId === undefined) return;
   const key = boardKey(workspaceId, board.id);
-  const before = queryClient.getQueryData<Board>(key);
-  const rollback = () => {
-    if (before !== undefined) queryClient.setQueryData(key, before);
-  };
   const card = board.cards.find((entry) => entry.id === activeId);
   if (card) {
     const drop = dropOf(board, card.id, overId);
     if (!drop) return;
-    queryClient.setQueryData(key, applyCardDrop(board, card.id, drop));
+    const rollback = await showAtOnce(queryClient, key, (current) =>
+      applyCardDrop(current, card.id, drop),
+    );
     cardChange.mutate(
       { kind: "update", cardId: card.id, body: { move: drop } },
       { onError: rollback },
@@ -56,7 +55,9 @@ function handleDragEnd({
   if (!column) return;
   const index = columnDropOf(board, column.id, overId);
   if (index === undefined) return;
-  queryClient.setQueryData(key, applyColumnDrop(board, column.id, index));
+  const rollback = await showAtOnce(queryClient, key, (current) =>
+    applyColumnDrop(current, column.id, index),
+  );
   columnChange.mutate(
     { kind: "update", columnId: column.id, body: { index } },
     { onError: rollback },
