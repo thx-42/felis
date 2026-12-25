@@ -5910,5 +5910,8 @@ magasin et une filiation. Complète D-302, D-306 et D-315.
   refait le tri. Les réponses humaines restent.
 - **Aujourd'hui** ne propose une échéance qu'à partir de 180 jours avant, sauf s'il y a quelque
   chose à répondre ou à écrire (un passeport valable jusqu'en 2034 attend son heure).
+- **Carte des liens** : un point partagé demande deux origines. Une fiche et le seul fichier qui l'a
+  remplie sont déjà reliés. La phrase qui justifie un lien n'est plus un indice. Une citation
+  partagée porte ses mots, et non plus « … ». Un SIRET n'est plus pris pour une carte bancaire.
 - **Mesure**, en rejouant les 150 lectures enregistrées : 26 questions → 0, 30 faits à vérifier → 2,
   les mêmes 89 fiches.

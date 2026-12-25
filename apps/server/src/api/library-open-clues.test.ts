@@ -50,3 +50,37 @@ test("unknown fields bridge stored readings, different labels, short values and 
     await server.cleanup();
   }
 });
+
+test("a quote is named by its words, and a card is not tied to its own file by it", async () => {
+  const { server, base, leaBrowser, setReply, upload } = await readerScene();
+  const shared = async () => {
+    const graph = knowledgeSchema.parse(
+      await (await leaBrowser.get(`${base}/knowledge`)).json(),
+    );
+    return graph.nodes
+      .filter((one) => one.kind === "value")
+      .map((one) => one.label);
+  };
+  try {
+    setReply(
+      invoice([
+        party("Nora Sable", "person", [
+          {
+            key: "Emploi",
+            value: "signe « Gardienne du phare »",
+            where: "p. 1",
+          },
+        ]),
+      ]),
+    );
+    await upload(leaBrowser, "one.txt", "Nora, « Gardienne du phare ».");
+    await idle();
+    expect(await shared()).toEqual([]);
+    setReply(invoice([]));
+    await upload(leaBrowser, "two.txt", "Avis de la « Gardienne du phare ».");
+    await idle();
+    expect(await shared()).toContain("« Gardienne du phare »");
+  } finally {
+    await server.cleanup();
+  }
+});

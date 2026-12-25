@@ -88,7 +88,10 @@ export function objectClues(
     if (key) found.set(key, `${label} · ••••${compact(raw).slice(-4)}`);
   }
   for (const [v] of text.matchAll(bank)) add("iban", v, "IBAN");
-  for (const [v] of text.matchAll(cards)) add("pan", v, "CB");
+  // One SIRET in ten passes a card's check digit.
+  for (const { 0: v, index } of text.matchAll(cards))
+    if (!isRegistry(compact(v), text.slice(Math.max(0, index - 30), index)))
+      add("pan", v, "CB");
   for (const [, v] of text.matchAll(account)) if (v) add("account", v, "#");
   for (const [v] of text.matchAll(/\b[A-Z]{2}[- ]\d{3}[- ][A-Z]{2}\b/gi))
     add("plate", v, "#");
