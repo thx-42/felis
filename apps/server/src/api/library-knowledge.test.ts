@@ -264,7 +264,7 @@ test("links nameless documents by exact local evidence without disclosing financ
       (e) => e.from.startsWith("documents/") && e.to.startsWith("documents/"),
     );
     expect(shared.map((e) => e.evidence)).toEqual(
-      expect.arrayContaining(["Animal", "IBAN · ••••2606"]),
+      expect.arrayContaining(["Animal · plume", "IBAN · ••••2606"]),
     );
     expect(JSON.stringify(graph)).not.toContain("2004");
     expect(graph.edges.some((e) => e.kind === "party")).toBe(false);

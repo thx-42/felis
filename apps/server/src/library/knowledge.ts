@@ -1,6 +1,7 @@
 import { type Entity, type Knowledge, knowledgeSchema } from "@felis/shared";
 import { eq } from "drizzle-orm";
 import { cardFact, documentRelation } from "../db/schema.ts";
+import { socialNumber } from "../documents/entities.ts";
 import type { CardViewer } from "../people/card-access.ts";
 import { listCircles } from "../people/card-store.ts";
 import { indexDocument } from "./document-index.ts";
@@ -37,7 +38,8 @@ function connect(
 ) {
   const first = mentions[0];
   if (!first || mentions.length < 2) return;
-  const { kind, label } = first.item;
+  const { kind } = first.item;
+  const label = pointLabel(first.item);
   if (["money", "date", "name", "company"].includes(kind)) return;
   graph.nodes.push({ id, kind: "value", label });
   const center = path ? mentions.find((m) => m.node.id === path) : undefined;
@@ -49,7 +51,7 @@ function connect(
       kind,
       label: null,
       confirmed: item.confirmed ?? true,
-      evidence: item.label,
+      evidence: masked(item.label),
       sources: [item.source],
       confidence: item.confidence ?? 100,
     });
@@ -84,6 +86,36 @@ function connect(
   }
 }
 
+/** A SIREN every source gives inside the same SIRET would be the same point twice. */
+function sirenOfOneSiret(
+  key: string,
+  mentions: Mention[],
+  groups: Map<string, Mention[]>,
+) {
+  if (!/^identifier:\d{9}$/.test(key)) return false;
+  return [...groups].some(
+    ([other, theirs]) =>
+      other !== key &&
+      (other.startsWith(key) || /^identifier:FR/.test(other)) &&
+      other.includes(key.slice("identifier:".length)) &&
+      theirs.length === mentions.length &&
+      theirs.every((one, index) => one.node === mentions[index]?.node),
+  );
+}
+
+/** A social security number is only ever shown by its end. */
+const masked = (label: string) =>
+  label.replace(
+    socialNumber,
+    (found) => `••••${found.replaceAll(" ", "").slice(-4)}`,
+  );
+
+/** A SIREN is read inside a SIRET or a VAT number, whose text it keeps. */
+const pointLabel = ({ kind, value, label }: Entity) =>
+  kind === "identifier" && /^\d{9}$/.test(value)
+    ? `SIREN · ${value.replace(/(\d{3})(?=\d)/g, "$1 ")}`
+    : masked(label);
+
 function graphOf(
   nodes: Indexed[],
   edges: Knowledge["edges"],
@@ -115,7 +147,9 @@ function graphOf(
       groups.set(key, group);
     }
   }
-  for (const [key, mentions] of groups) connect(graph, key, mentions, path);
+  for (const [key, mentions] of groups)
+    if (!sirenOfOneSiret(key, mentions, groups))
+      connect(graph, key, mentions, path);
   return graph;
 }
 

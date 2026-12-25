@@ -39,6 +39,10 @@ const streetTypes: Record<string, string> = {
 };
 const stopwords = new Set(["de", "la", "le", "les", "du", "des", "d", "l"]);
 
+/** A French social security number: its middle reads like a phone number. */
+export const socialNumber =
+  /(?<!\d)[12] ?\d\d ?(?:0[1-9]|1[0-2]) ?\d[\dAB] ?\d{3} ?\d{3}(?: ?\d\d)?(?!\d)/g;
+
 /** A canonical street key: "30 rue tour beaufort 77120", whatever the
  * punctuation, case, articles or a repeated street type. The postal code may
  * sit up to 120 characters further on (bills often put another field between). */
@@ -67,9 +71,11 @@ export function entities(text: string, source: string, key = ""): Entity[] {
     const after = text.slice((match.index ?? 0) + label.length);
     add("address", label.trim(), address(number, street.trim(), after));
   }
-  for (const [label] of text.matchAll(
-    /(?<!\d)(?:(?:\+|00)33\s*(?:\(0\))?|0)[ .-]?[1-9](?:[ .-]?\d){8}(?!\d)/g,
-  )) {
+  for (const [label] of text
+    .replace(socialNumber, " ")
+    .matchAll(
+      /(?<!\d)(?:(?:\+|00)33\s*(?:\(0\))?|0)[ .-]?[1-9](?:[ .-]?\d){8}(?!\d)/g,
+    )) {
     add("phone", label, `+33${label.replace(/\D/g, "").slice(-9)}`);
   }
   for (const [label] of text.matchAll(/[\w.+-]+@[\w.-]+\.[a-z]{2,}/gi))

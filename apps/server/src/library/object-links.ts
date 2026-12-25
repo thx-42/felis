@@ -1,7 +1,8 @@
+import type { Entity } from "@felis/shared";
 import { and, eq, sql } from "drizzle-orm";
 import type { Database } from "../db/database.ts";
 import { card, cardFact, documentText } from "../db/schema.ts";
-import { fold } from "../documents/entities.ts";
+import { entities, fold } from "../documents/entities.ts";
 import {
   type Field,
   objectClues,
@@ -14,7 +15,37 @@ import type { Indexed } from "./knowledge-index.ts";
 
 type Clue = NonNullable<ReturnType<typeof openField>>;
 /** `origins`: the files, or the hand-written facts, it was read in. */
-type Group = Clue & { nodes: Set<Indexed>; origins: Set<string> };
+type Group = Clue & {
+  nodes: Set<Indexed>;
+  origins: Set<string>;
+  field?: Field;
+};
+
+const pointKinds = ["phone", "email", "address", "identifier", "reference"];
+
+/** The phone, address or number a field states, when the map has a point for it. */
+function pointOf(
+  { key, value }: Field,
+  known: Map<string, Entity>,
+): Entity | undefined {
+  const found = entities(value, "", key).filter((one) =>
+    pointKinds.includes(one.kind),
+  );
+  // A SIRET also gives its SIREN, right after it.
+  const [first, ...rest] = found;
+  if (first)
+    return rest.every((one) => one.label === first.label) ? first : undefined;
+  const same =
+    known.get(`reference:${fold(value)}`) ??
+    known.get(`identifier:${value.replace(/[ .-]/g, "").toUpperCase()}`);
+  if (same) return same;
+  // « 14 avenue des Lilas » is the one such address the map knows in full.
+  const [street] = entities(`${value} 00000`, "");
+  if (street?.kind !== "address") return;
+  const start = `address:${street.value.slice(0, -5)}`;
+  const full = [...known.keys()].filter((one) => one.startsWith(start));
+  return full.length === 1 ? known.get(full[0] ?? "") : undefined;
+}
 
 function collect(
   groups: Map<string, Group>,
@@ -25,7 +56,7 @@ function collect(
 ) {
   for (const [value, label] of objectClues(text, fields))
     node.values.push({ kind: "identifier", value, label, source: node.id });
-  function add(clue: Clue | undefined) {
+  function add(clue: Clue | undefined, field?: Field) {
     if (!clue) return;
     const group = groups.get(clue.id) ?? {
       ...clue,
@@ -34,10 +65,11 @@ function collect(
     };
     group.nodes.add(node);
     group.origins.add(origin);
+    if (field) group.field ??= field;
     if (clue.phrase && !group.phrase) Object.assign(group, clue);
     groups.set(group.id, group);
   }
-  for (const field of fields) add(openField(field));
+  for (const field of fields) add(openField(field), field);
   for (const clue of freeClues(text)) add(clue);
 }
 
@@ -87,6 +119,9 @@ export function addObjectLinks(
     const text = `${fact.key}: ${fact.value}`;
     collect(groups, node, text, [fact], fact.origin);
   }
+  const known = new Map(
+    nodes.flatMap((n) => n.values.map((v) => [`${v.kind}:${v.value}`, v])),
+  );
   const words = typeof input === "string" ? ` ${fold(input)} ` : "";
   const keys = new Set<string>();
   if (typeof input === "string") {
@@ -110,13 +145,18 @@ export function addObjectLinks(
       if (group.origins.size < 2) continue;
       if (group.nodes.size < 2 || group.nodes.size > 40) continue;
     }
+    const point =
+      typeof input !== "string" && group.field
+        ? pointOf(group.field, known)
+        : undefined;
+    const { kind, value, label } = point ?? {
+      kind: "reference" as const,
+      value: group.id,
+      label: group.label,
+    };
     for (const node of group.nodes)
-      node.values.push({
-        kind: "reference",
-        value: group.id,
-        label: group.label,
-        source: node.id,
-      });
+      if (!node.values.some((v) => v.kind === kind && v.value === value))
+        node.values.push({ kind, value, label, source: node.id });
   }
   return keys;
 }
