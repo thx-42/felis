@@ -60,7 +60,7 @@ function SpaceCard({
       rooms: draft.rooms.map((room, index) => (index === at ? name : room)),
     });
   const hash = (
-    <span className="m-tag m-hash" aria-hidden="true">
+    <span className="m-tag m-adhash" aria-hidden="true">
       #
     </span>
   );

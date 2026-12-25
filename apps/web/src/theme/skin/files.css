@@ -1,0 +1,289 @@
+/* The Files page: its one-line bar, and what it shows before the first file. */
+@layer components {
+  .m-drop {
+    display: flex;
+    flex: 1;
+    flex-direction: column;
+    min-width: 0;
+    border-radius: 18px;
+    outline: 2px dashed transparent;
+    outline-offset: 6px;
+    transition: outline-color 0.18s;
+  }
+  .m-drop.m-near {
+    outline-color: var(--accent);
+  }
+  .m-d .m-fbar {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 4px 0 10px;
+  }
+  .m-d .m-fbar > .m-search {
+    flex: 1;
+    min-width: 200px;
+    margin: 0;
+  }
+  .m-d .m-fbar > .m-chips {
+    padding: 0;
+  }
+  .m-welcome {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 10px;
+    min-height: min(560px, 68dvh);
+    margin-top: 6px;
+    border: 1px solid var(--line);
+    border-radius: 18px;
+    background: var(--card);
+    padding: 40px 24px 32px;
+    overflow: hidden;
+    text-align: center;
+  }
+  .m-welcome > :not(.m-dith) {
+    position: relative;
+  }
+  .m-welcome > h2 {
+    margin-top: 14px;
+    font-size: 24px;
+    letter-spacing: -0.02em;
+  }
+  .m-welcome > p {
+    max-width: 46ch;
+    color: var(--ink-2);
+    font-size: 15px;
+    text-wrap: balance;
+  }
+  .m-welcome > .btn {
+    margin-top: 8px;
+  }
+  .m-papers {
+    display: grid;
+    grid-template-columns: repeat(3, 62px);
+    justify-content: center;
+    padding-top: 58px;
+  }
+  .m-papers > :first-child {
+    position: absolute;
+    top: 0;
+    left: 50%;
+    translate: -50% 0;
+  }
+  .m-papers > span:not(:first-child) {
+    position: relative;
+    display: grid;
+    place-items: center;
+    width: 66px;
+    height: 84px;
+    border: 1px solid var(--line-2);
+    border-radius: 9px;
+    background: var(--bg);
+    box-shadow: 0 8px 18px -8px rgb(0 0 0 / 0.28);
+    color: var(--ink-2);
+    font: 600 13px var(--font-code);
+    rotate: var(--turn, 0deg);
+    transition:
+      translate 0.35s var(--ease),
+      rotate 0.35s var(--ease);
+  }
+  .m-papers > span:nth-child(2) {
+    --turn: -9deg;
+    translate: 4px 6px;
+  }
+  .m-papers > span:nth-child(3) {
+    z-index: 1;
+    color: var(--accent);
+  }
+  .m-papers > span:nth-child(4) {
+    --turn: 9deg;
+    translate: 0 6px;
+  }
+  .m-papers svg:not(:first-child svg) {
+    width: 24px;
+    height: 24px;
+  }
+  .m-near .m-papers > span:nth-child(2) {
+    --turn: -16deg;
+    translate: -10px -4px;
+  }
+  .m-near .m-papers > span:nth-child(3) {
+    translate: 0 -12px;
+  }
+  .m-near .m-papers > span:nth-child(4) {
+    --turn: 16deg;
+    translate: 14px -4px;
+  }
+  .m-fasks {
+    margin-top: 26px;
+  }
+  .m-fasks > small {
+    color: var(--ink-3);
+    font-size: 13px;
+  }
+  .m-fasks > ul {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 8px;
+    margin-top: 10px;
+  }
+  .m-fasks li {
+    border-radius: 14px 14px 4px 14px;
+    background: var(--accent-soft);
+    padding: 8px 13px;
+    font-size: 14px;
+  }
+
+  /* One file, in the height of the window: the page beside what it says. */
+  .m-d .m-body:has(> .m-fsheet) {
+    overflow: hidden;
+    padding: 0 28px 20px;
+  }
+  .m-d .m-body > .m-fsheet {
+    display: flex;
+    flex: 1;
+    flex-direction: column;
+    min-height: 0;
+    max-width: 1500px;
+  }
+  .m-fsheet > header {
+    display: flex;
+    flex: none;
+    align-items: center;
+    gap: 12px;
+    padding: 12px 0;
+  }
+  .m-d .m-fsheet > header > .m-backto {
+    align-self: center;
+    margin: 0;
+  }
+  .m-ftitle {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    min-width: 0;
+    margin: 2px 0 8px;
+  }
+  .m-ftitle > h1 {
+    font-size: 27px;
+    overflow-wrap: anywhere;
+  }
+  .m-fsheet .m-ftitle {
+    flex: 0 1 auto;
+    margin: 0;
+  }
+  .m-fsheet .m-ftitle > h1 {
+    overflow: hidden;
+    font-size: 20px;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+  .m-fmarks {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+    margin-bottom: 12px;
+  }
+  /* On one line: the marks that do not fit are left out. */
+  .m-fsheet .m-fmarks {
+    flex: 1 1 0;
+    min-width: 0;
+    height: 24px;
+    margin: 0;
+    overflow: hidden;
+  }
+  .m-factions {
+    display: flex;
+    gap: 8px;
+    margin-top: 12px;
+  }
+  .m-fsheet .m-factions {
+    flex: none;
+    margin: 0;
+  }
+  .m-p .m-factions > * {
+    flex: 1;
+  }
+  .m-fcols {
+    display: grid;
+    flex: 1;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    grid-template-rows: minmax(0, 1fr);
+    gap: 18px;
+    min-height: 0;
+  }
+  /* Enlarged, the page takes the place of what was read. */
+  .m-fcols:has(> .m-zoomed) {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .m-fcols > .m-zoomed + .m-fside {
+    display: none;
+  }
+  .m-zoomed .m-pgc {
+    max-width: 1000px;
+  }
+  .m-fside:only-child {
+    grid-column: 1 / -1;
+  }
+  .m-fside {
+    display: flex;
+    flex-direction: column;
+    min-height: 0;
+  }
+  .m-fside > .m-tabs {
+    flex: none;
+    margin: 0 0 10px;
+  }
+  .m-fside > [role="tabpanel"] {
+    flex: 1;
+    min-height: 0;
+    overflow-y: auto;
+    scrollbar-width: thin;
+  }
+  .m-fpane {
+    position: relative;
+    min-height: 0;
+  }
+  .m-pgs {
+    width: 100%;
+  }
+  .m-pgc {
+    display: block;
+    width: 100%;
+    height: auto;
+    margin-inline: auto;
+    border-radius: 6px;
+    box-shadow: 0 6px 20px -8px rgb(0 0 0 / 0.3);
+  }
+  .m-fsheet .m-fview {
+    height: 100%;
+    container-type: size;
+  }
+  .m-fsheet .m-orig {
+    height: 100%;
+    margin: 0;
+    align-content: start;
+    overflow-y: auto;
+    scrollbar-width: thin;
+  }
+  .m-fsheet .m-fpane:not(.m-zoomed) .m-pgc {
+    width: auto;
+    max-width: 100%;
+    max-height: calc(100cqh - 30px);
+  }
+  .m-fbtns {
+    position: absolute;
+    right: 12px;
+    bottom: 12px;
+    display: flex;
+    gap: 2px;
+    border: 1px solid var(--line-2);
+    border-radius: 11px;
+    background: var(--bg);
+    padding: 2px;
+    box-shadow: 0 4px 14px -6px rgb(0 0 0 / 0.3);
+  }
+}

@@ -550,7 +550,6 @@
     "files": {
       "add": "Hinzufügen",
       "adding": "Wird hinzugefügt…",
-      "empty": "Noch keine Dateien. Füge ein PDF, ein Foto oder ein Dokument hinzu: Der Agent liest es und findet es später über seinen Inhalt wieder.",
       "layout": {
         "label": "Ansicht",
         "list": "Liste",
@@ -670,15 +669,12 @@
         "added": "Hinzugefügt von {{name}}, {{date}}",
         "talk": "Darüber sprechen",
         "talkDraft": "Zu {{name}}: ",
-        "noFacts": "Noch nichts gelesen."
+        "noFacts": "Noch nichts gelesen.",
+        "zoom": "Seite vergrößern"
       },
       "peopleEditTitle": "Personen und Unternehmen von {{name}}",
       "waiting": "Noch einzuordnen",
       "ingestion": {
-        "label": "Neue Dateien lesen",
-        "auto": "Automatisch",
-        "batch": "In Gruppen von 5",
-        "manual": "Manuell",
         "run": "Jetzt lesen",
         "waiting_one": "{{count}} Datei wartet darauf, gelesen zu werden.",
         "waiting_other": "{{count}} Dateien warten darauf, gelesen zu werden."
@@ -686,7 +682,18 @@
       "showMore": "Mehr anzeigen ({{remaining}} übrig)",
       "uncategorized": "Nicht klassifiziert",
       "otherTypes": "Andere Typen",
-      "otherPeople": "Andere Karten"
+      "otherPeople": "Andere Karten",
+      "welcome": {
+        "title": "Lege deine Dateien hier ab",
+        "text": "Angebote, Rechnungen, Verträge, Fotos: Dein Agent liest sie und findet sie, wenn du sie brauchst.",
+        "choose": "Dateien auswählen",
+        "then": "Danach fragst du einfach",
+        "asks": {
+          "amount": "Wie teuer war das Angebot vom Klempner?",
+          "date": "Wann endet meine Versicherung?",
+          "person": "Finde den Vertrag mit Julie"
+        }
+      }
     },
     "skills": {
       "searchPlaceholder": "Nach Name oder Beschreibung suchen…",

@@ -550,7 +550,6 @@
     "files": {
       "add": "添加",
       "adding": "添加中…",
-      "empty": "还没有文件。添加一个 PDF、照片或文档：智能体会读取它，之后按内容就能找到。",
       "layout": {
         "label": "布局",
         "list": "列表",
@@ -669,15 +668,12 @@
         "added": "由 {{name}} 添加，{{date}}",
         "talk": "聊聊它",
         "talkDraft": "关于 {{name}}：",
-        "noFacts": "尚未读取任何内容。"
+        "noFacts": "尚未读取任何内容。",
+        "zoom": "放大页面"
       },
       "peopleEditTitle": "{{name}} 的人员与公司",
       "waiting": "待归类",
       "ingestion": {
-        "label": "读取新文件",
-        "auto": "自动",
-        "batch": "每 5 个一批",
-        "manual": "手动",
         "run": "立即读取",
         "waiting_one": "{{count}} 个文件等待读取。",
         "waiting_other": "{{count}} 个文件等待读取。"
@@ -685,7 +681,18 @@
       "showMore": "显示更多（剩余 {{remaining}} 个）",
       "uncategorized": "未分类",
       "otherTypes": "其他类型",
-      "otherPeople": "其他卡片"
+      "otherPeople": "其他卡片",
+      "welcome": {
+        "title": "把文件拖到这里",
+        "text": "报价单、发票、合同、照片：智能体会阅读它们，并在你需要时找出来。",
+        "choose": "选择文件",
+        "then": "然后直接问",
+        "asks": {
+          "amount": "水管工的报价是多少？",
+          "date": "我的保险什么时候到期？",
+          "person": "找出和朱莉签的合同"
+        }
+      }
     },
     "skills": {
       "searchPlaceholder": "按名称或描述搜索…",

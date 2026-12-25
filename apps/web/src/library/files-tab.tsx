@@ -23,7 +23,8 @@ import {
   AttentionCards,
   LayoutSwitch,
 } from "./files-home-parts.tsx";
-import { IngestionControls } from "./ingestion-controls.tsx";
+import { FilesLeft } from "./files-left.tsx";
+import { DropArea, FilesWelcome } from "./files-welcome.tsx";
 import type { LibraryScope } from "./queries.ts";
 
 /** A big library shows its files by groups: thousands of rows are slow. */
@@ -105,16 +106,29 @@ function FilesHome({
     (one) => one.question !== null && paths.has(one.document.path),
   );
   const reading = all.filter((doc) => isReading(doc.stage));
+  const loaded = documents.data !== undefined;
+  // Nothing to search nor to filter yet.
+  const blank = loaded && all.length === 0 && query === "" && !searching;
   return (
-    <>
-      <SearchField
-        placeholder={t("library.files.searchPlaceholder")}
-        value={query}
-        onChange={onQuery}
-      />
-      <FileFilterBar documents={all} filters={filters} onFilters={onFilters}>
-        <LayoutSwitch layout={layout} onLayout={setLayout} />
-      </FileFilterBar>
+    <DropArea scope={scope}>
+      {blank ? (
+        <FilesWelcome scope={scope} />
+      ) : (
+        <div className="m-fbar">
+          <SearchField
+            placeholder={t("library.files.searchPlaceholder")}
+            value={query}
+            onChange={onQuery}
+          />
+          <FileFilterBar
+            documents={all}
+            filters={filters}
+            onFilters={onFilters}
+          >
+            <LayoutSwitch layout={layout} onLayout={setLayout} />
+          </FileFilterBar>
+        </div>
+      )}
       {documents.error ? (
         <p role="alert">{errorText(documents.error)}</p>
       ) : null}
@@ -132,16 +146,14 @@ function FilesHome({
           {t("library.files.results", { count: shown.length })}
         </p>
       ) : null}
-      {documents.data === undefined && !documents.error ? (
+      {!loaded && !documents.error ? (
         <p className="m-emp">{t("common:loading")}</p>
       ) : null}
-      {documents.data !== undefined && shown.length === 0 ? (
+      {loaded && !blank && shown.length === 0 ? (
         <p className="m-emp">
           {searching
             ? t("library.files.noResults", { query: settled.trim() })
-            : hasFilters(filters)
-              ? t("library.files.filters.empty")
-              : t("library.files.empty")}
+            : t("library.files.filters.empty")}
         </p>
       ) : null}
       <ShownFiles
@@ -153,9 +165,9 @@ function FilesHome({
         onOpen={onOpen}
       />
       {searching ? null : (
-        <IngestionControls scope={scope} reading={reading.length > 0} />
+        <FilesLeft scope={scope} reading={reading.length > 0} />
       )}
-    </>
+    </DropArea>
   );
 }
 

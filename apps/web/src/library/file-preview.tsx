@@ -18,7 +18,13 @@ function isPdf(doc: DocumentDetail): boolean {
   );
 }
 
-function ReadText({ text, query }: { text: string | null; query: string }) {
+export function ReadText({
+  text,
+  query,
+}: {
+  text: string | null;
+  query: string;
+}) {
   return (
     <div className="m-pap2 mb-0! w-full whitespace-pre-wrap">
       <Highlight text={text ?? ""} query={query} />
@@ -50,11 +56,7 @@ export function FilePreview({
   if (doc.mediaType.startsWith("image/")) {
     return (
       <div className="m-orig">
-        <img
-          src={src}
-          alt={doc.name}
-          className="max-h-[70vh] max-w-full rounded-sm object-contain shadow-soft"
-        />
+        <img src={src} alt={doc.name} className="m-pgc" />
       </div>
     );
   }
@@ -71,7 +73,7 @@ export function FilePreview({
   if (isPdf(doc)) {
     return (
       <div className="m-orig">
-        <div className="mx-auto w-full max-w-[560px]">
+        <div className="m-pgs">
           <PdfPages url={src} name={doc.name} />
         </div>
       </div>

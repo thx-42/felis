@@ -552,7 +552,6 @@
     "files": {
       "add": "Añadir",
       "adding": "Añadiendo…",
-      "empty": "Aún no hay archivos. Añade un PDF, una foto o un documento: el agente lo lee y lo vuelve a encontrar por su contenido.",
       "layout": {
         "label": "Disposición",
         "list": "Lista",
@@ -676,16 +675,13 @@
         "added": "Añadido por {{name}}, {{date}}",
         "talk": "Hablar de esto",
         "talkDraft": "Sobre {{name}}: ",
-        "noFacts": "Aún no se ha leído nada."
+        "noFacts": "Aún no se ha leído nada.",
+        "zoom": "Ampliar la página"
       },
       "peopleEditTitle": "Personas y empresas de {{name}}",
       "results_many": "{{count}} resultados",
       "waiting": "Por clasificar",
       "ingestion": {
-        "label": "Lectura de archivos nuevos",
-        "auto": "Automática",
-        "batch": "En lotes de 5",
-        "manual": "Manual",
         "run": "Leer ahora",
         "waiting_one": "{{count}} archivo espera ser leído.",
         "waiting_other": "{{count}} archivos esperan ser leídos.",
@@ -694,7 +690,18 @@
       "showMore": "Mostrar más ({{remaining}} restantes)",
       "uncategorized": "Sin clasificar",
       "otherTypes": "Otros tipos",
-      "otherPeople": "Otras fichas"
+      "otherPeople": "Otras fichas",
+      "welcome": {
+        "title": "Suelta tus archivos aquí",
+        "text": "Presupuestos, facturas, contratos, fotos: tu agente los lee y los encuentra cuando los necesitas.",
+        "choose": "Elegir archivos",
+        "then": "Después, solo pregunta",
+        "asks": {
+          "amount": "¿Cuánto costaba el presupuesto del fontanero?",
+          "date": "¿Cuándo termina mi seguro?",
+          "person": "Encuentra el contrato firmado con Julie"
+        }
+      }
     },
     "skills": {
       "searchPlaceholder": "Busca por nombre o descripción…",

@@ -17,9 +17,6 @@
   .m-hd .m-who .m-hash {
     --s: 54px;
   }
-  .m-d .m-hd .m-who .m-hash {
-    --s: 42px;
-  }
   .m-hero .m-hash {
     --s: 96px;
     margin-bottom: 8px;
@@ -145,6 +142,10 @@
   }
   .m-hd .m-who .m-hash {
     display: grid;
+  }
+  /* The name already begins with « # ». */
+  .m-d .m-hd .m-who .m-hash {
+    display: none;
   }
   .m-d .m-hd > button.m-who {
     color: var(--ink);

@@ -5871,6 +5871,15 @@ Retours de Teo après essai :
 - **Une automatisation se supprime** depuis sa carte ou sa page, après confirmation : ses passages et
   les conversations à son sujet partent avec elle.
 - **Une carte s'ouvre en large sur ordinateur** : son contenu à gauche, ses commentaires à droite.
+- **Les nouveaux fichiers se lisent toujours seuls** (remplace les modes de D-304 et leur table) : le
+  choix entre automatique, par lot et manuel n'aidait personne. Le bouton « Lire maintenant » ne
+  paraît que s'il reste des fichiers, après un échec par exemple.
+- **Fichiers, sans aucun fichier** : ni recherche ni filtres, une zone où les déposer et des exemples
+  de ce qu'on pourra demander. Sur ordinateur, titre, onglets et ajout tiennent sur une ligne, et
+  un fichier se dépose n'importe où sur la page.
+- **La fiche d'un fichier tient dans la fenêtre** sur ordinateur : la page entière à gauche, qui
+  s'agrandit d'un clic, et tout ce qui a été lu à droite, sans changer d'onglet.
+- **Docker a une minute pour se relier au démarrage** avant que l'état ne le dise en panne.
 - **Un ordinateur sans agent demande qui s'en sert**, sur sa carte, au lieu d'un « Réveiller » grisé.
   Son état est sous son nom, réveil et réglages à côté. Le seul agent d'un espace reçoit d'office
   un nouvel ordinateur (l'interrupteur reste visible avant de créer).

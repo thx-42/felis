@@ -78,24 +78,31 @@ export function LibraryPage(props: LibraryProps) {
     tab === "files" || tab === "links" || tab === "dossiers" ? (
       <AddFiles scope={workspaceId} round={!desktop} />
     ) : null;
+  const views = (
+    <Tabs
+      label={t("library.tabsLabel")}
+      value={tab === "sessions" ? "files" : tab}
+      options={shownTabs.map((id) => ({ id, label: t(`library.tabs.${id}`) }))}
+      onChange={(next) => go(next)}
+    />
+  );
   return (
     <SpacePage workspaceId={workspaceId} action={desktop || sheet ? null : add}>
       {sheet ? null : (
         <>
           <PageHead
             title={t("library.title")}
-            text={own ? t("library.private") : undefined}
-            action={desktop ? add : null}
+            text={own && !desktop ? t("library.private") : undefined}
+            action={
+              desktop ? (
+                <>
+                  {views}
+                  {add}
+                </>
+              ) : null
+            }
           />
-          <Tabs
-            label={t("library.tabsLabel")}
-            value={tab === "sessions" ? "files" : tab}
-            options={shownTabs.map((id) => ({
-              id,
-              label: t(`library.tabs.${id}`),
-            }))}
-            onChange={(next) => go(next)}
-          />
+          {desktop ? null : views}
         </>
       )}
       <OpenTab {...props} />

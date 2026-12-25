@@ -11,13 +11,10 @@ import { useDesktop } from "../kit/device.ts";
 import { Icon } from "../kit/icon.tsx";
 import { Row } from "../kit/row.tsx";
 import { errorText } from "../settings/errors.ts";
-import { useAsk } from "../shell/use-ask.ts";
-import { Button } from "../ui/button.tsx";
 import { DocumentPeopleDialog } from "./document-people-dialog.tsx";
-import { useDocument, useRetryDocument } from "./document-queries.ts";
-import { titleOf } from "./file-filters.ts";
+import { useDocument } from "./document-queries.ts";
 import { documentDate } from "./file-format.ts";
-import { FilePreview, isReadable } from "./file-preview.tsx";
+import { Original, SheetActions } from "./file-original.tsx";
 import { ReadingSteps } from "./file-progress.tsx";
 import { SheetComments } from "./file-sheet-comments.tsx";
 import { KeyFigures, ReadFacts, SheetParties } from "./file-sheet-parts.tsx";
@@ -61,6 +58,7 @@ function Summary({ workspaceId, doc, query }: SheetProps) {
   const date = documentDate(doc.date, i18n.language);
   return (
     <>
+      <KeyFigures data={doc.data} />
       <div className="m-pan">
         {doc.summary ? (
           <p className="text-base! text-ink!">
@@ -73,14 +71,15 @@ function Summary({ workspaceId, doc, query }: SheetProps) {
             : date}
         </p>
       </div>
-      <KeyFigures data={doc.data} />
       <NextStep workspaceId={workspaceId} doc={doc} />
     </>
   );
 }
 
-const sheetTabs = ["summary", "read", "people", "links", "comments"] as const;
-type SheetTab = (typeof sheetTabs)[number];
+const phoneTabs = ["summary", "read", "people", "links", "comments"] as const;
+/** A computer has room for what was read, all at once. */
+const deskTabs = ["summary", "links", "comments"] as const;
+type SheetTab = (typeof phoneTabs)[number];
 
 function tabLabel(tab: SheetTab, doc: DocumentDetail, t: TFunction<"rooms">) {
   if (tab === "people")
@@ -94,30 +93,36 @@ function tabLabel(tab: SheetTab, doc: DocumentDetail, t: TFunction<"rooms">) {
 function Understood(props: SheetProps) {
   const { workspaceId, doc, query } = props;
   const { t } = useTranslation("rooms");
+  const desktop = useDesktop();
   const [tab, setTab] = useState<SheetTab>("summary");
   const [editing, setEditing] = useState(false);
+  const tabs: readonly SheetTab[] = desktop ? deskTabs : phoneTabs;
+  const shows = (part: SheetTab) =>
+    tab === part || (tab === "summary" && !tabs.includes(part));
   return (
     <>
       <Tabs
         label={t("library.files.sheet.tabs.label")}
         value={tab}
-        options={sheetTabs.map((id) => ({ id, label: tabLabel(id, doc, t) }))}
+        options={tabs.map((id) => ({ id, label: tabLabel(id, doc, t) }))}
         onChange={setTab}
       />
       <div role="tabpanel">
-        {tab === "summary" ? <Summary {...props} /> : null}
-        {tab === "read" ? <ReadFacts doc={doc} query={query} /> : null}
-        {tab === "people" ? (
+        {shows("summary") ? <Summary {...props} /> : null}
+        {shows("people") ? (
           <SheetParties
             workspaceId={workspaceId}
             doc={doc}
             onEdit={() => setEditing(true)}
           />
         ) : null}
-        {tab === "links" ? (
+        {shows("read") ? (
+          <ReadFacts doc={doc} query={query} besideFigures={desktop} />
+        ) : null}
+        {shows("links") ? (
           <LinksView workspaceId={workspaceId} path={doc.path} />
         ) : null}
-        {tab === "comments" ? (
+        {shows("comments") ? (
           <SheetComments scope={workspaceId} doc={doc} />
         ) : null}
       </div>
@@ -133,72 +138,29 @@ function Understood(props: SheetProps) {
   );
 }
 
-/** The file itself, and what can be done with it. */
-function Original({ workspaceId, doc, query }: SheetProps) {
-  const { t } = useTranslation("rooms");
-  const [showText, setShowText] = useState(false);
-  const retry = useRetryDocument(workspaceId, doc.path);
-  const ask = useAsk();
-  const failure = retry.error ?? ask.error;
+/** Its kind, whom it comes from and its date. */
+function Marks({ doc }: { doc: DocumentDetail }) {
+  const { i18n } = useTranslation("rooms");
+  const who = doc.parties[0]?.name;
   return (
-    <>
-      {isReadable(doc.status) ? (
-        <FilePreview scope={workspaceId} doc={doc} query={query} />
-      ) : null}
-      <div className="m-two">
-        {doc.stage === "done" ? (
-          <Button
-            size="key"
-            variant="secondary"
-            disabled={retry.isPending}
-            title={t("library.files.sheet.readAgainHint")}
-            onClick={() => retry.mutate()}
-          >
-            {t("library.files.retry")}
-          </Button>
-        ) : null}
-        <Button
-          size="key"
-          variant="accent"
-          disabled={ask.isPending}
-          onClick={() =>
-            ask.mutate(
-              t("library.files.sheet.talkDraft", { name: titleOf(doc) }),
-            )
-          }
-        >
-          {t("library.files.sheet.talk")}
-        </Button>
-      </div>
-      {failure ? (
-        <p role="alert" className="mt-2 text-sm text-danger">
-          {errorText(failure)}
-        </p>
-      ) : null}
-      {doc.text === null ? null : (
-        <button
-          type="button"
-          className="mt-3 min-h-11 text-sm text-ink-2 hover:text-ink"
-          aria-expanded={showText}
-          onClick={() => setShowText(!showText)}
-        >
-          {t("library.files.sheet.showText")}
-        </button>
-      )}
-      {showText && doc.text !== null ? (
-        <div className="m-pan max-h-[60vh] overflow-y-auto! text-sm whitespace-pre-wrap text-ink-2">
-          <Highlight text={doc.text} query={query} />
-        </div>
-      ) : null}
-    </>
+    <div className="m-fmarks">
+      {doc.type ? <Pill tone="accent">{doc.type}</Pill> : null}
+      {who ? <Pill>{who}</Pill> : null}
+      <Pill>{documentDate(doc.date, i18n.language)}</Pill>
+    </div>
   );
 }
 
-function SheetBody(props: SheetProps) {
-  const { workspaceId, doc } = props;
-  const { t, i18n } = useTranslation("rooms");
+function SheetBody({ onBack, ...props }: SheetProps & { onBack: () => void }) {
+  const { workspaceId, doc, query } = props;
+  const { t } = useTranslation("rooms");
   const desktop = useDesktop();
-  const who = doc.parties[0]?.name;
+  const back = (
+    <BackButton onClick={onBack}>{t("library.files.title")}</BackButton>
+  );
+  const title = <SheetTitle scope={workspaceId} doc={doc} />;
+  const original = <Original scope={workspaceId} doc={doc} query={query} />;
+  const actions = <SheetActions scope={workspaceId} doc={doc} />;
   const understood = (
     <>
       {doc.stage === "done" ? null : (
@@ -207,31 +169,31 @@ function SheetBody(props: SheetProps) {
       <Understood {...props} />
     </>
   );
+  if (!desktop) {
+    return (
+      <>
+        {back}
+        {title}
+        <Marks doc={doc} />
+        {understood}
+        {original}
+        {actions}
+      </>
+    );
+  }
   return (
-    <>
-      <SheetTitle scope={workspaceId} doc={doc} />
-      <div className="m-flx mb-3.5 flex-wrap">
-        {doc.type ? <Pill tone="accent">{doc.type}</Pill> : null}
-        {who ? <Pill>{who}</Pill> : null}
-        <Pill>{documentDate(doc.date, i18n.language)}</Pill>
-        {doc.stage === "done" ? (
-          <Pill tone="good">{t("library.files.stage.done")}</Pill>
-        ) : null}
+    <div className="m-fsheet">
+      <header>
+        {back}
+        {title}
+        <Marks doc={doc} />
+        {actions}
+      </header>
+      <div className="m-fcols">
+        {original}
+        <div className="m-fside">{understood}</div>
       </div>
-      {desktop ? (
-        <div className="m-split">
-          <div>
-            <Original {...props} />
-          </div>
-          <div>{understood}</div>
-        </div>
-      ) : (
-        <>
-          {understood}
-          <Original {...props} />
-        </>
-      )}
-    </>
+    </div>
   );
 }
 
@@ -249,16 +211,22 @@ export function FileSheet({
 }) {
   const { t } = useTranslation(["rooms", "common"]);
   const detail = useDocument(workspaceId, path);
+  if (detail.data) {
+    return (
+      <SheetBody
+        workspaceId={workspaceId}
+        doc={detail.data}
+        query={query}
+        onBack={onBack}
+      />
+    );
+  }
   return (
     <>
       <BackButton onClick={onBack}>{t("library.files.title")}</BackButton>
-      {detail.data ? (
-        <SheetBody workspaceId={workspaceId} doc={detail.data} query={query} />
-      ) : (
-        <p role={detail.isError ? "alert" : undefined} className="m-emp">
-          {detail.isError ? errorText(detail.error) : t("common:loading")}
-        </p>
-      )}
+      <p role={detail.isError ? "alert" : undefined} className="m-emp">
+        {detail.isError ? errorText(detail.error) : t("common:loading")}
+      </p>
     </>
   );
 }
