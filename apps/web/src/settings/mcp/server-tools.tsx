@@ -30,7 +30,7 @@ export function ServerTools({
   return (
     <div className="flex flex-col gap-2">
       {holders.length > 1 ? (
-        <div className="flex flex-wrap gap-[5px]">
+        <div className="flex flex-wrap gap-1">
           {holders.map((holder) => (
             <Button
               key={holder.memberId}

@@ -221,7 +221,7 @@ export function DesignCanvas({
   const canvas = useCanvas(view.contentUrl);
   if (!canvas.data) {
     return (
-      <p className="m-hint2 p-[13px]">
+      <p className="m-hint2 p-4">
         {canvas.error ? t("design.broken") : t("panel.loading")}
       </p>
     );

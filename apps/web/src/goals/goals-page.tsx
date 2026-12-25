@@ -89,7 +89,7 @@ function Nothing({ members }: { members: readonly SidebarMember[] }) {
     (one) => one.kind === "agent" && !one.nascent,
   );
   return (
-    <div className="grid justify-items-center gap-[13px] py-[55px] text-center">
+    <div className="grid justify-items-center gap-3 py-14 text-center">
       <Faces
         ids={agents.slice(0, 4).map((one) => one.id)}
         members={members}

@@ -11,7 +11,7 @@ export type MenuOption = {
 };
 
 const rowClass =
-  "flex min-h-9 w-full cursor-pointer items-center gap-[8px] rounded-sm px-2 py-[5px] text-sm outline-none data-[disabled]:opacity-50 data-[highlighted]:bg-hover data-[state=checked]:bg-hover";
+  "flex min-h-9 w-full cursor-pointer items-center gap-2.5 rounded-sm px-2 py-1 text-sm outline-none data-[disabled]:opacity-50 data-[highlighted]:bg-hover data-[state=checked]:bg-hover";
 
 function MaybePortal({
   inline,
@@ -59,7 +59,7 @@ export function MenuSelect({
         disabled={disabled}
         aria-label={`${label} : ${chosen?.label ?? ""}`}
         className={cn(
-          "inline-flex h-8 min-w-0 items-center gap-[5px] rounded-md px-2 text-sm text-ink-2 hover:bg-hover hover:text-ink focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent disabled:opacity-50",
+          "inline-flex h-8 min-w-0 items-center gap-1.5 rounded-md px-2 text-sm text-ink-2 hover:bg-hover hover:text-ink focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent disabled:opacity-50",
           className,
         )}
       >
@@ -74,10 +74,10 @@ export function MenuSelect({
           align="start"
           side={side}
           sideOffset={6}
-          className="pop z-50 max-h-72 min-w-52 overflow-y-auto p-[5px] text-ink"
+          className="pop z-50 max-h-72 min-w-52 overflow-y-auto p-1 text-ink"
         >
           {heading === undefined ? null : (
-            <Menu.Label className="eyebrow px-2 pb-[5px] pt-[5px]">
+            <Menu.Label className="eyebrow px-2 pb-1 pt-1.5">
               {heading}
             </Menu.Label>
           )}

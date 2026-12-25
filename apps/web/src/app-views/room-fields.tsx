@@ -43,8 +43,8 @@ export function RoomPicker({
 }) {
   const { t } = useTranslation("rooms");
   return (
-    <fieldset className="grid gap-x-[13px] gap-y-[5px] sm:grid-cols-2">
-      <legend className="label mb-[5px] sm:col-span-2">
+    <fieldset className="grid gap-x-4 gap-y-1 sm:grid-cols-2">
+      <legend className="label mb-1 sm:col-span-2">
         {t("roomPicker.title")}
       </legend>
       {rooms.map((room) => (

@@ -79,7 +79,7 @@
     flex: 1;
     overflow-y: auto;
     scrollbar-width: none;
-    padding: 0 21px 120px;
+    padding: 0 20px 120px;
     display: flex;
     flex-direction: column;
   }
@@ -87,7 +87,7 @@
     flex-shrink: 0;
   }
   .m-d .m-body {
-    padding: 0 34px 34px;
+    padding: 0 40px 40px;
   }
   @keyframes m-push {
     from {
@@ -112,7 +112,7 @@
     display: flex;
     align-items: center;
     gap: 8px;
-    padding: 5px 0 13px;
+    padding: 6px 0 14px;
   }
   .m-big h1 {
     font-size: 34px;
@@ -120,8 +120,8 @@
     flex: 1;
   }
   .m-d .m-big {
-    gap: 13px;
-    padding: 13px 0 13px;
+    gap: 14px;
+    padding: 16px 0 12px;
   }
   .m-d .m-big h1 {
     font-size: 24px;
@@ -129,7 +129,7 @@
   }
   .m-d .m-big > .m-bt {
     min-height: 38px;
-    padding: 0 13px;
+    padding: 0 14px;
     font-size: 14px;
   }
   .m-big > .m-tabs {
@@ -149,11 +149,11 @@
   .m-crumb {
     display: flex;
     align-items: center;
-    gap: 5px;
+    gap: 6px;
     min-width: 0;
     min-height: 38px;
     padding: 0 8px;
-    margin-left: -5px;
+    margin-left: -6px;
     border-radius: 10px;
     font: inherit;
     letter-spacing: inherit;
@@ -176,7 +176,7 @@
     display: flex;
     align-items: center;
     justify-content: space-between;
-    padding: 5px 13px 0 13px;
+    padding: 4px 12px 0 16px;
     flex: none;
   }
   .m-ws {
@@ -197,7 +197,7 @@
     align-items: center;
     gap: 8px;
     height: 42px;
-    padding: 0 13px;
+    padding: 0 12px;
     border-radius: 12px;
     background: var(--bub);
     color: var(--ink-3);
@@ -292,12 +292,12 @@
     display: flex;
     flex-direction: column;
     align-items: center;
-    gap: 8px;
+    gap: 9px;
     font-size: 15px;
     font-weight: 500;
     position: relative;
     border-radius: 18px;
-    padding: 5px 0;
+    padding: 6px 0;
     text-align: center;
   }
   .m-pin .m-av {
@@ -330,7 +330,7 @@
     align-items: center;
     gap: 13px;
     width: 100%;
-    padding: 13px 0;
+    padding: 11px 0;
     min-height: 52px;
     position: relative;
   }
@@ -436,14 +436,14 @@
     display: grid;
     grid-template-columns: 56px 1fr 56px;
     align-items: start;
-    padding: 0 5px 8px;
+    padding: 0 6px 8px;
   }
   .m-hd > :is(button, a):first-child {
     display: flex;
     align-items: center;
     height: 44px;
     color: var(--accent);
-    padding-left: 5px;
+    padding-left: 6px;
     gap: 2px;
   }
   .m-hd > :is(button, a):first-child svg {
@@ -508,7 +508,7 @@
     flex: 1;
     overflow-y: auto;
     scrollbar-width: none;
-    padding: 8px 13px 13px;
+    padding: 10px 14px 14px;
     display: flex;
     flex-direction: column;
     position: relative;
@@ -521,12 +521,12 @@
     align-self: center;
     font-size: 13px;
     color: var(--ink-2);
-    padding: 13px 0 8px;
+    padding: 14px 0 10px;
     font-weight: 500;
   }
   .m-b {
     max-width: 78%;
-    padding: 8px 13px;
+    padding: 9px 14px;
     border-radius: 20px;
     background: var(--bub);
     margin-top: 3px;
@@ -542,7 +542,7 @@
     color: #fff;
   }
   .m-first {
-    margin-top: 13px;
+    margin-top: 12px;
   }
   .m-b.m-last {
     border-bottom-left-radius: 6px;
@@ -569,10 +569,10 @@
   .m-g .m-mail,
   .m-g .m-did,
   .m-g .m-typ {
-    margin-left: 34px;
+    margin-left: 38px;
   }
   .m-g .m-nm {
-    margin: 13px 0 2px 55px;
+    margin: 12px 0 2px 52px;
     font-size: 13px;
     color: var(--ink-2);
   }
@@ -586,12 +586,12 @@
     align-self: flex-start;
     display: flex;
     align-items: center;
-    gap: 5px;
+    gap: 6px;
     font-size: 14px;
     color: var(--ink-2);
     min-height: 36px;
-    padding: 0 5px;
-    margin-top: 5px;
+    padding: 0 6px;
+    margin-top: 6px;
     border-radius: 9px;
   }
   .m-did svg {
@@ -605,25 +605,25 @@
   }
   .m-steps {
     align-self: flex-start;
-    margin: 0 0 5px 13px;
+    margin: 0 0 4px 14px;
     font-size: 14px;
     color: var(--ink-2);
     display: grid;
-    gap: 5px;
-    padding: 5px 0;
+    gap: 6px;
+    padding: 4px 0;
   }
   .m-read {
     align-self: flex-end;
     font-size: 12px;
     color: var(--ink-2);
-    padding: 3px 5px 0;
+    padding: 3px 4px 0;
   }
   .m-file {
     align-self: flex-start;
     display: flex;
     align-items: center;
-    gap: 13px;
-    padding: 8px 13px 8px 8px;
+    gap: 12px;
+    padding: 10px 16px 10px 10px;
     border-radius: 18px;
     background: var(--bub);
     margin-top: 3px;
@@ -642,7 +642,7 @@
     background: light-dark(#fff, #3a3a41);
     display: grid;
     align-content: center;
-    gap: 5px;
+    gap: 4px;
     padding: 0 8px;
     flex: none;
     box-shadow: 0 1px 3px rgb(0 0 0 / 0.12);
@@ -660,12 +660,12 @@
     align-self: flex-start;
     width: min(78%, 360px);
     display: grid;
-    gap: 5px;
-    margin-top: 5px;
+    gap: 6px;
+    margin-top: 6px;
   }
   .m-opt {
     border-radius: 16px;
-    padding: 13px 13px;
+    padding: 11px 15px;
     min-height: 48px;
     background: var(--accent-soft);
     color: var(--accent);
@@ -691,14 +691,14 @@
     border-radius: 20px;
     background: var(--bub);
     margin-top: 3px;
-    padding: 13px;
+    padding: 14px;
     display: grid;
-    gap: 13px;
+    gap: 12px;
   }
   .m-mail .m-pap {
     background: light-dark(#fff, #1a1a1d);
     border-radius: 12px;
-    padding: 13px 13px;
+    padding: 12px 14px;
     font-size: 15px;
   }
   .m-mail .m-pap small {
@@ -715,7 +715,7 @@
   .m-bt {
     min-height: 46px;
     border-radius: 14px;
-    padding: 0 13px;
+    padding: 0 16px;
     font-weight: 600;
     text-align: center;
     background: light-dark(#dedee4, #36363d);
@@ -732,16 +732,16 @@
     align-self: flex-start;
     display: flex;
     align-items: center;
-    gap: 8px;
-    margin-top: 13px;
-    padding: 13px 13px;
+    gap: 10px;
+    margin-top: 12px;
+    padding: 11px 15px;
     border-radius: 20px 20px 20px 6px;
     background: var(--bub);
     color: var(--ink-2);
   }
   .m-typ i {
     display: flex;
-    gap: 5px;
+    gap: 4px;
   }
   .m-typ i s {
     width: 7px;
@@ -772,7 +772,7 @@
     display: flex;
     align-items: end;
     gap: 8px;
-    padding: 5px 13px 34px;
+    padding: 6px 12px 30px;
     position: relative;
     z-index: 2;
   }
@@ -784,7 +784,7 @@
     border-radius: 15px;
     border: 1px solid var(--line-2);
     background: var(--bg);
-    padding: 0 5px 0 13px;
+    padding: 0 4px 0 14px;
   }
   .m-cmp label:focus-within {
     border-color: var(--accent);
@@ -834,19 +834,19 @@
   /* Aujourd’hui et listes */
   .m-sec {
     font-size: 20px;
-    padding: 21px 0 8px;
+    padding: 26px 0 8px;
   }
   .m-need {
     border-radius: 24px;
-    padding: 21px;
+    padding: 18px;
     background: var(--panel);
     display: grid;
-    gap: 13px;
-    margin-bottom: 8px;
+    gap: 14px;
+    margin-bottom: 10px;
   }
   .m-need .m-hdn {
     display: flex;
-    gap: 13px;
+    gap: 12px;
     align-items: center;
     font-size: 15px;
     color: var(--ink-2);
@@ -871,12 +871,12 @@
   }
   .m-ok {
     display: flex;
-    gap: 13px;
+    gap: 12px;
     align-items: center;
-    padding: 13px 21px;
+    padding: 14px 18px;
     border-radius: 20px;
     background: var(--panel);
-    margin-bottom: 8px;
+    margin-bottom: 10px;
     animation: m-fade 0.3s;
   }
   .m-ok .m-ck {
@@ -898,7 +898,7 @@
     position: relative;
     overflow: hidden;
     border-radius: 26px;
-    padding: 34px 21px;
+    padding: 30px 20px;
     text-align: center;
     background: var(--panel);
     display: grid;
@@ -920,8 +920,8 @@
   }
   .m-ev {
     display: flex;
-    gap: 13px;
-    padding: 13px 0;
+    gap: 14px;
+    padding: 11px 0;
     align-items: baseline;
   }
   .m-ev + .m-ev {
@@ -946,7 +946,7 @@
     border-radius: 6px;
     background: var(--hover);
     overflow: hidden;
-    margin-top: 8px;
+    margin-top: 9px;
   }
   .m-prog i {
     display: block;
@@ -956,26 +956,26 @@
   }
   .m-cols {
     display: grid;
-    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
-    gap: 55px;
+    grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr);
+    gap: 48px;
   }
   .m-cols .m-sec:first-child {
     padding-top: 0;
   }
   .m-fold {
     display: grid;
-    grid-template-columns: repeat(auto-fill, minmax(144px, 1fr));
-    gap: 8px;
-    padding: 5px 0;
+    grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
+    gap: 10px;
+    padding: 4px 0;
   }
   .m-fold :is(button, a) {
     border-radius: 20px;
     background: var(--panel);
-    padding: 13px;
+    padding: 16px;
     min-height: 112px;
     display: flex;
     flex-direction: column;
-    gap: 13px;
+    gap: 14px;
     font-weight: 600;
   }
   .m-fold :is(button, a):hover {
@@ -1022,8 +1022,8 @@
   .m-box {
     border-radius: 20px;
     background: var(--panel);
-    padding: 2px 13px;
-    margin-bottom: 13px;
+    padding: 2px 16px;
+    margin-bottom: 14px;
   }
   .m-box .m-row::before {
     left: 0 !important;
@@ -1046,9 +1046,9 @@
     display: flex;
     flex-direction: column;
     align-items: center;
-    gap: 5px;
+    gap: 4px;
     text-align: center;
-    padding: 5px 0 21px;
+    padding: 6px 0 20px;
   }
   .m-hero .m-av,
   .m-hero .m-grp {
@@ -1059,7 +1059,7 @@
     font-size: 28px;
   }
   .m-call {
-    padding: 34px 0;
+    padding: 30px 0;
   }
   .m-hero p {
     color: var(--ink-2);
@@ -1069,7 +1069,7 @@
     grid-auto-flow: column;
     grid-auto-columns: 1fr;
     gap: 8px;
-    margin-bottom: 13px;
+    margin-bottom: 14px;
   }
   .m-quick :is(button, a) {
     border-radius: 16px;
@@ -1078,7 +1078,7 @@
     display: grid;
     place-items: center;
     align-content: center;
-    gap: 5px;
+    gap: 4px;
     font-size: 14px;
     font-weight: 500;
     color: var(--accent);
@@ -1086,7 +1086,7 @@
   .m-sub {
     font-size: 14px;
     color: var(--ink-2);
-    padding: 5px 5px 8px;
+    padding: 6px 4px 7px;
     font-weight: 500;
   }
   /* Feuille */
@@ -1106,7 +1106,7 @@
     scrollbar-width: none;
     border-radius: 32px 32px 0 0;
     background: var(--bg);
-    padding: 8px 21px 34px;
+    padding: 10px 20px 44px;
     animation: m-up 0.38s var(--ease);
   }
   @keyframes m-up {
@@ -1120,7 +1120,7 @@
     translate: -50% -50%;
     max-height: 720px;
     border-radius: 26px;
-    padding: 21px 21px 34px;
+    padding: 20px 24px 28px;
     animation: m-fade 0.18s;
     box-shadow: 0 30px 80px -20px rgb(0 0 0 / 0.5);
   }
@@ -1142,8 +1142,8 @@
     align-items: center;
     text-align: center;
     justify-content: end;
-    padding: 0 34px 55px;
-    gap: 13px;
+    padding: 0 30px 54px;
+    gap: 14px;
     overflow: hidden;
   }
   .m-wel .m-haze {
@@ -1169,7 +1169,7 @@
     min-height: 54px;
     font-size: 18px;
     border-radius: 17px;
-    margin-top: 21px;
+    margin-top: 20px;
     position: relative;
   }
   .m-d .m-wel {
@@ -1192,7 +1192,7 @@
     border-right: 1px solid var(--line);
     display: flex;
     flex-direction: column;
-    padding: 13px;
+    padding: 12px;
     height: 100%;
   }
   .m-side .m-ws {
@@ -1203,14 +1203,14 @@
     display: flex;
     justify-content: space-between;
     align-items: center;
-    margin-bottom: 5px;
+    margin-bottom: 6px;
   }
   .m-nav {
     display: flex;
     align-items: center;
-    gap: 13px;
+    gap: 11px;
     height: 38px;
-    padding: 0 8px;
+    padding: 0 10px;
     border-radius: 10px;
     font-weight: 500;
     width: 100%;
@@ -1239,12 +1239,12 @@
     flex: 1;
     overflow-y: auto;
     scrollbar-width: none;
-    margin-top: 13px;
+    margin-top: 14px;
   }
   .m-side .m-row {
-    padding: 8px 8px;
+    padding: 8px 10px;
     border-radius: 12px;
-    gap: 13px;
+    gap: 11px;
     min-height: 58px;
   }
   .m-side .m-row::before {
@@ -1270,8 +1270,8 @@
   .m-side .m-acc {
     display: flex;
     align-items: center;
-    gap: 8px;
-    padding: 8px 8px;
+    gap: 10px;
+    padding: 8px 10px;
     border-radius: 12px;
     font-weight: 500;
     font-size: 15px;
@@ -1286,11 +1286,11 @@
   .m-d .m-hd {
     display: flex;
     align-items: center;
-    padding: 13px 13px 13px 21px;
+    padding: 12px 16px 12px 24px;
   }
   .m-d .m-hd .m-who {
     flex-direction: row;
-    gap: 13px;
+    gap: 12px;
     text-align: left;
     font-size: 16px;
     margin-right: auto;
@@ -1304,10 +1304,10 @@
     font-size: 14px;
   }
   .m-d .m-log {
-    padding: 8px max(21px, calc(50% - 360px)) 21px;
+    padding: 10px max(24px, calc(50% - 360px)) 20px;
   }
   .m-d .m-cmp {
-    padding: 5px max(21px, calc(50% - 360px)) 21px;
+    padding: 6px max(24px, calc(50% - 360px)) 24px;
   }
   .m-d .m-cmp label {
     min-height: 48px;
@@ -1459,7 +1459,7 @@
   }
   .m-opt {
     display: flex;
-    gap: 13px;
+    gap: 12px;
     align-items: center;
   }
   .m-opt > i {
@@ -1493,7 +1493,7 @@
     --s: 42px;
   }
   .m-need {
-    padding: 13px;
+    padding: 16px;
   }
   .m-sw {
     width: 42px;
@@ -1577,17 +1577,17 @@
   /* Agents et salons */
   .m-strip {
     display: flex;
-    gap: 13px;
+    gap: 14px;
     overflow-x: auto;
     scrollbar-width: none;
-    margin: 8px -21px 5px;
-    padding: 5px 21px 5px;
+    margin: 10px -20px 4px;
+    padding: 6px 20px 4px;
   }
   .m-strip .m-pin {
     width: 72px;
     flex: none;
     padding: 0;
-    gap: 8px;
+    gap: 7px;
     font-size: 14px;
   }
   .m-strip .m-av {
@@ -1616,7 +1616,7 @@
   .m-cat {
     display: flex;
     align-items: center;
-    gap: 8px;
+    gap: 7px;
     width: 100%;
     min-height: 44px;
     padding-top: 8px;
@@ -1627,7 +1627,7 @@
   .m-cat > :is(button, a):first-child {
     display: flex;
     align-items: center;
-    gap: 8px;
+    gap: 7px;
     flex: 1;
     min-height: 36px;
   }
@@ -1679,6 +1679,6 @@
     border: 1px solid var(--line);
     border-radius: 16px;
     background: var(--card);
-    padding: 2px 13px;
+    padding: 2px 12px;
   }
 }

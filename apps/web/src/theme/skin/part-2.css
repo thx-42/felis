@@ -12,7 +12,7 @@
   }
   .m-rooms .m-row {
     min-height: 60px;
-    padding: 8px 0;
+    padding: 9px 0;
   }
   .m-hd .m-who .m-hash {
     --s: 54px;
@@ -44,14 +44,14 @@
   }
   /* Ordinateur */
   .m-side {
-    padding: 0 0 8px;
+    padding: 0 0 10px;
     background: light-dark(#eeeef1, #0d0d0f);
   }
   .m-side .m-hdx {
     position: relative;
     overflow: hidden;
     margin: 0;
-    padding: 8px 8px 8px 13px;
+    padding: 8px 10px 8px 14px;
     border-bottom: 1px solid var(--line);
     min-height: 62px;
   }
@@ -62,7 +62,7 @@
     padding: 0;
   }
   .m-side .m-nav.m-w {
-    margin: 0 8px;
+    margin: 0 10px;
     width: auto;
     background: var(--accent-soft);
   }
@@ -70,14 +70,14 @@
     display: grid;
     grid-template-columns: 1fr 1fr;
     gap: 1px;
-    padding: 5px 8px 8px;
+    padding: 4px 10px 8px;
     border-bottom: 1px solid var(--line);
   }
   .m-side .m-grid .m-nav {
     height: 34px;
     font-size: 14px;
     padding: 0 8px;
-    gap: 8px;
+    gap: 9px;
     font-weight: 500;
     color: var(--ink-2);
     white-space: nowrap;
@@ -91,11 +91,11 @@
   }
   .m-side .m-lst {
     margin: 0;
-    padding: 5px 8px;
+    padding: 4px 10px;
   }
   .m-side .m-cat {
     min-height: 34px;
-    padding: 5px 0 0 8px;
+    padding: 6px 0 0 8px;
     font-size: 13px;
   }
   .m-side .m-cat .m-add {
@@ -111,7 +111,7 @@
   }
   .m-side .m-row.m-rm {
     min-height: 36px;
-    gap: 8px;
+    gap: 10px;
     color: var(--ink-2);
     font-weight: 500;
     font-size: 15px;
@@ -132,7 +132,7 @@
     margin-left: auto;
   }
   .m-side .m-acc {
-    margin: 0 8px;
+    margin: 0 10px;
   }
   .m-d .m-haze {
     opacity: 0.22 !important;
@@ -195,24 +195,24 @@
   /* Espaces */
   .m-spc {
     display: flex;
-    gap: 5px;
+    gap: 4px;
     overflow-x: auto;
     scrollbar-width: none;
     align-items: center;
     flex: 1;
-    margin: 0 5px 0 8px;
+    margin: 0 4px 0 8px;
   }
   .m-spc :is(button, a) {
     flex: none;
     min-height: 38px;
-    padding: 0 13px;
+    padding: 0 12px;
     border-radius: 10px;
     font-weight: 500;
     font-size: 15px;
     color: var(--ink-2);
     display: flex;
     align-items: center;
-    gap: 5px;
+    gap: 6px;
     white-space: nowrap;
   }
   .m-spc :is(button, a):hover {
@@ -229,12 +229,12 @@
     stroke-width: 2;
   }
   .m-spc .m-add {
-    padding: 0 8px;
+    padding: 0 9px;
     color: var(--ink-3);
   }
   .m-side .m-hdx {
     display: block;
-    padding: 8px 8px;
+    padding: 8px 10px;
   }
   .m-side .m-hdx .m-spc {
     margin: 0;
@@ -242,20 +242,20 @@
   .m-side .m-spc :is(button, a) {
     min-height: 34px;
     font-size: 14px;
-    padding: 0 8px;
+    padding: 0 9px;
   }
   .m-mine {
     position: relative;
     overflow: hidden;
     display: grid;
-    grid-template-columns: 89px minmax(0, 1fr);
-    gap: 5px 13px;
+    grid-template-columns: 104px minmax(0, 1fr);
+    gap: 4px 16px;
     align-items: center;
     border: 1px solid var(--line);
     border-radius: 18px;
     background: var(--card);
-    padding: 21px 13px;
-    margin: 13px 0 5px;
+    padding: 18px 16px;
+    margin: 14px 0 6px;
     --dh: 130px;
   }
   .m-mine > :not(.m-dith) {
@@ -274,7 +274,7 @@
   }
   .m-mine .m-lk {
     display: flex;
-    gap: 5px;
+    gap: 6px;
     align-items: center;
     font-size: 14px;
     margin-top: 3px;
@@ -286,11 +286,11 @@
   }
   .m-mine .m-two {
     grid-column: 1 / -1;
-    margin-top: 13px;
+    margin-top: 12px;
   }
   .m-mine .m-said {
     grid-column: 1 / -1;
-    margin-top: 8px;
+    margin-top: 10px;
     font-size: 15px;
     color: var(--ink);
   }
@@ -333,7 +333,7 @@
     margin: 0;
     flex-direction: column;
     text-align: center;
-    gap: 5px;
+    gap: 4px;
   }
   .m-crd {
     align-self: flex-start;
@@ -342,7 +342,7 @@
     border: 1px solid var(--line-2);
     border-radius: 14px;
     background: var(--card);
-    padding: 13px;
+    padding: 16px;
     position: relative;
     overflow: hidden;
   }
@@ -366,10 +366,10 @@
   button.m-spc {
     display: flex;
     align-items: center;
-    gap: 8px;
+    gap: 9px;
     flex: 0 1 auto;
     margin: 0;
-    padding: 5px 8px 5px 5px;
+    padding: 6px 10px 6px 6px;
     min-height: 44px;
     border-radius: 12px;
     font-weight: 600;
@@ -403,7 +403,7 @@
     border-radius: 9px;
   }
   .m-mast {
-    padding: 5px 8px 0 13px;
+    padding: 4px 10px 0 12px;
   }
   /* Pages riches */
   .m-tabs {
@@ -415,7 +415,7 @@
     background: var(--card);
     overflow-x: auto;
     scrollbar-width: none;
-    margin-bottom: 13px;
+    margin-bottom: 12px;
     flex-shrink: 0 !important;
   }
   .m-tabs :is(button, a) {
@@ -439,23 +439,23 @@
   }
   .m-chips {
     display: flex;
-    gap: 5px;
+    gap: 6px;
     overflow-x: auto;
     scrollbar-width: none;
-    padding: 8px 0;
+    padding: 10px 0;
     flex-shrink: 0 !important;
   }
   .m-chips :is(button, a) {
     flex: none;
     min-height: 36px;
-    padding: 0 13px;
+    padding: 0 12px;
     border-radius: 9px;
     border: 1px solid var(--line-2);
     font-size: 14px;
     font-weight: 500;
     color: var(--ink-2);
     display: flex;
-    gap: 5px;
+    gap: 6px;
     align-items: center;
     white-space: nowrap;
   }
@@ -472,8 +472,8 @@
     border: 1px solid var(--line);
     border-radius: 16px;
     background: var(--card);
-    padding: 13px;
-    margin-bottom: 13px;
+    padding: 16px;
+    margin-bottom: 12px;
     position: relative;
     overflow: hidden;
   }
@@ -488,15 +488,15 @@
     font-size: 15px;
   }
   .m-pan .m-two {
-    margin-top: 13px;
+    margin-top: 12px;
   }
   .m-pan .m-row {
-    padding: 8px 0;
+    padding: 9px 0;
     min-height: 46px;
   }
   .m-pc2 {
     font: 500 12px var(--font-code);
-    padding: 3px 8px;
+    padding: 3px 7px;
     border-radius: 6px;
     background: var(--hover);
     color: var(--ink-2);
@@ -517,15 +517,15 @@
   .m-flx {
     display: flex;
     align-items: center;
-    gap: 8px;
+    gap: 10px;
   }
   .m-flx > .m-gr {
     flex: 1;
   }
   .m-gridf {
     display: grid;
-    grid-template-columns: repeat(auto-fill, minmax(144px, 1fr));
-    gap: 8px;
+    grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
+    gap: 10px;
   }
   /* Pictures start at the same height, whatever the length of the names under them. */
   .m-gridf :is(button, a) {
@@ -559,7 +559,7 @@
   }
   .m-gridf .m-tt {
     display: block;
-    padding: 8px 13px;
+    padding: 10px 12px;
     overflow-wrap: anywhere;
   }
   .m-gridf small {
@@ -576,7 +576,7 @@
     background:
       radial-gradient(var(--line-2) 1px, transparent 1.2px) 0 0 / 18px 18px
       var(--card);
-    margin-bottom: 13px;
+    margin-bottom: 12px;
     flex-shrink: 0 !important;
   }
   .m-d .m-map {
@@ -634,7 +634,7 @@
   .m-nd > span + span {
     background: var(--card);
     border-radius: 5px;
-    padding: 1px 5px;
+    padding: 1px 4px;
   }
   .m-nd.m-on > span:first-child {
     border-color: var(--accent);
@@ -649,9 +649,9 @@
   }
   .m-fact {
     display: flex;
-    gap: 13px;
+    gap: 12px;
     align-items: center;
-    padding: 8px 0;
+    padding: 10px 0;
     border-top: 1px solid var(--line);
   }
   .m-fact:first-child {
@@ -671,13 +671,13 @@
     background: #f3f2ee;
     color: #222;
     border-radius: 12px;
-    padding: 21px 21px 34px;
+    padding: 26px 22px 40px;
     font-size: 14px;
     display: grid;
-    gap: 8px;
+    gap: 10px;
     align-content: start;
     min-height: 230px;
-    margin-bottom: 13px;
+    margin-bottom: 14px;
   }
   .m-pap2 b {
     font-size: 18px;
@@ -690,22 +690,22 @@
   .m-pap2 mark {
     background: #cdd6ff;
     color: inherit;
-    padding: 1px 5px;
+    padding: 1px 4px;
     border-radius: 4px;
   }
   .m-split {
     display: grid;
-    grid-template-columns: minmax(0, 1fr) minmax(0, 1.5fr);
-    gap: 34px;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1.25fr);
+    gap: 28px;
     align-items: start;
   }
   .m-split.m-nts {
-    grid-template-columns: 233px minmax(0, 1fr);
+    grid-template-columns: 230px minmax(0, 1fr);
   }
   .m-tl {
     display: grid;
     gap: 0;
-    margin-top: 8px;
+    margin-top: 10px;
   }
   .m-tl div {
     display: grid;
@@ -744,7 +744,7 @@
     display: grid;
     grid-template-columns: repeat(3, 1fr);
     gap: 8px;
-    margin-top: 13px;
+    margin-top: 12px;
   }
   .m-sol span {
     font-size: 13px;
@@ -761,12 +761,12 @@
     display: grid;
     grid-auto-flow: column;
     grid-auto-columns: minmax(250px, 1fr);
-    gap: 13px;
+    gap: 12px;
     overflow-x: auto;
     scrollbar-width: none;
     scroll-snap-type: x mandatory;
-    margin: 0 -21px;
-    padding: 0 21px 8px;
+    margin: 0 -20px;
+    padding: 0 20px 8px;
     flex-shrink: 0 !important;
   }
   .m-d .m-bd {
@@ -780,7 +780,7 @@
   .m-bd h3 {
     font-size: 15px;
     color: var(--ink-2);
-    padding: 5px 2px 8px;
+    padding: 6px 2px 10px;
     display: flex;
     justify-content: space-between;
   }
@@ -789,7 +789,7 @@
     margin-bottom: 8px;
   }
   .m-bd .m-pan .m-flx {
-    margin-top: 8px;
+    margin-top: 10px;
     font-size: 13px;
     color: var(--ink-2);
   }
@@ -800,19 +800,19 @@
   .m-flow {
     display: grid;
     gap: 0;
-    margin-top: 13px;
+    margin-top: 14px;
   }
   .m-flow div {
     border: 1px solid var(--line-2);
     border-radius: 12px;
-    padding: 8px 13px;
+    padding: 10px 12px;
     background: var(--bg);
     font-size: 15px;
     font-weight: 500;
     position: relative;
   }
   .m-flow div + div {
-    margin-top: 21px;
+    margin-top: 20px;
   }
   .m-flow div + div::before {
     content: "";
@@ -830,7 +830,7 @@
   .m-d .m-flow {
     grid-auto-flow: column;
     grid-auto-columns: minmax(0, 1fr);
-    gap: 21px;
+    gap: 22px;
   }
   .m-d .m-flow div + div {
     margin: 0;
@@ -846,7 +846,7 @@
   .m-org {
     display: grid;
     justify-items: center;
-    gap: 21px;
+    gap: 22px;
     padding: 8px 0;
   }
   .m-org .m-top1 {
@@ -864,8 +864,8 @@
     background: light-dark(#e9ecf8, #10131f);
     position: relative;
     overflow: hidden;
-    margin: 13px 0;
-    padding: 8px;
+    margin: 12px 0;
+    padding: 10px;
   }
   .m-scrn .m-win {
     background: #fff;
@@ -873,9 +873,9 @@
     height: 170px;
     width: 80%;
     margin: auto;
-    padding: 21px 13px;
+    padding: 22px 14px;
     display: grid;
-    gap: 8px;
+    gap: 7px;
     align-content: start;
     box-shadow: 0 8px 20px rgb(0 0 0 / 0.3);
   }
@@ -899,7 +899,7 @@
   .m-md p {
     color: var(--ink);
     font-size: 16px;
-    margin-bottom: 8px;
+    margin-bottom: 10px;
   }
   .m-lk2 {
     color: var(--accent);
@@ -922,13 +922,13 @@
     display: grid;
     grid-template-columns: repeat(5, minmax(0, 1fr));
     gap: 2px;
-    padding: 5px 0 8px;
+    padding: 4px 0 8px;
   }
   .m-facs :is(button, a) {
     display: grid;
     justify-items: center;
-    gap: 5px;
-    padding: 5px 0;
+    gap: 4px;
+    padding: 6px 0;
     border-radius: 10px;
     font-size: 12px;
     font-weight: 500;
@@ -998,12 +998,12 @@
     display: flex;
     align-items: center;
     gap: 8px;
-    padding: 13px 13px;
+    padding: 12px 16px;
     min-height: 66px;
     flex: none;
   }
   .m-p .m-sth {
-    padding: 2px 8px 8px;
+    padding: 2px 10px 8px;
   }
   .m-sth .m-gr {
     flex: 1;
@@ -1051,7 +1051,7 @@
     display: grid;
     align-content: center;
     justify-items: center;
-    padding: 55px 21px 21px;
+    padding: 60px 24px 24px;
     position: relative;
   }
   .m-wk {
@@ -1069,7 +1069,7 @@
     white-space: nowrap;
     font-size: 14px;
     font-weight: 500;
-    padding: 5px 13px;
+    padding: 6px 11px;
     border-radius: 12px 12px 12px 4px;
     background: var(--ink);
     color: var(--bg);
@@ -1085,13 +1085,13 @@
     z-index: 5;
     width: max-content;
     max-width: min(400px, calc(100% - 24px));
-    padding: 13px;
+    padding: 14px;
     border-radius: 16px;
     border: 1px solid var(--line-2);
     background: var(--card);
     box-shadow: 0 24px 50px -16px rgb(0 0 0 / 0.6);
     display: grid;
-    gap: 8px;
+    gap: 10px;
     animation: m-fade 0.2s 0.12s backwards;
   }
   .m-bul p {
@@ -1107,14 +1107,14 @@
     border-radius: 11px;
     background: var(--bg);
     color: var(--ink);
-    padding: 0 13px;
+    padding: 0 12px;
     font: inherit;
     font-size: 16px;
   }
   .m-chs {
     display: flex;
     flex-wrap: wrap;
-    gap: 5px;
+    gap: 6px;
   }
   .m-chs :is(button, a) {
     min-height: 42px;
@@ -1133,17 +1133,17 @@
   .m-ftb {
     flex: none;
     display: grid;
-    gap: 13px;
-    padding: 8px max(13px, calc(50% - 340px)) 21px;
+    gap: 12px;
+    padding: 8px max(16px, calc(50% - 340px)) 20px;
   }
   .m-p .m-ftb {
-    padding-bottom: 34px;
+    padding-bottom: 28px;
   }
   .m-askb {
     display: flex;
     align-items: center;
     gap: 8px;
-    padding: 3px 5px 3px 8px;
+    padding: 3px 6px 3px 10px;
     border: 1px solid var(--line-2);
     border-radius: 14px;
     background: var(--card);
@@ -1185,9 +1185,9 @@
   .m-tml {
     display: flex;
     justify-content: space-between;
-    gap: 13px;
+    gap: 12px;
     font-size: 14px;
-    margin-bottom: 5px;
+    margin-bottom: 6px;
   }
   .m-tml b {
     font-weight: 600;
@@ -1204,7 +1204,7 @@
   }
   .m-grn {
     display: flex;
-    gap: 5px;
+    gap: 4px;
     touch-action: none;
     height: 52px;
   }
@@ -1214,7 +1214,7 @@
     flex-direction: column;
     justify-content: end;
     gap: 2px;
-    padding: 0 0 5px;
+    padding: 0 0 4px;
     border-bottom: 2px solid var(--line-2);
     cursor: ew-resize;
   }
@@ -1283,10 +1283,10 @@
     opacity: 0.28;
   }
   .m-p .m-mid2 {
-    padding: 55px 21px 13px;
+    padding: 52px 20px 16px;
   }
   .m-d .m-cw .m-mid2 {
-    padding-top: 89px;
+    padding-top: 90px;
   }
   @keyframes m-fli {
     from {
@@ -1353,7 +1353,7 @@
     color: var(--ink-2);
     transform: translate(var(--x), var(--y));
     border-radius: 14px;
-    padding: 5px 2px;
+    padding: 6px 2px;
   }
   .m-orb svg {
     width: 58px;

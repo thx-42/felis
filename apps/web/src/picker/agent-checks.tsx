@@ -18,7 +18,7 @@ export function AgentChecks(props: Props) {
   const { options, picked, onToggle, boxLabel } = props;
   return (
     <fieldset className="min-w-0">
-      <legend className={cn("label mb-[5px]", props.hideLegend && "sr-only")}>
+      <legend className={cn("label mb-1", props.hideLegend && "sr-only")}>
         {props.legend}
       </legend>
       <div className="grid grid-cols-[repeat(auto-fill,minmax(12rem,1fr))] gap-2">
@@ -28,7 +28,7 @@ export function AgentChecks(props: Props) {
             <label
               key={one.id}
               className={cn(
-                "flex min-h-12 min-w-0 cursor-pointer items-center gap-2 rounded-lg border border-line px-2 py-[5px] hover:bg-hover has-[:checked]:bg-hover has-[:focus-visible]:ring-2 has-[:focus-visible]:ring-accent",
+                "flex min-h-12 min-w-0 cursor-pointer items-center gap-2 rounded-lg border border-line px-2 py-1 hover:bg-hover has-[:checked]:bg-hover has-[:focus-visible]:ring-2 has-[:focus-visible]:ring-accent",
                 off && "cursor-default opacity-60 hover:bg-transparent",
               )}
             >

@@ -96,7 +96,7 @@ function Loaded({
           </section>
         );
       })}
-      <div className="m-box mt-[13px]">
+      <div className="m-box mt-4">
         <button
           type="button"
           className="m-row"

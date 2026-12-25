@@ -43,7 +43,7 @@ function CheckBox(props: {
   onChange: (checked: boolean) => void;
 }) {
   return (
-    <label className="flex items-start gap-[8px]">
+    <label className="flex items-start gap-2.5">
       <input
         type="checkbox"
         className="mt-0.5"
@@ -145,7 +145,7 @@ function FollowUpHeader({
 }) {
   const { t } = useTranslation("people");
   return (
-    <div className="grid gap-[5px]">
+    <div className="grid gap-1">
       <p className="font-medium wrap-anywhere">{followUp.title}</p>
       {followUp.question ? (
         <p className="text-ink-2 wrap-anywhere">{followUp.question}</p>

@@ -16,7 +16,7 @@ export function NotesToolbar({
 }) {
   const { t } = useTranslation("rooms");
   return (
-    <div className="m-flx mb-[13px]">
+    <div className="m-flx mb-3">
       <Segmented
         label={t("notes.views.label")}
         value={view}

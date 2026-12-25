@@ -111,7 +111,7 @@ export function MachineSection({
           {t("state.starting")}
         </p>
       ) : (
-        <div className="grid grid-cols-[repeat(auto-fit,minmax(280px,1fr))] gap-[13px]">
+        <div className="grid grid-cols-[repeat(auto-fit,minmax(280px,1fr))] gap-3.5">
           <Card title={t("env.cpu")}>
             <Figure
               value={
@@ -150,7 +150,7 @@ export function MachineSection({
             {diskNow === undefined ? (
               <Figure value={undefined} unit="" running={running} />
             ) : (
-              <div className="flex flex-wrap items-center gap-[13px] pt-2">
+              <div className="flex flex-wrap items-center gap-4 pt-2">
                 <Donut
                   used={diskNow}
                   total={project.diskBytes}

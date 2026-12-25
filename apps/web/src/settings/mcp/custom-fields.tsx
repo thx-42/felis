@@ -22,7 +22,7 @@ export function NameTypeFields({
   const { t } = useTranslation("mcp");
   const valid = mcpServerNameSchema.safeParse(name).success;
   return (
-    <div className="grid gap-[13px] sm:grid-cols-2">
+    <div className="grid gap-4 sm:grid-cols-2">
       <label htmlFor="mcp-custom-title" className={labelClass}>
         {t("custom.name")}
         <Input
@@ -72,7 +72,7 @@ export function RemoteFields({
 }) {
   const { t } = useTranslation("mcp");
   return (
-    <div className="grid items-start gap-[13px] lg:grid-cols-2">
+    <div className="grid items-start gap-4 lg:grid-cols-2">
       <label htmlFor="mcp-custom-url" className={labelClass}>
         {t("custom.url")}
         <Input
@@ -100,7 +100,7 @@ export function LocalFields({
 }) {
   const { t } = useTranslation("mcp");
   return (
-    <div className="grid items-start gap-[13px] lg:grid-cols-2">
+    <div className="grid items-start gap-4 lg:grid-cols-2">
       <label htmlFor="mcp-custom-command" className={labelClass}>
         {t("custom.command")}
         <Input
@@ -157,7 +157,7 @@ export function DraftFields({
 }) {
   const { t } = useTranslation("mcp");
   return (
-    <div className="grid items-start gap-[13px] sm:grid-cols-2">
+    <div className="grid items-start gap-4 sm:grid-cols-2">
       {draft.fields.map((field) => (
         <label
           key={field.key}

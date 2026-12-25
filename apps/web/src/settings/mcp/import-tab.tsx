@@ -22,7 +22,7 @@ export function ImportPreview({
 }: ImportPreviewProps) {
   const { t } = useTranslation("mcp");
   return (
-    <div className="flex flex-col gap-[13px]">
+    <div className="flex flex-col gap-3">
       <p role="status" className="text-sm font-medium">
         {t("import.detected", { count: servers.length })} ·{" "}
         {t("import.secrets", { count: secrets })}
@@ -34,13 +34,13 @@ export function ImportPreview({
           {servers.map((server) => (
             <label
               key={server.name}
-              className="flex items-start gap-2 rounded-sm border border-line bg-raised p-[13px] text-sm"
+              className="flex items-start gap-2 rounded-sm border border-line bg-raised p-3 text-sm"
             >
               <input
                 type="checkbox"
                 checked={selected.includes(server.name)}
                 onChange={() => onToggle(server.name)}
-                className="mt-[5px]"
+                className="mt-1"
               />
               <span className="flex flex-col">
                 <span className="font-medium">{server.title}</span>
@@ -69,7 +69,7 @@ function ImportSource({
   return (
     <label
       htmlFor="mcp-import-json"
-      className="flex flex-col gap-[5px] text-sm font-medium"
+      className="flex flex-col gap-1 text-sm font-medium"
     >
       {t("import.label")} <code className="mono">mcpServers</code>
       <span className="text-xs font-normal text-ink-3">{t("import.help")}</span>
@@ -129,7 +129,7 @@ export function ImportTab({ workspaceId }: { workspaceId: string }) {
   }
 
   return (
-    <div className="flex flex-col gap-[13px]">
+    <div className="flex flex-col gap-4">
       <ImportSource
         text={text}
         onChange={(value) => {
@@ -139,7 +139,7 @@ export function ImportTab({ workspaceId }: { workspaceId: string }) {
           setImported(undefined);
         }}
       />
-      <div className="flex flex-wrap items-center gap-[13px]">
+      <div className="flex flex-wrap items-center gap-3">
         <Button
           variant="secondary"
           disabled={text.trim() === "" || preview.isPending}

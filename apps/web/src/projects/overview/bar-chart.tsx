@@ -105,7 +105,7 @@ export function BarChart({
           viewBox={`0 0 ${W} ${height}`}
           role="img"
           aria-label={bars.map((bar) => `${bar.label} ${bar.text}`).join(", ")}
-          className="mt-[13px] block w-full overflow-visible"
+          className="mt-3 block w-full overflow-visible"
         >
           <line x1={0} x2={W} y1={base} y2={base} stroke="var(--line-2)" />
           {bars.map((bar, index) => (

@@ -102,7 +102,7 @@ function CriteriaFields({
   return (
     <fieldset className="m-0 min-w-0 border-0 p-0">
       <legend className="sr-only">{t("reachedWhen")}</legend>
-      <div className="m-flx mb-[5px]">
+      <div className="m-flx mb-1.5">
         <b className="m-gr font-semibold" aria-hidden="true">
           {t("reachedWhen")}
         </b>

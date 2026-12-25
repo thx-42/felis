@@ -75,7 +75,7 @@ export function SpaceSheet({
         />
       ) : null}
       {own === undefined ? null : (
-        <div className="m-box mt-[13px]">
+        <div className="m-box mt-3">
           <OwnRow here={workspaceId === own.id} onOpen={() => open(own.id)} />
         </div>
       )}

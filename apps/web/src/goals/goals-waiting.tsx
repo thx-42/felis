@@ -19,7 +19,7 @@ export function GoalsWaiting({
       role="status"
       aria-label={t("waiting", { count })}
       className={cn(
-        "num inline-flex h-[18px] min-w-[18px] flex-none items-center justify-center rounded-full bg-warn px-[5px] text-[11px] font-semibold text-bg",
+        "num inline-flex h-[18px] min-w-[18px] flex-none items-center justify-center rounded-full bg-warn px-1 text-[11px] font-semibold text-bg",
         className,
       )}
     >

@@ -30,7 +30,7 @@ function SteerHint({ state }: { state: ThreadState }) {
   if (!working) return null;
   const delivery = readDelivery();
   return (
-    <p className="px-[5px] text-xs text-ink-3">
+    <p className="px-1 text-xs text-ink-3">
       {t(`composer.steerHint.${delivery}`)}{" "}
       <Link
         to="/settings"

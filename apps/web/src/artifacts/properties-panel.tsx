@@ -78,7 +78,7 @@ function Field({
       ) : null}
       <label className="m-mkrow">
         <span>{t(`editor.property.${property}`)}</span>
-        <span className="flex items-center gap-[5px]" style={{ width: 126 }}>
+        <span className="flex items-center gap-1" style={{ width: 126 }}>
           {colors.has(property) && /^#[0-9A-F]{6}$/i.test(value) ? (
             <input
               type="color"

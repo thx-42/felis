@@ -108,7 +108,7 @@ function Proposal({ card, workspaceId, messageId }: Props) {
   };
   return (
     <form onSubmit={submit}>
-      <div className="grid gap-[13px] sm:grid-cols-2">
+      <div className="grid gap-3 sm:grid-cols-2">
         <input
           aria-label={t("projects:form.name")}
           value={draft.name}
@@ -129,7 +129,7 @@ function Proposal({ card, workspaceId, messageId }: Props) {
           set({ resources: { ...draft.resources, ...patch } })
         }
       />
-      <div className="grid gap-[5px]">
+      <div className="grid gap-1.5">
         <span className="m-lb">{t("projects:form.idle")}</span>
         <Choice
           values={idleChoices}

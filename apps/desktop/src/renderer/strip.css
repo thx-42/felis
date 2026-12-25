@@ -19,7 +19,7 @@ body {
   image-rendering: pixelated;
 }
 #place {
-  padding: 1px 8px;
+  padding: 1px 7px;
   border: 1px solid var(--line-2);
   border-radius: 999px;
   color: var(--ink-2);
@@ -34,7 +34,7 @@ body {
 .status {
   display: inline-flex;
   align-items: center;
-  gap: 5px;
+  gap: 6px;
   color: var(--ink-3);
 }
 #dot {

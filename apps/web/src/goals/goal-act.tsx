@@ -89,7 +89,7 @@ export function Written({ goal }: { goal: GoalDetail }) {
   const root = rootPart(goal);
   return (
     <>
-      <p className="m-goal-said mt-[13px]! mb-[13px]!">{root.objective}</p>
+      <p className="m-goal-said mt-3! mb-3!">{root.objective}</p>
       <b className="font-semibold">{t("reachedWhen")}</b>
       <Criteria list={root.criteria} />
     </>
@@ -118,7 +118,7 @@ function ToLaunch(props: Props & { whole: boolean }) {
       {whole ? <Written goal={goal} /> : null}
       {mine ? (
         <>
-          <div className="-mt-[13px] mb-[13px]">
+          <div className="-mt-3 mb-3">
             <GoalPhrase
               inCharge={inChargeOf(goal)}
               maxTurns={goal.maxTurns}

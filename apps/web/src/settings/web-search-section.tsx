@@ -63,7 +63,7 @@ function Row({
 }) {
   const { t } = useTranslation("settings");
   return (
-    <div className="flex min-h-[54px] items-center gap-[13px] border-line border-t px-[13px] py-[8px] first:border-t-0">
+    <div className="flex min-h-[54px] items-center gap-3 border-line border-t px-3.5 py-2.5 first:border-t-0">
       <GripIcon muted={onDelete === undefined} />
       <Badge size={30}>{title.charAt(0).toUpperCase()}</Badge>
       <span className="flex min-w-0 flex-1 flex-col">
@@ -116,7 +116,7 @@ function AddKeyDialog({
       }
       onClose={onClose}
     >
-      <div className="flex flex-col gap-[13px]">
+      <div className="flex flex-col gap-3.5">
         <div className="seg self-start">
           {free.map((name) => (
             <button
@@ -216,7 +216,7 @@ export function WebSearchSection({ workspaceId }: { workspaceId: string }) {
       {canAdd && free.length > 0 ? (
         <section>
           <GroupHead title={t("webSearch.add")} />
-          <div className="grid grid-cols-1 gap-[8px] sm:grid-cols-3">
+          <div className="grid grid-cols-1 gap-2.5 sm:grid-cols-3">
             {free.map((name) => {
               const label = t(`webSearch.providers.${name}`);
               return (

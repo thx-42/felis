@@ -147,7 +147,7 @@ function CodeForm({
           className="m-fld m-cd9"
         />
       </label>
-      <label className="flex cursor-pointer items-center gap-[8px] text-sm text-ink-2">
+      <label className="flex cursor-pointer items-center gap-2.5 text-sm text-ink-2">
         <input
           type="checkbox"
           className="size-4 accent-[var(--accent-strong)]"

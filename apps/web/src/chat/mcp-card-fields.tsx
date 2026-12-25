@@ -18,7 +18,7 @@ export function McpCardFields({
   const id = useId();
   if (fields.length === 0) return null;
   return (
-    <div className="grid gap-[13px] sm:grid-cols-2">
+    <div className="grid gap-3 sm:grid-cols-2">
       {fields.map((field) => (
         <label
           key={field.key}

@@ -11,7 +11,7 @@ import type { LibraryScope } from "./queries.ts";
 function Comment({ note }: { note: DocumentDetail["notes"][number] }) {
   const { i18n } = useTranslation();
   return (
-    <div className="m-flx items-start! pb-[13px]">
+    <div className="m-flx items-start! pb-3">
       <Face
         size={28}
         human={!note.agent}
@@ -73,7 +73,7 @@ export function SheetComments({
           {errorText(add.error)}
         </p>
       ) : null}
-      <p className="mt-[8px] text-sm!">{t("library.files.comments.hint")}</p>
+      <p className="mt-2.5 text-sm!">{t("library.files.comments.hint")}</p>
     </div>
   );
 }

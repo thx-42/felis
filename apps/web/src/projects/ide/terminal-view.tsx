@@ -151,7 +151,7 @@ export function TerminalView({
       className={visible ? "relative min-h-0 flex-1" : "hidden"}
       style={{ background: terminalTheme.background }}
     >
-      <div ref={host} className="absolute inset-0 px-[13px] pt-[5px]" />
+      <div ref={host} className="absolute inset-0 px-3.5 pt-1" />
       {ended ? (
         <div className="m-code-reconnect">
           <button

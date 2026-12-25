@@ -77,7 +77,7 @@ export function Byline({
       )}
       {run === undefined ? null : (
         <span
-          className="hidden items-center gap-[5px] text-xs text-ink-3 group-focus-within:inline-flex group-hover:inline-flex"
+          className="hidden items-center gap-1 text-xs text-ink-3 group-focus-within:inline-flex group-hover:inline-flex"
           title={runTitle(run)}
         >
           <span aria-hidden="true">·</span>

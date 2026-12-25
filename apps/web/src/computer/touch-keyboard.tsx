@@ -18,7 +18,7 @@ export function TouchKeyboard({ rfb }: { rfb: RefObject<RFB | undefined> }) {
     <>
       <Button
         variant="secondary"
-        className="absolute right-2 bottom-2 z-10 min-h-9 px-[13px]"
+        className="absolute right-2 bottom-2 z-10 min-h-9 px-3"
         onClick={() => field.current?.focus()}
       >
         {t("screen.keyboard")}

@@ -5,7 +5,7 @@ import { Face } from "./face.tsx";
 import type { Pickable } from "./pickable.ts";
 
 const rowClass =
-  "flex min-h-[var(--touch)] w-full cursor-pointer items-center gap-2 rounded-sm px-2 py-[5px] outline-none data-[disabled]:cursor-default data-[disabled]:opacity-50 data-[highlighted]:bg-hover data-[state=checked]:bg-hover";
+  "flex min-h-[var(--touch)] w-full cursor-pointer items-center gap-2 rounded-sm px-2 py-1 outline-none data-[disabled]:cursor-default data-[disabled]:opacity-50 data-[highlighted]:bg-hover data-[state=checked]:bg-hover";
 
 type Props = {
   label: string;
@@ -35,7 +35,7 @@ export function AgentSelect(props: Props) {
   const id = useId();
   const chosen = options.find((one) => one.id === value);
   return (
-    <div className="relative flex min-w-0 flex-col gap-[5px]">
+    <div className="relative flex min-w-0 flex-col gap-1">
       <span id={id} className={cn("label", props.hideLabel && "sr-only")}>
         {label}
       </span>
@@ -43,17 +43,17 @@ export function AgentSelect(props: Props) {
         <Menu.Trigger
           disabled={props.disabled}
           aria-label={`${label} : ${chosen?.displayName ?? placeholder}`}
-          className="flex min-h-[46px] w-full items-center gap-2 rounded-[11px] border border-line-2 bg-bg px-[13px] py-[5px] text-ink hover:bg-hover focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent disabled:opacity-60"
+          className="flex min-h-[46px] w-full items-center gap-2 rounded-[11px] border border-line-2 bg-bg px-3 py-1 text-ink hover:bg-hover focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent disabled:opacity-60"
         >
           <Current one={chosen} empty={placeholder} />
-          <span aria-hidden="true" className="px-[5px] text-ink-3">
+          <span aria-hidden="true" className="px-1 text-ink-3">
             ▾
           </span>
         </Menu.Trigger>
         <Menu.Content
           align="start"
           sideOffset={4}
-          className="z-30 max-h-64 w-[var(--radix-dropdown-menu-trigger-width)] min-w-56 overflow-y-auto pop p-[5px] text-ink"
+          className="z-30 max-h-64 w-[var(--radix-dropdown-menu-trigger-width)] min-w-56 overflow-y-auto pop p-1 text-ink"
         >
           <Menu.RadioGroup value={value} onValueChange={onChange}>
             {props.clearable ? (

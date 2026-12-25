@@ -49,7 +49,7 @@ export function SkillAssistant({ workspaceId }: { workspaceId: string }) {
       <summary className="cursor-pointer text-sm font-semibold text-accent">
         {t("library.skills.assist")}
       </summary>
-      <div className="mt-[13px]">
+      <div className="mt-3">
         {opened && <RequestForm workspaceId={workspaceId} />}
       </div>
     </details>
@@ -71,7 +71,7 @@ function RequestForm({ workspaceId }: { workspaceId: string }) {
     idea.trim() && options.some(({ id }) => id === agentId) && !start.isPending;
   return (
     <form
-      className="flex flex-col gap-[13px]"
+      className="flex flex-col gap-3"
       onSubmit={(event) => {
         event.preventDefault();
         if (ready) start.mutate();

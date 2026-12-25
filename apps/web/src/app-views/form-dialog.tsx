@@ -9,7 +9,7 @@ import { Button } from "../ui/button.tsx";
 export const fieldClass = "input max-md:min-h-[var(--touch)]";
 
 /** Fields side by side where there is room; `fullRow` takes the whole line. */
-export const fieldGrid = "grid gap-x-[13px] gap-y-[13px] sm:grid-cols-2";
+export const fieldGrid = "grid gap-x-4 gap-y-3.5 sm:grid-cols-2";
 export const fullRow = "sm:col-span-2";
 
 /** The keys of a form: another action, giving up, then sending. */
@@ -29,7 +29,7 @@ function Keys({
   onClose: () => void;
 }) {
   return (
-    <div className="flex flex-wrap items-center justify-end gap-2 pt-[5px]">
+    <div className="flex flex-wrap items-center justify-end gap-2 pt-1">
       <span className={cn("mr-auto", extra && "max-sm:w-full")}>{extra}</span>
       <Button variant="ghost" onClick={onClose}>
         {cancelLabel}
@@ -120,7 +120,7 @@ export function FormDialog({
         </button>
       </div>
       <form
-        className="flex flex-col gap-[13px]"
+        className="flex flex-col gap-4"
         onSubmit={(event) => {
           event.preventDefault();
           if (canSubmit && !state.isPending) once(onSubmit);

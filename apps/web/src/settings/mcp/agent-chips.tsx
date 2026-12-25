@@ -20,7 +20,7 @@ export function AgentChips(props: Props) {
   const { server, agents, local, given, onToggle, disabled } = props;
   const blocked = agents.some((agent) => local && !agent.computer);
   return (
-    <div className="flex flex-col gap-[5px]">
+    <div className="flex flex-col gap-1">
       <AgentChecks
         legend={server}
         hideLegend

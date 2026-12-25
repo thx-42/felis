@@ -45,7 +45,7 @@ function Guide({ agent }: { agent: AgentSummary | undefined }) {
 
 function Dots({ steps, index }: { steps: readonly TourStep[]; index: number }) {
   return (
-    <span aria-hidden="true" className="mr-auto flex items-center gap-[5px]">
+    <span aria-hidden="true" className="mr-auto flex items-center gap-1">
       {steps.map((step, at) => (
         <span
           key={step.id}
@@ -148,7 +148,7 @@ function Bubble({
           >
             <CloseIcon />
           </Button>
-          <p className="mt-[21px] leading-normal text-ink">
+          <p className="mt-5 leading-normal text-ink">
             {t(`tour.${step.id}`, { workspace: workspaceName })}
           </p>
           <Footer

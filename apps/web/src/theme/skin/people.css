@@ -14,7 +14,7 @@
   }
   .m-note + .m-box,
   .m-note + .m-sub {
-    margin-top: 13px;
+    margin-top: 14px;
   }
   .m-src {
     color: inherit;
@@ -29,6 +29,6 @@
     overflow-wrap: anywhere;
   }
   .m-flx.m-pacts {
-    gap: 5px;
+    gap: 6px;
   }
 }

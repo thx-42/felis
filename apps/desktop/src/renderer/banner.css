@@ -15,10 +15,10 @@ body {
 .banner {
   display: flex;
   align-items: center;
-  gap: 13px;
+  gap: 12px;
   max-width: calc(100% - 8px);
   height: 60px;
-  padding: 0 8px 0 13px;
+  padding: 0 10px 0 14px;
   border-radius: 18px;
   border: 1px solid var(--line-2);
   background: var(--card);
@@ -44,14 +44,14 @@ body {
   text-overflow: ellipsis;
 }
 .elapsed {
-  padding: 0 5px;
+  padding: 0 6px;
   font: 13.5px var(--font-code);
   font-variant-numeric: tabular-nums;
   color: var(--ink-2);
 }
 .btn {
   min-height: 42px;
-  padding: 0 21px;
+  padding: 0 18px;
   background: linear-gradient(#ff7a70, #dc3b32);
   box-shadow:
     inset 0 1px 0 rgb(255 255 255 / 0.3),

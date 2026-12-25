@@ -113,7 +113,7 @@ export function NewRoomDialog(props: Props & { categoryId: string | null }) {
           ]}
         />
         {room.agent === "" ? (
-          <p className={cn(fullRow, "t3 -mt-[5px] text-[13px]")}>
+          <p className={cn(fullRow, "t3 -mt-1 text-[13px]")}>
             {t("newRoom.noAgentHint")}
           </p>
         ) : null}

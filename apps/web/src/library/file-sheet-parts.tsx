@@ -190,7 +190,7 @@ export function SheetParties({
           </Link>
         ),
       )}
-      <Button variant="secondary" className="mt-[13px]" onClick={onEdit}>
+      <Button variant="secondary" className="mt-3" onClick={onEdit}>
         {t("library.files.peopleEdit")}
       </Button>
     </div>

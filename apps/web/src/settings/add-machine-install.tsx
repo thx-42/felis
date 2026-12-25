@@ -71,16 +71,16 @@ export function StepList({
 }) {
   const { t } = useTranslation("settings");
   return (
-    <div className="relative flex flex-col gap-[5px] rounded-md border border-line bg-raised px-[13px] pt-[13px] pb-[13px]">
+    <div className="relative flex flex-col gap-1 rounded-md border border-line bg-raised px-4 pt-3.5 pb-3">
       {running === null ? null : (
-        <div className="flex min-h-9 items-center gap-[13px]">
+        <div className="flex min-h-9 items-center gap-3">
           <PixLoader />
           <span className="shimmer font-medium">{running}</span>
         </div>
       )}
-      <ul className="flex flex-col gap-[5px]">
+      <ul className="flex flex-col gap-1">
         {rows.map(({ key, state }) => (
-          <li key={key} className="flex min-h-9 items-start gap-[13px]">
+          <li key={key} className="flex min-h-9 items-start gap-3">
             <StepIcon state={state} />
             <span className={cn("pt-px", state === "pending" && "t3")}>
               {t(`machines.install.steps.${key}`)}
@@ -114,7 +114,7 @@ export function InstallFailure({
     setCopied(true);
   };
   return (
-    <div className="flex flex-col gap-[8px]">
+    <div className="flex flex-col gap-2.5">
       <p role="alert" className="m-err">
         {message}
       </p>
@@ -126,7 +126,7 @@ export function InstallFailure({
       {command === null ? null : (
         <div className="flex flex-col gap-2">
           <span className="t2 text-sm">{t("machines.install.command")}</span>
-          <div className="card flex items-center gap-[13px] px-[13px] py-[8px]">
+          <div className="card flex items-center gap-3 px-3.5 py-2.5">
             <code className="mono grow break-all text-sm">{command}</code>
             <Button size="sm" variant="ghost" onClick={() => void copy()}>
               {copied

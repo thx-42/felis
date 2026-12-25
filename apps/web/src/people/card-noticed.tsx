@@ -11,7 +11,7 @@ export function CardNoticed({ card }: { card: PersonCardDetail }) {
     <div className="m-pan">
       <h3>{rooms("library.links.noticed")}</h3>
       {conflicts.map((conflict) => (
-        <div key={`${conflict.key}:${conflict.field}`} className="mt-[5px]">
+        <div key={`${conflict.key}:${conflict.field}`} className="mt-1">
           <p>
             {conflict.field === "other"
               ? t("card.conflictOther", {

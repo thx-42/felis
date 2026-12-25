@@ -40,7 +40,7 @@ function NewHook({ hook }: { hook: SensorHook }) {
   return (
     <div
       role="status"
-      className="rounded-md border border-line-2 bg-raised p-[13px] text-sm"
+      className="rounded-md border border-line-2 bg-raised p-3 text-sm"
     >
       <p className="font-medium">{t("sensors.hookOnce")}</p>
       <code className="mono block break-all">{`${window.location.origin}${hook.url}`}</code>

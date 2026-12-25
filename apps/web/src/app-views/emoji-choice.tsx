@@ -14,7 +14,7 @@ export function EmojiChoice({
   onChange: (emoji: string) => void;
 }) {
   return (
-    <div className="grid grid-cols-10 gap-[5px]">
+    <div className="grid grid-cols-10 gap-1">
       {emojis.map((emoji) => (
         <button
           key={emoji}

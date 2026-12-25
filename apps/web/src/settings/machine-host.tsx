@@ -34,7 +34,7 @@ export function HostWays({
     { key: "folders", label: t("projects:machine.hostFolders"), of: device },
   ];
   return (
-    <ul className="flex flex-col border-t border-line pt-[13px]">
+    <ul className="flex flex-col border-t border-line pt-3">
       {ways.map(({ key, label, of }) => (
         <li key={key} data-way={key}>
           <Row

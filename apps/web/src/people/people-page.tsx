@@ -36,7 +36,7 @@ function CircleFilters({
   return (
     <fieldset
       aria-label={t("circlesLabel")}
-      className="m-chips m-0 min-w-0 border-0 px-0 pt-0! pb-[8px]!"
+      className="m-chips m-0 min-w-0 border-0 px-0 pt-0! pb-2.5!"
     >
       {items.map((item) => (
         <button

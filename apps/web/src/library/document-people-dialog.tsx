@@ -18,13 +18,13 @@ function CardChecklist({
 }) {
   const { t } = useTranslation("rooms");
   return (
-    <fieldset className="flex flex-col gap-[5px]">
+    <fieldset className="flex flex-col gap-1">
       <legend className="label">{t("library.files.peoplePick")}</legend>
       <div className="flex max-h-64 flex-col divide-y divide-line overflow-y-auto rounded-lg border border-line bg-surface">
         {cards.map((card) => (
           <label
             key={card.id}
-            className="flex cursor-pointer items-center gap-2 px-[13px] py-2 text-sm"
+            className="flex cursor-pointer items-center gap-2 px-3 py-2 text-sm"
           >
             <input
               type="checkbox"

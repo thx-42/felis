@@ -33,7 +33,7 @@ function WizardFooter({
   const { t } = useTranslation("gateway");
   if (finished) {
     return (
-      <div className="flex justify-end border-line border-t px-[21px] py-[13px]">
+      <div className="flex justify-end border-line border-t px-5 py-3.5">
         <Button variant="accent" onClick={onClose}>
           {t("wizard.done")}
         </Button>
@@ -41,7 +41,7 @@ function WizardFooter({
     );
   }
   return (
-    <div className="flex flex-wrap items-center justify-end gap-2 border-line border-t px-[21px] py-[13px]">
+    <div className="flex flex-wrap items-center justify-end gap-2 border-line border-t px-5 py-3.5">
       {canBack ? (
         <Button variant="ghost" disabled={busy} onClick={onBack}>
           {t("wizard.back")}
@@ -115,7 +115,7 @@ export function WizardLayout({
           needs={needs}
         />
         <div className="flex min-h-0 flex-col">
-          <div className="flex flex-1 flex-col gap-[13px] overflow-auto p-[21px] md:p-[34px]">
+          <div className="flex flex-1 flex-col gap-4 overflow-auto p-5 md:p-7">
             <StepList steps={steps} index={finished ? steps.length : index} />
             {failure ? (
               <p role="alert" className="m-err">

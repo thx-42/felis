@@ -32,7 +32,7 @@ export function ShowcaseNotice() {
   }, []);
   if (!open) return null;
   return (
-    <div className="fixed inset-0 z-[1000] flex items-center justify-center p-[13px]">
+    <div className="fixed inset-0 z-[1000] flex items-center justify-center p-4">
       <button
         type="button"
         aria-label={t("showcase.close")}
@@ -43,13 +43,13 @@ export function ShowcaseNotice() {
         role="dialog"
         aria-modal="true"
         aria-labelledby="showcase-title"
-        className="relative w-full max-w-sm rounded-2xl border border-line-2 bg-raised p-[21px] text-center shadow-2xl"
+        className="relative w-full max-w-sm rounded-2xl border border-line-2 bg-raised p-6 text-center shadow-2xl"
       >
         <h2 id="showcase-title" className="text-lg font-semibold">
           {t("showcase.title")}
         </h2>
         <p className="mt-2 text-sm text-ink-3">{t("showcase.body")}</p>
-        <div className="mt-[21px] flex flex-col gap-2">
+        <div className="mt-5 flex flex-col gap-2">
           <a
             className="btn btn-accent btn-lg"
             href={installUrl(i18n.language.slice(0, 2))}

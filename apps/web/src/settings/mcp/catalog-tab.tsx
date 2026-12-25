@@ -36,7 +36,7 @@ function PickingPane({
   onSubmit: (input: AddOfficial) => void;
 }) {
   return (
-    <div className="flex flex-col gap-[13px]">
+    <div className="flex flex-col gap-3">
       <CatalogGuide official={picking.id} />
       <OfficialForm
         key={picking.id}

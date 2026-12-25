@@ -30,7 +30,7 @@
     display: flex;
     align-items: center;
     gap: 8px;
-    padding: 13px 13px;
+    padding: 12px 16px;
   }
   .m-hd.m-plain .m-who {
     margin-right: auto;
@@ -60,7 +60,7 @@
     margin-top: 3px;
   }
   .m-brow.m-first {
-    margin-top: 13px;
+    margin-top: 12px;
   }
   .m-brow.m-own {
     align-self: flex-end;
@@ -98,7 +98,7 @@
   .m-named > .m-plc,
   .m-named > .m-cdone,
   .m-named .m-ask {
-    margin-left: 34px;
+    margin-left: 38px;
   }
   .m-named .m-brow > .m-b,
   .m-named .m-did,
@@ -140,7 +140,7 @@
   /* A table or code takes the whole width: they go under it. */
   .m-brow:has(pre, table) .m-mtools {
     position: static;
-    padding: 0 5px;
+    padding: 0 4px;
   }
   .m-mtools > * {
     opacity: 0;
@@ -151,10 +151,10 @@
     height: 30px;
   }
   .m-mtools .m-n2 + .m-ig {
-    margin-inline: 5px 0;
+    margin-inline: 4px 0;
   }
   .m-own .m-mtools .m-n2 + .m-ig {
-    margin-inline: 0 5px;
+    margin-inline: 0 4px;
   }
   .m-last + .m-mtools > .m-n2,
   .m-mtools:focus-within > *,
@@ -176,9 +176,9 @@
     display: flex;
     align-self: flex-start;
     align-items: center;
-    gap: 5px;
+    gap: 6px;
     max-width: 78%;
-    margin-top: 8px;
+    margin-top: 10px;
     color: var(--ink-3);
     font-size: 13px;
     text-align: left;
@@ -200,8 +200,8 @@
     flex-wrap: wrap;
     align-self: flex-start;
     align-items: center;
-    gap: 5px 13px;
-    padding: 5px 5px 0;
+    gap: 6px 12px;
+    padding: 5px 4px 0;
     color: var(--ink-2);
     font-size: 13px;
   }
@@ -212,14 +212,14 @@
     display: grid;
     gap: 8px;
     width: min(560px, 100%);
-    margin-top: 13px;
+    margin-top: 12px;
   }
   .m-own .m-medit {
     align-self: flex-end;
   }
   .m-read {
     align-self: flex-end;
-    padding: 3px 5px 0;
+    padding: 3px 4px 0;
     font-family: var(--font-mono);
     font-size: 12px;
     color: var(--ink-2);
@@ -247,14 +247,14 @@
     margin-bottom: 8px;
   }
   .m-recap {
-    margin: 5px 0 0;
+    margin: 4px 0 0;
     font-size: 15px;
   }
   .m-hello {
     display: grid;
     justify-items: center;
-    gap: 13px;
-    padding: 34px 21px;
+    gap: 14px;
+    padding: 40px 20px;
     color: var(--ink-2);
     text-align: center;
   }
@@ -297,10 +297,10 @@
   }
   .m-dids > .m-steps {
     display: grid;
-    gap: 5px;
+    gap: 6px;
     min-width: 0;
-    margin: 0 0 5px 13px;
-    padding: 5px 0 5px 13px;
+    margin: 0 0 6px 13px;
+    padding: 4px 0 4px 14px;
     border-left: 1px solid var(--line-2);
     font-size: 13px;
   }
@@ -315,7 +315,7 @@
   .m-out {
     max-height: 320px;
     overflow: auto;
-    padding: 13px 13px;
+    padding: 12px 14px;
     border: 1px solid var(--line);
     border-radius: 10px;
     background: var(--card);
@@ -328,7 +328,7 @@
     display: flex;
     flex-wrap: wrap;
     align-items: center;
-    gap: 0 5px;
+    gap: 0 6px;
     min-width: 0;
   }
   .m-dst {
@@ -360,7 +360,7 @@
   .m-files {
     display: flex;
     flex-wrap: wrap;
-    gap: 5px 5px;
+    gap: 4px 6px;
     margin-top: 3px;
   }
   .m-own .m-files {
@@ -373,7 +373,7 @@
   .m-file > a {
     display: flex;
     align-items: center;
-    gap: 13px;
+    gap: 12px;
     min-width: 0;
     color: inherit;
     text-decoration: none;
@@ -394,11 +394,11 @@
     display: flex;
     flex: none;
     flex-direction: column;
-    gap: 5px;
-    padding: 5px 13px max(13px, env(safe-area-inset-bottom));
+    gap: 6px;
+    padding: 6px 12px max(14px, env(safe-area-inset-bottom));
   }
   .m-d .m-cmpf {
-    padding: 5px max(21px, calc(50% - 360px)) 21px;
+    padding: 6px max(24px, calc(50% - 360px)) 24px;
   }
   .m-cmpf.m-emb {
     padding: 0 8px 8px;
@@ -419,7 +419,7 @@
     align-items: end;
     min-width: 0;
     min-height: 44px;
-    padding: 3px 5px 3px 13px;
+    padding: 3px 4px 3px 14px;
     border: 1px solid var(--line-2);
     border-radius: 12px;
     background: var(--card);
@@ -433,7 +433,7 @@
   }
   div.m-fld > .relative {
     align-self: center;
-    padding: 5px 0;
+    padding: 6px 0;
   }
   div.m-fld .m-send {
     display: grid;
@@ -463,7 +463,7 @@
     margin: 0;
     align-self: flex-start;
     max-width: 100%;
-    padding: 8px 13px 8px 13px;
+    padding: 9px 12px 9px 14px;
   }
   .m-typ .m-gr {
     min-width: 0;
@@ -484,7 +484,7 @@
     background: var(--hover);
   }
   .m-err {
-    padding: 2px 13px;
+    padding: 2px 14px;
     color: var(--danger);
     font-size: 13px;
   }
@@ -493,12 +493,12 @@
     font-size: 13px;
   }
   .m-ronly {
-    padding: 21px;
+    padding: 18px;
   }
   .m-qst {
     display: grid;
     justify-items: start;
-    gap: 5px;
+    gap: 6px;
   }
   .m-qst .m-opts {
     max-height: min(46dvh, 420px);
@@ -549,7 +549,7 @@
     display: flex;
     flex-wrap: wrap;
     align-items: center;
-    gap: 5px 13px;
+    gap: 4px 12px;
   }
   .m-rp8 .m-round {
     width: 36px;
@@ -567,9 +567,9 @@
   .m-slo {
     display: flex;
     align-items: center;
-    gap: 13px;
+    gap: 12px;
     min-height: 42px;
-    padding: 0 8px;
+    padding: 0 10px;
     border-radius: 9px;
     cursor: pointer;
   }
@@ -622,9 +622,9 @@
   .m-pan.m-cpn {
     display: grid;
     grid-template-columns: minmax(0, 1fr);
-    gap: 13px;
+    gap: 12px;
     width: min(100%, 520px);
-    margin-top: 5px;
+    margin-top: 4px;
     margin-bottom: 0;
   }
   .m-pan.m-cpn.m-wide {
@@ -645,16 +645,16 @@
   .m-cpn > form {
     display: grid;
     grid-template-columns: minmax(0, 1fr);
-    gap: 13px;
+    gap: 12px;
   }
   .m-cpn .m-box {
     margin: 0;
   }
   .m-cpn .m-box {
-    padding: 2px 13px;
+    padding: 2px 14px;
   }
   .m-cpn .m-box .m-row {
-    padding: 8px 0;
+    padding: 9px 0;
   }
   .m-cpn .m-fdr .m-tx {
     flex: 1 0 84px;
@@ -667,7 +667,7 @@
     display: inline-flex;
     align-items: center;
     justify-content: center;
-    gap: 8px;
+    gap: 7px;
   }
   .m-cpn .m-tabs svg {
     flex: none;
@@ -676,7 +676,7 @@
   }
   .m-pts {
     display: grid;
-    gap: 8px;
+    gap: 7px;
     margin: 0;
     padding: 0;
     list-style: none;
@@ -707,8 +707,8 @@
     display: flex;
     flex-wrap: wrap;
     align-items: center;
-    gap: 5px 8px;
-    margin: 5px 0 0;
+    gap: 4px 10px;
+    margin: 4px 0 0;
     color: var(--ink-2);
     font-size: 14px;
   }
@@ -718,14 +718,14 @@
   }
   .m-wst {
     display: grid;
-    gap: 13px;
+    gap: 14px;
     margin: 0;
     padding: 0;
     list-style: none;
   }
   .m-wst > li {
     display: flex;
-    gap: 13px;
+    gap: 11px;
   }
   .m-wst > li > i {
     display: grid;
@@ -762,7 +762,7 @@
   }
   .m-plc {
     width: min(100%, 440px);
-    margin-top: 5px;
+    margin-top: 4px;
   }
   .m-named > :is(.m-pan, .m-plc) {
     max-width: calc(100% - 38px);
@@ -770,14 +770,14 @@
   .m-pvw {
     display: grid;
     align-content: center;
-    gap: 5px;
+    gap: 6px;
     min-height: 208px;
     pointer-events: none;
     user-select: none;
   }
   .m-pvw .m-box .m-row {
     min-height: 44px;
-    padding: 8px 13px;
+    padding: 7px 12px;
     font-size: 15px;
   }
   .m-pvw .m-b {

@@ -63,8 +63,8 @@ export function VmSizeFields({
     currentLocale(),
   );
   return (
-    <div className="flex flex-col gap-[13px]">
-      <div className={regional ? "grid grid-cols-[160px_1fr] gap-[13px]" : ""}>
+    <div className="flex flex-col gap-3">
+      <div className={regional ? "grid grid-cols-[160px_1fr] gap-3" : ""}>
         {regional ? (
           <div className="field">
             <span className="label">{t("vm.region")}</span>

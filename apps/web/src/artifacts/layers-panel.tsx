@@ -76,7 +76,7 @@ function DropMark({ hint, depth }: { hint: DropHint; depth: number }) {
         hint.zone === "before" ? "m-before" : "m-after",
         refused && "m-refused",
       )}
-      style={{ left: 5 + depth * 13 }}
+      style={{ left: 6 + depth * 12 }}
     />
   );
 }

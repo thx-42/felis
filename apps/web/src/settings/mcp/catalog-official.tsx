@@ -76,7 +76,7 @@ function ClientCredentials({
   const clientIdField = useId();
   const clientSecretField = useId();
   return (
-    <div className="grid gap-[13px] sm:grid-cols-2">
+    <div className="grid gap-3 sm:grid-cols-2">
       <label htmlFor={clientIdField} className="field label">
         {t("catalog.form.clientId")}
         <Input
@@ -109,7 +109,7 @@ function MethodPicker({
 }) {
   const { t } = useTranslation("mcp");
   return (
-    <div className="flex flex-wrap gap-[13px]">
+    <div className="flex flex-wrap gap-4">
       {(["token", "client"] as const).map((value) => (
         <label key={value} className="flex items-center gap-2 text-sm">
           <input

@@ -120,7 +120,7 @@ function ThreadBody({
     return <p className="m-day">{t("conversation.loading")}</p>;
   }
   return (
-    <div className="flex flex-col items-center gap-[13px] px-[13px] py-[34px] text-center">
+    <div className="flex flex-col items-center gap-3 px-4 py-8 text-center">
       <p className="text-sm text-danger">{error.message}</p>
       <Button variant="secondary" onClick={() => void thread.refetch()}>
         {t("conversation.retry")}

@@ -30,7 +30,7 @@ function ordered(goal: GoalDetail, parentId: string): GoalPart[] {
 function Details({ part }: { part: GoalPart }) {
   const { t } = useTranslation("goals");
   return (
-    <div className="mt-2 mb-[13px] ml-[52px] grid gap-[13px] text-[15px] text-ink-2 [overflow-wrap:anywhere]">
+    <div className="mt-2 mb-3 ml-[52px] grid gap-3 text-[15px] text-ink-2 [overflow-wrap:anywhere]">
       <p className="whitespace-pre-wrap">{part.objective}</p>
       <Criteria list={part.criteria} />
       {part.report === null ? null : (
@@ -79,7 +79,7 @@ function Part({
       className={cn("m-gp", look)}
       style={{
         ...skin({ h: memberHue(member) }),
-        marginLeft: `${Math.max(0, depthOf(goal, part) - 1) * 13}px`,
+        marginLeft: `${Math.max(0, depthOf(goal, part) - 1) * 16}px`,
       }}
     >
       {root && !steered ? (
