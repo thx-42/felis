@@ -1,21 +1,14 @@
-import type {
-  BoardColumn,
-  CardDetail,
-  GoalStatus,
-  OrgGroup,
-  SidebarMember,
-  UpdateCard,
-} from "@felis/shared";
+import type { CardDetail, GoalStatus, UpdateCard } from "@felis/shared";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { useSidebar } from "../app-views/queries.ts";
 import { CardSessions } from "../code/card-sessions.tsx";
 import { CardGoal } from "../goals/card-goal.tsx";
+import { Segmented } from "../kit/controls.tsx";
+import { Sheet } from "../kit/sheet.tsx";
+import { isComposing } from "../lib/composing.ts";
 import { useOrg } from "../org/org-queries.ts";
 import { errorText } from "../settings/errors.ts";
-import { CloseIcon } from "../ui/close-icon.tsx";
-import { DialogFocus } from "../ui/dialog-focus.tsx";
-import { Select } from "../ui/select.tsx";
 import {
   useBoard,
   useCard,
@@ -24,84 +17,41 @@ import {
 } from "./board-queries.ts";
 import { CardActivity } from "./card-activity.tsx";
 import { CardAssignees } from "./card-assignees.tsx";
-import { CardDescription, type DescriptionEdit } from "./card-description.tsx";
-import { CardPanelFooter } from "./card-panel-footer.tsx";
+import { CardDescription } from "./card-description.tsx";
+import { CardDue, useWorkspaceTimezone } from "./card-due.tsx";
+import { CardEnd, CommentForm } from "./card-panel-footer.tsx";
 
-function PanelHeader({
+/** The card's name, written over on the spot. */
+function Title({
   card,
   onRename,
-  onClose,
 }: {
   card: CardDetail;
   onRename: (title: string) => void;
-  onClose: () => void;
 }) {
   const { t } = useTranslation("rooms");
   const [title, setTitle] = useState(card.title);
   useEffect(() => setTitle(card.title), [card.title]);
   const save = () => {
     const next = title.trim();
-    if (next.length === 0 || next === card.title) {
-      setTitle(card.title);
-      return;
-    }
-    onRename(next);
-    setTitle(next);
+    setTitle(next || card.title);
+    if (next && next !== card.title) onRename(next);
   };
   return (
-    <header className="flex items-start gap-3 px-6 pb-3.5 pt-[22px]">
-      <label className="min-w-0 flex-1">
-        <span className="sr-only">{t("board.card.title")}</span>
-        <input
-          value={title}
-          maxLength={200}
-          aria-label={t("board.card.title")}
-          onChange={(event) => setTitle(event.target.value)}
-          onBlur={save}
-          onKeyDown={(event) => {
-            if (event.key !== "Enter") return;
-            event.preventDefault();
-            event.currentTarget.blur();
-          }}
-          className="input h-11 border-transparent px-2.5 text-[21px] font-semibold tracking-[-0.02em]"
-        />
-      </label>
-      <button
-        type="button"
-        aria-label={t("board.card.close")}
-        onClick={onClose}
-        className="icon-btn flex-none"
-      >
-        <CloseIcon />
-      </button>
-    </header>
-  );
-}
-
-function ColumnField({
-  columnId,
-  columns,
-  onChange,
-}: {
-  columnId: string;
-  columns: readonly BoardColumn[];
-  onChange: (columnId: string) => void;
-}) {
-  const { t } = useTranslation("rooms");
-  return (
-    <div className="flex items-center gap-2 text-[13px]">
-      <span className="eyebrow w-[76px]">{t("board.card.column")}</span>
-      <Select
-        label={t("board.card.column")}
-        value={columnId}
-        options={columns.map((column) => ({
-          id: column.id,
-          label: column.name,
-        }))}
-        onChange={onChange}
-        className="h-8 flex-1 text-[13px]"
-      />
-    </div>
+    <textarea
+      className="m-titled"
+      rows={1}
+      value={title}
+      maxLength={200}
+      aria-label={t("board.card.title")}
+      onChange={(event) => setTitle(event.target.value.replaceAll("\n", " "))}
+      onBlur={save}
+      onKeyDown={(event) => {
+        if (isComposing(event) || event.key !== "Enter") return;
+        event.preventDefault();
+        event.currentTarget.blur();
+      }}
+    />
   );
 }
 
@@ -109,118 +59,100 @@ function ColumnField({
 const isFree = (status: GoalStatus) =>
   status === "refused" || status === "stopped";
 
-function PanelContent({
+type Change = ReturnType<typeof useChangeCard>;
+
+/** What was said on the card, and a word to add. */
+function Comments({
   workspaceId,
   card,
-  columns,
-  members,
-  groups,
-  change,
   comment,
-  remove,
-  error,
-  onClose,
-  onGoal,
-  onDescriptionEdit,
 }: {
   workspaceId: string;
   card: CardDetail;
-  columns: readonly BoardColumn[];
-  members: readonly SidebarMember[];
-  groups: readonly OrgGroup[];
-  change: ReturnType<typeof useChangeCard>;
-  /** Its own mutation: a move meanwhile must not drop the draft's reset. */
-  comment: ReturnType<typeof useChangeCard>;
-  remove: ReturnType<typeof useDeleteCard>;
-  error: Error | null;
-  onClose: () => void;
-  onGoal: () => void;
-  onDescriptionEdit: (state: DescriptionEdit | null) => void;
+  comment: Change;
 }) {
-  const update = (body: UpdateCard) =>
-    change.mutate({ kind: "update", cardId: card.id, body });
+  const { t } = useTranslation("rooms");
+  const members = useSidebar(workspaceId).data?.members ?? [];
+  const groups = useOrg(workspaceId).data?.groups ?? [];
   return (
-    <>
-      <PanelHeader
-        card={card}
-        onRename={(title) => update({ title })}
-        onClose={onClose}
-      />
-      <div className="flex min-h-0 flex-1 flex-col gap-[22px] overflow-y-auto px-6 pt-1.5">
-        <ColumnField
-          columnId={card.columnId}
-          columns={columns}
-          onChange={(columnId) =>
-            update({ move: { columnId, index: Number.MAX_SAFE_INTEGER } })
-          }
-        />
-        <CardAssignees
-          assignees={card.assignees}
-          members={members}
-          groups={groups}
-          disabled={change.isPending}
-          onChange={(assignees) => update({ assignees })}
-        />
-        <CardDescription
-          description={card.description}
-          onChange={(description) => update({ description })}
-          onEditingChange={onDescriptionEdit}
-        />
-        <CardGoal workspaceId={workspaceId} card={card} onLaunched={onGoal} />
-        <CardSessions workspaceId={workspaceId} card={card} />
-        <CardActivity
-          activity={card.activity}
-          members={members}
-          groups={groups}
-        />
+    <section className="m-tdr">
+      <h3 className="m-sub">{t("board.card.activity.title")}</h3>
+      <div className="m-tda">
+        <CardActivity {...{ members, groups }} activity={card.activity} />
       </div>
-      {error ? (
-        <p
-          role="alert"
-          className="border-t border-line px-6 py-2 text-[13px] text-danger"
-        >
-          {errorText(error)}
-        </p>
-      ) : null}
-      <CardPanelFooter
-        archived={card.archived}
-        pending={change.isPending || comment.isPending || remove.isPending}
+      <CommentForm
+        pending={comment.isPending}
         onSend={(body, onSent) =>
           comment.mutate(
             { kind: "comment", cardId: card.id, body: { body } },
             { onSuccess: onSent },
           )
         }
-        onArchive={
-          card.goal === null || isFree(card.goal.status)
-            ? () => update({ archived: !card.archived })
-            : undefined
-        }
-        onDelete={() => remove.mutate(card.id, { onSuccess: onClose })}
       />
+    </section>
+  );
+}
+
+function Content({
+  workspaceId,
+  card,
+  change,
+  onGoal,
+  onDraft,
+}: {
+  workspaceId: string;
+  card: CardDetail;
+  change: Change;
+  onGoal: () => void;
+  onDraft: (draft: string | null) => void;
+}) {
+  const { t } = useTranslation("rooms");
+  const board = useBoard(workspaceId, card.boardId).data;
+  const members = useSidebar(workspaceId).data?.members ?? [];
+  const groups = useOrg(workspaceId).data?.groups ?? [];
+  const timezone = useWorkspaceTimezone(workspaceId);
+  const update = (body: UpdateCard) =>
+    change.mutate({ kind: "update", cardId: card.id, body });
+  return (
+    <>
+      <Segmented
+        className="flex!"
+        label={t("board.card.column")}
+        value={card.columnId}
+        options={(board?.columns ?? []).map(({ id, name }) => ({
+          id,
+          label: name,
+        }))}
+        onChange={(columnId) =>
+          columnId === card.columnId
+            ? undefined
+            : update({ move: { columnId, index: Number.MAX_SAFE_INTEGER } })
+        }
+      />
+      <CardDescription
+        description={card.description}
+        onChange={(description) => update({ description })}
+        onDraft={onDraft}
+      />
+      <CardDue
+        dueDate={card.dueDate ?? null}
+        timezone={timezone}
+        disabled={change.isPending}
+        onChange={(dueDate) => update({ dueDate })}
+      />
+      <CardAssignees
+        {...{ members, groups }}
+        assignees={card.assignees}
+        disabled={change.isPending}
+        onChange={(assignees) => update({ assignees })}
+      />
+      <CardGoal workspaceId={workspaceId} card={card} onLaunched={onGoal} />
+      <CardSessions workspaceId={workspaceId} card={card} />
     </>
   );
 }
 
-/** Closing the panel, without losing a description being written. */
-function useKeptDescription(onClose: () => void) {
-  const edit = useRef<DescriptionEdit | null>(null);
-  const report = useCallback((state: DescriptionEdit | null) => {
-    edit.current = state;
-  }, []);
-  /** The veil: a changed draft stays. */
-  const dismiss = () => {
-    if (edit.current?.dirty !== true) onClose();
-  };
-  /** Escape closes an untouched editor first, then the panel. */
-  const onEscape = () => {
-    if (edit.current === null) onClose();
-    else if (!edit.current.dirty) edit.current.cancel();
-  };
-  return { report, dismiss, onEscape };
-}
-
-/** A card's detail, over the board, closing on the veil, × or Escape (D-132). */
+/** A card, over the board; closing it keeps a description being written (D-132). */
 export function CardPanel({
   workspaceId,
   cardId,
@@ -234,68 +166,58 @@ export function CardPanel({
   onClose: () => void;
 }) {
   const { t } = useTranslation("rooms");
-  const card = useCard(workspaceId, cardId);
-  const board = useBoard(workspaceId, card.data?.boardId);
-  const members = useSidebar(workspaceId).data?.members ?? [];
-  const groups = useOrg(workspaceId).data?.groups ?? [];
+  const query = useCard(workspaceId, cardId);
+  const card = query.data;
   const change = useChangeCard(workspaceId);
+  // Its own mutation: a move meanwhile must not drop the comment's reset.
   const comment = useChangeCard(workspaceId);
   const remove = useDeleteCard(workspaceId);
-  const kept = useKeptDescription(onClose);
-  const error = card.error ?? change.error ?? comment.error ?? remove.error;
+  const draft = useRef<string | null>(null);
+  const onDraft = useCallback((next: string | null) => {
+    draft.current = next;
+  }, []);
+  const update = (body: UpdateCard) =>
+    change.mutate({ kind: "update", cardId, body });
+  const close = () => {
+    if (draft.current !== null) update({ description: draft.current });
+    onClose();
+  };
+  const error = query.error ?? change.error ?? comment.error ?? remove.error;
   return (
-    <>
-      <button
-        type="button"
-        tabIndex={-1}
-        aria-hidden="true"
-        onClick={kept.dismiss}
-        className="absolute inset-0 z-10 cursor-default bg-bg/70"
-      />
-      <DialogFocus>
-        <aside
-          role="dialog"
-          aria-modal="true"
-          aria-label={t("board.card.panel")}
-          onKeyDown={(event) => {
-            if (event.key !== "Escape") return;
-            event.stopPropagation();
-            kept.onEscape();
-          }}
-          className="pop absolute inset-y-0 right-0 z-20 flex w-[min(640px,100%)] flex-col rounded-l-lg rounded-r-none border-r-0 bg-panel focus-visible:outline-none"
-        >
-          {card.data ? (
-            <PanelContent
-              workspaceId={workspaceId}
-              card={card.data}
-              columns={board.data?.columns ?? []}
-              members={members}
-              groups={groups}
-              change={change}
-              comment={comment}
-              remove={remove}
-              error={error}
-              onClose={onClose}
-              onGoal={onGoal}
-              onDescriptionEdit={kept.report}
+    <Sheet
+      label={t("board.card.panel")}
+      title={
+        card ? (
+          <Title card={card} onRename={(title) => update({ title })} />
+        ) : (
+          t("board.card.loading")
+        )
+      }
+      onClose={close}
+    >
+      {error ? (
+        <p role="alert" className="mb-2 text-sm text-danger">
+          {errorText(error)}
+        </p>
+      ) : null}
+      {card ? (
+        <div className="m-tdp">
+          <div className="m-tdl">
+            <Content {...{ workspaceId, card, change, onGoal, onDraft }} />
+            <CardEnd
+              archived={card.archived}
+              busy={change.isPending || remove.isPending}
+              onArchive={
+                card.goal === null || isFree(card.goal.status)
+                  ? () => update({ archived: !card.archived })
+                  : undefined
+              }
+              onDelete={() => remove.mutate(cardId, { onSuccess: onClose })}
             />
-          ) : (
-            <header className="flex items-center gap-2 px-6 py-4">
-              <p className="t3 min-w-0 flex-1 text-[13px]">
-                {card.error ? errorText(card.error) : t("board.card.loading")}
-              </p>
-              <button
-                type="button"
-                aria-label={t("board.card.close")}
-                onClick={onClose}
-                className="icon-btn"
-              >
-                <CloseIcon />
-              </button>
-            </header>
-          )}
-        </aside>
-      </DialogFocus>
-    </>
+          </div>
+          <Comments {...{ workspaceId, card, comment }} />
+        </div>
+      ) : null}
+    </Sheet>
   );
 }

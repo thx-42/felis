@@ -1,4 +1,5 @@
 import { type Duplex, Writable } from "node:stream";
+import { StringDecoder } from "node:string_decoder";
 import type Docker from "dockerode";
 import WebSocket from "ws";
 import { failed } from "./docker-runtime.ts";
@@ -94,8 +95,10 @@ export function relayProcess(
 ): void {
   relayStream(stream, socket, (send) => {
     const stdout = sink((chunk) => send(chunk));
+    // A letter with an accent may be cut between two chunks.
+    const decoder = new StringDecoder("utf8");
     const stderr = sink((chunk) => {
-      const text = chunk.toString("utf8");
+      const text = decoder.write(chunk);
       for (let start = 0; start < text.length; start += MAX_TEXT_CHARS) {
         send(text.slice(start, start + MAX_TEXT_CHARS));
       }
@@ -133,6 +136,28 @@ export function relayTty(stream: Duplex, socket: WebSocket): void {
   });
 }
 
+/** Its children carry it too: a wrapper such as `npx` leaves none behind. */
+const MARK = "FELIS_PROCESS";
+const killMarked = `for dir in /proc/[0-9]*; do
+  if grep -qzx "${MARK}=$1" "$dir/environ" 2>/dev/null; then
+    kill -9 "\${dir#/proc/}" 2>/dev/null
+  fi
+done
+exit 0`;
+
+/** Closing its input is not enough for a process that does not listen to it. */
+async function killProcess(
+  container: Docker.Container,
+  user: string,
+  sessionId: string,
+): Promise<void> {
+  const exec = await container.exec({
+    Cmd: ["sh", "-c", killMarked, "sh", sessionId],
+    User: user,
+  });
+  await exec.start({ Detach: true });
+}
+
 /**
  * Starts a command in the computer as the seat's MCP user, then joins its input and
  * output to the socket the server waits for on `sessionId`.
@@ -147,6 +172,7 @@ export async function openProcess(
   const environment = [
     ...places.mcpEnv,
     ...Object.entries(input.env).map(([key, value]) => `${key}=${value}`),
+    `${MARK}=${input.sessionId}`,
   ];
   let stream: Duplex;
   try {
@@ -172,6 +198,14 @@ export async function openProcess(
     stream.destroy();
     throw error;
   }
+  socket.once("close", () => {
+    setTimeout(() => {
+      // Gone with its computer: nothing is left to kill.
+      killProcess(container, places.mcpUser, input.sessionId).catch(
+        () => undefined,
+      );
+    }, DESTROY_AFTER_MS).unref();
+  });
   relayProcess(stream, socket, (source, stdout, stderr) =>
     docker.modem.demuxStream(source, stdout, stderr),
   );

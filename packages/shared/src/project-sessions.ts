@@ -54,7 +54,8 @@ export const projectSessionSchema = z.object({
 /** Creating a session: the agent, where it works, its first words. */
 export const createProjectSessionSchema = z.strictObject({
   agentMemberId: z.string().min(1),
-  ownBranch: z.boolean().default(true),
+  /** Absent: the space's code settings decide; own branch when not set there. */
+  ownBranch: z.boolean().optional(),
   /** An existing branch to work on, in a worktree of its own; absent: a new one (D-224). */
   branch: z.string().min(1).max(200).optional(),
   title: z.string().trim().min(1).max(120),
@@ -138,3 +139,29 @@ export type ProjectSessionReview = z.infer<typeof projectSessionReviewSchema>;
 export type ProjectSessionState = z.infer<typeof projectSessionStateSchema>;
 export type ProjectSession = z.infer<typeof projectSessionSchema>;
 export type CreateProjectSession = z.infer<typeof createProjectSessionSchema>;
+
+/**
+ * What a conversation changed, grouped for the list and the race panel: the
+ * lines of its branch (or its checkpoints once the folder is gone), how long
+ * its turns took, its pull request when Git knows it.
+ */
+export const sessionChangeSchema = z.object({
+  sessionId: z.string(),
+  added: z.number().int().nonnegative(),
+  removed: z.number().int().nonnegative(),
+  files: z.number().int().nonnegative(),
+  /** False when Git could not read the conversation's changes. */
+  measured: z.boolean(),
+  /** The pull request's number when the server knows it. */
+  pullRequest: z.number().int().positive().nullable(),
+  /** The time its turns ran for, in milliseconds. */
+  durationMs: z.number().int().nonnegative(),
+  /** What its turns cost when a price is known. */
+  cost: z.number().nonnegative().nullable(),
+});
+
+export const projectSessionChangesSchema = z.object({
+  changes: z.array(sessionChangeSchema),
+});
+
+export type SessionChange = z.infer<typeof sessionChangeSchema>;

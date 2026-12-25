@@ -108,6 +108,8 @@ export const documentRelation = sqliteTable(
       columns: [t.libraryKey, t.path],
       foreignColumns: [documentText.libraryKey, documentText.path],
     }).onDelete("cascade"),
+    index("document_relation_path").on(t.libraryKey, t.path),
+    index("document_relation_fact").on(t.factId),
   ],
 );
 
@@ -145,11 +147,3 @@ export const dossierAlert = sqliteTable(
   },
   (t) => [primaryKey({ columns: [t.memberId, t.alertKey] })],
 );
-
-/** When a workspace's new files are classified; no row means at once. */
-export const documentIngestion = sqliteTable("document_ingestion", {
-  workspaceId: text("workspace_id")
-    .primaryKey()
-    .references(() => workspace.id, { onDelete: "cascade" }),
-  mode: text("mode", { enum: ["auto", "batch", "manual"] }).notNull(),
-});

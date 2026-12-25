@@ -16,6 +16,7 @@ import { shownUi, uiRefused } from "./show-ui.ts";
 import { secondCard } from "./step-results.ts";
 import { callOf } from "./tool-calls.ts";
 import { askUserInput, cardFromCall, isCardTool } from "./tools.ts";
+import { cardAgentOf } from "./ui-policy.ts";
 
 /** A call of one of our tools, made by a subscription CLI (D-040, D-041). */
 export type CliToolCall = { callId: string; toolName: string; input: unknown };
@@ -153,14 +154,11 @@ async function dispatch(
     });
   }
   const locale = workspaceLocale(deps.db, turn.job.workspaceId);
-  const agent = {
-    memberId: turn.job.agentMemberId,
-    appearance: turn.header.appearance,
-  };
+  const agent = cardAgentOf(deps.db, turn.job, turn.header);
   if (isCardTool(call.toolName)) {
     const card = cardFromCall(call, agent);
     if (!card && call.toolName === "show_ui") {
-      const shown = shownUi(call.input);
+      const shown = shownUi(call.input, agent.ui.checkUi);
       if (!("card" in shown)) return uiRefused(shown, locale);
     }
     if (!card && call.toolName === "propose_mcp_server") {

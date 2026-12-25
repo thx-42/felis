@@ -6,17 +6,25 @@ import { maySeeCard, viewerOf } from "../people/card-access.ts";
 import { type CardActor, logCardChange } from "../people/card-log.ts";
 import type { CardRow } from "../people/card-rows.ts";
 import { insertCircle, listCircles } from "../people/card-store.ts";
+import { sameAddress } from "../people/field-compare.ts";
+import type { Field } from "../people/identity-stats.ts";
 import { authorize } from "../permissions/authorize.ts";
-import { entities, personName } from "./entities.ts";
+import { entities, fold, personName } from "./entities.ts";
 
-function addresses(actor: CardActor, row: CardRow) {
-  const values = new Map<string, string>();
-  for (const { key, value } of actor.db
-    .select()
+function factsOf(actor: CardActor, row: CardRow): Field[] {
+  return actor.db
+    .select({ key: cardFact.key, value: cardFact.value })
     .from(cardFact)
     .where(eq(cardFact.cardId, row.id))
-    .all()) {
-    const found = entities(value, row.id, key).find(
+    .all();
+}
+
+type Addresses = Map<string, string>;
+
+function addressesOf(fields: readonly Field[], source: string): Addresses {
+  const values: Addresses = new Map();
+  for (const { key, value } of fields) {
+    const found = entities(value, source, key).find(
       (item) => item.kind === "address",
     );
     if (found)
@@ -25,10 +33,13 @@ function addresses(actor: CardActor, row: CardRow) {
       /adresse|address|domicile/i.test(key) &&
       /\d+\s+\p{L}+\s+\p{L}+/u.test(value)
     )
-      values.set(value.toLowerCase().trim().replace(/\s+/gu, " "), value);
+      values.set(fold(value), value);
   }
   return values;
 }
+
+const lives = (addresses: Addresses, at: string) =>
+  [...addresses.keys()].some((one) => sameAddress(one, at));
 
 function group(actor: CardActor, rows: CardRow[], address: string) {
   const { db, workspaceId } = actor;
@@ -42,13 +53,17 @@ function group(actor: CardActor, rows: CardRow[], address: string) {
     "api:people.household",
     { address: address.trim().slice(0, 150) },
   );
+  // « 14 rue X » and « 14 rue X 69100 » are one household, not two circles.
+  const home = (label: string) => fold(label.slice(label.search(/\d/u)));
   const existing = circles.find(
     (c) =>
       c.id !== initial.id &&
-      c.name === name &&
-      c.createdByMemberId === actor.memberId,
+      c.createdByMemberId === actor.memberId &&
+      (c.name === name || sameAddress(home(c.name), home(name))),
   );
   if (!existing && movable.length < 2) return;
+  // Another household has this address already: the one before, or after.
+  if (existing && !rows.some((row) => row.circleId === existing.id)) return;
   const target = existing ?? insertCircle(actor, name);
   for (const row of movable) {
     db.update(card)
@@ -66,15 +81,21 @@ function group(actor: CardActor, rows: CardRow[], address: string) {
   }
 }
 
+/**
+ * People of one family at one address are a household. Others are only when
+ * this document gives them all that address: the seller of a house and its
+ * buyer have it one after the other.
+ */
 export function groupHouseholds(
   actor: CardActor,
   owner: string | null,
   rows: CardRow[],
-  linked: Set<string>,
+  /** What this document says of each card it links. */
+  said: ReadonlyMap<string, readonly Field[]>,
 ) {
   if (
     !owner ||
-    !linked.size ||
+    !said.size ||
     authorize({
       action: "card.write",
       actorMemberId: actor.memberId,
@@ -86,15 +107,24 @@ export function groupHouseholds(
   const people = rows.filter(
     (r) => r.kind === "person" && maySeeCard(viewer, r),
   );
-  const here = people.filter((r) => linked.has(r.id));
-  for (const row of here) {
+  const known = new Map<string, Addresses>();
+  const addresses = (row: CardRow): Addresses => {
+    const cached =
+      known.get(row.id) ?? addressesOf(factsOf(actor, row), row.id);
+    known.set(row.id, cached);
+    return cached;
+  };
+  for (const row of people.filter((r) => said.has(r.id))) {
     const family = personName(row.name).family;
-    for (const [key, label] of addresses(actor, row)) {
-      const matches = people.filter(
-        (other) =>
-          (linked.has(other.id) ||
-            (family && family === personName(other.name).family)) &&
-          addresses(actor, other).has(key),
+    const now = addressesOf(said.get(row.id) ?? [], row.id);
+    for (const [key, label] of addresses(row)) {
+      const matches = people.filter((other) =>
+        other.id === row.id
+          ? true
+          : family && family === personName(other.name).family
+            ? lives(addresses(other), key)
+            : lives(now, key) &&
+              lives(addressesOf(said.get(other.id) ?? [], other.id), key),
       );
       group({ ...actor, agent: {} }, matches, label);
     }

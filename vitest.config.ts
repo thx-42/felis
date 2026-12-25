@@ -1,7 +1,11 @@
 import { availableParallelism } from "node:os";
 import { configDefaults, defineConfig } from "vitest/config";
 
-const exclude = [...configDefaults.exclude, "**/.worktrees/**"];
+const exclude = [
+  ...configDefaults.exclude,
+  "**/.worktrees/**",
+  "apps/mobile/**",
+];
 
 export default defineConfig({
   test: {

@@ -3,6 +3,7 @@ import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { useContext } from "react";
 import { useTranslation } from "react-i18next";
 import { api } from "../lib/api.ts";
+import { errorText } from "../settings/errors.ts";
 import { MessageActionsContext } from "./message-actions.tsx";
 
 const okSchema = z.object({ ok: z.literal(true) });
@@ -27,15 +28,22 @@ function SendNow({
       queryClient.invalidateQueries({ queryKey: ["thread", threadId] }),
   });
   return (
-    <button
-      type="button"
-      disabled={now.isPending}
-      onClick={() => now.mutate()}
-      title={t("pending.sendNowTitle")}
-      className="btn btn-sm flex-none not-italic disabled:opacity-50"
-    >
-      {t("pending.sendNow")}
-    </button>
+    <span className="flex flex-col items-end gap-0.5">
+      <button
+        type="button"
+        disabled={now.isPending}
+        onClick={() => now.mutate()}
+        title={t("pending.sendNowTitle")}
+        className="m-bt m-sm"
+      >
+        {t("pending.sendNow")}
+      </button>
+      {now.error ? (
+        <span role="alert" className="m-err">
+          {errorText(now.error)}
+        </span>
+      ) : null}
+    </span>
   );
 }
 
@@ -53,7 +61,7 @@ export function PendingNote({
   const place = useContext(MessageActionsContext);
   const own = place !== undefined && place.selfMemberId === authorMemberId;
   return (
-    <div className="flex items-center justify-between gap-2 text-xs italic text-ink-3">
+    <div className="m-pend">
       <span>{t(`pending.${pending}`)}</span>
       {own && pending === "later" ? (
         <SendNow messageId={messageId} threadId={place.threadId} />

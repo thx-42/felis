@@ -3,8 +3,16 @@ import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { eq } from "drizzle-orm";
 import { afterEach, expect, onTestFinished, test } from "vitest";
+import { setGrants } from "../chat/room-grants.ts";
 import { folderComputers } from "../computers/testing.ts";
-import { gatewayChat, gatewayConnection, message } from "../db/schema.ts";
+import {
+  channel,
+  gatewayChat,
+  gatewayConnection,
+  member,
+  message,
+  thread,
+} from "../db/schema.ts";
 import { addMemory, recalledIn } from "../memory/memory-store.ts";
 import { createSecretRegistry } from "../secret-registry.ts";
 import { sendComputerFile } from "./files.ts";
@@ -191,4 +199,33 @@ test("platform-only memories stay on their platform while general ones travel", 
   expect(recalledIn(s.db, chat.threadId)(discordOnly)).toBe(true);
   expect(recalledIn(s.db, "other-felis-thread")(discordOnly)).toBe(false);
   expect(recalledIn(s.db, "other-felis-thread")(general)).toBe(true);
+});
+
+test("who only reads a room neither writes nor opens a conversation there from an app", async () => {
+  const s = await createScene();
+  const { connection } = await startedChat(s);
+  const group = { externalChatId: "g", isGroup: true, mentionedBot: true };
+  await send(s, connection.id, group);
+  const rooms = s.db.select().from(channel).all();
+  const room = rooms.find((row) => row.kind === "room");
+  s.db.update(member).set({ role: "member" }).run();
+  setGrants(s.db, room?.id ?? "", [
+    {
+      kind: "role",
+      id: "everyone",
+      write: false,
+      upload: false,
+      manage: false,
+    },
+  ]);
+  const answered = s.calls.respond.length;
+  const threads = s.db.select().from(thread).all().length;
+  for (const bodyText of ["Bonjour", "/new", "/stop"]) {
+    await send(s, connection.id, { ...group, bodyText });
+    expect(lastSent(s)).toBe(fr("chat:errors.roomReadOnly"));
+  }
+  expect(s.calls.respond).toHaveLength(answered);
+  expect(s.db.select().from(thread).all()).toHaveLength(threads);
+  await send(s, connection.id, { ...group, bodyText: "/sessions" });
+  expect(lastSent(s)).toContain("1 · ");
 });

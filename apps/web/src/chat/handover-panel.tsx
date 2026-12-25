@@ -9,6 +9,7 @@ import {
 } from "../computer/queries.ts";
 import { Screen } from "../computer/screen.tsx";
 import { Button } from "../ui/button.tsx";
+import { CardError, CardPan } from "./card-pan.tsx";
 import type { HandoverCard } from "./open-cards.ts";
 
 /** The page left open, by its title; its site when the agent gave none. */
@@ -40,7 +41,7 @@ function Preview({
       type="button"
       aria-label={label}
       onClick={onTake}
-      className="block aspect-video w-full cursor-pointer overflow-hidden rounded-md border border-line"
+      className="block aspect-video w-full cursor-pointer overflow-hidden rounded-[12px] border border-line-2"
     >
       <Screen
         url={screenUrl({ computerId, agentId })}
@@ -73,13 +74,19 @@ export function HandoverPanel({
   const navigate = useNavigate();
   const control = useAgentControl(agentId);
   const [busy, setBusy] = useState(false);
+  const [error, setError] = useState<unknown>(undefined);
   const page = pageName(card);
+  const failure = error ?? control.error;
 
   async function answer(outcome: HandoverOutcome): Promise<void> {
     setBusy(true);
+    setError(undefined);
+    control.reset();
     try {
       if (agentId !== undefined) control.mutate({ action: "give" });
       await onAnswer(outcome);
+    } catch (failure) {
+      setError(failure);
     } finally {
       setBusy(false);
     }
@@ -87,6 +94,8 @@ export function HandoverPanel({
 
   function take(): void {
     if (agentId === undefined) return;
+    setError(undefined);
+    control.reset();
     control.mutate({ action: "take" });
     void navigate({
       to: ".",
@@ -95,29 +104,28 @@ export function HandoverPanel({
   }
 
   return (
-    <section
-      aria-label={t("handover.label")}
-      className="card mt-2 grid gap-3 border-warn/30 p-4"
+    <CardPan
+      icon="screen"
+      hue={40}
+      label={t("handover.label")}
+      title={t("handover.title", { name: agentName })}
+      text={withReason ? card.reason : undefined}
     >
-      <p className="flex items-center gap-2 text-sm font-semibold">
-        <span className="dot warn" aria-hidden="true" />
-        {t("handover.title", { name: agentName })}
-      </p>
-      {withReason ? <p className="text-sm">{card.reason}</p> : null}
       {agentId === undefined ? null : (
         <Preview agentId={agentId} label={t("handover.take")} onTake={take} />
       )}
       {page === undefined ? null : (
-        <p className="t3 truncate text-xs">{t("handover.page", { page })}</p>
+        <p className="truncate text-[13px]!">{t("handover.page", { page })}</p>
       )}
-      <div className="flex flex-wrap gap-2">
+      <CardError error={failure} />
+      <div className="m-cks">
         {agentId === undefined ? null : (
           <Button variant="accent" disabled={busy} onClick={take}>
             {t("handover.take")}
           </Button>
         )}
         <Button
-          variant={agentId === undefined ? "accent" : "ghost"}
+          variant={agentId === undefined ? "accent" : "secondary"}
           disabled={busy}
           onClick={() => void answer("done")}
         >
@@ -125,13 +133,12 @@ export function HandoverPanel({
         </Button>
         <Button
           variant="ghost"
-          className="text-danger"
           disabled={busy}
           onClick={() => void answer("failed")}
         >
           {t("handover.failed")}
         </Button>
       </div>
-    </section>
+    </CardPan>
   );
 }

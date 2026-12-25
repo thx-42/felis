@@ -1,7 +1,7 @@
 import type { Project } from "@felis/shared";
 import { useState } from "react";
 import { useTranslation } from "react-i18next";
-import { FormDialog, NameField } from "../app-views/form-dialog.tsx";
+import { FormDialog } from "../app-views/form-dialog.tsx";
 import { deleteConfirmed } from "./project-form.ts";
 import { ProjectSettingsDialog } from "./project-settings-dialog.tsx";
 import { useArchiveProject, useDeleteProject } from "./queries.ts";
@@ -28,7 +28,7 @@ export function ArchiveProjectDialog({
       onSubmit={() => archive.mutate(project.id, { onSuccess: onClose })}
       onClose={onClose}
     >
-      <p className="t2 text-sm">{t("archive.body")}</p>
+      <p className="m-hint2 m-code-confirmtext">{t("archive.body")}</p>
     </FormDialog>
   );
 }
@@ -52,12 +52,18 @@ export function DeleteProjectDialog({
       onSubmit={() => remove.mutate(project, { onSuccess: onClose })}
       onClose={onClose}
     >
-      <NameField
-        label={t("delete.confirm")}
-        value={typed}
-        onChange={setTyped}
-        maxLength={128}
-      />
+      <label className="m-code-confirm">
+        <span className="m-lb">{t("delete.confirm")}</span>
+        <input
+          className="m-fld"
+          aria-label={t("delete.confirm")}
+          placeholder={t("delete.confirm")}
+          value={typed}
+          maxLength={128}
+          autoComplete="off"
+          onChange={(event) => setTyped(event.target.value)}
+        />
+      </label>
     </FormDialog>
   );
 }

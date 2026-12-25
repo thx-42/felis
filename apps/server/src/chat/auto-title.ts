@@ -60,6 +60,7 @@ export async function nameSession(
         4000,
       ),
       schema: titleSchema,
+      small: true,
       locale,
       signal: AbortSignal.timeout(60_000),
     }),

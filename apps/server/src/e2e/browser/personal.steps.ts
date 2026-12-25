@@ -5,12 +5,14 @@ import {
   button,
   gone,
   openAgentPage,
-  openAgentsSpace,
+  openAgents,
+  openSpaces,
   openWorkspace,
   picks,
   sees,
   shot,
 } from "./actions.ts";
+import { openRoomSheet } from "./rooms.steps.ts";
 import type { World } from "./world.ts";
 
 const hello = "Je te suivrai partout.";
@@ -34,19 +36,10 @@ async function allowsItHere(page: Page): Promise<void> {
   await gone(card().getByText(/^Ici, il discute sans ses outils/));
 }
 
-/** Its row in the member list, beside the conversation. */
+/** Its line among those of the room, from the top of the conversation. */
 async function opensItsCard(page: Page): Promise<void> {
-  const row = page.getByRole("button", { name: /Nouvel agent.+agent/i });
-  // The members show beside the conversation, chosen at the top right; the
-  // choice is remembered, and a second click would hide them.
-  const shown = await row
-    .first()
-    .waitFor({ timeout: 3000 })
-    .then(() => true)
-    .catch(() => false);
-  if (!shown)
-    await page.getByRole("button", { name: "Agents", exact: true }).click();
-  await row.first().click();
+  const sheet = await openRoomSheet(page);
+  await sheet.getByRole("button", { name: /^Nouvel agent/ }).click();
 }
 
 /** A personal agent born here visits another workspace. */
@@ -63,13 +56,14 @@ async function takesAPersonalAgentAlong(world: World): Promise<void> {
   await picks(page, "Modèle", /demo/i);
   await shot(page, "t9-personal-choice");
   fake.queue({ chunks: [hello] });
-  await button(page, "Faire sa connaissance").click();
+  await button(page, "Créer et lui parler").click();
   await sees(page, hello);
 
   await page.goto(`${origin}/w/${home}`);
-  await button(page, "Nouvel espace de travail").click();
+  const spaces = await openSpaces(page);
+  await button(spaces, "Nouvel espace de travail").click();
   const dialog = page.getByRole("dialog", { name: "Nouvel espace de travail" });
-  await dialog.getByLabel("Nom du workspace").fill("Bureau");
+  await dialog.getByLabel("Nom de l’espace").fill("Bureau");
   await shot(page, "t9-new-workspace");
   await dialog.getByRole("button", { name: "Créer" }).click();
   await page.waitForURL(
@@ -94,62 +88,81 @@ async function givesUpACreation(world: World): Promise<void> {
   await page.goto(world.server.origin);
   await openWorkspace(page);
   await page.waitForURL(/\/w\//);
-  await button(page, "Créer").click();
-  await page.getByRole("menuitem", { name: "Nouvel agent" }).click();
-  const popup = page.getByRole("dialog", { name: "Un nouvel agent" });
+  await button(page, "Nouvel agent").click();
+  const popup = page.getByRole("dialog", { name: "Créer un agent" });
   await picks(popup, "Fournisseur");
   await picks(popup, "Modèle", /demo/i);
   await shot(page, "t9-new-agent");
   fake.queue({ chunks: ["Miaou, qui suis-je ?"] });
-  await popup.getByRole("button", { name: "Faire sa connaissance" }).click();
+  await popup.getByRole("button", { name: "Créer et lui parler" }).click();
   await popup.getByText("Miaou, qui suis-je ?").waitFor();
   await shot(page, "t9-new-agent-birth");
   await popup.getByRole("button", { name: "Annuler la création" }).click();
   await popup.getByRole("button", { name: "Effacer l’agent" }).click();
   await gone(popup);
   await gone(page.getByText("Miaou, qui suis-je ?"));
+  // ⌘K finds it too, by what one wants to do.
+  await page.keyboard.press("ControlOrMeta+k");
+  await page.keyboard.type("créer un agent");
+  await shot(page, "t9-search-new-agent");
+  await page.getByRole("option", { name: "Nouvel agent", exact: true }).click();
+  await popup.getByRole("button", { name: "Annuler" }).click();
+  await gone(popup);
 }
 
 /** One's own space, reached from the private messages, in no workspace. */
 async function keepsASpaceOfOnesOwn(world: World): Promise<void> {
   const { page } = world;
   await page.goto(world.server.origin);
-  await openAgentsSpace(page);
-  const mine = page.getByRole("navigation", { name: "Mon espace" });
-  await mine.getByRole("link", { name: "Bibliothèque" }).click();
-  await page.waitForURL(/\/library$/);
+  const spaces = await openSpaces(page);
+  await spaces.getByRole("button", { name: /^Mon espace/ }).click();
+  await button(page, "Mon espace, changer d’espace")
+    .or(button(page, "Espace Mon espace, changer d’espace"))
+    .waitFor();
+  await page.getByRole("link", { name: "Fichiers", exact: true }).click();
+  await page.getByRole("tab", { name: "Notes", exact: true }).click();
   await button(page, "Nouvelle note").waitFor();
   await shot(page, "t9-space-library");
-  await mine.getByRole("link", { name: "Agenda" }).click();
-  await button(page, "+ Événement").waitFor();
+  await page.getByRole("link", { name: "Agenda", exact: true }).click();
+  await button(page, "Ajouter").waitFor();
+  // One's own space has no team nor rooms: nobody else is there.
+  await gone(page.getByRole("link", { name: "Équipe", exact: true }));
   await shot(page, "t9-space-agenda");
   await openWorkspace(page);
-  await gone(mine);
+  await page
+    .getByRole("link", { name: "Tous les outils", exact: true })
+    .click();
+  await page.getByRole("link", { name: "Équipe", exact: true }).waitFor();
 }
 
 /** Deleted from its page, gone from the lists, then taken back. */
 async function deletesAnAgent(world: World): Promise<void> {
   const { page } = world;
   await page.goto(world.server.origin);
-  await openAgentPage(page, "nouveau");
-  await button(page, "Supprimer l’agent").click();
+  await openAgentPage(page, "Nouvel agent");
+  await button(page, "Supprimer").click();
   const dialog = page.getByRole("dialog", { name: /^Supprimer / });
   await shot(page, "delete-agent");
   await button(dialog, "Supprimer").click();
   await page.waitForURL(/\/agents$/);
-  const card = page.getByRole("link", { name: /@nouveau/ });
+  const card = page.getByRole("button", {
+    name: /^Message privé · Nouvel agent/,
+  });
   await gone(card);
   await shot(page, "delete-agent-gone");
   await openWorkspace(page);
   await page.waitForURL(/\/w\//);
   const home = new URL(page.url()).pathname.split("/")[2] ?? "";
   await page.goto(`${world.server.origin}/w/${home}/org`);
-  const line = page.locator("p").filter({ hasText: /^Retrait de .+appliqué/ });
+  await page.getByRole("button", { name: /^Travailler ensemble/ }).click();
+  const line = page
+    .locator(".m-row")
+    .filter({ hasText: /^Retrait de .+appliqué/ });
   await line.first().waitFor();
   await shot(page, "delete-agent-history");
   await button(line.first(), "Annuler").click();
   await gone(line);
-  await openAgentsSpace(page);
+  await openAgents(page);
   await card.first().waitFor();
 }
 

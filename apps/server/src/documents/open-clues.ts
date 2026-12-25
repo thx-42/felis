@@ -60,6 +60,10 @@ export function openField({ key, value }: Field) {
   };
 }
 
+const maxQuote = 60;
+const shortened = (text: string) =>
+  text.length > maxQuote ? `${text.slice(0, maxQuote).trimEnd()}…` : text;
+
 // Unknown references in free text have no required prefix, length convention or domain.
 export function* freeClues(text: string) {
   for (const line of text.split(/\r?\n/)) {
@@ -91,7 +95,7 @@ export function* freeClues(text: string) {
       )
         yield {
           id: token("value", fold(quote)),
-          label: "«…»",
+          label: `« ${shortened(quote.trim())} »`,
           phrase: fold(quote),
         };
     }

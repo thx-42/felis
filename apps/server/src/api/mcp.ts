@@ -16,6 +16,7 @@ import { AppError } from "../errors.ts";
 import { activate } from "../mcp/activate.ts";
 import type { McpAccess } from "../mcp/agent-access.ts";
 import type { CardDeps } from "../mcp/card-flow.ts";
+import { dropGrants } from "../mcp/grants.ts";
 import { parseMcpImport } from "../mcp/import.ts";
 import {
   countRegistry,
@@ -145,6 +146,7 @@ async function remove(
   const workspaceId = memberWorkspace(db, context);
   const name = requiredParam(context, "name");
   removeServer(db, vault, workspaceId, name);
+  await dropGrants(db, workspaceId, name);
   await mcp?.removed(workspaceId, name);
   return context.body(null, 204);
 }

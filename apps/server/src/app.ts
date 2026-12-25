@@ -10,6 +10,7 @@ import { hookRoutes } from "./api/hooks.ts";
 import { publicArtifactRoutes } from "./api/public-artifacts.ts";
 import type { Auth } from "./auth/auth.ts";
 import { passwordRoutes, type ToAuth } from "./auth/password-routes.ts";
+import { phoneRoutes } from "./auth/phone-routes.ts";
 import { safeUnlockRoutes } from "./auth/safe-unlock-routes.ts";
 import type { Setup } from "./auth/setup.ts";
 import { setupRoutes } from "./auth/setup-routes.ts";
@@ -21,6 +22,7 @@ import { securityHeaders } from "./http/security-headers.ts";
 import { webRoutes } from "./http/web.ts";
 import { translate } from "./i18n/i18n.ts";
 import { detectLocale, requestLocale } from "./i18n/request-locale.ts";
+import { backupRoutes } from "./instance/backup/routes.ts";
 import { createUnlocks } from "./safe/unlocks.ts";
 
 function remoteAddress(context: Context): string | undefined {
@@ -101,10 +103,14 @@ export function createApp({
   );
   app.route("/", setupRoutes(setup));
   app.route("/", passwordRoutes({ auth, setup, toAuth }));
+  app.route("/", phoneRoutes(auth));
   mount?.(app);
   if (api) {
     const unlocks = createUnlocks();
     app.route("/", safeUnlockRoutes({ ...api, toAuth, unlocks }));
+    if (api.backups) {
+      app.route("/", backupRoutes({ ...api, ...api.backups, toAuth }));
+    }
     mountPublic(app, api, auth, logger);
     // Mounted last: its session check applies to every remaining /api route.
     app.route(

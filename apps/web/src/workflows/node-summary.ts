@@ -1,6 +1,7 @@
 import type { WorkflowNode } from "@felis/shared";
 import type { TFunction } from "i18next";
 import { currentLocale } from "../i18n/i18n.ts";
+import { scheduleHeadline } from "./schedule-phrase.ts";
 
 const MAX = 40;
 
@@ -38,7 +39,7 @@ function triggerSummary(
 ): string {
   switch (node.type) {
     case "schedule":
-      return t("summary.schedule", { cron: node.config.cron });
+      return scheduleHeadline(node.config.cron, t, currentLocale());
     case "mail":
     case "webhook":
     case "calendar":

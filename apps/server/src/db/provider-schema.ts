@@ -1,3 +1,4 @@
+import type { AiSettings } from "@felis/shared";
 import {
   type AnySQLiteColumn,
   integer,
@@ -48,4 +49,14 @@ export const providerSideUsage = sqliteTable("provider_usage", {
   inputTokens: integer("input_tokens").notNull(),
   outputTokens: integer("output_tokens").notNull(),
   at: integer("at", { mode: "timestamp_ms" }).notNull(),
+});
+
+/** How a space spends its accounts: relays, defaults, what each agent may use. */
+export const workspaceAi = sqliteTable("workspace_ai", {
+  workspaceId: text("workspace_id")
+    .primaryKey()
+    .references(() => workspace.id, { onDelete: "cascade" }),
+  settings: text("settings_json", { mode: "json" })
+    .$type<AiSettings>()
+    .notNull(),
 });

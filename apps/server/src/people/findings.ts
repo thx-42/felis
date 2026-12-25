@@ -6,6 +6,7 @@ import {
   card,
   cardFact,
   channel,
+  documentRelation,
   personQuestion,
   thread,
 } from "../db/schema.ts";
@@ -21,6 +22,7 @@ import type { QuestionRow } from "./card-rows.ts";
 import { factPayloadSchema } from "./fact-question.ts";
 import { matchPayloadSchema } from "./match-payload.ts";
 import { readerMayTell, readerThread } from "./reader-dm.ts";
+import { identifiesCard } from "./unsure-fact.ts";
 
 type Destination = {
   db: Database;
@@ -83,8 +85,21 @@ function itemsFor(where: Destination, docs: StoredDocument[]) {
   return items;
 }
 
+/**
+ * After a batch, only what its reader can tell and what matters is worth a
+ * message: a tie, or a detail that says who a person is. The registry number
+ * of a shop stays marked unsure on its card (D-419).
+ */
+function worthAsking(
+  tied: ReadonlySet<string | null>,
+  row: typeof card.$inferSelect,
+  fact: typeof cardFact.$inferSelect,
+) {
+  return tied.has(fact.id) || (row.kind !== "company" && identifiesCard(fact));
+}
+
 function collect(
-  { db, memberId, workspaceId }: Destination,
+  { db, memberId, workspaceId, threadId }: Destination,
   add: (
     kind: Item["kind"],
     id: string,
@@ -111,6 +126,14 @@ function collect(
     )
       add("question", q.id, c, proposal(q), q.askedByMemberId);
   }
+  const tied = new Set(
+    db
+      .select({ id: documentRelation.factId })
+      .from(documentRelation)
+      .where(eq(documentRelation.libraryKey, workspaceId))
+      .all()
+      .map((one) => one.id),
+  );
   for (const { f, c } of db
     .select({ f: cardFact, c: card })
     .from(cardFact)
@@ -119,7 +142,8 @@ function collect(
       and(eq(card.workspaceId, workspaceId), eq(cardFact.confirmed, false)),
     )
     .all()) {
-    add("fact", f.id, c, f, f.addedByMemberId);
+    if (threadId || worthAsking(tied, c, f))
+      add("fact", f.id, c, f, f.addedByMemberId);
   }
 }
 export function postFindings(where: Destination, docs: StoredDocument[]) {

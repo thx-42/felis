@@ -39,7 +39,7 @@ export function WhatsAppAuthStep({
   const auth = useWhatsAppAuth(workspaceId, connectionId);
   if (auth.error) {
     return (
-      <p role="alert" className="text-sm text-danger">
+      <p role="alert" className="m-err">
         {errorText(auth.error)}
       </p>
     );
@@ -47,7 +47,7 @@ export function WhatsAppAuthStep({
   const data = auth.data;
   if (data?.phase === "error") {
     return (
-      <p role="alert" className="text-sm text-danger">
+      <p role="alert" className="m-err">
         {data.error ?? t("status.error")}
       </p>
     );

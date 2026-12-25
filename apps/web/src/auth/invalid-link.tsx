@@ -7,6 +7,7 @@ export function InvalidLink({ purpose }: { purpose: "setup" | "recovery" }) {
   const isSetup = purpose === "setup";
   return (
     <AuthLayout
+      hue={20}
       title={
         isSetup ? t("invalidLink.setupTitle") : t("invalidLink.recoveryTitle")
       }
@@ -18,7 +19,7 @@ export function InvalidLink({ purpose }: { purpose: "setup" | "recovery" }) {
         <p className="t3">
           {isSetup ? t("invalidLink.setupHint") : t("invalidLink.recoveryHint")}
         </p>
-        <code className="mono overflow-x-auto rounded-sm border border-line bg-raised p-2 text-xs">
+        <code className="m-pre">
           {isSetup
             ? "docker compose restart felis && docker compose logs felis"
             : "docker compose exec felis pnpm admin:recovery-link"}

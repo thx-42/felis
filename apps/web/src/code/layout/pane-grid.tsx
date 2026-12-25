@@ -107,10 +107,7 @@ export function PaneGrid(props: Omit<Context, "count">) {
         />
       </div>
       {notice === undefined ? null : (
-        <div
-          role="status"
-          className="pop absolute bottom-4 left-1/2 z-40 flex -translate-x-1/2 items-center gap-3 px-3.5 py-2 text-sm text-ink-2"
-        >
+        <div role="status" className="m-code-notice">
           <span>
             {notice.type === "tooSmall"
               ? t("code.layout.tooSmall")
@@ -121,7 +118,7 @@ export function PaneGrid(props: Omit<Context, "count">) {
           </span>
           <button
             type="button"
-            className="icon-btn size-6"
+            className="m-ig m-code-mini"
             aria-label={t("code.layout.dismiss")}
             onClick={layout.dismiss}
           >

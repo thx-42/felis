@@ -1,6 +1,8 @@
 import { type ChildProcess, execFile, spawn } from "node:child_process";
-import { mkdir, open, stat, writeFile } from "node:fs/promises";
+import { mkdir, mkdtemp, open, rm, stat, writeFile } from "node:fs/promises";
+import { get } from "node:http";
 import { createServer } from "node:net";
+import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { promisify } from "node:util";
 import { DriverError } from "./docker-runtime.ts";
@@ -55,15 +57,32 @@ function freePort(): Promise<number> {
   });
 }
 
-async function answers(port: number): Promise<boolean> {
-  try {
-    const reply = await fetch(`http://127.0.0.1:${port}/healthz`, {
-      signal: AbortSignal.timeout(1000),
-    });
-    return reply.ok;
-  } catch {
-    return false;
-  }
+/**
+ * An editor has no password: it listens on a socket file only this account may
+ * open, not on a port any program of the Mac could. The number felis asks it by
+ * stands for that file.
+ */
+const sockets = new Map<number, string>();
+
+/** The socket behind an editor's number; undefined for a real port. */
+export function editorSocket(port: number): string | undefined {
+  return sockets.get(port);
+}
+
+function answers(port: number): Promise<boolean> {
+  const socketPath = sockets.get(port);
+  if (socketPath === undefined) return Promise.resolve(false);
+  return new Promise((resolve) => {
+    const request = get(
+      { socketPath, path: "/healthz", timeout: 1000 },
+      (reply) => {
+        reply.resume();
+        resolve(reply.statusCode === 200);
+      },
+    );
+    request.once("timeout", () => request.destroy());
+    request.once("error", () => resolve(false));
+  });
 }
 
 async function waitUntilUp(port: number, child: ChildProcess): Promise<void> {
@@ -84,12 +103,12 @@ async function waitUntilUp(port: number, child: ChildProcess): Promise<void> {
   );
 }
 
-/** Writes the settings once, then starts code-server detached on `port`. */
+/** Writes the settings once, then starts code-server detached on that socket. */
 async function launch(
   binary: string,
   base: string,
   folder: string,
-  port: number,
+  socketPath: string,
 ): Promise<ChildProcess> {
   const dir = join(base, "editor");
   await mkdir(join(dir, "User"), { recursive: true });
@@ -101,8 +120,10 @@ async function launch(
   const child = spawn(
     binary,
     [
-      "--bind-addr",
-      `127.0.0.1:${port}`,
+      "--socket",
+      socketPath,
+      "--socket-mode",
+      "600",
       "--auth",
       "none",
       "--disable-telemetry",
@@ -126,7 +147,7 @@ type StartInput = {
 type StartResult = { port: number; root: string } | { installing: Installing };
 
 /**
- * One code-server per project, each on its own loopback port, opened on the
+ * One code-server per project, each on its own socket, opened on the
  * project's folder (D-171, D-174). It lives in the project's process set, so
  * stopping the project stops it too.
  */
@@ -150,9 +171,16 @@ export function createFolderEditors(
       binary = managed.binary;
     }
     const port = await freePort();
-    const child = await launch(binary, base, input.folder, port);
+    // Private to this account, and short: a socket's path is limited.
+    const place = await mkdtemp(join(tmpdir(), "felis-ide-"));
+    const socketPath = join(place, "s");
+    const child = await launch(binary, base, input.folder, socketPath);
+    sockets.set(port, socketPath);
     input.children.add(child);
     child.once("exit", () => {
+      sockets.delete(port);
+      // A folder left in the temporary ones: the system empties them.
+      rm(place, { recursive: true, force: true }).catch(() => undefined);
       input.children.delete(child);
       if (ports.get(input.projectId) === port) ports.delete(input.projectId);
     });

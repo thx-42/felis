@@ -1,6 +1,7 @@
 import { useState } from "react";
 import { useTranslation } from "react-i18next";
 import { FormDialog, fieldClass } from "../app-views/form-dialog.tsx";
+import { Segmented } from "../kit/controls.tsx";
 import { peopleError } from "./people-errors.ts";
 import { useCreateCard, useCreateCircle } from "./people-queries.ts";
 
@@ -85,21 +86,17 @@ export function NewCardDialog({
           autoComplete="off"
         />
       </label>
-      <fieldset className="flex flex-col gap-1">
-        <legend className="label">{t("dialogs.cardKind")}</legend>
-        <div className="seg self-start">
-          {(["person", "company"] as const).map((option) => (
-            <button
-              key={option}
-              type="button"
-              aria-pressed={kind === option}
-              className={kind === option ? "on" : ""}
-              onClick={() => setKind(option)}
-            >
-              {t(`kinds.${option}`)}
-            </button>
-          ))}
-        </div>
+      <fieldset className="m-0 min-w-0 border-0 p-0">
+        <legend className="m-lb">{t("dialogs.cardKind")}</legend>
+        <Segmented
+          label={t("dialogs.cardKind")}
+          value={kind}
+          options={(["person", "company"] as const).map((option) => ({
+            id: option,
+            label: t(`kinds.${option}`),
+          }))}
+          onChange={setKind}
+        />
       </fieldset>
     </FormDialog>
   );

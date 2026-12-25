@@ -71,5 +71,30 @@ on(/^\/api\/agents\/[^/]+\/hierarchy$/, () => ({
   directLine: null,
   heartbeat: null,
   launchGoals: false,
+  lastWakeAt: null,
 }));
 on(/^\/api\/workspaces\/[^/]+\/agent-changes$/, () => ({ changes: [] }));
+on(/^\/api\/workspaces\/[^/]+\/ai-settings$/, () => ({
+  settings: {
+    relay: [],
+    defaultModel: null,
+    defaultEffort: null,
+    smallTasks: null,
+    hiddenModels: [],
+    agentCaps: {},
+    spendCap: 20,
+    warnSpend: true,
+    warnSwitch: true,
+    agentTurns: 10,
+    subAgents: 2,
+    cutLoops: true,
+    uiStyle: "felis",
+    checkUi: true,
+    freePages: true,
+    designFollows: "none",
+    houseStyle: "",
+  },
+  usedByAgent: {},
+  spent: 6.2,
+  canEdit: false,
+}));

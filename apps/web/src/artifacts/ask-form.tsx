@@ -38,17 +38,17 @@ export function AskForm({
     if (text.trim() !== "") onSubmit(text.trim());
   };
   return (
-    <form className="grid gap-2.5" onSubmit={submit}>
-      <div className="flex min-w-0 items-center gap-2 text-[13px]">
-        <b className="font-semibold">{agent}</b>
+    <form className="m-mkform" onSubmit={submit}>
+      <div className="m-flx" style={{ fontSize: 13 }}>
+        <b style={{ fontWeight: 600 }}>{agent}</b>
         {subject ? (
           <>
-            <span className="t3">·</span>
-            <span className="chip accent truncate">{subject}</span>
+            <span className="m-hint2">·</span>
+            <span className="m-pc2 m-a truncate">{subject}</span>
           </>
         ) : null}
       </div>
-      <div className="flex items-center gap-2">
+      <div className="m-flx">
         <input
           // biome-ignore lint/a11y/noAutofocus: the bubble opens on the human's click, to be written in.
           autoFocus
@@ -60,23 +60,24 @@ export function AskForm({
           onKeyDown={(event) => {
             if (event.key === "Escape") onClose();
           }}
-          className="input h-8 min-w-0 flex-1"
+          className="m-fld min-w-0 flex-1"
+          style={{ height: 40 }}
         />
         <button
           type="submit"
           aria-label={t("design.send")}
-          className="btn btn-accent size-8 flex-none p-0"
+          className="m-send2"
           disabled={add.isPending || text.trim() === ""}
         >
-          <Icon name="send" size={16} />
+          <Icon name="send" />
         </button>
       </div>
-      <div className="flex flex-wrap gap-1.5">
+      <div className="m-chs">
         {ideas.map((idea) => (
           <button
             key={idea}
             type="button"
-            className="chip"
+            className="m-askidea"
             onClick={() => setText(t(`design.askIdeas.${idea}`))}
           >
             {t(`design.askIdeas.${idea}`)}
@@ -84,7 +85,7 @@ export function AskForm({
         ))}
       </div>
       {add.error ? (
-        <small role="alert" className="text-xs text-danger">
+        <small role="alert" className="m-err-text">
           {add.error.message}
         </small>
       ) : null}

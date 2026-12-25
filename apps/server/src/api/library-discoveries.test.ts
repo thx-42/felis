@@ -40,15 +40,15 @@ test("lists only visible relation questions, deadlines and conflicting phones in
       relations: [
         {
           partyId: 2,
-          cardId: card.id,
-          relation: "Tenant",
+          toPartyId: 1,
+          relation: "Spouse",
           confidence: 70,
           evidence: "Lease",
         },
       ],
     };
     setReply(reply);
-    await upload(server.browser, "second.txt", name);
+    await upload(server.browser, "second.txt", `${name}, again`);
     await idle();
     const url = `${base}/discoveries`;
     const items = discoveriesSchema.parse(
@@ -71,7 +71,7 @@ function checkDiscoveries(
     {
       kind: "question",
       cardId,
-      relation: "Tenant",
+      relation: "Spouse",
       confidence: 70,
       evidence: "Lease",
     },
@@ -109,7 +109,7 @@ async function confirm(
   expect(
     graph.edges.some(
       (e) =>
-        e.kind === "relation" && e.confirmed && e.evidence.includes("Tenant"),
+        e.kind === "relation" && e.confirmed && e.evidence.includes("Spouse"),
     ),
   ).toBe(true);
 }

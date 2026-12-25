@@ -139,3 +139,43 @@ test("sends inline outbox files alone or with their text and acks them", async (
   expect(requests[1]?.body).toEqual({ id: "o-file", status: "sent" });
   expect(requests[2]?.body).toEqual({ id: "o-both", status: "sent" });
 });
+
+test("retries a failed ack without resending and keeps following items moving", async () => {
+  const sent: string[] = [];
+  const acks: string[] = [];
+  let pending = ["o-ack", "o-bad", "o-ok"].map((id, index) => ({
+    id,
+    externalChatId: `+3360000000${index + 1}`,
+    bodyText: ["Un", "Deux", "Trois"][index] ?? "",
+    attachments: [],
+    createdAt: index,
+  }));
+  let failAck = true;
+  const loop = createImessageBridgeLoop({
+    origin: "https://felis.test",
+    connectionId: "conn-1",
+    machineToken: "tok-123",
+    dbPath: "unused.db",
+    readRows: async () => [],
+    send: async (_recipient, text) => {
+      sent.push(text);
+      if (text === "Deux") throw new Error("blocked");
+    },
+    fetch: async (input, init) => {
+      if (String(input).endsWith("/outbox")) return Response.json(pending);
+      const ack = JSON.parse(String(init?.body)) as { id: string };
+      if (ack.id === "o-ack" && failAck) {
+        failAck = false;
+        return new Response(null, { status: 500 });
+      }
+      acks.push(ack.id);
+      pending = pending.filter((one) => one.id !== ack.id);
+      return new Response("{}", { status: 200 });
+    },
+  });
+  await loop.tick();
+  await loop.tick();
+  expect(sent).toEqual(["Un", "Deux", "Trois"]);
+  expect(acks).toEqual(["o-bad", "o-ok", "o-ack"]);
+  expect(pending).toEqual([]);
+});

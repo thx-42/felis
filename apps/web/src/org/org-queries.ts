@@ -1,5 +1,5 @@
 import {
-  type CreateGroup,
+  type CreateTeam,
   orgSchema,
   type SetPlace,
   type UpdateGroup,
@@ -22,7 +22,7 @@ export function useOrg(workspaceId: string | undefined) {
 
 type Change =
   | { kind: "place"; memberId: string; body: SetPlace }
-  | { kind: "create"; body: CreateGroup }
+  | { kind: "create"; body: CreateTeam }
   | { kind: "update"; groupId: string; body: UpdateGroup }
   | { kind: "delete"; groupId: string };
 
@@ -63,7 +63,10 @@ export function useChangeOrg(workspaceId: string) {
     onSuccess: async (org) => {
       queryClient.setQueryData(orgKey(workspaceId), org);
       // A group is a role too, its members and its chief with it (D-244).
-      await queryClient.invalidateQueries({ queryKey: ["roles", workspaceId] });
+      await Promise.all([
+        queryClient.invalidateQueries({ queryKey: ["roles", workspaceId] }),
+        queryClient.invalidateQueries({ queryKey: ["sidebar", workspaceId] }),
+      ]);
     },
   });
 }

@@ -1,13 +1,19 @@
 import { type FollowUp, followUpSchema } from "@felis/shared";
-import { and, asc, eq } from "drizzle-orm";
+import { and, asc, eq, isNotNull, isNull, lte, or } from "drizzle-orm";
 import { z } from "zod";
 import type { Database } from "../db/database.ts";
 import { newId } from "../db/id.ts";
 import { documentText, followUp, member } from "../db/schema.ts";
+import { workspaceToday } from "../db/workspace-timezone.ts";
 import { workspaceOfLibrary } from "../library/document-people.ts";
 import { type LibraryTarget, libraryKey } from "../library/note-file.ts";
 import { documentNameOf } from "./events.ts";
-import { isGroundedFollowUp, isValidDueDate } from "./grounding.ts";
+import {
+  isGroundedFollowUp,
+  isStaleFollowUp,
+  isValidDueDate,
+} from "./grounding.ts";
+import { addDays } from "./times.ts";
 
 export type FollowUpRow = typeof followUp.$inferSelect;
 
@@ -63,16 +69,28 @@ export function findFollowUp(
   return db.select().from(followUp).where(eq(followUp.id, id)).get();
 }
 
+/** A passport to renew in eight years is nobody's business before that. */
+const aheadDays = 180;
+
 export function listProposedFollowUps(
   db: Database,
   workspaceId: string,
   memberId: string,
 ): FollowUp[] {
+  const soon = addDays(workspaceToday(db, workspaceId), aheadDays);
   return db
     .select()
     .from(followUp)
     .where(
       and(
+        // Something to answer or to write now does not wait for the date.
+        or(
+          isNull(followUp.dueDate),
+          lte(followUp.dueDate, soon),
+          isNotNull(followUp.replyTo),
+          isNotNull(followUp.question),
+          isNotNull(followUp.draftMode),
+        ),
         eq(followUp.workspaceId, workspaceId),
         eq(followUp.forMemberId, memberId),
         eq(followUp.status, "proposed"),
@@ -126,6 +144,19 @@ function retireFollowUps(db: Database, rows: FollowUpRow[]): void {
   }
 }
 
+/** Read again, the file calls for nothing any more: what is still open goes. */
+export function dropProposedFollowUps(
+  db: Database,
+  target: LibraryTarget,
+  path: string,
+): void {
+  const rows = followUpsForDocument(db, libraryKey(target), path);
+  retireFollowUps(
+    db,
+    rows.filter((row) => row.status === "proposed"),
+  );
+}
+
 function updateProposal(
   db: Database,
   row: FollowUpRow,
@@ -164,6 +195,7 @@ export function recordFollowUpForReading(
     followUp: ReadingFollowUp;
     addedBy: string | null;
     readerMemberId: string;
+    documentDate?: string | null;
   },
 ): void {
   const addedBy = input.addedBy;
@@ -196,6 +228,10 @@ export function recordFollowUpForReading(
     return;
   }
   if (proposal.title === "" || !isGroundedFollowUp(proposal)) return;
+  if (isStaleFollowUp(proposal.dueDate, input.documentDate ?? null)) {
+    retireFollowUps(deps.db, open);
+    return;
+  }
   if (previous) {
     updateProposal(deps.db, previous, proposal);
     retireFollowUps(deps.db, open.slice(1));

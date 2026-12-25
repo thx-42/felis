@@ -1,6 +1,7 @@
 import type { AgentMcp } from "@felis/shared";
 import { and, asc, eq, isNull } from "drizzle-orm";
-import { readAgentFile, writeAgentFile } from "../agents/agent-store.ts";
+import { readAgentFile } from "../agents/agent-store.ts";
+import { changeAgentFile } from "../agents/change-agent-file.ts";
 import type { Database } from "../db/database.ts";
 import { agent, member, workspace } from "../db/schema.ts";
 import { AppError } from "../errors.ts";
@@ -52,13 +53,40 @@ export async function agentAccess(db: Database, workspaceId: string) {
   );
 }
 
-async function writeGrants(path: string, mcp: AgentMcp[]) {
-  const file = await readAgentFile(path);
-  const { mcp: _previous, ...header } = file.header;
-  await writeAgentFile(path, {
-    ...file,
-    header: { ...header, ...(mcp.length > 0 && { mcp }) },
+/** Rewrites an agent's grants from those its file holds now. */
+async function editGrants(
+  path: string,
+  edit: (granted: AgentMcp[]) => AgentMcp[],
+) {
+  await changeAgentFile(path, (file) => {
+    const { mcp: granted = [], ...header } = file.header;
+    const mcp = edit(granted);
+    if (mcp === granted) return file;
+    return { ...file, header: { ...header, ...(mcp.length > 0 && { mcp }) } };
   });
+}
+
+/**
+ * The server is gone: nobody keeps a right to its name, which another server
+ * may take later. Retired agents too: they can come back.
+ */
+export async function dropGrants(
+  db: Database,
+  workspaceId: string,
+  server: string,
+): Promise<void> {
+  const rows = db
+    .select({ path: agent.filePath })
+    .from(agent)
+    .where(eq(agent.workspaceId, workspaceId))
+    .all();
+  for (const { path } of rows) {
+    await editGrants(path, (granted) =>
+      granted.some((grant) => grant.server === server)
+        ? granted.filter((grant) => grant.server !== server)
+        : granted,
+    );
+  }
 }
 
 /** A human sets the servers of an agent: a change to its power zone. */
@@ -79,7 +107,7 @@ export async function setGrants(
       .filter((grant) => known.has(grant.server))
       .map((grant) => [grant.server, grant]),
   );
-  await writeGrants(found.path, [...unique.values()]);
+  await editGrants(found.path, () => [...unique.values()]);
 }
 
 const hasBrowser = (db: Database, workspaceId: string) =>
@@ -103,10 +131,11 @@ export async function grantBrowser(
 }
 
 async function tickBrowser(path: string): Promise<void> {
-  const { header } = await readAgentFile(path);
-  const granted = header.mcp ?? [];
-  if (granted.some((grant) => grant.server === browserServer)) return;
-  await writeGrants(path, [...granted, { server: browserServer }]);
+  await editGrants(path, (granted) =>
+    granted.some((grant) => grant.server === browserServer)
+      ? granted
+      : [...granted, { server: browserServer }],
+  );
 }
 
 /** The browser was just added: every agent with a computer gets it. */

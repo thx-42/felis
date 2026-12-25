@@ -1,9 +1,10 @@
 import type { ActivityItem, ActivityKind } from "@felis/shared";
 import type { TFunction } from "i18next";
-import { useState } from "react";
 import { useTranslation } from "react-i18next";
 import { currentLocale } from "../i18n/i18n.ts";
-import { cn } from "../lib/cn.ts";
+import { Pill } from "../kit/bits.tsx";
+import { Fold } from "../kit/fold.tsx";
+import { Row } from "../kit/row.tsx";
 import type { People } from "./queries.ts";
 
 type SummaryName =
@@ -141,11 +142,7 @@ function metaOf(
       })
     : t("activity.noRequest");
   const allowed = allowedOf(item, people, t);
-  const parts = [
-    who,
-    allowed,
-    hasDetail(item) ? t("activity.seeDetail") : null,
-  ];
+  const parts = [who, allowed];
   return parts.filter((part): part is string => part !== null).join(" · ");
 }
 
@@ -158,37 +155,19 @@ export function ActivityLine({
   people: People;
 }) {
   const { t } = useTranslation("manage");
-  const [open, setOpen] = useState(false);
-  const detail = hasDetail(item);
-  return (
-    <button
-      type="button"
-      aria-expanded={detail ? open : undefined}
-      onClick={() => setOpen((was) => detail && !was)}
-      className="flex w-full cursor-pointer items-start gap-3.5 bg-transparent px-4 py-3 text-left"
-    >
-      <span className="w-11 flex-none pt-0.5 text-[13px] text-ink-3 tabular-nums">
-        {timeOf(item.at)}
-      </span>
-      <span
-        className={cn(
-          "mt-0.5 w-[86px] flex-none rounded-md bg-raised px-1.5 py-0.5 text-center text-[11px] font-medium text-ink-2",
-          item.kind === "denied" && "text-danger",
-        )}
-      >
-        {kindLabel(item.kind, t)}
-      </span>
-      <span className="flex min-w-0 flex-1 flex-col gap-1">
-        <span className="text-sm">
-          {actorOf(item, people, t)} {summaryOf(t, item)}
-        </span>
-        <span className="text-xs text-ink-3">{metaOf(item, people, t)}</span>
-        {detail && open ? (
-          <span className="mt-1.5 block rounded-lg bg-raised px-3 py-2.5 font-mono text-xs leading-normal whitespace-pre-wrap text-ink-2">
-            {detailText(item, t)}
-          </span>
-        ) : null}
-      </span>
-    </button>
+  const title = `${actorOf(item, people, t)} ${summaryOf(t, item)}`;
+  const text = metaOf(item, people, t);
+  const lead = <span className="m-gv">{timeOf(item.at)}</span>;
+  const aside = (
+    <Pill tone={item.kind === "denied" ? "ask" : "plain"}>
+      {kindLabel(item.kind, t)}
+    </Pill>
+  );
+  return hasDetail(item) ? (
+    <Fold lead={lead} title={title} text={text} aside={aside}>
+      <pre className="m-det">{detailText(item, t)}</pre>
+    </Fold>
+  ) : (
+    <Row lead={lead} title={title} text={text} aside={aside} />
   );
 }

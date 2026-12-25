@@ -1,32 +1,116 @@
 import type { PersonCardDetail } from "@felis/shared";
 import type { TFunction } from "i18next";
-import { type FormEvent, useState } from "react";
+import { useState } from "react";
 import { useTranslation } from "react-i18next";
-import { Button } from "../ui/button.tsx";
+import { FormDialog, NameField } from "../app-views/form-dialog.tsx";
+import { RowButton } from "../kit/row.tsx";
 import { Select } from "../ui/select.tsx";
-import { peopleErrorText } from "./people-errors.ts";
+import { peopleError, peopleErrorText } from "./people-errors.ts";
 import type { PeopleLookup } from "./people-lookup.ts";
 import { useSetCardName } from "./people-queries.ts";
 
-function audienceLabel(
+type Save = ReturnType<typeof useSetCardName>;
+
+/** Who the agent is talking to when it uses the name. */
+function audienceText(
   audience: string,
   lookup: PeopleLookup,
   t: TFunction<"people">,
 ): string {
-  if (audience === "external") return t("card.external");
   if (audience.startsWith("member:")) {
     const id = audience.slice("member:".length);
-    return lookup.nameOf(id) ?? t("card.someone");
+    return t("card.nameWith", { name: lookup.nameOf(id) ?? t("card.someone") });
   }
   if (audience.startsWith("role:")) {
-    return t("card.roleLabel", {
-      id: audience.slice("role:".length),
-    });
+    return t("card.roleLabel", { id: audience.slice("role:".length) });
   }
-  return audience;
+  return t("card.nameOutside");
 }
 
-/** The « Comment l'appeler » tab: one name per audience, and the form. */
+/** A name kept once one leaves the field or presses Enter. */
+function NameRow({
+  audience,
+  value,
+  text,
+  save,
+}: {
+  audience: string;
+  value: string;
+  text: string;
+  save: Save;
+}) {
+  const { t } = useTranslation("people");
+  const [draft, setDraft] = useState(value);
+  const keep = () => {
+    const next = draft.trim();
+    if (next === "") setDraft(value);
+    else if (next !== value) save.mutate({ audience, value: next });
+  };
+  return (
+    <label className="m-row m-fdr">
+      <span className="m-tx">
+        {t("card.nameValue")}
+        <p>{text}</p>
+      </span>
+      <input
+        value={draft}
+        maxLength={200}
+        placeholder={t("card.namePlaceholder")}
+        autoComplete="off"
+        onChange={(event) => setDraft(event.target.value)}
+        onBlur={keep}
+        onKeyDown={(event) => {
+          if (event.key === "Enter" && !event.nativeEvent.isComposing) keep();
+        }}
+      />
+    </label>
+  );
+}
+
+function OtherNameDialog({
+  options,
+  save,
+  onClose,
+}: {
+  options: readonly { id: string; label: string }[];
+  save: Save;
+  onClose: () => void;
+}) {
+  const { t } = useTranslation("people");
+  const [audience, setAudience] = useState(options[0]?.id ?? "external");
+  const [value, setValue] = useState("");
+  return (
+    <FormDialog
+      single
+      title={t("card.nameOther")}
+      submitLabel={t("card.nameSave")}
+      canSubmit={value.trim() !== ""}
+      state={{
+        isPending: save.isPending,
+        error: save.error ? peopleError(save.error, t) : null,
+      }}
+      onSubmit={() =>
+        save.mutate({ audience, value: value.trim() }, { onSuccess: onClose })
+      }
+      onClose={onClose}
+    >
+      <Select
+        label={t("card.audience")}
+        value={audience}
+        options={options}
+        onChange={setAudience}
+      />
+      <NameField
+        label={t("card.namePlaceholder")}
+        value={value}
+        maxLength={200}
+        onChange={setValue}
+      />
+    </FormDialog>
+  );
+}
+
+/** What the agent calls them, and another name for someone in particular. */
 export function CardNames({
   workspaceId,
   card,
@@ -38,8 +122,10 @@ export function CardNames({
 }) {
   const { t } = useTranslation("people");
   const save = useSetCardName(workspaceId, card.id);
-  const [audience, setAudience] = useState("external");
-  const [value, setValue] = useState("");
+  const [adding, setAdding] = useState(false);
+  const names = card.names.length
+    ? card.names
+    : [{ audience: "external", value: "" }];
   const options = [
     { id: "external", label: t("card.external") },
     ...lookup.members
@@ -48,76 +134,36 @@ export function CardNames({
         id: `member:${member.id}`,
         label: member.displayName,
       })),
-  ];
-  const valid = audience !== "" && value.trim() !== "";
-  const submit = (event: FormEvent) => {
-    event.preventDefault();
-    if (!valid || save.isPending) return;
-    save.mutate(
-      { audience, value: value.trim() },
-      { onSuccess: () => setValue("") },
-    );
-  };
+  ].filter((one) => !names.some((name) => name.audience === one.id));
   return (
-    <div className="grid gap-6 lg:grid-cols-[minmax(0,1.4fr)_minmax(0,1fr)] lg:items-start">
-      <div className="flex flex-col gap-2">
-        {card.names.length === 0 ? (
-          <p className="t3 text-[13px]">{t("card.namesEmpty")}</p>
-        ) : (
-          <div className="divide-y divide-line overflow-hidden rounded-xl border border-line bg-surface">
-            {card.names.map((name) => (
-              <div
-                key={name.audience}
-                className="flex items-baseline gap-3 px-3.5 py-2.5 text-sm"
-              >
-                <span className="w-[150px] flex-none text-[13px] text-ink-3">
-                  {audienceLabel(name.audience, lookup, t)}
-                </span>
-                <span className="min-w-0 flex-1 wrap-anywhere">
-                  {name.value}
-                </span>
-              </div>
-            ))}
-          </div>
-        )}
-      </div>
-      <form
-        onSubmit={submit}
-        className="flex flex-col gap-3 rounded-xl border border-line bg-surface p-4"
-      >
-        <div className="flex flex-col gap-1">
-          <span className="label">{t("card.audience")}</span>
-          <Select
-            label={t("card.audience")}
-            value={audience}
-            options={options}
-            onChange={(id) => setAudience(id)}
-          />
-        </div>
-        <label className="label flex flex-col gap-1">
-          {t("card.nameValue")}
-          <input
-            className="input"
-            value={value}
-            onChange={(event) => setValue(event.target.value)}
-            placeholder={t("card.namePlaceholder")}
-            autoComplete="off"
-          />
-        </label>
-        <Button
-          type="submit"
-          variant="accent"
-          className="self-start"
-          disabled={!valid || save.isPending}
-        >
-          {t("card.nameSave")}
-        </Button>
-        {save.isError ? (
-          <p role="alert" className="text-sm text-danger">
-            {peopleErrorText(save.error, t)}
-          </p>
-        ) : null}
-      </form>
-    </div>
+    <>
+      {names.map((name) => (
+        <NameRow
+          key={`${name.audience}:${name.value}`}
+          audience={name.audience}
+          value={name.value}
+          text={audienceText(name.audience, lookup, t)}
+          save={save}
+        />
+      ))}
+      {options.length > 0 ? (
+        <RowButton
+          title={t("card.nameOther")}
+          onClick={() => setAdding(true)}
+        />
+      ) : null}
+      {save.isError && !adding ? (
+        <p role="alert" className="m-err">
+          {peopleErrorText(save.error, t)}
+        </p>
+      ) : null}
+      {adding ? (
+        <OtherNameDialog
+          options={options}
+          save={save}
+          onClose={() => setAdding(false)}
+        />
+      ) : null}
+    </>
   );
 }

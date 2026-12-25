@@ -1,13 +1,22 @@
 import {
+  type EventColor,
   type EventInput,
+  type EventReminder,
   eventInputSchema,
   type PlannedEvent,
 } from "@felis/shared";
 
 /** The form's fields: dates as `datetime-local` writes them, in local time. */
-export type EventDraft = Omit<EventInput, "start" | "end"> & {
+export type EventDraft = Omit<
+  EventInput,
+  "start" | "end" | "color" | "reminder" | "location" | "participants"
+> & {
   start: string;
   end: string;
+  color: EventColor | null;
+  reminder: EventReminder;
+  location: string;
+  participants: string[];
 };
 
 const hourMs = 3_600_000;
@@ -20,7 +29,12 @@ export function toLocalInput(date: Date): string {
 /** A new event on that day: at the hour clicked, else at nine, or at the next full hour once past it. */
 export function newDraft(day: Date, now = new Date(), hour = 9): EventDraft {
   const nine = new Date(day.getFullYear(), day.getMonth(), day.getDate(), hour);
-  const next = new Date(Math.floor(now.getTime() / hourMs + 1) * hourMs);
+  const next = new Date(
+    now.getFullYear(),
+    now.getMonth(),
+    now.getDate(),
+    now.getHours() + 1,
+  );
   const start = nine > now ? nine : next;
   return {
     title: "",
@@ -28,14 +42,30 @@ export function newDraft(day: Date, now = new Date(), hour = 9): EventDraft {
     start: toLocalInput(start),
     end: toLocalInput(new Date(start.getTime() + hourMs)),
     repeat: "none",
+    color: 275,
+    reminder: "none",
     agentMemberId: "",
+    location: "",
+    participants: [],
   };
 }
 
 export function draftOf(event: PlannedEvent): EventDraft {
-  const { id: _id, mine: _mine, start, end, ...rest } = event;
+  const {
+    id: _id,
+    mine: _mine,
+    start,
+    end,
+    location,
+    participants,
+    ...rest
+  } = event;
   return {
     ...rest,
+    location: location ?? "",
+    participants: participants ?? [],
+    color: rest.color ?? null,
+    reminder: rest.reminder ?? "none",
     start: toLocalInput(new Date(start)),
     end: toLocalInput(new Date(end)),
   };
@@ -58,6 +88,7 @@ export function inputOf(draft: EventDraft): EventInput | undefined {
     Number.isNaN(Date.parse(value)) ? value : new Date(value).toISOString();
   return eventInputSchema.safeParse({
     ...draft,
+    location: draft.location.trim() || undefined,
     start: instant(draft.start),
     end: instant(draft.end),
   }).data;

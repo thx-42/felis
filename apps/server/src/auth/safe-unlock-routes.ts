@@ -11,6 +11,7 @@ import { AppError } from "../errors.ts";
 import type { Unlocks } from "../safe/unlocks.ts";
 import type { Auth } from "./auth.ts";
 import type { ToAuth } from "./password-routes.ts";
+import { requireCode, requirePassword, sessionOf } from "./reauthenticate.ts";
 import { hasTotp } from "./second-factor.ts";
 
 type Deps = {
@@ -20,36 +21,6 @@ type Deps = {
   toAuth: ToAuth;
   unlocks: Unlocks;
 };
-
-async function sessionOf(auth: Auth, context: Context) {
-  const found = await auth.api.getSession({ headers: context.req.raw.headers });
-  if (!found) {
-    throw new AppError("UNAUTHENTICATED", "common:errors.unauthenticated");
-  }
-  return found;
-}
-
-/** Asks Better Auth through its own route, so that its rate limit applies. */
-async function authAccepts(
-  deps: Deps,
-  context: Context,
-  path: string,
-  body: object,
-): Promise<boolean> {
-  const headers = new Headers(context.req.raw.headers);
-  headers.set("content-type", "application/json");
-  headers.delete("content-length");
-  const request = new Request(new URL(`/api/auth${path}`, context.req.url), {
-    method: "POST",
-    headers,
-    body: JSON.stringify(body),
-  });
-  const response = await deps.toAuth(context, request);
-  if (response.status === 429) {
-    throw new AppError("TOO_MANY_TRIES", "api:errors.safeTooManyTries");
-  }
-  return response.ok;
-}
 
 /**
  * Opening the vault space: the password again, then an authenticator code,
@@ -80,19 +51,8 @@ export function safeUnlockRoutes(deps: Deps) {
           "api:errors.safeTwoFactorRequired",
         );
       }
-      const verified = await authAccepts(deps, context, "/verify-password", {
-        password: input.password,
-      });
-      if (!verified) {
-        throw new AppError("SAFE_BAD_PASSWORD", "api:errors.safeBadPassword");
-      }
-      const code = input.code.replace(/\s/g, "");
-      const path = input.backup
-        ? "/two-factor/verify-backup-code"
-        : "/two-factor/verify-totp";
-      if (!(await authAccepts(deps, context, path, { code }))) {
-        throw new AppError("SAFE_BAD_CODE", "api:errors.safeBadCode");
-      }
+      await requirePassword(deps, context, input.password);
+      await requireCode(deps, context, input.code, input.backup);
       unlocks.open(session.id);
       return context.json(await state(context));
     })

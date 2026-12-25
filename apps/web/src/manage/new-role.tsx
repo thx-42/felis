@@ -6,9 +6,8 @@ import {
 } from "@felis/shared";
 import { useState } from "react";
 import { useTranslation } from "react-i18next";
-import { FormDialog } from "../app-views/form-dialog.tsx";
+import { FormDialog, NameField } from "../app-views/form-dialog.tsx";
 import { cn } from "../lib/cn.ts";
-import { Input } from "../ui/input.tsx";
 import { useChangeRoles } from "./queries.ts";
 import { RoleColors } from "./role-fields.tsx";
 
@@ -21,15 +20,15 @@ function PresetChoice({
 }) {
   const { t } = useTranslation("manage");
   return (
-    <fieldset className="field border-0 p-0">
-      <legend className="label mb-1.5">{t("newRole.preset")}</legend>
-      <div className="seg flex-wrap">
+    <fieldset className="m-0 border-0 p-0">
+      <legend className="m-sub">{t("newRole.preset")}</legend>
+      <div className="m-chs">
         {rolePresets.map((preset) => (
           <button
             key={preset}
             type="button"
             aria-pressed={preset === value}
-            className={cn(preset === value && "on")}
+            className={cn(preset === value && "m-on")}
             onClick={() => onChange(preset)}
           >
             {t(`newRole.presets.${preset}`)}
@@ -77,6 +76,7 @@ export function NewRoleDialog({
     );
   return (
     <FormDialog
+      single
       title={t("newRole.title")}
       submitLabel={t("newRole.submit")}
       canSubmit={name.trim() !== ""}
@@ -85,18 +85,12 @@ export function NewRoleDialog({
       onClose={onClose}
     >
       <PresetChoice value={preset} onChange={choosePreset} />
-      <label htmlFor="new-role-name" className="field label">
-        {t("name")}
-        <Input
-          id="new-role-name"
-          value={name}
-          maxLength={40}
-          autoComplete="off"
-          autoFocus
-          className="font-normal"
-          onChange={(event) => setName(event.target.value)}
-        />
-      </label>
+      <NameField
+        label={t("name")}
+        value={name}
+        maxLength={40}
+        onChange={setName}
+      />
       <RoleColors value={color} onChange={setColor} />
     </FormDialog>
   );

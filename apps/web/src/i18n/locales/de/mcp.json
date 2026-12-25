@@ -47,7 +47,6 @@
   },
   "catalog": {
     "search": "MCP-Server suchen…",
-    "searchLabel": "MCP-Server suchen",
     "added": "Hinzugefügt",
     "add": "Hinzufügen",
     "cancel": "Abbrechen",
@@ -61,12 +60,6 @@
     "unverified": "Ungeprüft",
     "unverifiedNote": "Ungeprüfte Server von Drittanbietern sind markiert.",
     "googleServices": "Gmail · Kalender · Drive",
-    "columns": {
-      "name": "Name",
-      "publisher": "Herausgeber",
-      "install": "Installation",
-      "action": "Aktion"
-    },
     "installTypes": {
       "remote": "Remote",
       "npm": "npm",

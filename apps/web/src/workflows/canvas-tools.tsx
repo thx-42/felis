@@ -1,5 +1,6 @@
 import { type FormEvent, useEffect, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
+import { isComposing } from "../lib/composing.ts";
 import { Button } from "../ui/button.tsx";
 import { Glyph } from "./node-icon.tsx";
 
@@ -61,6 +62,10 @@ function GroupForm({
         value={name}
         onChange={(event) => setName(event.target.value)}
         onKeyDown={(event) => {
+          if (isComposing(event)) {
+            if (event.key === "Enter") event.preventDefault();
+            return;
+          }
           if (event.key === "Escape") {
             event.preventDefault();
             onCancel();

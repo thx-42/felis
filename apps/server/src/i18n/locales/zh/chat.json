@@ -11,6 +11,10 @@
     "pageSendLength": "页面通过 felis.send(text) 发送 1 到 {{max}} 个字符的文本。",
     "noInterface": "此消息没有界面。请重新加载线程。",
     "messageNotFound": "未找到消息。",
+    "messageEmpty": "此消息没有可保留的文字。",
+    "temporaryThreadKeep": "临时线程中的内容无法保留：离开后它就会消失。",
+    "lastReplyOnly": "只能重做对话中的最后一条回复。",
+    "redoRequesterOnly": "只有提问者才能要求重做回复。",
     "channelNotFound": "未找到会话。",
     "threadNotFound": "未找到线程。",
     "messageNotInThread": "此线程中未找到该消息。请刷新会话。",
@@ -38,7 +42,8 @@
     "roomNoManage": "你不能修改此房间。",
     "grantSubjectNotFound": "列表中的某个人、智能体或角色在此工作区中不存在。",
     "grantsLockOut": "这些设置会让你无法管理此房间：请为你自己或你拥有的角色保留管理权。",
-    "grantSubjectAbove": "你不能更改位于你之上的角色或成员的权限。"
+    "grantSubjectAbove": "你不能更改位于你之上的角色或成员的权限。",
+    "entryAbove": "角色高于你的人将无法再进入此房间。请将其保留在访问列表中。"
   },
   "cards": {
     "actionLine": "- {{key}}: {{value}}",

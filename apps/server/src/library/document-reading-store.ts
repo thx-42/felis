@@ -14,6 +14,7 @@ import { linkDocumentParties } from "../documents/link-parties.ts";
 import type { Relation } from "../documents/relations.ts";
 import { AppError } from "../errors.ts";
 import {
+  dropProposedFollowUps,
   type ReadingFollowUp,
   recordFollowUpForReading,
 } from "../follow-ups/store.ts";
@@ -60,8 +61,7 @@ export type AppliedReading = {
 
 /**
  * Records the text and writes the method in the companion note. The file stays
- * pending until the agent read it too, so a restart resumes that step, or is
- * held as waiting in the same write, so a restart does not classify it.
+ * pending until the agent read it too, so a restart resumes that step.
  */
 export function completeDocumentExtraction(
   deps: DocumentDeps,
@@ -69,7 +69,6 @@ export function completeDocumentExtraction(
   path: string,
   extracted: ExtractedDocument,
   fingerprint: string,
-  status: "pending" | "waiting",
 ): Promise<void> {
   const scope = libraryKey(target);
   return changingLibrary(deps.dataDir, target, async () => {
@@ -82,8 +81,7 @@ export function completeDocumentExtraction(
         method: extracted.method,
         pages: extracted.pages,
         readAt: new Date(),
-        status,
-        ...(status === "waiting" ? { stage: "textOnly" as const } : {}),
+        status: "pending",
       })
       .where(
         and(eq(documentText.libraryKey, scope), eq(documentText.path, path)),
@@ -254,7 +252,10 @@ export function applyDocumentReading(
         followUp: reading.followUp,
         addedBy,
         readerMemberId: reading.readerMemberId,
+        documentDate: reading.date,
       });
+    } else if (reading.followUp === null) {
+      dropProposedFollowUps(deps.db, target, path);
     }
     return storedDocumentOf(path, { ...content, header });
   });

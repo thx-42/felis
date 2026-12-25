@@ -58,7 +58,10 @@ function stubFetch(calls: Call[]): void {
       const url = new URL(input, "http://felis.test").pathname;
       const body: unknown =
         typeof init?.body === "string" ? JSON.parse(init.body) : null;
-      calls.push({ url, method: init?.method ?? "GET", body });
+      // Other files share this worker: a late request of theirs is not counted.
+      if (url.startsWith("/api/follow-ups/")) {
+        calls.push({ url, method: init?.method ?? "GET", body });
+      }
       if (url === "/api/follow-ups/f1/draft") {
         return json({ ...proposed, draft: "Bonjour," });
       }

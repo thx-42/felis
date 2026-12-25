@@ -23,8 +23,8 @@ export function MachinesPage() {
   const host = useAdminHostDeviceId();
   const { machines: shared, docker } = foldHost(listed, host);
   return (
-    <div className="flex flex-col gap-7">
-      <section className="flex flex-col gap-3">
+    <div>
+      <section>
         <GroupHead
           title={t("machines.list")}
           meta={
@@ -34,11 +34,11 @@ export function MachinesPage() {
           }
         />
         {machines.isError ? (
-          <p role="alert" className="text-sm text-danger">
+          <p role="alert" className="m-err">
             {errorText(machines.error)}
           </p>
         ) : machines.data === null ? (
-          <p className="t3 text-sm">{t("machines.forbidden")}</p>
+          <p className="m-none">{t("machines.forbidden")}</p>
         ) : (
           <>
             {shared.length === 0 ? null : (
@@ -48,6 +48,7 @@ export function MachinesPage() {
                     key={machine.id}
                     machine={machine}
                     docker={machine.id === host ? docker : undefined}
+                    startOpen={shared.length === 1}
                     onInstall={() => setInstalling(machine)}
                     onRemove={() => setRemoving(machine)}
                   />
@@ -58,13 +59,13 @@ export function MachinesPage() {
           </>
         )}
       </section>
-      <section className="flex flex-col gap-3">
+      <section>
         <GroupHead title={t("machines.add")} />
-        <div className="grid grid-cols-1 gap-2.5 sm:grid-cols-2 xl:grid-cols-4">
+        <div className="m-box">
           {machineKinds.map((kind, index) => (
             <AddTile
               key={kind}
-              face={<MachineFace kind={kind} size={32} />}
+              face={<MachineFace kind={kind} />}
               title={t(`machines.kinds.${kind}`)}
               hint={t(`machines.addHints.${kind}`)}
               onAdd={() => setAdding(kind)}

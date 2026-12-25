@@ -1,5 +1,5 @@
 import { join } from "node:path";
-import { BrowserWindow, type Rectangle, screen } from "electron";
+import { BrowserWindow, nativeTheme, type Rectangle, screen } from "electron";
 import { guardNavigation } from "../instance-session.ts";
 
 const width = 372;
@@ -127,7 +127,7 @@ export class PanelWindow {
       // A panel shows over full-screen apps, without switching space.
       type: "panel",
       alwaysOnTop: true,
-      backgroundColor: "#111113",
+      backgroundColor: nativeTheme.shouldUseDarkColors ? "#0b0b0d" : "#f6f6f7",
       webPreferences: {
         sandbox: true,
         contextIsolation: true,

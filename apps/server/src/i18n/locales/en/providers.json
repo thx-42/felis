@@ -19,7 +19,10 @@
     "loginRefused": "Connection refused",
     "private": "{{owner}} keeps this {{provider}} account to themselves. Connect yours in My space, Providers.",
     "codexTimeout": "Codex did not answer in time. Check that it is running, then retry the operation.",
-    "codexAborted": "The Codex operation was interrupted. Retry it if needed."
+    "codexAborted": "The Codex operation was interrupted. Retry it if needed.",
+    "replaySubscription": "This account goes through a subscription: replay needs an API-key account.",
+    "opencodeDownload": "OpenCode could not be downloaded. Check the server’s internet connection, then try again.",
+    "opencodeUnsupported": "OpenCode’s free models do not work on this kind of machine. Choose another provider."
   },
   "prompts": {
     "replyOk": "Reply only: ok",

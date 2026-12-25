@@ -13,6 +13,12 @@ import { act } from "react";
 import { createRoot } from "react-dom/client";
 import { afterEach, expect, test, vi } from "vitest";
 import { PeoplePage } from "./people-page.tsx";
+import {
+  circles,
+  entityDetail,
+  memberDetail,
+  summaries,
+} from "./person-card-testing.ts";
 import { peopleSearchSchema } from "./search.ts";
 
 Object.assign(globalThis, { IS_REACT_ACT_ENVIRONMENT: true });
@@ -27,68 +33,8 @@ afterEach(() => {
   vi.unstubAllGlobals();
 });
 
-const circles = [
-  { id: "c1", name: "Famille", position: 0 },
-  { id: "c2", name: "Maison et artisans", position: 1 },
-];
-
-const memberDetail: PersonCardDetail = {
-  id: "card-lea",
-  kind: "member",
-  name: "Léa Martin",
-  circleId: "c1",
-  status: "confirmed",
-  memberId: "m2",
-  originDocPath: null,
-  createdByMemberId: null,
-  createdAt: "2026-12-20T09:00:00.000Z",
-  facts: [
-    {
-      id: "f1",
-      key: "Anniversaire",
-      value: "12 mai",
-      source: "saisi par Teo",
-      sourceDocPath: null,
-      confidence: 100,
-      addedByMemberId: "m1",
-      addedAt: "2026-12-20T09:10:00.000Z",
-      confirmed: true,
-    },
-  ],
-  notes: [],
-  names: [],
-  aliases: [],
-  documents: [],
-};
-
-const entityDetail: PersonCardDetail = {
-  id: "card-agence",
-  kind: "company",
-  name: "Agence Durand",
-  circleId: "c2",
-  status: "provisional",
-  memberId: null,
-  originDocPath: "documents/devis.pdf",
-  createdByMemberId: "m1",
-  createdAt: "2026-12-20T09:20:00.000Z",
-  facts: [],
-  notes: [],
-  names: [],
-  aliases: [],
-  documents: [],
-};
-
-const summaries = [memberDetail, entityDetail].map((card) => ({
-  id: card.id,
-  kind: card.kind,
-  name: card.name,
-  circleId: card.circleId,
-  status: card.status,
-  memberId: card.memberId,
-  originDocPath: card.originDocPath,
-  createdByMemberId: card.createdByMemberId,
-  createdAt: card.createdAt,
-}));
+/** Whether the reader manages the workspace. */
+let manages = true;
 
 type Call = { url: string; method: string; body: unknown };
 
@@ -130,6 +76,10 @@ function stubFetch(calls: Call[], notes: PersonCardDetail["notes"]): void {
       }
       if (path === "/api/workspaces/w1/people-cards/card-agence") {
         return json(entityDetail);
+      }
+      if (path === "/api/workspaces/w1/roles") {
+        const members = [{ id: "m1", owner: manages, agent: false }];
+        return json({ roles: [], members });
       }
       if (path === "/api/workspaces/w1/sidebar") {
         return json({
@@ -202,7 +152,8 @@ async function show(
   await act(async () => {
     instance.render(<RouterProvider router={router} />);
   });
-  return root;
+  // A sheet hangs from the page itself, not from where it was opened.
+  return document.body;
 }
 
 async function waitFor(check: () => boolean): Promise<void> {
@@ -226,15 +177,15 @@ async function typeInto(input: HTMLInputElement, value: string) {
   });
 }
 
+const sheetText = (root: HTMLElement) =>
+  root.querySelector("dialog")?.textContent ?? "";
+
 test("adding a note posts it to the card notes route and shows it", async () => {
   const calls: Call[] = [];
   const notes: PersonCardDetail["notes"] = [];
   const root = await show("/w/w1/people?card=card-lea", calls, notes);
-  await waitFor(() => root.textContent?.includes("Léa Martin") ?? false);
-  const notesTab = [
-    ...root.querySelectorAll<HTMLButtonElement>('[role="tab"]'),
-  ].find((tab) => tab.textContent === "Notes · 0");
-  await act(async () => notesTab?.click());
+  await waitFor(() => sheetText(root).includes("Léa Martin"));
+  expect(sheetText(root)).toContain("Notes");
   const input = root.querySelector<HTMLInputElement>(
     'input[placeholder="Ajouter une note sur Léa Martin…"]',
   );
@@ -254,25 +205,45 @@ test("adding a note posts it to the card notes route and shows it", async () => 
   const post = calls.find((call) => call.url.endsWith("/card-lea/notes"));
   expect(post?.method).toBe("POST");
   expect(post?.body).toEqual({ body: "Aime le thé vert." });
-  await waitFor(() => root.textContent?.includes("Aime le thé vert.") ?? false);
-  expect(root.textContent).toContain("Notes · 1");
+  await waitFor(() => sheetText(root).includes("Aime le thé vert."));
+  expect(sheetText(root)).toContain("Aime le thé vert.");
+});
+
+const mergeOf = (root: HTMLElement) =>
+  [...root.querySelectorAll("button")].find(
+    (button) => button.textContent === "Fusionner avec une autre fiche",
+  );
+
+test("who does not manage the workspace is not offered what it refuses", async () => {
+  manages = false;
+  try {
+    const calls: Call[] = [];
+    const root = await show("/w/w1/people?card=card-agence", calls);
+    await waitFor(() => calls.some((call) => call.url.endsWith("/roles")));
+    await waitFor(() => sheetText(root).includes("Agence Durand"));
+    expect(mergeOf(root)).toBeUndefined();
+  } finally {
+    manages = true;
+  }
 });
 
 test("merging a card posts the chosen target and opens its page", async () => {
   const calls: Call[] = [];
   const root = await show("/w/w1/people?card=card-agence", calls);
-  await waitFor(() => root.textContent?.includes("Agence Durand") ?? false);
-  const mergeButton = [...root.querySelectorAll("button")].find(
-    (button) => button.textContent === "Fusionner avec…",
-  );
+  await waitFor(() => mergeOf(root) !== undefined);
+  const mergeButton = mergeOf(root);
   expect(mergeButton).toBeDefined();
   await act(async () => mergeButton?.click());
-  const target = [...root.querySelectorAll("button")].find(
+  const mergeDialog = [...root.querySelectorAll("dialog")].find(
+    (dialog) => dialog.textContent?.includes("Fiche à garder") ?? false,
+  );
+  expect(mergeDialog).toBeDefined();
+  const target = [...(mergeDialog?.querySelectorAll("button") ?? [])].find(
     (button) => button.textContent?.includes("Léa Martin") ?? false,
   );
   expect(target).toBeDefined();
   await act(async () => target?.click());
-  const submit = [...root.querySelectorAll("button")].find(
+  const submit = [...(mergeDialog?.querySelectorAll("button") ?? [])].find(
     (button) => button.textContent === "Fusionner",
   );
   expect(submit).toBeDefined();
@@ -287,6 +258,6 @@ test("merging a card posts the chosen target and opens its page", async () => {
     () =>
       calls.some(
         (call) => call.method === "GET" && call.url.endsWith("/card-lea"),
-      ) && root.querySelector("h1")?.textContent === "Léa Martin",
+      ) && root.querySelector("dialog h1")?.textContent === "Léa Martin",
   );
 });

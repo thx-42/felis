@@ -43,9 +43,9 @@ function reader({
     await idle();
   };
 }
-test("the Martin household is linked, kinship is asked and private cards stay hidden", async () => {
+test("the Martin household is linked, kinship they back is kept and private cards stay hidden", async () => {
   const scene = await readerScene("Zora Martin");
-  const { server, base, leaBrowser, leaMemberId, prompt, cardsBase } = scene;
+  const { server, base, leaBrowser, prompt, cardsBase } = scene;
   const read = reader(scene);
   try {
     await read("Léo Martin", "school.txt");
@@ -55,13 +55,15 @@ test("the Martin household is linked, kinship is asked and private cards stay hi
     if (!leo) throw Error("missing student");
     await read("M. MARTIN Paul", "rent.txt");
     const couple = "M. et Mme MARTIN";
-    const relation = { partyId: 1, cardId: leo.id, evidence: address };
+    const relation = { partyId: 1, cardId: "c2", evidence: address };
     await read(couple, "quote.txt", [
       { ...relation, relation: "Parents", confidence: 79 },
       { ...relation, relation: "Foyer", confidence: 80 },
     ]);
     expect(prompt()).toContain("M. MARTIN Paul");
-    expect(prompt()).toContain(leo.id);
+    expect(prompt()).toContain("Léo Martin");
+    // Cards go by a short id: a long one costs tokens in both directions.
+    expect(prompt()).not.toContain(leo.id);
     const selfId = await memberAddress(scene);
     const url = `${base}/knowledge`;
     const graph = knowledgeSchema.parse(
@@ -69,7 +71,7 @@ test("the Martin household is linked, kinship is asked and private cards stay hi
     );
 
     checkGraph(graph, selfId);
-    checkProposals(server, leo.id, leaMemberId);
+    checkTies(server, leo.id);
     const before = prompt();
     server.db.delete(documentEntities).run();
     expect(
@@ -111,22 +113,14 @@ test("a private card is absent from another member's graph", async () => {
   }
 });
 
-function checkProposals(
-  server: ReaderScene["server"],
-  cardId: string,
-  leaMemberId: string,
-) {
-  expect(server.db.select().from(personQuestion).all()).toContainEqual(
-    expect.objectContaining({
-      recipientIds: expect.arrayContaining([leaMemberId]),
-      question: expect.stringContaining("Parents"),
-    }),
-  );
+function checkTies(server: ReaderScene["server"], cardId: string) {
+  const asked = server.db.select().from(personQuestion).all();
+  expect(asked.filter((one) => one.kind === "fact")).toEqual([]);
   expect(server.db.select().from(cardFact).all()).toContainEqual(
     expect.objectContaining({
       cardId,
       confidence: 80,
-      confirmed: false,
+      confirmed: true,
       key: expect.stringContaining("Foyer"),
     }),
   );
@@ -166,7 +160,7 @@ function checkGraph(
     }),
   );
   expect(graph.edges).toContainEqual(
-    expect.objectContaining({ kind: "relation", confirmed: false }),
+    expect.objectContaining({ kind: "relation", confirmed: true }),
   );
   const people = new Set(
     graph.nodes.filter((node) => node.kind === "person").map((node) => node.id),

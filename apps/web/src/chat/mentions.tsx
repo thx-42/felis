@@ -38,6 +38,10 @@ const MentionsContext = createContext<Known | undefined>(undefined);
 
 export const MentionsProvider = MentionsContext.Provider;
 
+/** The space of the conversation around; empty outside of one. */
+export const useMentionSpace = () =>
+  useContext(MentionsContext)?.workspaceId ?? "";
+
 const scheme = "#mention-";
 const groupScheme = "#group-";
 

@@ -36,7 +36,8 @@
     "changeAgentGone": "Este agente ya no existe: el cambio no se puede aplicar.",
     "ownerOnly": "Este agente es personal: solo la persona a la que pertenece puede aceptar o deshacer este cambio.",
     "cardApplied": "Este agente ya se creó desde esta tarjeta.",
-    "changeNotFound": "Este cambio no existe o ya se gestionó. Recarga el organigrama."
+    "changeNotFound": "Este cambio no existe o ya se gestionó. Recarga el organigrama.",
+    "changeStale": "El agente ha cambiado desde esta propuesta. Recházala y pide una nueva."
   },
   "defaults": {
     "description": "Agente del workspace",
@@ -60,5 +61,27 @@
   },
   "space": {
     "name": "Mi espacio"
+  },
+  "adopt": {
+    "handle": "gato",
+    "body": "Eres {{name}}, el agente personal de {{human}}. Tuteas, hablas con sencillez y vas al grano. Haces una sola pregunta a la vez cuando te falta algo. Preguntas siempre antes de enviar, comprar o reservar nada.\n\n{{focus}}\n",
+    "description": {
+      "mail": "Correo y día a día",
+      "papers": "Papeles y plazos",
+      "trip": "Viajes y día a día",
+      "talk": "Tu agente personal"
+    },
+    "focus": {
+      "mail": "Tu primera misión: ordenar su correo y mostrarle solo lo que importa.",
+      "papers": "Tu primera misión: leer sus papeles, archivarlos y recordarle los plazos.",
+      "trip": "Tu primera misión: preparar su viaje comparando trayectos y hoteles.",
+      "talk": "Nada concreto para empezar: conversa y ofrece ayuda cuando sea útil."
+    },
+    "hello": {
+      "mail": "Hola, {{human}}. Para ordenar tu correo necesito tu buzón: di «conecta mi buzón» y te llevo al sitio adecuado.",
+      "papers": "Hola, {{human}}. Envíame un primer papel, basta una foto: lo leo, lo archivo y anoto el plazo.",
+      "trip": "Hola, {{human}}. ¿Adónde quieres ir y cuándo?",
+      "talk": "Hola, {{human}}. Aquí estoy. ¿De qué te apetece hablar?"
+    }
   }
 }

@@ -10,6 +10,7 @@ import { type Context, Hono } from "hono";
 import { openProjectThread } from "../chat/project-thread.ts";
 import type { Database } from "../db/database.ts";
 import {
+  assertMayLend,
   projectAgentRights,
   setProjectAgentRight,
 } from "../projects/agent-rights.ts";
@@ -48,12 +49,11 @@ export function projectAgentRoutes(
       (context) => {
         const projectId = projectIdOf(context);
         const workspaceId = context.req.param("workspaceId");
-        setProjectAgentRight(db, {
-          workspaceId,
-          projectId,
-          agentId: context.req.param("agentId"),
-          right: context.req.valid("json").right,
-        });
+        const agentId = context.req.param("agentId");
+        const { right } = context.req.valid("json");
+        // Whoever runs the project may still take the right back.
+        if (right !== "none") assertMayLend(db, context.var.userId, agentId);
+        setProjectAgentRight(db, { workspaceId, projectId, agentId, right });
         return context.json(
           projectAgentRightsSchema.parse(
             projectAgentRights(db, workspaceId, projectId),

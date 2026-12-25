@@ -16,6 +16,7 @@ import {
   memoryIn,
   updateMemory,
 } from "../memory/memory-store.ts";
+import { ownBudget } from "../memory/own-budget.ts";
 import { agentMemoryRoutes } from "./agent-memory.ts";
 import { requireMember, type SessionEnv } from "./session.ts";
 import { jsonBody } from "./validate.ts";
@@ -54,6 +55,18 @@ function sees(
   return room !== undefined && inChannel(db, room, memberId);
 }
 
+/** Nobody writes in the memory of someone else's personal agent (D-290). */
+function assertMayWrite(
+  db: Database,
+  userId: string,
+  ownerMemberId: string | null,
+): void {
+  const owner = ownerMemberId ? ownerOfMember(db, ownerMemberId) : null;
+  if (owner !== null && owner !== userId) {
+    throw new AppError("INVALID_REQUEST", "api:errors.memoryOwner");
+  }
+}
+
 /** The same, once sure the human may touch the memory the address names. */
 function reached(db: Database, context: MemoryContext) {
   const who = human(db, context);
@@ -83,7 +96,7 @@ function list(db: Database, context: MemoryContext) {
   const rows = listMemories(db, { workspaceId, ownerMemberId: owner }).filter(
     (row) => sees(db, row, memberId, context.var.userId),
   );
-  const budget = owner === null ? budgets.shared : budgets.own;
+  const budget = owner === null ? budgets.shared : ownBudget(db, owner);
   const locale = workspaceLocale(db, workspaceId);
   const { kept, used } = injected(rows, budget, now, locale);
   const ids = new Set(kept.map((row) => row.id));
@@ -106,10 +119,12 @@ export function memoryRoutes(db: Database) {
     .get("/workspaces/:ws/memories", (context) => list(db, context))
     .post("/workspaces/:ws/memories", jsonBody(saveMemorySchema), (context) => {
       const { workspaceId, memberId } = human(db, context);
+      const input = context.req.valid("json");
+      assertMayWrite(db, context.var.userId, input.ownerMemberId);
       const row = addMemory(
         db,
         { workspaceId, authorMemberId: memberId },
-        context.req.valid("json"),
+        input,
       );
       return single(context, row, 201);
     })
@@ -118,12 +133,9 @@ export function memoryRoutes(db: Database) {
       jsonBody(saveMemorySchema),
       (context) => {
         const { workspaceId } = reached(db, context);
-        const row = updateMemory(
-          db,
-          workspaceId,
-          param(context, "id"),
-          context.req.valid("json"),
-        );
+        const input = context.req.valid("json");
+        assertMayWrite(db, context.var.userId, input.ownerMemberId);
+        const row = updateMemory(db, workspaceId, param(context, "id"), input);
         return single(context, row, 200);
       },
     )

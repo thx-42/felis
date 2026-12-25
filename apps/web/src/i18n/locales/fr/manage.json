@@ -5,36 +5,37 @@
   "delete": "Supprimer",
   "removeNamed": "Retirer {{name}}",
   "leaves": "Quittera l’équipe {{team}}",
-  "workspaceTitle": "Paramètres du workspace",
-  "roomTitle": "Paramètres du salon",
-  "noRight": "Aucun de tes rôles ne permet de changer ce workspace.",
+  "workspaceTitle": "Réglages de l’espace",
+  "roomTitle": "Réglages du salon",
+  "noRight": "Aucun de tes rôles ne permet de changer cet espace.",
   "sections": {
     "general": "Général",
     "members": "Membres",
     "roles": "Rôles",
-    "providers": "Fournisseurs",
+    "providers": "Fournisseurs d’IA",
     "computers": "Ordinateurs",
-    "gateway": "Gateway",
-    "mcp": "Outils (MCP)",
-    "sensors": "Capteurs",
+    "gateway": "Messageries",
+    "mcp": "Applications",
+    "sensors": "E-mails et agendas",
     "resources": "Ressources",
-    "activity": "Journal"
+    "activity": "Journal",
+    "intake": "Entrées de fichiers",
+    "code": "Code"
   },
   "general": {
     "face": "Photo et couleur",
     "locale": "Langue des agents",
     "timezone": "Fuseau horaire",
-    "nameless": "Le workspace a besoin d’un nom.",
+    "nameless": "L’espace a besoin d’un nom.",
     "noPhoto": "Choisis une photo, ou une autre icône.",
-    "identity": "Espace de travail",
     "ingest": {
-      "title": "Bibliothèque",
+      "title": "Fichiers",
       "run": "Relancer l’ingestion",
       "hint": "Relit tous les fichiers avec les dernières consignes, puis recalcule les liens",
       "cost": "À faire rarement, par exemple après une mise à jour : chaque fichier est relu par le modèle, ce qui coûte des crédits. Aucun agent ne peut le lancer.",
       "done": "Liens recalculés",
       "confidence": "Seuil de validation automatique",
-      "confidenceHint": "À partir de ce seuil, les nouvelles informations et relations déduites par le modèle sont acceptées sans relecture. En dessous, une personne les vérifie.",
+      "confidenceHint": "À partir de ce seuil, tout ce que le modèle déduit est accepté sans relecture. Jusqu’à 25 points en dessous, ce qui est sans conséquence ou confirmé par d’autres indices l’est aussi. Une personne ne vérifie que le reste.",
       "confidenceUnit": "%",
       "confidenceSave": "Enregistrer le seuil",
       "confidenceSaved": "Seuil enregistré",
@@ -44,7 +45,7 @@
       "reading_other": "Lecture · {{count}} fichiers restants",
       "intake": {
         "retry": "Réessayer les lectures en échec",
-        "label": "Entrées de la bibliothèque",
+        "label": "Entrées de fichiers",
         "title": "Entrées",
         "warning": "Les nouveaux éléments importés seront analysés par le modèle payant. Les événements qui en sortent sont accessibles à tout l’espace de travail.",
         "save": "Enregistrer les entrées",
@@ -55,13 +56,13 @@
           "failed": "Échecs"
         },
         "scanner": "Scanner un dossier",
-        "scannerHint": "Les fichiers déposés dans ce dossier sont lus et rattachés à la bibliothèque.",
+        "scannerHint": "Les fichiers déposés dans ce dossier sont lus et rangés dans les fichiers.",
         "directory": "Dossier surveillé",
         "directoryHint": "Répertoire imposé par felis, sur le serveur.",
         "mail": "Mail",
-        "sensor": "Capteur mail",
-        "noSensor": "Aucun capteur",
-        "noSensorHint": "Relie un capteur Gmail ou IMAP dans Paramètres › Capteurs pour importer des mails.",
+        "sensor": "Boîte mail",
+        "noSensor": "Aucune source",
+        "noSensorHint": "Relie une source Gmail ou IMAP dans Réglages › E-mails et agendas pour importer des mails.",
         "mailMode": "Filtre des mails",
         "mailModes": {
           "off": "Désactivé",
@@ -73,21 +74,23 @@
         "noRoom": "Aucun salon",
         "roomHint": "Les nouveaux messages de ce salon public sont importés comme sources.",
         "paused": "Mettre en pause",
-        "pausedHint": "La collecte s’arrête sans rien supprimer ; les éléments déjà importés restent dans la bibliothèque.",
+        "pausedHint": "La collecte s’arrête sans rien supprimer ; les éléments déjà importés restent dans les fichiers.",
         "dailyLimit": "Sources par jour",
         "dailyLimitHint": "Nombre maximum de sources importées et analysées chaque jour (1 à 500).",
         "disconnectWarning": "Déconnecter une source retire les preuves déjà importées par cette source.",
         "invalidLimit": "Choisis un nombre entier entre 1 et 500.",
-        "missingSensor": "Choisis un capteur mail pour activer les mails.",
+        "missingSensor": "Choisis une boîte mail pour activer les mails.",
         "mailSince": "Reprendre les anciens mails depuis le",
-        "mailSinceHint": "Laisse vide pour ne lire que les nouveaux mails. Les anciens sont relus par lots, du plus récent au plus ancien, sans lancer de workflow, et comptent dans les sources par jour. Avec « Tout », les mails ignorés avant sont repris aussi.",
+        "mailSinceHint": "Laisse vide pour ne lire que les nouveaux mails. Les anciens sont relus par lots, du plus récent au plus ancien, sans lancer d’automatisme, et comptent dans les sources par jour. Avec « Tout », les mails ignorés avant sont repris aussi.",
         "backfillRunning_one": "Reprise en cours : {{count}} mail parcouru",
         "backfillRunning_many": "Reprise en cours : {{count}} mails parcourus",
         "backfillRunning_other": "Reprise en cours : {{count}} mails parcourus",
         "backfillDone_one": "Reprise terminée : {{count}} mail parcouru",
         "backfillDone_many": "Reprise terminée : {{count}} mails parcourus",
-        "backfillDone_other": "Reprise terminée : {{count}} mails parcourus"
-      }
+        "backfillDone_other": "Reprise terminée : {{count}} mails parcourus",
+        "pace": "Rangement et rythme"
+      },
+      "readingTitle": "Lecture des documents"
     }
   },
   "members": {
@@ -117,20 +120,20 @@
     "continue": "Continuer",
     "codeTitle": "Envoie ce code à {{name}}",
     "reachHint": "{{name}} écrit ce code à l’agent sur l’une de ces messageries :",
-    "noReach": "Aucune messagerie n’est reliée au workspace : relie d’abord une messagerie dans Paramètres › Gateway, puis demande un nouveau code.",
+    "noReach": "Aucune messagerie n’est reliée à l’espace : relie d’abord une messagerie dans Réglages › Messageries, puis demande un nouveau code.",
     "expiry": "Le code marche 24 heures.",
     "copy": "Copier un message prêt à envoyer",
     "copied": "Message copié.",
     "done": "Terminé",
     "copyMessage": "Bonjour {{name}}, pour parler à l’agent felis, écris-lui ce code sur {{where}} : {{code}}",
-    "anywhere": "une messagerie reliée au workspace"
+    "anywhere": "une messagerie reliée à l’espace"
   },
   "roles": {
     "new": "Nouveau",
     "help": "Glisse un rôle pour changer son rang. Personne ne modifie plus haut que soi.",
     "owner": "Propriétaire",
     "ownerHint": "{{name}}, au-dessus de tous",
-    "everyone": "Tout le monde",
+    "everyone": "Sans rôle",
     "everyoneHint": "Ceux sans rôle",
     "none": "Sans rôle",
     "count_one": "{{count}} membre",
@@ -138,13 +141,15 @@
     "led": "{{name}} dirige",
     "up": "Monter d’un rang",
     "down": "Descendre d’un rang",
-    "empty": "Aucun rôle pour l’instant. Un rôle donne des droits à des humains et à des agents, ou en fait une équipe."
+    "empty": "Aucun rôle pour l’instant. Un rôle donne des droits à des humains et à des agents, ou en fait une équipe.",
+    "stairs": "Du plus au moins de pouvoir",
+    "who": "Qui a ce rôle"
   },
   "rights": {
-    "title": "Droits dans le workspace",
+    "title": "Droits dans l’espace",
     "notHeld": "Tu n’as pas ce droit",
     "workspace": {
-      "name": "Gérer le workspace",
+      "name": "Gérer l’espace",
       "hint": "Son nom, sa photo, ses fournisseurs"
     },
     "agents": {
@@ -157,27 +162,18 @@
     },
     "rooms": {
       "name": "Gérer tous les salons",
-      "hint": "Les voir et changer leurs paramètres, même privés"
+      "hint": "Les voir et changer leurs réglages, même privés"
     }
   },
   "forThem": {
-    "title": "Ce que les agents peuvent faire pour eux",
-    "askHint": "« Demander » : l’agent pose d’abord la question au propriétaire du workspace.",
     "answer": {
-      "yes": "Oui",
-      "ask": "Demander",
-      "no": "Non"
+      "y": "librement",
+      "a": "avec un accord",
+      "n": "jamais"
     },
     "scope": {
-      "all": "Tous les partagés",
-      "mine": "Seulement les siens"
-    },
-    "group": {
-      "talk": "Parler",
-      "documents": "Documents",
-      "organisation": "Agenda, e-mails et rappels",
-      "actions": "Actions",
-      "workspace": "Workspace"
+      "all": "tous les documents partagés",
+      "mine": "seulement ses documents"
     },
     "talk": "Discuter avec les agents",
     "others": "Voir les conversations des autres",
@@ -196,7 +192,7 @@
     "vault": "Utiliser les mots de passe du coffre",
     "manage": "Gérer les personnes, les rôles et les agents",
     "decide": {
-      "label": "Quand il faut demander :",
+      "label": "Quand il faut demander",
       "first": "la première personne qui répond décide",
       "all": "tout le monde doit être d’accord (un seul refus suffit)"
     }
@@ -204,8 +200,9 @@
   "team": {
     "title": "Équipe",
     "is": "Ce rôle est une équipe",
-    "hint": "Un chef, et un cadre dans l’organigramme",
-    "busy": "{{name}} est déjà dans l’équipe {{team}}"
+    "hint": "Un chef et des agents, affichés comme un groupe",
+    "busy": "{{name}} est déjà dans l’équipe {{team}}",
+    "none": "Donne d’abord ce rôle à un agent : il en sera le chef."
   },
   "chief": {
     "label": "Chef",
@@ -215,9 +212,9 @@
     "update": "Modifier ses agents",
     "delete": "Supprimer ses agents",
     "power": {
-      "alone": "Seul",
-      "ask": "Avec mon accord",
-      "no": "Non"
+      "alone": "librement",
+      "ask": "avec mon accord",
+      "no": "jamais"
     },
     "others": "Les autres membres ne peuvent ni créer, ni modifier, ni supprimer un agent."
   },
@@ -262,11 +259,12 @@
       "partner": "Associé",
       "collaborator": "Collaborateur",
       "client": "Client"
-    }
+    },
+    "from": "Partir d’un modèle"
   },
   "deleteRole": {
     "title": "Supprimer le rôle « {{name}} » ?",
-    "warning": "Ses membres restent dans le workspace. Les accès et les permissions donnés par ce rôle disparaissent."
+    "warning": "Ses membres restent dans l’espace. Les accès et les permissions donnés par ce rôle disparaissent."
   },
   "add": {
     "label": "Ajouter…",
@@ -288,7 +286,7 @@
     "help": "Il répond quand un message ne mentionne personne.",
     "agents": "Un agent",
     "teams": "Une équipe",
-    "noTeam": "Aucune équipe pour l’instant : un rôle en devient une dans les paramètres du workspace.",
+    "noTeam": "Aucune équipe pour l’instant : un rôle en devient une dans les réglages de l’espace.",
     "noChief": "Cette équipe n’a pas de chef",
     "mute": "Ne peut pas écrire ici",
     "outside": "N’a pas accès au salon",
@@ -297,14 +295,14 @@
   "access": {
     "open": {
       "name": "Ouvert",
-      "hint": "Tout le workspace le voit"
+      "hint": "Tout l’espace le voit"
     },
     "closed": {
       "name": "Privé",
       "hint": "Seulement ceux que tu choisis"
     },
     "who": "Qui peut entrer",
-    "everyoneHint": "Humains et agents du workspace, présents et à venir",
+    "everyoneHint": "Humains et agents de l’espace, présents et à venir",
     "ownerHint": "Propriétaire, voit tous les salons",
     "unseen": "Ne le voit pas",
     "manager": "Gère tous les salons",
@@ -312,7 +310,7 @@
     "seen_other": "{{count}} sur {{total}} voient ce salon"
   },
   "permissions": {
-    "help": "Gérer, c’est changer ces paramètres et effacer les messages des autres.",
+    "help": "Gérer, c’est changer ces réglages et effacer les messages des autres.",
     "who": "Qui",
     "write": "Écrire",
     "upload": "Fichiers",
@@ -335,12 +333,12 @@
     }
   },
   "activity": {
-    "intro": "Tout ce que font les agents de ce workspace : ce qu’ils ajoutent, envoient, modifient ou lancent, et ce qu’on leur a refusé. Rien ne s’efface.",
+    "intro": "Tout ce que font les agents de cet espace : ce qu’ils ajoutent, envoient, modifient ou lancent, et ce qu’on leur a refusé. Rien ne s’efface.",
     "kind": {
       "tool": "Outil",
       "command": "Commande",
       "calendar": "Agenda",
-      "library": "Bibliothèque",
+      "library": "Fichiers",
       "memory": "Mémoire",
       "denied": "Refusé",
       "approval": "Accords",
@@ -364,7 +362,6 @@
     "yesterday": "Hier",
     "for": "pour {{name}}",
     "noRequest": "sans demande",
-    "seeDetail": "voir le détail",
     "before": "Avant : {{value}}",
     "after": "Après : {{value}}",
     "empty": "Rien pour ce filtre.",
@@ -415,7 +412,30 @@
       "followUpDecided": "a retenu la suite du document « {{title}} »",
       "followUpDismissed": "a mis de côté la suite du document « {{title}} »",
       "documentKeptPrivate": "a gardé « {{name}} » en privé",
-      "documentKeptShared": "a mis « {{name}} » dans la bibliothèque commune"
+      "documentKeptShared": "a mis « {{name}} » dans les fichiers communs"
     }
+  },
+  "phrase": {
+    "main": "peut parler aux agents <talk>{{talk}}</talk>, lire <docScope>{{docScope}}</docScope>, toucher à l’agenda <calendar>{{calendar}}</calendar>, envoyer un e-mail <mailsend>{{mailsend}}</mailsend>, payer <pay>{{pay}}</pay> et utiliser l’ordinateur des agents <computer>{{computer}}</computer>.",
+    "more": "Pour les documents : en créer <create>{{create}}</create>, en recevoir sur sa messagerie <receive>{{receive}}</receive>, en envoyer à l’extérieur <send>{{send}}</send>, en supprimer <delete>{{delete}}</delete>. Et aussi : voir les conversations des autres <others>{{others}}</others>, faire lire ses e-mails <mailread>{{mailread}}</mailread>, recevoir des rappels <remind>{{remind}}</remind>, chercher sur internet <web>{{web}}</web>, se servir du coffre <vault>{{vault}}</vault>, gérer les personnes et les agents <manage>{{manage}}</manage>.",
+    "decide": "Quand il faut demander, <decide>{{decide}}</decide>.",
+    "chief": "<b>{{name}}</b> dirige l’équipe : créer un agent <create>{{create}}</create>, modifier ses agents <update>{{update}}</update>, en supprimer <delete>{{delete}}</delete>.",
+    "owner": "peut tout faire, et garde toujours ce rôle.",
+    "everyone": "n’a encore aucun rôle. Touche un visage pour lui en donner un.",
+    "hint": "Touche un mot pour le changer, un visage pour voir ce qu’il peut faire.",
+    "all": "Voir le reste",
+    "less": "Voir moins"
+  },
+  "seen": {
+    "agent": "Agent, avec tous ses rôles",
+    "person": "Membre, avec tous ses rôles",
+    "you": "Toi, avec tous tes rôles",
+    "close": "Fermer",
+    "y": "Fait seul",
+    "a": "Demande d’abord",
+    "n": "Ne peut pas",
+    "nothing": "rien",
+    "owner": "Le propriétaire garde toujours son rôle.",
+    "roles": "Ses rôles, un ou plusieurs. Le plus permissif l’emporte."
   }
 }

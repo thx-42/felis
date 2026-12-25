@@ -7,7 +7,9 @@ import { useNavigate } from "@tanstack/react-router";
 import { useEffect } from "react";
 import { useTranslation } from "react-i18next";
 import { ToolLine } from "../chat/tool-line.tsx";
-import { Button } from "../ui/button.tsx";
+import { hueFor } from "../kit/hash-hue.ts";
+import { skin } from "../kit/hue.ts";
+import { Icon } from "../kit/icon.tsx";
 import { useArtifactChanged } from "./queries.ts";
 
 /** The artifact a finished call published, if it did. */
@@ -38,9 +40,12 @@ export function useOpenArtifact() {
 /** A small dithered page, the mark of an artifact. */
 export function ArtifactMark() {
   return (
-    <span className="relative size-9 flex-none overflow-hidden rounded-md border border-line bg-bg">
-      <span className="fade fade-down o-40 [--fade:var(--accent)]" />
-      <span className="absolute inset-2.5 rounded-xs border border-line-2 bg-surface" />
+    <span
+      aria-hidden="true"
+      className="m-ic"
+      style={skin({ h: hueFor("artifact") })}
+    >
+      <Icon name="art" />
     </span>
   );
 }
@@ -71,24 +76,26 @@ export function ArtifactCallCard({ call }: { call: ToolCall }) {
   if (!shown) return <ToolLine call={call} />;
   const label = call.toolName === "create_artifact" ? "created" : "edited";
   return (
-    <div className="card mt-2 grid max-w-md grid-cols-[auto_minmax(0,1fr)_auto] items-center gap-3 px-3 py-2.5">
+    <div className="m-pan m-flx" style={{ marginTop: 8, maxWidth: 420 }}>
       <ArtifactMark />
-      <div className="min-w-0">
-        <p className="truncate text-sm font-medium">{shown.title}</p>
-        <p className="t3 text-xs">
+      <div className="m-gr" style={{ minWidth: 0 }}>
+        <b className="truncate" style={{ display: "block", fontSize: 14 }}>
+          {shown.title}
+        </b>
+        <p className="m-hint2" style={{ textAlign: "left", fontSize: 12 }}>
           {t(`card.${label}`, {
             kind: t(`kind.${shown.kind}`),
             version: shown.version,
           })}
         </p>
       </div>
-      <Button
-        variant="secondary"
-        size="sm"
+      <button
+        type="button"
+        className="m-bt m-sm"
         onClick={() => open(shown.artifactId)}
       >
         {t("card.open")}
-      </Button>
+      </button>
     </div>
   );
 }

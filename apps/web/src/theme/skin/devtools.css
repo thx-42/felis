@@ -1,0 +1,311 @@
+/* Devtools and the status page: what their screens add to the generated skin. */
+@layer components {
+  .m-set0 {
+    min-width: 0;
+    margin: 0;
+    padding: 0;
+    border: 0;
+  }
+  .m-set0.m-sgm {
+    padding: 3px;
+    border: 1px solid var(--line);
+  }
+  .m-dlg.m-scr {
+    position: fixed;
+    inset: 0;
+    z-index: 40;
+    height: 100dvh;
+    outline: none;
+  }
+  .m-p .m-dlg .m-sth {
+    padding-top: max(8px, env(safe-area-inset-top));
+  }
+  .m-d .m-dth {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+  }
+  .m-dth small {
+    font-weight: 400;
+  }
+  .m-dsr .m-search {
+    width: 100%;
+    height: 100%;
+  }
+  .m-dls-search {
+    padding: 10px 14px 0;
+  }
+  .m-p .m-dls-search {
+    padding: 4px 16px 0;
+  }
+  .m-dvt-msg {
+    display: grid;
+    flex: 1;
+    min-height: 0;
+    place-items: center;
+    padding: 24px;
+    color: var(--ink-3);
+    font-size: 14px;
+  }
+  .m-dvt-note {
+    flex: none;
+    margin: 0;
+    padding: 8px 16px;
+    border-bottom: 1px solid var(--line);
+    color: var(--ink-3);
+    font-size: 13px;
+  }
+  .m-ig:disabled {
+    opacity: 0.35;
+  }
+  .m-dtabs {
+    align-items: center;
+    gap: 8px;
+    margin-bottom: 10px;
+  }
+  .m-dtabs .m-sgm {
+    flex: none;
+  }
+  .m-dwin {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    margin: 0 0 8px;
+    color: var(--ink-3);
+    font-size: 12px;
+  }
+  .m-dwin input {
+    width: 86px;
+    height: 28px;
+    padding: 0 8px;
+    border: 1px solid var(--line-2);
+    border-radius: 7px;
+    background: var(--bg);
+    color: var(--ink);
+    font: 12px var(--font-code);
+    text-align: right;
+  }
+  .m-err-text {
+    margin: 0;
+    color: var(--danger);
+    font-size: 13px;
+  }
+  .m-exp-note {
+    margin-bottom: 12px;
+    color: var(--ink-2);
+  }
+  .m-exp-preview {
+    max-height: 180px;
+    margin-bottom: 12px;
+    overflow: auto;
+    border-radius: 12px;
+  }
+  .m-exp-preview .m-cdx {
+    max-height: none;
+  }
+  .m-live {
+    display: flex;
+    flex: 1;
+    min-height: 0;
+    flex-direction: column;
+  }
+  .m-live-err {
+    flex: none;
+    margin: 0;
+    padding: 8px 16px;
+    border-bottom: 1px solid var(--line);
+    color: var(--warn);
+    font-size: 13px;
+  }
+  .m-live-empty {
+    grid-column: 1 / -1;
+    margin: 0;
+  }
+  .m-live-last {
+    margin-top: 12px;
+    color: var(--ink-2);
+    font-size: 12.5px;
+  }
+  .m-live-conv {
+    display: block;
+    overflow: hidden;
+    color: var(--ink-3);
+    font-size: 12px;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+  .m-live-stream {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+  }
+  .m-live-think {
+    margin: 0;
+    color: var(--ink-3);
+    font-size: 14px;
+    font-style: italic;
+    line-height: 1.55;
+    overflow-wrap: anywhere;
+    white-space: pre-wrap;
+  }
+  .m-live-note {
+    display: block;
+    margin: 0;
+    color: var(--ink-3);
+    font-size: 13px;
+  }
+  .m-live-call {
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+  }
+  .m-live-code {
+    min-height: 0 !important;
+    font: 13px / 1.6 var(--font-code) !important;
+    overflow-wrap: anywhere;
+    white-space: pre-wrap;
+  }
+  .m-live-more {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 16px;
+    margin-top: 10px;
+    color: var(--ink-3);
+    font-size: 12px;
+  }
+  .m-live-more b {
+    display: block;
+    color: var(--ink);
+    font: 500 15px var(--font-code);
+  }
+  .m-live-comp {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    margin-top: 10px;
+  }
+  .m-live-usage {
+    color: var(--ink-3);
+    font-size: 12px;
+  }
+  .m-live-tags {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 4px 10px;
+    color: var(--ink-2);
+    font-size: 12px;
+  }
+  .m-live-tag {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+  }
+  .m-live-tag i {
+    width: 8px;
+    height: 8px;
+    flex: none;
+    background: oklch(0.7 0.14 var(--h));
+  }
+  .m-live-tag b {
+    margin-left: 2px;
+    color: var(--ink-2);
+    font: 500 11.5px var(--font-code);
+  }
+  .m-live-link {
+    align-self: flex-start;
+    min-height: 32px;
+    margin-top: 10px;
+    color: var(--accent);
+    font-size: 13px;
+    font-weight: 500;
+  }
+  .m-p .m-live-link {
+    min-height: 44px;
+  }
+
+  /* Status page */
+  .m-pc2.m-r {
+    background: color-mix(in oklab, var(--danger) 15%, transparent);
+    color: var(--danger);
+  }
+  .m-sts {
+    width: 100%;
+    max-width: 720px;
+  }
+  a.m-sts-back {
+    color: var(--accent);
+    margin-top: 6px;
+    text-decoration: none;
+  }
+  .m-sts-meta {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 8px 10px;
+    margin-bottom: 12px;
+  }
+  .m-sts-meta .m-hint2 {
+    text-align: left;
+  }
+  .m-sts-meta .m-bt {
+    margin-left: auto;
+  }
+  .m-sts-problem .m-tx p {
+    display: block;
+    overflow: visible;
+    color: var(--ink-2);
+    -webkit-line-clamp: unset;
+  }
+  .m-sts-foot {
+    margin-top: 16px;
+    text-align: left;
+  }
+  .m-rpl {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    margin-top: 16px;
+  }
+  .m-rpl p {
+    margin: 0;
+    font-size: 14px;
+  }
+  .m-rpl .m-bt.m-go {
+    width: 100%;
+    margin-top: 6px;
+  }
+  .m-rpr {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 8px;
+    margin-top: 4px;
+  }
+  .m-rpr > div {
+    padding: 10px 12px;
+    border-radius: var(--r);
+    background: var(--hover);
+  }
+  .m-rpr > .m-on {
+    background: var(--soft);
+  }
+  .m-rpr small,
+  .m-rpr span {
+    font-size: 13px;
+    color: var(--ink-2);
+  }
+  .m-rpr b {
+    display: block;
+    font-size: 22px;
+  }
+  .m-rpr p {
+    grid-column: 1 / -1;
+  }
+  .m-sts-refresh {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+  }
+  .m-p .m-sts-refresh-text {
+    display: none;
+  }
+}

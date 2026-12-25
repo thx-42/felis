@@ -14,8 +14,11 @@ import { newId } from "../db/id.ts";
 import { agent, channel, handle, member, provider } from "../db/schema.ts";
 import { AppError } from "../errors.ts";
 import { workspaceLocale } from "../i18n/workspace-locale.ts";
+import { followHeartbeat } from "../proactive/follow-heartbeat.ts";
+import { aiSettingsOf } from "../providers/ai-settings.ts";
 import { assertMayChangeAgent } from "../roles/role-guard.ts";
-import { agentFilePath, readAgentFile, writeAgentFile } from "./agent-store.ts";
+import { agentFilePath, writeAgentFile } from "./agent-store.ts";
+import { changeAgentFile } from "./change-agent-file.ts";
 import { withReservedHandle } from "./reserve-handle.ts";
 import { insertSeat, workspacesOf } from "./seat.ts";
 
@@ -133,6 +136,7 @@ async function writeAndInsert(
 
   const id = newId();
   const filePath = agentFilePath(dataDir, workspaceId, input.handle);
+  const effort = input.nascent && aiSettingsOf(db, workspaceId).defaultEffort;
   const file: AgentFile = {
     header: {
       handle: input.handle,
@@ -143,6 +147,7 @@ async function writeAndInsert(
       description: input.description,
       appearance: input.appearance,
       ...(input.nascent && { nascent: true }),
+      ...(effort && { effort }),
     },
     body: input.body,
   };
@@ -189,13 +194,29 @@ function updatedFile(current: AgentFile, input: UpdateAgent): AgentFile {
     effort: _effort,
     effortMax: _effortMax,
     idleReview: prevIdleReview,
+    initiativeWhen: prevWhen,
+    quietNights: prevNights,
+    memoryRoom: prevRoom,
+    statusShown: prevShown,
+    statusNote: prevNote,
     ...header
   } = current.header;
   const nextIdleReview =
     input.idleReview !== undefined ? input.idleReview : prevIdleReview;
+  const when =
+    input.initiativeWhen === undefined ? prevWhen : input.initiativeWhen;
+  const nights = input.quietNights ?? prevNights;
+  const room = input.memoryRoom ?? prevRoom;
+  const shown = input.statusShown ?? prevShown;
+  const note = input.statusNote ?? prevNote;
   return {
     header: {
       ...header,
+      ...(when && { initiativeWhen: when }),
+      ...(nights && { quietNights: true as const }),
+      ...(room && room !== "medium" && { memoryRoom: room }),
+      ...(shown && shown !== "auto" && { statusShown: shown }),
+      ...(note && { statusNote: note }),
       ...(input.title ? { title: input.title } : {}),
       ...(input.effort ? { effort: input.effort } : {}),
       ...(input.effort === "auto" && input.effortMax
@@ -221,12 +242,24 @@ export async function updateAgent(
   input: UpdateAgent,
 ): Promise<AgentDetail> {
   const row = loadAgentToChange(db, userId, agentId);
-  const current = await readAgentFile(row.filePath);
-  // A provider since deleted must not stop the rest from being changed.
-  if (input.provider !== current.header.provider) {
-    assertProvider(db, row.workspaceId, input.provider);
+  const file = await changeAgentFile(row.filePath, (current) => {
+    // A provider since deleted must not stop the rest from being changed.
+    if (input.provider !== current.header.provider) {
+      assertProvider(db, row.workspaceId, input.provider);
+    }
+    return updatedFile(current, input);
+  });
+  const seat = db
+    .select({ id: member.id })
+    .from(member)
+    .where(
+      and(eq(member.agentId, row.id), eq(member.workspaceId, row.workspaceId)),
+    )
+    .get();
+  // Quiet nights move its visits.
+  if (seat) {
+    const target = { workspaceId: row.workspaceId, memberId: seat.id };
+    followHeartbeat(db, target, file.header);
   }
-  const file = updatedFile(current, input);
-  await writeAgentFile(row.filePath, file);
   return { id: row.id, workspaceId: row.workspaceId, file };
 }

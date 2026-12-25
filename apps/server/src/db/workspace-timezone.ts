@@ -14,3 +14,13 @@ export function workspaceTimezone(
     .get();
   return row?.timezone ?? "UTC";
 }
+
+/** The day it is in a workspace, as YYYY-MM-DD. */
+export function workspaceToday(
+  db: Pick<Database, "select">,
+  workspaceId: string,
+): string {
+  return new Intl.DateTimeFormat("sv-SE", {
+    timeZone: workspaceTimezone(db, workspaceId),
+  }).format(new Date());
+}

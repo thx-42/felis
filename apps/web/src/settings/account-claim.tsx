@@ -7,12 +7,12 @@ import {
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { useState } from "react";
 import { useTranslation } from "react-i18next";
+import { Box, IconTile } from "../kit/bits.tsx";
+import { FieldRow, Row } from "../kit/row.tsx";
 import { api } from "../lib/api.ts";
 import { Button } from "../ui/button.tsx";
-import { Input } from "../ui/input.tsx";
 import { errorText } from "./errors.ts";
 import { networkName } from "./gateway/helpers.ts";
-import { GroupHead } from "./kit.tsx";
 
 function ClaimFound({
   found,
@@ -34,36 +34,22 @@ function ClaimFound({
     .filter((part) => part !== "")
     .join(" · ");
   return (
-    <div className="flex flex-col gap-3">
-      <div className="flex items-center gap-3 rounded-lg border border-line bg-surface px-3.5 py-3">
-        <span
-          aria-hidden="true"
-          className="grid size-9 flex-none place-items-center rounded-full bg-raised font-semibold"
-        >
-          {found.name.trim().charAt(0).toLocaleUpperCase()}
-        </span>
-        <span className="flex min-w-0 flex-1 flex-col">
-          <strong className="truncate text-sm font-semibold">
-            {found.name}
-          </strong>
-          <span className="t3 truncate text-[13px]">{line}</span>
-        </span>
-      </div>
-      <div className="flex flex-wrap items-center gap-2">
-        <Button variant="accent" disabled={busy} onClick={onConfirm}>
+    <>
+      <Row lead={<IconTile name="ppl" />} title={found.name} text={line} />
+      <div className="m-flx pb-3">
+        <Button size="sm" variant="accent" disabled={busy} onClick={onConfirm}>
           {t("claim.confirm")}
         </Button>
-        <Button variant="ghost" onClick={onReject}>
+        <Button size="sm" variant="ghost" onClick={onReject}>
           {t("claim.reject")}
         </Button>
       </div>
-    </div>
+    </>
   );
 }
 
-/** Six digits the agent gave on the messaging app: who it is, then link the account. */
-export function AccountClaimSection() {
-  const { t } = useTranslation("settings");
+/** The code typed, who it belongs to, and linking them. */
+function useClaim() {
   const queryClient = useQueryClient();
   const [code, setCode] = useState("");
   const [claimed, setClaimed] = useState(false);
@@ -94,55 +80,64 @@ export function AccountClaimSection() {
       await queryClient.invalidateQueries({ queryKey: ["me"] });
     },
   });
+  return { code, setCode, claimed, setClaimed, preview, claim };
+}
+
+/** Six digits the agent gave on the messaging app: who it is, then link the account. */
+export function AccountClaimSection() {
+  const { t } = useTranslation("settings");
+  const { code, setCode, claimed, setClaimed, preview, claim } = useClaim();
   const found = preview.data;
   function change(value: string) {
     setClaimed(false);
     setCode(value.replace(/\D/g, "").slice(0, 6));
   }
   return (
-    <section className="flex min-w-0 flex-col">
-      <GroupHead title={t("claim.title")} />
-      <div className="card card-pad flex flex-col gap-3">
-        <p className="t2 text-sm">{t("claim.hint")}</p>
-        <Input
+    <Box title={t("claim.title")}>
+      <FieldRow
+        title={t("claim.codeLabel")}
+        text={t("claim.hint")}
+        htmlFor="claim-code"
+      >
+        <input
+          id="claim-code"
           inputMode="numeric"
           autoComplete="one-time-code"
-          aria-label={t("claim.codeLabel")}
           maxLength={6}
           value={code}
           onChange={(event) => change(event.target.value)}
-          className="mono max-w-[220px] text-center text-xl tracking-[0.3em]"
+          className="m-mono m-code6"
         />
-        {code.length === 6 && preview.isPending ? (
-          <p className="t3 text-sm">{t("claim.checking")}</p>
-        ) : null}
-        {preview.isError ? (
-          <p role="alert" className="text-sm text-danger">
-            {errorText(preview.error)}
-          </p>
-        ) : null}
-        {found === undefined ? null : (
-          <ClaimFound
-            found={found}
-            busy={claim.isPending}
-            onConfirm={() => claim.mutate(code)}
-            onReject={() => {
-              claim.reset();
-              change("");
-            }}
-          />
-        )}
-        {claim.isError ? (
-          <p role="alert" className="text-sm text-danger">
-            {errorText(claim.error)}
-          </p>
-        ) : null}
-        {claimed ? (
-          <p role="status" className="text-ok text-sm">
-            {t("claim.done")}
-          </p>
-        ) : null}
-      </div>
-    </section>
+      </FieldRow>
+      {code.length === 6 && preview.isPending ? (
+        <p className="m-none">{t("claim.checking")}</p>
+      ) : null}
+      {preview.isError ? (
+        <p role="alert" className="m-err">
+          {errorText(preview.error)}
+        </p>
+      ) : null}
+      {found === undefined ? null : (
+        <ClaimFound
+          found={found}
+          busy={claim.isPending}
+          onConfirm={() => claim.mutate(code)}
+          onReject={() => {
+            claim.reset();
+            change("");
+          }}
+        />
+      )}
+      {claim.isError ? (
+        <p role="alert" className="m-err">
+          {errorText(claim.error)}
+        </p>
+      ) : null}
+      {claimed ? (
+        <p role="status" className="m-none text-ok">
+          {t("claim.done")}
+        </p>
+      ) : null}
+    </Box>
   );
 }

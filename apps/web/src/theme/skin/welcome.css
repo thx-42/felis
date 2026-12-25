@@ -1,0 +1,624 @@
+/* The entry screens and the first run: standalone pages outside the app frame. */
+@layer components {
+  .m-enter.m-scr {
+    position: fixed;
+    inset: 0;
+    height: auto;
+    min-height: 0;
+    flex: none;
+    overflow: auto;
+    padding-top: env(safe-area-inset-top);
+    padding-bottom: env(safe-area-inset-bottom);
+  }
+  .m-enter-lang {
+    position: absolute;
+    top: max(1rem, env(safe-area-inset-top));
+    right: 1rem;
+    z-index: 10;
+    width: auto;
+    max-width: 11rem;
+    height: 36px;
+    min-height: 36px;
+    padding: 0 10px;
+    background: var(--bg);
+    font-size: 14px;
+  }
+  .m-lg8.m-wide .m-lgc {
+    width: min(520px, 100%);
+  }
+  .m-lg8.m-xl .m-lgc {
+    width: min(760px, 100%);
+  }
+  .m-lg8 .m-lgc .m-bt {
+    max-width: none;
+  }
+  .m-lgc > .m-stp {
+    margin: 4px auto;
+  }
+  /* The mockup's input field; chat.css gives .m-fld to the composer box. */
+  input.m-fld,
+  textarea.m-fld {
+    display: block;
+    flex: none;
+    width: 100%;
+    height: 46px;
+    min-height: 46px;
+    padding: 0 12px;
+    border: 1px solid var(--line-2);
+    border-radius: 11px;
+    background: var(--bg);
+    color: var(--ink);
+    font: inherit;
+    font-size: 16px;
+    outline: none;
+  }
+  input.m-fld::placeholder,
+  textarea.m-fld::placeholder {
+    color: var(--ink-3);
+  }
+  input.m-fld:focus,
+  textarea.m-fld:focus {
+    border-color: var(--accent);
+  }
+  input.m-fld.m-mono {
+    font-family: var(--font-code);
+  }
+  input.m-fld.m-cd9 {
+    text-align: center;
+    font-family: var(--font-code);
+    font-size: 24px;
+    letter-spacing: 0.12em;
+  }
+  .m-field {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    min-width: 0;
+  }
+  .m-field .m-lb,
+  .m-lgf .m-lb {
+    margin: 0;
+  }
+  .m-field .input {
+    height: 46px;
+    border-radius: 11px;
+    border: 1px solid var(--line-2);
+    background: var(--bg);
+    color: var(--ink);
+    padding: 0 12px;
+    font-size: 15px;
+  }
+  .m-form {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+    width: 100%;
+  }
+  .m-idrow {
+    display: flex;
+    align-items: flex-end;
+    gap: 12px;
+  }
+  .m-idrow .m-field {
+    flex: 1;
+  }
+  .m-photo-add {
+    position: relative;
+    display: grid;
+    place-items: center;
+    width: 64px;
+    height: 64px;
+    flex: none;
+    overflow: hidden;
+    border: 1px dashed var(--line-2);
+    border-radius: 50%;
+    background: var(--panel);
+    color: var(--ink-2);
+    cursor: pointer;
+  }
+  .m-photo-add:hover {
+    background: var(--hover);
+    color: var(--ink);
+  }
+  .m-photo-add:focus-within {
+    outline: 2px solid var(--accent);
+    outline-offset: 2px;
+  }
+  .m-photo-add.m-has {
+    border-style: solid;
+  }
+  .m-pre {
+    display: block;
+    max-width: 100%;
+    overflow-x: auto;
+    padding: 10px 12px;
+    border: 1px solid var(--line);
+    border-radius: 10px;
+    background: var(--panel);
+    color: var(--ink-2);
+    font: 12px / 1.5 var(--font-code);
+    white-space: nowrap;
+  }
+  .m-error,
+  .m-lgf .m-error,
+  p.m-error {
+    padding: 0;
+    color: var(--danger);
+    font-size: 14px;
+    line-height: 1.35;
+    text-align: left;
+  }
+  .m-warn {
+    display: flex;
+    align-items: flex-start;
+    gap: 8px;
+    padding: 12px;
+    border: 1px solid var(--warn);
+    border-radius: 12px;
+    background: var(--bg);
+    color: var(--warn);
+    font-size: 14px;
+    line-height: 1.4;
+    text-align: left;
+  }
+  .m-warn p,
+  .m-lgf .m-warn p {
+    color: inherit;
+    font-size: inherit;
+    text-align: left;
+  }
+  .m-warn svg.m-i {
+    width: 17px;
+    height: 17px;
+    margin-top: 1px;
+  }
+  .m-consent {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    min-width: 0;
+    color: var(--ink-2);
+    font-size: 14px;
+  }
+  .m-or {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    color: var(--ink-3);
+    font-size: 12px;
+  }
+  .m-lgf .m-lk2 {
+    padding: 0;
+    background: none;
+    cursor: pointer;
+  }
+  /* Provider choice, list and form. */
+  .m-ppick {
+    overflow: hidden;
+    border: 1px solid var(--line);
+    border-radius: 16px;
+    background: var(--panel);
+  }
+  .m-ppick [cmdk-input] {
+    display: block;
+    width: 100%;
+    height: 46px;
+    padding: 0 16px;
+    border: 0;
+    border-bottom: 1px solid var(--line);
+    background: transparent;
+    color: var(--ink);
+    font: inherit;
+    font-size: 15px;
+    outline: none;
+  }
+  .m-ppick [cmdk-input]::placeholder {
+    color: var(--ink-3);
+  }
+  .m-ppick [cmdk-list] {
+    max-height: 260px;
+    overflow-y: auto;
+    padding: 4px 8px 8px;
+  }
+  .m-ppick [cmdk-group-heading] {
+    display: block;
+    padding: 8px 8px 4px;
+    color: var(--ink-3);
+    font-size: 12px;
+    font-weight: 500;
+  }
+  .m-ppick [cmdk-item] {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    min-height: 44px;
+    padding: 0 8px;
+    border-radius: 10px;
+    color: var(--ink);
+    font-size: 15px;
+    cursor: pointer;
+  }
+  .m-ppick [cmdk-item][data-selected="true"],
+  .m-ppick [cmdk-item][aria-current="true"] {
+    background: var(--hover);
+    font-weight: 600;
+  }
+  .m-ppick [cmdk-empty] {
+    padding: 10px 8px;
+    color: var(--ink-3);
+    font-size: 14px;
+  }
+  .m-psec {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+  }
+  .m-plist {
+    margin: 0 0 12px;
+    padding: 2px 16px;
+    list-style: none;
+  }
+  .m-prow-item {
+    list-style: none;
+  }
+  .m-plist .m-row::before {
+    display: none;
+  }
+  .m-prow-item + .m-prow-item {
+    border-top: 1px solid var(--line);
+  }
+  button.m-prow {
+    text-align: left;
+    cursor: pointer;
+  }
+  .m-prow .m-pc2 {
+    flex: none;
+  }
+  .m-prow .m-dot {
+    margin-left: auto;
+    margin-right: 4px;
+  }
+  .m-prow-extra {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    padding: 0 0 12px;
+  }
+  /* Whose the new agent is. */
+  .m-kind {
+    margin: 0;
+    padding: 0;
+    border: 0;
+    min-width: 0;
+  }
+  .m-kind .m-lb {
+    margin: 0 0 6px;
+    padding: 0;
+  }
+  .m-kind-opts {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 8px;
+  }
+  .m-kind-opt {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+    padding: 12px;
+    border: 1px solid var(--line-2);
+    border-radius: 14px;
+    background: var(--card);
+    cursor: pointer;
+  }
+  .m-kind-opt.m-on {
+    border-color: var(--accent);
+    background: var(--bg);
+    box-shadow: inset 0 0 0 1px var(--accent);
+  }
+  .m-kind-opt:has(.m-kind-input:focus-visible) {
+    outline: 2px solid var(--accent);
+    outline-offset: 2px;
+  }
+  .m-kind-input {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    opacity: 0;
+    cursor: pointer;
+  }
+  .m-kind-hd {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    color: var(--ink-2);
+  }
+  .m-kind-hd svg.m-i {
+    width: 20px;
+    height: 20px;
+  }
+  .m-kind-opt.m-on .m-kind-hd {
+    color: var(--accent);
+  }
+  .m-kind-dot {
+    width: 16px;
+    height: 16px;
+    border: 1.5px solid var(--ink-3);
+    border-radius: 50%;
+  }
+  .m-kind-opt.m-on .m-kind-dot {
+    border-color: var(--accent);
+    box-shadow: inset 0 0 0 4px var(--accent);
+  }
+  .m-kind-opt > b {
+    color: var(--ink);
+    font-size: 14px;
+    font-weight: 600;
+  }
+  .m-kind-opt > span:last-child {
+    color: var(--ink-2);
+    font-size: 13px;
+    line-height: 1.3;
+  }
+  /* A workspace's tile, in forms and cards. */
+  .m-facepick {
+    position: relative;
+    display: grid;
+    place-items: center;
+    width: 62px;
+    height: 62px;
+    flex: none;
+    border-radius: 12px;
+    background: var(--raised);
+    color: var(--ink);
+    font-size: 24px;
+    font-weight: 600;
+    cursor: pointer;
+  }
+  .m-facepick:hover {
+    background: var(--hover);
+  }
+  .m-facepick-edit {
+    position: absolute;
+    right: -6px;
+    bottom: -6px;
+    display: grid;
+    place-items: center;
+    width: 24px;
+    height: 24px;
+    border: 1px solid var(--line-2);
+    border-radius: 50%;
+    background: var(--surface);
+    color: var(--ink-2);
+  }
+  .m-facepick:hover .m-facepick-edit {
+    color: var(--ink);
+  }
+  .m-wphoto {
+    position: relative;
+    display: grid;
+    place-items: center;
+    width: 56px;
+    height: 56px;
+    flex: none;
+    overflow: hidden;
+    border-radius: 12px;
+    background: var(--raised);
+    color: var(--ink);
+    font-size: 24px;
+    font-weight: 600;
+    cursor: pointer;
+    box-shadow: inset 0 0 0 1.5px var(--ws);
+  }
+  .m-wphoto:focus-within {
+    outline: 2px solid var(--accent);
+    outline-offset: 2px;
+  }
+  /* The birth of an agent: conversation and its preview. */
+  .m-birth-solo {
+    position: relative;
+    display: flex;
+    flex: 1;
+    min-height: 0;
+    flex-direction: column;
+    overflow: hidden;
+  }
+  .m-birth-solo > :not(.m-haze) {
+    position: relative;
+    z-index: 1;
+  }
+  .m-birth-solo > .m-haze {
+    height: 300px;
+  }
+  .m-birth-solo .m-scr {
+    background: transparent;
+  }
+  .m-birth .m-scr {
+    position: relative;
+    inset: auto;
+    flex: 1;
+    min-height: 0;
+    height: auto;
+  }
+  .m-birth-row {
+    display: flex;
+    flex: 1;
+    min-height: 0;
+    flex-direction: column;
+  }
+  .m-hd.m-bhd {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex: none;
+    min-height: 56px;
+    padding: max(10px, env(safe-area-inset-top)) 16px 8px;
+  }
+  .m-bhd .m-who {
+    margin: 0;
+  }
+  .m-bhd .m-who > .m-av {
+    display: grid;
+  }
+  .m-bhd .m-round {
+    position: absolute;
+    left: 12px;
+    top: 50%;
+    translate: 0 -50%;
+  }
+  .m-bhd .m-stp {
+    margin-top: 4px;
+  }
+  .m-preview {
+    order: -1;
+    flex: none;
+    flex-direction: column;
+    gap: 16px;
+    max-height: 45dvh;
+    overflow-y: auto;
+    border-bottom: 1px solid var(--line);
+    background: var(--panel);
+    padding: 12px;
+  }
+  .m-bprev {
+    margin: 0;
+    padding: 0;
+    border: 1px solid var(--line);
+    border-radius: 18px;
+    background: var(--card);
+  }
+  .m-bprev-dith {
+    --dh: 130px;
+    opacity: 0.42;
+  }
+  .m-bprev-body {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 12px;
+    padding: 24px 20px 20px;
+    text-align: center;
+  }
+  .m-bprev-name {
+    font-size: 24px;
+    font-weight: 600;
+    letter-spacing: -0.02em;
+  }
+  .m-bprev dl {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+    width: 100%;
+    margin: 0;
+    text-align: left;
+  }
+  .m-bprev dd {
+    margin: 2px 0 0;
+    color: var(--ink);
+    font-size: 14px;
+    line-height: 1.35;
+  }
+  .m-newdialog {
+    border: 1px solid var(--line);
+    border-radius: 20px;
+    background: var(--bg);
+    box-shadow: var(--shadow-pop);
+  }
+  /* Creating an agent: the way in, and what comes after. */
+  .m-newag {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    width: 100%;
+    min-height: 36px;
+    padding: 6px 10px;
+    border-radius: 10px;
+    color: var(--ink-2);
+    font-size: 14px;
+    font-weight: 500;
+  }
+  .m-newag:hover {
+    background: var(--accent-soft);
+    color: var(--ink);
+  }
+  .m-newag svg.m-i {
+    width: 16px;
+    height: 16px;
+  }
+  .m-nexts {
+    counter-reset: next;
+    display: grid;
+    gap: 12px;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+  .m-nexts li {
+    counter-increment: next;
+    display: grid;
+    grid-template-columns: 26px 1fr;
+    column-gap: 12px;
+    font-size: 14px;
+    line-height: 1.35;
+  }
+  .m-nexts li::before {
+    content: counter(next);
+    grid-row: span 2;
+    display: grid;
+    place-items: center;
+    width: 26px;
+    height: 26px;
+    border-radius: 50%;
+    background: var(--accent-soft);
+    color: var(--ink);
+    font-size: 13px;
+    font-weight: 600;
+  }
+  .m-nexts b {
+    color: var(--ink);
+    font-weight: 600;
+  }
+  .m-nexts span {
+    color: var(--ink-2);
+  }
+  .m-thinks {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 6px;
+    margin: 0;
+    color: var(--ink-2);
+    font-size: 14px;
+  }
+  .m-newtitle {
+    margin: 0;
+    color: var(--ink);
+    font-size: 24px;
+    font-weight: 600;
+    letter-spacing: -0.02em;
+  }
+  @media (min-width: 768px) {
+    .m-birth-row {
+      flex-direction: row;
+    }
+    .m-bhd .m-round,
+    .m-brtoggle {
+      display: none;
+    }
+    .m-preview {
+      order: 10;
+      width: 440px;
+      max-height: none;
+      border-bottom: 0;
+      border-left: 1px solid var(--line);
+      padding: 28px;
+    }
+    .m-bprev dl {
+      display: flex;
+    }
+  }
+}

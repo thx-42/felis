@@ -1,5 +1,8 @@
 import type { ComputerStatus } from "@felis/shared";
 import { useTranslation } from "react-i18next";
+import { Box, IconTile } from "../kit/bits.tsx";
+import { Switch } from "../kit/controls.tsx";
+import { Row } from "../kit/row.tsx";
 import { errorText } from "../settings/errors.ts";
 import { Button } from "../ui/button.tsx";
 import { useComputerRight } from "./queries.ts";
@@ -21,36 +24,31 @@ function AgentComputers({
   const { t } = useTranslation("computer");
   const label = (computer: Computer) =>
     computer.name ?? t("computers.number", { number: computer.number });
-  const allowed = computers.filter((computer) => computer.allowed);
+  const none = computers.every((computer) => !computer.allowed);
   return (
-    <fieldset className="grid gap-2">
-      <legend className="eyebrow mb-1">
-        {t("agent.legend", { name: agentName })}
-      </legend>
-      {computers.map((computer) => (
-        <label
-          key={computer.id}
-          className="row cursor-pointer text-sm has-[:checked]:bg-hover"
-        >
-          <input
-            type="checkbox"
-            className="accent-accent"
-            checked={computer.allowed}
-            disabled={busy}
-            onChange={(event) => onAllow(computer.id, event.target.checked)}
+    <section>
+      <h3 className="m-sub">{t("agent.legend", { name: agentName })}</h3>
+      <Box>
+        {computers.map((computer) => (
+          <Row
+            key={computer.id}
+            lead={<IconTile name="screen" />}
+            title={label(computer)}
+            aside={
+              <Switch
+                label={label(computer)}
+                checked={computer.allowed}
+                disabled={busy}
+                onChange={(on) => onAllow(computer.id, on)}
+              />
+            }
           />
-          {label(computer)}
-        </label>
-      ))}
-      <p className={allowed.length === 0 ? "text-sm text-warn" : "text-sm"}>
-        {allowed.length === 0
-          ? t("agent.none", { name: agentName })
-          : t("agent.some", {
-              name: agentName,
-              list: allowed.map(label).join(", "),
-            })}
-      </p>
-    </fieldset>
+        ))}
+      </Box>
+      {none ? (
+        <p className="m-none">{t("agent.none", { name: agentName })}</p>
+      ) : null}
+    </section>
   );
 }
 
@@ -72,14 +70,17 @@ export function ComputerRights({
   const right = useComputerRight();
   if (status.computers.length === 0) {
     return (
-      <div className="grid justify-items-start gap-2">
-        <p className="text-sm text-warn">
-          {t("agent.none", { name: agentName })}
-        </p>
-        <Button disabled={busy} onClick={onFirst}>
-          {t("agent.first")}
-        </Button>
-      </div>
+      <Box>
+        <Row
+          lead={<IconTile name="screen" />}
+          title={t("agent.none", { name: agentName })}
+          aside={
+            <Button size="sm" disabled={busy} onClick={onFirst}>
+              {t("agent.first")}
+            </Button>
+          }
+        />
+      </Box>
     );
   }
   return (
@@ -93,7 +94,7 @@ export function ComputerRights({
         }
       />
       {right.error ? (
-        <p role="alert" className="text-xs text-danger">
+        <p role="alert" className="m-err">
           {errorText(right.error)}
         </p>
       ) : null}

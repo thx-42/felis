@@ -156,19 +156,23 @@ async function waitFor(check: () => boolean): Promise<void> {
   );
 }
 
-test("groups cards by circle and filters them with the circle buttons", async () => {
+test("lists cards with their circle and filters them with the circle buttons", async () => {
   const root = await show("/w/w1/people");
   await waitFor(
     () =>
       (root.textContent?.includes("Léa Martin") ?? false) &&
       (root.textContent?.includes("Plomberie Durand") ?? false),
   );
-  const headings = [...root.querySelectorAll("h2")].map(
-    (heading) => heading.textContent ?? "",
+  const rows = [...root.querySelectorAll("button")].filter(
+    (button) =>
+      (button.textContent?.includes("Léa Martin") ?? false) ||
+      (button.textContent?.includes("Plomberie Durand") ?? false),
   );
-  expect(headings).toHaveLength(2);
-  expect(headings[0]).toContain("Famille");
-  expect(headings[1]).toContain("Location du studio");
+  expect(rows).toHaveLength(2);
+  expect(rows[0]?.textContent).toContain("Léa Martin");
+  expect(rows[0]?.textContent).toContain("Famille");
+  expect(rows[1]?.textContent).toContain("Plomberie Durand");
+  expect(rows[1]?.textContent).toContain("Location du studio");
   expect(root.textContent).toContain("À vérifier");
   expect(root.textContent).toContain("Entreprise");
   expect(root.textContent).toContain("D’après « documents/facture.jpg »");
@@ -180,10 +184,12 @@ test("groups cards by circle and filters them with the circle buttons", async ()
   await act(async () => filter?.click());
   await waitFor(() => !(root.textContent?.includes("Léa Martin") ?? true));
   expect(root.textContent).toContain("Plomberie Durand");
-  const filteredHeadings = [...root.querySelectorAll("h2")].map(
-    (heading) => heading.textContent ?? "",
+  const filteredRows = [...root.querySelectorAll("button")].filter(
+    (button) =>
+      (button.textContent?.includes("Léa Martin") ?? false) ||
+      (button.textContent?.includes("Plomberie Durand") ?? false),
   );
-  expect(filteredHeadings).toHaveLength(1);
-  expect(filteredHeadings[0]).toContain("Location du studio");
+  expect(filteredRows).toHaveLength(1);
+  expect(filteredRows[0]?.textContent).toContain("Location du studio");
   expect(filter?.getAttribute("aria-pressed")).toBe("true");
 });

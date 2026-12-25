@@ -2,20 +2,20 @@ import { type SidebarMember, z } from "@felis/shared";
 import { Link, Navigate, useNavigate, useSearch } from "@tanstack/react-router";
 import type { ReactNode } from "react";
 import { useTranslation } from "react-i18next";
-import { useAgents } from "../agents/queries.ts";
 import { ArtifactPanel } from "../artifacts/artifact-panel.tsx";
 import { Conversation } from "../chat/conversation.tsx";
 import type { ThreadRights } from "../chat/message-actions.tsx";
 import { ScreenPanel } from "../computer/screen-panel.tsx";
-import { useDms } from "../dms/queries.ts";
+import { useDesktop } from "../kit/device.ts";
+import { hueFor } from "../kit/hash-hue.ts";
 import type { LibraryScope } from "../library/queries.ts";
 import { useSessions } from "../sessions/queries.ts";
-import { SessionRecap } from "../sessions/session-actions.tsx";
-import { participants, presentIn, roomOf, roomRights } from "./present.ts";
-import { useSidebar, useThreadProject } from "./queries.ts";
+import { SessionRecap } from "../sessions/session-recap.tsx";
+import { participants, presentIn, roomRights } from "./present.ts";
+import { useThreadProject } from "./queries.ts";
 import { useTemporaryThread } from "./temporary.ts";
-import { ThreadActions } from "./thread-actions.tsx";
-import { BackLink, heading } from "./thread-heading.tsx";
+import { BackLink } from "./thread-head.tsx";
+import { Top, useHeading, useThreadPlace } from "./thread-top.tsx";
 
 type ScreenAgent = { id: string; name: string };
 
@@ -36,6 +36,8 @@ export const threadSearchSchema = z.object({
   artifact: z.string().optional().catch(undefined),
   /** The artifact over the whole screen, at an address of its own. */
   full: z.boolean().optional().catch(undefined),
+  /** A version of it opened from a version link, the latest otherwise. */
+  version: z.number().int().positive().optional().catch(undefined),
 });
 
 /** In a private thread, its agent; in a room, every agent of the workspace. */
@@ -57,25 +59,27 @@ function AgentConversation({
   screen,
   artifact,
   full,
+  version,
   ...props
 }: {
   agents: ScreenAgent[];
   screen: string | undefined;
   artifact: string | undefined;
   full: boolean;
+  version: number | undefined;
   workspaceId: string;
   threadId: string;
   title: string;
   to: string;
-  subtitle: string;
   members: SidebarMember[];
   present: SidebarMember[];
   rights: ThreadRights | undefined;
   temporary: boolean;
   responder: SidebarMember | undefined;
   lead?: ReactNode;
-  back: ReactNode;
-  actions?: ReactNode;
+  head: ReactNode;
+  tint: number;
+  group: boolean;
   noteScope?: LibraryScope | undefined;
 }) {
   const navigate = useNavigate();
@@ -101,6 +105,7 @@ function AgentConversation({
         <ArtifactPanel
           key={artifact}
           artifactId={artifact}
+          initialVersion={version}
           workspaceId={props.workspaceId}
           full={full}
           onFull={() =>
@@ -110,7 +115,11 @@ function AgentConversation({
                 workspaceId: props.workspaceId,
                 threadId: props.threadId,
               },
-              search: { artifact, ...(full ? {} : { full: true }) },
+              search: {
+                artifact,
+                ...(version === undefined ? {} : { version }),
+                ...(full ? {} : { full: true }),
+              },
             })
           }
           onClose={close}
@@ -157,6 +166,16 @@ function ThreadElsewhere({
       />
     );
   }
+  if (owner.data?.workflowId) {
+    return (
+      <Navigate
+        to="/w/$workspaceId/workflows"
+        params={{ workspaceId }}
+        search={{ id: owner.data.workflowId }}
+        replace
+      />
+    );
+  }
   if (owner.data?.forArtifact) {
     return (
       <Navigate
@@ -188,24 +207,16 @@ function ThreadElsewhere({
   );
 }
 
-/** What the open session came to, once someone asked. */
-function useSummaryOf(
-  workspaceId: string,
-  channelId: string | undefined,
-  threadId: string,
-) {
-  const input = { channelId, query: "", at: threadId };
-  const sessions = useSessions(workspaceId, input).data?.sessions;
-  return sessions?.find((entry) => entry.threadId === threadId)?.summary;
-}
-
 /** While the thread loads: already the way back, where the header will be. */
-function ThreadLoading({ back }: { back: ReactNode }) {
+function ThreadLoading({ workspaceId }: { workspaceId: string }) {
   const { t } = useTranslation("rooms");
+  const desktop = useDesktop();
   return (
-    <div className="flex h-14 items-center gap-1 px-2 text-sm text-ink-2">
-      {back}
-      {t("thread.loading")}
+    <div className="m-scr">
+      <header className="m-hd">
+        {desktop ? null : <BackLink workspaceId={workspaceId} dm={false} />}
+        <span className="m-who">{t("thread.loading")}</span>
+      </header>
     </div>
   );
 }
@@ -217,70 +228,48 @@ export function ThreadView({
   workspaceId: string;
   threadId: string;
 }) {
-  const { t } = useTranslation("rooms");
-  const { data } = useSidebar(workspaceId);
-  const dms = useDms();
-  const agents = useAgents();
-  const room = roomOf(data, threadId);
-  const thread = room?.threads.find((entry) => entry.id === threadId);
-  const dm = dms.data?.dms.find((entry) =>
-    entry.threads.some((candidate) => candidate.id === threadId),
-  );
-  const dmAgent = agents.data?.agents.find(
-    (candidate) => candidate.id === dm?.agentId,
-  );
-  const dmThread = dm?.threads.find((entry) => entry.id === threadId);
-  const { title, subtitle } = heading(room, thread, dmAgent?.name, dmThread);
-  const { screen, artifact, full } = useSearch({ strict: false });
+  const found = useThreadPlace(workspaceId, threadId);
+  const { data, loaded, room, thread, dm, dmAgent, dmThread } = found;
+  const { screen, artifact, full, version } = useSearch({ strict: false });
   const temporary = Boolean(thread?.temporary ?? dmThread?.temporary);
   useTemporaryThread(workspaceId, threadId, temporary);
   const present = presentIn(room, data?.members ?? []);
+  const { name } = useHeading(found, present);
   const people = participants(room, present, dm?.agentId);
-  const loaded = data !== undefined && dms.data !== undefined;
   const channelId = dm?.channelId ?? room?.id;
-  const summary = useSummaryOf(workspaceId, channelId, threadId);
+  const input = { channelId, query: "", at: threadId };
+  const sessions = useSessions(workspaceId, input).data?.sessions ?? [];
+  const summary = sessions.find((one) => one.threadId === threadId)?.summary;
 
   if (loaded && room === undefined && dm === undefined)
     return <ThreadElsewhere workspaceId={workspaceId} threadId={threadId} />;
+  if (!loaded || (room === undefined && dm === undefined))
+    return <ThreadLoading workspaceId={workspaceId} />;
 
-  const back = <BackLink workspaceId={workspaceId} dm={dm !== undefined} />;
+  const title = thread?.title ?? dmThread?.title ?? name;
   return (
-    <div className="flex min-h-0 flex-1 flex-col">
-      {loaded === false || (room === undefined && dm === undefined) ? (
-        <ThreadLoading back={back} />
-      ) : (
-        <AgentConversation
-          key={threadId}
-          back={back}
-          screen={screen}
-          artifact={artifact}
-          full={full === true}
-          subtitle={subtitle}
-          agents={screenAgents(dmAgent, present)}
-          {...people}
-          rights={roomRights(room)}
-          temporary={temporary}
-          workspaceId={workspaceId}
-          threadId={threadId}
-          title={title}
-          noteScope={noteScopeOf(dmAgent, workspaceId)}
-          to={
-            room ? `# ${room.name ?? t("unnamed")}` : (dmAgent?.name ?? title)
-          }
-          {...(summary ? { lead: <SessionRecap summary={summary} /> } : {})}
-          members={data?.members ?? []}
-          actions={
-            <ThreadActions
-              workspaceId={workspaceId}
-              threadId={threadId}
-              channelId={channelId}
-              agent={dm ? people.responder : undefined}
-              members={room === undefined ? undefined : present}
-              sessions={!temporary && room?.mayWrite !== false}
-            />
-          }
-        />
-      )}
-    </div>
+    <AgentConversation
+      key={threadId}
+      head={
+        <Top {...{ workspaceId, threadId, found, present, title, sessions }} />
+      }
+      tint={room ? hueFor(room.id) : (dmAgent?.appearance.hue ?? 270)}
+      group={room !== undefined}
+      screen={screen}
+      artifact={artifact}
+      full={full === true}
+      version={version}
+      agents={screenAgents(dmAgent, present)}
+      {...people}
+      rights={roomRights(room)}
+      temporary={temporary}
+      workspaceId={workspaceId}
+      threadId={threadId}
+      title={title}
+      noteScope={noteScopeOf(dmAgent, workspaceId)}
+      to={name}
+      {...(summary ? { lead: <SessionRecap summary={summary} /> } : {})}
+      members={data?.members ?? []}
+    />
   );
 }

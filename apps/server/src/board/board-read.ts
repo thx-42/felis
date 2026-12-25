@@ -108,6 +108,7 @@ function toCard(
     columnId: row.columnId,
     title: row.title,
     description: row.descriptionMd,
+    dueDate: row.dueDate,
     assignees,
     checklist: checklistCount(row.descriptionMd),
     comments,

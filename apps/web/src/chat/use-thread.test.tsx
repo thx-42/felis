@@ -6,11 +6,6 @@ import { createRoot } from "react-dom/client";
 import { afterEach, expect, test, vi } from "vitest";
 import { useThread } from "./use-thread.ts";
 
-// The auth client keeps the fetch it was created with: it cannot be stubbed.
-vi.mock("../auth/client.ts", () => ({
-  authClient: { getSession: async () => ({ data: null, error: null }) },
-}));
-
 Object.assign(globalThis, { IS_REACT_ACT_ENVIRONMENT: true });
 
 class FakeEventSource {
@@ -103,47 +98,4 @@ test("malformed SSE JSON does not throw and switching threads keeps the workspac
 
   await act(async () => root.unmount());
   expect(stream?.closed).toBe(true);
-});
-
-test("a stream refused because the session ran out leads to the login", async () => {
-  vi.stubGlobal("EventSource", FakeEventSource);
-  vi.stubGlobal(
-    "fetch",
-    vi.fn(async () => {
-      return new Response(JSON.stringify(snapshot()), {
-        status: 200,
-        headers: { "content-type": "application/json" },
-      });
-    }),
-  );
-  const assign = vi
-    .spyOn(window.location, "assign")
-    .mockImplementation(() => {});
-  const client = new QueryClient({
-    defaultOptions: { queries: { retry: false } },
-  });
-  const host = document.body.appendChild(document.createElement("div"));
-  const root = createRoot(host);
-  await act(async () => {
-    root.render(
-      createElement(
-        QueryClientProvider,
-        { client },
-        createElement(ThreadHarness, { threadId: "t-1" }),
-      ),
-    );
-  });
-  await vi.waitFor(() => expect(FakeEventSource.instances).toHaveLength(1));
-
-  const [source] = FakeEventSource.instances;
-  source?.close();
-  source?.onerror?.(new Event("error"));
-
-  await vi.waitFor(() =>
-    expect(assign).toHaveBeenCalledWith(
-      expect.stringMatching(/^\/login\?redirect=/),
-    ),
-  );
-  act(() => root.unmount());
-  assign.mockRestore();
 });

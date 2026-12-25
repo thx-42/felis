@@ -11,8 +11,8 @@ import {
 } from "@felis/shared";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { useEffect, useRef, useState } from "react";
-import { leaveIfSignedOut } from "../auth/leave-if-signed-out.ts";
 import { api } from "../lib/api.ts";
+import { openStream } from "./event-stream.ts";
 import type { SendOptions } from "./send-flow.tsx";
 import { threadQuery } from "./thread-query.ts";
 import { applyEvent, awaited, catchUp } from "./thread-reducer.ts";
@@ -62,24 +62,19 @@ function useWorkspaceEvents(
         }, reloadDelayMs),
       );
     };
-    const after = cursorRef.current?.cursor ?? 0;
-    const url = `/api/workspaces/${encoded(workspaceId)}/events?after=${after}`;
-    const source = new EventSource(url);
-    let hadError = false;
-    source.onopen = () => {
-      if (!hadError) return;
-      hadError = false;
+    const url = () => {
+      const after = cursorRef.current?.cursor ?? 0;
+      return `/api/workspaces/${encoded(workspaceId)}/events?after=${after}`;
+    };
+    const onBack = () => {
       const activeId = threadIdRef.current;
       invalidateSoon(`thread:${activeId}`, threadKey(activeId));
     };
-    source.onerror = () => {
-      hadError = true;
-      if (source.readyState === EventSource.CLOSED) {
-        void leaveIfSignedOut();
-      }
+    const onRefused = () => {
+      void queryClient.invalidateQueries({ queryKey: ["me"] });
     };
-    source.onmessage = (message) => {
-      const data = parseEvent(message.data);
+    const onMessage = (raw: string) => {
+      const data = parseEvent(raw);
       if (data === undefined) return;
       const activeId = threadIdRef.current;
       const key = threadKey(activeId);
@@ -96,10 +91,11 @@ function useWorkspaceEvents(
       if (result.state !== current) queryClient.setQueryData(key, result.state);
       if (result.stale) invalidateSoon(`thread:${activeId}`, key);
     };
+    const close = openStream(url, { onMessage, onBack, onRefused });
     return () => {
       for (const timer of timers.values()) clearTimeout(timer);
       timers.clear();
-      source.close();
+      close();
     };
   }, [loaded, workspaceId, cursorRef, receivedRef, queryClient]);
 }

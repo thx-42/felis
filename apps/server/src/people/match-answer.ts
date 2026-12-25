@@ -11,6 +11,7 @@ import type { CardActor } from "./card-log.ts";
 import type { CardRow, QuestionRow } from "./card-rows.ts";
 import { libraryThreshold } from "./confidence.ts";
 import { rejected, rememberRejection } from "./fact-review.ts";
+import { hasIdentifier, isFirstNameOnly } from "./first-name.ts";
 import { bestCandidate, decide } from "./identity-resolve.ts";
 import {
   type MatchPayload,
@@ -92,9 +93,13 @@ function applyMatchNo(
   payload: MatchPayload,
   document: StoredDocument,
   now: Date,
-): string {
+): string | null {
+  const { party } = payload;
+  const other = otherCard(actor, payload, document);
+  // « Léa » is not that relative: she stays a word of the document.
+  if (!other && isFirstNameOnly(party) && !hasIdentifier(party)) return null;
   const row =
-    otherCard(actor, payload, document) ??
+    other ??
     createPartyCard(actor.db, actor, payload.party, {
       name: payload.party.name.trim(),
       owner: document.addedBy,

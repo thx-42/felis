@@ -1,31 +1,21 @@
-import { and, eq, isNull } from "drizzle-orm";
+import type { DocumentParty } from "@felis/shared";
+import { and, eq, isNull, sql } from "drizzle-orm";
 import { z } from "zod";
 import { newId } from "../db/id.ts";
-import {
-  card,
-  cardFact,
-  documentRelation,
-  personQuestion,
-} from "../db/schema.ts";
+import { cardFact, documentRelation, personQuestion } from "../db/schema.ts";
 import type { StoredDocument } from "../library/document-note.ts";
-import { maySeeCard, viewerOf } from "../people/card-access.ts";
+import { viewerOf } from "../people/card-access.ts";
 import { writeCardFact } from "../people/card-facts.ts";
 import type { CardActor } from "../people/card-log.ts";
-import { libraryThreshold } from "../people/confidence.ts";
+import { backedThreshold, libraryThreshold } from "../people/confidence.ts";
 import { askFact } from "../people/fact-question.ts";
 import { rejected } from "../people/fact-review.ts";
-import { parseName } from "../people/name-parse.ts";
 import { alreadyKnownOrAsked, humanUploader } from "../people/party-about.ts";
+import { sameWords } from "../people/same-name.ts";
 import { fold } from "./fold.ts";
-
-/** « BABOU CHRISTOPHE » about M. BABOU Christophe is no relation at all. */
-function sameWords(left: string, right: string): boolean {
-  const words = (name: string) =>
-    new Set(parseName(name).people.flatMap((one) => one.words));
-  const a = words(left);
-  const b = words(right);
-  return a.size > 0 && a.size === b.size && [...a].every((w) => b.has(w));
-}
+import { isKinTie, kinBacked, oriented } from "./relations-kin.ts";
+import { aboutAnother, claimsIdentity, knownTies } from "./relations-known.ts";
+import { betweenParties } from "./relations-party.ts";
 
 /** Index of the only party whose normalized name matches, or -1 when absent or ambiguous. */
 export function uniquePartyIndex(
@@ -68,15 +58,20 @@ const minRelationConfidence = 60;
 export const relationSchema = z.object({
   partyId: z.number().int().positive().optional(),
   party: z.string().min(1).max(200),
-  cardId: z.string().min(1).max(100),
+  /** The other side: another party of the file, whose card may not exist yet… */
+  toPartyId: z.number().int().positive().optional(),
+  toParty: z.string().min(1).max(200).optional(),
+  /** …or a card the file does not name. Empty until the other party has one. */
+  cardId: z.string().max(100),
   relation: z.string().min(1).max(60),
   evidence: z.string().min(1).max(500),
   confidence: z.number().int().min(0).max(100),
 });
 export type Relation = z.infer<typeof relationSchema>;
 
-// Only retire machine proposals. Human answers and confirmed facts survive a retry.
-function retireProposals(actor: CardActor, path: string) {
+// Only retire what the machine proposed, or kept below the threshold. Human
+// answers and sure facts survive a retry.
+function retireProposals(actor: CardActor, path: string, threshold: number) {
   const { db, workspaceId } = actor;
   const where = and(
     eq(documentRelation.libraryKey, workspaceId),
@@ -84,9 +79,15 @@ function retireProposals(actor: CardActor, path: string) {
   );
   for (const row of db.select().from(documentRelation).where(where).all()) {
     if (row.factId)
-      db.delete(cardFact)
-        .where(and(eq(cardFact.id, row.factId), eq(cardFact.confirmed, false)))
-        .run();
+      db.run(sql`DELETE FROM card_fact WHERE id = ${row.factId} AND (
+        confirmed = 0 OR (
+          confidence < ${threshold} AND human_review = 0 AND NOT EXISTS (
+            SELECT 1 FROM person_question q
+            WHERE q.card_id = card_fact.card_id AND q.answer = 'yes'
+              AND json_extract(q.payload, '$.key') = card_fact.key
+          )
+        )
+      )`);
     if (row.questionId)
       db.delete(personQuestion)
         .where(
@@ -99,11 +100,15 @@ function retireProposals(actor: CardActor, path: string) {
   }
 }
 
-const maxRelationsPerParty = 2;
+/** With cards the file does not name, and with its own parties: a school has its pupil, both parents and its head. */
+const maxRelationsPerParty = { card: 2, party: 5 };
 
-/** A party tied to many cards at once comes from a list (co-owners, attendees), not from real links. */
+/**
+ * A party tied to many cards at once comes from a list (co-owners, attendees),
+ * not from real links. A mother of three is one: family ties do not count.
+ */
 export function strongest(relations: readonly Relation[]): Relation[] {
-  const seen = new Map<string | number, number>();
+  const seen = new Map<string, number>();
   return [...relations]
     .sort(
       (a, b) =>
@@ -112,36 +117,62 @@ export function strongest(relations: readonly Relation[]): Relation[] {
         a.cardId.localeCompare(b.cardId),
     )
     .filter((item) => {
-      const key = item.partyId ?? fold(item.party);
+      if (isKinTie(item.relation)) return true;
+      const side = item.toParty ? "party" : "card";
+      const key = `${side}:${item.partyId ?? fold(item.party)}`;
       const count = seen.get(key) ?? 0;
       seen.set(key, count + 1);
-      return count < maxRelationsPerParty;
+      return count < maxRelationsPerParty[side];
     });
+}
+
+/**
+ * Whether a tie is kept without asking. A supplier or an employer read a little
+ * unsurely harms nobody; a relative does, unless the two cards back it (D-419).
+ */
+function keptAlone(
+  { db }: CardActor,
+  row: { id: string; name: string },
+  others: ReadonlySet<string>,
+  item: Relation,
+  threshold: number,
+): boolean {
+  if (item.confidence >= threshold) return true;
+  if (item.confidence < backedThreshold(threshold)) return false;
+  if (!isKinTie(item.relation)) return true;
+  const factsOf = (id: string) =>
+    db.select().from(cardFact).where(eq(cardFact.cardId, id)).all();
+  return kinBacked(
+    item.relation,
+    { name: row.name, facts: factsOf(row.id) },
+    { name: item.party, facts: [...others].flatMap(factsOf) },
+  );
 }
 
 export function noteRelations(
   actor: CardActor,
   doc: StoredDocument,
   relations: Relation[],
-  parties: readonly { name: string }[],
-  cards: Set<string>[],
+  parties: readonly Pick<DocumentParty, "name" | "kind" | "data">[],
+  { cards, sure }: Record<"cards" | "sure", Set<string>[]>,
 ) {
-  retireProposals(actor, doc.path);
+  // Another party's evidence, or « the same one »: that is no tie.
+  relations = betweenParties(relations, parties, sure).filter(
+    (item) => !claimsIdentity(item.relation) && !aboutAnother(item, parties),
+  );
+  const threshold = libraryThreshold(actor.db, actor.workspaceId);
+  retireProposals(actor, doc.path, threshold);
   if (!doc.addedBy) return;
   const viewer = viewerOf(actor.db, actor.workspaceId, doc.addedBy);
   const agent = { ...actor, agent: {} };
-  const threshold = libraryThreshold(actor.db, actor.workspaceId);
-  for (const item of strongest(resolvedRelations(relations, parties, cards))) {
-    const row = actor.db
-      .select()
-      .from(card)
-      .where(
-        and(eq(card.workspaceId, actor.workspaceId), eq(card.id, item.cardId)),
-      )
-      .get();
-    if (!row || !maySeeCard(viewer, row)) continue;
+  const ties = knownTies(actor);
+  const placed = strongest(
+    resolvedRelations(relations, parties, cards),
+  ).flatMap((link) => oriented(actor, viewer, link, parties, { cards, sure }));
+  for (const { item, row, others } of placed) {
     // Below this, the reading itself doubts: it is not worth a question.
     if (item.confidence < minRelationConfidence) continue;
+    // « BABOU CHRISTOPHE » about M. BABOU Christophe is no relation at all.
     if (sameWords(item.party, row.name)) continue;
     const key = `${item.relation} · ${item.party}`.slice(0, 100);
     const input = {
@@ -156,8 +187,13 @@ export function noteRelations(
       alreadyKnownOrAsked(actor, row.id, key)
     )
       continue;
+    const doubtful = item.confidence < Math.min(80, threshold);
+    if (ties.covers(row.id, others, item, doubtful)) continue;
+    const kept = keptAlone(actor, row, others, item, threshold);
+    if (kept && !doubtful) ties.settle(row.id, others, item);
+    const needed = kept ? Math.min(threshold, item.confidence) : threshold;
     const proposal =
-      item.confidence < Math.min(80, threshold)
+      doubtful && !kept
         ? {
             questionId: askFact(
               agent,
@@ -166,7 +202,7 @@ export function noteRelations(
               humanUploader(actor, doc.addedBy),
             ).id,
           }
-        : { factId: writeCardFact(agent, row, input, threshold).row.id };
+        : { factId: writeCardFact(agent, row, input, needed).row.id };
     actor.db
       .insert(documentRelation)
       .values({
@@ -176,5 +212,6 @@ export function noteRelations(
         ...proposal,
       })
       .run();
+    ties.propose(row.id, others);
   }
 }

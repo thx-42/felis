@@ -1,56 +1,72 @@
 import {
   type SafeFieldsView,
   type SafeItemDetail,
+  type SafeView,
   type SidebarMember,
   totpNow,
 } from "@felis/shared";
-import { Link } from "@tanstack/react-router";
 import { useEffect, useState } from "react";
 import { useTranslation } from "react-i18next";
+import { FormDialog } from "../app-views/form-dialog.tsx";
 import { currentLocale } from "../i18n/i18n.ts";
+import { copyText } from "../lib/clipboard.ts";
 import { cn } from "../lib/cn.ts";
-import { Button } from "../ui/button.tsx";
+import { Face } from "../shell/faces.tsx";
+import { ItemForm } from "./item-form.tsx";
+import { ItemUses } from "./item-uses.tsx";
 import { useDeleteItem, useSafeItem } from "./queries.ts";
-import { KindMark } from "./safe-labels.tsx";
+import { useSafeName } from "./safe-labels.tsx";
 
 function Field(props: {
   label: string;
   value: string;
   secret?: boolean;
   mono?: boolean;
+  /** Said, not something to copy. */
+  plain?: boolean;
 }) {
   const { t } = useTranslation("safe");
   const [shown, setShown] = useState(false);
   const [copied, setCopied] = useState(false);
+  const [copyError, setCopyError] = useState<string>();
   const hidden = props.secret === true && !shown;
   async function copy() {
-    await navigator.clipboard.writeText(props.value);
+    const result = await copyText(props.value);
+    if (!result.ok) {
+      setCopied(false);
+      setCopyError(result.error);
+      return;
+    }
+    setCopyError(undefined);
     setCopied(true);
     window.setTimeout(() => setCopied(false), 1500);
   }
   if (props.value === "") return null;
   return (
-    <div className="border-b border-line py-3.5">
-      <div className="label mb-1.5">{props.label}</div>
-      <div className="flex items-center gap-2">
-        <span
-          className={
-            props.mono || hidden
-              ? "mono min-w-0 flex-1 truncate"
-              : "min-w-0 flex-1 truncate text-[15px]"
-          }
+    <div className="m-fact m-safe-fact">
+      <span>{props.label}</span>
+      <b className={cn((props.mono || hidden) && "m-mono", hidden && "m-hid")}>
+        {hidden ? "••••••••••" : props.value}
+      </b>
+      {props.secret ? (
+        <button
+          type="button"
+          className="m-bt m-sm"
+          onClick={() => setShown(!shown)}
         >
-          {hidden ? "••••••••••••" : props.value}
-        </span>
-        {props.secret ? (
-          <Button variant="ghost" size="sm" onClick={() => setShown(!shown)}>
-            {t(shown ? "item.hide" : "item.show")}
-          </Button>
-        ) : null}
-        <Button variant="ghost" size="sm" onClick={() => void copy()}>
+          {t(shown ? "item.hide" : "item.show")}
+        </button>
+      ) : null}
+      {props.plain ? null : (
+        <button type="button" className="m-bt m-sm" onClick={() => void copy()}>
           {t(copied ? "item.copied" : "item.copy")}
-        </Button>
-      </div>
+        </button>
+      )}
+      {copyError ? (
+        <p role="alert" className="m-err-text">
+          {copyError}
+        </p>
+      ) : null}
     </div>
   );
 }
@@ -67,21 +83,17 @@ function Totp({ secretKey }: { secretKey: string }) {
   try {
     current = totpNow(secretKey, now);
   } catch {
-    return <p className="py-3.5 text-sm text-danger">{t("item.badTotp")}</p>;
+    return <p className="m-err-text">{t("item.badTotp")}</p>;
   }
   const code = `${current.code.slice(0, 3)} ${current.code.slice(3)}`;
   return (
-    <div className="flex items-end gap-2">
-      <div className="flex-1">
-        <Field
-          label={t("fields.totpNow", {
-            seconds: Math.ceil(current.remainingMs / 1000),
-          })}
-          value={code}
-          mono
-        />
-      </div>
-    </div>
+    <Field
+      label={t("fields.totpNow", {
+        seconds: Math.ceil(current.remainingMs / 1000),
+      })}
+      value={code}
+      mono
+    />
   );
 }
 
@@ -123,129 +135,144 @@ function Fields({ fields }: { fields: SafeFieldsView }) {
   }
 }
 
-function Uses({
+/** Which agents may use it, by their faces. */
+function Allowed({
   item,
   members,
-  workspaceId,
 }: {
   item: SafeItemDetail;
   members: SidebarMember[];
-  workspaceId: string;
 }) {
   const { t } = useTranslation("safe");
-  const nameOf = (id: string) =>
-    members.find((member) => member.id === id)?.displayName ?? "?";
-  const date = new Intl.DateTimeFormat(currentLocale(), {
-    dateStyle: "medium",
-    timeStyle: "short",
-  });
+  const agents = members.filter((one) => item.agentIds.includes(one.id));
+  const names = agents.map((one) => one.displayName);
+  const text = item.allAgents
+    ? t("item.allAgents")
+    : names.length > 0
+      ? t("item.onlyAgents", {
+          names: new Intl.ListFormat(currentLocale()).format(names),
+        })
+      : t("item.noAgent");
   return (
-    <section className="flex flex-col gap-1 pt-3.5">
-      <h3 className="label mb-1">{t("item.uses")}</h3>
-      {item.uses.length === 0 ? (
-        <p className="t3 text-xs">{t("item.noUse")}</p>
-      ) : null}
-      <ul className="flex flex-col gap-0.5 text-[13px]">
-        {item.uses.map((use) => (
-          <li
-            key={use.id}
-            className={cn(
-              "row grid min-h-[38px] grid-cols-[auto_1fr] gap-2 px-2 py-1",
-              use.verdict !== "allow" && "bg-danger/10",
-            )}
-          >
-            <span
-              className={use.verdict === "allow" ? "text-ok" : "text-danger"}
-            >
-              {use.verdict === "allow" ? "✓" : "✕"}
-            </span>
-            <span>
-              {t(use.verdict === "allow" ? "item.used" : "item.blocked", {
-                agent: nameOf(use.agentMemberId),
-                at: date.format(new Date(use.at)),
-                reason: use.reason,
-              })}{" "}
-              <Link
-                className="text-accent"
-                to="/w/$workspaceId/t/$threadId"
-                params={{ workspaceId, threadId: use.threadId }}
-              >
-                {t("item.see")}
-              </Link>
-            </span>
-          </li>
-        ))}
-      </ul>
-    </section>
+    <div className="m-fact m-safe-fact">
+      <span>{t("item.agents")}</span>
+      {item.allAgents
+        ? null
+        : agents.map((one) => (
+            <Face
+              key={one.id}
+              size={28}
+              who={{
+                handle: one.handle,
+                name: one.displayName,
+                appearance: one.appearance,
+              }}
+            />
+          ))}
+      <b>{text}</b>
+    </div>
   );
 }
 
-function agentsText(
-  item: SafeItemDetail,
-  members: SidebarMember[],
-  none: { all: string; none: string },
-): string {
-  if (item.allAgents) return none.all;
-  const names = members
-    .filter((member) => item.agentIds.includes(member.id))
-    .map((member) => member.displayName);
-  return names.length > 0 ? names.join(", ") : none.none;
-}
-
-/** One item, opened (mockup § 3, right column). */
-export function ItemView(props: {
+function DeleteItem({
+  item,
+  workspaceId,
+  onClose,
+  onGone,
+}: {
+  item: SafeItemDetail;
   workspaceId: string;
-  itemId: string;
-  members: SidebarMember[];
-  onEdit: () => void;
+  onClose: () => void;
   onGone: () => void;
 }) {
   const { t } = useTranslation("safe");
+  const remove = useDeleteItem(workspaceId);
+  return (
+    <FormDialog
+      danger
+      title={t("item.deleteTitle", { name: item.name })}
+      submitLabel={t("item.delete")}
+      state={remove}
+      onSubmit={() => remove.mutate(item.id, { onSuccess: onGone })}
+      onClose={onClose}
+    >
+      <p className="text-ink-2">{t("item.deleteText")}</p>
+    </FormDialog>
+  );
+}
+
+/** What an item holds, once opened. */
+export function ItemView(props: {
+  workspaceId: string;
+  itemId: string;
+  safes: SafeView[];
+  members: SidebarMember[];
+  onGone: () => void;
+}) {
+  const { t } = useTranslation("safe");
+  const safeName = useSafeName();
   const item = useSafeItem(props.workspaceId, props.itemId);
-  const remove = useDeleteItem(props.workspaceId);
+  const [asked, setAsked] = useState<"edit" | "delete">();
   if (!item.data) return null;
   const data = item.data;
+  const safe = props.safes.find((one) => one.id === data.safeId);
+  const close = () => setAsked(undefined);
   return (
-    <article className="card card-pad flex flex-col">
-      <div className="flex items-center gap-3.5">
-        <KindMark kind={data.kind} />
-        <h2 className="h1 flex-1 truncate text-[22px]">{data.name}</h2>
-        <Button variant="ghost" size="sm" onClick={props.onEdit}>
-          {t("item.edit")}
-        </Button>
-      </div>
-      {data.description ? (
-        <p className="t3 mt-2 text-[13px]">{data.description}</p>
-      ) : null}
-      <div className="mt-3.5">
+    <div className="m-safe-item">
+      {data.description ? <p>{data.description}</p> : null}
+      <div>
+        <Field label={t("fields.kind")} value={t(`kinds.${data.kind}`)} plain />
         <Fields fields={data.fields} />
-        <Field label={t("fields.sites")} value={data.sites.join(", ")} />
-        <div className="border-b border-line py-3.5">
-          <div className="label mb-1.5">{t("item.agents")}</div>
-          <span>
-            {agentsText(data, props.members, {
-              all: t("item.allAgents"),
-              none: t("item.noAgent"),
-            })}
-          </span>
-        </div>
-        <Uses
-          item={data}
-          members={props.members}
-          workspaceId={props.workspaceId}
+        <Field label={t("fields.sites")} value={data.sites.join(", ")} plain />
+        <Field
+          label={t("form.safe")}
+          value={safe ? safeName(safe) : ""}
+          plain
         />
+        <Allowed item={data} members={props.members} />
       </div>
-      <Button
-        variant="danger"
-        size="sm"
-        className="mt-3.5 self-start"
-        onClick={() =>
-          window.confirm(t("item.confirmDelete", { name: data.name })) &&
-          remove.mutate(data.id, { onSuccess: props.onGone })
-        }
-      >
-        {t("item.delete")}
-      </Button>
-    </article>
+      <ItemUses
+        item={data}
+        members={props.members}
+        workspaceId={props.workspaceId}
+      />
+      {safe && safe.role !== "read" ? (
+        <div className="m-two">
+          <button
+            type="button"
+            className="m-bt"
+            onClick={() => setAsked("delete")}
+          >
+            {t("item.delete")}
+          </button>
+          <button
+            type="button"
+            className="m-bt"
+            onClick={() => setAsked("edit")}
+          >
+            {t("item.edit")}
+          </button>
+        </div>
+      ) : null}
+      {asked === "edit" ? (
+        <ItemForm
+          workspaceId={props.workspaceId}
+          safes={props.safes}
+          members={props.members}
+          kind={data.kind}
+          known={data}
+          onClose={close}
+          onSaved={close}
+        />
+      ) : null}
+      {asked === "delete" ? (
+        <DeleteItem
+          item={data}
+          workspaceId={props.workspaceId}
+          onClose={close}
+          onGone={props.onGone}
+        />
+      ) : null}
+    </div>
   );
 }

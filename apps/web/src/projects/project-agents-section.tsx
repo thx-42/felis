@@ -30,21 +30,19 @@ function AgentRow(props: {
 }) {
   const { t } = useTranslation("projects");
   return (
-    <div className="flex min-h-[46px] items-center gap-4 border-b border-line text-[13px]">
-      <span className="flex w-[180px] flex-none items-center gap-2.5 truncate">
+    <div className="m-row m-code-agentrow">
+      <span className="m-tx m-flx m-code-agentname">
         <MemberAvatar member={props.member} size={22} />
         <span className="truncate">{props.name}</span>
       </span>
-      {/* biome-ignore lint/a11y/useSemanticElements: a fieldset would bring its own frame and legend. */}
-      <div role="group" aria-label={props.name}>
-        <Choice<ProjectAgentRight>
-          values={rights}
-          value={props.right}
-          disabled={props.disabled}
-          label={(right) => t(`settings.rights.${right}`)}
-          onChange={props.onChange}
-        />
-      </div>
+      <Choice<ProjectAgentRight>
+        values={rights}
+        value={props.right}
+        disabled={props.disabled}
+        groupLabel={props.name}
+        label={(right) => t(`settings.rights.${right}`)}
+        onChange={props.onChange}
+      />
     </div>
   );
 }
@@ -81,9 +79,9 @@ function LeadRow({
   const members = useSidebar(workspaceId).data?.members ?? [];
   const groups = useOrg(workspaceId).data?.groups ?? [];
   return (
-    <div className="flex flex-col gap-1 border-b border-line pb-3">
-      <div className="flex items-center gap-4 text-[13px]">
-        <span className="w-[180px] flex-none">{t("settings.lead")}</span>
+    <>
+      <div className="m-row m-code-agentrow">
+        <span className="m-tx">{t("settings.lead")}</span>
         <Select
           label={t("settings.lead")}
           value={leadValue(lead.data?.lead ?? null)}
@@ -99,16 +97,18 @@ function LeadRow({
           ]}
           onChange={(id) => set.mutate(parseLead(id))}
           disabled={readOnly || lead.isPending || set.isPending}
-          className="h-8 flex-1 text-[13px]"
+          className="m-code-select"
         />
       </div>
-      <p className="t3 text-xs">{t("settings.leadHelp")}</p>
+      <p className="m-hint2 m-code-hint m-code-leadhint">
+        {t("settings.leadHelp")}
+      </p>
       {set.error ? (
-        <p role="alert" className="text-xs text-danger">
+        <p role="alert" className="m-code-err">
           {errorText(set.error)}
         </p>
       ) : null}
-    </div>
+    </>
   );
 }
 
@@ -133,12 +133,12 @@ export function AgentsSection({
   const error = list.error ?? set.error;
   return (
     <Section title={t("settings.agents")}>
-      <LeadRow
-        workspaceId={workspaceId}
-        projectId={projectId}
-        readOnly={readOnly}
-      />
-      <div className="flex flex-col">
+      <div className="m-box">
+        <LeadRow
+          workspaceId={workspaceId}
+          projectId={projectId}
+          readOnly={readOnly}
+        />
         {agents.map((agent) => {
           const member = members.find((m) => m.agentId === agent.agentId);
           return (
@@ -156,10 +156,10 @@ export function AgentsSection({
         })}
       </div>
       {list.isSuccess && agents.length === 0 ? (
-        <p className="t3 text-xs">{t("settings.noAgents")}</p>
+        <p className="m-hint2 m-code-hint">{t("settings.noAgents")}</p>
       ) : null}
       {error ? (
-        <p role="alert" className="text-xs text-danger">
+        <p role="alert" className="m-code-err">
           {errorText(error)}
         </p>
       ) : null}

@@ -15,8 +15,10 @@ import { teamLedBy } from "../roles/agent-powers.ts";
 import { readRoleBook } from "../roles/role-book.ts";
 import { assertAgentUnlocked } from "../roles/role-guard.ts";
 import { parseAgentFile, serializeAgentFile } from "./agent-file.ts";
-import { readAgentFile, writeAgentFile } from "./agent-store.ts";
+import { readAgentFile } from "./agent-store.ts";
+import { changeAgentFile } from "./change-agent-file.ts";
 import { createAgent } from "./create-agent.ts";
+import { mergeChange } from "./merge-change.ts";
 import { insertSeat, workspacesOf } from "./seat.ts";
 
 type Change = typeof agentChange.$inferSelect;
@@ -73,7 +75,7 @@ async function createFrom(
   );
   // What the chief wrote, which a human's form would not.
   const row = agentRow(where.db, created.id);
-  await writeAgentFile(row.filePath, parseAgentFile(md));
+  await changeAgentFile(row.filePath, () => parseAgentFile(md));
   // It joins its chief's team; made by another, it answers to its maker.
   const seat = seatAt(where.db, created.id, where.workspaceId);
   if (seat) {
@@ -115,7 +117,7 @@ async function setRetired(
   if (!seat) return;
   const target = { workspaceId: row.workspaceId, memberId: seat.id };
   const { header } = await readAgentFile(row.filePath);
-  followHeartbeat(db, target, retired ? null : header.heartbeat);
+  followHeartbeat(db, target, retired ? null : header);
 }
 
 /** Makes the change real; returns the agent it is about. */
@@ -127,7 +129,13 @@ async function apply(where: Where, change: Change): Promise<string> {
   // Locked since it was asked: the team stays as it is (D-244).
   assertAgentUnlocked(where.db, row.id);
   if (change.kind === "retire") await setRetired(where, row, true);
-  else await writeAgentFile(row.filePath, parseAgentFile(change.after ?? ""));
+  else {
+    const before = parseAgentFile(change.before ?? "");
+    const after = parseAgentFile(change.after ?? "");
+    await changeAgentFile(row.filePath, (now) =>
+      mergeChange(now, { before, after }),
+    );
+  }
   return row.id;
 }
 
@@ -214,7 +222,7 @@ export async function decideChange(
   });
 }
 
-/** « Annuler »: the file as it was, the created agent retired, the retired one back. */
+/** « Annuler »: what it changed as it was, the created agent retired, the retired one back. */
 export async function undoChange(
   where: Where,
   input: { changeId: string; memberId: string },
@@ -225,7 +233,11 @@ export async function undoChange(
   if (change.kind === "create") await setRetired(where, row, true);
   if (change.kind === "retire") await setRetired(where, row, false);
   if (change.kind === "update") {
-    await writeAgentFile(row.filePath, parseAgentFile(change.before ?? ""));
+    const before = parseAgentFile(change.before ?? "");
+    const after = parseAgentFile(change.after ?? "");
+    await changeAgentFile(row.filePath, (now) =>
+      mergeChange(now, { before: after, after: before, force: true }),
+    );
   }
   mark(where, change.id, {
     status: "undone",

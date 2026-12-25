@@ -8,6 +8,7 @@ import {
 import { useState } from "react";
 import { useTranslation } from "react-i18next";
 import { CatStudio } from "../avatar/cat-studio.tsx";
+import { Tabs } from "../kit/controls.tsx";
 import { cn } from "../lib/cn.ts";
 import {
   type PickedPhoto,
@@ -83,7 +84,7 @@ function Colors({
   const { t } = useTranslation("rooms");
   return (
     <fieldset className="field m-0 border-0 p-0">
-      <legend className="label mb-2 p-0">{t("face.background")}</legend>
+      <legend className="m-lb mb-2 p-0">{t("face.background")}</legend>
       <div className="grid grid-cols-4 gap-2.5 sm:grid-cols-2">
         {WORKSPACE_COLORS.map((color, index) => (
           <button
@@ -98,44 +99,6 @@ function Colors({
         ))}
       </div>
     </fieldset>
-  );
-}
-
-function FaceTabs({
-  current,
-  onPick,
-}: {
-  current: Kind;
-  onPick: (kind: Kind) => void;
-}) {
-  const { t } = useTranslation("rooms");
-  return (
-    <div role="tablist" className="flex gap-1 rounded-md bg-raised p-1">
-      {kinds.map((kind, index) => (
-        <button
-          key={kind}
-          id={`face-tab-${kind}`}
-          type="button"
-          role="tab"
-          aria-selected={current === kind}
-          aria-controls="face-panel"
-          onClick={() => onPick(kind)}
-          onKeyDown={(event) => {
-            if (event.key !== "ArrowRight" && event.key !== "ArrowLeft") return;
-            event.preventDefault();
-            const step = event.key === "ArrowRight" ? 1 : -1;
-            const next = kinds[(index + step + kinds.length) % kinds.length];
-            if (next !== undefined) onPick(next);
-          }}
-          className={cn(
-            "flex-1 rounded-sm px-2 py-1.5 text-sm",
-            current === kind ? "bg-surface font-semibold" : "text-ink-2",
-          )}
-        >
-          {t(`face.${kind}`)}
-        </button>
-      ))}
-    </div>
   );
 }
 
@@ -162,11 +125,16 @@ export function FaceFields({
         <Colors value={choice.color} onChange={(color) => set({ color })} />
       </div>
       <div className="order-1 flex min-w-0 flex-col gap-3 sm:order-2">
-        <FaceTabs current={choice.kind} onPick={(kind) => set({ kind })} />
+        <Tabs
+          label={t("face.title")}
+          value={choice.kind}
+          onChange={(kind) => set({ kind })}
+          options={kinds.map((id) => ({ id, label: t(`face.${id}`) }))}
+        />
         <div
           id="face-panel"
           role="tabpanel"
-          aria-labelledby={`face-tab-${choice.kind}`}
+          aria-label={t(`face.${choice.kind}`)}
           className={cn(
             "flex min-h-32 flex-col gap-3 overflow-y-auto",
             choice.kind === "cat" ? "max-h-[72dvh]" : "max-h-[55dvh]",
@@ -174,7 +142,7 @@ export function FaceFields({
         >
           {choice.kind === "initials" ? (
             <p
-              className="mx-auto my-auto grid size-20 place-items-center rounded-lg bg-raised text-3xl font-semibold"
+              className="mx-auto my-auto grid size-20 place-items-center rounded-2xl bg-raised text-3xl font-semibold"
               style={{ boxShadow: `inset 0 0 0 2px ${choice.color}` }}
             >
               {initials(name)}

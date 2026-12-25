@@ -1,6 +1,6 @@
 import type { intakeViewSchema, z } from "@felis/shared";
 import { useTranslation } from "react-i18next";
-import { Input } from "../ui/input.tsx";
+import { FieldRow } from "../kit/row.tsx";
 
 type Backfill = z.infer<typeof intakeViewSchema>["backfill"];
 
@@ -19,21 +19,22 @@ export function MailSinceField({
   const { t } = useTranslation("manage");
   const shown = backfill?.since === value ? backfill : null;
   return (
-    <div className="field">
-      <label htmlFor="intake-mail-since" className="label text-xs">
-        {t("general.ingest.intake.mailSince")}
-      </label>
-      <Input
-        id="intake-mail-since"
-        type="date"
-        className="w-44"
-        disabled={pending}
-        value={value ?? ""}
-        onChange={(change) => onChange(change.target.value || null)}
-      />
-      <p className="t3 text-xs">{t("general.ingest.intake.mailSinceHint")}</p>
+    <>
+      <FieldRow
+        title={t("general.ingest.intake.mailSince")}
+        text={t("general.ingest.intake.mailSinceHint")}
+        htmlFor="intake-mail-since"
+      >
+        <input
+          id="intake-mail-since"
+          type="date"
+          disabled={pending}
+          value={value ?? ""}
+          onChange={(change) => onChange(change.target.value || null)}
+        />
+      </FieldRow>
       {shown ? (
-        <span role="status" className="t3 text-xs">
+        <span role="status" className="m-hint2">
           {t(
             shown.done
               ? "general.ingest.intake.backfillDone"
@@ -42,6 +43,6 @@ export function MailSinceField({
           )}
         </span>
       ) : null}
-    </div>
+    </>
   );
 }

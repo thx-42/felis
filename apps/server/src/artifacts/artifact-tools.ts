@@ -6,6 +6,7 @@ import type {
 } from "@felis/shared";
 import { and, desc, eq, isNotNull } from "drizzle-orm";
 import { z } from "zod";
+import { homeOf } from "../agents/seat.ts";
 import { postMessage } from "../chat/post-message.ts";
 import type { Database } from "../db/database.ts";
 import { member, message } from "../db/schema.ts";
@@ -14,10 +15,12 @@ import { translate } from "../i18n/i18n.ts";
 import { workspaceLocale } from "../i18n/workspace-locale.ts";
 import { authorize } from "../permissions/authorize.ts";
 import { refusalText } from "../permissions/requester.ts";
+import { aiSettingsOf } from "../providers/ai-settings.ts";
 import { runText } from "../runs/journal.ts";
 import { planningIn } from "../runs/plan.ts";
 import { artifactModeIn } from "../runs/step-cap.ts";
 import { agentReaches, bornVisible } from "./access.ts";
+import { setAgentPage } from "./agent-page.ts";
 import { checkedBuild, saveBuild } from "./app/app-builds.ts";
 import { artifactSpecs } from "./artifact-specs.ts";
 import {
@@ -105,6 +108,19 @@ function published(where: Ready, found: ArtifactSummary): Answer {
   };
 }
 
+/** What a design follows: the house style, the project's own look, or a dealt set. */
+function designLook(where: Ready): string {
+  const home = homeOf(where.db, where.agentMemberId);
+  const { designFollows, houseStyle } = aiSettingsOf(where.db, home);
+  if (designFollows === "house" && houseStyle !== "")
+    return translate(where.locale, "artifacts:model.houseStyle", {
+      style: houseStyle,
+    });
+  return designFollows === "project"
+    ? translate(where.locale, "artifacts:model.projectStyle")
+    : dealText(where.locale, dealDesign());
+}
+
 /**
  * Creation mode (D-125, D-130, D-281): the human hears what the agent will
  * make (its own words, or the announcement it gives here) and the agent gets
@@ -131,7 +147,7 @@ function begin(where: Ready, raw: unknown): Answer {
         ? "artifacts:model.designGuide"
         : "artifacts:model.appGuide",
     ),
-    ...(input.kind === "design" ? [dealText(where.locale, dealDesign())] : []),
+    ...(input.kind === "design" ? [designLook(where)] : []),
   ];
   return ok(guides.join("\n\n"));
 }
@@ -157,6 +173,7 @@ async function create(where: Ready, raw: unknown): Promise<Answer> {
     ...birthplace(where.db, where.threadId),
   });
   if (build) saveBuild(where.db, found.id, found.version, build);
+  if (input.my_page) setAgentPage(where.db, where.agentMemberId, found.id);
   return published(where, found);
 }
 

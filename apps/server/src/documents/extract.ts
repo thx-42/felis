@@ -3,6 +3,7 @@ import mammoth from "mammoth";
 import { AppError } from "../errors.ts";
 import { extractPdf } from "./extract-pdf.ts";
 import { recognize } from "./ocr.ts";
+import { assertUnpacks, maxUnpacked } from "./unpack-limit.ts";
 import { unreadNote } from "./unread-note.ts";
 
 export type ReadMethod = DocumentReadMethod;
@@ -132,7 +133,10 @@ async function extractFormat(
 ): Promise<Extracted> {
   const buffer = Buffer.from(bytes);
   const { parseOffice } = await import("officeparser");
-  const doc = await parseOffice(buffer, { fileType });
+  const doc = await parseOffice(buffer, {
+    fileType,
+    decompressionLimits: { maxUncompressedBytes: maxUnpacked },
+  });
   const method =
     fileType === "xlsx" || fileType === "ods" || fileType === "csv"
       ? "spreadsheet"
@@ -159,6 +163,19 @@ export function readableMediaType(mediaType: string, name: string): boolean {
   );
 }
 
+/**
+ * UTF-8, else the Windows encoding older exports use: accents survive. One
+ * damaged byte in an UTF-8 text does not make it a Windows one.
+ */
+function decodeText(bytes: Uint8Array): string {
+  const text = new TextDecoder("utf-8").decode(bytes);
+  const damaged = text.match(/\uFFFD/gu)?.length ?? 0;
+  const accented = text.match(/[^\p{ASCII}\uFFFD]/gu)?.length ?? 0;
+  return damaged > accented
+    ? new TextDecoder("windows-1252").decode(bytes)
+    : text;
+}
+
 async function unreadable<T>(work: Promise<T>): Promise<T> {
   try {
     return await work;
@@ -175,6 +192,7 @@ async function unreadable<T>(work: Promise<T>): Promise<T> {
 }
 
 async function extractDocx(bytes: Uint8Array): Promise<Extracted> {
+  await assertUnpacks(bytes);
   const result = await mammoth.extractRawText({ buffer: Buffer.from(bytes) });
   return { text: result.value, method: "docx", pages: 1 };
 }
@@ -206,7 +224,7 @@ async function extractTextAt(
   }
   if (format) return unreadable(extractFormat(input.bytes, format));
   if (isPlain(type, lowerName)) {
-    const text = new TextDecoder("utf-8").decode(input.bytes);
+    const text = decodeText(input.bytes);
     return { text, method: "plain", pages: 1 };
   }
   return null;

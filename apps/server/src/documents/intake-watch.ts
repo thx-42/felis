@@ -2,19 +2,22 @@ import { and, eq, gte, sql } from "drizzle-orm";
 import type { Logger } from "pino";
 import { intake } from "../db/intake.ts";
 import { documentText } from "../db/schema.ts";
+import { workspaceTimezone, workspaceToday } from "../db/workspace-timezone.ts";
+import { localTime } from "../follow-ups/times.ts";
 import type { DocumentDeps } from "../library/document-reading-store.ts";
 import { priorObservations, recordEvents } from "../library/dossier-store.ts";
 import { settings } from "../library/intake-settings.ts";
 import { collectRoom } from "./intake.ts";
 import { alertManagers } from "./intake-alerts.ts";
 import { readParts } from "./reading-parts.ts";
-import { idle, readingRuntime } from "./reading-queue.ts";
+import { quiet, readingRuntime } from "./reading-queue.ts";
 import { collectRoomFiles } from "./room-files.ts";
 import { collectScanner } from "./scanner.ts";
 
-function pending(db: DocumentDeps["db"], key: string, limit: number) {
-  const start = new Date();
-  start.setUTCHours(0, 0, 0, 0);
+function pending(db: DocumentDeps["db"], id: string, limit: number) {
+  const key = `feed:${id}`;
+  const timezone = workspaceTimezone(db, id);
+  const start = localTime(workspaceToday(db, id), 0, timezone);
   const used =
     db
       .select({ count: sql<number>`count(*)` })
@@ -73,8 +76,7 @@ export async function intakeTick(
     );
   const runtime = readingRuntime(db);
   if (!runtime) return;
-  const key = `feed:${id}`;
-  const rows = pending(db, key, current.dailyLimit);
+  const rows = pending(db, id, current.dailyLimit);
   try {
     await readRows(deps, id, rows);
   } finally {
@@ -92,7 +94,7 @@ async function readRows(
   if (!runtime) return;
   const key = `feed:${id}`;
   for (const row of rows) {
-    await idle();
+    await quiet();
     if (!row.text || settings(db, id)?.config.paused !== false) return;
     const source = and(
       eq(documentText.libraryKey, key),
@@ -152,38 +154,37 @@ async function readRows(
 export function startIntake(
   deps: DocumentDeps & { logger: Logger; held: () => boolean },
 ) {
-  let running = false;
-  const tick = async () => {
-    if (running || deps.held()) return;
-    running = true;
+  // One workspace waiting out its provider never holds the others.
+  const running = new Set<string>();
+  const run = async (workspaceId: string) => {
+    if (running.has(workspaceId)) return;
+    running.add(workspaceId);
     try {
-      for (const { workspaceId } of deps.db.select().from(intake).all()) {
-        try {
-          await intakeTick(deps, workspaceId);
-        } catch (error) {
-          deps.logger.warn(
-            {
-              workspaceId,
-              error: error instanceof Error ? error.name : "unknown",
-            },
-            "intake failed",
-          );
-        }
-      }
+      await intakeTick(deps, workspaceId);
+    } catch (error) {
+      deps.logger.warn(
+        { workspaceId, error: error instanceof Error ? error.name : "unknown" },
+        "intake failed",
+      );
     } finally {
-      running = false;
+      running.delete(workspaceId);
     }
   };
-  const timer = setInterval(
-    () =>
-      void tick().catch((error: unknown) =>
-        deps.logger.error(
-          { error: error instanceof Error ? error.name : "unknown" },
-          "intake tick failed",
-        ),
-      ),
-    60000,
-  );
+  const tick = () => {
+    if (deps.held()) return;
+    for (const { workspaceId } of deps.db.select().from(intake).all())
+      void run(workspaceId);
+  };
+  const timer = setInterval(() => {
+    try {
+      tick();
+    } catch (error) {
+      deps.logger.error(
+        { error: error instanceof Error ? error.name : "unknown" },
+        "intake tick failed",
+      );
+    }
+  }, 60000);
   timer.unref();
   return () => clearInterval(timer);
 }

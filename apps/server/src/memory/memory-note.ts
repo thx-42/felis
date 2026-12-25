@@ -10,6 +10,7 @@ import {
   pruneExpired,
   recalledIn,
 } from "./memory-store.ts";
+import { ownBudget } from "./own-budget.ts";
 
 /** From how many own notes an agent is asked to sort them. */
 const tidyFrom = 12;
@@ -116,7 +117,7 @@ export function memoryBlock(
   const recalled = recalledIn(db, input.threadId);
   const scopes = [
     [null, "runs:memory.shared", budgets.shared, null],
-    [agentMemberId, "runs:memory.own", budgets.own, null],
+    [agentMemberId, "runs:memory.own", ownBudget(db, agentMemberId), null],
     ...(about === null
       ? []
       : [

@@ -78,7 +78,7 @@ function wire(): void {
 async function start(): Promise<void> {
   const request = await api.request();
   translatePage(await setUpI18n(request.locale));
-  drawCat(byId<HTMLCanvasElement>("cat"), 3);
+  drawCat(byId<HTMLCanvasElement>("cat"), 7);
   show(request);
   wire();
 }

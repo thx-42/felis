@@ -2,9 +2,9 @@ import { entersRoom, hasRight, isOwner, rolesOf } from "@felis/shared";
 import { useRef } from "react";
 import { useTranslation } from "react-i18next";
 import { MemberAvatar } from "../avatar/member-avatar.tsx";
+import { IconTile } from "../kit/bits.tsx";
 import { cn } from "../lib/cn.ts";
 import { LineIcon } from "../ui/line-icon.tsx";
-import { columnsClass } from "./frame.tsx";
 import { icons } from "./icons.ts";
 import { IconBadge, Line, LineText, Part, Preview, Rows } from "./parts.tsx";
 import { closedEntry, type RoomPageProps } from "./room-draft.ts";
@@ -23,20 +23,12 @@ function Openness({ people, room, set }: RoomPageProps) {
         : null,
     });
   return (
-    <div className="grid gap-3 md:grid-cols-2">
+    <div className="m-box">
       {([false, true] as const).map((closed) => {
         const on = (room.entry !== null) === closed;
         const kind = closed ? "closed" : "open";
         return (
-          <label
-            key={kind}
-            className={cn(
-              "flex cursor-pointer items-center gap-3 rounded-lg border p-4 has-[:focus-visible]:ring-2 has-[:focus-visible]:ring-accent",
-              on
-                ? "border-accent bg-accent-soft"
-                : "border-line-2 bg-surface hover:bg-hover",
-            )}
-          >
+          <label key={kind} className={cn("m-row m-pick", on && "m-on")}>
             <input
               type="radio"
               name="room-entry"
@@ -44,10 +36,7 @@ function Openness({ people, room, set }: RoomPageProps) {
               checked={on}
               onChange={() => choose(closed)}
             />
-            <LineIcon
-              d={closed ? icons.lock : icons.everyone}
-              className="size-4"
-            />
+            <IconTile name={closed ? "lock" : "msg"} />
             <LineText
               name={t(`access.${kind}.name`)}
               hint={t(`access.${kind}.hint`)}
@@ -123,7 +112,7 @@ function Entrants({ workspaceId, people, room, set }: RoomPageProps) {
             >
               <button
                 type="button"
-                className="icon-btn max-md:size-[var(--touch)]"
+                className="m-ig"
                 aria-label={t("removeNamed", { name })}
                 title={t("removeNamed", { name })}
                 onClick={() => change(subject, false)}
@@ -166,16 +155,14 @@ export function RoomAccess(props: RoomPageProps) {
   return (
     <>
       <Openness {...props} />
-      <div className={columnsClass}>
-        <Entrants {...props} />
-        <Preview
-          title={t("access.seen", {
-            count: rows.filter((row) => row.on).length,
-            total: rows.length,
-          })}
-          rows={rows}
-        />
-      </div>
+      <Entrants {...props} />
+      <Preview
+        title={t("access.seen", {
+          count: rows.filter((row) => row.on).length,
+          total: rows.length,
+        })}
+        rows={rows}
+      />
     </>
   );
 }

@@ -2,7 +2,9 @@ import type { CaldavSensorConfig, WorkflowNode } from "@felis/shared";
 import { and, eq } from "drizzle-orm";
 import type { Database } from "../../db/database.ts";
 import { sensor } from "../../db/schema.ts";
+import { workspaceTimezone } from "../../db/workspace-timezone.ts";
 import { AppError } from "../../errors.ts";
+import { instantAt } from "../../providers/usage-clock.ts";
 import type { createVault } from "../../vault/vault.ts";
 import { addEvent, connectionOf } from "../caldav.ts";
 import type { NodeOutcome, NodeRun } from "../workflow-run.ts";
@@ -35,9 +37,20 @@ function calendarConfig(
   return row.config;
 }
 
-function startOf(run: NodeRun<CalendarEventNode>): Date {
+const localTime = /^\d{4}-\d{2}-\d{2}([t ]\d{2}:\d{2}(:\d{2}(\.\d+)?)?)?$/i;
+
+/** An hour without a zone is the workspace's own, wherever the server runs. */
+function startOf(db: Database, run: NodeRun<CalendarEventNode>): Date {
   const filled = run.fill(run.node.config.start).trim();
-  const start = new Date(filled);
+  const local = localTime.exec(filled);
+  // Read as UTC first, then moved to when the workspace's clock shows it.
+  const shown = Date.parse(
+    local?.[1] ? `${filled.replace(" ", "T")}Z` : filled,
+  );
+  const start =
+    local && !Number.isNaN(shown)
+      ? instantAt(shown, workspaceTimezone(db, run.workspaceId))
+      : new Date(shown);
   if (Number.isNaN(start.getTime())) {
     throw new AppError("INVALID_REQUEST", "runs:errors.calendarEventBadStart", {
       params: { start: filled },
@@ -57,7 +70,7 @@ export async function runCalendarEventNode(
   const write = deps.addEvent ?? addEvent;
   const { uid } = await write(connectionOf(sensorConfig, resolve), {
     title: run.fill(config.title).trim(),
-    start: startOf(run),
+    start: startOf(deps.db, run),
     durationMinutes: config.durationMinutes,
   });
   return { status: "done", output: { uid } };

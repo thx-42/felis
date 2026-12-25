@@ -76,9 +76,7 @@ export function EventDialog({
       <fieldset disabled={!mine} className="flex flex-col gap-3">
         <EventFields
           draft={draft}
-          agents={stillHere(members).filter(
-            (member) => member.kind === "agent" && !member.theirs,
-          )}
+          members={stillHere(members)}
           onChange={setDraft}
         />
       </fieldset>

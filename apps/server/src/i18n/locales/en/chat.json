@@ -11,6 +11,10 @@
     "pageSendLength": "A page sends a text of 1 to {{max}} characters through felis.send(text).",
     "noInterface": "This message has no interface. Reload the thread.",
     "messageNotFound": "Message not found.",
+    "messageEmpty": "This message has no text to keep.",
+    "temporaryThreadKeep": "Nothing leaves a temporary thread: it disappears when you leave it.",
+    "lastReplyOnly": "Only the last reply of the conversation can be redone.",
+    "redoRequesterOnly": "Only the person who asked can have the reply redone.",
     "channelNotFound": "Conversation not found.",
     "threadNotFound": "Thread not found.",
     "messageNotInThread": "Message not found in this thread. Refresh the conversation.",
@@ -38,7 +42,8 @@
     "roomNoManage": "You cannot change this room.",
     "grantSubjectNotFound": "A person, agent or role in the list does not exist in this workspace.",
     "grantsLockOut": "These settings would take away your right to manage this room: keep it for yourself or for a role you hold.",
-    "grantSubjectAbove": "You cannot change the rights of a role or member placed above you."
+    "grantSubjectAbove": "You cannot change the rights of a role or member placed above you.",
+    "entryAbove": "Someone with a role above yours would lose access to this room. Keep them in the access list."
   },
   "cards": {
     "actionLine": "- {{key}}: {{value}}",

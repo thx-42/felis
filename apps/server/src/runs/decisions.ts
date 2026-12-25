@@ -5,7 +5,7 @@ import {
   type ToolDecision,
 } from "@felis/shared";
 import { and, desc, eq } from "drizzle-orm";
-import { readAgentFile, writeAgentFile } from "../agents/agent-store.ts";
+import { changeAgentFile } from "../agents/change-agent-file.ts";
 import { maySteer } from "../agents/personal-guard.ts";
 import { seatOf } from "../agents/seat.ts";
 import { answerForRole } from "../approvals/role-vote.ts";
@@ -103,9 +103,10 @@ export function answerWaiting(
 async function grantFullAccess(db: Database, agentMemberId: string) {
   if (seatOf(db, agentMemberId)?.works === false) return;
   const path = agentFileOf(db, agentMemberId);
-  const file = await readAgentFile(path);
-  const { access: _dropped, ...header } = file.header;
-  await writeAgentFile(path, { ...file, header });
+  await changeAgentFile(path, (file) => {
+    const { access: _dropped, ...header } = file.header;
+    return { ...file, header };
+  });
 }
 
 /** "Always" on a server's tool: that tool no longer asks. */
@@ -116,22 +117,20 @@ async function grantTool(
 ) {
   if (seatOf(db, job.agentMemberId)?.works === false) return;
   const path = agentFileOf(db, job.agentMemberId);
-  const file = await readAgentFile(path);
-  const resolved = resolveMcpCall(
-    db,
-    { ...job, header: file.header },
-    { toolName: row.toolName, input: row.inputJson },
-  );
-  if (!resolved) return;
-  const { server, tool } = resolved.found;
-  const mcp = file.header.mcp?.map((grant) =>
-    grant.server === server.name
-      ? { ...grant, tools: { ...grant.tools, [tool.name]: "allow" as const } }
-      : grant,
-  );
-  await writeAgentFile(path, {
-    ...file,
-    header: { ...file.header, ...(mcp && { mcp }) },
+  await changeAgentFile(path, (file) => {
+    const resolved = resolveMcpCall(
+      db,
+      { ...job, header: file.header },
+      { toolName: row.toolName, input: row.inputJson },
+    );
+    if (!resolved) return file;
+    const { server, tool } = resolved.found;
+    const mcp = file.header.mcp?.map((grant) =>
+      grant.server === server.name
+        ? { ...grant, tools: { ...grant.tools, [tool.name]: "allow" as const } }
+        : grant,
+    );
+    return { ...file, header: { ...file.header, ...(mcp && { mcp }) } };
   });
 }
 

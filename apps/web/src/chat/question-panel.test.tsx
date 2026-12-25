@@ -35,7 +35,7 @@ test("offers the answers on the input, which stays free", () => {
       onSend={async () => undefined}
     />,
   );
-  expect(html).toContain('type="checkbox"');
+  expect(html).toContain('role="checkbox"');
   expect(html).toContain("Ou réponds avec tes mots…");
 });
 

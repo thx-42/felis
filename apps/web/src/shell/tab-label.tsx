@@ -10,6 +10,7 @@ import { AgentCat } from "../avatar/cat-avatar.tsx";
 import { useDms } from "../dms/queries.ts";
 import { FlagIcon } from "../goals/goal-bits.tsx";
 import { useGoalTitle } from "../goals/goal-queries.ts";
+import { Icon } from "../kit/icon.tsx";
 import { menuSection } from "../settings/settings-sections.ts";
 import { usePlaces } from "../space/places.ts";
 import { Glyph } from "./glyphs.tsx";
@@ -116,7 +117,7 @@ const tabTexts = ["shell", "settings", "agents", "rooms", "manage"] as const;
 
 type SettingsPlace = Extract<
   TabPlace,
-  { type: "settings" | "workspaceSettings" | "roomSettings" }
+  { type: "settings" | "workspaceSettings" }
 >;
 
 /** A page of settings, then whose they are. */
@@ -125,7 +126,6 @@ function settingsName(
   place: SettingsPlace,
   workspace = "",
 ): [name: string, context: string] {
-  if (place.type === "roomSettings") return [t("manage:roomTitle"), workspace];
   if (place.type === "workspaceSettings") {
     const { section } = place;
     const name = section
@@ -136,6 +136,29 @@ function settingsName(
   const section =
     place.section === "chat" ? "chat" : menuSection(place.section);
   return [t(`settings:sections.${section}`), t("search.crumbs.settings")];
+}
+
+/** The day or a tool, then the space it belongs to. */
+function spaceFace(
+  t: TFunction<typeof tabTexts>,
+  place: Extract<TabPlace, { type: "today" | "space" }>,
+  workspace = "",
+): TabFace {
+  if (place.type === "today")
+    return plain(
+      <Icon name="sun" className="size-4 flex-none" />,
+      t("dock.today"),
+      workspace,
+    );
+  const space = t(`rooms:spaces.${place.space}`);
+  const glyph = <Glyph name="workspace" />;
+  return place.view === undefined
+    ? plain(glyph, space, workspace)
+    : plain(
+        glyph,
+        t(`rooms:library.tabs.${place.view}`),
+        `${workspace} › ${space}`,
+      );
 }
 
 /** The icon, context and name of the tab showing href. */
@@ -163,17 +186,9 @@ export function useTabFace(href: string): TabFace {
       return threadFace ?? goalFace ?? makingFace ?? plain(null, "");
     case "workspace":
       return plain(<Glyph name="workspace" />, workspace?.name ?? "");
-    case "space": {
-      const space = t(`rooms:spaces.${place.space}`);
-      const glyph = <Glyph name="workspace" />;
-      return place.view === undefined
-        ? plain(glyph, space, workspace?.name ?? "")
-        : plain(
-            glyph,
-            t(`rooms:library.tabs.${place.view}`),
-            `${workspace?.name ?? ""} › ${space}`,
-          );
-    }
+    case "today":
+    case "space":
+      return spaceFace(t, place, workspace?.name);
     case "agent": {
       const agent = agents.find((entry) => entry.id === place.agentId);
       if (place.tab === undefined) {
@@ -190,7 +205,6 @@ export function useTabFace(href: string): TabFace {
       );
     }
     case "workspaceSettings":
-    case "roomSettings":
     case "settings":
       return plain(
         <Glyph name="settings" />,

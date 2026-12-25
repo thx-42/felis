@@ -13,6 +13,7 @@ import {
   party,
   type ReaderScene,
   readerScene,
+  withTie,
 } from "./testing-people-docs.ts";
 
 function cards(scene: ReaderScene) {
@@ -137,12 +138,11 @@ test("one review gathers two queued files and settles an uploader's question", a
   const { server, leaBrowser, setReply, upload, cardsBase } = scene;
   try {
     setReply(
-      invoice([
-        {
-          ...party("Brume Diaphane", "person"),
-          about: { text: "Artiste", confidence: 60, fromKnowledge: true },
-        },
-      ]),
+      withTie(
+        [party("Brume Diaphane", "person"), party("Lune Azur", "person")],
+        "conjoint",
+        70,
+      ),
     );
     await upload(leaBrowser, "first.txt", "Brume");
     await idle();
@@ -205,25 +205,25 @@ test("rejecting a relation retires its edge and blocks the next proposal", async
     await idle();
     const id = cards(scene)[0]?.items[0]?.cardId;
     if (!id) throw Error("missing tenant");
-    const name = "Maison Indigo";
+    // Another family name: nothing backs this tie, so it is asked.
     const reply = {
-      ...invoice([party(name, "company")]),
+      ...invoice([party("Zélie Indigo", "person")]),
       relations: [
         {
           partyId: 1,
-          cardId: id,
-          relation: "Bailleur",
+          cardId: "c1",
+          relation: "Mère",
           evidence: "Bail",
           confidence: 84,
         },
       ],
     };
     setReply(reply);
-    await upload(server.browser, "lease.txt", "Bail");
+    await upload(server.browser, "lease.txt", "Bail Azur");
     await idle();
     const relation = cards(scene)
       .flatMap((card) => card.items)
-      .find((item) => item.key.includes("Bailleur"));
+      .find((item) => item.key.includes("Mère"));
     if (!relation?.path) throw Error("missing relation");
     expect(
       (
@@ -252,7 +252,7 @@ test("rejecting a relation retires its edge and blocks the next proposal", async
   }
 });
 
-test("automatic links use the saved threshold and only doubtful facts reach chat", async () => {
+test("automatic links use the saved threshold and what is harmless reaches no chat", async () => {
   const scene = await readerScene();
   const { server, base, setReply, upload } = scene;
   try {
@@ -271,26 +271,25 @@ test("automatic links use the saved threshold and only doubtful facts reach chat
     expect(saved.status).toBe(200);
 
     const owner = party("Maison Indigo", "company");
-    const link = { partyId: 1, cardId: fact?.cardId, evidence: "Bail" };
+    const link = { partyId: 1, cardId: "c1", evidence: "Bail" };
     const reply = {
       ...invoice([owner]),
       relations: [
         { ...link, relation: "Bailleur", confidence: 75 },
-        { ...link, relation: "Gestionnaire", confidence: 74 },
+        { ...link, relation: "Gestionnaire", confidence: 61 },
       ],
     };
     setReply(reply);
-    await upload(server.browser, "lease.txt", "Bail");
+    await upload(server.browser, "lease.txt", "Bail Azur");
     await idle();
     const graph = knowledgeSchema.parse(
       await (await server.browser.get(`${base}/knowledge`)).json(),
     );
     expect(graph.edges.filter((e) => e.kind === "relation")).toMatchObject([
       { confirmed: true, confidence: 75, to: fact?.cardId },
+      { confirmed: true, confidence: 61, to: fact?.cardId },
     ]);
-    expect(cards(scene).flatMap((c) => c.items)).toMatchObject([
-      { key: expect.stringContaining("Gestionnaire") },
-    ]);
+    expect(cards(scene)).toEqual([]);
   } finally {
     await server.cleanup();
   }

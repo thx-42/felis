@@ -7,6 +7,8 @@ import { unreadNote } from "./unread-note.ts";
 const MIN_PAGE_TEXT_CHARS = 20;
 /** Reading images is slow: a file never holds the queue for more pages. */
 const MAX_OCR_PAGES = 20;
+/** A few kilobytes can declare an image of gigabytes: it is not decoded. */
+const MAX_IMAGE_PIXELS = 50_000_000;
 
 type PageOcr = { images: number; text: string; failed: number };
 
@@ -26,6 +28,38 @@ async function ocrPage(
     }
   }
   return { images: images.length, text: texts.join("\n"), failed };
+}
+
+const drawnOn = async (doc: PDFDocumentProxy, index: number) =>
+  (await (await doc.getPage(index + 1)).getOperatorList()).fnArray.length;
+
+/**
+ * Of these pages without text nor image, those the parser left something out
+ * of, as it does without a word for an image over the limit: a strict parser
+ * stops there and draws less.
+ */
+async function lostPages(
+  doc: PDFDocumentProxy,
+  empty: readonly number[],
+): Promise<number[]> {
+  if (empty.length === 0) return [];
+  let strict: PDFDocumentProxy | undefined;
+  try {
+    strict = await getDocumentProxy(await doc.getData(), {
+      maxImageSize: MAX_IMAGE_PIXELS,
+      stopAtErrors: true,
+    });
+    const lost: number[] = [];
+    for (const index of empty)
+      if ((await drawnOn(strict, index)) < (await drawnOn(doc, index)))
+        lost.push(index);
+    return lost;
+  } catch {
+    // Too damaged for a strict reading: what was read is kept, these are told.
+    return [...empty];
+  } finally {
+    await strict?.loadingTask.destroy();
+  }
 }
 
 function nonBlankLength(text: string): number {
@@ -54,7 +88,9 @@ function readingOrder(texts: readonly string[]): number[] {
 }
 
 export async function extractPdf(bytes: Uint8Array): Promise<Extracted> {
-  const doc = await getDocumentProxy(bytes);
+  const doc = await getDocumentProxy(bytes, {
+    maxImageSize: MAX_IMAGE_PIXELS,
+  });
   try {
     const { totalPages, text } = await extractText(doc, {
       mergePages: false,
@@ -63,6 +99,7 @@ export async function extractPdf(bytes: Uint8Array): Promise<Extracted> {
     const unread = new Map<number, string>();
     let usedOcr = false;
     let ocrPages = 0;
+    const empty: number[] = [];
     for (const index of readingOrder(text)) {
       const native = text[index] ?? "";
       if (ocrPages >= MAX_OCR_PAGES) {
@@ -71,13 +108,18 @@ export async function extractPdf(bytes: Uint8Array): Promise<Extracted> {
         continue;
       }
       const ocr = await ocrPage(doc, index + 1);
-      if (ocr.images === 0) continue;
+      if (ocr.images === 0) {
+        if (nonBlankLength(native) < MIN_PAGE_TEXT_CHARS) empty.push(index);
+        continue;
+      }
       ocrPages += 1;
       const page = mergePage(native, ocr);
       if (page.usedOcr) usedOcr = true;
       if (page.incomplete) unread.set(index, `page ${index + 1} image`);
       pages[index] = page.text;
     }
+    for (const index of await lostPages(doc, empty))
+      unread.set(index, `page ${index + 1} image`);
     const missing = [...unread]
       .sort(([left], [right]) => left - right)
       .map(([, what]) => what);

@@ -18,7 +18,8 @@
     "wake": "Despertar",
     "sleep": "Dormir",
     "see": "Ver la pantalla",
-    "configure": "Configurar"
+    "configure": "Configurar",
+    "write": "Escribirle"
   },
   "access": {
     "title": "Permisos",
@@ -50,7 +51,10 @@
     "waitingHint_one": "{{names}} ya trabaja aquí.",
     "waitingHint_many": "{{names}} ya trabajan aquí.",
     "waitingHint_other": "{{names}} ya trabajan aquí.",
-    "none": "Este agente no tiene ordenador."
+    "none": "Este agente no tiene ordenador.",
+    "screenOf": "La pantalla de {{name}}",
+    "touch": "Toca la pantalla para tomar el control.",
+    "say": "Dile qué hacer…"
   },
   "screen": {
     "connecting": "Conectando con la pantalla…",
@@ -59,12 +63,16 @@
     "keyboardLabel": "Escribe con el teclado del ordenador"
   },
   "computers": {
-    "title": "Ordenadores",
     "add": "Añadir",
     "empty": "Ningún ordenador por ahora.",
     "number": "Ordenador {{number}}",
-    "nobody": "Ningún agente puede usarlo.",
-    "addHint": "Un escritorio y un navegador para tus agentes"
+    "addHint": "Un escritorio y un navegador para tus agentes",
+    "wakesFor": "Se despierta cuando {{name}} lo necesita",
+    "ask": "Pedir a {{name}}",
+    "who": "¿Quién lo usa?",
+    "whoHint": "Elige un agente. Luego pídele lo que quieras: enciende el ordenador y lo usa por su cuenta.",
+    "noOne": "Un ordenador es para los agentes de este espacio, y todavía no hay ninguno.",
+    "newAgent": "Crear un agente"
   },
   "dialog": {
     "new": "Nuevo ordenador",
@@ -107,9 +115,7 @@
   },
   "agent": {
     "legend": "Ordenadores que puede usar {{name}}",
-    "hint": "Un ordenador marcado da al agente su terminal, su navegador y su pantalla. Sin ninguno, no tiene nada de eso.",
     "none": "{{name}} no tiene ningún ordenador: ni terminal, ni navegador, ni pantalla.",
-    "some": "{{name}} puede usar: {{list}}.",
     "first": "Crea un ordenador y asígnalo",
     "own": "Su ordenador"
   }

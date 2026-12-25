@@ -2,20 +2,16 @@ import { type Provider, providerSchema } from "@felis/shared";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import type { ReactNode } from "react";
 import { useTranslation } from "react-i18next";
+import { Box } from "../kit/bits.tsx";
+import { Switch } from "../kit/controls.tsx";
+import { Row } from "../kit/row.tsx";
 import { api, apiVoid } from "../lib/api.ts";
 import { useProviders } from "../onboarding/queries.ts";
 import { useSpace } from "../space/queries.ts";
 import { Button } from "../ui/button.tsx";
-import { providerHeading, useAccountColor } from "./account-model.ts";
+import { providerHeading } from "./account-model.ts";
 import { errorText } from "./errors.ts";
-import {
-  CardFoot,
-  CardTop,
-  cardGrid,
-  GroupHead,
-  ProviderBadge,
-  SetCard,
-} from "./kit.tsx";
+import { ProviderBadge } from "./kit.tsx";
 
 const path = (workspaceId: string, id: string) =>
   `/api/workspaces/${encodeURIComponent(workspaceId)}/providers/${encodeURIComponent(id)}`;
@@ -48,7 +44,7 @@ function useLoans(workspaceId: string) {
   return { lend, restrict, withdraw, error };
 }
 
-function AccountCard({
+function LoanLine({
   provider,
   detail,
   children,
@@ -57,26 +53,14 @@ function AccountCard({
   detail: string;
   children: ReactNode;
 }) {
-  const color = useAccountColor(provider);
   const { label, custom } = providerHeading(provider.preset, provider.name);
   return (
-    <SetCard tint={color}>
-      <CardTop
-        face={<ProviderBadge preset={provider.preset} color={color} />}
-        title={
-          custom === null ? (
-            label
-          ) : (
-            <>
-              {label}
-              <span className="t3 ml-2 text-xs font-normal">{custom}</span>
-            </>
-          )
-        }
-        subtitle={detail}
-      />
-      <CardFoot>{children}</CardFoot>
-    </SetCard>
+    <Row
+      lead={<ProviderBadge preset={provider.preset} />}
+      title={custom === null ? label : `${label} · ${custom}`}
+      text={detail}
+      aside={children}
+    />
   );
 }
 
@@ -99,73 +83,61 @@ export function LentAccounts({ workspaceId }: { workspaceId: string }) {
     return null;
   }
   return (
-    <section>
-      <GroupHead title={t("loans.title")} />
-      {lent.length + offered.length === 0 ? null : (
-        <div className={cardGrid}>
-          {lent.map(({ provider, loan }) => (
-            <AccountCard
-              key={provider.id}
-              provider={provider}
-              detail={t(
-                loan.mine
-                  ? loan.ownerOnly
-                    ? "loans.mineAlone"
-                    : "loans.mineShared"
-                  : loan.ownerOnly
-                    ? "loans.theirsAlone"
-                    : "loans.theirsShared",
-                { name: loan.ownerName },
-              )}
+    <>
+      <Box title={t("loans.title")}>
+        {lent.map(({ provider, loan }) => (
+          <LoanLine
+            key={provider.id}
+            provider={provider}
+            detail={t(
+              loan.mine
+                ? loan.ownerOnly
+                  ? "loans.mineAlone"
+                  : "loans.mineShared"
+                : loan.ownerOnly
+                  ? "loans.theirsAlone"
+                  : "loans.theirsShared",
+              { name: loan.ownerName },
+            )}
+          >
+            {loan.mine ? (
+              <span className="m-flx m-val">
+                {t("loans.onlyMe")}
+                <Switch
+                  label={t("loans.onlyMe")}
+                  checked={loan.ownerOnly}
+                  onChange={(ownerOnly) =>
+                    restrict.mutate({ id: provider.id, ownerOnly })
+                  }
+                />
+              </span>
+            ) : null}
+            <Button
+              size="sm"
+              variant="ghost"
+              onClick={() => withdraw.mutate(provider.id)}
             >
-              {loan.mine ? (
-                <label className="flex items-center gap-2 text-sm">
-                  <input
-                    type="checkbox"
-                    checked={loan.ownerOnly}
-                    onChange={(event) =>
-                      restrict.mutate({
-                        id: provider.id,
-                        ownerOnly: event.target.checked,
-                      })
-                    }
-                    className="accent-accent"
-                  />
-                  {t("loans.onlyMe")}
-                </label>
-              ) : null}
-              <Button
-                size="sm"
-                variant="ghost"
-                className="ml-auto"
-                onClick={() => withdraw.mutate(provider.id)}
-              >
-                {t("loans.withdraw")}
-              </Button>
-            </AccountCard>
-          ))}
-          {offered.map((account) => (
-            <AccountCard
-              key={account.id}
-              provider={account}
-              detail={t("loans.offered")}
-            >
-              <Button
-                size="sm"
-                className="ml-auto"
-                onClick={() => lend.mutate(account.id)}
-              >
-                {t("loans.use")}
-              </Button>
-            </AccountCard>
-          ))}
-        </div>
-      )}
+              {t("loans.withdraw")}
+            </Button>
+          </LoanLine>
+        ))}
+        {offered.map((account) => (
+          <LoanLine
+            key={account.id}
+            provider={account}
+            detail={t("loans.offered")}
+          >
+            <Button size="sm" onClick={() => lend.mutate(account.id)}>
+              {t("loans.use")}
+            </Button>
+          </LoanLine>
+        ))}
+      </Box>
       {error ? (
-        <p role="alert" className="mt-2 text-sm text-danger">
+        <p role="alert" className="m-err">
           {errorText(error)}
         </p>
       ) : null}
-    </section>
+    </>
   );
 }

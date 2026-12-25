@@ -1,21 +1,28 @@
 import { query, type SDKMessage } from "@anthropic-ai/claude-agent-sdk";
-import { apiKeyPresetSchema, type Locale, type RunUsage } from "@felis/shared";
-import { APICallError, generateText, Output } from "ai";
+import {
+  type Locale,
+  type RunUsage,
+  subscriptionPresetSchema,
+} from "@felis/shared";
 import { and, eq } from "drizzle-orm";
+import pLimit from "p-limit";
 import { z } from "zod";
 import { homeOf, readSeatFile } from "../agents/seat.ts";
 import { provider, workspace } from "../db/schema.ts";
 import { AppError } from "../errors.ts";
 import { translate } from "../i18n/i18n.ts";
 import { accountFor } from "../providers/account.ts";
-import { apiKeyRefOf, conversationHeaders } from "../providers/presets.ts";
+import { aiSettingsOf } from "../providers/ai-settings.ts";
 import { recordProviderUsage } from "../providers/token-cap.ts";
 import { claudeOptions } from "./claude-options.ts";
 import { followClaude } from "./claude-stream.ts";
 import { claudeServer } from "./claude-tools.ts";
 import { threadOpened, turnFailure } from "./codex-run.ts";
+import { codexSchema } from "./codex-schema.ts";
 import { runCodexTurn } from "./codex-turn.ts";
 import type { ExecuteDeps } from "./execute.ts";
+import { withApiKey } from "./toolless-api-key.ts";
+import { withOpencode } from "./toolless-opencode.ts";
 
 export type ToollessDeps = Pick<
   ExecuteDeps,
@@ -28,20 +35,28 @@ export type ToollessAsk = {
   /** Whose provider and model answer. */
   agentMemberId: string;
   /** Who asked, when someone did: it decides whose account pays. */
-  userId?: string | undefined;
+  userId?: string | null | undefined;
   instructions: string;
   message: string;
   schema: z.ZodType;
   locale: Locale;
-  signal: AbortSignal;
+  /** A function starts its clock with the turn, not while it waits for its place. */
+  signal: AbortSignal | (() => AbortSignal);
   /** 0 makes an API-key reading repeatable (Claude and Codex ignore it); a 400 about it is retried without. */
   temperature?: number | undefined;
+  /** With an API key, returns an answer that misses the schema instead of failing: the caller repairs it. */
+  lenient?: boolean | undefined;
+  /** A title or a summary: the model the space chose for small tasks, if any. */
+  small?: boolean | undefined;
+  /** With an API key, asks the model to answer without reasoning first. */
+  quick?: boolean | undefined;
 };
 
 /** The tool Claude Code answers through when a turn has an output format. */
 const structuredOutputTool = "StructuredOutput";
 
-type Asker = ToollessAsk & {
+export type Asker = Omit<ToollessAsk, "signal"> & {
+  signal: AbortSignal;
   deps: ToollessDeps;
   source: typeof provider.$inferSelect;
   /** The workspace's own row of it: its cap counts the usage. */
@@ -51,23 +66,26 @@ type Asker = ToollessAsk & {
 };
 
 /** The agent's provider and model: whose model reads, without any tool. */
-async function askerOf(deps: ToollessDeps, ask: ToollessAsk): Promise<Asker> {
+async function askerOf(
+  deps: ToollessDeps,
+  ask: ToollessAsk,
+): Promise<Omit<Asker, "signal">> {
   const { header } = await readSeatFile(deps.db, ask.agentMemberId);
+  const home = homeOf(deps.db, ask.agentMemberId);
+  const small = ask.small ? aiSettingsOf(deps.db, home).smallTasks : null;
+  const { provider: name, model } = small ?? header;
   const source = deps.db
     .select()
     .from(provider)
-    .where(
-      and(
-        eq(provider.workspaceId, homeOf(deps.db, ask.agentMemberId)),
-        eq(provider.name, header.provider),
-      ),
-    )
+    .where(and(eq(provider.workspaceId, home), eq(provider.name, name)))
     .get();
   const place = deps.db
     .select({ timezone: workspace.timezone })
     .from(workspace)
     .where(eq(workspace.id, ask.workspaceId))
     .get();
+  // The account chosen for small tasks is gone: the agent's own does them.
+  if (!source && small) return askerOf(deps, { ...ask, small: false });
   if (!source || !place) {
     throw new AppError("UNKNOWN_PROVIDER", "runs:errors.providerGone", {
       params: { name: header.provider },
@@ -79,64 +97,9 @@ async function askerOf(deps: ToollessDeps, ask: ToollessAsk): Promise<Asker> {
     // When nobody asked, a lent account is its owner's call.
     named: source,
     source: accountFor(deps.db, source, ask.userId),
-    model: header.model,
+    model,
     timeZone: place.timezone,
   };
-}
-
-/**
- * An OpenAI-compatible endpoint is only asked for "some JSON": the schema is
- * not sent with the request, so the model reads it in its instructions.
- */
-function answerFormat({ schema, locale }: Asker): string {
-  return translate(locale, "runs:model.jsonAnswer", {
-    schema: JSON.stringify(z.toJSONSchema(schema)),
-  });
-}
-
-function refusesTemperature(error: unknown): boolean {
-  return (
-    APICallError.isInstance(error) &&
-    error.statusCode === 400 &&
-    /temperature/iu.test(`${error.message} ${error.responseBody ?? ""}`)
-  );
-}
-
-async function withApiKey(asker: Asker): Promise<unknown> {
-  if (asker.temperature === undefined) return askApiKey(asker, undefined);
-  try {
-    return await askApiKey(asker, asker.temperature);
-  } catch (error) {
-    // Some models only run at their own temperature: ask once more without one.
-    if (!refusesTemperature(error)) throw error;
-    return askApiKey(asker, undefined);
-  }
-}
-
-async function askApiKey(
-  asker: Asker,
-  temperature: number | undefined,
-): Promise<unknown> {
-  const { deps, source } = asker;
-  const preset = apiKeyPresetSchema.parse(source.preset);
-  const result = await generateText({
-    model: deps.modelFactory({
-      providerName: source.name,
-      baseUrl: source.baseUrl,
-      apiKey: deps.vault.resolve(source.workspaceId, apiKeyRefOf(source)),
-      modelId: asker.model,
-      preset,
-      // No thread here: the agent is the stable session OpenCode Go asks for.
-      headers: conversationHeaders(preset, asker.agentMemberId),
-    }),
-    instructions: `${asker.instructions}\n\n${answerFormat(asker)}`,
-    messages: [{ role: "user", content: asker.message }],
-    output: Output.object({ schema: asker.schema }),
-    abortSignal: asker.signal,
-    ...(temperature === undefined ? {} : { temperature }),
-  });
-  recordProviderUsage(deps.db, asker.named.id, result.totalUsage);
-  return result.output;
 }
 
 async function withClaude(asker: Asker): Promise<unknown> {
@@ -254,7 +217,7 @@ async function withCodex(asker: Asker): Promise<unknown> {
         threadId: started.thread.id,
         text: asker.message,
         effort: undefined,
-        outputSchema: z.toJSONSchema(asker.schema),
+        outputSchema: codexSchema(asker.schema),
       },
       turnFailure(pool, source.id, asker.timeZone, asker.locale),
     );
@@ -264,6 +227,8 @@ async function withCodex(asker: Asker): Promise<unknown> {
     link.release();
   }
 }
+
+const subscriptionReadings = pLimit(3);
 
 /**
  * Asks the model of an agent, without any tool, for a JSON answer; the caller
@@ -275,12 +240,22 @@ export async function askWithoutTools(
   ask: ToollessAsk,
 ): Promise<unknown> {
   const asker = await askerOf(deps, ask);
-  const preset = asker.source.preset;
-  const answer =
+  const { preset } = asker.source;
+  const { signal } = ask;
+  const subscription = subscriptionPresetSchema.safeParse(preset).success;
+  const turn =
     preset === "claude"
       ? withClaude
       : preset === "chatgpt"
         ? withCodex
-        : withApiKey;
-  return answer(asker);
+        : preset === "opencode-free"
+          ? withOpencode
+          : withApiKey;
+  const start = () =>
+    turn({
+      ...asker,
+      signal: typeof signal === "function" ? signal() : signal,
+    });
+  // A subscription answers through a process of its own: readings queue for it.
+  return subscription && ask.quick ? subscriptionReadings(start) : start();
 }

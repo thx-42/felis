@@ -20,10 +20,7 @@ export function MissingNotePrompt({
 }) {
   const { t } = useTranslation("rooms");
   return (
-    <div
-      role="status"
-      className="flex flex-none flex-col gap-2 banner border-b border-line px-4 py-3 text-sm"
-    >
+    <div role="status" className="m-pan flex flex-col gap-2">
       <p>{t("notes.missingNote", { target })}</p>
       {error ? (
         <p role="alert" className="text-xs text-danger">

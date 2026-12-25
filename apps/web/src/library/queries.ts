@@ -3,6 +3,7 @@ import {
   librarySearchHitSchema,
   noteSchema,
   noteSummarySchema,
+  notesGraphSchema,
   z,
 } from "@felis/shared";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
@@ -62,6 +63,14 @@ export function useNote(scope: LibraryScope, path: string | undefined) {
   });
 }
 
+/** Every note of the library, and the links between them. */
+export function useNotesGraph(scope: LibraryScope) {
+  return useQuery({
+    queryKey: ["library", ...scopeKey(scope), "notes-graph"],
+    queryFn: () => api(`${base(scope)}/notes/graph`, notesGraphSchema),
+  });
+}
+
 /** Full-text search; silent while the query is empty. */
 export function useNoteSearch(scope: LibraryScope, query: string) {
   const trimmed = query.trim();
@@ -99,11 +108,16 @@ function useRefresh(scope: LibraryScope) {
 export function useSaveNote(scope: LibraryScope) {
   const refresh = useRefresh(scope);
   return useMutation({
-    mutationFn: (input: { path: string; body: string; create?: boolean }) =>
-      api(noteUrl(scope, input.path), noteSummarySchema, {
-        method: "PUT",
-        body: { body: input.body, ...(input.create && { create: true }) },
-      }),
+    mutationFn: ({
+      path,
+      ...body
+    }: {
+      path: string;
+      body: string;
+      create?: boolean;
+      /** The version the text was edited from. */
+      unchangedSince?: string;
+    }) => api(noteUrl(scope, path), noteSummarySchema, { method: "PUT", body }),
     onSettled: refresh,
   });
 }

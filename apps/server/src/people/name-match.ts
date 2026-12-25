@@ -2,6 +2,7 @@ import { compareFields } from "./field-compare.ts";
 import { type Clue, clue } from "./identity-clue.ts";
 import { combine } from "./identity-model.ts";
 import { type Field, type Stats, statsOf } from "./identity-stats.ts";
+import { ageClues } from "./life-stage.ts";
 import { normalizedPartyName } from "./name-company.ts";
 import {
   generationOf,
@@ -9,6 +10,7 @@ import {
   type Sex,
   sexOfName,
 } from "./name-parse.ts";
+import { placeWords } from "./name-place.ts";
 import {
   type Clash,
   compareNames,
@@ -16,7 +18,7 @@ import {
   type NameReason,
 } from "./name-score.ts";
 import { guessSexByGivenName } from "./name-sex.ts";
-import { type Profile, profileOf } from "./profile-match.ts";
+import { profileOf } from "./profile-match.ts";
 
 export { normalizedPartyName };
 
@@ -68,37 +70,6 @@ function showsSex(names: readonly string[]) {
   if (stated) return { sex: stated, stated: true };
   const guess = names.map(guessSexByGivenName).find((one) => one);
   return guess ? { sex: guess, stated: false } : undefined;
-}
-
-const adultAge = 18;
-
-function isMinor(profile: Profile): boolean {
-  const limit = new Date();
-  limit.setFullYear(limit.getFullYear() - adultAge);
-  return [...(profile.get("birthDate") ?? [])].some(
-    (born) => new Date(born) > limit,
-  );
-}
-
-/** « M. » and « Mme » are adults: a child's birth date cannot be theirs. */
-function ageClues(
-  input: string,
-  names: readonly string[],
-  mine: Profile,
-  theirs: Profile,
-  person: boolean,
-): Clue[] {
-  if (!person) return [];
-  const addressedAsAdult = (list: readonly string[]) =>
-    list.some((name) => sexOfName(name) !== undefined);
-  const clash =
-    (addressedAsAdult([input]) && isMinor(theirs)) ||
-    (addressedAsAdult(names) && isMinor(mine));
-  if (clash) return [clue("age", "person", -9, "disagree")];
-  // A child's birth date facing a card with none: that card may well be a parent.
-  return isMinor(mine) && !theirs.has("birthDate")
-    ? [clue("age", "person", -5, "disagree")]
-    : [];
 }
 
 /** « Jean DURAND (fils) » is not « Jean DURAND »: the same name can be a father and a son. */
@@ -174,8 +145,11 @@ function bestName(
   const company = input.kind === "company";
   let best: NameEvidence | undefined;
   let top = Number.NEGATIVE_INFINITY;
+  const places = company
+    ? placeWords([...input.data, ...candidate.facts])
+    : undefined;
   const all = candidate.names.map((name) =>
-    compareNames(input.name, name, company, stats),
+    compareNames(input.name, name, company, stats, places),
   );
   // A card known by another first name is not this one, whatever its shorter
   // spellings ("M. DELMAS") would let through.
@@ -230,7 +204,14 @@ export function matchScore(
     ...name.clues,
     ...compareFields(mine, theirs, stats),
     ...sexGuessClues(input, candidate, person),
-    ...ageClues(input.name, candidate.names, mine, theirs, person),
+    ...(person
+      ? ageClues(
+          { names: [input.name], facts: input.data },
+          candidate,
+          mine,
+          theirs,
+        )
+      : []),
     ...generationClues(input.name, candidate.names, person),
     ...titleClues(input.name, candidate.names, person),
     ...extra,

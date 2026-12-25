@@ -1,5 +1,4 @@
 {
-  "brand": "Felis Agent",
   "loading": "Loading…",
   "unsaved": {
     "notice": "You have unsaved changes.",
@@ -15,7 +14,8 @@
     "reload": "Reload",
     "notFoundTitle": "Page not found",
     "notFoundBody": "This address does not match any page.",
-    "home": "Back to home"
+    "home": "Back to home",
+    "clipboard": "Clipboard refused the write. Select the text and copy it by hand."
   },
   "language": "Language",
   "choose": "Choose…",
@@ -24,5 +24,6 @@
     "body": "This action isn’t available in the demo: nothing is saved here. Install Felis to do it for real.",
     "install": "Install Felis",
     "close": "Keep exploring"
-  }
+  },
+  "close": "Close"
 }

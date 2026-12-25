@@ -1,6 +1,5 @@
 import { customLimits, type ProjectResources } from "@felis/shared";
 import { useTranslation } from "react-i18next";
-import { fieldClass } from "../app-views/form-dialog.tsx";
 import { cn } from "../lib/cn.ts";
 import { Choice } from "./form-parts.tsx";
 import {
@@ -15,7 +14,7 @@ export function SizeText({ resources }: { resources: ProjectResources }) {
   const { t, i18n } = useTranslation("projects");
   const figures = sizeFigures(resources, i18n.language);
   return (
-    <span className="mono t3 text-xs">
+    <span className="m-mono m-code-size">
       {t("sizeLine", {
         cpus: figures.cpus,
         memory: t(`units.${figures.memoryUnit}`, { value: figures.memory }),
@@ -48,8 +47,8 @@ function Figure({
   onChange: (value: string) => void;
 }) {
   return (
-    <label className="flex items-center gap-1.5 text-xs">
-      <span className="t2">{label}</span>
+    <label className="m-code-figure">
+      <span>{label}</span>
       <input
         type="number"
         inputMode="decimal"
@@ -60,9 +59,9 @@ function Figure({
         step={step}
         disabled={disabled}
         onChange={(event) => onChange(event.target.value)}
-        className={cn(fieldClass, "mono w-[84px]")}
+        className={cn("m-fld m-mono m-code-num")}
       />
-      <span className="t3">{unit}</span>
+      <span>{unit}</span>
     </label>
   );
 }
@@ -80,12 +79,14 @@ export function ResourcesField({
   const { t } = useTranslation("projects");
   const resources = resourcesOf(value);
   return (
-    <div className="flex flex-col gap-2.5">
-      <div className="flex items-center gap-3.5">
+    <div className="m-code-res">
+      <div className="m-row m-code-choice-row">
+        <span className="m-tx">{t("form.size")}</span>
         <Choice
           values={sizeChoices}
           value={value.size}
           disabled={disabled}
+          groupLabel={t("form.size")}
           label={(size) => t(`form.sizes.${size}`)}
           onChange={(size) => onChange({ size })}
         />
@@ -94,7 +95,7 @@ export function ResourcesField({
         ) : null}
       </div>
       {value.size === "custom" ? (
-        <div className="flex flex-wrap items-center gap-4">
+        <div className="m-code-custom">
           <Figure
             label={t("form.custom.cpus")}
             unit="CPU"
@@ -126,7 +127,7 @@ export function ResourcesField({
             onChange={(diskGb) => onChange({ diskGb })}
           />
           {resources ? null : (
-            <span role="alert" className="text-xs text-danger">
+            <span role="alert" className="m-code-err">
               {t("form.custom.invalid")}
             </span>
           )}

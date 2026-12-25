@@ -78,7 +78,7 @@ function layerActions(
   };
 }
 
-/** The layers of the board at hand, foldable, at the top of the panel. */
+/** The layers of the board at hand, foldable. */
 export function LayersSection({
   canvas,
   design,
@@ -93,34 +93,39 @@ export function LayersSection({
   const { t } = useTranslation("artifacts");
   const [open, setOpen] = useState(true);
   const [chosen, setChosen] = useState<string | undefined>(undefined);
+  const pickedBoard = editor.picked?.board;
+  useEffect(() => {
+    if (pickedBoard !== undefined) setChosen(pickedBoard);
+  }, [pickedBoard]);
   // One chosen on another page is not at hand any more.
   const here = canvas.boards.some((each) => each.file === chosen);
-  const board =
-    editor.picked?.board ?? (here ? chosen : canvas.boards[0]?.file);
+  const board = pickedBoard ?? (here ? chosen : canvas.boards[0]?.file);
   if (board === undefined || !design) return null;
   const titleOf = (file: string) =>
     canvas.boards.find((each) => each.file === file)?.title ?? file;
   return (
-    <section className="grid gap-1 border-b border-line px-3 py-2">
-      <div className="flex h-6 items-center justify-between gap-2">
+    <section className="m-mkprop">
+      <div className="m-panel-head">
         <button
           type="button"
           aria-expanded={open}
           onClick={() => setOpen(!open)}
-          className="flex items-center gap-1 text-xs font-semibold text-ink-2"
+          className="flex items-center gap-1"
+          style={{ fontSize: 13, fontWeight: 600, color: "var(--ink-2)" }}
         >
-          <span className={open ? "" : "-rotate-90"}>
-            <Icon name="chevron" size={14} />
-          </span>
+          <Icon name="chevron" size={14} />
           {t("design.layers.title")}
         </button>
         {canvas.boards.length > 1 ? (
           <ButtonMenu
             label={t("design.layers.board")}
-            className="btn btn-ghost btn-sm max-w-32"
+            className="m-thp"
             entries={canvas.boards.map((each) => ({
               label: each.title,
-              onSelect: () => setChosen(each.file),
+              onSelect: () => {
+                editor.setPicked(undefined);
+                setChosen(each.file);
+              },
             }))}
           >
             <span className="truncate">{titleOf(board)}</span>

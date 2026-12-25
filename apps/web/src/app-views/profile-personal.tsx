@@ -66,6 +66,7 @@ export function PersonalNote({
           <Link
             to="/agents/$agentId"
             params={{ agentId: member.agentId }}
+            search={{ tab: "answers" }}
             className="text-accent"
             onClick={onClose}
           >

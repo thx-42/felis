@@ -155,9 +155,14 @@ test("deleted while it waits for its turn, it never takes it", async () => {
 
 test("deleted while it answers, the next in line answers all the same", async () => {
   const [moka, felix] = [seatOf(agentId), await addAgent("felix")];
-  model = () => stallingModel("Je commence");
+  const answering = Promise.withResolvers<void>();
+  model = () => {
+    answering.resolve();
+    model = () => scriptedModel(["Voilà."]);
+    return stallingModel("Je commence");
+  };
   const runs = await nameBoth(moka, felix);
-  model = () => scriptedModel(["Voilà."]);
+  await answering.promise;
   await remove(agentId);
   await server.runs.idle();
   expect(runs()).toEqual([

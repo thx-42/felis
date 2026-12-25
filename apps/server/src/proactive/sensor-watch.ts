@@ -94,6 +94,12 @@ async function readImap(
     imapConnection(row.config, password),
     imapStateOf(row.state),
   );
+  if (result.tooLarge) {
+    deps.logger.warn(
+      { sensorId: row.id, count: result.tooLarge },
+      "mails over the size limit were skipped",
+    );
+  }
   return { state: storedState(result.state), mails: result.mails };
 }
 

@@ -138,11 +138,9 @@ export function ProviderLimitsForm({
         onInput={setInput}
         onOutput={setOutput}
       />
-      {invalid ? (
-        <p className="t3 text-xs">{t("providerUsage.invalid")}</p>
-      ) : null}
+      {invalid ? <p className="m-none">{t("providerUsage.invalid")}</p> : null}
       {save.isError ? (
-        <p role="alert" className="text-sm text-danger">
+        <p role="alert" className="m-err">
           {errorText(save.error)}
         </p>
       ) : null}

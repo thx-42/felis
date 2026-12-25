@@ -19,12 +19,29 @@ export function token(kind: string, value: string) {
     .digest("hex");
 }
 
+// A company's registration numbers are public, and the surest way to know it.
+const registry = /(?:siret|siren|rcs|tva)(?:[^0-9\n]{0,20})$/iu;
+function isRegistry(digits: string, before: string): boolean {
+  return (
+    registry.test(before) &&
+    // SIREN and French VAT are 9 and 11 digits; only a SIRET reaches 14.
+    /^(?:\d{9}|\d{11}|\d{14})$/.test(digits)
+  );
+}
+
 export function maskFinancial(text: string) {
   return text
-    .replace(bank, (s) => `••••${compact(s).slice(-4)}`)
-    .replace(cards, (s) =>
-      /^\d{12,19}$|^\d{4}(?:[ -]\d{3,6}){2,4}$/.test(s) ||
-      pan.safeParse(compact(s)).success
+    .replace(bank, (s, offset: number, all: string) => {
+      // « FR44 732 829 320 » after « TVA » is a VAT number, not an IBAN.
+      const vat =
+        /tva[^0-9\n]{0,30}$/iu.test(all.slice(0, offset)) &&
+        /^FR\d{11}$/.test(compact(s));
+      return vat ? s : `••••${compact(s).slice(-4)}`;
+    })
+    .replace(cards, (s, offset: number, all: string) =>
+      !isRegistry(compact(s), all.slice(Math.max(0, offset - 30), offset)) &&
+      (/^\d{12,19}$|^\d{4}(?:[ -]\d{3,6}){2,4}$/.test(s) ||
+        pan.safeParse(compact(s)).success)
         ? `••••${compact(s).slice(-4)}`
         : s,
     )
@@ -71,7 +88,10 @@ export function objectClues(
     if (key) found.set(key, `${label} · ••••${compact(raw).slice(-4)}`);
   }
   for (const [v] of text.matchAll(bank)) add("iban", v, "IBAN");
-  for (const [v] of text.matchAll(cards)) add("pan", v, "CB");
+  // One SIRET in ten passes a card's check digit.
+  for (const { 0: v, index } of text.matchAll(cards))
+    if (!isRegistry(compact(v), text.slice(Math.max(0, index - 30), index)))
+      add("pan", v, "CB");
   for (const [, v] of text.matchAll(account)) if (v) add("account", v, "#");
   for (const [v] of text.matchAll(/\b[A-Z]{2}[- ]\d{3}[- ][A-Z]{2}\b/gi))
     add("plate", v, "#");

@@ -79,10 +79,57 @@ export function normalizedPartyName(value: string): string {
   return [...companyWords(value)].sort().join(" ");
 }
 
+/** « CPAM du Rhône » writes short what « Caisse primaire … du Rhône » spells. */
+function shortens(short: string[], long: string[]): boolean {
+  return short.some((word) => {
+    const span = word.length;
+    if (span < 3 || long.length < span) return false;
+    return long.some((_, start) => {
+      const run = long.slice(start, start + span);
+      if (run.map((one) => one[0]).join("") !== word) return false;
+      const rest = long.toSpliced(start, span, word);
+      return [...rest].sort().join(" ") === [...short].sort().join(" ");
+    });
+  });
+}
+
+/** « Direction X — Centre Y » is « Centre Y », when Y is said in full. */
+function namesPart(whole: string, part: string): boolean {
+  const parts = whole.split(/\s+[—–|-]\s+/u);
+  return (
+    parts.length > 1 &&
+    companyWords(part).length >= 3 &&
+    parts.some((one) => normalizedPartyName(one) === normalizedPartyName(part))
+  );
+}
+
+/** « S.G.E. » is the acronym written out in « Société Générale d'Entretien SGE ». */
+const acronym = (short: string[], long: string[]) =>
+  short.length > 1 &&
+  short.every((word) => word.length === 1) &&
+  long.length > 1 &&
+  long.includes(short.join(""));
+
+/** « Caisse d'allocations familiales du Rhône » only adds where it is. */
+function addsPlace(
+  short: string[],
+  long: string[],
+  places: ReadonlySet<string>,
+): boolean {
+  const added = long.filter((word) => !short.includes(word));
+  return (
+    short.length >= 2 &&
+    added.length > 0 &&
+    added.length === long.length - short.length &&
+    added.every((word) => places.has(word))
+  );
+}
+
 export function companyClues(
   input: string,
   candidate: string,
   size = 0,
+  places: ReadonlySet<string> = new Set(),
 ): NameEvidence {
   // The more companies in the space, the rarer a whole name has to be to prove anything.
   const full = Math.max(9, Math.log2(Math.max(size, 4)) + 3);
@@ -95,24 +142,38 @@ export function companyClues(
     generic: false,
   };
   if (!left.length || !right.length) return none;
-  // « Belle Vue » and « Bellevue »: the same letters once the spaces are gone.
-  const joined = (words: string[]) => [...words.join("")].sort().join("");
-  // « S.G.E. » is the acronym written out in « Société Générale d'Entretien SGE ».
-  const acronym = (short: string[], long: string[]) =>
-    short.length > 1 &&
-    short.every((word) => word.length === 1) &&
-    long.length > 1 &&
-    long.includes(short.join(""));
+  const shorter =
+    (shortens(left, right) && left) || (shortens(right, left) && right);
+  // « MMA » is also « Moto Monde Aquitaine »: three letters alone only ask.
+  if (shorter && shorter.length === 1 && shorter[0]?.length === 3)
+    return {
+      ...none,
+      clues: [clue("name", "person", Math.log2(Math.max(size, 4)) + 1)],
+      reasons: ["initial"],
+    };
+  // « Belle Vue » is « Bellevue » without its space; « FAC » is not « CAF ».
   if (
     normalizedPartyName(input) === normalizedPartyName(candidate) ||
-    joined(left) === joined(right) ||
+    left.join("") === right.join("") ||
     acronym(left, right) ||
-    acronym(right, left)
+    acronym(right, left) ||
+    shorter
   )
     return {
       ...none,
       clues: [clue("name", "person", full)],
       reasons: [left.join(" ") === right.join(" ") ? "sameName" : "wordOrder"],
+    };
+  if (
+    namesPart(input, candidate) ||
+    namesPart(candidate, input) ||
+    addsPlace(left, right, places) ||
+    addsPlace(right, left, places)
+  )
+    return {
+      ...none,
+      clues: [clue("name", "person", full)],
+      reasons: ["partialName"],
     };
   const pairs = bestPairs(left, right, false);
   const share = pairs.length / Math.max(left.length, right.length);

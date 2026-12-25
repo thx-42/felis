@@ -6,7 +6,8 @@
   },
   "banner": {
     "choose": "Banner ändern",
-    "remove": "Banner entfernen"
+    "remove": "Banner entfernen",
+    "line": "Banner"
   },
   "profile": {
     "name": "Name",
@@ -19,7 +20,15 @@
     "answersOthersHint": "Ohne Haken kann ihm niemand sonst schreiben oder ihn erwähnen, auch nicht über einen anderen Agenten. Er greift nie für jemand anderen auf deinen Tresor zu."
   },
   "instructions": {
-    "label": "Seine .md-Datei: Rolle, Persönlichkeit, Anweisungen"
+    "versions": "Frühere Versionen",
+    "versionsHint": "Die letzten dreißig früheren Anweisungen.",
+    "noVersions": "Keine frühere Version: Die Anweisungen wurden nicht geändert.",
+    "until": "Bis {{date}}",
+    "restore": "Übernehmen",
+    "label": "Seine .md-Datei: Rolle, Persönlichkeit, Anweisungen",
+    "help": "Hilfe",
+    "page": "Seine Seite",
+    "pageHint": "Eine Seite, die er für dich zeichnet und aktuell hält: seine Arbeit, seine Zahlen."
   },
   "effort": {
     "label": "Reasoning-Aufwand",
@@ -62,15 +71,6 @@
     "online_other": "{{count}} Agenten online",
     "newWhere": "Wo soll der Agent entstehen?"
   },
-  "profilePanel": {
-    "label": "Agentenprofil",
-    "noDescription": "Noch keine Beschreibung.",
-    "model": "Modell",
-    "workspace": "Workspace",
-    "memberSince": "Mitglied seit",
-    "open": "Profil ansehen",
-    "close": "Profil schließen"
-  },
   "tabs": {
     "label": "Tabs",
     "settingsLabel": "Agent-Einstellungen",
@@ -89,7 +89,7 @@
       "label": "Gedächtnis"
     },
     "library": {
-      "label": "Bibliothek"
+      "label": "Notizen"
     },
     "appearance": {
       "label": "Darstellung"
@@ -98,7 +98,13 @@
       "label": "Computer"
     },
     "tools": {
-      "label": "Werkzeuge"
+      "label": "Was er nutzen darf"
+    },
+    "answers": {
+      "label": "Wem er antwortet"
+    },
+    "initiative": {
+      "label": "Eigeninitiative"
     }
   },
   "model": {
@@ -120,8 +126,7 @@
     "none": "Kein Anbieter verbunden."
   },
   "activity": {
-    "title": "Gerade jetzt",
-    "quiet": "Alles ruhig"
+    "title": "Gerade jetzt"
   },
   "scope": {
     "all": "Alle",
@@ -137,7 +142,9 @@
     "kept": "Seine Nachrichten in den Räumen bleiben lesbar. Deine privaten Unterhaltungen mit ihm verschwinden aus der Liste.",
     "rooms_one": "Er leitet {{rooms}}: Wähle in den Einstellungen des Raums einen anderen Agenten, sonst antwortet dort niemand.",
     "rooms_other": "Er leitet {{rooms}}: Wähle in den Einstellungen jedes Raums einen anderen Agenten, sonst antwortet dort niemand.",
-    "undo": "Du kannst es rückgängig machen: Seite „Team“, „Änderungsverlauf“, „Rückgängig“."
+    "undo": "Du kannst es rückgängig machen: Seite Agenten, „Papierkorb“, „Zurückholen“.",
+    "workflows": "Seine Automatisierungen gehen an",
+    "nobody": "Niemanden"
   },
   "idleReview": {
     "label": "Inaktivitätsprüfung",
@@ -150,6 +157,74 @@
       "active": "Prüft offene Threads nach ruhiger Zeit und arbeitet direkt im jeweiligen Thread weiter.",
       "discreet": "Organisiert sich im Hintergrund (Speicher, Bibliothek, Aufgaben), ohne deine Threads allein fortzusetzen. Schlägt manchmal den aktiven Modus vor, wenn es ohne dich weiterkäme.",
       "off": "Keine automatische Prüfung bei Inaktivität."
+    }
+  },
+  "initiative": {
+    "when": "Wann",
+    "calm": "Nach einer ruhigen Zeit",
+    "morning": "Am Morgen",
+    "evening": "Am Abend",
+    "nights": "Nie nachts",
+    "nightsHint": "Von 21 bis 7 Uhr beginnt er nichts von sich aus.",
+    "checkIn": "Sein kurzer Blick",
+    "wakes": "Wacht auf",
+    "wakesHint": "Er prüft, ob etwas zu tun ist, und schläft dann weiter.",
+    "hourly": "Jede Stunde",
+    "fourADay": "4-mal am Tag",
+    "every": "Alle {{minutes}} Min.",
+    "never": "Nie",
+    "lastWake": "Zuletzt aufgewacht",
+    "notYet": "Noch nicht"
+  },
+  "trash": {
+    "title": "Papierkorb",
+    "count_one": "{{count}} gelöschter Agent",
+    "count_other": "{{count}} gelöschte Agenten",
+    "hint": "Ein zurückgeholter Agent behält sein Gedächtnis und seine Anweisungen.",
+    "empty": "Der Papierkorb ist leer.",
+    "deletedOn": "Gelöscht am {{date}}",
+    "restore": "Zurückholen"
+  },
+  "memoryRoom": {
+    "label": "Gewährter Platz",
+    "hint": "Was er immer im Blick behält.",
+    "small": "Klein",
+    "medium": "Mittel",
+    "large": "Groß"
+  },
+  "presence": {
+    "title": "Seine Präsenz",
+    "status": "Status",
+    "hint": "Was andere sehen. Er antwortet in jedem Fall.",
+    "auto": "Automatisch",
+    "online": "Verfügbar",
+    "dnd": "Nicht stören",
+    "note": "Nachricht",
+    "notePlaceholder": "Ich sortiere die Rechnungen"
+  },
+  "page": {
+    "title": "Die Seite von {{name}}",
+    "back": "Zurück",
+    "empty": "{{name}} hat noch keine Seite: Bitte darum, dass er sie zeichnet.",
+    "loadError": "Diese Seite konnte nicht geladen werden.",
+    "askChange": "Ihn um eine Änderung bitten",
+    "askDraw": "Ihn bitten, sie zu zeichnen",
+    "ask": "Bitten",
+    "changeDraft": "Ändere deine Seite.",
+    "drawDraft": "Zeichne deine Seite: deine Arbeit und deine Zahlen.",
+    "code": "Code ansehen",
+    "codeHint": "Isoliertes HTML, ohne Netzwerk.",
+    "open": "Öffnen",
+    "visibleBy": "Sichtbar für",
+    "private": "Mich",
+    "workspace": "Den Arbeitsbereich",
+    "stats": {
+      "tasksDone_one": "Aufgabe diesen Monat erledigt",
+      "tasksDone_other": "Aufgaben diesen Monat erledigt",
+      "tasksInProgress_one": "Aufgabe in Bearbeitung",
+      "tasksInProgress_other": "Aufgaben in Bearbeitung",
+      "answers_one": "Antwort diesen Monat gegeben",
+      "answers_other": "Antworten diesen Monat gegeben"
     }
   }
 }
