@@ -47,7 +47,6 @@
   },
   "catalog": {
     "search": "MCP サーバーを検索…",
-    "searchLabel": "MCP サーバーを検索",
     "added": "追加済み",
     "add": "追加",
     "cancel": "キャンセル",
@@ -61,12 +60,6 @@
     "unverified": "未確認",
     "unverifiedNote": "未確認のサードパーティ製サーバーにはフラグが付きます。",
     "googleServices": "Gmail · Calendar · Drive",
-    "columns": {
-      "name": "名前",
-      "publisher": "提供元",
-      "install": "インストール方法",
-      "action": "操作"
-    },
     "installTypes": {
       "remote": "リモート",
       "npm": "npm",

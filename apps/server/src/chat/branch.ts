@@ -11,6 +11,7 @@ import {
   message,
   run,
   thread,
+  workflowChat,
 } from "../db/schema.ts";
 import { AppError } from "../errors.ts";
 import { translate } from "../i18n/i18n.ts";
@@ -19,18 +20,11 @@ import type { RunService } from "../runs/service.ts";
 import { moderates, threadPlace, writersIn } from "./access.ts";
 import { eraseMaking } from "./erase-making.ts";
 import { mentionedAgents, readMentions } from "./mentions.ts";
+import { messageFor } from "./message-for.ts";
 import { postMessage } from "./post-message.ts";
 import { eraseThread } from "./temporary.ts";
 import { nextTitle, titleOf } from "./thread-titles.ts";
 import { threadMember, threadWriter } from "./threads.ts";
-
-/** The message and where it sits, if the user belongs to its workspace. */
-function messageFor(db: Database, userId: string, messageId: string) {
-  const row = db.select().from(message).where(eq(message.id, messageId)).get();
-  if (!row) throw new AppError("NOT_FOUND", "chat:errors.messageNotFound");
-  const member = threadMember(db, userId, row.threadId);
-  return { row, member };
-}
 
 /** Nothing of a temporary thread may be copied into one that stays. */
 function assertKept(db: Database, threadId: string): void {
@@ -95,6 +89,10 @@ export function insertThread(
           .where(eq(artifact[key], sourceThreadId))
           .run();
       }
+      tx.update(workflowChat)
+        .set({ threadId: id })
+        .where(eq(workflowChat.threadId, sourceThreadId))
+        .run();
     }
     tx.insert(event)
       .values({

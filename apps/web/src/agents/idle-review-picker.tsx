@@ -4,6 +4,7 @@ import {
   idleReviewModes,
 } from "@felis/shared";
 import { useTranslation } from "react-i18next";
+import { Row } from "../kit/row.tsx";
 import { Select, type SelectOption } from "../ui/select.tsx";
 
 /** Lets a human pick how the agent behaves when left idle with open threads. */
@@ -20,15 +21,19 @@ export function IdleReviewPicker({
     label: t(`idleReview.modes.${mode}`),
   }));
   return (
-    <div className="flex flex-col gap-1.5">
-      <Select
-        label={t("idleReview.label")}
-        placeholder={t("idleReview.modes.discreet")}
-        value={value}
-        options={options}
-        onChange={(id) => onChange(idleReviewModeSchema.parse(id))}
-      />
-      <p className="t3 text-xs">{t(`idleReview.hints.${value}`)}</p>
-    </div>
+    <Row
+      title={t("idleReview.label")}
+      text={t(`idleReview.hints.${value}`)}
+      aside={
+        <Select
+          className="m-stsel"
+          label={t("idleReview.label")}
+          placeholder={t("idleReview.modes.discreet")}
+          value={value}
+          options={options}
+          onChange={(id) => onChange(idleReviewModeSchema.parse(id))}
+        />
+      }
+    />
   );
 }

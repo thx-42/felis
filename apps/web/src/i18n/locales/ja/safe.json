@@ -11,7 +11,7 @@
     "note": "セキュアノート"
   },
   "unlock": {
-    "title": "保管庫はロックされています",
+    "title": "金庫はロックされています",
     "password": "パスワード",
     "next": "次へ",
     "codeTitle": "認証アプリのコード",
@@ -22,7 +22,9 @@
     "useBackup": "バックアップコードを使う",
     "useCode": "アプリのコードを使う",
     "back": "ステップ 1 に戻る",
-    "invalidPassword": "パスワードが正しくありません。もう一度お試しください。"
+    "invalidPassword": "パスワードが正しくありません。もう一度お試しください。",
+    "start": "開く",
+    "sheetTitle": "金庫を開く"
   },
   "enroll": {
     "title": "保管庫を開くには 2FA を有効にしてください",
@@ -35,21 +37,20 @@
     "lock": "ロック",
     "search": "検索",
     "filters": "保管庫のフィルター",
-    "all": "すべてのアイテム",
-    "safes": "保管庫",
-    "manage": "共有保管庫を管理",
-    "kinds": "種類",
+    "all": "すべて",
     "guard": "ガード",
-    "blocked": "最近ブロックされたもの",
     "blockedBadge_one": "{{count}} 件ブロック",
     "blockedBadge_other": "{{count}} 件ブロック",
-    "allAgents": "すべてのエージェント",
-    "agents_zero": "エージェントなし",
-    "agents_one": "{{count}} エージェント",
-    "agents_other": "{{count}} エージェント",
     "add": "追加",
     "empty": "ここにアイテムはありません。",
-    "pick": "アイテムを選択するか、新規作成してください。"
+    "locksIn_other": "開いています。あと {{count}} 分でロックします",
+    "locksSoon_other": "開いています。あと {{count}} 秒でロックします",
+    "none": "まだ何もありません。パスワードを追加し、使えるエージェントを選んでください。",
+    "guard_other": "今週、ガードが {{count}} 回の使用を止めました。",
+    "showBlocked": "見る",
+    "showAll": "すべて表示",
+    "lastUse": "{{when}}に {{agent}} が使用",
+    "cardAsks": "支払いのたびに、あなたの承認を待ちます"
   },
   "fields": {
     "username": "ユーザー名",
@@ -65,25 +66,26 @@
     "cvc": "CVC",
     "site": "サイト",
     "account": "アカウント",
-    "expiryPlaceholder": "MM/YY"
+    "expiryPlaceholder": "MM/YY",
+    "kind": "種類"
   },
   "item": {
     "edit": "編集",
     "delete": "削除",
-    "confirmDelete": "「{{name}}」を削除しますか？エージェントは使用できなくなります。",
     "show": "表示",
     "hide": "非表示",
     "copy": "コピー",
     "copied": "コピーしました",
     "badTotp": "このアイテムの 2FA キーを読み取れません。編集してください。",
-    "agents": "使用を許可するエージェント",
+    "agents": "エージェント",
     "allAgents": "すべてのエージェント",
     "noAgent": "なし",
-    "uses": "エージェントの使用履歴",
+    "uses": "使用した人",
     "noUse": "まだありません。",
-    "used": "{{agent}} · {{at}}",
-    "blocked": "{{agent}} · {{at}} · ガードによりブロック: {{reason}}",
-    "see": "見る"
+    "blocked": "{{at}}、ガードが停止：{{reason}}",
+    "onlyAgents": "{{names}} のみ",
+    "deleteTitle": "「{{name}}」を削除しますか？",
+    "deleteText": "エージェントは使えなくなります。"
   },
   "form": {
     "newTitle": "新規アイテム: {{kind}}",
@@ -113,10 +115,13 @@
       "edit": "閲覧と編集"
     },
     "delete": "削除",
-    "confirmDelete": "保管庫「{{name}}」とそのすべてのアイテムを削除しますか？",
     "newName": "新しい共有保管庫",
-    "newPlaceholder": "仕事",
-    "create": "作成"
+    "create": "作成",
+    "name": "金庫の名前",
+    "who": "スペースの所有者以外で、開ける人。",
+    "items_other": "{{count}} 件",
+    "deleteTitle": "金庫「{{name}}」を削除しますか？",
+    "deleteText": "中身もすべて削除されます。"
   },
   "picker": {
     "choose": "保管庫のキーを選択",
@@ -125,5 +130,24 @@
     "none": "キーなし",
     "type": "参照を入力",
     "list": "保管庫から選択"
+  },
+  "title": "パスワード",
+  "text": "使われるだけで、読まれません",
+  "import": {
+    "title": "インポート",
+    "how": "パスワード管理アプリから CSV で書き出し、ファイルを選んでください。ブラウザ内で読み取り、暗号化して保存します。",
+    "formats": "1Password、Bitwarden、Chrome",
+    "file": "書き出したファイル",
+    "choose": "選ぶ",
+    "nothing": "このファイルにパスワードは見つかりませんでした。",
+    "after": "許可するまで、どのエージェントも使えません。書き出したファイルは削除してください。",
+    "found_other": "{{count}} 件のパスワードをインポートします。",
+    "already_other": "{{count}} 件は登録済みか読み取れません。",
+    "go_other": "{{count}} 件をインポート"
+  },
+  "uses": {
+    "title": "誰が使ったか",
+    "none": "今月使ったエージェントはいません。",
+    "count_other": "今月 {{count}} 回使用"
   }
 }

@@ -33,11 +33,11 @@ function Frame({
   return (
     <Dialog.Root open onOpenChange={(open) => !open && onClose()}>
       <Dialog.Portal>
-        <Dialog.Overlay className="fixed inset-0 z-40 bg-black/60" />
+        <Dialog.Overlay className="fixed inset-0 z-40 bg-black/40" />
         <Dialog.Content
           aria-describedby={undefined}
           className={cn(
-            "fixed top-1/2 left-1/2 z-40 flex max-h-[92dvh] -translate-x-1/2 -translate-y-1/2 flex-col overflow-hidden rounded-xl border border-line-2 bg-surface text-ink shadow-[var(--shadow-pop)]",
+            "m-dbox fixed top-1/2 left-1/2 z-40 flex max-h-[92dvh] -translate-x-1/2 -translate-y-1/2 flex-col overflow-hidden",
             narrow ? "w-[min(27.5rem,95vw)]" : "w-[min(53.75rem,95vw)]",
           )}
         >
@@ -162,7 +162,7 @@ function Fields({
             text={memoryText}
             onChange={(memoryMb) => onChange({ memoryMb })}
           />
-          <p className="t3 text-sm">
+          <p className="m-none">
             {t("dialog.places", { count: computerPlaces(draft.memoryMb) })}
           </p>
         </div>
@@ -204,7 +204,7 @@ function RemoveDialog({
         </Dialog.Title>
         <p className="t2">{t("dialog.removeHint")}</p>
         {remove.error ? (
-          <p role="alert" className="text-danger text-sm">
+          <p role="alert" className="m-err">
             {errorText(remove.error)}
           </p>
         ) : null}
@@ -233,10 +233,8 @@ function known<T extends number | null>(
   return values.find((one) => one === value) ?? otherwise;
 }
 
-function draftOf(computer: WorkspaceComputer | undefined): ComputerConfig {
-  if (!computer) {
-    return { name: "", memoryMb: 2048, sleepAfterMinutes: 15, agentIds: [] };
-  }
+/** The choices already made for a computer. */
+export function draftOf(computer: WorkspaceComputer): ComputerConfig {
   return {
     name: computer.name ?? "",
     memoryMb: known(computerMemories, computer.memoryMb, 2048),
@@ -245,6 +243,17 @@ function draftOf(computer: WorkspaceComputer | undefined): ComputerConfig {
         ? null
         : known(computerNaps, computer.sleepAfterMinutes, 15),
     agentIds: computer.agents.map((agent) => agent.agentId),
+  };
+}
+
+/** A new computer; the only agent of a space gets it, there is no one else. */
+function newDraft(agents: readonly AgentSummary[]): ComputerConfig {
+  const [only, ...others] = agents;
+  return {
+    name: "",
+    memoryMb: 2048,
+    sleepAfterMinutes: 15,
+    agentIds: only && others.length === 0 ? [only.id] : [],
   };
 }
 
@@ -265,7 +274,9 @@ export function ComputerDialog({
   onClose: () => void;
 }) {
   const { t } = useTranslation(["computer", "common"]);
-  const [draft, setDraft] = useState(() => draftOf(computer));
+  const [draft, setDraft] = useState(() =>
+    computer ? draftOf(computer) : newDraft(agents),
+  );
   const [removing, setRemoving] = useState(false);
   const add = useAddComputer(workspaceId);
   const configure = useConfigureComputer(computer?.id ?? "");
@@ -304,7 +315,7 @@ export function ComputerDialog({
           onChange={(patch) => setDraft({ ...draft, ...patch })}
         />
         {save.error ? (
-          <p role="alert" className="px-5 pb-4 text-danger text-sm">
+          <p role="alert" className="m-err">
             {errorText(save.error)}
           </p>
         ) : null}
@@ -312,7 +323,7 @@ export function ComputerDialog({
           {computer ? (
             <Button
               variant="ghost"
-              className="btn-danger"
+              className="text-danger"
               onClick={() => setRemoving(true)}
             >
               {t("dialog.remove")}

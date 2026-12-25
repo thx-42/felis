@@ -29,7 +29,7 @@ test("says when a window resets, relative to today", () => {
 test("a nearly spent window turns to the warning colour", () => {
   const html = renderToStaticMarkup(<QuotaBar window={window(300)} />);
   expect(html).toContain("88 %");
-  expect(html).toContain("bg-warn");
+  expect(html).toContain("m-gau m-hi");
 });
 
 test("names the plan as the mockup does", async () => {

@@ -46,6 +46,7 @@
     "title": "The title, short, as the human would name it (\"Rent receipts\")",
     "kind": "\"app\" for an app or a page, \"design\" for boards laid on a canvas",
     "files": "The files: path and text content. An app starts at \"src/main.tsx\" (React and TypeScript, compiled by Felis), or at \"index.html\" for a simple page; \"server.ts\" and \"migrations/*.sql\" give it a server and a database. A design has \"canvas.json\" and one HTML per board.",
+    "myPage": "`true`: this artifact becomes your page, the one you draw and keep up to date for your human (their work, their numbers). An agent cannot make another agent’s page.",
     "which": "The artifact's id (the slug given when it was created or by list_artifacts)",
     "baseVersion": "The version you are changing, as read",
     "edits": "Replacements, applied in order: file path, exact text to replace, new text",
@@ -67,7 +68,9 @@
       "poster": "each section is a poster: one idea per screen, at a very large scale, with no secondary text block.",
       "stack": "stacked bands, each with its own colour from the set and its own scale, like sheets laid on top of one another.",
       "margin": "a wide editorial margin: text in a narrow column, notes, figures and details in the margin, plenty of deliberate empty space."
-    }
+    },
+    "houseStyle": "This design follows the space’s house style, which comes before your own choices:\n{{style}}",
+    "projectStyle": "This design follows the existing product: take the colours, fonts and components of the project the conversation is about (its code, its screenshots), at their exact values. If you cannot reach them, ask for them before writing."
   },
   "chat": {
     "comment": "Comment on “{{board}}” ({{title}}, artifact {{slug}}, v{{version}}, at {{x}} × {{y}}): {{text}}",
@@ -98,6 +101,8 @@
     "background": "Background",
     "ink": "Ink",
     "accent": "Accent",
-    "font": "Font"
+    "font": "Font",
+    "space": "Space",
+    "motion": "Motion"
   }
 }

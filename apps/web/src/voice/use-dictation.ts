@@ -1,16 +1,16 @@
-import type { FelisDesktop } from "@felis/shared";
 import { useCallback, useEffect, useRef, useState } from "react";
-import { desktopBridge } from "../desktop/bridge.ts";
 import { currentLocale, i18n } from "../i18n/i18n.ts";
 import { type Recording, startRecording } from "./record.ts";
+import { stopSpeaking } from "./speaker.ts";
 import { transcribeByApi } from "./voice-api.ts";
+import { phoneVoice, type VoiceBridge, voiceBridge } from "./voice-bridge.ts";
 import { type DictationEngine, useVoiceSettings } from "./voice-settings.ts";
 
 export type DictationState = "idle" | "listening" | "transcribing";
 
 /** What a test may stand in for: the bridge, the microphone, the time limit. */
 export type DictationDeps = {
-  bridge?: () => FelisDesktop | undefined;
+  bridge?: () => VoiceBridge | undefined;
   startRecording?: () => Promise<Recording>;
   limitMs?: number;
 };
@@ -27,14 +27,16 @@ function messageOf(failure: unknown): string {
     name === "NotFoundError" ||
     name === "NotReadableError"
   ) {
-    return i18n.t("chat:dictation.micDenied");
+    return phoneVoice() === undefined
+      ? i18n.t("chat:dictation.micDenied")
+      : i18n.t("chat:dictation.micDeniedPhone");
   }
   return i18n.t("chat:dictation.failed");
 }
 
 /** An API listens anywhere; a model of the Mac, once it is installed there. */
 function useDictationAvailability(
-  bridge: FelisDesktop | undefined,
+  bridge: VoiceBridge | undefined,
   engine: DictationEngine,
 ): boolean {
   const [installed, setInstalled] = useState(false);
@@ -66,7 +68,7 @@ function useDictationAvailability(
 /** What was said, as text, by the chosen engine. */
 async function transcribeWith(
   engine: DictationEngine,
-  bridge: FelisDesktop | undefined,
+  bridge: VoiceBridge | undefined,
   samples: Float32Array,
 ): Promise<string | undefined> {
   if (engine.kind === "api") return transcribeByApi(engine, samples);
@@ -78,7 +80,7 @@ async function transcribeWith(
 }
 
 type DictationOptions = {
-  bridge: () => FelisDesktop | undefined;
+  bridge: () => VoiceBridge | undefined;
   engine: () => DictationEngine;
   start: () => Promise<Recording>;
   limitMs: number;
@@ -131,6 +133,8 @@ class Dictation {
     }
     this.#starting = true;
     this.#options.onError(undefined);
+    // The microphone would hear what is being read.
+    stopSpeaking();
     try {
       const open = await this.#options.start();
       if (this.#disposed || this.#phase !== "idle") {
@@ -165,11 +169,13 @@ class Dictation {
       return;
     }
     try {
+      const samples = await open.stop();
+      if (samples.length === 0) return;
       const text = (
         await transcribeWith(
           this.#options.engine(),
           this.#options.bridge(),
-          await open.stop(),
+          samples,
         )
       )?.trim();
       if (!this.#disposed && text !== undefined && text !== "") {
@@ -200,7 +206,7 @@ export function useDictation(
   onText: (text: string) => void,
   deps: DictationDeps = {},
 ) {
-  const bridge = (deps.bridge ?? desktopBridge)();
+  const bridge = (deps.bridge ?? voiceBridge)();
   const start = deps.startRecording ?? startRecording;
   const limitMs = deps.limitMs ?? defaultLimitMs;
   const [settings] = useVoiceSettings();
@@ -245,7 +251,7 @@ export function useDictation(
 
   useEffect(() => {
     if (bridge === undefined) return;
-    return bridge.onDictate(toggle);
+    return bridge.onDictate?.(toggle);
   }, [bridge, toggle]);
 
   useEffect(() => {

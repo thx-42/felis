@@ -9,16 +9,12 @@ import { Link } from "@tanstack/react-router";
 import { type FormEvent, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { api } from "../lib/api.ts";
-import { cn } from "../lib/cn.ts";
-import { icons } from "../manage/icons.ts";
 import {
   useWorkspaceForm,
   WorkspaceFields,
 } from "../onboarding/workspace-fields.tsx";
-import { errorText } from "../settings/errors.ts";
 import { Button } from "../ui/button.tsx";
-import { Card, CardTitle } from "../ui/card.tsx";
-import { LineIcon } from "../ui/line-icon.tsx";
+import { CardDone, CardError, CardPan } from "./card-pan.tsx";
 import { WorkspaceTour } from "./workspace-tour.tsx";
 
 type Outcome = NonNullable<WorkspaceCard["outcome"]>;
@@ -57,37 +53,15 @@ function useDecline(messageId: string, onDone: () => void) {
 function Done({ outcome, name }: { outcome: Outcome; name: string }) {
   const { t } = useTranslation("chat");
   if (outcome.kind === "declined") {
-    return (
-      <p role="status" className="t2 mt-1 text-[13px]">
-        {t("workspaceCard.declined")}
-      </p>
-    );
+    return <CardDone>{t("workspaceCard.declined")}</CardDone>;
   }
-  const createdName = outcome.name ?? name;
   return (
-    <p
-      role="status"
-      className="t2 mt-1 flex flex-wrap items-center gap-x-2.5 gap-y-1 text-[13px]"
-    >
-      <LineIcon d={icons.check} className="size-4 flex-none" />
-      <span>{t("workspaceCard.created", { name: createdName })}</span>
-      <Link
-        to="/w/$workspaceId"
-        params={{ workspaceId: outcome.workspaceId }}
-        className="text-accent"
-      >
+    <CardDone>
+      <span>{t("workspaceCard.created", { name: outcome.name ?? name })}</span>
+      <Link to="/w/$workspaceId" params={{ workspaceId: outcome.workspaceId }}>
         {t("workspaceCard.open")}
       </Link>
-    </p>
-  );
-}
-
-function ErrorNote({ error }: { error: Error | null }) {
-  if (error === null) return null;
-  return (
-    <p role="alert" className="text-sm text-danger">
-      {errorText(error)}
-    </p>
+    </CardDone>
   );
 }
 
@@ -122,23 +96,15 @@ function Closed({
   const { t } = useTranslation("chat");
   return (
     <WorkspaceTour
-      header={
-        <div>
-          <CardTitle className="text-[15px] font-semibold">
-            {t("workspaceCard.title")}
-          </CardTitle>
-          <p className="t2 mt-1.5 text-sm leading-normal">
-            {card.reason || t("workspaceCard.pitch")}
-          </p>
-        </div>
-      }
+      title={t("workspaceCard.title")}
+      text={card.reason || t("workspaceCard.pitch")}
       footer={
         <>
           <Button variant="accent" onClick={onOpen}>
             {t("workspaceCard.create")}
           </Button>
           <DeclineButton decline={decline} />
-          <ErrorNote error={decline.error} />
+          <CardError error={decline.error} />
         </>
       }
     />
@@ -148,9 +114,9 @@ function Closed({
 function Purposes({ form }: { form: ReturnType<typeof useWorkspaceForm> }) {
   const { t } = useTranslation("chat");
   return (
-    <fieldset className="field m-0 border-0 p-0">
-      <legend className="label p-0">{t("workspaceCard.purpose")}</legend>
-      <div className="mt-2 flex flex-wrap gap-1.5">
+    <fieldset className="m-field m-0 border-0 p-0">
+      <legend className="m-lb p-0">{t("workspaceCard.purpose")}</legend>
+      <div className="m-chips mt-2">
         {purposeKeys.map((key) => {
           const label = t(key);
           const active = form.name === label;
@@ -160,10 +126,7 @@ function Purposes({ form }: { form: ReturnType<typeof useWorkspaceForm> }) {
               type="button"
               aria-pressed={active}
               onClick={() => form.setName(label)}
-              className={cn(
-                "chip transition-colors hover:border-accent hover:text-ink focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent",
-                active && "accent",
-              )}
+              className={active ? "m-on" : undefined}
             >
               {label}
             </button>
@@ -213,10 +176,10 @@ function CreateForm({
     if (form.name.trim() !== "") form.mutation.mutate();
   };
   return (
-    <form className="flex flex-col gap-4" onSubmit={submit}>
+    <form onSubmit={submit}>
       <Purposes form={form} />
       <WorkspaceFields form={form} />
-      <div className="flex flex-wrap gap-2">
+      <div className="m-cks">
         <Button
           type="submit"
           variant="accent"
@@ -228,7 +191,7 @@ function CreateForm({
         </Button>
         <DeclineButton decline={decline} disabled={form.mutation.isPending} />
       </div>
-      <ErrorNote error={error} />
+      <CardError error={error} />
     </form>
   );
 }
@@ -249,10 +212,7 @@ export function WorkspaceCardView({ card, messageId }: Props) {
     );
   }
   return (
-    <Card className="mt-2 flex max-w-2xl flex-col gap-3 p-4">
-      <CardTitle className="text-sm font-semibold">
-        {t("workspaceCard.formTitle")}
-      </CardTitle>
+    <CardPan icon="home" title={t("workspaceCard.formTitle")}>
       <CreateForm
         card={card}
         messageId={messageId}
@@ -265,6 +225,6 @@ export function WorkspaceCardView({ card, messageId }: Props) {
           });
         }}
       />
-    </Card>
+    </CardPan>
   );
 }

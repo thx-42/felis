@@ -1,5 +1,4 @@
-// When a file is classified: at once, five together, or on demand; and what
-// reading one never does by itself.
+// A new file is classified at once; and what reading one never does by itself.
 import { documentListSchema, ingestionSchema } from "@felis/shared";
 import { eq } from "drizzle-orm";
 import { afterEach, expect, test } from "vitest";
@@ -29,10 +28,6 @@ async function setup() {
 
 const ingestionUrl = () => `${scene.base}/ingestion`;
 
-async function setMode(mode: string, browser = scene.server.browser) {
-  return send(browser, ingestionUrl(), "PUT", { mode });
-}
-
 async function addFile(name: string) {
   await scene.upload(scene.server.browser, name, `Facture ${name}`);
   await idle();
@@ -56,61 +51,27 @@ const companies = async () =>
     (card) => card.kind === "company",
   );
 
-test("manual mode reads the text at once and classifies on demand", async () => {
+test("a new file is read by itself, its text and then its kind", async () => {
   await setup();
-  expect((await setMode("manual")).status).toBe(200);
   await addFile("a.txt");
-  expect(await statuses()).toEqual(["waiting"]);
-  expect(await statuses("?q=facture")).toEqual(["waiting"]);
-  expect(await companies()).toHaveLength(0);
-  expect((await state()).waiting).toBe(1);
-
-  await send(scene.server.browser, `${ingestionUrl()}/run`, "POST");
-  await idle();
-  expect(await statuses()).toEqual(["read"]);
   expect(await statuses("?q=facture")).toEqual(["read"]);
   expect(await companies()).toHaveLength(1);
+  expect((await state()).waiting).toBe(0);
 });
 
-test("batch mode classifies when the fifth file arrives", async () => {
-  await setup();
-  await setMode("batch");
-  for (const name of ["1.txt", "2.txt", "3.txt", "4.txt"]) await addFile(name);
-  expect(await statuses()).toEqual(Array(4).fill("waiting"));
-  await addFile("5.txt");
-  expect(await statuses()).toEqual(Array(5).fill("read"));
-  expect(await companies()).toHaveLength(1);
-});
-
-test("back to automatic, what waited is classified", async () => {
-  await setup();
-  await setMode("manual");
-  await addFile("a.txt");
-  await setMode("auto");
-  await idle();
-  expect(await statuses()).toEqual(["read"]);
-});
-
-test("a failed classification stays to be asked again, outside the batch", async () => {
+test("a failed classification stays to be asked again, and stops no other file", async () => {
   await setup();
   scene.setReply({ ...invoice([]), type: "" });
   await addFile("a.txt");
   expect(await statuses()).toEqual(["unclassified"]);
   expect((await state()).waiting).toBe(1);
-  await setMode("batch");
-  for (const name of ["1.txt", "2.txt", "3.txt", "4.txt"]) await addFile(name);
-  expect(await statuses()).not.toContain("read");
 
   scene.setReply(invoice([]));
+  await addFile("b.txt");
+  expect((await state()).waiting).toBe(1);
   await send(scene.server.browser, `${ingestionUrl()}/run`, "POST");
   await idle();
-  expect(await statuses()).toEqual(Array(5).fill("read"));
-});
-
-test("a member who does not manage the workspace cannot change the mode", async () => {
-  await setup();
-  expect((await setMode("manual", scene.leaBrowser)).status).toBe(403);
-  expect((await state()).mode).toBe("auto");
+  expect(await statuses()).toEqual(["read", "read"]);
 });
 
 test("reading a file never writes in the agenda by itself", async () => {

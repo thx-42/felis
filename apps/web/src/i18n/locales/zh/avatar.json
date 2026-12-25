@@ -1,12 +1,5 @@
 {
   "random": "随机",
-  "groups": {
-    "coat": "外套",
-    "face": "脸部",
-    "accessories": "配饰"
-  },
-  "coatColor": "颜色",
-  "accessoryColor": "配饰颜色",
   "colors": {
     "red": "红色",
     "ginger": "姜黄色",
@@ -108,9 +101,7 @@
   },
   "studio": {
     "title": "我的猫",
-    "collection": "收藏",
     "undo": "撤销",
-    "presets": "预设",
     "coatColor": "毛色",
     "back": "返回",
     "preset": {
@@ -121,11 +112,28 @@
       "lilac": "丁香",
       "mint": "薄荷"
     },
-    "new": "新增",
-    "size": "{{size}} 像素"
+    "touch": "更换：{{zone}}",
+    "shade": "色调 {{value}}",
+    "nothingWorn": "先选一个配饰",
+    "golden": "始终为金色",
+    "itemColor": "颜色：{{item}}",
+    "ownCoat": "{{tone}}毛色：选择鲜艳或柔和即可上色",
+    "keep": "保留"
   },
   "style": {
     "classic": "经典",
     "minimal": "简约"
+  },
+  "zones": {
+    "style": "画风",
+    "presets": "范例",
+    "head": "头部",
+    "face": "眼镜",
+    "neck": "颈部",
+    "mood": "心情",
+    "eyes": "眼睛",
+    "hue": "颜色",
+    "tone": "毛色",
+    "pattern": "花纹"
   }
 }

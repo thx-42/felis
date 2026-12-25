@@ -20,6 +20,7 @@ export function SessionMode({
         label={t("code.mode.label")}
         heading={t("code.mode.label")}
         side="bottom"
+        className="m-code-pick"
         value={session.mode}
         disabled={session.state !== "active" || set.isPending}
         onChange={(mode) => set.mutate(sessionModeSchema.parse(mode))}
@@ -30,7 +31,7 @@ export function SessionMode({
         }))}
       />
       {set.error ? (
-        <p role="alert" className="text-sm text-danger">
+        <p role="alert" className="m-err">
           {errorText(set.error)}
         </p>
       ) : null}

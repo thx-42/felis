@@ -30,6 +30,18 @@ export function orderByIds<T extends { id: string }>(
   ];
 }
 
+/** What is new goes on top; the rest keeps the order its person chose. */
+export function sortWorkspaces<T extends { id: string }>(
+  workspaces: readonly T[],
+  news: Readonly<Record<string, number>>,
+): T[] {
+  const fresh = ({ id }: T) => (news[id] ?? 0) > 0;
+  return [
+    ...workspaces.filter(fresh),
+    ...workspaces.filter((entry) => !fresh(entry)),
+  ];
+}
+
 /** Saves the rail's order, shown at once and put back if the server refuses. */
 export function useWorkspaceOrder() {
   const queryClient = useQueryClient();

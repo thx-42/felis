@@ -1,16 +1,19 @@
 import { profileSchema } from "@felis/shared";
 import { useMutation } from "@tanstack/react-query";
 import { useState } from "react";
+import { Box } from "../kit/bits.tsx";
 import { api } from "../lib/api.ts";
-import { columnsClass } from "../manage/frame.tsx";
 import { useMe } from "../onboarding/queries.ts";
-import { Card } from "../ui/card.tsx";
+import { MainAgentRow } from "../shell/main-agent-row.tsx";
 import { AvatarCropDialog } from "./avatar-crop-dialog.tsx";
 import type { CropRect } from "./crop.ts";
 import { errorText } from "./errors.ts";
-import { SetCard } from "./kit.tsx";
 import { type ProfileDraft, ProfileFields } from "./profile-form.tsx";
-import { ProfileHeader } from "./profile-header.tsx";
+import {
+  type PictureControl,
+  ProfileHeader,
+  ProfileLooks,
+} from "./profile-header.tsx";
 import { useProfileSaved } from "./profile-saved.ts";
 import { uploadAvatar } from "./upload-avatar.ts";
 import { uploadBanner } from "./upload-banner.ts";
@@ -44,6 +47,7 @@ function useBanner() {
   return { upload, remove };
 }
 
+/** Oneself: the face, the words, and the agent always at hand. */
 export function ProfileSection({ draft }: { draft: ProfileDraft }) {
   const me = useMe();
   const { upload, remove } = useAvatar();
@@ -53,11 +57,9 @@ export function ProfileSection({ draft }: { draft: ProfileDraft }) {
 
   if (me.isError) {
     return (
-      <Card>
-        <p role="alert" className="text-sm text-danger">
-          {errorText(me.error)}
-        </p>
-      </Card>
+      <p role="alert" className="m-err">
+        {errorText(me.error)}
+      </p>
     );
   }
   const profile = me.data?.user;
@@ -75,44 +77,38 @@ export function ProfileSection({ draft }: { draft: ProfileDraft }) {
     }
   }
 
+  const control = (
+    {
+      upload: up,
+      remove: off,
+    }: ReturnType<typeof useAvatar | typeof useBanner>,
+    onFile: (file: File) => void,
+  ): PictureControl => ({
+    busy: up.isPending || off.isPending,
+    error: (up.error ?? off.error)?.message,
+    onFile,
+    onRemove: () => off.mutate(),
+  });
   return (
-    <div className="flex flex-col gap-7">
-      <ProfileHeader
-        profile={profile}
-        photoBusy={upload.isPending || remove.isPending}
-        bannerBusy={banner.upload.isPending || banner.remove.isPending}
-        photoError={
-          upload.isError
-            ? errorText(upload.error)
-            : remove.isError
-              ? errorText(remove.error)
-              : undefined
-        }
-        bannerError={
-          banner.upload.isError
-            ? errorText(banner.upload.error)
-            : banner.remove.isError
-              ? errorText(banner.remove.error)
-              : undefined
-        }
-        onPhoto={(file) => {
-          setNotice(undefined);
-          setPending(file);
-        }}
-        onBanner={(file) => banner.upload.mutate(file)}
-        onRemovePhoto={() => remove.mutate()}
-        onRemoveBanner={() => banner.remove.mutate()}
-      />
-      <div className={columnsClass}>
-        <SetCard className="gap-4 p-5">
-          <ProfileFields draft={draft} />
-          {notice === undefined ? null : (
-            <p role="status" className="text-sm text-ink-3">
-              {notice}
-            </p>
-          )}
-        </SetCard>
-      </div>
+    <>
+      <ProfileHeader profile={profile} />
+      <Box>
+        <ProfileFields draft={draft} />
+        <ProfileLooks
+          profile={profile}
+          photo={control({ upload, remove }, (file) => {
+            setNotice(undefined);
+            setPending(file);
+          })}
+          banner={control(banner, (file) => banner.upload.mutate(file))}
+        />
+      </Box>
+      {notice === undefined ? null : (
+        <p role="status" className="m-err">
+          {notice}
+        </p>
+      )}
+      <MainAgentRow />
       {pending === undefined ? null : (
         <AvatarCropDialog
           file={pending}
@@ -120,6 +116,6 @@ export function ProfileSection({ draft }: { draft: ProfileDraft }) {
           onCancel={() => setPending(undefined)}
         />
       )}
-    </div>
+    </>
   );
 }

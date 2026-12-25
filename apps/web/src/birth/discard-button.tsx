@@ -2,7 +2,6 @@ import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { useState } from "react";
 import { useTranslation } from "react-i18next";
 import { apiVoid } from "../lib/api.ts";
-import { Button } from "../ui/button.tsx";
 
 function useDiscard(agentId: string, onDiscarded: () => void) {
   const queryClient = useQueryClient();
@@ -30,36 +29,33 @@ export function DiscardButton({
   const discard = useDiscard(agentId, onDiscarded);
   if (!asked) {
     return (
-      <Button
-        variant="ghost"
-        size="sm"
-        className="self-center text-ink-3"
+      <button
+        type="button"
+        className="m-lk2 self-center"
         onClick={() => setAsked(true)}
       >
         {t("discard.ask")}
-      </Button>
+      </button>
     );
   }
   return (
-    <div
-      role="alert"
-      className="flex flex-col gap-2 rounded-md border border-danger bg-surface p-3 text-sm shadow-[var(--shadow-pop)]"
-    >
+    <div role="alert" className="m-pan flex flex-col gap-2 text-sm">
       <p>{t("discard.warning")}</p>
       <div className="flex flex-wrap gap-2">
-        <Button
-          variant="danger"
+        <button
+          type="button"
+          className="m-bt m-dng"
           disabled={discard.isPending}
           onClick={() => discard.mutate()}
         >
           {t("discard.confirm")}
-        </Button>
-        <Button variant="secondary" onClick={() => setAsked(false)}>
+        </button>
+        <button type="button" className="m-bt" onClick={() => setAsked(false)}>
           {t("discard.keep")}
-        </Button>
+        </button>
       </div>
       {discard.error === null ? null : (
-        <p className="text-danger">{discard.error.message}</p>
+        <p className="m-error">{discard.error.message}</p>
       )}
     </div>
   );

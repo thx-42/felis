@@ -19,7 +19,7 @@ export function ComposerAbove({
   return (
     <>
       {draft.error === undefined ? null : (
-        <p role="alert" className="text-xs text-danger">
+        <p role="alert" className="m-err">
           {draft.error}
         </p>
       )}

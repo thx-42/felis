@@ -13,19 +13,19 @@ export function ConnectedServers({ workspaceId }: { workspaceId: string }) {
   const error = servers.error ?? access.error;
   const list = servers.data;
   return (
-    <section className="flex flex-col">
+    <section>
       <GroupHead
         title={t("servers.title")}
         meta={list === undefined ? undefined : list.length}
       />
       <div className="mb-3 flex flex-col gap-1">
         {error ? (
-          <p role="alert" className="text-sm text-danger">
+          <p role="alert" className="m-err">
             {errorText(error)}
           </p>
         ) : null}
         {servers.isPending ? (
-          <p className="text-sm text-ink-3">{t("common:loading")}</p>
+          <p className="m-none">{t("common:loading")}</p>
         ) : null}
         {list?.length === 0 ? (
           <EmptyState icon={icons.mcp} text={t("servers.empty")} />

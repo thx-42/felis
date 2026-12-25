@@ -43,7 +43,7 @@ export async function start(
 ) {
   const cast = castModel(verdicts);
   server = await createSignedInApp({ modelFactory: () => cast.model });
-  const { ws, agentId } = await workspaceWithMoka(server);
+  const { ws, humanId, agentId } = await workspaceWithMoka(server);
   const ids: Record<string, string> = {};
   await Promise.all(
     ["Milo", "Sora"].map(async (name) => {
@@ -69,7 +69,32 @@ export async function start(
     sora: seat(ids.Sora ?? ""),
   };
   cast.play(script);
-  return { ws, agentId, ids, seats, cast };
+  return { ws, humanId, agentId, ids, seats, cast };
+}
+
+/** Another account with a seat in the workspace, as a plain member or an owner. */
+export async function secondMember(
+  ws: string,
+  role: "member" | "owner" = "member",
+) {
+  const signed = await server.signInSecondAccount();
+  const account = server.db
+    .select()
+    .from(user)
+    .where(eq(user.handle, "lea"))
+    .get();
+  const id = `lea-${role}`;
+  server.db
+    .insert(member)
+    .values({
+      id,
+      workspaceId: ws,
+      userId: account?.id,
+      role,
+      joinedAt: new Date(),
+    })
+    .run();
+  return { browser: signed, memberId: id };
 }
 
 /** The agent becomes another human's personal one, which answers others. */

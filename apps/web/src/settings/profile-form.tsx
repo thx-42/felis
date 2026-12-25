@@ -8,9 +8,9 @@ import { useMutation } from "@tanstack/react-query";
 import { useState } from "react";
 import { useTranslation } from "react-i18next";
 import { i18n } from "../i18n/i18n.ts";
+import { FieldRow } from "../kit/row.tsx";
 import { api } from "../lib/api.ts";
 import { useHandleAvailability } from "../onboarding/queries.ts";
-import { Input } from "../ui/input.tsx";
 import { errorText } from "./errors.ts";
 import { useProfileSaved } from "./profile-saved.ts";
 
@@ -103,45 +103,39 @@ export function ProfileFields({ draft }: { draft: ProfileDraft }) {
   const { t } = useTranslation("settings");
   const { fields, set } = draft;
   return (
-    <div className="flex flex-col gap-4">
-      <label htmlFor="profile-name" className="field">
-        <span className="label">{t("profile.name")}</span>
-        <Input
+    <>
+      <FieldRow title={t("profile.name")} htmlFor="profile-name">
+        <input
           id="profile-name"
           value={fields.name}
           onChange={(e) => set({ name: e.target.value })}
           maxLength={64}
           autoComplete="nickname"
-          className="font-normal"
         />
-      </label>
-      <label htmlFor="profile-handle" className="field">
-        <span className="label">{t("profile.handle")}</span>
-        <span className="flex items-center gap-1.5">
-          <span className="text-ink-3">@</span>
-          <Input
-            id="profile-handle"
-            value={fields.handle}
-            onChange={(e) => set({ handle: e.target.value.toLowerCase() })}
-            maxLength={32}
-            autoComplete="username"
-            className="mono min-w-0 flex-1"
-          />
-        </span>
-        <span className="t3 text-xs">{draft.hint}</span>
-      </label>
-      <label htmlFor="profile-description" className="field">
-        <span className="label">{t("profile.description")}</span>
-        <textarea
+      </FieldRow>
+      <FieldRow
+        title={t("profile.handle")}
+        text={draft.hint}
+        htmlFor="profile-handle"
+      >
+        <input
+          id="profile-handle"
+          value={fields.handle}
+          onChange={(e) => set({ handle: e.target.value.toLowerCase() })}
+          maxLength={32}
+          autoComplete="username"
+          spellCheck={false}
+        />
+      </FieldRow>
+      <FieldRow title={t("profile.description")} htmlFor="profile-description">
+        <input
           id="profile-description"
           value={fields.description}
           onChange={(e) => set({ description: e.target.value })}
           maxLength={120}
           placeholder={t("profile.descriptionPlaceholder")}
-          rows={3}
-          className="textarea text-sm"
         />
-      </label>
-    </div>
+      </FieldRow>
+    </>
   );
 }

@@ -3,27 +3,37 @@ import { useTranslation } from "react-i18next";
 import { cn } from "../lib/cn.ts";
 import type { Tool } from "./board-node.tsx";
 import { Icon, type iconPaths } from "./design-icons.tsx";
+import { DesignZoom } from "./design-zoom.tsx";
 
 type Entry = {
   icon: keyof typeof iconPaths;
-  key: "select" | "hand" | "text" | "rectangle" | "frame" | "note" | "pencil";
+  key:
+    | "select"
+    | "hand"
+    | "frame"
+    | "text"
+    | "rectangle"
+    | "pencil"
+    | "note"
+    | "comment";
   tool: Tool;
 };
 
 const entries: Entry[] = [
   { icon: "select", key: "select", tool: "select" },
   { icon: "hand", key: "hand", tool: "hand" },
+  { icon: "frame", key: "frame", tool: "frame" },
   { icon: "text", key: "text", tool: "text" },
   { icon: "rectangle", key: "rectangle", tool: "rect" },
-  { icon: "frame", key: "frame", tool: "frame" },
-  { icon: "note", key: "note", tool: "note" },
   { icon: "pencil", key: "pencil", tool: "pencil" },
+  { icon: "note", key: "note", tool: "note" },
+  { icon: "comment", key: "comment", tool: "comment" },
 ];
 
-/** Escape puts the pencil down, back to the selection. */
-function usePencilDown(tool: Tool, onTool: (tool: Tool) => void) {
+/** Escape puts non-selection tools down, back to the selection. */
+function useEscapeTool(tool: Tool, onTool: (tool: Tool) => void) {
   useEffect(() => {
-    if (tool !== "pencil") return;
+    if (tool === "select") return;
     const listen = (event: KeyboardEvent) => {
       if (event.key === "Escape") onTool("select");
     };
@@ -33,29 +43,35 @@ function usePencilDown(tool: Tool, onTool: (tool: Tool) => void) {
 }
 
 /**
- * The floating tools: selection, hand, note, text, rectangle, frame and
- * pencil; the agent opens a bubble.
+ * The floating tools: selection, hand, frame, text, rectangle, pencil, note
+ * and comment; the agent opens a bubble; then the canvas zoom.
  */
 export function DesignToolbar({
   tool,
   onTool,
   asking,
   onAsk,
+  nodes,
 }: {
   tool: Tool;
   onTool: (tool: Tool) => void;
   asking: boolean;
   onAsk: () => void;
+  nodes: { id: string }[];
 }) {
   const { t } = useTranslation("artifacts");
-  usePencilDown(tool, onTool);
+  useEscapeTool(tool, onTool);
   return (
-    <div className="pop pointer-events-auto absolute bottom-6 left-1/2 z-10 flex h-12 max-w-[calc(100%-1rem)] -translate-x-1/2 overflow-x-auto [scrollbar-width:none] [&>*]:flex-none items-center gap-0.5 rounded-xl bg-raised p-1.5">
+    <div
+      className="m-tlb m-mktlb"
+      role="toolbar"
+      aria-label={t("design.toolbar")}
+    >
       {entries.map(({ icon, key, tool: own }) => (
         <button
           key={key}
           type="button"
-          className={cn("icon-btn size-9", own === tool && "on")}
+          className={cn("m-ig", own === tool && "m-on")}
           aria-label={t(`design.${key}`)}
           aria-pressed={own === tool}
           title={t(`design.${key}`)}
@@ -64,16 +80,19 @@ export function DesignToolbar({
           <Icon name={icon} />
         </button>
       ))}
-      <span className="mx-1.5 h-6 w-px bg-line-2" aria-hidden="true" />
+      <i />
       <button
         type="button"
-        className={cn("btn btn-ghost h-9", asking && "bg-hover")}
+        className={cn("m-ig", asking && "m-on")}
+        aria-label={t("design.ask")}
         aria-pressed={asking}
+        title={t("design.ask")}
         onClick={onAsk}
       >
         <Icon name="ask" />
-        {t("design.ask")}
       </button>
+      <i />
+      <DesignZoom nodes={nodes} />
     </div>
   );
 }

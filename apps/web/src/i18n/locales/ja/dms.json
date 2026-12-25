@@ -1,10 +1,5 @@
 {
-  "waiting_one": "{{count}} 件のリクエスト",
-  "waiting_other": "{{count}} 件のリクエスト",
   "today": "今日",
-  "now": "現在",
-  "history": "履歴・7日間",
-  "replies": "返信とメンション",
   "actions": {
     "write_note": "ノートを保存",
     "create_artifact": "成果物を作成",
@@ -14,15 +9,10 @@
     "bash": "コマンドを実行",
     "read_file": "ファイルを確認"
   },
-  "work": "エージェントの活動",
   "mute": "ミュート",
   "unmute": "ミュート解除",
   "unread_one": "{{count}}件の未読メッセージ",
   "unread_other": "{{count}}件の未読メッセージ",
-  "unreadStack": {
-    "label": "未読のプライベートメッセージ",
-    "agent": "{{name}} · 未読メッセージ"
-  },
   "page": {
     "title": "プライベートメッセージ",
     "loadError": "プライベートメッセージを読み込めませんでした。",
@@ -31,15 +21,18 @@
   "conversations": "会話",
   "openError": "プライベートメッセージを開けませんでした。",
   "agentFallback": "エージェント",
-  "space": {
-    "profile": "プロフィール",
-    "about": "概要",
-    "model": "モデル",
-    "workspace": "ワークスペース",
-    "screen": "画面を表示",
-    "settings": "エージェント設定",
-    "personal": "個人",
-    "everywhere": "自分のすべて",
-    "agent": "エージェント"
-  }
+  "greeting": "{{name}}さん、こんにちは",
+  "toAnswer_one": "返事が 1 件必要です",
+  "toAnswer_other": "返事が {{count}} 件必要です",
+  "needsYou": "があなたを待っています",
+  "settled": "すべて片付きました",
+  "settledText": "エージェントは作業を続けます。アプリを閉じても大丈夫です。",
+  "planned": "今日の予定",
+  "working": "進行中",
+  "doneToday": "今日完了したこと",
+  "week": "過去 7 日間",
+  "back": "今日に戻る",
+  "openAgenda": "カレンダー",
+  "waiting_one": "{{count}} 件のリクエスト",
+  "waiting_other": "{{count}} 件のリクエスト"
 }

@@ -1,4 +1,4 @@
-import type { ProjectSource } from "@felis/shared";
+import type { CodeSettings, ProjectSource } from "@felis/shared";
 import {
   index,
   integer,
@@ -144,3 +144,13 @@ export const projectSession = sqliteTable(
     index("project_session_card_index").on(t.cardId),
   ],
 );
+
+/** What a space decided for its code conversations: branch, mode, responder. */
+export const workspaceCode = sqliteTable("workspace_code", {
+  workspaceId: text("workspace_id")
+    .primaryKey()
+    .references(() => workspace.id, { onDelete: "cascade" }),
+  settings: text("settings_json", { mode: "json" })
+    .$type<CodeSettings>()
+    .notNull(),
+});

@@ -31,6 +31,7 @@ import {
   saveWorkflow,
   workflowIn,
 } from "./workflow-store.ts";
+import { trialWorkflow } from "./workflow-trial-run.ts";
 
 export type WorkflowServiceDeps = HandlerDeps & {
   logger: Pick<Logger, "warn" | "error">;
@@ -39,6 +40,8 @@ export type WorkflowServiceDeps = HandlerDeps & {
 };
 
 type Decision = { workspaceId: string; proposalId: string; memberId: string };
+
+type TrialInput = { workspaceId: string; workflowId: string; handle: string };
 
 type LaunchInput = {
   workspaceId: string;
@@ -246,6 +249,8 @@ export function createWorkflowService(deps: WorkflowServiceDeps) {
     launch,
     begin: (input: LaunchInput & { nodeId?: string | undefined }) =>
       beginRun(deps, run, active, input),
+    /** A dry run: nothing is recorded, sent or changed. */
+    trial: (input: TrialInput) => trialWorkflow({ db, handlers, now }, input),
     /** At startup: the executions a restart cut go on (tranche 8). */
     recover: () => recoverRuns(deps, run, active),
     /** Stops every in-flight run (server shutdown). */

@@ -4,6 +4,7 @@ import pLimit from "p-limit";
 import type { Logger } from "pino";
 import type { Masker } from "../activity/record.ts";
 import type { Database } from "../db/database.ts";
+import { AppError } from "../errors.ts";
 import {
   type DocumentFile,
   readDocumentFile,
@@ -19,7 +20,6 @@ import {
 import { type LibraryTarget, libraryKey } from "../library/note-file.ts";
 import { oneAtATime, reuseReading } from "./duplicate-reading.ts";
 import { type Extracted, extractText } from "./extract.ts";
-import { batchIsFull, holdsForLater } from "./ingestion.ts";
 import type { ReadingJob } from "./reading-line.ts";
 import { readParts } from "./reading-parts.ts";
 import type { ReadingAgent } from "./reading-types.ts";
@@ -41,10 +41,6 @@ export type ReadingRuntime = {
 export type ProcessJobDeps = {
   runtime: ReadingRuntime | undefined;
   logger: ReadingLogger;
-  releaseWaiting: (
-    deps: { db: Database; dataDir: string },
-    target: LibraryTarget,
-  ) => void;
 };
 
 /** The agent reads the text; what stopped it, if anything (D-305). */
@@ -95,28 +91,6 @@ async function readAgentNote(
   }
 }
 
-/** Stores a new file's text; true when its classification waits. */
-async function storeText(
-  job: ReadingJob,
-  runtime: ReadingRuntime | undefined,
-  extracted: Extracted,
-  fingerprint: string,
-): Promise<boolean> {
-  const held =
-    runtime !== undefined &&
-    extracted.text.trim() !== "" &&
-    holdsForLater(job.deps.db, job.target);
-  await completeDocumentExtraction(
-    job.deps,
-    job.target,
-    job.path,
-    extracted,
-    fingerprint,
-    held ? "waiting" : "pending",
-  );
-  return held;
-}
-
 /** The file's text, or null once it is marked failed. */
 async function extractOrFail(
   job: ReadingJob,
@@ -128,7 +102,10 @@ async function extractOrFail(
     extracted = await extractions(() => extractText(file));
   } catch (error) {
     logger.warn({ err: error, path: job.path }, "document extraction failed");
-    await markDocumentFailed(job.deps, job.target, job.path, "damaged");
+    const engineOff =
+      error instanceof AppError && error.code === "OCR_UNAVAILABLE";
+    const problem = engineOff ? "agentFailed" : "damaged";
+    await markDocumentFailed(job.deps, job.target, job.path, problem);
     return null;
   }
   if (extracted === null) {
@@ -141,7 +118,7 @@ async function extractOrFail(
 /** Extracts text, stores it, and runs the reading agent for one queued file. */
 export async function processReadingJob(
   job: ReadingJob,
-  { runtime, logger, releaseWaiting }: ProcessJobDeps,
+  { runtime, logger }: ProcessJobDeps,
 ): Promise<void> {
   let file: DocumentFile;
   try {
@@ -160,7 +137,6 @@ export async function processReadingJob(
     await readNewContent(job, file, fingerprint, {
       runtime,
       logger,
-      releaseWaiting,
     });
   });
 }
@@ -169,7 +145,7 @@ async function readNewContent(
   job: ReadingJob,
   file: DocumentFile,
   fingerprint: string,
-  { runtime, logger, releaseWaiting }: ProcessJobDeps,
+  { runtime, logger }: ProcessJobDeps,
 ): Promise<void> {
   // A stored text is a restart or a release: only the agent's step runs.
   const stored = storedExtraction(job.deps, job.target, job.path, fingerprint);
@@ -177,25 +153,20 @@ async function readNewContent(
   const extracted = stored ?? (await extractOrFail(job, logger, file));
   if (!extracted) return;
   if (!stored) {
-    let held: boolean;
     try {
-      held = await storeText(job, runtime, extracted, fingerprint);
+      await completeDocumentExtraction(
+        job.deps,
+        job.target,
+        job.path,
+        extracted,
+        fingerprint,
+      );
     } catch (error) {
       logger.error(
         { err: error, path: job.path },
         "document text could not be stored",
       );
       await markDocumentFailed(job.deps, job.target, job.path, "damaged");
-      return;
-    }
-    if (held) {
-      // The mode may have gone back to automatic while the text was written.
-      if (
-        !holdsForLater(job.deps.db, job.target) ||
-        batchIsFull(job.deps.db, job.target)
-      ) {
-        releaseWaiting(job.deps, job.target);
-      }
       return;
     }
   }

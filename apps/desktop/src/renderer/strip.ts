@@ -1,5 +1,5 @@
 import type { StripStatus } from "../main/strip-status.ts";
-import { dockUnit, drawCat } from "./pixel-art.ts";
+import { drawCat } from "./pixel-art.ts";
 
 declare global {
   interface Window {
@@ -22,7 +22,7 @@ function byId(id: string): HTMLElement {
 }
 
 const cat = byId("cat");
-if (cat instanceof HTMLCanvasElement) drawCat(cat, dockUnit);
+if (cat instanceof HTMLCanvasElement) drawCat(cat, 1.5);
 
 window.strip.onStatus((status) => {
   byId("host").textContent = status.name;

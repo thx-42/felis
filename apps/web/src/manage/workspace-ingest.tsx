@@ -1,6 +1,8 @@
 import { libraryConfidenceSchema } from "@felis/shared";
 import { type FormEvent, useEffect, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
+import { Box, Pix } from "../kit/bits.tsx";
+import { FieldRow, Row } from "../kit/row.tsx";
 import { isReading, useDocuments } from "../library/document-queries.ts";
 import {
   useLibraryConfidence,
@@ -9,12 +11,8 @@ import {
   useSaveLibraryConfidence,
 } from "../library/knowledge-queries.ts";
 import { errorText } from "../settings/errors.ts";
-import { SetCard } from "../settings/kit.tsx";
 import { Button } from "../ui/button.tsx";
-import { Input } from "../ui/input.tsx";
 import { WorkspaceIntake } from "./workspace-intake.tsx";
-
-const pixels = Array.from({ length: 16 }, (_, index) => index);
 
 function Reading({ left }: { left: number }) {
   const { t } = useTranslation("manage");
@@ -23,42 +21,11 @@ function Reading({ left }: { left: number }) {
       className="flex items-center gap-2 text-[13px] text-ink-2"
       role="status"
     >
-      <span className="pix" aria-hidden="true">
-        {pixels.map((key) => (
-          <i key={key} />
-        ))}
-      </span>
+      <Pix />
       <span className="shimmer">
         {t("general.ingest.reading", { count: left })}
       </span>
     </span>
-  );
-}
-
-function ConfidenceAlerts({
-  valid,
-  save,
-}: {
-  valid: boolean;
-  save: ReturnType<typeof useSaveLibraryConfidence>;
-}) {
-  const { t } = useTranslation("manage");
-  return (
-    <>
-      <p id="library-confidence-hint" className="t3 text-[13px]">
-        {t("general.ingest.confidenceHint")}
-      </p>
-      {!valid ? (
-        <span role="alert" className="text-xs text-danger">
-          {t("general.ingest.confidenceInvalid")}
-        </span>
-      ) : null}
-      {save.isError ? (
-        <span role="alert" className="text-xs text-danger">
-          {errorText(save.error)}
-        </span>
-      ) : null}
-    </>
   );
 }
 
@@ -81,16 +48,23 @@ function ConfidenceEditor({
     if (!valid || save.isPending) return;
     save.mutate(parsed);
   };
+  const wrong = !valid
+    ? t("general.ingest.confidenceInvalid")
+    : save.isError
+      ? errorText(save.error)
+      : undefined;
   return (
-    <form
-      onSubmit={submit}
-      className="flex flex-col gap-2 border-line border-t pt-3"
-    >
-      <label htmlFor="library-confidence" className="label">
-        {t("general.ingest.confidence")}
-      </label>
-      <span className="flex flex-wrap items-center gap-2">
-        <Input
+    <form onSubmit={submit}>
+      <FieldRow
+        title={t("general.ingest.confidence")}
+        text={
+          <span id="library-confidence-hint">
+            {t("general.ingest.confidenceHint")}
+          </span>
+        }
+        htmlFor="library-confidence"
+      >
+        <input
           id="library-confidence"
           type="number"
           min={1}
@@ -101,25 +75,26 @@ function ConfidenceEditor({
           aria-describedby="library-confidence-hint"
           disabled={save.isPending}
           value={text}
-          className="w-20"
+          className="m-short"
           onChange={(event) => {
             save.reset();
             setText(event.target.value);
           }}
         />
-        <span className="t3 text-[13px]">
-          {t("general.ingest.confidenceUnit")}
-        </span>
+        <span className="m-val">{t("general.ingest.confidenceUnit")}</span>
         <Button size="sm" type="submit" disabled={!valid || save.isPending}>
-          {t("general.ingest.confidenceSave")}
+          {t(
+            save.isSuccess
+              ? "general.ingest.confidenceSaved"
+              : "general.ingest.confidenceSave",
+          )}
         </Button>
-        {save.isSuccess ? (
-          <span role="status" className="t3 text-[13px]">
-            {t("general.ingest.confidenceSaved")}
-          </span>
-        ) : null}
-      </span>
-      <ConfidenceAlerts valid={valid} save={save} />
+      </FieldRow>
+      {wrong === undefined ? null : (
+        <p role="alert" className="m-err">
+          {wrong}
+        </p>
+      )}
     </form>
   );
 }
@@ -129,14 +104,14 @@ function ConfidenceField({ workspaceId }: { workspaceId: string }) {
   const confidence = useLibraryConfidence(workspaceId);
   if (confidence.isPending) {
     return (
-      <span role="status" className="t3 text-[13px]">
+      <span role="status" className="t3">
         {t("common:loading")}
       </span>
     );
   }
   if (confidence.isError) {
     return (
-      <span role="alert" className="text-xs text-danger">
+      <span role="alert" className="m-err">
         {errorText(confidence.error)}
       </span>
     );
@@ -170,35 +145,36 @@ export function WorkspaceIngest({ workspaceId }: { workspaceId: string }) {
   const error = readAll.error ?? rebuild.error;
   return (
     <>
-      <SetCard className="min-h-0 gap-3 p-5">
-        <span className="label">{t("general.ingest.title")}</span>
-        <p className="t3 text-[13px]">
-          {t("general.ingest.hint")}. {t("general.ingest.cost")}
-        </p>
-        <div className="flex flex-wrap items-center gap-3">
-          {left > 0 ? (
-            <Reading left={left} />
-          ) : (
-            <Button
-              size="sm"
-              disabled={readAll.isPending || rebuild.isPending}
-              onClick={() => readAll.mutate()}
-            >
-              {t("general.ingest.run")}
-            </Button>
-          )}
-          {left === 0 && rebuild.isSuccess ? (
-            <span className="t3 text-[13px]">{t("general.ingest.done")}</span>
-          ) : null}
-          {error ? (
-            <span role="alert" className="text-xs text-danger">
-              {errorText(error)}
-            </span>
-          ) : null}
-        </div>
-        <ConfidenceField workspaceId={workspaceId} />
-      </SetCard>
       <WorkspaceIntake workspaceId={workspaceId} />
+      <Box title={t("general.ingest.readingTitle")}>
+        <ConfidenceField workspaceId={workspaceId} />
+        <Row
+          title={t("general.ingest.title")}
+          text={`${t("general.ingest.hint")}. ${t("general.ingest.cost")}`}
+          aside={
+            left > 0 ? (
+              <Reading left={left} />
+            ) : (
+              <Button
+                size="sm"
+                disabled={readAll.isPending || rebuild.isPending}
+                onClick={() => readAll.mutate()}
+              >
+                {t(
+                  rebuild.isSuccess
+                    ? "general.ingest.done"
+                    : "general.ingest.run",
+                )}
+              </Button>
+            )
+          }
+        />
+        {error ? (
+          <p role="alert" className="m-err">
+            {errorText(error)}
+          </p>
+        ) : null}
+      </Box>
     </>
   );
 }

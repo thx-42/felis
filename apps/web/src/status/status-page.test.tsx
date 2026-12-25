@@ -16,7 +16,6 @@ import { act, type ReactNode } from "react";
 import { createRoot } from "react-dom/client";
 import { afterEach, expect, test, vi } from "vitest";
 import { StatusAlert } from "./status-alert.tsx";
-import { StatusBanner } from "./status-banner.tsx";
 import { StatusPage } from "./status-page.tsx";
 
 Object.assign(globalThis, { IS_REACT_ACT_ENVIRONMENT: true });
@@ -156,12 +155,10 @@ test("the rail alert is absent when everything works", async () => {
     () =>
       fetchMock.mock.calls.some(
         ([path]) => path === "/api/workspaces/ws1/health",
-      ) &&
-      fetchMock.mock.calls.some(([path]) => path === "/api/agents") &&
-      root.querySelector("button") === null,
+      ) && root.querySelector("a") === null,
   );
   await act(async () => undefined);
-  expect(root.querySelector("button.status-alert")).toBeNull();
+  expect(root.querySelector("a.m-al8")).toBeNull();
   expect(root.textContent).toBe("");
 });
 
@@ -179,20 +176,13 @@ test("the rail alert turns amber when there are only warnings", async () => {
   };
   stubFetch({ checkedAt: Date.now(), items: [warning, okItem] });
   const root = await show(<StatusAlert workspaceId="ws1" />);
-  await waitFor(() => root.querySelector("button.status-alert") !== null);
-  const alert = root.querySelector<HTMLButtonElement>("button.status-alert");
-  expect(alert?.classList.contains("warn")).toBe(true);
+  await waitFor(() => root.querySelector("a.m-al8") !== null);
+  const alert = root.querySelector<HTMLAnchorElement>("a.m-al8");
   expect(alert?.getAttribute("data-tone")).toBe("warn");
-  expect(alert?.getAttribute("aria-label")).toBe("1 chose à surveiller");
-  expect(alert?.textContent).toContain("1");
-  await act(async () => alert?.click());
-  expect(root.textContent).toContain("Claude");
-  expect(root.textContent).toContain("Le dernier essai a échoué.");
-  expect(root.textContent).toContain("Voir l’état de tout");
-  expect(root.textContent).toContain("Demander à Ada");
+  expect(alert?.textContent).toContain("Claude ne va pas bien");
 });
 
-test("the phone banner leads to the status page when something is broken", async () => {
+test("the alert line leads to the status page when something is broken", async () => {
   const broken: HealthItem = {
     id: "gateway:g1",
     group: "gateway",
@@ -205,16 +195,12 @@ test("the phone banner leads to the status page when something is broken", async
     recent: [],
   };
   stubFetch({ checkedAt: Date.now(), items: [broken, okItem] });
-  const root = await show(<StatusBanner workspaceId="ws1" />, "/w/ws1");
-  await waitFor(() => root.querySelector("a.status-banner") !== null);
-  const banner = root.querySelector<HTMLAnchorElement>("a.status-banner");
+  const root = await show(<StatusAlert workspaceId="ws1" />, "/w/ws1");
+  await waitFor(() => root.querySelector("a.m-al8") !== null);
+  const banner = root.querySelector<HTMLAnchorElement>("a.m-al8");
   expect(banner?.getAttribute("data-tone")).toBe("err");
-  expect(banner?.classList.contains("warn")).toBe(false);
-  expect(banner?.textContent).toContain("1 chose ne marche plus");
-  expect(banner?.getAttribute("href")).toBe("/w/ws1/status");
-  const onPage = await show(<StatusBanner workspaceId="ws1" />);
-  await act(async () => undefined);
-  expect(onPage.querySelector("a.status-banner")).toBeNull();
+  expect(banner?.textContent).toContain("WhatsApp ne va pas bien");
+  expect(banner?.getAttribute("href")).toBe("/w/ws1/status?open=gateway%3Ag1");
 });
 
 test("a member without access is told so, not that loading failed", async () => {

@@ -50,7 +50,7 @@ export function BirthPage() {
   }
 
   return (
-    <main className="flex h-dvh flex-col bg-bg pt-[env(safe-area-inset-top)] text-ink">
+    <main className="m-birth flex h-dvh flex-col bg-bg text-ink">
       <BirthRoom
         workspaceId={workspaceId}
         threadId={threadId}

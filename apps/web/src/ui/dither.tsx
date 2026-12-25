@@ -16,7 +16,7 @@ const bayer = [
 ];
 
 const idOf = (color: string, density: number) =>
-  `dither-${color.slice(1)}-${density}`;
+  `dither-${color.replace(/[^a-z0-9]+/gi, "")}-${density}`;
 
 /** A fill that is `color` dithered at that density; 16 is the colour itself. */
 export function ditherFill(color: string, density: number): string {

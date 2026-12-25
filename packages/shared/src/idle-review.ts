@@ -4,6 +4,10 @@ import { z } from "zod";
 export const idleReviewModes = ["active", "discreet", "off"] as const;
 export const idleReviewModeSchema = z.enum(idleReviewModes);
 
+/** The part of the day it takes the initiative in; any quiet time when absent. */
+export const initiativeWhenSchema = z.enum(["morning", "evening"]);
+export type InitiativeWhen = z.infer<typeof initiativeWhenSchema>;
+
 /** Structured state extracted from a quiet conversation. */
 export const idleDigestSchema = z.object({
   summary: z.string().max(2000),

@@ -1,14 +1,14 @@
 import { useNavigate, useRouter, useRouterState } from "@tanstack/react-router";
 import { useEffect } from "react";
 import { useTranslation } from "react-i18next";
-import { useMe } from "../onboarding/queries.ts";
-import { NightlyMark } from "../updates/nightly.tsx";
-import { UpdateButton } from "../updates/update-button.tsx";
+import { MessagesPage } from "../dms/messages-page.tsx";
+import { useDesktop } from "../kit/device.ts";
+import { MessagesHome } from "../shell/messages-home.tsx";
+import { useSpace } from "../space/queries.ts";
 import { firstThread } from "./default-thread.ts";
 import { MemberStack } from "./member-stack.tsx";
 import { stillHere } from "./present.ts";
 import { useSidebar } from "./queries.ts";
-import { RoomsView } from "./rooms-view.tsx";
 
 function DesktopOpener({ workspaceId }: { workspaceId: string }) {
   const { t } = useTranslation(["rooms", "common"]);
@@ -55,29 +55,15 @@ function DesktopOpener({ workspaceId }: { workspaceId: string }) {
   );
 }
 
+/** A space's first screen: its first room on a computer, all its places on a phone. */
 export function WorkspaceHome({ workspaceId }: { workspaceId: string }) {
-  const me = useMe();
-  const sidebar = useSidebar(workspaceId);
-  return (
-    <>
-      <div className="hidden flex-1 md:flex">
-        <DesktopOpener workspaceId={workspaceId} />
-      </div>
-      <div className="flex flex-1 flex-col md:hidden">
-        <RoomsView
-          workspaces={me.data?.workspaces ?? []}
-          workspaceId={workspaceId}
-          sidebar={sidebar.data}
-        />
-        <span className="flex-1" />
-        {/* Above the tab bar, whatever the length of the list. */}
-        <div className="sticky bottom-[var(--dock-clearance)] bg-bg">
-          <div className="flex justify-center pt-1">
-            <NightlyMark />
-          </div>
-          <UpdateButton />
-        </div>
-      </div>
-    </>
+  const own = useSpace()?.id === workspaceId;
+  const desktop = useDesktop();
+  const sidebar = useSidebar(workspaceId).data;
+  if (own) return <MessagesPage />;
+  return desktop ? (
+    <DesktopOpener workspaceId={workspaceId} />
+  ) : (
+    <MessagesHome workspaceId={workspaceId} sidebar={sidebar} />
   );
 }

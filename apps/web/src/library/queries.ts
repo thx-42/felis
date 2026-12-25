@@ -3,6 +3,7 @@ import {
   librarySearchHitSchema,
   noteSchema,
   noteSummarySchema,
+  notesGraphSchema,
   z,
 } from "@felis/shared";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
@@ -59,6 +60,14 @@ export function useNote(scope: LibraryScope, path: string | undefined) {
     queryKey: ["library", ...scopeKey(scope), "note", path],
     queryFn: () => api(noteUrl(scope, path ?? ""), noteSchema),
     enabled: path !== undefined && path !== "",
+  });
+}
+
+/** Every note of the library, and the links between them. */
+export function useNotesGraph(scope: LibraryScope) {
+  return useQuery({
+    queryKey: ["library", ...scopeKey(scope), "notes-graph"],
+    queryFn: () => api(`${base(scope)}/notes/graph`, notesGraphSchema),
   });
 }
 

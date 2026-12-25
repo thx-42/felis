@@ -10,6 +10,7 @@ import {
   type Sex,
   sexOfName,
 } from "./name-parse.ts";
+import { placeWords } from "./name-place.ts";
 import {
   type Clash,
   compareNames,
@@ -144,8 +145,11 @@ function bestName(
   const company = input.kind === "company";
   let best: NameEvidence | undefined;
   let top = Number.NEGATIVE_INFINITY;
+  const places = company
+    ? placeWords([...input.data, ...candidate.facts])
+    : undefined;
   const all = candidate.names.map((name) =>
-    compareNames(input.name, name, company, stats),
+    compareNames(input.name, name, company, stats, places),
   );
   // A card known by another first name is not this one, whatever its shorter
   // spellings ("M. DELMAS") would let through.

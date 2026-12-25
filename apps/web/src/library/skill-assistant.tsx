@@ -45,10 +45,7 @@ export function SkillAssistant({ workspaceId }: { workspaceId: string }) {
   const { t } = useTranslation("rooms");
   const [opened, setOpened] = useState(false);
   return (
-    <details
-      onToggle={() => setOpened(true)}
-      className="peer card mx-auto mb-5 w-full max-w-[720px] p-4"
-    >
+    <details onToggle={() => setOpened(true)} className="peer m-pan">
       <summary className="cursor-pointer text-sm font-semibold text-accent">
         {t("library.skills.assist")}
       </summary>

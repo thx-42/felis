@@ -81,12 +81,15 @@ await Promise.all([
     outdir: outDir,
   }),
   copyFile(join(root, "..", "web", "public", "icon-512.png"), out("felis.png")),
-  // The web app's dither masks, for the launcher's side panel and the permission guide.
-  ...["fade-corner-480.png", "fade-radial-480.png", "fade-down-160.png"].map(
-    (name) =>
-      copyFile(
-        join(root, "..", "web", "src", "theme", "dither", name),
-        out(name),
+  // The web app's type, for the app's own windows (renderer/skin.css).
+  ...(["geist", "geist-mono"] as const).map((name) =>
+    copyFile(
+      fileURLToPath(
+        import.meta.resolve(
+          `@fontsource-variable/${name}/files/${name}-latin-wght-normal.woff2`,
+        ),
       ),
+      out(`${name}-latin.woff2`),
+    ),
   ),
 ]);

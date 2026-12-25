@@ -167,7 +167,7 @@ test("shows the loaded intake settings, statistics and warnings", async () => {
   ).toBe("20");
   expect(button(root, "Important")?.getAttribute("aria-pressed")).toBe("true");
   expect(
-    root.querySelector('button[aria-label="Capteur mail : Boîte contact"]'),
+    root.querySelector('button[aria-label="Boîte mail : Boîte contact"]'),
   ).not.toBeNull();
   expect(
     root.querySelector('button[aria-label="Salon public : Général"]'),
@@ -249,7 +249,7 @@ test("refuses an invalid quota or a mail mode without a sensor", async () => {
   await waitFor(
     () =>
       root.textContent?.includes(
-        "Choisis un capteur mail pour activer les mails.",
+        "Choisis une boîte mail pour activer les mails.",
       ) ?? false,
   );
   expect(button(root, "Enregistrer les entrées")?.disabled).toBe(true);

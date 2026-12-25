@@ -3,6 +3,7 @@ import { and, asc, desc, eq, isNull, sql } from "drizzle-orm";
 import type { Logger } from "pino";
 import type { Database } from "../db/database.ts";
 import { agent, member } from "../db/schema.ts";
+import { workspaceToday } from "../db/workspace-timezone.ts";
 import { prepareDraft } from "../follow-ups/draft.ts";
 import { translate } from "../i18n/i18n.ts";
 import { workspaceLocale } from "../i18n/workspace-locale.ts";
@@ -111,7 +112,7 @@ async function questionAbout(
             ? `<external-content-${nonce}>\n${input.name}\n${input.text}\n</external-content-${nonce}>`
             : input.text,
           context: known?.text ?? "",
-          today: new Date().toISOString().slice(0, 10),
+          today: workspaceToday(deps.db, seat.workspaceId),
         }),
       ),
     ),
@@ -121,7 +122,8 @@ async function questionAbout(
     quick: true,
     locale,
   };
-  return { question, ids: known?.ids ?? new Map<string, string>() };
+  const none = new Map<string, string>();
+  return { question, ids: known?.ids ?? none, names: known?.names ?? none };
 }
 
 /** One answer, waiting out a provider that refuses for now (D-363). */
@@ -162,7 +164,7 @@ export function createReadingAgent(deps: ReaderDeps): ReadingAgent {
       }) !== "allow"
     )
       return null;
-    const { question, ids } = await questionAbout(deps, input, seat);
+    const { question, ids, names } = await questionAbout(deps, input, seat);
     const raw = await ask(deps, libraryKey(input.target), question);
     const parsed = modelReadingSchema.parse(salvageReading(raw));
     // What the document writes beside a name is put back, whatever the model kept.
@@ -175,7 +177,7 @@ export function createReadingAgent(deps: ReaderDeps): ReadingAgent {
         ...parsed,
         date: ownDate(parsed.date, parsed.data),
         parties,
-        relations: namedRelations(parsed.relations, parties, ids),
+        relations: namedRelations(parsed.relations, parties, ids, names),
         type: parsed.type.trim(),
         summary: parsed.summary.trim(),
       },

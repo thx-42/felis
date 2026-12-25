@@ -67,6 +67,41 @@ export function openMatchQuestion(
   return addOtherDocument(db, found, payload);
 }
 
+/** A file read again asks afresh, or no longer asks: its open questions go. */
+export function withdrawMatches(
+  db: Database,
+  workspaceId: string,
+  where: Pick<MatchTarget, "libraryKey" | "path">,
+): void {
+  const open = db
+    .select()
+    .from(personQuestion)
+    .where(
+      and(
+        eq(personQuestion.workspaceId, workspaceId),
+        eq(personQuestion.kind, "match"),
+        isNull(personQuestion.answer),
+      ),
+    )
+    .all();
+  const here = (one: MatchTarget) =>
+    one.path === where.path && one.libraryKey === where.libraryKey;
+  for (const row of open) {
+    const parsed = matchPayloadSchema.safeParse(row.payload);
+    if (!parsed.success) continue;
+    const { others = [], ...first } = parsed.data;
+    const left = others.filter((one) => !here(one));
+    const [next, ...rest] = here(first) ? left : [first, ...left];
+    const same = eq(personQuestion.id, row.id);
+    if (!next) db.delete(personQuestion).where(same).run();
+    else if (here(first) || left.length < others.length)
+      db.update(personQuestion)
+        .set({ payload: { ...first, ...next, others: rest } })
+        .where(same)
+        .run();
+  }
+}
+
 /** The same person named in another document joins the open question. */
 function addOtherDocument(
   db: Database,

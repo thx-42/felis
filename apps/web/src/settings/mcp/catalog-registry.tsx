@@ -1,8 +1,10 @@
 import type { RegistryDraft, RegistryEntry } from "@felis/shared";
 import { useTranslation } from "react-i18next";
+import { Pill } from "../../kit/bits.tsx";
+import { Row } from "../../kit/row.tsx";
 import { Button } from "../../ui/button.tsx";
 import { errorText } from "../errors.ts";
-import { GroupHead, SetCard } from "../kit.tsx";
+import { GroupHead } from "../kit.tsx";
 import { useRegistry, useRegistryDraft } from "./catalog-queries.ts";
 
 type Unit = Intl.RelativeTimeFormatUnit;
@@ -37,26 +39,25 @@ function RegistryRow({
 }) {
   const { t } = useTranslation("mcp");
   return (
-    <tr className="border-t border-line">
-      <th scope="row" className="p-2 text-left font-medium">
-        <span className="flex flex-wrap items-center gap-2">
-          {entry.title}
-          <span className="rounded-sm border border-warn px-2 py-0.5 text-xs font-normal text-warn">
-            {t("catalog.unverified")}
-          </span>
-        </span>
-        <small className="block font-normal text-ink-3">
-          {entry.description}
-        </small>
-      </th>
-      <td className="p-2">{entry.publisher}</td>
-      <td className="p-2">{t(`catalog.installTypes.${entry.install}`)}</td>
-      <td className="p-2">
-        <Button variant="secondary" disabled={busy} onClick={onInstall}>
+    <Row
+      title={
+        <>
+          {entry.title} <Pill tone="ask">{t("catalog.unverified")}</Pill>
+        </>
+      }
+      text={[
+        entry.description,
+        entry.publisher,
+        t(`catalog.installTypes.${entry.install}`),
+      ]
+        .filter(Boolean)
+        .join(" · ")}
+      aside={
+        <Button size="sm" disabled={busy} onClick={onInstall}>
           {busy ? t("catalog.installing") : t("catalog.install")}
         </Button>
-      </td>
-    </tr>
+      }
+    />
   );
 }
 
@@ -89,41 +90,29 @@ export function RegistrySection({
     </>
   );
   return (
-    <section className="flex flex-col">
+    <section>
       <GroupHead title={t("catalog.registry")} meta={meta} />
       {error ? (
-        <p role="alert" className="text-sm text-danger">
+        <p role="alert" className="m-err">
           {errorText(error)}
         </p>
       ) : null}
-      <SetCard className="min-h-0 gap-0 overflow-x-auto p-0">
-        <table className="w-full text-sm">
-          <thead>
-            <tr className="text-left text-ink-3">
-              <th className="p-2">{t("catalog.columns.name")}</th>
-              <th className="p-2">{t("catalog.columns.publisher")}</th>
-              <th className="p-2">{t("catalog.columns.install")}</th>
-              <th className="p-2">{t("catalog.columns.action")}</th>
-            </tr>
-          </thead>
-          <tbody>
-            {registry.data?.entries.map((entry) => (
-              <RegistryRow
-                key={entry.name}
-                entry={entry}
-                busy={draft.isPending && draft.variables === entry.name}
-                onInstall={() =>
-                  draft.mutate(entry.name, { onSuccess: onDraft })
-                }
-              />
-            ))}
-          </tbody>
-        </table>
-      </SetCard>
-      {registry.data && registry.data.entries.length === 0 ? (
-        <p className="mt-2 text-sm text-ink-3">{t("catalog.empty")}</p>
+      {registry.data?.entries.length ? (
+        <div className="m-box">
+          {registry.data?.entries.map((entry) => (
+            <RegistryRow
+              key={entry.name}
+              entry={entry}
+              busy={draft.isPending && draft.variables === entry.name}
+              onInstall={() => draft.mutate(entry.name, { onSuccess: onDraft })}
+            />
+          ))}
+        </div>
       ) : null}
-      <p className="mt-2 text-sm text-ink-3">{t("catalog.unverifiedNote")}</p>
+      {registry.data && registry.data.entries.length === 0 ? (
+        <p className="m-none">{t("catalog.empty")}</p>
+      ) : null}
+      <p className="m-none">{t("catalog.unverifiedNote")}</p>
     </section>
   );
 }

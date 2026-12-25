@@ -1,12 +1,5 @@
 {
   "random": "Aleatorio",
-  "groups": {
-    "coat": "Pelaje",
-    "face": "Cara",
-    "accessories": "Accesorios"
-  },
-  "coatColor": "Color",
-  "accessoryColor": "Color del accesorio",
   "colors": {
     "red": "Rojo",
     "ginger": "Jengibre",
@@ -108,9 +101,7 @@
   },
   "studio": {
     "title": "Mi gato",
-    "collection": "Colección",
     "undo": "Deshacer",
-    "presets": "Modelos",
     "coatColor": "Color del pelaje",
     "back": "Volver",
     "preset": {
@@ -121,11 +112,28 @@
       "lilac": "Lila",
       "mint": "Menta"
     },
-    "new": "Nuevo",
-    "size": "{{size}} px"
+    "touch": "Cambiar: {{zone}}",
+    "shade": "Tono {{value}}",
+    "nothingWorn": "Elige primero un accesorio",
+    "golden": "Siempre dorado",
+    "itemColor": "Color: {{item}}",
+    "ownCoat": "Pelaje {{tone}}: elige Vivo o Pastel para colorearlo",
+    "keep": "Guardar"
   },
   "style": {
     "classic": "Clásico",
     "minimal": "Minimalista"
+  },
+  "zones": {
+    "style": "Dibujo",
+    "presets": "Modelos",
+    "head": "Cabeza",
+    "face": "Gafas",
+    "neck": "Cuello",
+    "mood": "Humor",
+    "eyes": "Mirada",
+    "hue": "Color",
+    "tone": "Pelaje",
+    "pattern": "Motivo"
   }
 }

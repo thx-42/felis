@@ -184,26 +184,36 @@ export function useWindowPreference(modelName: string) {
   }
   return { windowTokens, windowInput, setWindowInput, commitWindow };
 }
+export type WindowControl = {
+  input: string;
+  onInput: (text: string) => void;
+  onCommit: () => void;
+};
+
 export function useListFilters() {
   const [query, setQuery] = useState("");
   const [types, setTypes] = useState<Set<DevtoolsEntryType>>(new Set());
   const [issuesOnly, setIssuesOnly] = useState(false);
-  function toggleType(type: DevtoolsEntryType): void {
-    setTypes((current) => {
-      const next = new Set(current);
-      if (next.has(type)) next.delete(type);
-      else next.add(type);
-      return next;
-    });
+  function showAll(): void {
+    setTypes(new Set());
+    setIssuesOnly(false);
+  }
+  function selectTypes(list: readonly DevtoolsEntryType[]): void {
+    setTypes(new Set(list));
+    setIssuesOnly(false);
+  }
+  function selectProblems(): void {
+    setTypes(new Set());
+    setIssuesOnly(true);
   }
   return {
     query,
     setQuery,
     types,
-    clearTypes: () => setTypes(new Set()),
-    toggleType,
     issuesOnly,
-    toggleIssues: () => setIssuesOnly((value) => !value),
+    showAll,
+    selectTypes,
+    selectProblems,
   };
 }
 
@@ -219,11 +229,19 @@ export function onArrowKey(
   if (target?.closest("input, textarea, select, [contenteditable='true']")) {
     return;
   }
-  if (event.key === "ArrowLeft" || event.key === "ArrowUp") {
+  if (
+    event.key === "ArrowLeft" ||
+    event.key === "ArrowUp" ||
+    event.key === "k"
+  ) {
     event.preventDefault();
     pick(Math.max(0, selected - 1));
   }
-  if (event.key === "ArrowRight" || event.key === "ArrowDown") {
+  if (
+    event.key === "ArrowRight" ||
+    event.key === "ArrowDown" ||
+    event.key === "j"
+  ) {
     event.preventDefault();
     pick(Math.min(last, selected + 1));
   }

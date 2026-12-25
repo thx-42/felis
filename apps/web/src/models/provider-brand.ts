@@ -25,6 +25,11 @@ const brands: Record<ProviderPreset, ProviderBrand> = {
   },
   elevenlabs: { brand: null, label: "ElevenLabs", subscription: false },
   chatgpt: { brand: "codex", label: "Codex", subscription: true },
+  "opencode-free": {
+    brand: "opencode",
+    label: "OpenCode Free",
+    subscription: true,
+  },
   claude: { brand: "claude", label: "Claude", subscription: true },
 };
 

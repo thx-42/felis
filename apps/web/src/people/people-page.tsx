@@ -3,60 +3,30 @@ import { useNavigate, useSearch } from "@tanstack/react-router";
 import type { TFunction } from "i18next";
 import { useState } from "react";
 import { useTranslation } from "react-i18next";
+import { IconTile } from "../kit/bits.tsx";
+import { Icon } from "../kit/icon.tsx";
+import { RowButton } from "../kit/row.tsx";
 import { cn } from "../lib/cn.ts";
-import { Button } from "../ui/button.tsx";
-import { PlusIcon } from "../ui/plus-icon.tsx";
+import { ToolPage } from "../shell/tool-page.tsx";
 import { NewCardDialog, NewCircleDialog } from "./people-dialogs.tsx";
 import { peopleErrorText } from "./people-errors.ts";
 import { type PeopleLookup, usePeopleLookup } from "./people-lookup.ts";
-import { Avatar, VerifyChip } from "./people-parts.tsx";
+import { VerifyChip } from "./people-parts.tsx";
 import { usePersonCards } from "./people-queries.ts";
 import { PersonCard } from "./person-card.tsx";
+import { PersonQuestions } from "./person-questions.tsx";
 import { peopleSearchSchema } from "./search.ts";
-
-function PeopleHeader({
-  fresh,
-  onNewCircle,
-  onNewCard,
-}: {
-  fresh: number;
-  onNewCircle: () => void;
-  onNewCard: () => void;
-}) {
-  const { t } = useTranslation("people");
-  return (
-    <header className="flex flex-wrap items-start gap-4">
-      <div className="flex min-w-0 flex-1 flex-col gap-1.5">
-        <h1 className="text-[28px] font-semibold tracking-[-0.01em]">
-          {t("title")}
-        </h1>
-        <p className="t2 max-w-[620px] text-sm leading-relaxed">
-          {t("intro")}
-          {fresh > 0 ? ` ${t("toVerify", { count: fresh })}` : null}
-        </p>
-      </div>
-      <div className="flex flex-wrap gap-2">
-        <Button variant="secondary" onClick={onNewCircle}>
-          <PlusIcon className="size-4" />
-          {t("newCircle")}
-        </Button>
-        <Button variant="accent" onClick={onNewCard}>
-          <PlusIcon className="size-4" />
-          {t("newCard")}
-        </Button>
-      </div>
-    </header>
-  );
-}
 
 function CircleFilters({
   circles,
   current,
   onPick,
+  onNewCircle,
 }: {
   circles: readonly Circle[];
   current: string;
   onPick: (circleId: string) => void;
+  onNewCircle: () => void;
 }) {
   const { t } = useTranslation("people");
   const items = [
@@ -64,22 +34,25 @@ function CircleFilters({
     ...circles.map((circle) => ({ id: circle.id, name: circle.name })),
   ];
   return (
-    <fieldset className="flex flex-wrap gap-1.5">
-      <legend className="sr-only">{t("circlesLabel")}</legend>
+    <fieldset
+      aria-label={t("circlesLabel")}
+      className="m-chips m-0 min-w-0 border-0 px-0 pt-0! pb-2.5!"
+    >
       {items.map((item) => (
         <button
           key={item.id}
           type="button"
           aria-pressed={current === item.id}
           onClick={() => onPick(item.id)}
-          className={cn(
-            "rounded-full border border-line px-3 py-1.5 text-[13px] text-ink-2 hover:text-ink focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent",
-            current === item.id && "border-line-2 bg-hover text-ink",
-          )}
+          className={cn(current === item.id && "m-on")}
         >
           {item.name}
         </button>
       ))}
+      <button type="button" onClick={onNewCircle}>
+        <Icon name="plus" />
+        {t("newCircle")}
+      </button>
     </fieldset>
   );
 }
@@ -94,115 +67,40 @@ function subline(
     if (member?.title?.trim()) return member.title;
     return t(`kinds.${member?.kind === "agent" ? "agent" : "member"}`);
   }
+  const kind = t(`kinds.${card.kind}`);
   if (card.originDocPath) {
-    return t("list.fromDocument", { doc: card.originDocPath });
+    return `${kind}, ${t("list.fromDocument", { doc: card.originDocPath })}`;
   }
   const creator = lookup.nameOf(card.createdByMemberId);
-  return creator
-    ? t("card.addedBy", { name: creator })
-    : t(`kinds.${card.kind}`);
+  return creator ? `${kind}, ${t("card.addedBy", { name: creator })}` : kind;
 }
 
 function PersonRow({
   card,
   sub,
+  circleName,
   onOpen,
 }: {
   card: PersonCardSummary;
   sub: string;
+  circleName: string;
   onOpen: () => void;
 }) {
-  const { t } = useTranslation("people");
   return (
-    <button
-      type="button"
+    <RowButton
+      chevron={false}
+      strong
+      lead={<IconTile name={card.kind === "company" ? "biz" : "ppl"} />}
+      title={card.name}
+      text={sub}
+      aside={
+        <span className="m-flx m-pacts">
+          {card.status === "provisional" ? <VerifyChip /> : null}
+          <span className="m-pc2">{circleName}</span>
+        </span>
+      }
       onClick={onOpen}
-      className="flex min-h-16 w-full items-center gap-3.5 px-4 py-2.5 text-left hover:bg-hover focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent"
-    >
-      <Avatar name={card.name} />
-      <span className="flex min-w-0 flex-1 flex-col gap-0.5">
-        <span className="truncate text-sm font-medium">{card.name}</span>
-        <span className="truncate text-[13px] text-ink-3">{sub}</span>
-      </span>
-      {card.kind !== "member" ? (
-        <span className="chip">{t(`kinds.${card.kind}`)}</span>
-      ) : null}
-      {card.status === "provisional" ? <VerifyChip /> : null}
-    </button>
-  );
-}
-
-function CircleGroup({
-  name,
-  cards,
-  lookup,
-  onOpen,
-}: {
-  name: string;
-  cards: readonly PersonCardSummary[];
-  lookup: PeopleLookup;
-  onOpen: (cardId: string) => void;
-}) {
-  const { t } = useTranslation("people");
-  return (
-    <section className="flex flex-col gap-2">
-      <h2 className="flex items-center gap-2 px-0.5 text-[13px] font-medium text-ink-3">
-        {name}
-        <span className="font-normal">{cards.length}</span>
-      </h2>
-      <div className="divide-y divide-line overflow-hidden rounded-xl border border-line bg-surface">
-        {cards.map((card) => (
-          <PersonRow
-            key={card.id}
-            card={card}
-            sub={subline(card, lookup, t)}
-            onOpen={() => onOpen(card.id)}
-          />
-        ))}
-      </div>
-    </section>
-  );
-}
-
-function PeopleGroups({
-  cards,
-  shown,
-  circles,
-  lookup,
-  onOpen,
-}: {
-  cards: readonly PersonCardSummary[];
-  shown: readonly PersonCardSummary[];
-  circles: readonly Circle[];
-  lookup: PeopleLookup;
-  onOpen: (cardId: string) => void;
-}) {
-  const { t } = useTranslation("people");
-  const groups = circles
-    .map((circle) => ({
-      circle,
-      cards: shown.filter((card) => card.circleId === circle.id),
-    }))
-    .filter((group) => group.cards.length > 0);
-  if (groups.length === 0) {
-    return (
-      <p className="t3 text-sm">
-        {cards.length === 0 ? t("empty") : t("emptyCircle")}
-      </p>
-    );
-  }
-  return (
-    <div className="flex flex-col gap-5">
-      {groups.map((group) => (
-        <CircleGroup
-          key={group.circle.id}
-          name={group.circle.name}
-          cards={group.cards}
-          lookup={lookup}
-          onOpen={onOpen}
-        />
-      ))}
-    </div>
+    />
   );
 }
 
@@ -251,6 +149,57 @@ function PeopleDialogs({
   return null;
 }
 
+function useCircleOrder(circles: readonly Circle[]) {
+  const rank = new Map(circles.map((circle, index) => [circle.id, index]));
+  return (a: PersonCardSummary, b: PersonCardSummary) =>
+    (rank.get(a.circleId) ?? circles.length) -
+    (rank.get(b.circleId) ?? circles.length);
+}
+
+function CardsList({
+  cards,
+  shown,
+  lookup,
+  circleName,
+  onOpen,
+}: {
+  cards: ReturnType<typeof usePersonCards>;
+  shown: readonly PersonCardSummary[];
+  lookup: PeopleLookup;
+  circleName: (id: string) => string;
+  onOpen: (id: string) => void;
+}) {
+  const { t } = useTranslation("people");
+  if (cards.isError) {
+    return (
+      <p role="alert" className="m-err">
+        {peopleErrorText(cards.error, t)}
+      </p>
+    );
+  }
+  if (cards.isPending) return <p className="m-emp">{t("loading")}</p>;
+  if (shown.length === 0) {
+    return (
+      <p className="m-emp">
+        {(cards.data?.cards.length ?? 0) === 0 ? t("empty") : t("emptyCircle")}
+      </p>
+    );
+  }
+  return (
+    <div className="m-lst">
+      {shown.map((card) => (
+        <PersonRow
+          key={card.id}
+          card={card}
+          sub={subline(card, lookup, t)}
+          circleName={circleName(card.circleId)}
+          onOpen={() => onOpen(card.id)}
+        />
+      ))}
+    </div>
+  );
+}
+
 function PeopleList({
   workspaceId,
   circle,
@@ -263,6 +212,7 @@ function PeopleList({
   const lookup = usePeopleLookup(workspaceId);
   const [dialog, setDialog] = useState<"circle" | "card" | null>(null);
   const nav = usePeopleNav(workspaceId, circle);
+  const byCircle = useCircleOrder(cards.data?.circles ?? []);
   const data = cards.data;
   const circles = data?.circles ?? [];
   const all = data?.cards ?? [];
@@ -270,62 +220,74 @@ function PeopleList({
     circle !== undefined && circles.some((one) => one.id === circle)
       ? circle
       : "all";
-  const shown =
-    current === "all" ? all : all.filter((card) => card.circleId === current);
+  const shown = (
+    current === "all" ? all : all.filter((card) => card.circleId === current)
+  ).toSorted(byCircle);
   const fresh = all.filter((card) => card.status === "provisional").length;
+  const circleName = (id: string) =>
+    circles.find((one) => one.id === id)?.name ?? id;
   const created = (id: string) => {
     setDialog(null);
     nav.openCard(id);
   };
   return (
-    <div className="mx-auto flex w-full max-w-[1120px] flex-col gap-5 px-4 py-6 md:px-8 md:py-10">
-      <PeopleHeader
-        fresh={fresh}
-        onNewCircle={() => setDialog("circle")}
-        onNewCard={() => setDialog("card")}
-      />
+    <ToolPage
+      workspaceId={workspaceId}
+      title={t("title")}
+      text={
+        <>
+          {t("intro")}
+          {fresh > 0 ? `, ${t("toVerify", { count: fresh })}` : null}
+        </>
+      }
+      action={
+        <button
+          type="button"
+          className="m-bt"
+          onClick={() => setDialog("card")}
+        >
+          {t("newCard")}
+        </button>
+      }
+    >
       <CircleFilters
         circles={circles}
         current={current}
         onPick={nav.pickCircle}
+        onNewCircle={() => setDialog("circle")}
       />
-      {cards.isError ? (
-        <p role="alert" className="text-sm text-danger">
-          {peopleErrorText(cards.error, t)}
-        </p>
-      ) : cards.isPending ? (
-        <p className="t3 text-sm">{t("loading")}</p>
-      ) : (
-        <PeopleGroups
-          cards={all}
-          shown={shown}
-          circles={circles}
-          lookup={lookup}
-          onOpen={nav.openCard}
-        />
-      )}
+      <PersonQuestions workspaceId={workspaceId} />
+      <CardsList
+        cards={cards}
+        shown={shown}
+        lookup={lookup}
+        circleName={circleName}
+        onOpen={nav.openCard}
+      />
       <PeopleDialogs
         workspaceId={workspaceId}
         dialog={dialog}
         onClose={() => setDialog(null)}
         onCreated={created}
       />
-    </div>
+    </ToolPage>
   );
 }
 
-/** The People page: the list by circle, or one card when `card` is in the address. */
+/** The People page: the list by circle, and the open card over it. */
 export function PeoplePage({ workspaceId }: { workspaceId: string }) {
   const search = peopleSearchSchema.parse(useSearch({ strict: false }));
-  if (search.card !== undefined && search.card !== "") {
-    return (
-      <PersonCard
-        key={search.card}
-        workspaceId={workspaceId}
-        cardId={search.card}
-        circle={search.circle}
-      />
-    );
-  }
-  return <PeopleList workspaceId={workspaceId} circle={search.circle} />;
+  return (
+    <>
+      <PeopleList workspaceId={workspaceId} circle={search.circle} />
+      {search.card !== undefined && search.card !== "" ? (
+        <PersonCard
+          key={search.card}
+          workspaceId={workspaceId}
+          cardId={search.card}
+          circle={search.circle}
+        />
+      ) : null}
+    </>
+  );
 }

@@ -3,10 +3,10 @@ import { type FormEvent, useState } from "react";
 import { Trans, useTranslation } from "react-i18next";
 import { i18n } from "../i18n/i18n.ts";
 import { ApiError } from "../lib/api.ts";
+import { cn } from "../lib/cn.ts";
 import { Steps } from "../onboarding/onboarding-layout.tsx";
 import type { CropRect } from "../settings/crop.ts";
 import { uploadAvatar } from "../settings/upload-avatar.ts";
-import { Button } from "../ui/button.tsx";
 import { createAccount } from "./actions.ts";
 import { AuthLayout } from "./auth-layout.tsx";
 import { IdentityFields } from "./identity-fields.tsx";
@@ -24,22 +24,14 @@ function Welcome({ onStart }: { onStart: () => void }) {
   const secure = window.isSecureContext;
   return (
     <>
-      <div className="flex flex-wrap items-center gap-2 text-sm">
-        <span className="mono break-all">{window.location.origin}</span>
-        {secure ? (
-          <span className="chip">
-            <span className="dot" />
-            {t("install.welcome.secure")}
-          </span>
-        ) : (
-          <span className="chip text-warn">
-            <span className="dot warn" />
-            {t("install.welcome.insecure")}
-          </span>
-        )}
+      <div className="m-consent">
+        <span className="mono break-all text-sm">{window.location.origin}</span>
+        <span className={cn("m-pc2", secure ? "m-g" : "m-q")}>
+          {secure ? t("install.welcome.secure") : t("install.welcome.insecure")}
+        </span>
       </div>
       {secure ? null : (
-        <p role="alert" className="text-sm text-warn">
+        <p role="alert" className="m-warn text-sm">
           <Trans
             ns="auth"
             i18nKey="install.welcome.httpsWarning"
@@ -47,9 +39,9 @@ function Welcome({ onStart }: { onStart: () => void }) {
           />
         </p>
       )}
-      <Button variant="accent" size="lg" className="w-full" onClick={onStart}>
+      <button type="button" className="m-bt m-go" onClick={onStart}>
         {t("install.welcome.start")}
-      </Button>
+      </button>
     </>
   );
 }
@@ -59,17 +51,16 @@ function PhotoFailed({ error }: { error: string }) {
   const { t } = useTranslation("auth");
   return (
     <>
-      <p role="alert" className="text-sm text-danger">
+      <p role="alert" className="m-error">
         {t("install.photoFailed", { error })}
       </p>
-      <Button
-        variant="accent"
-        size="lg"
-        className="w-full"
+      <button
+        type="button"
+        className="m-bt m-go"
         onClick={() => window.location.assign("/welcome")}
       >
         {t("install.continueWithoutPhoto")}
-      </Button>
+      </button>
     </>
   );
 }
@@ -85,19 +76,13 @@ function SubmitRow({
   return (
     <>
       {error === undefined ? null : (
-        <p role="alert" className="text-sm text-danger">
+        <p role="alert" className="m-error">
           {error}
         </p>
       )}
-      <Button
-        type="submit"
-        variant="accent"
-        size="lg"
-        className="w-full"
-        disabled={busy}
-      >
+      <button type="submit" className="m-bt m-go" disabled={busy}>
         {busy ? t("install.passwordSubmitBusy") : t("install.passwordSubmit")}
-      </Button>
+      </button>
     </>
   );
 }
@@ -147,7 +132,7 @@ function AccountStep({ token }: { token: string }) {
   if (created && error !== undefined) return <PhotoFailed error={error} />;
 
   return (
-    <form onSubmit={submit} className="flex flex-col gap-5">
+    <form onSubmit={submit} className="m-form">
       <IdentityFields
         displayName={displayName}
         handle={handle}
@@ -174,11 +159,11 @@ export function InstallPage({ token }: { token: string | null }) {
   if (token === null) return <InvalidLink purpose="setup" />;
   return (
     <AuthLayout
+      hue={140}
       title={
-        step === "welcome"
-          ? t("install.welcomeTitle")
-          : t("install.accountTitle")
+        step === "welcome" ? t("install.readyTitle") : t("install.accountTitle")
       }
+      subtitle={step === "welcome" ? t("install.readyText") : undefined}
     >
       {step === "welcome" ? (
         <Welcome onStart={() => setStep("account")} />

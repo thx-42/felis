@@ -48,14 +48,6 @@ export function shiftCursor(view: View, cursor: Date, step: number): Date {
   return addDays(cursor, view === "week" ? step * 7 : step);
 }
 
-/** A day's single items, placed on the hours, and its series (D-134), shown above them. */
-export function splitSeries(items: readonly AgendaItem[]) {
-  return {
-    timed: items.filter((item) => item.count === 1),
-    series: items.filter((item) => item.count > 1),
-  };
-}
-
 /** What runs by itself: routines, heartbeats and runs, folded per day (D-134). */
 const automationKinds: ReadonlySet<AgendaItem["kind"]> = new Set([
   "routine",
@@ -73,6 +65,17 @@ export function splitAutomations(items: readonly AgendaItem[]) {
     shown: items.filter((item) => !isAutomation(item)),
     automations: items.filter(isAutomation),
   };
+}
+
+/** On the time grid, a folded series is drawn at the hours it happens, not across the day. */
+export function unfoldHours(items: readonly AgendaItem[]): AgendaItem[] {
+  return items
+    .flatMap(({ hours, ...item }) =>
+      hours === undefined
+        ? [item]
+        : hours.map((hour) => ({ ...item, ...hour, end: null })),
+    )
+    .sort((a, b) => a.start.localeCompare(b.start));
 }
 
 /** How many times the automations ran, folded series counted whole. */

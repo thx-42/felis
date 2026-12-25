@@ -12,6 +12,17 @@ type Row = {
   updatedAt: Date;
 };
 
+/** felis starts before its own Docker is linked again: no alarm meanwhile. */
+const LINK_MS = 60_000;
+
+function settled(row: Row, now: number): Row {
+  const linking =
+    row.kind === "local" &&
+    row.state === "offline" &&
+    now - row.updatedAt.getTime() < LINK_MS;
+  return linking ? { ...row, state: "online" } : row;
+}
+
 function machineItem(row: Row): HealthItem {
   const status =
     row.state === "online" ? "ok" : row.state === "asleep" ? "off" : "warn";
@@ -47,6 +58,7 @@ function hostItem(mac: Row, docker: Row): HealthItem {
 export function machineHealth(
   db: Database,
   hostDeviceId: string | null,
+  now: number,
 ): HealthItem[] {
   const rows: Row[] = db
     .select({
@@ -58,7 +70,8 @@ export function machineHealth(
     })
     .from(machine)
     .orderBy(asc(machine.name), asc(machine.id))
-    .all();
+    .all()
+    .map((row) => settled(row, now));
   const docker = rows.find((row) => row.kind === "local");
   const mac = rows.find(
     (row) => row.id === hostDeviceId && row.kind === "device",

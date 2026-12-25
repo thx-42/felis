@@ -1,5 +1,6 @@
 // @vitest-environment happy-dom
 import type { UiCard } from "@felis/shared";
+import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { act, StrictMode } from "react";
 import { createRoot } from "react-dom/client";
 import { expect, test } from "vitest";
@@ -13,7 +14,9 @@ async function show(card: UiCard): Promise<HTMLElement> {
   await act(async () => {
     createRoot(root).render(
       <StrictMode>
-        <UiCardView messageId="message-1" card={card} />
+        <QueryClientProvider client={new QueryClient()}>
+          <UiCardView messageId="message-1" card={card} />
+        </QueryClientProvider>
       </StrictMode>,
     );
   });

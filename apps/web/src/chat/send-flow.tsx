@@ -5,8 +5,7 @@ import type {
   Message,
 } from "@felis/shared";
 import { useTranslation } from "react-i18next";
-import { Button } from "../ui/button.tsx";
-import { CloseIcon } from "../ui/close-icon.tsx";
+import { Icon } from "../kit/icon.tsx";
 import { readDelivery } from "./send-prefs.ts";
 
 export type SendOptions = {
@@ -29,21 +28,23 @@ export type Reply = {
 };
 
 /** Above the field: the message being answered, and how to give it up. */
-function ReplyBar({ name, onCancel }: { name: string; onCancel: () => void }) {
+function ReplyBar({ reply, onCancel }: { reply: Reply; onCancel: () => void }) {
   const { t } = useTranslation("chat");
   return (
-    <div className="flex items-center justify-between gap-2 rounded-sm bg-raised px-3 py-1.5 text-xs text-ink-2">
-      <span>{t("reply.to", { name })}</span>
-      <Button
+    <div className="m-rp8">
+      <span className="m-gr">
+        <b>{t("reply.to", { name: reply.name })}</b>
+        {reply.message.bodyMd}
+      </span>
+      <button
         type="button"
-        variant="ghost"
-        size="icon"
+        className="m-round"
         aria-label={t("reply.cancel")}
         title={t("reply.cancelTitle")}
         onClick={onCancel}
       >
-        <CloseIcon size={14} />
-      </Button>
+        <Icon name="x" />
+      </button>
     </div>
   );
 }
@@ -82,7 +83,7 @@ export function useSendFlow({
   }
   const panel =
     reply === undefined ? null : (
-      <ReplyBar name={reply.name} onCancel={() => onReply(undefined)} />
+      <ReplyBar reply={reply} onCancel={() => onReply(undefined)} />
     );
   return { send, panel };
 }

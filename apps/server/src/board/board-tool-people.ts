@@ -249,15 +249,15 @@ export function refuseAssignment(
 }
 
 /** Several boards and none named: the list, so the model can pick one. */
-export function boardMenuText(where: BoardWhere, archived: boolean): string {
+export function boardMenu(where: BoardWhere, archived: boolean) {
   const boards = boardsOf(where.db, where.workspaceId).map((board) => ({
     id: board.id,
     name: board.name,
     cards: readBoard(where.db, where.workspaceId, board.id, archived).cards
       .length,
   }));
-  return JSON.stringify({
+  return {
     boards,
     hint: translate(where.locale, "runs:model.board.chooseBoard"),
-  });
+  };
 }

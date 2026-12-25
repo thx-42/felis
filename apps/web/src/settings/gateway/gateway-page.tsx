@@ -71,7 +71,7 @@ export function GatewayPage({
   people: People;
   onBack: () => void;
 }) {
-  const { t } = useTranslation(["gateway", "common"]);
+  const { t } = useTranslation(["gateway", "settings", "common"]);
   const query = useGatewayOverview(workspaceId);
   const overview = query.data && {
     ...query.data,
@@ -117,14 +117,14 @@ export function GatewayPage({
   }
   return (
     <>
-      <SettingsPane title={t("gateway:title")} onBack={onBack}>
+      <SettingsPane title={t("settings:menu.gateway.name")} onBack={onBack}>
         {query.isError ? (
-          <p role="alert" className="text-sm text-danger">
+          <p role="alert" className="m-err">
             {errorText(query.error)}
           </p>
         ) : null}
         {query.isPending ? (
-          <p className="t3 text-sm">{t("common:loading")}</p>
+          <p className="m-none">{t("common:loading")}</p>
         ) : null}
         {overview ? (
           <GatewayOverviewView

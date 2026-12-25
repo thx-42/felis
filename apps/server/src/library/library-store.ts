@@ -18,6 +18,7 @@ import {
   titleOf,
   writeNoteContent,
 } from "./note-file.ts";
+import { linkCountsOf, readNotes } from "./notes-graph.ts";
 import { resolveLink, wikilinksOf } from "./wikilinks.ts";
 
 const bodySchema = z.string().max(200_000);
@@ -49,13 +50,19 @@ export async function listNotes(
   dataDir: string,
   target: LibraryTarget,
 ): Promise<NoteSummary[]> {
-  const files = await listNoteFiles(dataDir, target);
-  return Promise.all(
-    files.map(async (file) => {
-      const content = await readNoteContent(dataDir, target, file.path);
-      return summaryFrom(file.path, content);
-    }),
+  const notes = await readNotes(dataDir, target);
+  const paths = notes.map((note) => note.path);
+  const counts = linkCountsOf(
+    notes.map((note) => ({
+      path: note.path,
+      body: note.content.body,
+    })),
+    paths,
   );
+  return notes.map((note) => ({
+    ...summaryFrom(note.path, note.content),
+    linkCount: counts.get(note.path) ?? 0,
+  }));
 }
 
 export async function readNote(

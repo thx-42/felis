@@ -81,15 +81,21 @@ test("an event created by the agent is written in its human's name", async () =>
     start: start.toISOString(),
     end: new Date(start.getTime() + 3_600_000).toISOString(),
     repeat: "weekly",
+    location: "Salle du bas",
   });
   expect(answer.failed).toBe(false);
   expect(eventsOf(where.db, where.workspaceId)).toMatchObject([
     {
       title: "Revue",
       repeat: "weekly",
+      location: "Salle du bas",
       createdByMemberId: humanId,
       agentMemberId: mokaId,
     },
+  ]);
+  const listed = eventTool(where, "list_events", {});
+  expect(JSON.parse(listed.text).events).toMatchObject([
+    { title: "Revue", location: "Salle du bas" },
   ]);
 });
 
@@ -110,6 +116,7 @@ test("the agent lists upcoming events with their ids and recurrence", async () =
       start: event?.startsAt.toISOString(),
       end: event?.endsAt.toISOString(),
       repeat: "weekly",
+      location: null,
     },
   ]);
 });

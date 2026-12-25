@@ -28,6 +28,7 @@ import type { ExecuteDeps, Job, ToolRequest } from "./execute.ts";
 import { runMcpTool } from "./mcp-run.ts";
 import { performProjectCall } from "./project-actions.ts";
 import { isProjectTool } from "./project-inputs.ts";
+import { repeats } from "./repeat-guard.ts";
 import {
   awaitConfirmation,
   completeCall,
@@ -91,6 +92,10 @@ async function actFor(
   const note = roleNote(locale, planned.asked, guarded.verdict);
   // A role's ask nobody may decide is refused at once, and says why (D-298).
   const alone = note.askFrom === "role" && noDeciderFor(deps.db, job);
+  const again = repeats(deps.db, job, {
+    ...planned,
+    parentId: within.parentId,
+  });
   const row = recordCall(deps.db, {
     runId: job.runId,
     threadId: job.threadId,
@@ -98,14 +103,16 @@ async function actFor(
     parentId: within.parentId,
     ...planned,
     ...guarded,
-    ...(alone && { verdict: "deny" as const }),
+    ...((alone || again) && { verdict: "deny" as const }),
     askFrom: alone ? undefined : note.askFrom,
-    refusal: alone
-      ? translate(locale, "runs:model.roleNobodyDecides")
-      : (guarded.refusal ?? note.refusal),
+    refusal: again
+      ? translate(locale, "runs:model.repeats")
+      : alone
+        ? translate(locale, "runs:model.roleNobodyDecides")
+        : (guarded.refusal ?? note.refusal),
   });
   toolTouched(deps, job, row.id);
-  if (guarded.verdict === "allow") {
+  if (guarded.verdict === "allow" && !again) {
     const { signal } = within;
     await execute(deps, job, row.id, { ...planned, signal });
   }

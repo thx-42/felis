@@ -1,17 +1,13 @@
 import type { CardDetail } from "@felis/shared";
-import { Link } from "@tanstack/react-router";
 import { useState } from "react";
 import { useTranslation } from "react-i18next";
 import { useSidebar } from "../app-views/queries.ts";
-import {
-  Criteria,
-  Faces,
-  FlagIcon,
-  GoalStateLabel,
-  TurnsBar,
-} from "./goal-bits.tsx";
-import { PauseButton } from "./goal-card.tsx";
+import { IconTile } from "../kit/bits.tsx";
+import { skin } from "../kit/hue.ts";
+import { RowButton } from "../kit/row.tsx";
+import { Criteria, memberHue, TurnsBar } from "./goal-bits.tsx";
 import { NewGoalDialog } from "./goal-dialogs.tsx";
+import { PanTop, PauseButton } from "./goal-pan.tsx";
 import { useGoal, useGoalAction } from "./goal-queries.ts";
 import { isGoing, isOver, rootPart, summaryOf } from "./goal-state.ts";
 
@@ -29,40 +25,30 @@ function Current({
   const members = useSidebar(workspaceId).data?.members ?? [];
   if (!goal) return null;
   const root = rootPart(goal);
-  const summary = summaryOf(goal);
+  const met = root.criteria.filter((one) => one.met).length;
+  const chief = members.find((one) => one.id === root.memberId);
+  const held = goal.paused === "turns" || goal.paused === "error";
   return (
-    <section className="card flex-none overflow-hidden">
-      <header className="t2 flex items-center gap-2 px-4 pt-3 text-[13px]">
-        <FlagIcon />
-        {t("goal")}
-        <span className="flex-1" />
-        <GoalStateLabel goal={summary} />
-      </header>
-      <div className="flex flex-col gap-3 px-4 py-3">
-        <div>
-          <span className="label">{t("reachedWhen")}</span>
-          <Criteria list={root.criteria} />
-        </div>
-        <div className="t2 flex items-center gap-3 text-[13px]">
-          <Faces ids={summary.memberIds} members={members} />
-          <TurnsBar used={goal.turnsUsed} max={goal.maxTurns} />
-          <span className="num">
-            {t("turns", { used: goal.turnsUsed, max: goal.maxTurns })}
-          </span>
-        </div>
-      </div>
-      <footer className="flex items-center gap-2 border-t border-line px-4 py-3">
-        <Link
-          to="/w/$workspaceId/goals/$goalId"
-          params={{ workspaceId, goalId }}
-          className="btn btn-accent btn-sm"
-        >
-          {t("openGoal")}
-        </Link>
-        {goal.mayManage && isGoing(root.status) ? (
-          <PauseButton goal={goal} action={action} />
+    <section className="m-pan m-gcd" style={skin({ h: memberHue(chief) })}>
+      <PanTop
+        workspaceId={workspaceId}
+        goal={{ ...summaryOf(goal), title: root.title }}
+        text={t("criteria", { met, count: root.criteria.length })}
+        mine={goal.mayManage}
+        members={members}
+      />
+      <Criteria list={root.criteria} />
+      <div className="m-flx m-gft">
+        <TurnsBar used={goal.turnsUsed} max={goal.maxTurns} />
+        <span className="m-gr" />
+        {goal.mayManage && isGoing(root.status) && !held ? (
+          <PauseButton
+            title={root.title}
+            paused={goal.paused !== null}
+            action={action}
+          />
         ) : null}
-      </footer>
+      </div>
     </section>
   );
 }
@@ -85,12 +71,13 @@ export function CardGoal({
     <>
       {goal ? <Current workspaceId={workspaceId} goalId={goal.id} /> : null}
       {(goal === null || isOver(goal.status)) && !card.archived ? (
-        <div className="flex flex-col items-start gap-2">
-          <button type="button" className="btn" onClick={() => setMaking(true)}>
-            <FlagIcon />
-            {t(goal ? "makeAgain" : "make")}
-          </button>
-          <p className="t3 text-[13px]">{t("makeHint")}</p>
+        <div className="m-box">
+          <RowButton
+            lead={<IconTile name="flag" />}
+            title={t(goal ? "makeAgain" : "make")}
+            text={t("makeHint")}
+            onClick={() => setMaking(true)}
+          />
         </div>
       ) : null}
       {making ? (

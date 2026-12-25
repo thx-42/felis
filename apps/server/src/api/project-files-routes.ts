@@ -20,7 +20,9 @@ import {
 } from "../projects/project-files.ts";
 import { touchProject } from "../projects/project-life.ts";
 import { searchProject } from "../projects/project-search.ts";
+import { sessionLink } from "../projects/session-link.ts";
 import type { SessionEnv } from "./session.ts";
+import { sessionIn } from "./session-responder-routes.ts";
 import { jsonBody } from "./validate.ts";
 
 const base = "/workspaces/:workspaceId";
@@ -79,14 +81,22 @@ export function projectFileRoutes(
   links: Links | undefined,
   projectIdOf: ProjectIdOf,
 ) {
+  /** A session's own folder when `?session=` names an active one, else the project's. */
+  const linkOf = (context: Context<SessionEnv>, projectId: string) => {
+    const sessionId = context.req.query("session");
+    const base = projectLink(db, links, projectId);
+    if (sessionId === undefined || sessionId === "") return base;
+    const session = sessionIn(db, projectId, sessionId);
+    if (session.state !== "active") {
+      throw new AppError("SESSION_ENDED", "projects:errors.sessionEnded");
+    }
+    return sessionLink(base, session.path);
+  };
   return new Hono<SessionEnv>()
     .get(`${base}/projects/:projectId/files`, async (context) => {
       const projectId = projectIdOf(context);
       requireRunning(db, projectId);
-      const tree = await projectTree(
-        projectLink(db, links, projectId),
-        projectId,
-      );
+      const tree = await projectTree(linkOf(context, projectId), projectId);
       return context.json(projectTreeSchema.parse(tree));
     })
     .get(`${base}/projects/:projectId/files/content`, async (context) => {
@@ -94,7 +104,7 @@ export function projectFileRoutes(
       const path = pathOf(context);
       requireRunning(db, projectId);
       const file = await readProjectFile(
-        projectLink(db, links, projectId),
+        linkOf(context, projectId),
         projectId,
         path,
         context.req.param("workspaceId") ?? "",

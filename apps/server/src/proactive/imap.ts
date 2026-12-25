@@ -215,16 +215,18 @@ async function readNewMails(
   client: MailClient,
   lastUid: number,
   max: number,
-): Promise<{ mails: Mail[]; lastUid: number }> {
+): Promise<{ mails: Mail[]; lastUid: number; tooLarge: number }> {
   const mails: Mail[] = [];
+  let tooLarge = 0;
   let last = lastUid;
   // Oversized messages are skipped but still move the cursor past them.
   for (const meta of await newMessages(client, lastUid, max)) {
     const mail = await readOne(client, meta);
     last = meta.uid;
     if (mail) mails.push(mail);
+    else tooLarge += 1;
   }
-  return { mails, lastUid: last };
+  return { mails, lastUid: last, tooLarge };
 }
 
 export async function openMailbox(
@@ -250,7 +252,7 @@ export async function fetchNewMail(
     max?: number;
     createClient?: (connection: ImapConnection) => MailClient;
   },
-): Promise<{ state: ImapState; mails: Mail[] }> {
+): Promise<{ state: ImapState; mails: Mail[]; tooLarge?: number }> {
   const max = options?.max ?? defaultMax;
   const client = (options?.createClient ?? createClient)(connection);
   try {
@@ -269,7 +271,8 @@ export async function fetchNewMail(
       };
     }
     const read = await readNewMails(client, state.lastUid, max);
-    return { state: { uidValidity, lastUid: read.lastUid }, mails: read.mails };
+    const { lastUid, ...found } = read;
+    return { state: { uidValidity, lastUid }, ...found };
   } finally {
     // A failed connect leaves nothing to log out; calling it would hide the real error.
     if (client.usable) {

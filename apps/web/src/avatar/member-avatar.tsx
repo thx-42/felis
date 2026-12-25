@@ -1,21 +1,9 @@
 import type { AgentAppearance, SidebarMember } from "@felis/shared";
-import type { CSSProperties } from "react";
 import { cn } from "../lib/cn.ts";
 import { CatAvatar } from "./cat-avatar.tsx";
 
 const tile =
   "inline-flex flex-none items-center justify-center overflow-hidden rounded-[28%]";
-
-/** A human without a photo: a blue tile so their black cat stays readable. */
-function tileColor(
-  member: { kind?: SidebarMember["kind"] } | undefined,
-): CSSProperties {
-  if (member?.kind !== "human") return {};
-  return {
-    background:
-      "linear-gradient(135deg, color-mix(in srgb, var(--accent) 38%, var(--raised)), color-mix(in srgb, var(--accent-strong) 32%, var(--panel)))",
-  };
-}
 
 /** A member's photo when they have one, their cat otherwise. */
 export function MemberAvatar({
@@ -43,18 +31,17 @@ export function MemberAvatar({
       />
     );
   }
-  // An agent's cat stands on its own; only a human's needs a tile behind it.
-  const bare = member?.kind !== "human";
+  // Nothing behind a face, an agent's or a person's: colour is kept for what matters.
   return (
     <span
       aria-hidden="true"
-      className={cn(tile, !bare && "bg-raised")}
-      style={{ width: size, height: size, ...tileColor(member) }}
+      className={cn(tile, member?.kind === "human" && "m-human")}
+      style={{ width: size, height: size }}
     >
       <CatAvatar
         seed={member?.handle ?? "inconnu"}
         kind={member?.kind ?? "agent"}
-        size={Math.max(1, bare ? size : Math.round(size * 0.82))}
+        size={size}
         writing={writing}
         mood={mood}
         appearance={member?.appearance}

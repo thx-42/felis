@@ -1,4 +1,4 @@
-import { and, count, eq, like } from "drizzle-orm";
+import { and, count, eq, like, or } from "drizzle-orm";
 import { z } from "zod";
 import type { Database } from "../db/database.ts";
 import { artifactDatum } from "../db/schema.ts";
@@ -110,4 +110,38 @@ export function runStorage(db: Database, shelf: Shelf, call: StorageCall) {
     .where(where(shelf, call.key))
     .get();
   return row ? (JSON.parse(row.value) as unknown) : null;
+}
+
+/** What one member sees of an artifact's kept data: the shared shelf and their own. */
+export function listData(
+  db: Database,
+  artifactId: string,
+  userId: string,
+): { scope: "shared" | "me"; key: string; value: unknown }[] {
+  return db
+    .select({
+      owner: artifactDatum.owner,
+      key: artifactDatum.key,
+      value: artifactDatum.value,
+    })
+    .from(artifactDatum)
+    .where(
+      and(
+        eq(artifactDatum.artifactId, artifactId),
+        or(eq(artifactDatum.owner, "shared"), eq(artifactDatum.owner, userId)),
+      ),
+    )
+    .all()
+    .map((row) => ({
+      scope: row.owner === "shared" ? ("shared" as const) : ("me" as const),
+      key: row.key,
+      value: JSON.parse(row.value) as unknown,
+    }))
+    .sort((left, right) =>
+      left.scope === right.scope
+        ? left.key.localeCompare(right.key)
+        : left.scope === "shared"
+          ? -1
+          : 1,
+    );
 }

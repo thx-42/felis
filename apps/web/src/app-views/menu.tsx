@@ -7,6 +7,7 @@ import {
   useCallback,
   useState,
 } from "react";
+import type { IconName } from "../kit/icon.tsx";
 import { cn } from "../lib/cn.ts";
 import { LineIcon } from "../ui/line-icon.tsx";
 
@@ -23,6 +24,10 @@ export type MenuEntry =
       /** A tooltip: why it cannot be chosen. */
       title?: string | undefined;
       hint?: string;
+      /** Drawn where the list is a sheet; a menu stays words only. */
+      icon?: IconName | undefined;
+      /** Drawn before the words, such as a status dot. */
+      mark?: ReactNode;
     }
   | { label: string; entries: MenuEntry[] }
   /** A line between two groups, under its own key. */
@@ -151,14 +156,17 @@ function Entries({
         title={entry.title}
         aria-current={entry.current}
       >
-        {entry.hint ? (
-          <span className="flex max-w-60 flex-col gap-1">
-            {entry.label}
-            <small className="text-xs text-ink-3">{entry.hint}</small>
-          </span>
-        ) : (
-          <span className="truncate">{entry.label}</span>
-        )}
+        <span className="flex min-w-0 items-center gap-2.5">
+          {entry.mark}
+          {entry.hint ? (
+            <span className="flex max-w-60 flex-col gap-1">
+              {entry.label}
+              <small className="text-xs text-ink-3">{entry.hint}</small>
+            </span>
+          ) : (
+            <span className="truncate">{entry.label}</span>
+          )}
+        </span>
         {entry.current ? (
           <LineIcon
             d="M5 12.5l4.5 4.5L19 7.5"

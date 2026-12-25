@@ -1,18 +1,28 @@
 import {
+  openWorkflowConversationSchema,
   type SaveWorkflow,
   saveWorkflowSchema,
+  workflowConversationSchema,
   workflowDetailSchema,
   workflowProposalSchema,
   workflowRunsSchema,
   workflowsSchema,
+  workflowTrialSchema,
 } from "@felis/shared";
 import { and, desc, eq } from "drizzle-orm";
 import { type Context, Hono } from "hono";
 import type { Database } from "../db/database.ts";
 import { user, workflow, workflowProposal, workflowRun } from "../db/schema.ts";
 import { AppError } from "../errors.ts";
+import {
+  eraseWorkflowThreads,
+  openWorkflowConversation,
+  workflowConversation,
+  workflowThreads,
+} from "../proactive/workflow-chat.ts";
 import { workflowIn } from "../proactive/workflow-store.ts";
 import type { WorkflowService } from "../proactive/workflows.ts";
+import type { RunService } from "../runs/service.ts";
 import { requireMember, type SessionEnv } from "./session.ts";
 import { jsonBody } from "./validate.ts";
 import { detail, proposalView, runView, summary } from "./workflow-views.ts";
@@ -88,13 +98,17 @@ function update(
   return context.json(workflowDetailSchema.parse(detail(row)));
 }
 
-function remove(
+async function remove(
   db: Database,
   workflows: WorkflowService,
+  runs: RunService,
   context: WorkflowContext,
 ) {
   const { workspaceId } = memberWorkspace(db, context);
-  workflows.remove(workspaceId, requiredParam(context, "id"));
+  const id = requiredParam(context, "id");
+  const threads = workflowThreads(db, id);
+  workflows.remove(workspaceId, id);
+  await eraseWorkflowThreads(db, runs, threads);
   return context.body(null, 204);
 }
 
@@ -114,6 +128,23 @@ function launch(
     by: memberId,
   });
   return context.json({}, 202);
+}
+
+function trial(
+  db: Database,
+  workflows: WorkflowService,
+  context: WorkflowContext,
+) {
+  const { workspaceId } = memberWorkspace(db, context);
+  const id = requiredParam(context, "id");
+  workflowIn(db, workspaceId, id);
+  return workflows
+    .trial({
+      workspaceId,
+      workflowId: id,
+      handle: handleOf(db, context.var.userId),
+    })
+    .then((result) => context.json(workflowTrialSchema.parse(result)));
 }
 
 function runs(db: Database, context: WorkflowContext) {
@@ -178,8 +209,42 @@ function decline(
   return context.body(null, 204);
 }
 
-export function workflowRoutes(db: Database, workflows: WorkflowService) {
+function conversationRoutes(db: Database) {
+  const reader = (context: WorkflowContext) => ({
+    ...memberWorkspace(db, context),
+    workflowId: requiredParam(context, "id"),
+  });
   return new Hono<SessionEnv>()
+    .get("/workspaces/:ws/workflows/:id/conversation", (context) =>
+      context.json(
+        workflowConversationSchema.parse({
+          conversation: workflowConversation(db, reader(context)),
+        }),
+      ),
+    )
+    .post(
+      "/workspaces/:ws/workflows/:id/conversation",
+      jsonBody(openWorkflowConversationSchema),
+      (context) =>
+        context.json(
+          workflowConversationSchema.parse({
+            conversation: openWorkflowConversation(db, {
+              ...reader(context),
+              userId: context.var.userId,
+              agentId: context.req.valid("json").agentId,
+            }),
+          }),
+        ),
+    );
+}
+
+export function workflowRoutes(
+  db: Database,
+  workflows: WorkflowService,
+  service: RunService,
+) {
+  return new Hono<SessionEnv>()
+    .route("/", conversationRoutes(db))
     .get("/workspaces/:ws/workflows", (context) => list(db, context))
     .post(
       "/workspaces/:ws/workflows",
@@ -193,10 +258,13 @@ export function workflowRoutes(db: Database, workflows: WorkflowService) {
       (context) => update(db, workflows, context, context.req.valid("json")),
     )
     .delete("/workspaces/:ws/workflows/:id", (context) =>
-      remove(db, workflows, context),
+      remove(db, workflows, service, context),
     )
     .post("/workspaces/:ws/workflows/:id/launch", (context) =>
       launch(db, workflows, context),
+    )
+    .post("/workspaces/:ws/workflows/:id/trial", (context) =>
+      trial(db, workflows, context),
     )
     .get("/workspaces/:ws/workflows/:id/runs", (context) => runs(db, context))
     .get("/workspaces/:ws/workflow-proposals/:id", (context) =>

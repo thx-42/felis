@@ -141,7 +141,7 @@ export function LocalFields({
           {t("custom.envHelp")}
         </span>
       </label>
-      <p className="text-sm text-ink-3">{t("custom.computer")}</p>
+      <p className="m-none">{t("custom.computer")}</p>
     </div>
   );
 }

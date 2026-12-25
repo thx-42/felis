@@ -3,66 +3,66 @@ import { useTranslation } from "react-i18next";
 import { Markdown } from "../chat/markdown.tsx";
 import { cn } from "../lib/cn.ts";
 import { Faces } from "./goal-bits.tsx";
+import type { GoalActionHook } from "./goal-queries.ts";
+
+type Action = GoalActionHook;
 
 /** What the agents settled together, and what still waits for one of them. */
 export function GoalDeals({
   goal,
   members,
+  action,
 }: {
   goal: GoalDetail;
   members: readonly SidebarMember[];
+  action: Action;
 }) {
   const { t } = useTranslation("goals");
   const nameOf = (id: string) =>
     members.find((one) => one.id === id)?.displayName ?? "";
-  return (
-    <div className="flex flex-col gap-3">
-      <h2 className="h2">{t("deals")}</h2>
-      {goal.agreements.length === 0 ? (
-        <p className="t3 text-[13px]">{t("dealsEmpty")}</p>
-      ) : null}
-      {goal.agreements.map((deal) => {
-        const missing = deal.parties.filter((one) => !one.accepted);
-        return (
-          <article
-            key={deal.id}
-            className={cn(
-              "card flex flex-col gap-2 rounded-md p-3.5",
-              missing.length > 0 && "border-dashed border-line-2",
-            )}
-          >
-            <header className="flex flex-wrap items-center gap-2">
-              <h3 className="min-w-0 flex-1 text-sm font-semibold [overflow-wrap:anywhere]">
-                {deal.title}
-              </h3>
-              <span className="t2 inline-flex items-center gap-1.5 text-[13px]">
-                {missing.length > 0 ? (
-                  <>
-                    <span className="dot warn" aria-hidden="true" />
-                    {t("dealWaits", {
-                      names: missing
-                        .map((one) => nameOf(one.memberId))
-                        .join(", "),
-                    })}
-                  </>
-                ) : (
-                  <>
-                    <Faces
-                      ids={deal.parties.map((one) => one.memberId)}
-                      members={members}
-                      size={18}
-                    />
-                    {deal.decided
-                      ? t("dealDecided", { name: nameOf(deal.byMemberId) })
-                      : t("dealDone")}
-                  </>
-                )}
-              </span>
-            </header>
-            <Markdown text={deal.body} />
-          </article>
-        );
-      })}
-    </div>
-  );
+  if (goal.agreements.length === 0)
+    return <p className="m-emp">{t("dealsEmpty")}</p>;
+  return goal.agreements.map((deal) => {
+    const missing = deal.parties.filter((one) => !one.accepted);
+    const settled = deal.decided || missing.length === 0;
+    const decidedBy = deal.decidedByMemberId ?? deal.byMemberId;
+    return (
+      <article key={deal.id} className={cn("m-gdl", settled && "m-agreed")}>
+        <b className="[overflow-wrap:anywhere]">{deal.title}</b>
+        <div className="mt-0.5 mb-2.5 text-ink-2">
+          <Markdown text={deal.body} />
+        </div>
+        <div className="m-flx">
+          <Faces
+            ids={deal.parties.map((one) => one.memberId)}
+            members={members}
+            size={24}
+          />
+          <span className="m-gr">
+            {deal.decided
+              ? t("dealDecided", { name: nameOf(decidedBy) })
+              : missing.length > 0
+                ? t("dealWaits", {
+                    names: missing
+                      .map((one) => nameOf(one.memberId))
+                      .join(", "),
+                  })
+                : t("dealDone")}
+          </span>
+          {!deal.decided && missing.length > 0 && goal.mayDecide ? (
+            <button
+              type="button"
+              className="m-bt m-sm"
+              disabled={action.isPending}
+              onClick={() =>
+                action.mutate({ kind: "decide", agreementId: deal.id })
+              }
+            >
+              {t("dealDecide")}
+            </button>
+          ) : null}
+        </div>
+      </article>
+    );
+  });
 }

@@ -41,7 +41,7 @@ test("lists only visible relation questions, deadlines and conflicting phones in
         {
           partyId: 2,
           toPartyId: 1,
-          relation: "Tenant",
+          relation: "Spouse",
           confidence: 70,
           evidence: "Lease",
         },
@@ -71,7 +71,7 @@ function checkDiscoveries(
     {
       kind: "question",
       cardId,
-      relation: "Tenant",
+      relation: "Spouse",
       confidence: 70,
       evidence: "Lease",
     },
@@ -109,7 +109,7 @@ async function confirm(
   expect(
     graph.edges.some(
       (e) =>
-        e.kind === "relation" && e.confirmed && e.evidence.includes("Tenant"),
+        e.kind === "relation" && e.confirmed && e.evidence.includes("Spouse"),
     ),
   ).toBe(true);
 }

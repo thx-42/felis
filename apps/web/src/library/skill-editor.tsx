@@ -116,8 +116,8 @@ export function SkillEditorForm({
     draft.description.trim() !== "" &&
     (!creating || skillNameSchema.safeParse(draft.name).success);
   return (
-    <section className="flex flex-col gap-4 mx-auto w-full max-w-[720px]">
-      <h3 className="h2">
+    <section className="flex flex-col gap-4">
+      <h3 className="m-sub">
         {creating
           ? t("library.skills.editor.new")
           : t("library.skills.editor.edit", { name: draft.name })}

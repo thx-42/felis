@@ -70,12 +70,38 @@ export const personCardDocumentSchema = z.object({
 });
 export type PersonCardDocument = z.infer<typeof personCardDocumentSchema>;
 
+/** An open question about this card, with how sure the agent was when stored. */
+export const personCardQuestionSchema = z.object({
+  id: z.string(),
+  kind: z.enum(["fact", "match"]),
+  question: z.string(),
+  confidence: z.number().int().min(0).max(100).nullable(),
+});
+export type PersonCardQuestion = z.infer<typeof personCardQuestionSchema>;
+
+/** A value said twice differently, from two different sources. */
+export const personCardConflictSchema = z.object({
+  key: z.string(),
+  field: z.enum(["phone", "email", "address", "other"]),
+  values: z
+    .array(
+      z.object({
+        value: z.string(),
+        source: z.string(),
+      }),
+    )
+    .min(2),
+});
+export type PersonCardConflict = z.infer<typeof personCardConflictSchema>;
+
 export const personCardDetailSchema = personCardSummarySchema.extend({
   facts: z.array(personCardFactSchema),
   notes: z.array(personCardNoteSchema),
   names: z.array(personCardNameSchema),
   aliases: z.array(personCardAliasSchema),
   documents: z.array(personCardDocumentSchema),
+  questions: z.array(personCardQuestionSchema).optional(),
+  conflicts: z.array(personCardConflictSchema).optional(),
 });
 
 export const personCardListSchema = z.object({

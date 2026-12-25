@@ -10,6 +10,7 @@ import type { Database } from "../db/database.ts";
 import { agent, member, schedule } from "../db/schema.ts";
 import { AppError } from "../errors.ts";
 import { agendaItems } from "../proactive/agenda.ts";
+import { visitsOf } from "../proactive/quiet-hours.ts";
 import { requireMember, type SessionEnv } from "./session.ts";
 
 /** The heartbeats of the workspace's agents that have one on the schedule. */
@@ -35,7 +36,7 @@ export async function heartbeats(db: Database, workspaceId: string) {
   const files = await Promise.all(
     rows.map(
       async (row) =>
-        [row.id, (await readAgentFile(row.filePath)).header.heartbeat] as const,
+        [row.id, visitsOf((await readAgentFile(row.filePath)).header)] as const,
     ),
   );
   return new Map(

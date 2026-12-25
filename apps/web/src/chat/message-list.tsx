@@ -5,20 +5,29 @@ import type {
   SidebarMember,
   ToolCall,
 } from "@felis/shared";
-import { Fragment, memo, useMemo } from "react";
+import {
+  Fragment,
+  type MouseEvent,
+  memo,
+  type ReactNode,
+  useMemo,
+} from "react";
 import { useTranslation } from "react-i18next";
-import { cn } from "../lib/cn.ts";
 import { useAutoRead } from "../voice/use-auto-read.ts";
 import { proseWithout } from "./asked.ts";
 import { MessageFiles } from "./attachments.tsx";
+import { Bubble } from "./bubble.tsx";
 import { type CardContext, CardView } from "./card-view.tsx";
-import { Markdown } from "./markdown.tsx";
+import { DayMark } from "./day-mark.tsx";
+import { Markdown, saidClass } from "./markdown.tsx";
 import { MessageActions } from "./message-actions.tsx";
 import { Byline, MessageFrame, runTitle } from "./message-frame.tsx";
+import { byAuthor } from "./message-groups.tsx";
 import { PendingNote } from "./pending-note.tsx";
 import { messageAnchor, ReplyQuote } from "./reply.tsx";
 import { type Retry, RunMessage } from "./run-message.tsx";
 import { RunNotice } from "./run-notice.tsx";
+import { useThreadLook } from "./thread-look.ts";
 import { type ThreadItem, toolItems } from "./tool-items.tsx";
 
 export type CardActions = Pick<CardContext, "onApplied" | "workspaceId"> & {
@@ -34,12 +43,32 @@ const noCards: CardActions = {
   workspaceId: undefined,
 };
 
-function Body({ message }: { message: Message }) {
+function Body({
+  message,
+  first,
+  last,
+  tools,
+  onTap,
+}: {
+  message: Message;
+  first: boolean;
+  last: boolean;
+  tools: ReactNode;
+  onTap: ((event: MouseEvent) => void) | undefined;
+}) {
+  const { self } = useThreadLook();
   const text =
     message.card?.kind === "choices"
       ? proseWithout(message.bodyMd, message.card.question)
       : message.bodyMd;
-  return text ? <Markdown text={text} className="text-[15.5px]" /> : null;
+  // A card alone keeps its menu beside it.
+  if (!text) return tools ? <div className="m-brow">{tools}</div> : null;
+  const mine = message.authorMemberId === self;
+  return (
+    <Bubble place={{ first, last, mine }} tools={tools} onTap={onTap}>
+      <Markdown text={text} className={saidClass} />
+    </Bubble>
+  );
 }
 
 const MessageRow = memo(function MessageRow({
@@ -51,6 +80,7 @@ const MessageRow = memo(function MessageRow({
   onRetry,
   cards,
   continued,
+  last,
 }: {
   message: Message;
   member: SidebarMember | undefined;
@@ -61,17 +91,19 @@ const MessageRow = memo(function MessageRow({
   onRetry: Retry;
   cards: CardActions;
   continued: boolean;
+  last: boolean;
 }) {
   const { t } = useTranslation("chat");
   const { handover, ...actions } = cards;
   return (
     <MessageActions message={message}>
-      {(editor) => (
+      {({ editor, tools, onTap }) => (
         <MessageFrame
           member={member}
           run={run}
           at={message.createdAt}
           continued={continued}
+          last={last}
           title={runTitle(run)}
           anchor={messageAnchor(message.id)}
           above={
@@ -80,7 +112,15 @@ const MessageRow = memo(function MessageRow({
             )
           }
         >
-          {editor ?? <Body message={message} />}
+          {editor ?? (
+            <Body
+              message={message}
+              first={!continued}
+              last={last}
+              tools={tools}
+              onTap={onTap}
+            />
+          )}
           {message.pending === undefined ? null : (
             <PendingNote
               messageId={message.id}
@@ -131,10 +171,7 @@ export function ThreadOrigin({
 }) {
   const { t } = useTranslation("chat");
   return (
-    <aside
-      aria-label={t("threadOrigin.label")}
-      className="mx-auto mt-4 w-full max-w-[760px] rounded-md border border-line bg-panel px-3.5 py-2.5"
-    >
+    <aside aria-label={t("threadOrigin.label")} className="m-crd m-origin">
       <Byline
         member={members.find((entry) => entry.id === message.authorMemberId)}
         at={message.createdAt}
@@ -173,7 +210,7 @@ function threadItems(
       time: message.createdAt,
       key: `message-${message.id}`,
       author: message.authorMemberId,
-      render: (continued: boolean) => (
+      render: (continued: boolean, last: boolean) => (
         <MessageRow
           message={message}
           member={membersById.get(message.authorMemberId)}
@@ -183,6 +220,7 @@ function threadItems(
           onRetry={onRetry}
           cards={cards}
           continued={continued}
+          last={last}
         />
       ),
     })),
@@ -196,46 +234,18 @@ function threadItems(
       time: run.startedAt,
       key: `run-${run.id}`,
       author: run.agentMemberId,
-      render: (continued: boolean) => (
+      render: (continued: boolean, last: boolean) => (
         <RunMessage
           run={run}
           member={membersById.get(run.agentMemberId)}
           retryable={run.id === latest}
           onRetry={onRetry}
           continued={continued}
+          last={last}
         />
       ),
     })),
   ].sort((left, right) => left.at.localeCompare(right.at));
-}
-
-type Group = { key: string; author: string | undefined; items: ThreadItem[] };
-
-/** Past this silence, the same author gets a new heading and its time. */
-const groupGapMs = 5 * 60_000;
-
-function sameGroup(last: Group, item: ThreadItem): boolean {
-  if (item.author === undefined || last.author !== item.author) return false;
-  const previous = last.items.at(-1);
-  if (previous === undefined) return false;
-  const gap =
-    Date.parse(item.time ?? item.at) - Date.parse(previous.time ?? previous.at);
-  // A missing time (a run not started yet) never splits.
-  return !(gap > groupGapMs);
-}
-
-/** Messages of one author written close together sit in the same group. */
-function byAuthor(items: readonly ThreadItem[]): Group[] {
-  const groups: Group[] = [];
-  for (const item of items) {
-    const last = groups.at(-1);
-    if (last !== undefined && sameGroup(last, item)) {
-      last.items.push(item);
-      continue;
-    }
-    groups.push({ key: item.key, author: item.author, items: [item] });
-  }
-  return groups;
 }
 
 export function MessageList({
@@ -269,28 +279,17 @@ export function MessageList({
   );
   const groups = useMemo(() => byAuthor(items), [items]);
   if (items.length === 0) {
-    return (
-      <p className="px-4 py-8 text-center text-sm text-ink-3">
-        {t("messageList.empty")}
-      </p>
-    );
+    return <p className="m-day">{t("messageList.empty")}</p>;
   }
 
-  return (
-    <div className="mx-auto flex w-full max-w-[808px] flex-col gap-1 px-3 py-3 md:gap-2 md:px-6 md:py-4">
-      {groups.map((group, index) => (
-        <div
-          key={group.key}
-          className={cn(
-            "flex flex-col gap-1",
-            index === 0 ? "mt-0" : "mt-2 md:mt-1.5",
-          )}
-        >
-          {group.items.map((item, index) => (
-            <Fragment key={item.key}>{item.render(index > 0)}</Fragment>
-          ))}
-        </div>
+  return groups.map((group) => (
+    <Fragment key={group.key}>
+      {group.day === undefined ? null : <DayMark day={group.day} />}
+      {group.items.map((item, index) => (
+        <Fragment key={item.key}>
+          {item.render(index > 0, index === group.items.length - 1)}
+        </Fragment>
       ))}
-    </div>
-  );
+    </Fragment>
+  ));
 }

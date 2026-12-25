@@ -42,6 +42,7 @@ import { addUsage } from "./step-stream.ts";
 import { callsByModelId, runCalls } from "./tool-calls.ts";
 import { toolsFor } from "./tools.ts";
 import { toolsOfRun } from "./tools-of-run.ts";
+import { cardAgentOf } from "./ui-policy.ts";
 
 export type LoopEnd =
   | { status: "done"; usage: RunUsage | undefined; card?: Card | undefined }
@@ -75,11 +76,6 @@ async function actOn(
   }
 }
 
-const agentOf = (job: Job, prepared: Prepared) => ({
-  memberId: job.agentMemberId,
-  appearance: prepared.file.header.appearance,
-});
-
 /**
  * The results of the last step's calls, once all are settled; undefined while
  * a human still has to allow a call or answer a question.
@@ -92,7 +88,7 @@ async function settle(
   const { prepared, steps, answer } = input;
   const open = openCalls(steps);
   const own = await ownResults(deps, job, steps, {
-    ...agentOf(job, prepared),
+    ...cardAgentOf(deps.db, job, prepared.file.header),
     header: prepared.file.header,
     offered: prepared.mcp.offered,
     offeredTools: new Set(
@@ -223,10 +219,11 @@ async function runSteps(
 ): Promise<LoopEnd> {
   const context = await runContext(deps, job, signal);
   const { prepared, skills, locale, note, extras, images, screen } = context;
+  const agent = cardAgentOf(deps.db, job, prepared.file.header);
   let steps = loadSteps(deps.db, job.runId);
   let usage: RunUsage | undefined = loadUsage(deps.db, job.runId);
   job.usage = usage;
-  let card: Card | undefined = firstCard(steps, agentOf(job, prepared))?.card;
+  let card: Card | undefined = firstCard(steps, agent)?.card;
   for (let index = 0; index < stepCap(deps.db, job.threadId); index += 1) {
     const settled = await resumeOpen(deps, job, {
       prepared,

@@ -1,145 +1,20 @@
-import { contextCategories, type DevtoolsEntry } from "@felis/shared";
+import type { DevtoolsEntry } from "@felis/shared";
 import { useState } from "react";
 import { useTranslation } from "react-i18next";
 import { currentLocale } from "../i18n/i18n.ts";
+import { skin } from "../kit/hue.ts";
+import { Icon } from "../kit/icon.tsx";
+import { copyText } from "../lib/clipboard.ts";
 import { cn } from "../lib/cn.ts";
-import { LineIcon } from "../ui/line-icon.tsx";
-import { EntryBadge } from "./entry-badge.tsx";
+import { moneyText } from "../settings/usage/format.ts";
+import { AskWhy } from "./devtools-ask.tsx";
+import { Composition } from "./devtools-composition.tsx";
+import { DevtoolsReplay } from "./devtools-replay.tsx";
 import { entryTitle, problemText } from "./trace-export.ts";
-import {
-  categoryColors,
-  type TracePoint,
-  type TraceProblem,
-} from "./trace-model.ts";
-import {
-  contextPercent,
-  formatClock,
-  formatCompact,
-  formatDuration,
-  formatNumber,
-  formatPercent,
-} from "./use-trace.ts";
+import { entryHue, type TracePoint } from "./trace-model.ts";
+import { formatClock, formatCompact, formatPercent } from "./use-trace.ts";
 
 type Tab = "content" | "context" | "raw";
-
-const warnIcon = "M12 3 2 20h20zM12 10v4M12 17h.01";
-const preClass =
-  "whitespace-pre-wrap break-words rounded-[var(--r-sm)] border border-line bg-surface p-3 font-mono text-[12.5px] leading-[1.55] text-ink-2";
-
-function Problems({ issues }: { issues: readonly TraceProblem[] }) {
-  return (
-    <>
-      {issues.map((issue) => (
-        <div
-          key={`${issue.code}-${issue.value ?? issue.detail ?? ""}`}
-          role={issue.severity === "error" ? "alert" : "note"}
-          className={cn(
-            "flex items-start gap-2.5 rounded-[var(--r-sm)] border px-3 py-2.5 text-[13px] text-ink-2",
-            issue.severity === "error"
-              ? "border-danger/40 bg-danger/[.07]"
-              : "border-warn/35 bg-warn/[.06]",
-          )}
-        >
-          <LineIcon
-            d={warnIcon}
-            className={cn(
-              "mt-px size-4 flex-none",
-              issue.severity === "error" ? "text-danger" : "text-warn",
-            )}
-          />
-          <div>{problemText(issue)}</div>
-        </div>
-      ))}
-    </>
-  );
-}
-
-type RequestEntry = Extract<DevtoolsEntry, { type: "REQUEST" }>;
-
-function Composition({ entry, total }: { entry: RequestEntry; total: number }) {
-  const { t } = useTranslation("devtools");
-  const locale = currentLocale();
-  const width = (category: (typeof contextCategories)[number]) =>
-    `${total > 0 ? ((entry.composition[category] ?? 0) / total) * 100 : 0}%`;
-  return (
-    <div>
-      <div className="eyebrow mb-2">
-        {t("detail.composition", {
-          tokens: formatNumber(total, locale),
-          cached: formatNumber(entry.cachedInputTokens ?? 0, locale),
-        })}
-      </div>
-      <div className="flex h-2.5 overflow-hidden rounded-full bg-line-2">
-        {contextCategories.map((category) => (
-          <i
-            key={category}
-            style={{
-              width: width(category),
-              background: categoryColors[category],
-            }}
-          />
-        ))}
-      </div>
-      <div className="mt-2 flex flex-wrap gap-x-3.5 gap-y-1.5 text-xs text-ink-3">
-        {contextCategories.map((category) => (
-          <span key={category}>
-            <i
-              className="mr-1 inline-block size-2.5 rounded-[3px] align-[-1px]"
-              style={{ background: categoryColors[category] }}
-            />
-            {t(`categories.${category}`)}{" "}
-            {formatCompact(entry.composition[category] ?? 0, locale)}
-          </span>
-        ))}
-      </div>
-    </div>
-  );
-}
-
-function Meta({
-  point,
-  windowTokens,
-}: {
-  point: TracePoint;
-  windowTokens: number;
-}) {
-  const { t } = useTranslation("devtools");
-  const locale = currentLocale();
-  const entry = point.entry;
-  const request = entry.type === "REQUEST";
-  const input = request ? (entry.inputTokens ?? point.total) : 0;
-  const output = request ? (entry.outputTokens ?? 0) : 0;
-  const tiles: [string, string][] = [
-    [t("detail.time"), formatClock(entry.at, locale)],
-    request
-      ? [
-          t("detail.inputOutput"),
-          `${formatNumber(input, locale)} → ${formatNumber(output, locale)}`,
-        ]
-      : [
-          t("detail.tokens"),
-          entry.tokens === null ? "—" : formatNumber(entry.tokens, locale),
-        ],
-    [t("detail.duration"), formatDuration(entry.durationMs, locale) || "—"],
-    [
-      t("detail.contextAfter"),
-      `${formatCompact(point.total, locale)} · ${formatPercent(point.total, windowTokens, locale)}`,
-    ],
-  ];
-  return (
-    <dl className="grid grid-cols-4 gap-px overflow-hidden rounded-[var(--r-sm)] border border-line bg-line">
-      {tiles.map(([label, value]) => (
-        <div
-          key={label}
-          className="flex flex-col gap-0.5 bg-surface px-2.5 py-2"
-        >
-          <dt className="eyebrow text-[11px]">{label}</dt>
-          <dd className="num text-[14px]">{value}</dd>
-        </div>
-      ))}
-    </dl>
-  );
-}
 
 function rawLabel(entry: DevtoolsEntry): "arguments" | "decision" | "data" {
   if (entry.type === "CALL") return "arguments";
@@ -147,215 +22,280 @@ function rawLabel(entry: DevtoolsEntry): "arguments" | "decision" | "data" {
   return "data";
 }
 
-function ContentTab({ point }: { point: TracePoint }) {
-  const { t } = useTranslation("devtools");
-  const entry = point.entry;
-  const hasContent = entry.content !== null && entry.content !== "";
-  const hasRaw = entry.raw !== null && entry.raw !== undefined;
-  return (
-    <>
-      <Problems issues={point.issues} />
-      {entry.type === "REQUEST" ? (
-        <Composition entry={entry} total={point.total} />
-      ) : null}
-      {hasContent ? (
-        <div>
-          <div className="eyebrow mb-2">{t("detail.content")}</div>
-          <pre className={preClass}>{entry.content}</pre>
-        </div>
-      ) : hasRaw ? (
-        <div>
-          <div className="eyebrow mb-2">{t(`detail.${rawLabel(entry)}`)}</div>
-          <pre className={preClass}>{JSON.stringify(entry.raw, null, 2)}</pre>
-        </div>
-      ) : entry.type === "REQUEST" || entry.type === "THINK" ? null : (
-        <p className="text-xs text-ink-3">{t("detail.empty")}</p>
-      )}
-      {entry.type === "THINK" ? (
-        <p className="text-xs text-ink-3">{t("detail.thinkNote")}</p>
-      ) : null}
-    </>
-  );
-}
-
-function AliveList({
-  point,
-  points,
-  onSelect,
-}: {
-  point: TracePoint;
-  points: readonly TracePoint[];
-  onSelect: (index: number) => void;
-}) {
+function RequestNumbers({ point }: { point: TracePoint }) {
   const { t } = useTranslation("devtools");
   const locale = currentLocale();
-  if (point.alive.length === 0) {
-    return <p className="text-xs text-ink-3">{t("detail.aliveEmpty")}</p>;
-  }
+  const entry = point.entry;
+  if (entry.type !== "REQUEST") return null;
+  const input = entry.inputTokens ?? point.total;
+  const cached =
+    entry.cachedInputTokens === null || input <= 0
+      ? "—"
+      : formatPercent(entry.cachedInputTokens, input, locale);
   return (
-    <div className="flex flex-col">
-      {point.alive.map((piece) => {
-        const source = points[piece.index];
-        if (source === undefined) return null;
-        return (
-          <button
-            key={`${piece.index}-${piece.category}`}
-            type="button"
-            className="flex min-h-8 items-center gap-2 rounded-[10px] px-2 py-1 text-left text-[12.5px] hover:bg-hover"
-            onClick={() => onSelect(piece.index)}
-          >
-            <EntryBadge entry={source.entry} />
-            <span className="truncate">{entryTitle(source.entry)}</span>
-            <span className="ml-auto font-medium text-ink-2 tabular-nums">
-              {formatCompact(piece.tokens, locale)}
-            </span>
-          </button>
-        );
-      })}
+    <div className="m-dq">
+      <span>
+        <b>{formatCompact(input, locale)}</b>
+        {t("detail.sent")}
+      </span>
+      <span>
+        <b>{cached}</b>
+        {t("detail.cachedShare")}
+      </span>
+      <span>
+        <b>{formatCompact(entry.outputTokens ?? 0, locale)}</b>
+        {t("detail.written")}
+      </span>
+      {entry.costUsd === null || entry.costUsd === undefined ? null : (
+        <span>
+          <b>{moneyText(entry.costUsd)}</b>
+          {t("detail.cost")}
+        </span>
+      )}
     </div>
   );
 }
 
-function ContextTab({
+function ContentTab({
   point,
   points,
-  windowTokens,
   onSelect,
 }: {
   point: TracePoint;
   points: readonly TracePoint[];
-  windowTokens: number;
+  onSelect: (index: number) => void;
+}) {
+  const { t } = useTranslation("devtools");
+  const entry = point.entry;
+  if (entry.type === "REQUEST") {
+    return (
+      <>
+        <RequestNumbers point={point} />
+        <h4>{t("detail.sentToModel")}</h4>
+        <Composition
+          points={points}
+          point={point}
+          cached={entry.cachedInputTokens}
+          onSelect={onSelect}
+        />
+      </>
+    );
+  }
+  if (entry.content !== null && entry.content !== "") {
+    return (
+      <>
+        <pre className="m-cdx">{entry.content}</pre>
+        {entry.type === "THINK" ? (
+          <p className="m-hint2" style={{ textAlign: "left" }}>
+            {t("detail.thinkNote")}
+          </p>
+        ) : null}
+      </>
+    );
+  }
+  if (entry.raw !== null && entry.raw !== undefined) {
+    return (
+      <>
+        <h4>{t(`detail.${rawLabel(entry)}`)}</h4>
+        <pre className="m-cdx">{JSON.stringify(entry.raw, null, 2)}</pre>
+      </>
+    );
+  }
+  return (
+    <p className="m-hint2" style={{ textAlign: "left" }}>
+      {t("detail.empty")}
+    </p>
+  );
+}
+
+function Copied({ feedback }: { feedback: CopyFeedback | undefined }) {
+  if (feedback === undefined) return null;
+  return (
+    <span
+      role={feedback.error ? "alert" : "status"}
+      className={cn("m-hint2", feedback.error && "m-err-text")}
+    >
+      {feedback.text}
+    </span>
+  );
+}
+
+type CopyFeedback = { error: boolean; text: string };
+
+function copyValue(tab: Tab, entry: DevtoolsEntry): string {
+  if (tab === "raw") return JSON.stringify(entry.raw, null, 2) ?? "null";
+  if (entry.content !== null) return entry.content;
+  if (entry.raw !== null && entry.raw !== undefined) {
+    return JSON.stringify(entry.raw, null, 2);
+  }
+  return "";
+}
+
+function Header({
+  points,
+  selected,
+  onSelect,
+}: {
+  points: readonly TracePoint[];
+  selected: number;
   onSelect: (index: number) => void;
 }) {
   const { t } = useTranslation("devtools");
   const locale = currentLocale();
-  const width = (category: (typeof contextCategories)[number]) =>
-    `${Math.max(0, contextPercent(point.composition[category], windowTokens))}%`;
+  const point = points[selected];
+  if (point === undefined) return null;
+  const entry = point.entry;
+  const prev = points[selected - 1];
+  const next = points[selected + 1];
   return (
-    <>
-      <div>
-        <div className="flex items-baseline gap-2">
-          <span className="num text-[22px]">
-            {formatCompact(point.total, locale)}
-          </span>
-          <span className="text-ink-3">
-            / {formatCompact(windowTokens, locale)} ·{" "}
-            {formatPercent(point.total, windowTokens, locale)}
-          </span>
-        </div>
-        <div className="mt-2 flex h-2.5 overflow-hidden rounded-full bg-line-2">
-          {contextCategories.map((category) => (
-            <i
-              key={category}
-              style={{
-                width: width(category),
-                background: categoryColors[category],
-              }}
-            />
-          ))}
-        </div>
-      </div>
-      <div>
-        <div className="eyebrow mb-1.5">
-          {t("detail.alive", {
-            count: point.alive.length,
-            pieces: formatNumber(point.alive.length, locale),
+    <div className="m-flx m-dhd" style={skin({ h: entryHue(entry) })}>
+      <span className="m-gr">
+        <small>
+          {t("detail.position", {
+            type: t(`entryTypes.${entry.type}`),
+            index: selected + 1,
+            total: points.length,
+            time: formatClock(entry.at, locale),
           })}
-        </div>
-        <AliveList point={point} points={points} onSelect={onSelect} />
-      </div>
-    </>
+        </small>
+        <b>{entryTitle(entry, locale)}</b>
+      </span>
+      <button
+        type="button"
+        className="m-ig"
+        aria-label={t("timeline.prev")}
+        title={t("timeline.prev")}
+        disabled={prev === undefined}
+        onClick={() => prev !== undefined && onSelect(prev.index)}
+      >
+        <Icon name="left" />
+      </button>
+      <button
+        type="button"
+        className="m-ig"
+        aria-label={t("timeline.next")}
+        title={t("timeline.next")}
+        disabled={next === undefined}
+        onClick={() => next !== undefined && onSelect(next.index)}
+      >
+        <Icon name="go" />
+      </button>
+    </div>
   );
 }
 
-function DetailBody({
+function Body({
   tab,
   point,
   points,
-  windowTokens,
   onSelect,
 }: {
   tab: Tab;
   point: TracePoint;
   points: readonly TracePoint[];
-  windowTokens: number;
   onSelect: (index: number) => void;
 }) {
+  const { t } = useTranslation("devtools");
   if (tab === "raw") {
     return (
-      <pre className={preClass}>
+      <pre className="m-cdx">
         {JSON.stringify(point.entry.raw, null, 2) ?? "null"}
       </pre>
     );
   }
   if (tab === "context") {
     return (
-      <ContextTab
-        point={point}
-        points={points}
-        windowTokens={windowTokens}
-        onSelect={onSelect}
-      />
+      <>
+        <h4>{t("detail.pieces", { count: point.alive.length })}</h4>
+        <Composition points={points} point={point} onSelect={onSelect} />
+      </>
     );
   }
-  return <ContentTab point={point} />;
+  return <ContentTab point={point} points={points} onSelect={onSelect} />;
 }
 
 export function DevtoolsDetail({
   points,
   selected,
-  windowTokens,
   onSelect,
+  threadId,
+  workspaceId,
 }: {
   points: readonly TracePoint[];
   selected: number;
-  windowTokens: number;
   onSelect: (index: number) => void;
+  threadId: string;
+  workspaceId: string;
 }) {
   const { t } = useTranslation("devtools");
   const [tab, setTab] = useState<Tab>("content");
+  const [feedback, setFeedback] = useState<CopyFeedback | undefined>(undefined);
   const point = points[selected];
   if (point === undefined) return null;
+  const entry = point.entry;
   const tabs: Tab[] = ["content", "context", "raw"];
-  const labels: Record<Tab, string> = {
-    content: t("detail.tabs.content"),
-    context: t("detail.tabs.context"),
-    raw: t("detail.tabs.raw"),
-  };
+  async function copy(): Promise<void> {
+    const result = await copyText(copyValue(tab, entry));
+    setFeedback(
+      result.ok
+        ? { error: false, text: t("detail.copied") }
+        : { error: true, text: result.error },
+    );
+  }
   return (
-    <div className="flex min-h-0 flex-col bg-bg">
-      <div className="flex items-center gap-2.5 px-4 pt-3">
-        <EntryBadge entry={point.entry} />
-        <div className="truncate text-[14.5px] font-semibold">
-          {entryTitle(point.entry)}
+    <div className="m-ddt">
+      <Header points={points} selected={selected} onSelect={onSelect} />
+      {point.issues.length === 0 ? null : (
+        <div
+          role={
+            point.issues.some((issue) => issue.severity === "error")
+              ? "alert"
+              : "note"
+          }
+          className="m-pan m-rfs"
+        >
+          {point.issues.map((issue) => (
+            <b key={`${issue.code}-${issue.value ?? issue.detail ?? ""}`}>
+              {problemText(issue)}
+            </b>
+          ))}
+          <AskWhy point={point} />
         </div>
+      )}
+      <div className="m-flx m-dtabs">
+        <span
+          className="m-sgm"
+          role="tablist"
+          aria-label={t("detail.tabsLabel")}
+        >
+          {tabs.map((name) => (
+            <button
+              key={name}
+              type="button"
+              role="tab"
+              aria-selected={tab === name}
+              className={cn(tab === name && "m-on")}
+              onClick={() => setTab(name)}
+            >
+              {t(`detail.tabs.${name}`)}
+            </button>
+          ))}
+        </span>
+        <span className="m-gr" />
+        <Copied feedback={feedback} />
+        <button type="button" className="m-bt m-sm" onClick={() => void copy()}>
+          {t("detail.copy")}
+        </button>
       </div>
-      <div className="flex gap-0.5 border-b border-line px-3 pt-2">
-        {tabs.map((name) => (
-          <button
-            key={name}
-            type="button"
-            className={cn(
-              "mb-[-1px] h-8 border-b-2 bg-transparent px-2.5 text-[13px] font-medium",
-              tab === name
-                ? "border-ink text-ink"
-                : "border-transparent text-ink-3",
-            )}
-            onClick={() => setTab(name)}
-          >
-            {labels[name]}
-          </button>
-        ))}
-      </div>
-      <div className="flex min-h-0 flex-1 flex-col gap-4 overflow-auto p-4">
-        <Meta point={point} windowTokens={windowTokens} />
-        <DetailBody
-          tab={tab}
-          point={point}
-          points={points}
-          windowTokens={windowTokens}
-          onSelect={onSelect}
-        />
+      <div className="m-dbd">
+        <Body tab={tab} point={point} points={points} onSelect={onSelect} />
+        {entry.type === "REQUEST" ? (
+          <DevtoolsReplay
+            threadId={threadId}
+            workspaceId={workspaceId}
+            entry={entry}
+          />
+        ) : null}
       </div>
     </div>
   );

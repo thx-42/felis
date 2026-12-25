@@ -15,6 +15,7 @@ const colors: Record<ProviderPreset, string> = {
   elevenlabs: "var(--series-other)",
   chatgpt: "var(--series-2)",
   claude: "var(--series-1)",
+  "opencode-free": "var(--series-3)",
 };
 
 export function providerColor(preset: ProviderPreset): string {

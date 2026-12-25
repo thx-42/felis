@@ -2,7 +2,7 @@ import type { DocumentParty } from "@felis/shared";
 import { fold } from "../documents/fold.ts";
 import { birthNameKey } from "./birth-name.ts";
 import { generationOf, parseName, sexOfName } from "./name-parse.ts";
-import { isRoleOnly } from "./name-role.ts";
+import { isHousehold, isRoleOnly } from "./name-role.ts";
 import { sameFullName, sameWords } from "./same-name.ts";
 
 const marriedForm =
@@ -122,20 +122,24 @@ function listedPeople(name: string): string[] {
   return [...first.map((part) => `${part} ${family}`), last];
 }
 
+const ownData = /naiss|birth|geb(urt|oren)|nacim|^nee?\b|^sexe?$|prenom/u;
+
 /** A couple or a list written as one party ("M. et Mme X") is several people. */
 export function expandParties(
   parties: readonly DocumentParty[],
 ): DocumentParty[] {
   return parties.map(byMarriedName).flatMap((party) => {
     if (party.kind !== "person") return [party];
-    if (isRoleOnly(party.name)) return [];
+    if (isRoleOnly(party.name) || isHousehold(party.name)) return [];
     const listed = listedPeople(party.name);
     // What the file says of the group (birth dates…) is nobody's in particular.
     if (listed.length)
       return listed.map((name) => ({ ...party, name, data: [] }));
     const parsed = parseName(party.name);
     if (!parsed.couple) return [party];
-    return parsed.people.map((one) => ({ ...party, name: one.label }));
+    // Their address is common; a birth date is one's, and nobody knows whose.
+    const data = party.data.filter((item) => !ownData.test(fold(item.key)));
+    return parsed.people.map((one) => ({ ...party, name: one.label, data }));
   });
 }
 

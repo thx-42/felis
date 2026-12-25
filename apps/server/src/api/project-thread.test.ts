@@ -274,15 +274,9 @@ test("a group as lead is answered by its chief as of now", async () => {
   const created = await browser.post(`${org}/groups`, {
     name: "Front",
     color: "blue",
+    memberIds: [members.moka],
   });
   const groupId = orgSchema.parse(await created.json()).groups[0]?.id ?? "";
-  const place = (memberId: string) =>
-    browser.get(`${org}/places/${memberId}`, {
-      method: "PUT",
-      headers: json,
-      body: JSON.stringify({ reportsTo: null, groupId }),
-    });
-  await place(members.moka ?? "");
   const url = `/api/workspaces/${setup.workspaceId}/projects/${setup.project.id}/lead`;
   await browser.get(url, {
     method: "PUT",

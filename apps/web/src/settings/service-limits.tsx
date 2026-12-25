@@ -32,10 +32,10 @@ export function useServiceWindows(provider: Provider): NamedWindow[] | null {
 
 export function ServiceLimits({ windows }: { windows: NamedWindow[] }) {
   return (
-    <div className="relative flex flex-col gap-3">
+    <>
       {windows.map((window) => (
         <QuotaBar key={window.label} window={window} label={window.label} />
       ))}
-    </div>
+    </>
   );
 }

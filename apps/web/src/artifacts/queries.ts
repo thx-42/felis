@@ -1,4 +1,5 @@
 import {
+  type ArtifactFile,
   type ArtifactVisibility,
   artifactFileSchema,
   artifactKindSchema,
@@ -21,6 +22,8 @@ const viewSchema = z.object({
     }),
   ),
   contentUrl: z.string(),
+  /** Whether the reader may change it. */
+  mayEdit: z.boolean(),
 });
 export type ArtifactView = z.infer<typeof viewSchema>;
 
@@ -65,6 +68,25 @@ export function useArtifact(id: string, version?: number | undefined) {
       api(
         `/api/artifacts/${one(id)}${version === undefined ? "" : `?version=${version}`}`,
         viewSchema,
+      ),
+  });
+}
+
+const dataRowSchema = z.object({
+  scope: z.enum(["shared", "me"]),
+  key: z.string(),
+  value: z.json(),
+});
+export type ArtifactDataRow = z.infer<typeof dataRowSchema>;
+
+/** What an app keeps with felis.storage: its shared shelf and the viewer's own. */
+export function useArtifactData(id: string) {
+  return useQuery({
+    queryKey: ["artifact-data", id],
+    queryFn: () =>
+      api(
+        `/api/artifacts/${encodeURIComponent(id)}/data`,
+        z.object({ rows: z.array(dataRowSchema) }),
       ),
   });
 }
@@ -140,6 +162,16 @@ export function useRestoreArtifact(id: string) {
       api(`/api/artifacts/${one(id)}/restore`, z.unknown(), {
         body: { version },
       }),
+    onSuccess: refresh,
+  });
+}
+
+/** Saves files rewritten by hand: a version, like an agent's. */
+export function useSaveFiles(id: string) {
+  const refresh = useRefresh();
+  return useMutation({
+    mutationFn: (change: { version: number; files: ArtifactFile[] }) =>
+      api(`/api/artifacts/${one(id)}/files`, z.unknown(), { body: change }),
     onSuccess: refresh,
   });
 }

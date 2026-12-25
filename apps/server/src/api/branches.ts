@@ -13,6 +13,11 @@ import {
   renameThread,
   temporaryThread,
 } from "../chat/branch.ts";
+import {
+  redoReply,
+  rememberMessage,
+  taskFromMessage,
+} from "../chat/message-keep.ts";
 import type { Database } from "../db/database.ts";
 import { threadContext } from "../runs/prompt.ts";
 import type { RunService } from "../runs/service.ts";
@@ -46,6 +51,23 @@ export function branchRoutes(db: Database, runs: RunService) {
         bodyMd: context.req.valid("json").bodyMd,
       });
       return context.json(forked, 201);
+    })
+    .post("/messages/:id/redo", (context) =>
+      context.json(
+        redoReply(db, runs, context.var.userId, context.req.param("id")),
+        201,
+      ),
+    )
+    .post("/messages/:id/task", (context) =>
+      context.json(
+        taskFromMessage(db, context.var.userId, context.req.param("id")),
+        201,
+      ),
+    )
+    .post("/messages/:id/remember", (context) => {
+      const id = context.req.param("id");
+      const row = rememberMessage(db, context.var.userId, id);
+      return context.json({ id: row.id }, 201);
     })
     .delete("/messages/:id", async (context) => {
       const id = context.req.param("id");

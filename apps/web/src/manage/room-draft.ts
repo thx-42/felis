@@ -5,25 +5,12 @@ import {
   rightsInRoom,
   roomSettingsSchema,
   usualRights,
-  z,
 } from "@felis/shared";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { useState } from "react";
 import { useSidebarMutation } from "../app-views/room-api.ts";
 import { api, apiVoid } from "../lib/api.ts";
 import type { People } from "./queries.ts";
-
-export const roomSections = [
-  "general",
-  "principal",
-  "access",
-  "permissions",
-] as const;
-export type RoomSection = (typeof roomSections)[number];
-
-export const roomSettingsSearchSchema = z.object({
-  section: z.enum(roomSections).optional().catch(undefined),
-});
 
 const path = (roomId: string) =>
   `/api/rooms/${encodeURIComponent(roomId)}/settings`;
@@ -95,7 +82,7 @@ export function withRight(
     : [...grants, { ...subject, ...usualRights, ...change }];
 }
 
-/** The page being changed, its tabs together, saved at once. */
+/** The room being changed, saved at once. */
 export function useRoomDraft(
   workspaceId: string,
   roomId: string,

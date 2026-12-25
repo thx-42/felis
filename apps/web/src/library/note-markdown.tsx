@@ -16,7 +16,7 @@ function NoteAnchor({ href, children, onOpen, onCreate }: AnchorProps) {
     return (
       <a
         href={href}
-        className="border-accent/35 border-b font-medium text-accent"
+        className="m-lk2 no-underline"
         onClick={(event) => {
           event.preventDefault();
           onOpen(link.path);
@@ -30,7 +30,7 @@ function NoteAnchor({ href, children, onOpen, onCreate }: AnchorProps) {
     return (
       <a
         href={href}
-        className="border-accent/35 border-b border-dashed font-medium text-accent"
+        className="m-lk2 border-dashed! no-underline"
         onClick={(event) => {
           event.preventDefault();
           onCreate(link.target);
@@ -45,7 +45,7 @@ function NoteAnchor({ href, children, onOpen, onCreate }: AnchorProps) {
       href={href}
       target="_blank"
       rel="noreferrer"
-      className="border-accent/35 border-b font-medium text-accent"
+      className="m-lk2 no-underline"
     >
       {children}
     </a>
@@ -68,7 +68,7 @@ export function NoteMarkdown({
     a: (props) => <NoteAnchor {...props} onOpen={onOpen} onCreate={onCreate} />,
   };
   return (
-    <div className="streamdown min-w-0 text-[15.5px] leading-[1.7] text-ink-2">
+    <div className="streamdown min-w-0">
       <Streamdown
         rehypePlugins={markdownRehypePlugins}
         mode="static"

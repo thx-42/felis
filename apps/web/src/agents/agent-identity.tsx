@@ -1,96 +1,90 @@
 import type { AgentDetail } from "@felis/shared";
 import { Trans, useTranslation } from "react-i18next";
 import { useSidebar } from "../app-views/queries.ts";
-import { AgentCat } from "../avatar/cat-avatar.tsx";
 import { MemberMention } from "../avatar/member-mention.tsx";
-import { ModelLabel } from "../models/model-label.tsx";
+import { ProfileBanner } from "../avatar/profile-banner.tsx";
+import { Dither } from "../kit/bits.tsx";
+import { skin } from "../kit/hue.ts";
+import { PictureRow } from "../settings/profile-header.tsx";
+import { Face } from "../shell/faces.tsx";
 import { Button } from "../ui/button.tsx";
-import { Input } from "../ui/input.tsx";
+import { useAgentBanner, useAgents } from "./queries.ts";
+import { useSendAgentDm } from "./use-send-dm.ts";
 
-/** Whose personal agent it is, with their face. */
-function OwnerChip({ detail }: { detail: AgentDetail }) {
+const useBannerUrl = (agentId: string) =>
+  useAgents().data?.agents.find(({ id }) => id === agentId)?.bannerUrl ?? null;
+
+/** Whose personal agent it is. */
+function Owner({ detail }: { detail: AgentDetail }) {
   const { t } = useTranslation("agents");
   const owner = detail.personal?.owner;
   const members = useSidebar(detail.workspaceId).data?.members;
   if (owner === undefined) return null;
   const member = members?.find((entry) => entry.handle === owner.handle);
   return (
-    <p className="chip" title={owner.name}>
-      {/* One element: a chip spaces its children apart. */}
-      <span>
-        <Trans
-          t={t}
-          i18nKey="identity.ownedBy"
-          components={{
-            owner: <MemberMention handle={owner.handle} member={member} />,
-          }}
-        />
-      </span>
+    <p title={owner.name}>
+      <Trans
+        t={t}
+        i18nKey="identity.ownedBy"
+        components={{
+          owner: <MemberMention handle={owner.handle} member={member} />,
+        }}
+      />
     </p>
   );
 }
 
-/** Presentational shell shared by the edit page and static tests. */
-export function AgentIdentity({
-  detail,
-  onSendDm,
-  sending,
-}: {
-  detail: AgentDetail;
-  onSendDm: () => void;
-  sending: boolean;
-}) {
+/** The agent as the others see it, its banner behind, and the way to write to it. */
+export function AgentHeader({ detail }: { detail: AgentDetail }) {
   const { t } = useTranslation("agents");
   const { header } = detail.file;
+  const { hue } = header.appearance;
+  const banner = useBannerUrl(detail.id);
+  const dm = useSendAgentDm();
   return (
-    <header className="relative flex items-end gap-5 px-4 max-md:flex-wrap max-md:gap-y-3 lg:px-0">
-      <span className="av av-cat av-xl size-28 flex-none rounded-[30px] shadow-[0_0_0_5px_var(--bg)]">
-        <AgentCat agent={header} size={72} />
-      </span>
-      <div className="min-w-0 flex-1 pb-1.5">
-        <div className="flex flex-wrap items-center gap-x-2.5">
-          <h1 className="h1 truncate text-[28px]">{header.name}</h1>
-          <p className="t3 mono text-[13px]">@{header.handle}</p>
-          <OwnerChip detail={detail} />
-          <ModelLabel model={header.model} className="chip ml-1" />
-        </div>
-        {header.title ? <p className="t2 mt-0.5">{header.title}</p> : null}
+    <>
+      <div className="m-pan m-flx m-prh" style={skin({ h: hue })}>
+        {banner === null ? (
+          <Dither />
+        ) : (
+          <ProfileBanner url={banner} hue={hue} />
+        )}
+        <Face size={64} who={header} />
+        <span className="m-gr">
+          <h3>{header.name}</h3>
+          <p>
+            {[header.title, `@${header.handle}`].filter(Boolean).join(" · ")}
+          </p>
+          <Owner detail={detail} />
+        </span>
+        <Button size="sm" disabled={dm.pending} onClick={() => dm.send(detail)}>
+          {t(dm.pending ? "identity.opening" : "identity.sendDm")}
+        </Button>
       </div>
-      <Button
-        disabled={sending}
-        onClick={onSendDm}
-        className="mb-2 max-md:w-full"
-      >
-        {t(sending ? "identity.opening" : "identity.sendDm")}
-      </Button>
-    </header>
+      {dm.error === undefined ? null : (
+        <p role="alert" className="m-err">
+          {dm.error}
+        </p>
+      )}
+    </>
   );
 }
 
-export function Field({
-  label,
-  id,
-  value,
-  onChange,
-  maxLength,
-}: {
-  label: string;
-  id: string;
-  value: string;
-  onChange: (value: string) => void;
-  maxLength: number;
-}) {
+export function AgentBannerRow({ agentId }: { agentId: string }) {
+  const { t } = useTranslation("agents");
+  const url = useBannerUrl(agentId);
+  const { upload, remove } = useAgentBanner(agentId);
   return (
-    <div className="field">
-      <label htmlFor={id} className="label">
-        {label}
-      </label>
-      <Input
-        id={id}
-        value={value}
-        onChange={(event) => onChange(event.target.value)}
-        maxLength={maxLength}
-      />
-    </div>
+    <PictureRow
+      title={t("banner.line")}
+      label={t("banner.choose")}
+      remove={url === null ? undefined : t("banner.remove")}
+      control={{
+        busy: upload.isPending || remove.isPending,
+        error: (upload.error ?? remove.error)?.message,
+        onFile: (file) => upload.mutate(file),
+        onRemove: () => remove.mutate(),
+      }}
+    />
   );
 }

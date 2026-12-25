@@ -3,6 +3,8 @@ import * as Dialog from "@radix-ui/react-dialog";
 import { useMutation, useQuery } from "@tanstack/react-query";
 import { useEffect, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
+import { Box, IconTile } from "../kit/bits.tsx";
+import { Row } from "../kit/row.tsx";
 import { apiVoid } from "../lib/api.ts";
 import { useMachineList } from "../settings/machines-queries.ts";
 import { Button } from "../ui/button.tsx";
@@ -11,7 +13,6 @@ import { PixLoader } from "../ui/pix-loader.tsx";
 import { isNightly } from "./nightly.tsx";
 import { Cover } from "./update-cover.tsx";
 
-const resetIcon = "M4 12a8 8 0 1 0 2.4-5.7M4 4v4h4";
 const warnIcon = "M12 4 2.5 20h19L12 4ZM12 10v4M12 17.5v.01";
 /** The second button waits this long: time to read what is about to go. */
 const holdSeconds = 5;
@@ -75,7 +76,7 @@ export function ResetConfirm({
     <Dialog.Root open onOpenChange={(open) => !open && onClose()}>
       <Dialog.Portal>
         <Dialog.Overlay className="fixed inset-0 z-40 bg-black/60" />
-        <Dialog.Content className="fixed top-1/2 left-1/2 z-40 flex w-[min(27.5rem,95vw)] -translate-x-1/2 -translate-y-1/2 flex-col gap-4 rounded-xl border border-danger/40 bg-surface p-6 text-ink shadow-[var(--shadow-pop)]">
+        <Dialog.Content className="m-dbox fixed top-1/2 left-1/2 z-40 flex w-[min(27.5rem,95vw)] -translate-x-1/2 -translate-y-1/2 flex-col gap-4 p-6">
           <Dialog.Title className="flex items-center gap-2.5 font-semibold text-danger text-lg">
             <LineIcon d={warnIcon} className="size-5 flex-none" />
             {t("reset.title")}
@@ -90,7 +91,7 @@ export function ResetConfirm({
             </div>
           </Dialog.Description>
           {failed ? (
-            <p role="alert" className="text-danger text-xs">
+            <p role="alert" className="m-err">
               {t("reset.failed")}
             </p>
           ) : null}
@@ -137,15 +138,17 @@ function AdminReset() {
   if (!isAdmin) return null;
   if (reset.isSuccess) return <ResettingCover />;
   return (
-    <section className="card flex flex-wrap items-center gap-4 border-danger/40 px-[22px] py-5">
-      <div className="flex min-w-0 flex-1 flex-col gap-1">
-        <h3 className="h2 text-danger">{t("reset.button")}</h3>
-        <p className="t3 text-sm">{t("reset.hint")}</p>
-      </div>
-      <Button variant="danger" onClick={() => setOpen(true)}>
-        <LineIcon d={resetIcon} className="size-4 flex-none" />
-        {t("reset.button")}
-      </Button>
+    <Box>
+      <Row
+        lead={<IconTile name="trash" />}
+        title={t("reset.button")}
+        text={t("reset.hint")}
+        aside={
+          <Button size="sm" variant="danger" onClick={() => setOpen(true)}>
+            {t("reset.button")}
+          </Button>
+        }
+      />
       {open ? (
         <ResetConfirm
           failed={reset.isError}
@@ -157,6 +160,6 @@ function AdminReset() {
           onReset={() => reset.mutate()}
         />
       ) : null}
-    </section>
+    </Box>
   );
 }

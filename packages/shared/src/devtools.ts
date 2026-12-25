@@ -90,6 +90,8 @@ export const devtoolsEntrySchema = z.discriminatedUnion("type", [
     measured: z.boolean(),
     /** Short fingerprint of the system instructions and tool list sent. */
     prefixHash: z.string().optional(),
+    /** Dollars this call cost, when its price is known and it is not a subscription. */
+    costUsd: z.number().nullable().optional(),
     error: z.string().nullable(),
   }),
   z.object({ ...base, type: z.literal("THINK") }),
@@ -139,5 +141,63 @@ export const devtoolsTraceSchema = z.object({
   version: z.string(),
   runs: z.array(devtoolsRunSchema),
   entries: z.array(devtoolsEntrySchema),
+  /** Dollars the whole trace cost, from the requests whose price is known. */
+  costUsd: z.number().nullable().optional(),
 });
 export type DevtoolsTrace = z.infer<typeof devtoolsTraceSchema>;
+
+/** A context piece or a message of a recorded request that replay may leave out. */
+export const replayPieceSchema = z.object({
+  id: z.string(),
+  kind: z.enum(["context", "message"]),
+  /** The context piece kind, for a context piece. */
+  piece: contextPieceKindSchema.nullable(),
+  tokens: z.number(),
+  excerpt: z.string(),
+});
+export type ReplayPiece = z.infer<typeof replayPieceSchema>;
+
+export const devtoolsReplayOptionsSchema = z.object({
+  requestId: z.string(),
+  pieces: z.array(replayPieceSchema),
+});
+export type DevtoolsReplayOptions = z.infer<typeof devtoolsReplayOptionsSchema>;
+
+export const replayModelSchema = z.object({
+  provider: z.string().min(1),
+  model: z.string().min(1),
+});
+export type ReplayModel = z.infer<typeof replayModelSchema>;
+
+/** POST /api/devtools/threads/:threadId/replay — one request sent again, one step. */
+export const devtoolsReplayInputSchema = z.object({
+  requestId: z.string().min(1),
+  model: replayModelSchema.optional(),
+  omit: z.array(z.string()).default([]),
+});
+export type DevtoolsReplayInput = z.infer<typeof devtoolsReplayInputSchema>;
+
+export const replayToolCallSchema = z.object({
+  toolName: z.string(),
+  input: z.unknown(),
+});
+export type ReplayToolCall = z.infer<typeof replayToolCallSchema>;
+
+export const replaySideSchema = z.object({
+  tokens: z.number(),
+  durationMs: z.number().nullable(),
+  text: z.string(),
+  toolCalls: z.array(replayToolCallSchema),
+});
+export type ReplaySide = z.infer<typeof replaySideSchema>;
+
+export const devtoolsReplayResultSchema = z.object({
+  requestId: z.string(),
+  provider: z.string(),
+  model: z.string(),
+  before: replaySideSchema,
+  after: replaySideSchema,
+  /** Whether both sides made the same tool call; null when neither made one. */
+  sameToolCall: z.boolean().nullable(),
+});
+export type DevtoolsReplayResult = z.infer<typeof devtoolsReplayResultSchema>;

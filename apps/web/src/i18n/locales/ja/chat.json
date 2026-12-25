@@ -9,7 +9,6 @@
     "myCat": "あなたの猫は自分でデザインしました。"
   },
   "composer": {
-    "placeholder": "{{label}}…",
     "replyPlaceholder": "またはご自身の言葉で回答…",
     "explain": "拒否する理由を説明",
     "refusalPlaceholder": "または拒否する理由を説明…",
@@ -26,7 +25,8 @@
     "skip": "質問をスキップ",
     "skipTitle": "質問をスキップ（Escape）",
     "createFailed": "スレッドを作成できませんでした。もう一度お試しください。",
-    "tooManyFiles": "添付できるファイルは最大{{max}}件です。"
+    "tooManyFiles": "添付できるファイルは最大{{max}}件です。",
+    "message": "メッセージ"
   },
   "dictation": {
     "start": "音声入力",
@@ -35,7 +35,10 @@
     "transcribing": "文字起こし中…",
     "micDenied": "マイクを開けませんでした。Macの設定でFelisを許可してください。",
     "notInstalled": "音声入力のモデルがインストールされていません。設定 › 音声 でインストールしてください。",
-    "failed": "音声入力に失敗しました。もう一度お試しください。"
+    "failed": "音声入力に失敗しました。もう一度お試しください。",
+    "finish": "音声入力を終了",
+    "hintPhone": "マイクをタップして終了",
+    "micDeniedPhone": "マイクを開けませんでした。スマートフォンの設定でFelisを許可してください。"
   },
   "mention": {
     "suggestions": "候補",
@@ -84,18 +87,25 @@
     "noAgent": "まだここで作業したエージェントはありません。"
   },
   "messageActions": {
+    "redo": "返信をやり直す",
+    "task": "タスクにする",
+    "remember": "記憶に残す",
+    "taskDone": "タスクに追加しました",
+    "rememberDone": "記憶しました",
     "editLabel": "メッセージを編集",
     "editHint": "編集版は新しいスレッドに入ります。このメッセージは残ります。",
     "cancel": "キャンセル",
     "sendInThread": "スレッドで送信",
-    "edit": "編集",
-    "fork": "フォーク",
+    "edit": "編集して再送信",
+    "fork": "ここからやり直す",
     "delete": "削除",
     "menuLabel": "メッセージの操作",
     "deleteTitle": "このメッセージを削除しますか？",
     "deleteConfirm": "削除",
     "deleteBody": "完全に削除されます。このメッセージから開いたスレッドは残ります。",
-    "reply": "返信"
+    "reply": "返信",
+    "sheet": "メッセージ",
+    "copy": "コピー"
   },
   "activity": {
     "unknownAgent": "エージェント",
@@ -163,6 +173,7 @@
     "roleNoted": "回答を記録しました。"
   },
   "conversation": {
+    "read": "既読",
     "readOnly": "このルームは読めますが、書き込めません。",
     "actionFailed": "アクションに失敗しました。接続を確認して、もう一度お試しください。",
     "responder": "{{name}} がここで返信します",
@@ -171,8 +182,7 @@
     "loading": "メッセージを読み込み中…",
     "retry": "もう一度試す",
     "messagesLabel": "{{title}}からのメッセージ",
-    "members": "メンバー",
-    "closeMembers": "メンバーを閉じる"
+    "info": "{{name}} の詳細"
   },
   "markdown": {
     "imageFallback": "画像",
@@ -198,7 +208,9 @@
     "label": "元のメッセージ"
   },
   "temporaryNote": {
-    "body": "一時スレッド: 離れるとすぐに消去されます。エージェントがそのコンピューター上で行ったことは残ります。"
+    "body": "何も保存されません。",
+    "title": "一時的な会話",
+    "leave": "終了"
   },
   "tool": {
     "using": "使用中",
@@ -262,7 +274,9 @@
     "web": {
       "searched": "ウェブを検索：{{text}}",
       "read": "ページを読む：{{text}}"
-    }
+    },
+    "many_one": "{{count}} 件の操作",
+    "many_other": "{{count}} 件の操作"
   },
   "cardView": {
     "applied": "プロフィールを適用しました: {{name}}（@{{handle}}）。"
@@ -388,9 +402,6 @@
     },
     "demo": {
       "you": "あなた",
-      "time": "18:25",
-      "room": "一般",
-      "workspace": "スタジオ・ルナ",
       "group": "プロダクト",
       "todo": "未着手",
       "doing": "進行中",
@@ -451,16 +462,15 @@
   "sessions": {
     "title": "セッション",
     "nameNeeded": "名前を指定してください：/rename に続けて新しい名前を入力します。",
-    "new": "新しいセッション",
-    "search": "セッションを検索",
+    "new": "新しい会話",
+    "search": "会話を検索",
     "summarize": "圧縮",
     "summarizing": "圧縮中…",
     "summaryProgress": "新しいテキスト：{{current}} / {{minimum}} 文字",
     "lastSummary": "前回の圧縮：{{date}}",
     "confirmSummary": "これまでの要約を保ったまま、新しいやり取りを圧縮しますか？履歴は引き続き表示されます。この操作はトークンを消費します。",
     "recap": "要約",
-    "none": "セッションはありません。",
-    "all": "ライブラリですべて表示",
+    "none": "会話はありません。",
     "age": {
       "today": "今日",
       "week": "今週",
@@ -473,7 +483,13 @@
     },
     "current": "表示中",
     "more": "会話の操作",
-    "origin": "{{network}} から · {{name}}"
+    "origin": "{{network}} から · {{name}}",
+    "with": "{{name}}との会話",
+    "allTitle": "すべての会話",
+    "allText": "ここと、連携したメッセージアプリ",
+    "everyone": "全エージェントの会話を見る",
+    "unread": "未読",
+    "startedOn": "この会話はそこで始まりました。ここで続けられます。"
   },
   "agentCard": {
     "title": "新しいエージェント：{{name}}",
@@ -533,5 +549,47 @@
     "stopOffers": "今後表示しない",
     "declinedOnce": "提案を却下しました。",
     "declinedForever": "今後はこの提案をしません。"
+  },
+  "plus": {
+    "title": "追加",
+    "photo": "写真",
+    "file": "ファイル",
+    "note": "スペースのノートやファイル",
+    "goal": "目標",
+    "goalHint": "達成するまで取り組みます",
+    "plan": "まず計画",
+    "planHint": "実行前に手順を示します",
+    "slash": "メッセージで / を入力しても同じことができます。"
+  },
+  "info": {
+    "files": "ファイル",
+    "mute": "ミュート",
+    "unmute": "ミュート解除",
+    "screen": "画面",
+    "conversations": "会話",
+    "newHint": "この会話は一覧に残ります。",
+    "temporary": "一時的な会話",
+    "temporaryHint": "何も保存・記憶されません。",
+    "setMain": "メインのエージェントにする",
+    "isMain": "メインのエージェントです",
+    "mainHint": "スマートフォン下部の中央に常に表示されます。",
+    "settings": "{{name}} の設定",
+    "room": "ルームの設定",
+    "roomHint": "名前、アクセス、メンバー、メインエージェント"
+  },
+  "call": {
+    "start": "通話",
+    "with": "{{name}} と通話",
+    "listening": "聞いています…",
+    "transcribing": "発言を書き起こしています…",
+    "thinking": "考えています…",
+    "speaking": "答えています…",
+    "needs": "画面での返答を待っています。通話を切って答えてください。",
+    "stopped": "通話は一時停止中です。",
+    "unready": "通話するには、まず聞き取りと読み上げの方法を選んでください。",
+    "settings": "音声を設定",
+    "retry": "再開",
+    "done": "話し終えた",
+    "hangUp": "通話を切る"
   }
 }

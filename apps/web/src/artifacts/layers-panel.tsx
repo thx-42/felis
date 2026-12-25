@@ -46,7 +46,7 @@ function RenameField({
       defaultValue={name}
       maxLength={60}
       aria-label={t("design.layers.name")}
-      className="input h-6 min-w-0 flex-1 px-1.5 text-[13px]"
+      className="m-inp min-w-0 flex-1"
       onBlur={(event) => finish(event.currentTarget.value.trim())}
       onKeyDown={(event) => {
         if (event.key === "Enter" && !event.nativeEvent.isComposing)
@@ -63,22 +63,20 @@ function DropMark({ hint, depth }: { hint: DropHint; depth: number }) {
   if (hint.zone === "inside") {
     return (
       <i
-        className={cn(
-          "pointer-events-none absolute inset-0 rounded-xs ring-1 ring-inset",
-          refused ? "ring-danger" : "ring-accent",
-        )}
+        className={cn("m-dropinside", refused && "m-refused")}
+        aria-hidden="true"
       />
     );
   }
-  const left = 6 + depth * 12;
   return (
     <i
+      role="presentation"
       className={cn(
-        "pointer-events-none absolute right-2 h-0.5 rounded-full",
-        hint.zone === "before" ? "-top-px" : "-bottom-px",
-        refused ? "bg-danger" : "bg-accent",
+        "m-dropline",
+        hint.zone === "before" ? "m-before" : "m-after",
+        refused && "m-refused",
       )}
-      style={{ left }}
+      style={{ left: 6 + depth * 12 }}
     />
   );
 }
@@ -112,17 +110,13 @@ function LayerItem({
         drop.setNodeRef(node);
       }}
       className={cn(
-        "row relative flex h-8 items-center gap-1.5 pr-1",
-        selected && "on",
+        "m-ly relative",
+        selected && "m-on",
+        layer.hidden && "m-hiddenbtn",
         dragged && "opacity-45",
         hint?.drop === "refused" && "cursor-not-allowed",
       )}
-      style={{ paddingLeft: 6 + depth * 12 }}
     >
-      {hint ? <DropMark hint={hint} depth={depth} /> : null}
-      <span className="t3 flex-none">
-        <Icon name={layerIcon(layer.tag)} size={14} />
-      </span>
       {renaming ? (
         <RenameField
           name={layer.name}
@@ -137,17 +131,16 @@ function LayerItem({
           {...drag.listeners}
           aria-pressed={selected}
           onClick={(event) => actions.onPick(layer.id, event.shiftKey)}
-          className={cn(
-            "min-w-0 flex-1 truncate text-left text-[13px]",
-            layer.hidden && "t3",
-          )}
+          className="m-lyname"
+          style={{ paddingLeft: 6 + depth * 12 }}
         >
-          {layer.name}
+          <Icon name={layerIcon(layer.tag)} size={14} />
+          <span className="truncate">{layer.name}</span>
         </button>
       )}
       <button
         type="button"
-        className="icon-btn size-6"
+        className="m-ig"
         aria-label={`${eye} : ${layer.name}`}
         title={eye}
         onClick={() => actions.onHide(layer.id, !layer.hidden)}
@@ -156,7 +149,7 @@ function LayerItem({
       </button>
       <ButtonMenu
         label={`${t("design.layers.more")} : ${layer.name}`}
-        className="icon-btn size-6"
+        className="m-ig"
         entries={[
           {
             label: t("design.layers.rename"),
@@ -175,6 +168,7 @@ function LayerItem({
       >
         <Icon name="more" size={14} />
       </ButtonMenu>
+      {hint ? <DropMark hint={hint} depth={depth} /> : null}
     </li>
   );
 }
@@ -194,11 +188,11 @@ export function LayersTree({
   const [renaming, setRenaming] = useState<number | undefined>(undefined);
   const drag = useLayerDrag(layers, actions.onMove);
   if (layers.length === 0) {
-    return <p className="t3 px-2 text-xs">{t("design.layers.empty")}</p>;
+    return <p className="m-panel-note">{t("design.layers.empty")}</p>;
   }
   return (
     <DndContext collisionDetection={pointerWithin} {...drag.context}>
-      <ul className="grid max-h-64 gap-px overflow-y-auto">
+      <ul className="m-lys">
         {layerRows(layers).map((row) => (
           <LayerItem
             key={row.layer.id}
