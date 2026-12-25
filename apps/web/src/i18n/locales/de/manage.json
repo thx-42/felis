@@ -35,7 +35,7 @@
       "cost": "Nur selten nötig, etwa nach einem Update: Das Modell liest jede Datei neu, was Guthaben kostet. Kein Agent kann das starten.",
       "done": "Verknüpfungen neu berechnet",
       "confidence": "Automatische Validierungsschwelle",
-      "confidenceHint": "Ab diesem Schwellenwert werden neue, vom Modell abgeleitete Informationen und Beziehungen ohne Prüfung übernommen. Darunter prüft sie eine Person.",
+      "confidenceHint": "Ab diesem Schwellenwert wird alles, was das Modell ableitet, ohne Prüfung übernommen. Bis zu 25 Punkte darunter gilt das auch für Unkritisches und für alles, was andere Hinweise stützen. Nur den Rest prüft eine Person.",
       "confidenceUnit": "%",
       "confidenceSave": "Schwelle speichern",
       "confidenceSaved": "Schwelle gespeichert",

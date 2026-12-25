@@ -5885,3 +5885,30 @@ Retours de Teo après essai :
   un nouvel ordinateur (l'interrupteur reste visible avant de créer).
 - **Activer l'A2F tient en deux colonnes sur ordinateur** : QR code et clé d'un côté, codes de secours
   et saisie de l'autre. Un clic sur un bloc de codes le copie.
+
+## D-419 — Ne demander que ce qui compte (2026-12-25)
+
+150 papiers d'une même famille donnaient 26 questions et 30 faits « à vérifier ». Presque toutes les
+réponses étaient évidentes. Le seuil (85 % par défaut) traitait de la même façon une description de
+magasin et une filiation. Complète D-302, D-306 et D-315.
+
+- **« Ce que c'est » ne fait plus jamais l'objet d'une question** : une description ne relie et ne
+  décide rien. Sous 50 % de confiance, elle n'est pas écrite ; un autre fichier la donnera mieux.
+- **Marge de 25 points sous le seuil** (`backedThreshold`) : un lien sans parenté (employeur,
+  fournisseur, tutelle) et un détail descriptif sont retenus sans question. Un lien de parenté l'est
+  si les fiches l'appuient : même nom de famille (nom de naissance compris), et même adresse pour un
+  couple ou une fratrie. Sinon, la question reste posée.
+- **Un détail peu sûr qui identifie une fiche** (SIRET, téléphone, naissance, adresse) reste marqué
+  « à vérifier » sur la fiche. Le message de fin de lecture ne le demande que pour une personne ;
+  personne ne connaît par cœur le SIRET d'un garage. Une valeur absente (« TVA mentionnée, sans
+  numéro ») n'est plus écrite.
+- **Rapprochements** : « 69100 Villeurbanne » seul ne contredit plus une adresse de cette ville ;
+  un organisme nommé avec son lieu (« CAF du Rhône », département tiré du code postal) ou par une
+  partie complète de son nom est la même fiche ; « Famille Lefèvre » n'est personne ; un prénom
+  d'enfant cité à côté d'un proche connu est cet enfant.
+- **Relire un fichier** retire ses questions ouvertes et les liens retenus sous le seuil, puis
+  refait le tri. Les réponses humaines restent.
+- **Aujourd'hui** ne propose une échéance qu'à partir de 180 jours avant, sauf s'il y a quelque
+  chose à répondre ou à écrire (un passeport valable jusqu'en 2034 attend son heure).
+- **Mesure**, en rejouant les 150 lectures enregistrées : 26 questions → 0, 30 faits à vérifier → 2,
+  les mêmes 89 fiches.

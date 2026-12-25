@@ -2,7 +2,7 @@ import type { DocumentParty } from "@felis/shared";
 import { fold } from "../documents/fold.ts";
 import { birthNameKey } from "./birth-name.ts";
 import { generationOf, parseName, sexOfName } from "./name-parse.ts";
-import { isRoleOnly } from "./name-role.ts";
+import { isHousehold, isRoleOnly } from "./name-role.ts";
 import { sameFullName, sameWords } from "./same-name.ts";
 
 const marriedForm =
@@ -130,7 +130,7 @@ export function expandParties(
 ): DocumentParty[] {
   return parties.map(byMarriedName).flatMap((party) => {
     if (party.kind !== "person") return [party];
-    if (isRoleOnly(party.name)) return [];
+    if (isRoleOnly(party.name) || isHousehold(party.name)) return [];
     const listed = listedPeople(party.name);
     // What the file says of the group (birth dates…) is nobody's in particular.
     if (listed.length)

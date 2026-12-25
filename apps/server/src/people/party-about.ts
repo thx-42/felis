@@ -7,14 +7,10 @@ import { translate } from "../i18n/i18n.ts";
 import { workspaceLocale } from "../i18n/workspace-locale.ts";
 import type { CardActor } from "./card-log.ts";
 import type { CardRow } from "./card-rows.ts";
-import { libraryThreshold } from "./confidence.ts";
-import { askFact } from "./fact-question.ts";
 import { rejected } from "./fact-review.ts";
+import { settleFinding } from "./finding-state.ts";
 
 const askedKeySchema = z.object({ key: z.string() });
-
-/** Below this, what the agent knows by itself is asked, not written (D-306). */
-const sureEnough = 80;
 
 export function alreadyKnownOrAsked(
   actor: CardActor,
@@ -57,49 +53,74 @@ export function humanUploader(
   return row && row.agentId === null ? [addedBy] : [];
 }
 
-/** Ask the uploader and admins about guesses based on outside knowledge. */
+/** Below this the model only guesses: the next file will say it better. */
+const worthSaying = 50;
+
+/** An open question about what a card is, asked before nobody had to be (D-419). */
+function withdrawAbout(actor: CardActor, cardId: string, key: string): void {
+  const { db } = actor;
+  const open = db
+    .select({ id: personQuestion.id, payload: personQuestion.payload })
+    .from(personQuestion)
+    .where(
+      and(
+        eq(personQuestion.cardId, cardId),
+        eq(personQuestion.kind, "fact"),
+        isNull(personQuestion.answer),
+      ),
+    )
+    .all();
+  for (const { id, payload } of open) {
+    if (askedKeySchema.safeParse(payload).data?.key !== key) continue;
+    db.delete(personQuestion).where(eq(personQuestion.id, id)).run();
+    settleFinding(db, id, true);
+  }
+}
+
+/**
+ * What a party is, in a sentence: it links nothing and decides nothing, so it
+ * is written with its source and never asked about.
+ */
 export function notePartyAbout(
   actor: CardActor,
   cardRow: CardRow,
   party: DocumentParty,
-  source: { name: string; path: string; addedBy: string | null; at: Date },
+  source: { name: string; path: string; at: Date },
 ): void {
   const about = party.about;
-  if (about === null) return;
-  const locale = workspaceLocale(actor.db, actor.workspaceId);
+  if (about === null || about.confidence < worthSaying) return;
+  const { db } = actor;
+  const locale = workspaceLocale(db, actor.workspaceId);
   const key = translate(locale, "api:people.about.key");
-  if (
-    rejected(actor.db, cardRow.id, key, about.text) ||
-    alreadyKnownOrAsked(actor, cardRow.id, key)
-  )
-    return;
-  const origin = about.fromKnowledge
-    ? translate(locale, "api:people.about.fromKnowledge")
-    : source.name;
-  const input = {
-    key,
-    value: about.text,
-    source: origin,
-    sourceDocPath: source.path,
-    confidence: about.confidence,
-  };
-  const threshold = libraryThreshold(actor.db, actor.workspaceId);
-  if (
-    about.fromKnowledge &&
-    about.confidence < Math.min(sureEnough, threshold)
-  ) {
-    askFact(actor, cardRow, input, humanUploader(actor, source.addedBy));
-    return;
+  if (rejected(db, cardRow.id, key, about.text)) return;
+  withdrawAbout(actor, cardRow.id, key);
+  const known = db
+    .select({ id: cardFact.id, confirmed: cardFact.confirmed })
+    .from(cardFact)
+    .where(and(eq(cardFact.cardId, cardRow.id), eq(cardFact.key, key)))
+    .all();
+  for (const { id } of known.filter((one) => !one.confirmed)) {
+    db.update(cardFact)
+      .set({ confirmed: true })
+      .where(eq(cardFact.id, id))
+      .run();
+    settleFinding(db, id, true);
   }
-  actor.db
-    .insert(cardFact)
+  if (known.length) return;
+  db.insert(cardFact)
     .values({
       id: newId(),
       cardId: cardRow.id,
-      ...input,
+      key,
+      value: about.text,
+      source: about.fromKnowledge
+        ? translate(locale, "api:people.about.fromKnowledge")
+        : source.name,
+      sourceDocPath: source.path,
+      confidence: about.confidence,
       addedByMemberId: null,
       addedAt: source.at,
-      confirmed: about.confidence >= threshold,
+      confirmed: true,
     })
     .run();
 }

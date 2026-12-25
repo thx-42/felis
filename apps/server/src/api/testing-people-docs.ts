@@ -63,6 +63,18 @@ export function invoice(
   };
 }
 
+/** The first two parties, tied unsurely. */
+export const withTie = (
+  parties: Reading["parties"],
+  relation: string,
+  confidence: number,
+) => ({
+  ...invoice(parties),
+  relations: [
+    { partyId: 1, toPartyId: 2, relation, evidence: "Bail", confidence },
+  ],
+});
+
 export async function readerScene(displayName = "Léa"): Promise<ReaderScene> {
   let current = readingModel(invoice([]));
   const server = await createSignedInApp({ modelFactory: () => current });
