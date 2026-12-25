@@ -20,6 +20,8 @@ lire (D-417). Rien à régler. Avec une adresse HTTPS, l'app y va directement.
 
 - **Un autre relais, ou aucun** : Réglages › Sécurité › Téléphones. Héberger le sien : [guide de
   `felis-relay`](https://github.com/thx-42/felis-relay/blob/main/SELF-HOSTING.fr.md). Changer de relais oblige à relier à nouveau les téléphones.
+  Avant de l'utiliser, `docker run --rm ghcr.io/thx-42/felis-relay check wss://relay.example.com` le
+  valide : il joue un Felis et un téléphone, et nomme ce qui bloque.
 - `FELIS_RELAY_URL` change celui proposé par défaut (`wss://relay.sputnk.net`) ; vide, aucun.
 - Le relais ne sert que l'app : un navigateur a toujours besoin d'une des solutions ci-dessous. Les
   aperçus de projets n'y passent pas non plus.
