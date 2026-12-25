@@ -5929,6 +5929,20 @@ Retours de Teo après essai :
   se propose, tu valides) ; le modèle habituel de l'espace est déjà choisi et se change d'un clic. Dans
   son espace personnel, elle ne propose plus d'agent d'espace.
 
+## D-418 — Forcer la version corrigée d’une bibliothèque indirecte (2026-12-25)
+
+- Quand une de nos dépendances demande encore une bibliothèque dans une version signalée par
+  `pnpm audit`, la version corrigée est imposée par `overrides` dans `pnpm-workspace.yaml`. La ligne
+  s’enlève dès que la dépendance demande elle-même la bonne version.
+- La famille HTML (`htmlparser2`, `domutils`, `css-what`, `parse5`…) avance **ensemble** : ses
+  versions ne se mélangent pas. `cheerio-select` (aperçus de liens de Photon) appelle encore une
+  fonction retirée : `patches/cheerio-select@2.1.0.patch` ne change que ces appels. L’image Docker et
+  l’app Mac copient donc aussi `patches/`.
+- `mailparser` reste en 3.15.2 : la version qui se passe de `htmlparser2` est sortie le jour même.
+- **`@a2ui` garde zod 3** : aucune de ses versions n’accepte zod 4, et l’y forcer casse le refus d’une
+  interface invalide (`ui-action.test.ts`). `show_ui` refuse une carte de plus de 64 Ko avant de la
+  lui donner. `pnpm audit --prod` montre donc encore cette ligne.
+
 ## D-419 — Ne demander que ce qui compte (2026-12-25)
 
 150 papiers d'une même famille donnaient 26 questions et 30 faits « à vérifier ». Presque toutes les

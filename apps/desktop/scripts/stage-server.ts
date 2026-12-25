@@ -30,13 +30,14 @@ for (const file of [
   "package.json",
   "pnpm-lock.yaml",
   "pnpm-workspace.yaml",
+  "patches",
   "apps/server/package.json",
   "apps/web/package.json",
   "apps/spawner/package.json",
   "packages/shared/package.json",
 ]) {
   mkdirSync(join(out, file, ".."), { recursive: true });
-  cpSync(join(repo, file), join(out, file));
+  cpSync(join(repo, file), join(out, file), { recursive: true });
 }
 execFileSync(
   "pnpm",
@@ -88,6 +89,7 @@ cpSync(
 );
 cpSync(web, join(out, "apps", "web", "dist"), { recursive: true });
 rmSync(join(out, "packages"), { recursive: true, force: true });
+rmSync(join(out, "patches"), { recursive: true, force: true });
 
 // What the Docker image drops too: build tools, types, the workspace's own links,
 // and Codex's voice files, which felis does not use. esbuild stays: the server
