@@ -779,7 +779,6 @@
       "sure": "Sicher",
       "toConfirm": "Zu bestätigen",
       "close": "Schließen",
-      "openCard": "Karte öffnen",
       "families": {
         "person": "Personen",
         "company": "Unternehmen",
@@ -793,9 +792,6 @@
         "email": "Zwei verschiedene E-Mails für {{name}}",
         "address": "Zwei verschiedene Adressen für {{name}}"
       },
-      "similarity": "Gewichtete Profilähnlichkeit · {{score}} %. Häufige Werte zählen weniger.",
-      "modelEstimate": "KI-Schätzung · {{score}} %. Dieser Hinweis belegt die Beziehung nicht.",
-      "currentThreshold": "Aktueller Schwellenwert · {{threshold}} %",
       "previous": "Vorherige Einträge",
       "next": "Nächste Einträge",
       "noticed": "In deinen Dateien bemerkt",
@@ -809,8 +805,14 @@
       "linkCount_many": "{{count}} Verknüpfungen",
       "linkCount_other": "{{count}} Verknüpfungen",
       "open": "Öffnen",
-      "rebuildTitle": "Wie verknüpft wird",
-      "score": "{{score}} %"
+      "same": "„{{party}}“ und „{{name}}“: dieselben?",
+      "askSame": "Sind das dieselben?",
+      "askTie": "Stimmt diese Verbindung?",
+      "saidYes": "Verbindung bestätigt",
+      "saidNo": "Verbindung verworfen",
+      "together_one": "{{count}} gemeinsame Datei",
+      "together_many": "{{count}} gemeinsame Dateien",
+      "together_other": "{{count}} gemeinsame Dateien"
     },
     "dossiers": {
       "filterPlaceholder": "Aussteller, Referenz oder Auszug suchen…",

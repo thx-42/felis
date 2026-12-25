@@ -8,6 +8,7 @@ import {
   forceX,
   forceY,
 } from "d3-force";
+import { loudPoints } from "./knowledge-axes.ts";
 
 export type Point = Knowledge["nodes"][number];
 export type Link = Knowledge["edges"][number];
@@ -49,6 +50,8 @@ function circleCenters(graph: Knowledge) {
   );
 }
 
+const idOf = (end: string | Point) => (typeof end === "string" ? end : end.id);
+
 /**
  * Places the points once. By links, a value point pulls what shares it close;
  * by circles, each card is drawn towards its circle and shared values are left out.
@@ -69,29 +72,41 @@ export function layout(graph: Knowledge, view: MapView = "links"): Placed[] {
     .filter((e) => ids.has(e.from) && ids.has(e.to))
     .map((e) => ({ source: e.from, target: e.to, kind: e.kind }));
   const centers = circleCenters(graph);
+  // On a crowded map, the named points are drawn larger: they need more room.
+  const loud = loudPoints(graph.edges, nodes, null, "");
+  const wide = (id: string) => loud?.has(id) ?? false;
   const center = (n: Point) =>
     view === "circles" && n.circleId ? centers.get(n.circleId) : undefined;
   // Without circles, a light pull keeps what nothing links from drifting away.
-  const pull = view === "circles" ? 0.3 : 0.07;
+  // Softer sideways: the map is wider than it is tall.
+  const [pullX, pullY] = view === "circles" ? [0.3, 0.3] : [0.05, 0.11];
   forceSimulation(nodes)
     .stop()
     .force(
       "circleX",
-      forceX<(typeof nodes)[number]>((n) => center(n)?.x ?? 0).strength(pull),
+      forceX<(typeof nodes)[number]>((n) => center(n)?.x ?? 0).strength(pullX),
     )
     .force(
       "circleY",
-      forceY<(typeof nodes)[number]>((n) => center(n)?.y ?? 0).strength(pull),
+      forceY<(typeof nodes)[number]>((n) => center(n)?.y ?? 0).strength(pullY),
     )
     .force(
       "links",
       forceLink<(typeof nodes)[number], (typeof edges)[number]>(edges)
         .id((n) => n.id)
-        .distance((e) => (shareKinds.has(e.kind) ? 90 : 130)),
+        .distance((e) => {
+          if (wide(idOf(e.source)) && wide(idOf(e.target))) return 300;
+          return shareKinds.has(e.kind) ? 90 : 130;
+        }),
     )
     .force("charge", forceManyBody().strength(-420))
     .force("center", forceCenter())
-    .force("collision", forceCollide(56))
+    .force(
+      "collision",
+      forceCollide<(typeof nodes)[number]>((n) =>
+        wide(n.id) ? 105 : loud ? 34 : 56,
+      ),
+    )
     .tick(300);
   return nodes;
 }

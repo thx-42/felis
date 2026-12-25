@@ -10,7 +10,7 @@ import { useSpace } from "../space/queries.ts";
 import { AddFiles } from "./add-files.tsx";
 import { DossiersTab } from "./dossiers-tab.tsx";
 import { FilesTab } from "./files-tab.tsx";
-import { LinksTab } from "./links-tab.tsx";
+import { LinksView } from "./links-view.tsx";
 import { NotesTab } from "./notes-tab.tsx";
 import { SkillsTab } from "./skills-tab.tsx";
 
@@ -46,7 +46,7 @@ function OpenTab(props: LibraryProps) {
     case "skills":
       return <SkillsTab workspaceId={workspaceId} skill={skill} />;
     case "links":
-      return <LinksTab workspaceId={workspaceId} />;
+      return <LinksView workspaceId={workspaceId} />;
     case "dossiers":
       return <DossiersTab workspaceId={workspaceId} />;
     case "files":

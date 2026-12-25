@@ -1,8 +1,16 @@
 import type { Knowledge } from "@felis/shared";
 import { select } from "d3-selection";
 import { type ZoomTransform, zoom, zoomIdentity } from "d3-zoom";
-import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import {
+  type CSSProperties,
+  useCallback,
+  useEffect,
+  useMemo,
+  useRef,
+  useState,
+} from "react";
 import type { IconName } from "../kit/icon.tsx";
+import { type Axis, loudPoints } from "./knowledge-axes.ts";
 import {
   fold,
   type Link,
@@ -17,6 +25,8 @@ import { type Family, familyOf, KnowledgePoint } from "./knowledge-point.tsx";
 
 type Props = {
   graph: Knowledge;
+  /** Every tie, when the graph only draws the major ones: those of the chosen point come out. */
+  axes?: Axis[] | undefined;
   focus: string;
   onFocus: (id: string) => void;
   shown: Set<Family>;
@@ -108,19 +118,25 @@ function useZoom(
 }
 
 export default function KnowledgeMap(props: Props) {
-  const { graph, focus, onFocus, shown, query, view, legend, pointIcon } =
-    props;
+  const { graph, axes, focus, onFocus, shown, query, view } = props;
   const all = useMemo(() => layout(graph, view), [graph, view]);
-  const points = all.filter((p) => shown.has(familyOf(p.shape)));
+  const points = useMemo(
+    () => all.filter((p) => shown.has(familyOf(p.shape))),
+    [all, shown],
+  );
   const ids = new Set(points.map((p) => p.id));
   const byId = new Map(points.map((p) => [p.id, p]));
   const edges = uniqueLinks(
-    graph.edges.filter((e) => ids.has(e.from) && ids.has(e.to)),
+    [
+      ...graph.edges,
+      ...(axes ?? []).filter((e) => e.from === focus || e.to === focus),
+    ].filter((e) => ids.has(e.from) && ids.has(e.to)),
   );
   const lit = litPoints(edges, points, focus, query);
+  const loud = loudPoints(edges, points, lit, focus);
   const homes = households(points, edges);
   const box = useRef<HTMLDivElement>(null);
-  const { transform, fit, by } = useZoom(box, all);
+  const { transform, fit, by } = useZoom(box, points);
   useBlur(box, onFocus);
   return (
     <div
@@ -130,16 +146,26 @@ export default function KnowledgeMap(props: Props) {
       <div
         key={view}
         className="absolute left-0 top-0 origin-top-left"
-        style={{
-          transform: `translate(${transform.x}px,${transform.y}px) scale(${transform.k})`,
-        }}
+        style={
+          {
+            transform: `translate(${transform.x}px,${transform.y}px) scale(${transform.k})`,
+            // Names keep a readable size when the whole map is in view.
+            "--back": Math.min(2.4, Math.max(1, 0.9 / transform.k)),
+          } as CSSProperties
+        }
       >
         {view === "circles" ? (
           <Zones circles={graph.circles} points={points} />
         ) : (
           <Halos homes={homes} byId={byId} />
         )}
-        <Edges edges={edges} byId={byId} focus={focus} lit={lit} />
+        <Edges
+          edges={edges}
+          byId={byId}
+          focus={focus}
+          lit={lit}
+          crowded={loud !== null}
+        />
         {points.map((p) => (
           <KnowledgePoint
             key={p.id}
@@ -147,12 +173,13 @@ export default function KnowledgeMap(props: Props) {
             selected={p.id === focus}
             dim={lit !== null && !lit.has(p.id)}
             household={homes.has(p.id)}
-            icon={pointIcon}
+            icon={props.pointIcon}
+            tiny={loud !== null && !loud.has(p.id)}
             onSelect={() => onFocus(p.id)}
           />
         ))}
       </div>
-      {legend === false ? null : <Legend />}
+      {props.legend === false ? null : <Legend />}
       <ZoomControls by={by} fit={fit} />
     </div>
   );

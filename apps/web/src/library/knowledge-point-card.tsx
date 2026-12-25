@@ -1,6 +1,7 @@
 import type { Knowledge } from "@felis/shared";
 import { useQueryClient } from "@tanstack/react-query";
 import { Link as RouterLink } from "@tanstack/react-router";
+import { useState } from "react";
 import { useTranslation } from "react-i18next";
 import { IconButton, IconTile } from "../kit/bits.tsx";
 import { RowButton } from "../kit/row.tsx";
@@ -8,6 +9,7 @@ import { usePersonCard } from "../people/people-queries.ts";
 import { useUndoable, YesNo } from "../people/undoable.tsx";
 import { verify } from "../people/verify.ts";
 import { errorText } from "../settings/errors.ts";
+import type { Axis } from "./knowledge-axes.ts";
 import { neighborhood, shapeOf } from "./knowledge-layout.ts";
 import { shapeIcon } from "./knowledge-point.tsx";
 import { useRefreshKnowledge } from "./knowledge-queries.ts";
@@ -53,25 +55,42 @@ function TopFacts({ workspaceId, id }: { workspaceId: string; id: string }) {
   );
 }
 
+const atFirst = 8;
+
+/** What one point is tied to: people and companies first, the closest at the top. */
+function tiedTo(graph: Knowledge, axes: Axis[], id: string) {
+  const byId = new Map(graph.nodes.map((node) => [node.id, node]));
+  const ties = new Map<string, number>();
+  for (const axis of axes)
+    if (axis.from === id || axis.to === id)
+      ties.set(axis.from === id ? axis.to : axis.from, axis.files);
+  for (const near of neighborhood(graph.edges, id))
+    if (near !== id && !ties.has(near)) ties.set(near, 0);
+  return [...ties].flatMap(([other, files]) => {
+    const node = byId.get(other);
+    return node ? [{ node, files }] : [];
+  });
+}
+
 /** The chosen point: who or what it is, a few facts, and what it is linked to. */
 export function PointCard({
   workspaceId,
   id,
   graph,
+  axes,
   onFocus,
 }: {
   workspaceId: string;
   id: string;
   graph: Knowledge;
+  axes: Axis[];
   onFocus: (id: string) => void;
 }) {
   const { t } = useTranslation("rooms");
+  const [all, setAll] = useState(false);
   const point = graph.nodes.find((node) => node.id === id);
   if (point === undefined) return null;
-  const near = neighborhood(graph.edges, id);
-  const others = graph.nodes.filter(
-    (node) => node.id !== id && near.has(node.id),
-  );
+  const others = tiedTo(graph, axes, id);
   const circle = graph.circles.find((c) => c.id === point.circleId)?.name;
   const params = { workspaceId };
   return (
@@ -113,14 +132,22 @@ export function PointCard({
       {point.kind === "person" || point.kind === "company" ? (
         <TopFacts workspaceId={workspaceId} id={id} />
       ) : null}
-      {others.map((node) => (
+      {others.slice(0, all ? undefined : atFirst).map(({ node, files }) => (
         <RowButton
           key={node.id}
           lead={<IconTile name={shapeIcon(shapeOf(node, graph.edges))} />}
           title={node.label}
+          text={
+            files ? t("library.links.together", { count: files }) : undefined
+          }
           onClick={() => onFocus(node.id)}
         />
       ))}
+      {!all && others.length > atFirst ? (
+        <button type="button" className="m-qmore" onClick={() => setAll(true)}>
+          {t("library.files.showMore", { remaining: others.length - atFirst })}
+        </button>
+      ) : null}
     </section>
   );
 }

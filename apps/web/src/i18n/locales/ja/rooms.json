@@ -778,7 +778,6 @@
       "sure": "確実",
       "toConfirm": "要確認",
       "close": "閉じる",
-      "openCard": "カードを開く",
       "families": {
         "person": "人物",
         "company": "会社",
@@ -792,9 +791,6 @@
         "email": "{{name}}に異なるメールが2つあります",
         "address": "{{name}}に異なる住所が2つあります"
       },
-      "similarity": "プロファイルの加重類似度 · {{score}}%。共通の値の重みは低くなります。",
-      "modelEstimate": "AI 推定 · {{score}}%。この手がかりだけでは関係を証明できません。",
-      "currentThreshold": "現在のしきい値 · {{threshold}}%",
       "previous": "前の項目",
       "next": "次の項目",
       "noticed": "ファイルから気づいたこと",
@@ -808,8 +804,13 @@
       "linkCount_many": "{{count}}件のつながり",
       "linkCount_other": "{{count}}件のつながり",
       "open": "開く",
-      "rebuildTitle": "つながりの作り方",
-      "score": "{{score}}%"
+      "same": "「{{party}}」と「{{name}}」は同じですか？",
+      "askSame": "同じものですか？",
+      "askTie": "このつながりは正しいですか？",
+      "saidYes": "つながりを確認しました",
+      "saidNo": "つながりを外しました",
+      "together_many": "共通のファイル {{count}} 件",
+      "together_other": "共通のファイル {{count}} 件"
     },
     "dossiers": {
       "filterPlaceholder": "発行元、参照番号、抜粋を検索…",

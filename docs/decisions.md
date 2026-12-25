@@ -5879,12 +5879,24 @@ Retours de Teo après essai :
   un fichier se dépose n'importe où sur la page.
 - **La fiche d'un fichier tient dans la fenêtre** sur ordinateur : la page entière à gauche, qui
   s'agrandit d'un clic, et tout ce qui a été lu à droite, sans changer d'onglet.
+- **La carte des liens ne montre que les axes majeurs** (complète D-311) : dans une grande
+  bibliothèque, seulement les personnes et entreprises, chacune reliée par son lien le plus fort. Un
+  fichier compte comme un lien entre ceux qu'il cite, d'autant moins qu'il en cite beaucoup ; un trait
+  épais dit beaucoup de fichiers communs. Les liens d'une personne sortent tous quand on la choisit,
+  et « Fichiers » les rajoute. Qui n'est relié à personne n'est pas sur cette carte.
+- **Une question à la fois** : les deux noms et le lien proposé sont dessinés, la réponse fait venir la
+  suivante et s'annule pendant cinq secondes. Ni score ni calcul à l'écran. Échéances et
+  contradictions passent dans une liste à part, une ligne chacune.
 - **Docker a une minute pour se relier au démarrage** avant que l'état ne le dise en panne.
 - **Un ordinateur sans agent demande qui s'en sert**, sur sa carte, au lieu d'un « Réveiller » grisé.
   Son état est sous son nom, réveil et réglages à côté. Le seul agent d'un espace reçoit d'office
   un nouvel ordinateur (l'interrupteur reste visible avant de créer).
 - **Activer l'A2F tient en deux colonnes sur ordinateur** : QR code et clé d'un côté, codes de secours
   et saisie de l'autre. Un clic sur un bloc de codes le copie.
+- **Créer un agent se voit toujours** : « Nouvel agent » est écrit sous les visages de la colonne, quel
+  que soit leur nombre, et ⌘K le propose. La fenêtre dit d'abord ce qui va se passer (tu lui parles, il
+  se propose, tu valides) ; le modèle habituel de l'espace est déjà choisi et se change d'un clic. Dans
+  son espace personnel, elle ne propose plus d'agent d'espace.
 
 ## D-419 — Ne demander que ce qui compte (2026-12-25)
 
@@ -5906,6 +5918,8 @@ magasin et une filiation. Complète D-302, D-306 et D-315.
   un organisme nommé avec son lieu (« CAF du Rhône », département tiré du code postal) ou par une
   partie complète de son nom est la même fiche ; « Famille Lefèvre » n'est personne ; un prénom
   d'enfant cité à côté d'un proche connu est cet enfant.
+- **Au démarrage**, les questions « Ce que c'est » restées ouvertes sont tranchées selon la même
+  règle, sans appel à un modèle (`settle-about.ts`).
 - **Relire un fichier** retire ses questions ouvertes et les liens retenus sous le seuil, puis
   refait le tri. Les réponses humaines restent.
 - **Aujourd'hui** ne propose une échéance qu'à partir de 180 jours avant, sauf s'il y a quelque
@@ -5915,3 +5929,29 @@ magasin et une filiation. Complète D-302, D-306 et D-315.
   partagée porte ses mots, et non plus « … ». Un SIRET n'est plus pris pour une carte bancaire.
 - **Mesure**, en rejouant les 150 lectures enregistrées : 26 questions → 0, 30 faits à vérifier → 2,
   les mêmes 89 fiches.
+
+## D-421 — En privé, l'agent personnel voit les tâches de tous tes espaces (2026-12-25)
+
+`list_board` ne lisait que l'espace de la conversation. Une carte confiée à Cookie dans « Maison »
+était faite là-bas, puis introuvable quand on lui en parlait dans « Mon espace » : il répondait que le
+tableau était vide.
+
+- Dans la **conversation privée entre un agent personnel et son propriétaire** (`isOwnPrivateThread`),
+  `list_board` ajoute les tableaux des autres espaces et les cartes qui y sont confiées à l'agent.
+  L'id d'un tableau ou d'une carte suffit ensuite pour lire ou agir là-bas.
+- L'agent y agit **avec son siège de cet espace** : `authorize()`, l'historique de la carte et les
+  réveils portent sur le bon espace.
+- **Partout ailleurs, rien ne change** : dans un salon, avec quelqu'un d'autre ou dans un automatisme,
+  l'agent ne voit que l'espace où il est. Un espace quitté par le propriétaire n'est plus lu.
+
+## D-422 — La double authentification ne ferme plus l'app Mac à son propre felis (2026-12-25)
+
+Activer un second facteur, ou changer de mot de passe, remplace la session. L'app Mac gardait la clé
+de l'ancienne : elle se déconnectait, puis ne savait plus se reconnecter seule, car le mot de passe
+scellé ne suffit plus.
+
+- L'app **suit la nouvelle session** : elle lit `set-auth-token` dans les réponses de `/api/auth/` de
+  son instance, et d'elle seule. Une page `/login` n'efface la clé que si le serveur la refuse vraiment.
+- Quand une vraie reconnexion est nécessaire avec un second facteur, ou un mot de passe changé
+  ailleurs, **la personne se connecte dans son navigateur**, comme pour une instance distante. L'app ne
+  contourne jamais le second facteur, même sur son propre ordinateur.

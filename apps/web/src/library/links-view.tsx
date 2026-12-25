@@ -1,14 +1,16 @@
-import { lazy, Suspense, useState } from "react";
+import type { Knowledge } from "@felis/shared";
+import { lazy, type ReactNode, Suspense, useMemo, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { SearchField } from "../kit/controls.tsx";
 import { Icon } from "../kit/icon.tsx";
 import { cn } from "../lib/cn.ts";
 import { errorText } from "../settings/errors.ts";
 import { DiscoveriesPanel } from "./discoveries-panel.tsx";
+import { axesOf, overview } from "./knowledge-axes.ts";
 import type { MapView } from "./knowledge-layout.ts";
 import { type Family, families, familyIcon } from "./knowledge-point.tsx";
 import { PointCard } from "./knowledge-point-card.tsx";
-import { useKnowledge } from "./knowledge-queries.ts";
+import { useKnowledge, useRebuildKnowledge } from "./knowledge-queries.ts";
 
 const KnowledgeMap = lazy(() => import("./knowledge-map.tsx"));
 
@@ -18,11 +20,13 @@ function Filters({
   view,
   onToggle,
   onView,
+  aside,
 }: {
   shown: Set<Family>;
   view: MapView;
   onToggle: (family: Family) => void;
   onView: (view: MapView) => void;
+  aside: ReactNode;
 }) {
   const { t } = useTranslation("rooms");
   return (
@@ -48,7 +52,33 @@ function Filters({
         <Icon name="frame" />
         {t("library.links.views.circles")}
       </button>
+      {aside}
     </div>
+  );
+}
+
+/** Everything read again and tied again, for whoever finds a link missing. */
+function Rebuild({ workspaceId }: { workspaceId: string }) {
+  const { t } = useTranslation("rooms");
+  const rebuild = useRebuildKnowledge(workspaceId);
+  return (
+    <>
+      <button
+        type="button"
+        className="ml-auto"
+        title={t("library.links.rebuildHint")}
+        disabled={rebuild.isPending}
+        onClick={() => rebuild.mutate()}
+      >
+        <Icon name="undo" />
+        {t("library.links.rebuild")}
+      </button>
+      {rebuild.error ? (
+        <p role="alert" className="text-danger">
+          {errorText(rebuild.error)}
+        </p>
+      ) : null}
+    </>
   );
 }
 
@@ -58,10 +88,35 @@ function toggled(shown: Set<Family>, family: Family): Set<Family> {
   return next;
 }
 
-/** Shared addresses and numbers crowd a large map: they wait to be asked for. */
+/** Files, addresses and numbers crowd a large map: they wait to be asked for. */
 function familiesAtFirst(points: number, path: string | undefined) {
   const all = path !== undefined || points <= 40;
-  return new Set(families.filter((family) => all || family !== "value"));
+  return new Set(
+    families.filter(
+      (family) => all || family === "person" || family === "company",
+    ),
+  );
+}
+
+/** What the map draws of the links, and which families are on it. */
+function useDrawn(
+  graph: Knowledge | undefined,
+  picked: Set<Family> | undefined,
+  path: string | undefined,
+) {
+  const count = graph?.nodes.length ?? 0;
+  const shown = useMemo(
+    () => picked ?? familiesAtFirst(count, path),
+    [picked, count, path],
+  );
+  const axes = useMemo(() => (graph ? axesOf(graph) : []), [graph]);
+  // Without its files, the map says who goes with whom and nothing more.
+  const major = path === undefined && !shown.has("file");
+  const drawn = useMemo(
+    () => (graph && major ? overview(graph, axes, shown) : graph),
+    [graph, major, axes, shown],
+  );
+  return { shown, axes, major, drawn };
 }
 
 /** The map of links, over the whole library or around one file (`path`). */
@@ -79,10 +134,12 @@ export function LinksView({
   const [picked, setShown] = useState<Set<Family>>();
   const [view, setView] = useState<MapView>("links");
   const graph = query.data;
+  const { shown, axes, major, drawn } = useDrawn(graph, picked, path);
   if (query.error) return <p role="alert">{errorText(query.error)}</p>;
-  if (!graph) return <p className="m-emp">{t("common:loading")}</p>;
-  const shown = picked ?? familiesAtFirst(graph.nodes.length, path);
-  const noticed = path ? null : <DiscoveriesPanel workspaceId={workspaceId} />;
+  if (!graph || !drawn) return <p className="m-emp">{t("common:loading")}</p>;
+  const noticed = path ? null : (
+    <DiscoveriesPanel workspaceId={workspaceId} graph={graph} />
+  );
   if (graph.edges.length === 0)
     return (
       <>
@@ -93,7 +150,8 @@ export function LinksView({
   const map = (
     <Suspense fallback={<div className="m-map" />}>
       <KnowledgeMap
-        graph={graph}
+        graph={drawn}
+        axes={major ? axes : undefined}
         focus={focus}
         onFocus={setFocus}
         shown={shown}
@@ -104,9 +162,11 @@ export function LinksView({
   );
   const card = focus ? (
     <PointCard
+      key={focus}
       workspaceId={workspaceId}
       id={focus}
       graph={graph}
+      axes={axes}
       onFocus={setFocus}
     />
   ) : (
@@ -125,6 +185,7 @@ export function LinksView({
         view={view}
         onToggle={(family) => setShown(toggled(shown, family))}
         onView={setView}
+        aside={<Rebuild workspaceId={workspaceId} />}
       />
       <div className="m-lkv">
         {map}

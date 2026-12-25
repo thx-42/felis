@@ -3,6 +3,7 @@ import { useTranslation } from "react-i18next";
 import { Pill } from "../kit/bits.tsx";
 import { Icon } from "../kit/icon.tsx";
 import { cn } from "../lib/cn.ts";
+import type { Axis } from "./knowledge-axes.ts";
 import { edgeKey, type Link, type Placed } from "./knowledge-layout.ts";
 import { linkText } from "./knowledge-point.tsx";
 
@@ -44,21 +45,34 @@ export function ZoomControls({
   );
 }
 
+/** The more two points share, the thicker their line. */
+function lineWidth(edge: Link | Axis) {
+  if (!("weight" in edge)) return undefined;
+  return { strokeWidth: 1 + Math.min(4, Math.sqrt(edge.weight)) };
+}
+
 export function Edges({
   edges,
   byId,
   focus,
   lit,
+  crowded,
 }: {
   edges: Link[];
   byId: Map<string, Placed>;
   focus: string;
   lit: Set<string> | null;
+  /** On a crowded map, the lines keep quiet: the card beside says what they are. */
+  crowded: boolean;
 }) {
   const { t } = useTranslation("rooms");
   const on = (e: Link) => lit === null || (lit.has(e.from) && lit.has(e.to));
   const near = (e: Link) =>
     focus !== "" && (e.from === focus || e.to === focus);
+  const said = (e: Link) => {
+    if (crowded) return false;
+    return focus ? near(e) : !e.confirmed;
+  };
   return (
     <>
       <svg
@@ -78,6 +92,7 @@ export function Edges({
               y1={a.y}
               x2={b.x}
               y2={b.y}
+              style={lineWidth(e)}
               className={cn(
                 !e.confirmed && "m-q",
                 near(e) && "m-l",
@@ -87,25 +102,23 @@ export function Edges({
           );
         })}
       </svg>
-      {edges
-        .filter((e) => (focus ? near(e) : !e.confirmed))
-        .map((e) => {
-          const a = byId.get(e.from);
-          const b = byId.get(e.to);
-          if (!a || !b) return null;
-          return (
-            <span
-              key={`label:${edgeKey(e)}`}
-              className={cn(
-                "pointer-events-none absolute -translate-x-1/2 -translate-y-1/2 whitespace-nowrap m-pc2",
-                e.confirmed ? "text-ink-2" : "text-warn",
-              )}
-              style={{ left: (a.x + b.x) / 2, top: (a.y + b.y) / 2 }}
-            >
-              {linkText(e, t)}
-            </span>
-          );
-        })}
+      {edges.filter(said).map((e) => {
+        const a = byId.get(e.from);
+        const b = byId.get(e.to);
+        if (!a || !b) return null;
+        return (
+          <span
+            key={`label:${edgeKey(e)}`}
+            className={cn(
+              "m-tie pointer-events-none absolute whitespace-nowrap m-pc2",
+              e.confirmed ? "text-ink-2" : "text-warn",
+            )}
+            style={{ left: (a.x + b.x) / 2, top: (a.y + b.y) / 2 }}
+          >
+            {linkText(e, t)}
+          </span>
+        );
+      })}
     </>
   );
 }
