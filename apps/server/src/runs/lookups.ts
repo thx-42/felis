@@ -174,10 +174,11 @@ async function answer(
   if (boardToolNames.includes(name)) {
     const done = boardTool(where, name, call.input);
     if (done.added && done.cardId) {
+      const place = done.place ?? job;
       scheduleCardWakes(deps.db, {
-        workspaceId: job.workspaceId,
+        workspaceId: place.workspaceId,
         cardId: done.cardId,
-        by: job.agentMemberId,
+        by: place.agentMemberId,
         assignees: done.added,
         reason: "assigned",
       });
