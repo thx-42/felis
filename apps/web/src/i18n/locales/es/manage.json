@@ -35,7 +35,7 @@
       "cost": "Hazlo pocas veces, por ejemplo tras una actualización: el modelo vuelve a leer cada archivo, lo que gasta créditos. Ningún agente puede lanzarlo.",
       "done": "Vínculos recalculados",
       "confidence": "Umbral de validación automática",
-      "confidenceHint": "A partir de este umbral, las nuevas informaciones y relaciones deducidas por el modelo se aceptan sin revisión. Por debajo, una persona las verifica.",
+      "confidenceHint": "A partir de este umbral, todo lo que deduce el modelo se acepta sin revisión. Hasta 25 puntos por debajo, también lo que no tiene consecuencias o lo que confirman otros indicios. Una persona solo verifica el resto.",
       "confidenceUnit": "%",
       "confidenceSave": "Guardar umbral",
       "confidenceSaved": "Umbral guardado",

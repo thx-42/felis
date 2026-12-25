@@ -20,6 +20,10 @@ const childhood =
 export const shownAsChild = (facts: readonly Field[]) =>
   facts.some(({ value }) => childhood.test(value.trim()));
 
+/** « enfant inscrit »: the part a file gives someone says it too. */
+export const isChildRole = (role: string | null | undefined) =>
+  childhood.test((role ?? "").trim());
+
 type Side = { names: readonly string[]; facts: readonly Field[] };
 /** « Mlle », « Miss »: they tell a sex, not an age. */
 const youngTitle =

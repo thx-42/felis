@@ -35,7 +35,7 @@
       "cost": "Do it rarely, for instance after an update: the model reads every file again, which costs credits. No agent can start it.",
       "done": "Links recomputed",
       "confidence": "Automatic validation threshold",
-      "confidenceHint": "From this threshold up, new facts and relations inferred by the model are accepted without review. Below it, a person checks them.",
+      "confidenceHint": "From this threshold up, whatever the model infers is accepted without review. Up to 25 points below, so is what is harmless or backed by other clues. A person only checks the rest.",
       "confidenceUnit": "%",
       "confidenceSave": "Save threshold",
       "confidenceSaved": "Threshold saved",
