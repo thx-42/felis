@@ -14,10 +14,7 @@
     "retired": "已删除"
   },
   "createMenu": {
-    "label": "创建",
-    "room": "新建房间",
-    "agent": "新建智能体",
-    "category": "新建房间分类"
+    "agent": "新建智能体"
   },
   "form": {
     "cancel": "取消",
@@ -62,7 +59,6 @@
   },
   "memberRow": {
     "actions": "{{name}} 的操作",
-    "editAgent": "编辑智能体",
     "dm": "私信",
     "screen": "查看其屏幕",
     "profile": "查看资料",
@@ -121,21 +117,13 @@
   },
   "board": {
     "title": "任务",
-    "cardCount_one": "{{count}} 张卡片",
-    "cardCount_many": "{{count}} 张卡片",
-    "cardCount_other": "{{count}} 张卡片",
-    "showArchived": "已归档",
-    "showBoard": "看板",
+    "showArchived": "已归档的任务",
     "archivedEmpty": "暂无已归档的卡片。",
     "restore": "恢复",
-    "addColumn": "+ 列",
+    "addColumn": "添加一列",
     "newColumn": "列名称",
-    "addCard": "+ 添加卡片",
-    "addCardPlaceholder": "卡片标题",
     "column": {
-      "actions": "列“{{name}}”的操作",
       "drag": "移动列“{{name}}”",
-      "rename": "重命名并描述",
       "delete": "删除该列"
     },
     "card": {
@@ -145,33 +133,22 @@
       "commentCount_many": "{{count}} 条评论",
       "commentCount_other": "{{count}} 条评论",
       "panel": "卡片详情",
-      "close": "关闭详情",
       "loading": "正在打开卡片…",
       "title": "标题",
       "column": "列",
       "assignees": {
-        "title": "负责人",
-        "empty": "还没有人。",
-        "remove": "移除 {{name}}",
-        "assign": "+ 指派",
-        "teams": "团队",
+        "title": "交给",
         "teamHint": "由主管分配工作",
-        "members": "成员",
-        "team": "团队"
+        "others": "另外 {{count}} 个"
       },
       "description": {
-        "title": "描述",
-        "empty": "还没有描述。写下要做什么，需要的话可以加上清单：",
-        "example": "- [ ] 待完成的步骤\n- [x] 已完成的步骤",
-        "progress": "{{done}}/{{total}}",
         "edit": "编辑",
         "label": "Markdown 描述",
         "save": "保存",
         "cancel": "取消"
       },
       "activity": {
-        "title": "动态与评论",
-        "empty": "还没有内容。",
+        "title": "评论",
         "someone": "某人",
         "created": "{{name}} 创建了卡片",
         "moved": "{{name}} 将卡片从“{{from}}”移到“{{to}}”",
@@ -182,13 +159,20 @@
       },
       "comment": {
         "label": "评论",
-        "placeholder": "写评论（Markdown）",
-        "send": "发送",
-        "hint": "⌘/Ctrl + Enter 发送"
+        "placeholder": "回复",
+        "send": "发送"
       },
       "archive": "归档",
       "delete": "删除",
-      "confirmDelete": "确认删除"
+      "confirmDelete": "确认删除",
+      "steps": "步骤",
+      "addStep": "添加步骤",
+      "due": {
+        "title": "截止日期",
+        "label": "截止日期",
+        "clear": "清除截止日期",
+        "overdue": "已逾期"
+      }
     },
     "editColumn": {
       "title": "重命名并添加描述",
@@ -206,22 +190,27 @@
       "submit": "删除"
     },
     "boards": {
-      "switch": "当前看板：{{name}}。切换看板",
-      "new": "+ 新建看板",
+      "new": "新建看板",
       "newTitle": "新建看板",
       "create": "创建看板",
       "name": "看板名称",
-      "renameItem": "重命名“{{name}}”",
       "renameTitle": "重命名看板",
       "rename": "重命名",
-      "deleteItem": "删除“{{name}}”",
       "lastBoard": "最后一个看板无法删除",
       "deleteTitle": "删除“{{name}}”？",
       "deleteHelp_one": "其列及其卡片将被删除。此操作无法撤销。",
       "deleteHelp_many": "其列及其 {{count}} 张卡片将被删除。此操作无法撤销。",
       "deleteHelp_other": "其列及其 {{count}} 张卡片将被删除。此操作无法撤销。",
-      "delete": "删除"
-    }
+      "delete": "删除",
+      "label": "看板",
+      "settings": "设置",
+      "settingsTitle": "此看板"
+    },
+    "add": "添加一件要做的事",
+    "addIn": "添加到 {{name}}",
+    "addSend": "添加",
+    "columns": "列",
+    "noDescription": "告诉智能体这里放什么"
   },
   "unnamed": "未命名",
   "entries": {
@@ -250,13 +239,8 @@
   "roomRow": {
     "actions": "房间操作：{{name}}"
   },
-  "workspacePicker": {
-    "label": "工作区"
-  },
   "heading": {
-    "dm": "私信",
-    "threadOf": "{{name}} 的会话",
-    "threadWith": "与 {{name}} 的会话"
+    "dm": "私信"
   },
   "thread": {
     "notFound": "找不到此线程。它可能已被删除。",
@@ -269,14 +253,13 @@
     "empty": "还没有线程。在左栏创建一个。"
   },
   "talks": {
-    "title": "智能体之间",
     "list": "智能体之间的交流",
     "empty": "还没有智能体之间的交流。当某个智能体询问另一个智能体时，会显示在这里。",
-    "info": "此交流",
-    "exchanges": "连续交流：",
+    "exchanges": "连续消息",
     "count": "{{count}}/{{max}}",
-    "between": "在 {{first}} 与 {{second}} 之间。",
-    "stop": "停止交流"
+    "stop": "停止交流",
+    "back": "所有交流",
+    "limit": "没有你参与达 {{max}} 条消息后，它们会停止。给它们写信即可继续。"
   },
   "org": {
     "title": "组织架构图",
@@ -322,13 +305,8 @@
     "sole": "唯一与你交流的",
     "group": {
       "title": "分组",
-      "name": "名称",
-      "color": "颜色",
-      "chief": "负责人",
-      "empty": "将智能体拖到这里。第一个将成为负责人。",
       "delete": "删除分组",
-      "makeChief": "♛ 负责人",
-      "all": "全部设置"
+      "deleteConfirm": "删除分组“{{name}}”？"
     },
     "colors": {
       "blue": "蓝色",
@@ -342,7 +320,6 @@
     }
   },
   "agenda": {
-    "week": "{{from}} 至 {{to}}",
     "previous": {
       "month": "上个月",
       "week": "上周",
@@ -360,14 +337,9 @@
       "week": "周",
       "day": "日"
     },
-    "more": "+{{count}} 项",
     "automations": {
-      "toggle": "自动化",
-      "count_one": "{{count}} 项自动化",
-      "count_many": "{{count}} 项自动化",
-      "count_other": "{{count}} 项自动化",
-      "detailTitle": "{{date}} 的自动化",
-      "close": "关闭"
+      "toggle": "显示自动任务",
+      "hint": "智能体定时执行的任务。"
     },
     "kinds": {
       "event": "日历",
@@ -386,9 +358,8 @@
       "waiting": "等待中"
     },
     "event": {
-      "add": "+ 事件",
+      "add": "添加",
       "addAt": "在 {{day}} {{hour}} 添加事件",
-      "addOn": "在 {{day}} 添加事件",
       "new": "新建事件",
       "edit": "事件",
       "create": "创建",
@@ -412,38 +383,57 @@
       "hint": "事件开始时，系统会把描述交给智能体，由它在你的私密对话中回复你。",
       "notMine": "只有创建者才能更改此事件。",
       "deleteConfirm": "确认删除",
-      "deleteSeries": "删除整个系列"
+      "deleteSeries": "删除整个系列",
+      "color": "颜色",
+      "colors": {
+        "275": "紫色",
+        "305": "淡紫色",
+        "345": "粉色",
+        "20": "红色",
+        "50": "橙色",
+        "75": "黄色",
+        "140": "绿色",
+        "200": "蓝色"
+      },
+      "reminder": "提醒",
+      "reminders": {
+        "none": "不提醒",
+        "min10": "提前 10 分钟",
+        "hour1": "提前 1 小时",
+        "day1": "提前 1 天"
+      },
+      "location": "地点",
+      "locationPlaceholder": "地址或链接",
+      "openLocation": "打开链接",
+      "with": "同行人"
     },
     "series": {
       "times": "{{count}}×",
       "span": "{{kind}} · {{count}} 次，{{from}} 至 {{to}}"
     },
-    "seriesLabel": "当天重复项"
+    "hour": "{{hour}}时",
+    "empty": "暂无安排。",
+    "count_one": "{{count}} 个日程",
+    "count_other": "{{count}} 个日程"
   },
   "memory": {
     "scopes": "记忆",
     "shared": "共享记忆",
-    "agents": "智能体",
-    "of": "{{name}} 的记忆",
-    "add": "+ 添加记忆",
-    "budget": "提示词中：{{used}} / {{budget}} 个 token",
+    "add": "添加记忆",
     "type": "类型",
-    "allTypes": "所有类型",
+    "allTypes": "全部",
     "empty": "暂无记忆。",
     "text": "记忆",
     "confidence": "置信度",
     "expires": "过期时间",
     "save": "保存",
     "cancel": "取消",
-    "pinned": "已固定",
-    "injected": "提示词中",
     "notInjected": "按需检索",
     "expiresOn": "于 {{date}} 过期",
     "expired": "已于 {{date}} 过期",
     "source": "打开对话",
     "manual": "手动添加",
     "pin": "置顶",
-    "unpin": "取消置顶",
     "edit": "编辑",
     "forget": "忘记",
     "types": {
@@ -453,17 +443,23 @@
       "temporary": "临时"
     },
     "confidences": {
-      "sure": "置信度：确定",
-      "likely": "置信度：可能",
-      "guess": "置信度：猜测"
-    }
+      "sure": "确定",
+      "likely": "很可能",
+      "guess": "猜测"
+    },
+    "forgetConfirm": "忘记这条记忆？",
+    "search": "搜索记忆",
+    "from": "来源",
+    "by": "记录者",
+    "room": "随时可见的记忆",
+    "roomHint": "{{budget}} 个 token 中已用 {{used}}。其余在需要时检索。",
+    "pinHint": "始终可见。",
+    "untrue": "已不再属实"
   },
   "notes": {
-    "searchLabel": "全文搜索",
     "scopes": "笔记",
     "ownSpace": "我的空间",
-    "agents": "智能体",
-    "searchPlaceholder": "搜索…",
+    "searchPlaceholder": "搜索笔记",
     "searchEmpty": "没有匹配的笔记。",
     "treeLabel": "笔记树",
     "new": "新建笔记",
@@ -472,10 +468,8 @@
     "invalidPath": "路径无效：文件夹用“/”分隔，不能包含保留字符。",
     "missingNote": "笔记“{{target}}”尚不存在。",
     "createIt": "创建它",
-    "treeEmpty": "暂无笔记。",
     "emptyTitle": "还没有笔记",
     "emptyBody": "Agent 会在这里记录所学内容，你也可以创建一条笔记开始。",
-    "pick": "在树中选择一条笔记。",
     "modifiedBy": "由 <author/> 于 {{date}} 修改",
     "modified": "于 {{date}} 修改",
     "edit": "编辑",
@@ -486,13 +480,9 @@
     "delete": "删除",
     "deleteWarning": "笔记将移入回收站。",
     "bodyLabel": "笔记正文",
-    "backlinks": "反向链接",
-    "noBacklinks": "暂无反向链接。",
-    "graph": "链接图",
+    "backlinks": "被引用于",
+    "graph": "图谱",
     "graphLabel": "{{title}} 及其相邻节点",
-    "links_one": "{{count}} 个链接",
-    "links_many": "{{count}} 个链接",
-    "links_other": "{{count}} 个链接",
     "openNote": "打开 {{title}}",
     "createNote": "创建 {{title}}",
     "newName": "名称",
@@ -521,10 +511,31 @@
         "link": "链接"
       }
     },
-    "openPerson": "打开 {{name}} 的卡片"
+    "openPerson": "打开 {{name}} 的卡片",
+    "views": {
+      "label": "笔记视图",
+      "list": "列表",
+      "map": "图谱"
+    },
+    "linkCount_one": "{{count}} 个链接",
+    "linkCount_other": "{{count}} 个链接",
+    "trash": {
+      "button": "回收站",
+      "title": "回收站",
+      "hint": "30 天内可恢复",
+      "empty": "回收站是空的。",
+      "emptyAction": "清空回收站",
+      "emptyConfirm": "永久删除回收站中的所有笔记？",
+      "restore": "恢复",
+      "restoreOne": "恢复 {{title}}",
+      "purge": "永久删除",
+      "purgeOne": "永久删除 {{title}}",
+      "purgeConfirm": "永久删除“{{title}}”？此操作无法撤销。",
+      "deletedOn": "删除于 {{date}}"
+    }
   },
   "library": {
-    "title": "库",
+    "title": "文件",
     "tabsLabel": "库内容",
     "tabs": {
       "notes": "笔记",
@@ -537,9 +548,8 @@
       "dossiers": "案卷"
     },
     "files": {
-      "add": "添加文件",
+      "add": "添加",
       "adding": "添加中…",
-      "empty": "还没有文件。添加一个 PDF、照片或文档：智能体会读取它，之后按内容就能找到。",
       "layout": {
         "label": "布局",
         "list": "列表",
@@ -557,8 +567,7 @@
       },
       "retry": "重新读取",
       "retrying": "正在重新读取…",
-      "searchLabel": "搜索文件",
-      "searchPlaceholder": "查找信息：金额、日期、名字…",
+      "searchPlaceholder": "金额、姓名、日期…",
       "stage": {
         "queued": "等待中",
         "queuedAt": "等待中 · 第 {{position}} 位",
@@ -581,8 +590,6 @@
       "title": "文件",
       "results_one": "{{count}} 个结果",
       "results_other": "{{count}} 个结果",
-      "all_one": "{{count}} 个文件",
-      "all_other": "{{count}} 个文件",
       "filters": {
         "label": "筛选",
         "person": "人员",
@@ -606,14 +613,12 @@
         "open": "打开“{{name}}”"
       },
       "attention": {
-        "question": "处理之前的一个问题",
         "reading_one": "{{count}} 个文件正在读取",
         "reading_other": "{{count}} 个文件正在读取"
       },
       "comments": {
         "count_one": "{{count}} 条评论",
         "count_other": "{{count}} 条评论",
-        "title": "评论",
         "label": "评论此文件",
         "placeholder": "评论…",
         "send": "发送",
@@ -623,10 +628,7 @@
         "rename": "重命名卡片",
         "save": "保存",
         "cancel": "取消",
-        "readBy": "{{name}} 从文件中读到的内容",
-        "read": "从文件中读到的内容",
         "other": "其他",
-        "parties": "涉及谁",
         "due": "{{date}} 之前",
         "showText": "查看读取的文本",
         "method": {
@@ -648,42 +650,53 @@
           "readBy": "读取者",
           "method": "读取自"
         },
-        "readAgain": "重新读取文件",
         "readAgainHint": "智能体重新读取文件，并重写记下的内容。",
         "tabs": {
           "label": "卡片各部分",
           "summary": "概要",
-          "read": "读到的信息",
+          "read": "信息",
           "people_other": "相关人员 · {{count}}",
           "comments_other": "评论 · {{count}}",
           "file": "文件",
-          "links": "关联"
+          "links": "关联",
+          "comments_one": "评论 · {{count}}"
         },
         "pdfLoading": "正在打开 PDF…",
         "pdfFailed": "此处无法显示该 PDF。请用下面的链接打开。",
         "pdfMore": "显示 {{total}} 页中的前 {{count}} 页。",
-        "openFile": "打开原始文件"
+        "openFile": "打开原始文件",
+        "added": "由 {{name}} 添加，{{date}}",
+        "talk": "聊聊它",
+        "talkDraft": "关于 {{name}}：",
+        "noFacts": "尚未读取任何内容。",
+        "zoom": "放大页面"
       },
       "peopleEditTitle": "{{name}} 的人员与公司",
       "waiting": "待归类",
-      "unclassified": "未归类",
       "ingestion": {
-        "label": "归类",
-        "auto": "自动",
-        "batch": "每 5 个一批",
-        "manual": "手动",
-        "run": "立即归类（{{count}}）"
+        "run": "立即读取",
+        "waiting_one": "{{count}} 个文件等待读取。",
+        "waiting_other": "{{count}} 个文件等待读取。"
       },
       "showMore": "显示更多（剩余 {{remaining}} 个）",
       "uncategorized": "未分类",
       "otherTypes": "其他类型",
-      "otherPeople": "其他卡片"
+      "otherPeople": "其他卡片",
+      "welcome": {
+        "title": "把文件拖到这里",
+        "text": "报价单、发票、合同、照片：智能体会阅读它们，并在你需要时找出来。",
+        "choose": "选择文件",
+        "then": "然后直接问",
+        "asks": {
+          "amount": "水管工的报价是多少？",
+          "date": "我的保险什么时候到期？",
+          "person": "找出和朱莉签的合同"
+        }
+      }
     },
     "skills": {
-      "listLabel": "技能列表",
-      "searchLabel": "搜索技能",
       "searchPlaceholder": "按名称或描述搜索…",
-      "new": "+ 新建技能",
+      "new": "新技能",
       "empty": "与智能体一起创建你的第一个技能，或自行编写。",
       "assist": "与智能体一起创建",
       "request": "你想让智能体学会什么？",
@@ -691,9 +704,7 @@
       "prompt": "帮我在此工作区中创建一个技能。我的想法是：{{idea}}。请向我提出有用的问题，并在保存前把内容建议给我。",
       "searchEmpty": "没有匹配的技能。",
       "pick": "在列表中选择一个技能。",
-      "by": "作者 {{name}}",
       "unknownAuthor": "未知作者",
-      "modified": "修改于 {{date}}",
       "uses_one": "{{count}} 次使用",
       "uses_many": "{{count}} 次使用",
       "uses_other": "{{count}} 次使用",
@@ -706,7 +717,6 @@
       "usedTimes_many": "已使用 {{count}} 次（上次使用于 {{date}}）。",
       "usedTimes_other": "已使用 {{count}} 次（上次使用于 {{date}}）。",
       "usedBy": "使用方",
-      "usedByEmpty": "尚无 Agent 使用。",
       "usesCount_one": "{{count}} 次使用",
       "usesCount_many": "{{count}} 次使用",
       "usesCount_other": "{{count}} 次使用",
@@ -740,7 +750,8 @@
         "delete": "删除",
         "invalid": "保存前请检查名称和描述。",
         "deleteConfirm": "删除技能“{{name}}”？"
-      }
+      },
+      "restoreIt": "恢复"
     },
     "knowledge": {
       "empty": "未找到关联",
@@ -766,17 +777,7 @@
       "fit": "显示全部",
       "sure": "确定",
       "toConfirm": "待确认",
-      "factGuess": "待确认 · {{source}}",
-      "you": "你",
       "close": "关闭",
-      "openFile": "打开文件",
-      "openCard": "打开卡片",
-      "family": {
-        "person": "人物",
-        "company": "公司",
-        "file": "文件",
-        "value": "共同值"
-      },
       "families": {
         "person": "人物",
         "company": "公司",
@@ -784,40 +785,35 @@
         "value": "地址、电话…"
       },
       "question": "{{party}}：{{name}}的{{relation}}？",
-      "confidence": "置信度 {{confidence}}%",
-      "yes": "是",
-      "no": "否",
       "deadline": "{{title}} · {{date}}前",
       "conflict": {
         "phone": "{{name}}有两个不同的电话",
         "email": "{{name}}有两个不同的邮箱",
         "address": "{{name}}有两个不同的地址"
       },
-      "similarity": "加权档案相似度 · {{score}}%。常见值的权重较低。",
-      "modelEstimate": "AI 估计 · {{score}}%。该线索不足以证明关系。",
-      "currentThreshold": "当前阈值 · {{threshold}}%",
       "previous": "上一组",
       "next": "下一组",
       "noticed": "从你的文件中发现",
-      "search": "在地图中搜索",
       "searchHint": "人物、地址、文件…",
-      "stats": "文件 {{files}} · 卡片 {{cards}} · 关联 {{links}}",
       "rebuild": "重新计算",
-      "rebuildHint": "根据已读取的内容重新计算所有关联，不调用模型",
+      "rebuildHint": "felis 会重新阅读所有内容，并重建文件、人物和地点之间的关联。",
       "views": {
-        "links": "关联",
         "circles": "圈子"
       },
-      "viewLabel": "视图",
       "linkCount_one": "{{count}} 个关联",
       "linkCount_many": "{{count}} 个关联",
-      "linkCount_other": "{{count}} 个关联"
+      "linkCount_other": "{{count}} 个关联",
+      "open": "打开",
+      "same": "“{{party}}”和“{{name}}”是同一个吗？",
+      "askSame": "是同一个吗？",
+      "askTie": "这个关联对吗？",
+      "saidYes": "已确认关联",
+      "saidNo": "已排除关联",
+      "together_many": "{{count}} 个共同文件",
+      "together_other": "{{count}} 个共同文件"
     },
     "dossiers": {
-      "filterLabel": "筛选案卷",
       "filterPlaceholder": "搜索开票方、编号、摘录…",
-      "shown": "共 {{total}} 个案卷，显示 {{shown}} 个",
-      "listLabel": "案卷列表",
       "empty": "还没有案卷。已分析的文件及其事件会显示在这里。",
       "noMatch": "没有案卷符合此筛选。",
       "detailLabel": "案卷 {{issuer}} · {{reference}}",
@@ -825,7 +821,6 @@
       "noEvents": "没有事件。",
       "confidence": "置信度 {{confidence}} %",
       "confirmed": "已确认",
-      "unconfirmed": "待核对",
       "openSource": "打开 {{name}}",
       "importedSource": "导入来源 · {{name}}",
       "kinds": {
@@ -843,7 +838,6 @@
         "delivery": "交付"
       },
       "balances": {
-        "title": "余额",
         "invoiced": "已开票",
         "credited": "已抵扣",
         "paid": "已付款",
@@ -851,7 +845,6 @@
       },
       "metrics": {
         "title": "月度指标",
-        "empty": "该期间没有开票周期。",
         "month": "月份",
         "count": "周期",
         "open": "进行中",
@@ -874,11 +867,6 @@
         "incompleteCircuit": "流程不完整",
         "duplicate": "疑似重复"
       },
-      "anomalies": {
-        "title": "异常",
-        "empty": "未检测到异常。",
-        "evidenceCount": "证据：{{value}}"
-      },
       "actions": {
         "confirm": "确认",
         "reject": "拒绝",
@@ -891,8 +879,12 @@
         "invalid": "请检查日期、金额和币种。",
         "save": "保存",
         "cancel": "取消"
-      }
-    }
+      },
+      "steps_one": "{{count}} 步",
+      "steps_other": "{{count}} 步",
+      "toCheck": "待核对"
+    },
+    "private": "仅你可见"
   },
   "face": {
     "title": "工作区图标",
@@ -904,5 +896,62 @@
     "pickImage": "点击从电脑中选择图片。",
     "otherEmoji": "其他表情",
     "background": "背景颜色"
+  },
+  "team": {
+    "tabs": {
+      "agents": "代理",
+      "roles": "角色",
+      "talks": "代理之间"
+    },
+    "agent": "代理",
+    "firstLeads": "第一个选中的将成为组长。",
+    "leads": "<b>{{chief}}</b> 带领 <i>{{others}}</i>。",
+    "alone": "<b>{{chief}}</b> 是组长，目前只有自己。",
+    "leadsShort": "<b>{{chief}}</b> 带领 {{others}}",
+    "aloneShort": "<b>{{chief}}</b>，组长",
+    "empty": "还没有代理。添加一个，它将成为组长。",
+    "under": "隶属 {{name}}",
+    "whoNext": "谁来接替 {{name}}？",
+    "keep": "保留 {{name}}",
+    "makeChief": "设为组长",
+    "open": "查看位置",
+    "remove": "移出",
+    "needsChief": "小组必须有组长：请添加另一个代理，或删除小组。",
+    "chiefName": "{{name}}，组长",
+    "pressFace": "点按头像可设为组长或移出。",
+    "add": "添加",
+    "addName": "添加 {{name}}",
+    "create": "创建小组",
+    "groupName": "小组名称",
+    "noGroup": "未分组",
+    "answersTo": "汇报给",
+    "groupAnswersTo": "小组汇报给",
+    "chiefDecides": "由 {{group}} 的组长带领。",
+    "hours": "时段",
+    "directHint": "紧急情况下通知的人。",
+    "looks": "主动查看",
+    "looksHint": "定期检查是否有事可做。",
+    "profile": "完整资料",
+    "giveGoal": "交付一个目标",
+    "goalHint": "{{name}} 分配工作并汇报。",
+    "rights": "权限",
+    "rightsHint": "组长和成员可以做什么。",
+    "agentsStay": "代理会保留。",
+    "top": "空间负责人",
+    "personal": "你的个人代理 {{name}} 不属于任何小组。",
+    "search": "查找代理",
+    "searchHint": "空闲、工作中、按职能",
+    "together": "协同工作",
+    "togetherHint": "直线联系、组长的更改",
+    "directLines": "直线联系",
+    "callsIn": "紧急时通知 {{name}}",
+    "callsNobody": "没有指定联系人",
+    "noChange": "组长尚未做任何更改。",
+    "proposes": {
+      "create": "{{chief}} 想创建 {{name}}。",
+      "update": "{{chief}} 想修改 {{name}}。",
+      "retire": "{{chief}} 想移除 {{name}}。"
+    },
+    "text": "代理、小组和角色"
   }
 }

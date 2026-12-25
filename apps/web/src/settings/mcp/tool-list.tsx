@@ -1,5 +1,6 @@
 import { type McpServerStatus, toolPermissionSchema } from "@felis/shared";
 import { useTranslation } from "react-i18next";
+import { Row } from "../../kit/row.tsx";
 import { Select } from "../../ui/select.tsx";
 import {
   type AccessAgent,
@@ -34,24 +35,20 @@ export function ToolList({
       ),
     });
   if (server.tools.length === 0) {
-    return <p className="text-sm text-ink-3">{t("access.noTools")}</p>;
+    return <p className="m-none">{t("access.noTools")}</p>;
   }
   return (
-    <section className="flex flex-col gap-2" aria-label={title}>
-      <h4 className="label">{title}</h4>
-      <ul className="max-h-96 overflow-auto text-sm">
-        {server.tools.map((tool) => (
-          <li
-            key={tool.name}
-            className="row justify-between gap-3 rounded-none border-t border-line py-2"
-          >
-            <span className="min-w-0">
-              <code className="mono text-xs break-all">{tool.name}</code>
-              <span className="line-clamp-1 text-xs text-ink-3">
-                {tool.description}
-              </span>
-            </span>
+    <section aria-label={title}>
+      {server.tools.map((tool) => (
+        <Row
+          key={tool.name}
+          title={
+            <code className="mono text-[13px] break-all">{tool.name}</code>
+          }
+          text={<span className="line-clamp-1">{tool.description}</span>}
+          aside={
             <Select
+              className="m-stsel"
               label={t("access.permissionOf", { tool: tool.name })}
               value={permissionOf(agent, server.name, tool)}
               options={toolPermissionSchema.options.map((option) => ({
@@ -60,11 +57,10 @@ export function ToolList({
               }))}
               onChange={(id) => set(tool.name, id)}
               disabled={save.isPending}
-              className="h-9 w-auto flex-none"
             />
-          </li>
-        ))}
-      </ul>
+          }
+        />
+      ))}
     </section>
   );
 }

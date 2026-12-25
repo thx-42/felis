@@ -88,10 +88,16 @@ const kept = new Map<
   { text: string; attached: Upload[]; picks: Pick[] }
 >();
 
+/** Begins a message for the user, to be finished once its conversation opens. */
+export function startDraft(key: string, text: string): void {
+  kept.set(key, { text, attached: [], picks: [] });
+}
+
 function useAttachments(initial: Upload[] = []) {
   const [attached, setAttachedState] = useState<Upload[]>(initial);
   const attachedRef = useRef<Upload[]>(initial);
   const [uploading, setUploading] = useState(0);
+  const leaving = useRef(0);
   const setAttached = useCallback((list: Upload[]) => {
     attachedRef.current = list;
     setAttachedState(list);
@@ -101,14 +107,19 @@ function useAttachments(initial: Upload[] = []) {
     upload: (file: File) => Promise<Upload>,
     onError: (text: string) => void,
   ): Promise<void> {
-    const room = messageFilesMaxCount - attachedRef.current.length;
+    const room =
+      messageFilesMaxCount - attachedRef.current.length - leaving.current;
     if (files.length > room) {
       onError(
         i18n.t("chat:composer.tooManyFiles", { max: messageFilesMaxCount }),
       );
     }
     const accepted = room > 0 ? files.slice(0, room) : [];
-    setUploading((count) => count + accepted.length);
+    const count = (change: number) => {
+      leaving.current += change;
+      setUploading(leaving.current);
+    };
+    count(accepted.length);
     for (const file of accepted) {
       try {
         const sent = await upload(file);
@@ -116,7 +127,7 @@ function useAttachments(initial: Upload[] = []) {
       } catch (failure) {
         onError(errorMessage(failure));
       } finally {
-        setUploading((count) => count - 1);
+        count(-1);
       }
     }
   }
@@ -192,6 +203,10 @@ function useKeep(
   }, [key, text, attached, picks]);
 }
 
+/** What is already written, then what was said. */
+export const withDictation = (typed: string, spoken: string) =>
+  typed.trim() === "" ? spoken : `${typed.trimEnd()} ${spoken}`;
+
 export function useDraft(
   choices: ChoicesCard | undefined,
   onSend: Send,
@@ -210,19 +225,15 @@ export function useDraft(
   const bodyMd = bodyOf(picked, text, files.attached, chips);
   useKeep(key, text, files.attached, picks);
 
-  function fill(draft: { text: string; ticked: string[]; picks: Pick[] }) {
-    setText(draft.text);
-    setTicked(draft.ticked);
-    setPicks(draft.picks);
-  }
-
   function send(written: string, body: string): Promise<void> {
     return run({
       body,
       mentions: mentionsOf(written, picks, files.attached),
       uploading: files.uploading,
       clear: () => {
-        fill({ text: "", ticked: [], picks: [] });
+        setText("");
+        setTicked([]);
+        setPicks([]);
         files.setAttached([]);
         setChips([]);
       },
@@ -238,7 +249,7 @@ export function useDraft(
 
   /** Sends what was dictated, after what is already written. */
   function submitDictation(spoken: string): Promise<void> {
-    const joined = text.trim() === "" ? spoken : `${text.trimEnd()} ${spoken}`;
+    const joined = withDictation(text, spoken);
     return send(joined, bodyOf(picked, joined, files.attached, chips));
   }
 
@@ -261,6 +272,9 @@ export function useDraft(
     setError,
     ready,
     submit: () => send(text, bodyMd),
+    /** One press on an answer sends it, with what is already written. */
+    answer: (option: string) =>
+      send(text, bodyOf([option], text, files.attached, chips)),
     submitDictation,
   };
 }

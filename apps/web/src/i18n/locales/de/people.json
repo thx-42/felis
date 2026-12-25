@@ -1,11 +1,11 @@
 {
-  "title": "Personen",
-  "intro": "Eine Karte für jede Person und jedes Unternehmen, das der Agent kennt, nach Kreis sortiert. Der Agent ordnet jede neue Karte dem richtigen Kreis zu; du kannst sie verschieben.",
-  "toVerify_one": "{{count}} Karte zu prüfen.",
-  "toVerify_other": "{{count}} Karten zu prüfen.",
+  "title": "Kontakte",
+  "intro": "Die Menschen, die sie kennen",
+  "toVerify_one": "{{count}} Karte zu prüfen",
+  "toVerify_other": "{{count}} Karten zu prüfen",
   "newCircle": "Neuer Kreis",
-  "newCard": "Neue Karte",
-  "allCircles": "Alle Kreise",
+  "newCard": "Hinzufügen",
+  "allCircles": "Alle",
   "circlesLabel": "Kreise",
   "loading": "Lädt…",
   "empty": "Noch keine Karten.",
@@ -14,31 +14,23 @@
     "member": "Mitglied",
     "person": "Person",
     "company": "Unternehmen",
-    "agent": "Agent",
-    "human": "Mensch"
+    "agent": "Agent"
   },
   "list": {
     "fromDocument": "Aus „{{doc}}“"
   },
   "card": {
-    "back": "Personen",
     "circle": "Kreis",
     "addedBy": "Hinzugefügt von {{name}}",
     "someone": "jemandem",
     "me": "mir",
-    "actionsLabel": "Aktionen für {{name}}",
     "confirm": "Passt so",
-    "merge": "Zusammenführen mit…",
+    "merge": "Mit einer anderen Karte zusammenführen",
     "delete": "Löschen",
     "edit": "Bearbeiten",
-    "tabsLabel": "Teile der Karte",
     "tabs": {
-      "info": "Infos",
-      "notes": "Notizen · {{count}}",
-      "names": "Wie der Agent sie anspricht",
-      "documents": "Dokumente · {{count}}",
-      "links": "Verknüpfungen",
-      "sources": "Quellen · {{count}}"
+      "notes": "Notizen",
+      "links": "Verknüpfungen"
     },
     "emptyTitle": "Noch nicht viel",
     "emptyBody": "Der Agent ergänzt die Karte von {{name}} mit der Zeit aus Gesprächen und Dokumenten. Du kannst sie auch selbst schreiben.",
@@ -67,9 +59,17 @@
     "documentsAll": "Alle",
     "documentTypes": "Dokumenttypen",
     "documentUntyped": "Dokument",
-    "linksTitle": "Wozu dieser Graph dient",
     "linksHint": "Die Personen, Unternehmen und Dokumente, die mit {{name}} verbunden sind. Der Agent nutzt ihn, um zu wissen, wen er benachrichtigt und was er nachliest.",
-    "linksGraphLabel": "{{name}} und ihre Verknüpfungen"
+    "linksGraphLabel": "{{name}} und ihre Verknüpfungen",
+    "circleLine": "{{kind}}, Kreis {{circle}}",
+    "know": "Was deine Agenten wissen",
+    "factCheck": "{{confidence}} %, stimmt?",
+    "documentsTitle": "Dokumente",
+    "nameWith": "mit {{name}}",
+    "nameOutside": "mit Außenstehenden",
+    "nameOther": "Ein anderer Name, je nach Gegenüber",
+    "confidence": "{{confidence}} %",
+    "conflictOther": "Zwei verschiedene Werte für {{name}} ({{key}})."
   },
   "dialogs": {
     "newCircleTitle": "Neuer Kreis",
@@ -93,8 +93,7 @@
     "deleteSubmit": "Löschen"
   },
   "errors": {
-    "forbidden": "Das können nur Administratoren des Workspace.",
-    "save": "Diese Änderung konnte nicht gespeichert werden."
+    "forbidden": "Das können nur Administratoren des Workspace."
   },
   "questions": {
     "title": "Soll ich mir das merken?",
@@ -124,7 +123,6 @@
     "mailDraft": "Diesen Entwurf an {{address}} senden"
   },
   "sources": {
-    "empty": "Noch keine Quelle.",
     "open": "Öffnen",
     "sure": "Sicher"
   },
@@ -141,8 +139,9 @@
   },
   "verify": "Zu prüfen",
   "connect": {
-    "button": "Mit einem Agenten verbinden",
     "title": "{{name}} mit einem Agenten verbinden",
-    "hint": "{{name}} wird mit dieser Rolle Mitglied des Workspace, ohne felis-Konto. Du erhältst einen Code, den die Person dem Agenten aus ihrer Messaging-App schickt."
+    "hint": "{{name}} wird mit dieser Rolle Mitglied des Workspace, ohne felis-Konto. Du erhältst einen Code, den die Person dem Agenten aus ihrer Messaging-App schickt.",
+    "row": "Mit einem Messenger verbinden",
+    "rowHint": "Schicke ihnen einen Code, und sie können deinen Agenten schreiben."
   }
 }

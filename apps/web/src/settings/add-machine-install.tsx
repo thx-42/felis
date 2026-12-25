@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { FormDialog } from "../app-views/form-dialog.tsx";
+import { copyText } from "../lib/clipboard.ts";
 import { cn } from "../lib/cn.ts";
 import { Button } from "../ui/button.tsx";
 import { PixLoader } from "../ui/pix-loader.tsx";
@@ -100,10 +101,21 @@ export function InstallFailure({
 }) {
   const { t } = useTranslation("settings");
   const [copied, setCopied] = useState(false);
+  const [copyError, setCopyError] = useState<string>();
   const command = sudoCommand(detail);
+  const copy = async () => {
+    const result = await copyText(command ?? "");
+    if (!result.ok) {
+      setCopied(false);
+      setCopyError(result.error);
+      return;
+    }
+    setCopyError(undefined);
+    setCopied(true);
+  };
   return (
     <div className="flex flex-col gap-2.5">
-      <p role="alert" className="text-sm text-danger">
+      <p role="alert" className="m-err">
         {message}
       </p>
       {command === null && detail !== "" ? (
@@ -116,20 +128,17 @@ export function InstallFailure({
           <span className="t2 text-sm">{t("machines.install.command")}</span>
           <div className="card flex items-center gap-3 px-3.5 py-2.5">
             <code className="mono grow break-all text-sm">{command}</code>
-            <Button
-              size="sm"
-              variant="ghost"
-              onClick={() =>
-                void navigator.clipboard
-                  .writeText(command)
-                  .then(() => setCopied(true))
-              }
-            >
+            <Button size="sm" variant="ghost" onClick={() => void copy()}>
               {copied
                 ? t("machines.install.copied")
                 : t("machines.install.copy")}
             </Button>
           </div>
+          {copyError ? (
+            <p role="alert" className="m-err">
+              {copyError}
+            </p>
+          ) : null}
         </div>
       )}
     </div>

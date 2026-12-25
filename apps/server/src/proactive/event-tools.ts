@@ -9,6 +9,7 @@ import { translate } from "../i18n/i18n.ts";
 import { workspaceLocale } from "../i18n/workspace-locale.ts";
 import { type AgentAction, authorize } from "../permissions/authorize.ts";
 import { refusalText } from "../permissions/requester.ts";
+import { planningIn } from "../runs/plan.ts";
 import {
   createEvent,
   deleteEvent,
@@ -35,6 +36,9 @@ export function createEventInputFor(locale: Locale) {
     start: fields.start.describe(translate(locale, "runs:tools.eventStart")),
     end: fields.end.describe(translate(locale, "runs:tools.eventEnd")),
     repeat: fields.repeat.describe(translate(locale, "runs:tools.eventRepeat")),
+    location: fields.location.describe(
+      translate(locale, "runs:tools.eventLocation"),
+    ),
   });
 }
 
@@ -93,6 +97,7 @@ function list(where: Ready): Answer {
       start: row.startsAt.toISOString(),
       end: row.endsAt.toISOString(),
       repeat: row.repeat,
+      location: row.location ?? null,
     }));
   return { text: JSON.stringify({ events }, null, 1), failed: false };
 }
@@ -164,6 +169,7 @@ function remove(where: Ready, raw: unknown): Answer {
     before: {
       title: row.title,
       description: row.description,
+      location: row.location ?? null,
       start: row.startsAt.toISOString(),
       end: row.endsAt.toISOString(),
       repeat: row.repeat,
@@ -198,6 +204,7 @@ export function eventTool(where: Where, name: string, input: unknown): Answer {
     actorMemberId: where.agentMemberId,
     targetMemberId: where.agentMemberId,
     action: action ?? "event.read",
+    planning: planningIn(where.db, where.threadId),
   });
   if (verdict !== "allow" || !action || !handler) {
     return {

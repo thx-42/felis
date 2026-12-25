@@ -232,7 +232,9 @@ test("a member sees the WhatsApp Agent beta card and no admin add grid", async (
   expect(root.textContent).toContain("Ada");
   expect(root.textContent).not.toContain("Ajouter une connexion");
   await act(async () => {
-    button(root, "Ajouter").click();
+    [...root.querySelectorAll("button")]
+      .find((one) => one.textContent?.includes("Un agent dans ton WhatsApp"))
+      ?.click();
   });
   await waitFor(
     () => root.textContent?.includes("Nouvelle connexion") ?? false,

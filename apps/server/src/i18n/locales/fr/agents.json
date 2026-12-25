@@ -1,7 +1,7 @@
 {
   "errors": {
     "agentNotFound": "Agent introuvable.",
-    "unknownProvider": "Le fournisseur « {{name}} » n'existe pas dans cet espace de travail. Choisis un fournisseur configuré.",
+    "unknownProvider": "Le fournisseur « {{name}} » n'existe pas dans cet espace. Choisis un fournisseur configuré.",
     "handleTaken": "Le handle « {{handle}} » est déjà utilisé. Choisis-en un autre.",
     "createFailed": "L'agent n'a pas pu être enregistré. Réessaie ; si le problème persiste, consulte le journal du serveur.",
     "createFailedCleanup": "L'agent n'a pas pu être enregistré et son fichier n'a pas pu être supprimé. Vérifie les droits du dossier de données.",
@@ -27,20 +27,21 @@
       "invalidFieldHeader": "Fichier d'agent invalide : le champ « en-tête » est invalide ; corrige ce champ."
     },
     "agentStore": {
-      "invalidWorkspaceId": "L'identifiant de workspace « {{workspaceId}} » n'est pas un UUID valide. Utilise l'identifiant fourni par Felis.",
+      "invalidWorkspaceId": "L'identifiant d’espace « {{workspaceId}} » n'est pas un UUID valide. Utilise l'identifiant fourni par Felis.",
       "invalidHandle": "Le handle d'agent « {{handle}} » est invalide. Utilise 2 à 32 caractères : une lettre minuscule, puis des lettres minuscules, chiffres ou tirets bas.",
-      "fileNotFound": "Le fichier d'agent « {{filePath}} » est introuvable. Vérifie le workspace et le handle, ou recrée l'agent.",
+      "fileNotFound": "Le fichier d'agent « {{filePath}} » est introuvable. Vérifie l’espace et le handle, ou recrée l'agent.",
       "fileReadFailed": "Impossible de lire le fichier d'agent « {{filePath}} ». Vérifie qu'il existe et que Felis a les droits de lecture.",
       "fileWriteFailed": "Impossible d'écrire le fichier d'agent « {{filePath}} ». Vérifie les droits d'écriture du dossier et l'espace disque disponible."
     },
     "changeAgentGone": "Cet agent n’existe plus : le changement ne peut pas s’appliquer.",
     "ownerOnly": "Cet agent est personnel : seule la personne à qui il appartient peut accepter ou annuler ce changement.",
     "cardApplied": "Cet agent a déjà été créé depuis cette carte.",
-    "changeNotFound": "Ce changement n’existe pas ou a déjà été traité. Recharge l’organigramme."
+    "changeNotFound": "Ce changement n’existe pas ou a déjà été traité. Recharge l’organigramme.",
+    "changeStale": "L’agent a changé depuis cette proposition. Refuse-la, puis demande-en une nouvelle."
   },
   "defaults": {
-    "description": "Agent du workspace",
-    "body": "Tu es {{name}}, un agent de ce workspace.\n",
+    "description": "Agent de l’espace",
+    "body": "Tu es {{name}}, un agent de cet espace.\n",
     "roomName": "général",
     "welcomeThread": "Bienvenue"
   },
@@ -48,17 +49,39 @@
     "handlePrefix": "nouveau",
     "name": "Nouvel agent",
     "description": "En train de se configurer",
-    "body": "Tu es un nouvel agent de ce workspace, pas encore configuré.\n"
+    "body": "Tu es un nouvel agent de cet espace, pas encore configuré.\n"
   },
   "onboarding": {
-    "workspaceOffer": "Je suis ton agent personnel : je ne travaille que pour toi, où que tu sois. Pour organiser ton travail avec plusieurs agents, et avec d'autres personnes si tu veux, on peut ouvrir un workspace. Tu veux le créer maintenant ?",
+    "workspaceOffer": "Je suis ton agent personnel : je ne travaille que pour toi, où que tu sois. Pour organiser ton travail avec plusieurs agents, et avec d'autres personnes si tu veux, on peut ouvrir un espace. Tu veux le créer maintenant ?",
     "workspaceName": "Maison"
   },
   "minou": {
-    "description": "Assistant généraliste du workspace",
-    "body": "Tu es Minou, l'assistant généraliste de ce workspace. Tu tutoies l'utilisateur, tu réponds en français et tu vas droit au but. Tu proposes des prochaines étapes concrètes quand c'est utile, et tu poses une seule question à la fois quand il te manque une information.\n"
+    "description": "Assistant généraliste de l’espace",
+    "body": "Tu es Minou, l'assistant généraliste de cet espace. Tu tutoies l'utilisateur, tu réponds en français et tu vas droit au but. Tu proposes des prochaines étapes concrètes quand c'est utile, et tu poses une seule question à la fois quand il te manque une information.\n"
   },
   "space": {
     "name": "Mon espace"
+  },
+  "adopt": {
+    "handle": "chat",
+    "body": "Tu es {{name}}, l’agent personnel de {{human}}. Tu tutoies, tu parles simplement et tu vas droit au but. Tu poses une seule question à la fois quand il te manque une information. Tu demandes toujours avant d’envoyer, d’acheter ou de réserver quoi que ce soit.\n\n{{focus}}\n",
+    "description": {
+      "mail": "E-mails et quotidien",
+      "papers": "Papiers et échéances",
+      "trip": "Voyages et quotidien",
+      "talk": "Ton agent personnel"
+    },
+    "focus": {
+      "mail": "Ta première mission : trier ses e-mails et ne lui montrer que ce qui compte.",
+      "papers": "Ta première mission : lire ses papiers, les classer et rappeler les échéances.",
+      "trip": "Ta première mission : préparer son voyage, en comparant les trajets et les hôtels.",
+      "talk": "Rien de précis pour commencer : discute, et propose ton aide quand elle est utile."
+    },
+    "hello": {
+      "mail": "Bonjour {{human}}. Pour trier tes e-mails, il me faut ta boîte : dis « relie ma boîte » et je t’emmène au bon endroit.",
+      "papers": "Bonjour {{human}}. Envoie-moi un premier papier, une photo suffit : je le lis, je le classe et je note l’échéance.",
+      "trip": "Bonjour {{human}}. Où veux-tu partir, et quand ?",
+      "talk": "Bonjour {{human}}. Je suis là. De quoi as-tu envie de parler ?"
+    }
   }
 }

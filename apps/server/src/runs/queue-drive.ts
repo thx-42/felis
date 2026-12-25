@@ -11,7 +11,7 @@ import { translate } from "../i18n/i18n.ts";
 import { workspaceLocale } from "../i18n/workspace-locale.ts";
 import { sessionOfThread } from "../projects/project-sessions.ts";
 import { keepSessionTurn } from "../projects/session-checkpoint.ts";
-import { speakerIn } from "../providers/account.ts";
+import { type Speaker, speakerIn } from "../providers/account.ts";
 import type { SecretRegistry } from "../secret-registry.ts";
 import { agentsNamedBy } from "./agent-mentions.ts";
 import { runAgent } from "./engines.ts";
@@ -208,7 +208,11 @@ export function takeFirst(
 export function newJob(
   db: RunServiceDeps["db"],
   queues: Map<string, string[]>,
-  [threadId, agent, requester]: [string, string, string | null | undefined],
+  [threadId, agent, requester]: [
+    string,
+    string,
+    string | null | Speaker | undefined,
+  ],
 ): Job {
   const rest = (queues.get(threadId) ?? []).filter((one) => one !== agent);
   if (rest.length > 0) queues.set(threadId, rest);

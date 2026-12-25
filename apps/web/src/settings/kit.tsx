@@ -1,96 +1,16 @@
 import type { ProviderPreset } from "@felis/shared";
-import type { CSSProperties, ReactNode } from "react";
+import type { ReactNode } from "react";
+import { Dither } from "../kit/bits.tsx";
+import { Icon } from "../kit/icon.tsx";
 import { cn } from "../lib/cn.ts";
 import { BrandLogo } from "../models/brand-logo.tsx";
 import { providerBrand } from "../models/provider-brand.ts";
-import { DitherCorner } from "../ui/dither-corner.tsx";
 import { LineIcon } from "../ui/line-icon.tsx";
 
-/** Cards of a settings page: three across, two on a tablet, one on a phone. */
-export const cardGrid = "grid grid-cols-1 gap-3 sm:grid-cols-2 xl:grid-cols-3";
+/** Rows of a settings page, one under the other in one frame. */
+export const cardGrid = "m-box";
 
-/** A card of a settings page, as in the Gateway: tinted in dither when `tint` is set. */
-export function SetCard({
-  tint,
-  onOpen,
-  label,
-  dashed,
-  className,
-  children,
-}: {
-  tint?: string | undefined;
-  /** Makes the whole card a button. */
-  onOpen?: (() => void) | undefined;
-  label?: string | undefined;
-  dashed?: boolean | undefined;
-  className?: string | undefined;
-  children: ReactNode;
-}) {
-  const shell = cn(
-    "relative flex min-h-[150px] flex-col gap-3.5 overflow-hidden rounded-lg border p-4 text-left text-ink",
-    dashed
-      ? "border-dashed border-line-2 bg-transparent"
-      : "border-line bg-surface",
-    onOpen && "cursor-pointer hover:border-line-2 hover:bg-hover",
-    className,
-  );
-  const inner = (
-    <>
-      {tint ? (
-        <span
-          aria-hidden="true"
-          className="fade fade-down pointer-events-none opacity-10"
-          style={{ "--fade": tint } as CSSProperties}
-        />
-      ) : null}
-      {children}
-    </>
-  );
-  return onOpen ? (
-    <button type="button" aria-label={label} onClick={onOpen} className={shell}>
-      {inner}
-    </button>
-  ) : (
-    <div className={shell}>{inner}</div>
-  );
-}
-
-/** The top of a card: its face, its name and a line under it, then what sits at the right. */
-export function CardTop({
-  face,
-  title,
-  subtitle,
-  aside,
-}: {
-  face: ReactNode;
-  title: ReactNode;
-  subtitle?: ReactNode;
-  aside?: ReactNode;
-}) {
-  return (
-    <span className="relative flex items-center gap-3">
-      {face}
-      <span className="flex min-w-0 flex-1 flex-col">
-        <strong className="truncate text-[15px] font-semibold">{title}</strong>
-        {subtitle ? (
-          <span className="truncate text-[13px] text-ink-3">{subtitle}</span>
-        ) : null}
-      </span>
-      {aside}
-    </span>
-  );
-}
-
-/** The foot of a card: state, people, figures. */
-export function CardFoot({ children }: { children: ReactNode }) {
-  return (
-    <span className="relative mt-auto flex min-w-0 items-center gap-2 text-[13px] text-ink-2">
-      {children}
-    </span>
-  );
-}
-
-/** A dashed tile that adds something. */
+/** A line that adds something. */
 export function AddTile({
   face,
   title,
@@ -102,121 +22,104 @@ export function AddTile({
   title: string;
   hint: string;
   onAdd: () => void;
-  /** The section whose place card lights this tile up (see chat/glow.ts). */
+  /** The section whose place card lights this line up (see chat/glow.ts). */
   glow?: string | undefined;
 }) {
   return (
-    <button
-      type="button"
-      data-glow={glow}
-      onClick={onAdd}
-      className="flex items-center gap-3 rounded-md border border-dashed border-line-2 px-3.5 py-3 text-left text-ink hover:bg-surface"
-    >
+    <button type="button" data-glow={glow} onClick={onAdd} className="m-row">
       {face}
-      <span className="flex min-w-0 flex-1 flex-col">
-        <strong className="font-semibold">{title}</strong>
-        <span className="truncate text-[13px] text-ink-3">{hint}</span>
+      <span className="m-tx">
+        {title}
+        <p>{hint}</p>
       </span>
-      <svg
-        viewBox="0 0 24 24"
-        aria-hidden="true"
-        className="size-4 flex-none text-ink-3"
-        fill="none"
-        stroke="currentColor"
-        strokeWidth={1.7}
-        strokeLinecap="round"
-      >
-        <path d="M12 5v14M5 12h14" />
-      </svg>
+      <Icon name="plus" />
     </button>
   );
 }
 
-/** A square face tinted by a colour: a provider's logo, or a few letters. */
+/** What a line is about, on its small square: a logo, or a few letters. */
 export function Badge({
-  color,
-  size = 40,
+  size,
   children,
 }: {
-  color: string;
   size?: number;
   children: ReactNode;
 }) {
   return (
     <span
       aria-hidden="true"
-      className="relative grid flex-none place-items-center font-bold tracking-[-0.03em]"
-      style={{
-        width: size,
-        height: size,
-        borderRadius: Math.round(size * 0.28),
-        fontSize: size * 0.45,
-        color,
-        background: `color-mix(in oklab, ${color} 17%, var(--surface))`,
-      }}
+      className="m-ic"
+      style={size === undefined ? undefined : { width: size, height: size }}
     >
       {children}
     </span>
   );
 }
 
-/** A provider's logo on its colour, or its first letter when it has none. */
+/** A provider's logo, or its first letter when it has none. */
 export function ProviderBadge({
   preset,
-  color,
   size,
 }: {
   preset: ProviderPreset;
-  color: string;
   size?: number;
 }) {
   const { brand, label } = providerBrand(preset);
   return (
-    <Badge color={color} size={size ?? 40}>
+    <Badge {...(size === undefined ? {} : { size })}>
       {brand === null ? (
         label.charAt(0).toUpperCase()
       ) : (
-        <span className="text-ink">
-          <BrandLogo brand={brand} />
-        </span>
+        <BrandLogo brand={brand} />
       )}
     </Badge>
   );
 }
 
-/** A thin gauge: what it measures, a hint, the figure, the bar. */
+const cells = Array.from({ length: 14 }, (_, index) => index);
+
+/** Fourteen small bars, filled up to the ratio. */
+export function GaugeBars({
+  ratio,
+  calm = false,
+}: {
+  ratio: number;
+  /** A share, not a limit: full is no warning. */
+  calm?: boolean;
+}) {
+  return (
+    <span
+      aria-hidden="true"
+      className={cn("m-gau", !calm && ratio > 0.75 && "m-hi")}
+    >
+      {cells.map((cell) => (
+        <i key={cell} className={cell < ratio * 14 ? "m-f" : undefined} />
+      ))}
+    </span>
+  );
+}
+
+/** What a gauge measures, a hint, the bars and the figure. */
 export function Gauge({
   label,
   hint,
   figure,
   ratio,
-  color,
 }: {
-  label: string;
-  hint?: string | undefined;
+  label: ReactNode;
+  hint?: ReactNode;
   figure: string;
-  /** From 0 to 1; past 0.8 it turns to a warning. */
+  /** From 0 to 1; near the end it turns to a warning. */
   ratio: number;
-  color?: string | undefined;
 }) {
-  const hot = ratio > 0.8;
   return (
-    <span className="relative flex flex-col gap-1.5">
-      <span className="flex items-baseline gap-2 text-[13px]">
-        <span className="font-medium">{label}</span>
-        {hint ? (
-          <span className="truncate text-xs text-ink-3">{hint}</span>
-        ) : null}
-        <span className="num ml-auto">{figure}</span>
+    <span className="m-row">
+      <span className="m-tx">
+        {label}
+        {hint ? <p>{hint}</p> : null}
       </span>
-      <span className="bar">
-        <i
-          style={{
-            width: `${Math.min(100, Math.max(0, ratio * 100))}%`,
-            background: hot ? "var(--warn)" : (color ?? undefined),
-          }}
-        />
-      </span>
+      <GaugeBars ratio={ratio} />
+      <b className="m-gv">{figure}</b>
     </span>
   );
 }
@@ -227,15 +130,15 @@ export function GroupHead({
   meta,
   action,
 }: {
-  title: string;
+  title: ReactNode;
   meta?: ReactNode;
   action?: ReactNode;
 }) {
   return (
-    <div className="mb-2 flex min-h-[30px] flex-wrap items-center gap-2.5">
-      <h2 className="text-sm font-semibold">{title}</h2>
-      {meta ? <span className="text-[13px] text-ink-3">{meta}</span> : null}
-      {action ? <span className="ml-auto">{action}</span> : null}
+    <div className="m-sub m-stgr">
+      <h2>{title}</h2>
+      {meta === undefined || meta === null ? null : <small>{meta}</small>}
+      {action}
     </div>
   );
 }
@@ -252,17 +155,10 @@ export function EmptyState({
   className?: string | undefined;
 }) {
   return (
-    <div
-      className={cn(
-        "relative flex flex-col items-center gap-3 overflow-hidden rounded-lg border border-dashed border-line-2 px-6 py-8 text-center",
-        className,
-      )}
-    >
-      <DitherCorner />
-      <span className="relative grid size-11 place-items-center rounded-full border border-line bg-surface text-ink-3">
-        <LineIcon d={icon} />
-      </span>
-      <p className="t2 relative max-w-[420px] text-sm text-balance">{text}</p>
+    <div className={cn("m-pan m-nil", className)}>
+      <Dither />
+      <LineIcon d={icon} />
+      <p>{text}</p>
     </div>
   );
 }

@@ -2,6 +2,7 @@ import { mkdtemp, rm, writeFile } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { healthReportSchema, workspaceSchema } from "@felis/shared";
+import { eq } from "drizzle-orm";
 import { afterEach, expect, test } from "vitest";
 import { newId } from "../db/id.ts";
 import { gatewayConnection, machine, sensor } from "../db/schema.ts";
@@ -190,6 +191,16 @@ test("on the Mac app, this server's Docker and the Mac are one line that warns w
         code: "DOCKER_OFFLINE",
       },
     ]);
+    // Just started: its Docker is about to be linked again.
+    server.db
+      .update(machine)
+      .set({ updatedAt: new Date() })
+      .where(eq(machine.id, "local"))
+      .run();
+    const { report: early } = await adminReport(ws);
+    expect(early.items.find((item) => item.kind === "machine")?.status).toBe(
+      "ok",
+    );
   } finally {
     await rm(dir, { recursive: true, force: true });
   }

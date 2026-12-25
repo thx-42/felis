@@ -1,5 +1,4 @@
 {
-  "brand": "Felis Agent",
   "loading": "Chargement…",
   "unsaved": {
     "notice": "Tu as des modifications non enregistrées.",
@@ -15,7 +14,8 @@
     "reload": "Recharger",
     "notFoundTitle": "Page introuvable",
     "notFoundBody": "Cette adresse ne correspond à aucune page.",
-    "home": "Retour à l’accueil"
+    "home": "Retour à l’accueil",
+    "clipboard": "Le presse-papiers a refusé l’écriture. Sélectionne le texte et copie-le à la main."
   },
   "language": "Langue",
   "choose": "Choisir…",
@@ -24,5 +24,6 @@
     "body": "Cette action n’est pas disponible dans la démo : ici, rien n’est enregistré. Installe Felis pour la faire pour de vrai.",
     "install": "Installer Felis",
     "close": "Continuer la démo"
-  }
+  },
+  "close": "Fermer"
 }

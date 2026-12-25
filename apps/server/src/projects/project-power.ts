@@ -35,6 +35,25 @@ function setState(db: Database, projectId: string, state: ProjectState): void {
     .run();
 }
 
+/** Changes the state only if nothing else changed it meanwhile. */
+function moveState(
+  db: Database,
+  projectId: string,
+  from: ProjectState,
+  to: ProjectState,
+): boolean {
+  return (
+    db
+      .update(project)
+      .set({ state: to, updatedAt: new Date() })
+      .where(and(eq(project.id, projectId), eq(project.state, from)))
+      .run().changes > 0
+  );
+}
+
+/** The stops under way: a start asked meanwhile comes after, not between. */
+const stopping = new Map<string, Promise<unknown>>();
+
 /** What the machine has left for this project: memory minus felis's share and every started project's. */
 export function roomOn(
   db: Database,
@@ -93,6 +112,7 @@ export async function startProject(
   projectId: string,
   starter?: Starter,
 ): Promise<Project> {
+  await stopping.get(projectId)?.catch(() => undefined);
   const row = requireRow(db, projectId);
   if (row.state === "archived") {
     throw new AppError("PROJECT_ARCHIVED", "projects:errors.archived");
@@ -127,7 +147,14 @@ export async function startProject(
       "Project started",
     );
     started = result.state === "running";
-    setState(db, row.id, started ? "running" : "error");
+    if (!moveState(db, row.id, "starting", started ? "running" : "error")) {
+      // Stopped while it was starting: that is what the person asked last.
+      if (started) {
+        await link.request({ type: "project.stop", projectId: row.id });
+      }
+      setState(db, row.id, "stopped");
+      return toProject(requireRow(db, row.id));
+    }
     if (started) {
       touchProject(db, row.id);
       await noteSetup(link, row.id, "preparing", "", starter?.logger);
@@ -140,14 +167,32 @@ export async function startProject(
         .request({ type: "project.stop", projectId: row.id })
         .catch(() => undefined);
     }
-    setState(db, row.id, "error");
+    // Stopped by the person meanwhile is no failure to show on the project.
+    if (!moveState(db, row.id, "running", "error")) {
+      moveState(db, row.id, "starting", "error");
+    }
     throw error;
   }
   return toProject(requireRow(db, row.id));
 }
 
 /** Stops a project's environment, keeping its files. */
-export async function stopProject(
+export function stopProject(
+  db: Database,
+  link: Link,
+  projectId: string,
+): Promise<Project> {
+  const underway = stopping.get(projectId);
+  if (underway)
+    return underway.then(() => toProject(requireRow(db, projectId)));
+  const stop = stopOnce(db, link, projectId).finally(() => {
+    stopping.delete(projectId);
+  });
+  stopping.set(projectId, stop);
+  return stop;
+}
+
+async function stopOnce(
   db: Database,
   link: Link,
   projectId: string,

@@ -1,11 +1,5 @@
 {
-  "waiting_one": "{{count}} solicitud pendiente",
-  "waiting_many": "{{count}} solicitudes pendientes",
-  "waiting_other": "{{count}} solicitudes pendientes",
   "today": "Hoy",
-  "now": "Ahora",
-  "history": "Historial · 7 días",
-  "replies": "Respuestas y menciones",
   "actions": {
     "write_note": "Nota guardada",
     "create_artifact": "Artefacto creado",
@@ -15,15 +9,10 @@
     "bash": "Comando ejecutado",
     "read_file": "Archivo leído"
   },
-  "work": "Actividad de los agentes",
   "mute": "Silenciar",
   "unmute": "Activar sonido",
   "unread_one": "{{count}} mensaje sin leer",
   "unread_other": "{{count}} mensajes sin leer",
-  "unreadStack": {
-    "label": "Mensajes privados sin leer",
-    "agent": "{{name}} · mensajes sin leer"
-  },
   "page": {
     "title": "Mensajes privados",
     "loadError": "No se pudieron cargar los mensajes privados.",
@@ -32,16 +21,21 @@
   "conversations": "Conversaciones",
   "openError": "No se pudo abrir el mensaje privado.",
   "agentFallback": "Agente",
-  "space": {
-    "profile": "Perfil",
-    "about": "Acerca de",
-    "model": "Modelo",
-    "workspace": "Workspace",
-    "screen": "Ver su pantalla",
-    "settings": "Ajustes del agente",
-    "personal": "Personal",
-    "everywhere": "Todos los tuyos",
-    "agent": "Agente"
-  },
-  "unread_many": "{{count}} mensajes sin leer"
+  "unread_many": "{{count}} mensajes sin leer",
+  "greeting": "Hola, {{name}}",
+  "toAnswer_one": "una respuesta pendiente",
+  "toAnswer_other": "{{count}} respuestas pendientes",
+  "toAnswer_many": "{{count}} respuestas pendientes",
+  "needsYou": "te necesita",
+  "settled": "Todo resuelto",
+  "settledText": "Tus agentes siguen. Puedes cerrar la app.",
+  "planned": "En la agenda",
+  "working": "En curso",
+  "doneToday": "Hecho hoy",
+  "week": "Los últimos 7 días",
+  "back": "Volver a hoy",
+  "openAgenda": "Agenda",
+  "waiting_one": "{{count}} solicitud pendiente",
+  "waiting_many": "{{count}} solicitudes pendientes",
+  "waiting_other": "{{count}} solicitudes pendientes"
 }

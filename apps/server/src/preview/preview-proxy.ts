@@ -141,18 +141,21 @@ function enter(
 export function createPreviewProxy(deps: PreviewProxyDeps) {
   const proxy = createProxyServer({ xfwd: false });
   wire(proxy, deps);
-  const agents = new Map<string, TunnelAgent>();
+  const agents = new Map<string, { agent: TunnelAgent; to: string }>();
   const assets = createPreviewAssets(deps.origin);
 
   const optionsOf = (label: string, target: PreviewTarget) => {
-    let agent = agents.get(label);
-    if (agent === undefined) {
-      agent = new TunnelAgent(deps, target);
-      agents.set(label, agent);
+    // The project may have moved to another machine since.
+    const to = JSON.stringify(target);
+    let known = agents.get(label);
+    if (known?.to !== to) {
+      known?.agent.destroy();
+      known = { agent: new TunnelAgent(deps, target), to };
+      agents.set(label, known);
     }
     return {
       target: `http://localhost:${target.port}`,
-      agent,
+      agent: known.agent,
       changeOrigin: true,
     };
   };

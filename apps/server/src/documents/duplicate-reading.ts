@@ -87,7 +87,6 @@ export async function reuseReading(
     path,
     { text, method, pages },
     fingerprint,
-    "pending",
   );
   await changingLibrary(deps.dataDir, target, async () => {
     const content = await readNoteContent(deps.dataDir, target, path);

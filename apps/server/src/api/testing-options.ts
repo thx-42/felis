@@ -6,6 +6,7 @@ import type { ComputerAccess } from "../computers/access.ts";
 import type { Computers } from "../computers/service.ts";
 import type { Database } from "../db/database.ts";
 import type { GatewayService } from "../gateway/types.ts";
+import type { InstanceBackups } from "../instance/backup/instance-backups.ts";
 import type { InstanceReset } from "../instance/reset.ts";
 import type { MacScreen } from "../mac/mac-screen.ts";
 import type { MachineLinks } from "../machines/machine-links.ts";
@@ -37,6 +38,7 @@ export type AppOptions = {
   updateSource?: UpdateSource;
   /** Erasing the instance, built on its database and data folder (D-259). */
   reset?: (deps: { db: Database; dataDir: string }) => InstanceReset;
+  backups?: (deps: { db: Database; dataDir: string }) => InstanceBackups;
   /** Installing felis-node on an SSH machine; mutable, filled after startup. */
   machineInstall?: MachineInstallDeps;
   claude?: ClaudeAccess;
@@ -53,6 +55,8 @@ export type AppOptions = {
     provider: WebSearchProvider,
     key: string,
   ) => Promise<void>;
+  /** Test seams of the workflow HTTP node, for local mock servers. */
+  workflowHttp?: { fetch?: typeof fetch; allowPrivateHosts?: boolean };
   /** Git credentials asked by containers, built on the server's database and vault. */
   gitAccess?: (deps: {
     db: Database;

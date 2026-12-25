@@ -41,16 +41,50 @@ export async function createAccount(world: World): Promise<void> {
   await page.waitForURL(/\/welcome$/);
 }
 
-export async function testsAProvider(world: World): Promise<void> {
+/** The first run (D-406): a cat, then five questions in the conversation. */
+export async function adoptsACat(
+  world: World,
+  name: string,
+  who: "Avec ma famille" | "Juste moi",
+): Promise<void> {
   const { page, fake } = world;
+  const says = (text: string | RegExp) =>
+    page.getByRole("log").getByText(text).waitFor();
+  await sees(page, "Un chat rien que pour toi");
+  await shot(page, "adopt-1-cover");
+  await button(page, "Choisir mon chat").click();
+  await button(page, "Couleur 7").click();
+  await page.getByLabel("Son nom").fill(name);
+  await shot(page, "adopt-2-choose");
+  await button(page, `Adopter ${name}`).click();
+  await says("Et toi, comment je t’appelle ?");
+  expect(await page.getByLabel("Ton prénom").inputValue()).toBe("Teo");
+  await button(page, "Envoyer").click();
+  await button(page, "Plus tard").click();
+  await says(/il me faut une IA/);
+  await shot(page, "adopt-3-ai");
   await page.getByRole("option", { name: /Compatible OpenAI/ }).click();
   await page.locator("#provider-base-url").fill(fake.baseUrl);
   await page.locator("#provider-key").fill(API_KEY);
   await button(page, "Tester et enregistrer").click();
   await sees(page, /1 modèle\b/);
-  await shot(page, "02-provider");
-  await button(page, "Continuer").click();
-  await page.waitForURL(/\/agent$/);
+  await shot(page, "adopt-4-linked");
+  await button(page, "C’est fait").click();
+  await button(page, "Mes papiers").click();
+  await button(page, who).click();
+  if (who === "Avec ma famille") {
+    await says(/Je te propose cet espace/);
+    await shot(page, "adopt-5-space");
+    await button(page, "Créer l’espace").click();
+    await says(/« Famille » est prêt/);
+  }
+  await button(page, "Entrer dans Felis").click();
+  await page.waitForURL(/\/w\/[^/]+\/t\//);
+  // The tour stands in front of the conversation.
+  await page
+    .getByText(/Envoie-moi un premier papier, une photo/)
+    .last()
+    .waitFor();
 }
 
 const question = {
@@ -85,13 +119,13 @@ export async function createFirstAgent(
     chunks: ["Salut !"],
     tool: { name: "ask_choices", input: question },
   });
-  await button(page, "Faire sa connaissance").click();
+  await button(page, "Créer et lui parler").click();
   await answered(page, "À quoi dois-je t’aider ?");
   fake.queue({
     chunks: ["Voici ce que je propose."],
     tool: { name: "propose_profile", input: identityOf(who) },
   });
-  await page.getByLabel("Voyages et démarches").check();
+  await page.getByRole("checkbox", { name: /Voyages et démarches/ }).click();
   await shot(page, "03-birth-question");
   await write(page, "Et mes factures.");
   const card = page.getByRole("form", { name: "Profil proposé" });

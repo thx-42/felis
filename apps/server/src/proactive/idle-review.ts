@@ -1,6 +1,7 @@
 import { and, eq, gt, isNotNull } from "drizzle-orm";
 import type { Logger } from "pino";
 import { idleReviewState, thread } from "../db/schema.ts";
+import { workspaceTimezone } from "../db/workspace-timezone.ts";
 import { translate } from "../i18n/i18n.ts";
 import { workspaceLocale } from "../i18n/workspace-locale.ts";
 import type { ToollessDeps } from "../runs/toolless.ts";
@@ -18,11 +19,12 @@ import {
   pickHumanAndThreads,
 } from "./idle-review-queries.ts";
 import {
-  agentIdleReviewMode,
   type FailureEntry,
+  idleHeader,
   summarizeIdleThreads,
 } from "./idle-summary.ts";
 import { nothing } from "./nodes/agent-node.ts";
+import { mayTakeInitiative } from "./quiet-hours.ts";
 
 const defaultEveryMs = 30_000;
 const defaultThreadIdleMs = 3 * 60_000;
@@ -90,7 +92,11 @@ function startAgentReview(
   reviewingAgents: Set<string>,
   inFlight: Set<Promise<void>>,
 ): void {
-  const mode = agentIdleReviewMode(deps.db, entry.memberId, deps.logger);
+  const header = idleHeader(deps.db, entry.memberId, deps.logger);
+  const mode = header ? (header.idleReview ?? "discreet") : "off";
+  const timezone = workspaceTimezone(deps.db, entry.workspaceId);
+  // What it leaves for later is still due when its hours come.
+  if (!header || !mayTakeInitiative(header, timezone, now)) return;
   if (mode === "off" || reviewingAgents.has(entry.memberId)) return;
   if (isAgentBusy(deps.db, entry.memberId)) return;
 

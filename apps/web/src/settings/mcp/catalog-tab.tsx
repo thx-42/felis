@@ -6,7 +6,7 @@ import {
 } from "@felis/shared";
 import { useDeferredValue, useState } from "react";
 import { useTranslation } from "react-i18next";
-import { Input } from "../../ui/input.tsx";
+import { SearchField } from "../../kit/controls.tsx";
 import { errorText } from "../errors.ts";
 import { GroupHead } from "../kit.tsx";
 import { CatalogGuide } from "./catalog-guide.tsx";
@@ -65,11 +65,9 @@ function OfficialGrid({
   const { t } = useTranslation("mcp");
   return (
     <>
-      {pending ? (
-        <p className="text-sm text-ink-3">{t("catalog.loading")}</p>
-      ) : null}
+      {pending ? <p className="m-none">{t("catalog.loading")}</p> : null}
       {error ? (
-        <p role="alert" className="text-sm text-danger">
+        <p role="alert" className="m-err">
           {errorText(error)}
         </p>
       ) : null}
@@ -77,9 +75,9 @@ function OfficialGrid({
         const entries = shown.filter((entry) => entry.category === category);
         if (entries.length === 0) return null;
         return (
-          <section key={category} className="flex flex-col">
+          <section key={category}>
             <GroupHead title={t(`catalog.categories.${category}`)} />
-            <div className="grid gap-3 sm:grid-cols-3 lg:grid-cols-5">
+            <div className="m-box">
               {entries.map((official) => (
                 <OfficialCard
                   key={official.id}
@@ -92,7 +90,7 @@ function OfficialGrid({
         );
       })}
       {!pending && !error && shown.length === 0 ? (
-        <p className="text-sm text-ink-3">{t("catalog.empty")}</p>
+        <p className="m-none">{t("catalog.empty")}</p>
       ) : null}
     </>
   );
@@ -149,13 +147,11 @@ export function CatalogTab({ workspaceId, onDraft }: CatalogTabProps) {
     }
   };
   return (
-    <div className="flex flex-col gap-6">
-      <Input
-        type="search"
-        aria-label={t("catalog.searchLabel")}
+    <div>
+      <SearchField
         placeholder={t("catalog.search")}
         value={search}
-        onChange={(event) => setSearch(event.target.value)}
+        onChange={setSearch}
       />
       {picking ? (
         <PickingPane
@@ -169,7 +165,7 @@ export function CatalogTab({ workspaceId, onDraft }: CatalogTabProps) {
           onSubmit={(input) => submit(picking, input)}
         />
       ) : error ? (
-        <p role="alert" className="text-sm text-danger">
+        <p role="alert" className="m-err">
           {errorText(error)}
         </p>
       ) : null}

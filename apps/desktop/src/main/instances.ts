@@ -82,13 +82,18 @@ export class InstanceStore {
 
   /** The instance opened last, with its token, if it is still signed in. */
   async current(): Promise<{ origin: string; token: string } | undefined> {
+    const { current: origin } = await this.#read();
+    if (origin === undefined) return undefined;
+    const token = await this.token(origin);
+    return token === undefined ? undefined : { origin, token };
+  }
+
+  /** The token kept for an instance, if it is still signed in. */
+  async token(origin: string): Promise<string | undefined> {
     const file = await this.#read();
-    const entry = file.instances.find((item) => item.origin === file.current);
+    const entry = file.instances.find((item) => item.origin === origin);
     if (!this.#cipher || entry?.sealedToken === undefined) return undefined;
-    const token = this.#cipher.decrypt(
-      Buffer.from(entry.sealedToken, "base64"),
-    );
-    return { origin: entry.origin, token };
+    return this.#cipher.decrypt(Buffer.from(entry.sealedToken, "base64"));
   }
 
   /** Remembers a signed-in instance and makes it the current one. */

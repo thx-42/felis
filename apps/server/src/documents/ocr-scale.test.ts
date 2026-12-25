@@ -1,6 +1,6 @@
 import { createCanvas, loadImage } from "@napi-rs/canvas";
 import { expect, test } from "vitest";
-import { enlarged } from "./ocr-scale.ts";
+import { assertDecodable, enlarged } from "./ocr-scale.ts";
 
 const png = (width: number, height: number) =>
   createCanvas(width, height).encode("png");
@@ -28,4 +28,7 @@ test("an image of a few kilobytes declaring gigabytes is not decoded", async () 
     throw new Error("decoded");
   };
   expect(await enlarged(bomb, decode)).toBeNull();
+  // Nor by the engine that reads it next.
+  expect(() => assertDecodable(bomb)).toThrow();
+  expect(() => assertDecodable(Buffer.from("not an image"))).not.toThrow();
 });

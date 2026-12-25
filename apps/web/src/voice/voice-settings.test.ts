@@ -18,6 +18,7 @@ test("voice settings start with Parakeet and the Mac's voice", () => {
     reading: { kind: "mac", voiceURI: null },
     rate: 1,
     auto: false,
+    sendDictation: false,
   });
 });
 
@@ -33,6 +34,7 @@ test("saved settings are read back, an ElevenLabs reader included", () => {
     },
     rate: 1.25,
     auto: true,
+    sendDictation: false,
   };
   saveVoiceSettings(settings);
   expect(loadVoiceSettings()).toEqual(settings);

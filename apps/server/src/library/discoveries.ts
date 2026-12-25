@@ -7,7 +7,7 @@ import {
   followUp,
   personQuestion,
 } from "../db/schema.ts";
-import { workspaceTimezone } from "../db/workspace-timezone.ts";
+import { workspaceToday } from "../db/workspace-timezone.ts";
 import { entities } from "../documents/entities.ts";
 import { addDays } from "../follow-ups/times.ts";
 import type { CardViewer } from "../people/card-access.ts";
@@ -145,9 +145,7 @@ function deadlines(
   { workspaceId, memberId }: Access,
   docs: Documents,
 ) {
-  const today = new Intl.DateTimeFormat("sv-SE", {
-    timeZone: workspaceTimezone(db, workspaceId),
-  }).format(new Date());
+  const today = workspaceToday(db, workspaceId);
   const rows = db
     .select()
     .from(followUp)

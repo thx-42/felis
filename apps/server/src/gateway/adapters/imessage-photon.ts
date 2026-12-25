@@ -1,4 +1,4 @@
-import { AppError } from "../../errors.ts";
+import { translate } from "../../i18n/i18n.ts";
 import type { GatewayAdapter, GatewayAdapterContext } from "../types.ts";
 import {
   createDefaultImessagePhotonPort,
@@ -13,6 +13,7 @@ import {
   logFailure,
   normalizeGatewayFile,
   requiredString,
+  requirePort,
 } from "./shared.ts";
 
 export type ImessagePhotonDeps = {
@@ -24,13 +25,6 @@ export type ImessagePhotonDeps = {
 const MAX_MESSAGE_LENGTH = 4000;
 
 type PhotonState = { port?: ImessagePhotonPort | undefined };
-
-function requirePort(state: PhotonState): ImessagePhotonPort {
-  if (!state.port) {
-    throw new AppError("GATEWAY_NOT_STARTED", "common:errors.internal");
-  }
-  return state.port;
-}
 
 function photonInputOf(
   context: GatewayAdapterContext,
@@ -85,6 +79,10 @@ export function createImessagePhotonAdapter(
       state.port = port;
       port.onError((error) => {
         logFailure(context.logger, "Photon iMessage stream error", error);
+        context.callbacks.onAuth?.({
+          phase: "error",
+          error: translate(context.locale, "gateway:errors.photonStreamFailed"),
+        });
       });
       await port.start((update) => {
         catchAndLog(
@@ -101,13 +99,13 @@ export function createImessagePhotonAdapter(
       await active?.stop();
     },
     async send(message) {
-      const active = requirePort(state);
+      const active = requirePort(state.port);
       for (const chunk of chunkText(message.bodyText, MAX_MESSAGE_LENGTH)) {
         await active.sendMessage(message.externalChatId, chunk);
       }
     },
     async sendFile(target, file) {
-      const active = requirePort(state);
+      const active = requirePort(state.port);
       await active.sendFile(target.externalChatId, normalizeGatewayFile(file));
     },
   };

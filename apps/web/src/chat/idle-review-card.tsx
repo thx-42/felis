@@ -7,7 +7,7 @@ import {
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { useTranslation } from "react-i18next";
 import { ApiError, api, apiVoid } from "../lib/api.ts";
-import { Button } from "../ui/button.tsx";
+import { CardDone, CardPan } from "./card-pan.tsx";
 
 function useCardAction<T>(
   send: (body: T) => Promise<unknown>,
@@ -23,7 +23,7 @@ function useCardAction<T>(
   });
 }
 
-/** Turn on and No on the left; Don't offer again alone on the right. */
+/** Turn it on or not now; never offering it again stays apart. */
 function CardActions(props: {
   offer: boolean;
   busy: boolean;
@@ -33,41 +33,40 @@ function CardActions(props: {
 }) {
   const { t } = useTranslation("chat");
   return (
-    <div className="flex flex-wrap items-center gap-2">
-      <Button
-        type="button"
-        size="sm"
-        disabled={props.busy}
-        onClick={props.onApply}
-      >
-        {props.applying
-          ? t("idleReviewCard.applying")
-          : props.offer
-            ? t("idleReviewCard.activate")
-            : t("idleReviewCard.apply")}
-      </Button>
-      <Button
-        type="button"
-        size="sm"
-        variant="secondary"
-        disabled={props.busy}
-        onClick={() => props.onDecline(false)}
-      >
-        {t("idleReviewCard.decline")}
-      </Button>
-      {props.offer ? (
-        <Button
+    <>
+      <div className="m-two">
+        <button
           type="button"
-          size="sm"
-          variant="ghost"
-          className="ml-auto"
+          className="m-bt"
+          disabled={props.busy}
+          onClick={() => props.onDecline(false)}
+        >
+          {t("idleReviewCard.decline")}
+        </button>
+        <button
+          type="button"
+          className="m-bt m-go"
+          disabled={props.busy}
+          onClick={props.onApply}
+        >
+          {props.applying
+            ? t("idleReviewCard.applying")
+            : props.offer
+              ? t("idleReviewCard.activate")
+              : t("idleReviewCard.apply")}
+        </button>
+      </div>
+      {props.offer ? (
+        <button
+          type="button"
+          className="m-skp justify-self-center"
           disabled={props.busy}
           onClick={() => props.onDecline(true)}
         >
           {t("idleReviewCard.stopOffers")}
-        </Button>
+        </button>
       ) : null}
-    </div>
+    </>
   );
 }
 
@@ -103,13 +102,7 @@ export function IdleReviewCardView({
       : card.declined === "once"
         ? t("chat:idleReviewCard.declinedOnce")
         : undefined;
-  if (settled) {
-    return (
-      <p role="status" className="t3 mt-1 text-sm">
-        {settled}
-      </p>
-    );
-  }
+  if (settled) return <CardDone>{settled}</CardDone>;
   if (agentId === undefined) return null;
 
   const failed = apply.error ?? decline.error;
@@ -121,15 +114,11 @@ export function IdleReviewCardView({
   const busy = apply.isPending || decline.isPending;
 
   return (
-    <div className="mt-2 flex flex-col gap-2 rounded-lg border border-line bg-surface p-3 text-sm">
-      <div className="flex flex-col gap-0.5">
-        <span className="font-semibold">
-          {t("chat:idleReviewCard.title", { mode: modeLabel })}
-        </span>
-        <span className="t3 text-xs">
-          {card.reason || t(`agents:idleReview.hints.${card.mode}`)}
-        </span>
-      </div>
+    <CardPan
+      icon="sun"
+      title={t("chat:idleReviewCard.title", { mode: modeLabel })}
+      text={card.reason || t(`agents:idleReview.hints.${card.mode}`)}
+    >
       <CardActions
         offer={card.offer === true}
         busy={busy}
@@ -138,10 +127,10 @@ export function IdleReviewCardView({
         onDecline={(forever) => decline.mutate({ messageId, forever })}
       />
       {errorText ? (
-        <p role="alert" className="text-xs text-danger">
+        <p role="alert" className="text-danger!">
           {errorText}
         </p>
       ) : null}
-    </div>
+    </CardPan>
   );
 }

@@ -135,3 +135,30 @@ test("creating a note or a skill never replaces one of the same name", async () 
   });
   expect(replaced.status).toBe(409);
 });
+
+test("a text edited from an older version replaces neither a note nor a skill", async () => {
+  const { base, note, ws, say } = await withMoka();
+  const put = (path: string, body: unknown) =>
+    server.browser.get(path, {
+      method: "PUT",
+      headers: { "content-type": "application/json" },
+      body: JSON.stringify(body),
+    });
+  const url = `${base}/note?path=Courses`;
+  await put(url, { body: "Du pain." });
+  const { updatedAt: unchangedSince } = await note("Courses");
+  await say([write("Courses", "Du lait.", "append"), { text: "ok" }]);
+  const late = await put(url, { body: "Du riz.", unchangedSince });
+  expect(late.status).toBe(409);
+  const now = await note("Courses");
+  expect(now.body).toContain("Du lait.");
+  const good = { body: "Du riz.", unchangedSince: now.updatedAt };
+  expect((await put(url, good)).status).toBe(200);
+
+  const skill = `/api/workspaces/${ws}/skills/courses`;
+  const before = { description: "Faire les courses", body: "Du pain." };
+  await put(skill, before);
+  const change = { ...before, body: "Du lait.", before };
+  expect((await put(skill, change)).status).toBe(200);
+  expect((await put(skill, { ...change, body: "Du riz." })).status).toBe(409);
+});

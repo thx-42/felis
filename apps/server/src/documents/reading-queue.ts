@@ -145,8 +145,6 @@ async function drain(): Promise<void> {
       await processReadingJob(job, {
         runtime: readingRuntime(job.deps.db),
         logger: loggerOf(job),
-        releaseWaiting: (deps, target) =>
-          releaseDocuments(deps, target, ["waiting"]),
       });
     } catch (error) {
       loggerOf(job).error(

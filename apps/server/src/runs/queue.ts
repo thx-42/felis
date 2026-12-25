@@ -1,3 +1,4 @@
+import type { Speaker } from "../providers/account.ts";
 import type { ExecuteDeps, Job } from "./execute.ts";
 import type { RunServiceDeps } from "./job.ts";
 import { type Line, newJob } from "./queue-drive.ts";
@@ -19,7 +20,11 @@ export function createRunQueue(deps: RunServiceDeps, execution: ExecuteDeps) {
   const state = createQueueState(deps, execution);
   const { active } = state;
 
-  const startJob = (thread: string, agent: string, requester?: string | null) =>
+  const startJob = (
+    thread: string,
+    agent: string,
+    requester?: string | null | Speaker,
+  ) =>
     launch(
       state,
       newJob(deps.db, state.followUps, [thread, agent, requester]),
@@ -40,8 +45,6 @@ export function createRunQueue(deps: RunServiceDeps, execution: ExecuteDeps) {
     respond,
     resume: (runId: string, answer?: string) => resume(state, runId, answer),
     runningIn: (threadId: string) => active.get(threadId)?.job.runId,
-    /** Resolves once the thread's current run stopped. */
-    stopped: async (threadId: string) => active.get(threadId)?.done,
     /** Resolves once this run ended, whether it was active or queued. */
     finished: (runId: string) => finished(state, runId),
     cancel: (threadId: string, runId: string, line?: Line) =>

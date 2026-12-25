@@ -4,14 +4,13 @@ import { type FormEvent, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { Streamdown } from "streamdown";
 import { api } from "../lib/api.ts";
-import { errorText } from "../settings/errors.ts";
 import { AgentChips } from "../settings/mcp/agent-chips.tsx";
 import { CallbackUrl } from "../settings/mcp/catalog-guide.tsx";
 import { useOfficials } from "../settings/mcp/catalog-queries.ts";
 import { useMcpAccess, useReloadMcp } from "../settings/mcp/queries.ts";
 import { Button } from "../ui/button.tsx";
-import { Card, CardTitle } from "../ui/card.tsx";
 import { ServiceLogo } from "../ui/service-logo.tsx";
+import { CardError, CardPan } from "./card-pan.tsx";
 import { markdownRehypePlugins } from "./markdown-plugins.ts";
 import { McpCardFields } from "./mcp-card-fields.tsx";
 import { McpCardServers } from "./mcp-card-servers.tsx";
@@ -49,7 +48,7 @@ function Destination({ card }: { card: McpCard }) {
             command: [config.command, ...config.args].join(" "),
           })
         : t("card.official");
-  return <p className="t3 text-sm break-all">{text}</p>;
+  return <p className="mono text-[13px]!">{text}</p>;
 }
 
 function Proposal({ card, workspaceId, messageId, agentMemberId }: Props) {
@@ -70,12 +69,12 @@ function Proposal({ card, workspaceId, messageId, agentMemberId }: Props) {
     accept.mutate({ values, agents: chosen });
   };
   return (
-    <form className="flex flex-col gap-3" onSubmit={submit}>
+    <form onSubmit={submit}>
       <McpCardFields fields={fields} values={values} onChange={setValues} />
       {fields.some((field) => field.key === "clientId") ? (
         <CallbackUrl />
       ) : null}
-      <p className="label">{t("card.agents")}</p>
+      <p className="m-lb">{t("card.agents")}</p>
       <AgentChips
         server={card.title}
         agents={agents.data ?? []}
@@ -89,15 +88,11 @@ function Proposal({ card, workspaceId, messageId, agentMemberId }: Props) {
           )
         }
       />
-      {accept.error ? (
-        <p role="alert" className="text-sm text-danger">
-          {errorText(accept.error)}
-        </p>
-      ) : null}
+      <CardError error={accept.error} />
       <Button
         type="submit"
         variant="accent"
-        className="self-start"
+        className="justify-self-start"
         disabled={accept.isPending || missing}
       >
         {accept.isPending ? t("card.adding") : t("card.accept")}
@@ -111,20 +106,19 @@ export function McpCardView(props: Props) {
   const { t } = useTranslation("mcp");
   const { card } = props;
   return (
-    <Card className="mt-2 flex max-w-2xl flex-col gap-3 p-4">
-      <div className="flex items-center gap-3">
+    <CardPan
+      lead={
         <ServiceLogo
           name={card.official ?? card.server?.name ?? ""}
           title={card.title}
         />
-        <CardTitle className="text-sm font-semibold">
-          {t("card.title", { title: card.title })}
-        </CardTitle>
-      </div>
-      {card.reason ? <p className="text-sm">{card.reason}</p> : null}
+      }
+      title={t("card.title", { title: card.title })}
+      text={card.reason}
+    >
       <Destination card={card} />
       {card.guide ? (
-        <div className="streamdown min-w-0 text-sm">
+        <div className="streamdown min-w-0 text-[15px]">
           <Streamdown
             rehypePlugins={markdownRehypePlugins}
             mode="static"
@@ -144,6 +138,6 @@ export function McpCardView(props: Props) {
       ) : (
         <Proposal {...props} />
       )}
-    </Card>
+    </CardPan>
   );
 }

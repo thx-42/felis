@@ -1,11 +1,14 @@
 import type { Circle, PersonCardDetail } from "@felis/shared";
 import type { TFunction } from "i18next";
-import type { ReactNode } from "react";
 import { useTranslation } from "react-i18next";
-import { Button } from "../ui/button.tsx";
+import { Dither } from "../kit/bits.tsx";
+import { hueFor } from "../kit/hash-hue.ts";
+import { skin } from "../kit/hue.ts";
+import { Icon } from "../kit/icon.tsx";
 import { MenuSelect } from "../ui/menu-select.tsx";
+import { roleFact } from "./card-role.ts";
 import type { PeopleLookup } from "./people-lookup.ts";
-import { Avatar, VerifyChip } from "./people-parts.tsx";
+import { VerifyChip } from "./people-parts.tsx";
 
 function CircleMenu({
   circles,
@@ -20,6 +23,7 @@ function CircleMenu({
   if (circles.length === 0) return null;
   return (
     <MenuSelect
+      inline
       label={t("card.circle")}
       value={current}
       options={circles.map((circle) => ({
@@ -27,48 +31,8 @@ function CircleMenu({
         label: circle.name,
       }))}
       onChange={onChange}
-      className="chip h-6 gap-1 rounded-full border border-line bg-raised px-2.5 text-xs text-ink-2 hover:bg-hover"
+      className="m-pc2"
     />
-  );
-}
-
-function CardActions({
-  card,
-  busy,
-  onConfirm,
-  onMerge,
-  onEdit,
-  onDelete,
-}: {
-  card: PersonCardDetail;
-  busy: boolean;
-  onConfirm: () => void;
-  onMerge: () => void;
-  onEdit: () => void;
-  onDelete: () => void;
-}) {
-  const { t } = useTranslation("people");
-  if (card.kind === "member") {
-    return (
-      <Button variant="secondary" onClick={onEdit}>
-        {t("card.edit")}
-      </Button>
-    );
-  }
-  return (
-    <>
-      {card.status === "provisional" ? (
-        <Button variant="accent" disabled={busy} onClick={onConfirm}>
-          {t("card.confirm")}
-        </Button>
-      ) : null}
-      <Button variant="secondary" onClick={onMerge}>
-        {t("card.merge")}
-      </Button>
-      <Button variant="ghost" className="text-danger" onClick={onDelete}>
-        {t("card.delete")}
-      </Button>
-    </>
   );
 }
 
@@ -77,9 +41,13 @@ function kindLabel(
   lookup: PeopleLookup,
   t: TFunction<"people">,
 ): string {
+  const member =
+    card.memberId === null
+      ? undefined
+      : lookup.members.find((entry) => entry.id === card.memberId);
+  const role = member?.title?.trim() || roleFact(card.facts);
+  if (role) return role;
   if (card.kind !== "member") return t(`kinds.${card.kind}`);
-  const member = lookup.members.find((entry) => entry.id === card.memberId);
-  if (member?.title?.trim()) return member.title;
   return t(`kinds.${member?.kind === "agent" ? "agent" : "member"}`);
 }
 
@@ -88,68 +56,56 @@ function addedLine(
   lookup: PeopleLookup,
   t: TFunction<"people">,
 ): string | null {
-  // Where its facts come from is shown in the Sources tab.
+  // Where its facts come from is shown in the sources of the card.
   if (card.createdByMemberId === null || card.originDocPath) return null;
   const name = lookup.nameOf(card.createdByMemberId) ?? t("card.someone");
   return t("card.addedBy", { name });
 }
 
-/** The head of a card: avatar, name, circle, state, origin and actions. */
+/** The head of a card: its icon, name, circle, state and origin. */
 export function CardHeader({
   card,
   circles,
   lookup,
-  busy,
+  canManage,
   onCircle,
-  onConfirm,
-  onMerge,
-  onEdit,
-  onDelete,
-  connect,
 }: {
   card: PersonCardDetail;
   circles: readonly Circle[];
   lookup: PeopleLookup;
-  busy: boolean;
+  canManage: boolean;
   onCircle: (circleId: string) => void;
-  onConfirm: () => void;
-  onMerge: () => void;
-  onEdit: () => void;
-  onDelete: () => void;
-  /** « Connect to an agent », when it applies. */
-  connect?: ReactNode;
 }) {
   const { t } = useTranslation("people");
   const added = addedLine(card, lookup, t);
+  const circle =
+    circles.find((entry) => entry.id === card.circleId)?.name ?? card.circleId;
   return (
-    <header className="flex flex-wrap items-start gap-4">
-      <Avatar name={card.name} size="lg" />
-      <div className="flex min-w-0 flex-1 flex-col gap-1.5">
-        <h1 className="text-[28px] font-semibold tracking-[-0.01em]">
-          {card.name}
-        </h1>
-        <div className="flex flex-wrap items-center gap-2 text-[13px] text-ink-2">
-          <span>{kindLabel(card, lookup, t)}</span>
+    <>
+      <Dither className="m-top" style={skin({ h: hueFor(card.circleId) })} />
+      <div className="m-hero">
+        <span className="m-ic m-pico">
+          <Icon name={card.kind === "company" ? "biz" : "ppl"} />
+        </span>
+        <h1>{card.name}</h1>
+        <p>
+          {canManage
+            ? kindLabel(card, lookup, t)
+            : t("card.circleLine", {
+                kind: kindLabel(card, lookup, t),
+                circle,
+              })}
+        </p>
+        {card.status === "provisional" ? <VerifyChip /> : null}
+        {added === null ? null : <p className="m-note">{added}</p>}
+        {canManage ? (
           <CircleMenu
             circles={circles}
             current={card.circleId}
             onChange={onCircle}
           />
-          {card.status === "provisional" ? <VerifyChip /> : null}
-        </div>
-        {added === null ? null : <p className="text-xs text-ink-3">{added}</p>}
+        ) : null}
       </div>
-      <div className="flex flex-wrap items-center justify-end gap-2">
-        {connect}
-        <CardActions
-          card={card}
-          busy={busy}
-          onConfirm={onConfirm}
-          onMerge={onMerge}
-          onEdit={onEdit}
-          onDelete={onDelete}
-        />
-      </div>
-    </header>
+    </>
   );
 }

@@ -18,34 +18,37 @@ function HistoryRow(props: {
     props.onGo();
   };
   return (
-    <div className="flex items-center gap-1">
+    <div className="m-flx m-code-browserhist">
       <button
         type="button"
-        className="icon-btn size-7"
+        className="m-ig m-code-mini"
         aria-label={t("ide.browser.back")}
+        title={t("ide.browser.back")}
         onClick={props.onBack}
       >
         <Icon d={paths.back} size={16} />
       </button>
       <button
         type="button"
-        className="icon-btn size-7"
+        className="m-ig m-code-mini"
         aria-label={t("ide.browser.forward")}
+        title={t("ide.browser.forward")}
         onClick={props.onForward}
       >
         <Icon d={paths.forward} size={16} />
       </button>
       <button
         type="button"
-        className="icon-btn size-7"
+        className="m-ig m-code-mini"
         aria-label={t("ide.browser.reload")}
+        title={t("ide.browser.reload")}
         onClick={props.onReload}
       >
         <Icon d={paths.refresh} size={16} />
       </button>
-      <form onSubmit={submit} className="mx-1 flex min-w-0 flex-1">
+      <form onSubmit={submit} className="m-code-addressform">
         <input
-          className="input mono h-[30px] min-w-0 flex-1 px-2.5 text-[12.5px]"
+          className="m-fld m-mono m-code-url"
           aria-label={t("ide.browser.address")}
           value={props.address}
           onChange={(event) => props.onAddress(event.target.value)}
@@ -68,38 +71,38 @@ function OptionsRow(props: {
 }) {
   const { t } = useTranslation("projects");
   return (
-    <div className="flex items-center gap-1.5">
-      <div className="flex items-center gap-1.5 text-xs text-ink-3">
-        {t("ide.browser.port")}
-        <MenuSelect
-          label={t("ide.browser.port")}
-          side="bottom"
-          value={String(props.port)}
-          onChange={(port) => props.onPort(Number(port))}
-          options={props.ports.map((port) => ({
-            id: String(port),
-            label: String(port),
-          }))}
-        />
-      </div>
-      <span className="flex-1" />
-      <div className="seg p-0.5">
+    <div className="m-flx m-code-browseropts">
+      <span className="m-hint2">{t("ide.browser.port")}</span>
+      <MenuSelect
+        label={t("ide.browser.port")}
+        side="bottom"
+        className="m-code-pick m-code-pjpick"
+        value={String(props.port)}
+        onChange={(port) => props.onPort(Number(port))}
+        options={props.ports.map((port) => ({
+          id: String(port),
+          label: String(port),
+        }))}
+      />
+      <span className="m-gr" />
+      <fieldset className="m-sgm">
         {[false, true].map((mobile) => (
           <button
             key={String(mobile)}
             type="button"
-            className={cn("h-6 px-[7px]", props.mobile === mobile && "on")}
+            className={cn(props.mobile === mobile && "m-on")}
             aria-label={t(mobile ? "ide.browser.phone" : "ide.browser.desktop")}
+            title={t(mobile ? "ide.browser.phone" : "ide.browser.desktop")}
             aria-pressed={props.mobile === mobile}
             onClick={() => props.onMobile(mobile)}
           >
             <Icon d={mobile ? paths.phone : paths.browser} />
           </button>
         ))}
-      </div>
+      </fieldset>
       <button
         type="button"
-        className={cn("icon-btn size-7", props.picking && "bg-raised text-ink")}
+        className={cn("m-ig m-code-mini", props.picking && "m-on")}
         aria-label={t("ide.browser.pick")}
         aria-pressed={props.picking}
         title={props.picking ? t("ide.browser.picking") : t("ide.browser.pick")}
@@ -109,7 +112,7 @@ function OptionsRow(props: {
       </button>
       <button
         type="button"
-        className="icon-btn size-7"
+        className="m-ig m-code-mini"
         aria-label={t("ide.browser.openTab")}
         title={t("ide.browser.openTab")}
         onClick={props.onOpenTab}
@@ -138,7 +141,7 @@ export function PreviewToolbar(props: {
   onPort: (port: number) => void;
 }) {
   return (
-    <div className="flex flex-none flex-col gap-1 border-b border-line px-2.5 py-1.5">
+    <div className="m-code-browserbar">
       <HistoryRow {...props} />
       <OptionsRow {...props} />
     </div>

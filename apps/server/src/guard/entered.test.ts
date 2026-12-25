@@ -78,8 +78,14 @@ describe("what entered a run", () => {
     expect(cut.length).toBeLessThan(huge.length);
   });
 
-  it("counts artifact and workflow reads as outside texts", () => {
-    for (const name of ["read_artifact", "list_artifacts", "read_workflow"]) {
+  it("counts artifact, workflow and web reads as outside texts", () => {
+    for (const name of [
+      "read_artifact",
+      "list_artifacts",
+      "read_workflow",
+      "web_search",
+      "web_fetch",
+    ]) {
       expect(readsOutside(name), name).toBe(true);
     }
     database.db.run(

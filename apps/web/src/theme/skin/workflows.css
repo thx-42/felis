@@ -1,0 +1,435 @@
+/* Automations: the list, the phrase editor, its runs and its rail. */
+@layer components {
+  .wf-pan-head {
+    min-width: 0;
+    color: inherit;
+    text-align: left;
+  }
+  .wf-pan-head h3,
+  .wf-pan-head p {
+    overflow-wrap: anywhere;
+  }
+  .m-ic.wf-pan-ic {
+    background: var(--hover);
+    color: var(--ink-2);
+    width: 42px;
+    height: 42px;
+    border-radius: 50%;
+  }
+  .wf-pan-foot {
+    margin-top: 14px;
+  }
+  .m-flow div {
+    overflow-wrap: anywhere;
+  }
+  .wf-addbox {
+    margin-top: 14px;
+  }
+  .wf-empty {
+    display: grid;
+    justify-items: center;
+    gap: 12px;
+    padding: 32px 0;
+    text-align: center;
+  }
+  .wf-empty .m-emp {
+    text-align: center;
+  }
+  .m-emp.wf-error {
+    color: var(--danger);
+  }
+  .m-pc2.wf-bad {
+    background: color-mix(in oklch, var(--danger) 14%, transparent);
+    color: var(--danger);
+  }
+
+  /* Studio: tools, phrase, canvas and sheets */
+  .wf-tools {
+    flex: none;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 8px;
+    padding: 4px 16px 10px;
+    position: relative;
+    z-index: 2;
+  }
+  .m-p .wf-tools {
+    padding: 2px 10px 8px;
+  }
+  /* On a computer they share the title's line. */
+  .m-sth .wf-tools {
+    padding: 0;
+    margin-right: 6px;
+  }
+  .wf-active {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    font-size: 14px;
+    color: var(--ink-2);
+  }
+  .wf-tools-error {
+    flex-basis: 100%;
+    margin: 0;
+    color: var(--danger);
+    font-size: 13px;
+  }
+  .wf-issue-banner {
+    flex: none;
+    padding: 6px 16px;
+    border-bottom: 1px solid var(--warn);
+    background: color-mix(in oklch, var(--warn) 10%, transparent);
+    color: var(--warn);
+    font-size: 13px;
+  }
+  .wf-issue-more {
+    margin-left: 8px;
+    font-weight: 600;
+  }
+  .wf-editor-msg {
+    padding: 24px;
+  }
+  .wf-phrase-sce {
+    position: relative;
+  }
+  .wf-canvas-sce {
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+    position: relative;
+  }
+  .wf-mid {
+    padding-bottom: 24px;
+  }
+  .wf-phrase-wrap {
+    position: relative;
+    width: 100%;
+    max-width: 1040px;
+    margin: 0 auto;
+  }
+  .wf-phrase {
+    text-align: left;
+  }
+  .wf-wk {
+    top: -64px;
+    right: 0;
+  }
+  .m-p .wf-wk {
+    top: -50px;
+    right: 4px;
+  }
+  .wf-who {
+    color: oklch(0.8 0.13 var(--h));
+  }
+  .m-ftb:has(.wf-rail) {
+    border-top: 0;
+  }
+  .wf-sep {
+    color: var(--ink-3);
+  }
+  .m-wd.wf-step-word {
+    cursor: pointer;
+  }
+  .m-wd.wf-fail {
+    color: var(--danger);
+  }
+  .wf-bul {
+    z-index: 6;
+    max-width: min(360px, calc(100vw - 24px));
+    text-align: left;
+  }
+  .wf-cron {
+    display: flex;
+    gap: 8px;
+    align-items: center;
+  }
+  .wf-cron .m-fld {
+    flex: 1;
+    min-width: 0;
+  }
+  .wf-trigger-form,
+  .wf-trigger-settings {
+    display: grid;
+    gap: 8px;
+  }
+  .wf-panel {
+    display: grid;
+    gap: 8px;
+    align-items: start;
+    padding: 10px 12px;
+  }
+  .wf-panel p {
+    margin: 0;
+    color: var(--ink-2);
+    font-size: 14px;
+  }
+  .wf-adv {
+    color: var(--ink-2);
+    font-size: 13px;
+  }
+  .wf-adv summary {
+    display: flex;
+    align-items: center;
+    min-height: 32px;
+    cursor: pointer;
+  }
+  .wf-adv > label {
+    margin-top: 8px;
+  }
+  .wf-node-sheet {
+    display: grid;
+    gap: 12px;
+  }
+  .wf-node-sheet .m-lb {
+    margin: 0 0 6px;
+  }
+  .wf-del {
+    color: var(--danger);
+  }
+
+  .wf-trial-note {
+    max-width: 1040px;
+    margin: 10px auto 0;
+    padding: 0 24px;
+    color: var(--ink-3);
+    font-size: 13px;
+    text-align: left;
+  }
+  .wf-ask {
+    display: grid;
+    gap: 8px;
+  }
+  /* The automation, and what is said about it beside it */
+  .wf-split {
+    position: relative;
+    display: flex;
+    flex: 1;
+    min-height: 0;
+  }
+  .wf-work {
+    position: relative;
+    display: flex;
+    flex: 1;
+    flex-direction: column;
+    min-width: 0;
+    min-height: 0;
+  }
+  .wf-talk {
+    position: relative;
+    z-index: 3;
+    display: flex;
+    flex: none;
+    flex-direction: column;
+    width: clamp(320px, 32vw, 420px);
+    min-height: 0;
+    border-left: 1px solid var(--line);
+    background: var(--bg);
+    animation: wf-talk-in 0.28s cubic-bezier(0.22, 1, 0.36, 1);
+  }
+  .wf-talk > header {
+    display: flex;
+    flex: none;
+    align-items: center;
+    gap: 9px;
+    padding: 6px 8px 6px 14px;
+    border-bottom: 1px solid var(--line);
+  }
+  .wf-talk > header b {
+    flex: 1;
+    min-width: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+    font-size: 15px;
+    font-weight: 600;
+  }
+  .wf-talk-body {
+    position: relative;
+    display: flex;
+    flex: 1;
+    min-height: 0;
+  }
+  /* On a phone it rises from the bottom, the sentence still in sight. */
+  .m-p .wf-talk {
+    position: absolute;
+    inset: auto 0 0;
+    width: auto;
+    height: 62%;
+    border: 1px solid var(--line);
+    border-bottom: 0;
+    border-radius: 20px 20px 0 0;
+    overflow: hidden;
+    animation-name: wf-talk-up;
+  }
+  @keyframes wf-talk-in {
+    from {
+      opacity: 0;
+      transform: translateX(24px);
+    }
+  }
+  @keyframes wf-talk-up {
+    from {
+      transform: translateY(100%);
+    }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .wf-talk {
+      animation: none;
+    }
+  }
+  .wf-proposal {
+    position: relative;
+    z-index: 2;
+    display: flex;
+    flex: none;
+    align-items: center;
+    gap: 8px;
+    margin: 0 16px;
+    padding: 6px 6px 6px 14px;
+    border: 1px solid var(--line-2);
+    border-radius: 12px;
+    background: var(--card);
+  }
+  .wf-proposal p {
+    flex: 1;
+    min-width: 0;
+    margin: 0;
+    font-size: 14px;
+  }
+  /* Passages and the time rail */
+  .wf-passages {
+    display: grid;
+    gap: 6px;
+  }
+  .wf-run-name {
+    margin: 0 0 4px;
+    color: var(--ink-3);
+    font-size: 14px;
+  }
+  .m-pan.wf-run {
+    padding: 14px;
+    margin: 0 0 10px;
+  }
+  .wf-run-on {
+    border-color: var(--accent);
+  }
+  .wf-run-head {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    width: 100%;
+    color: inherit;
+    text-align: left;
+  }
+  .wf-run-head .m-gr {
+    flex: 1;
+    min-width: 0;
+  }
+  .wf-run-head b {
+    display: block;
+    font-size: 15px;
+    font-weight: 600;
+  }
+  .wf-run-head p {
+    margin: 2px 0 0;
+    color: var(--ink-3);
+    font: 12px var(--font-code);
+  }
+  .wf-run-error {
+    margin: 8px 0 0;
+    color: var(--danger);
+    font-size: 13px;
+  }
+  .wf-run-empty {
+    margin: 8px 0 0;
+    color: var(--ink-3);
+    font-size: 13px;
+  }
+  .wf-run-steps {
+    display: grid;
+    gap: 6px;
+    margin-top: 10px;
+    padding-top: 10px;
+    border-top: 1px solid var(--line);
+  }
+  .wf-run-step {
+    display: flex;
+    gap: 8px;
+    align-items: baseline;
+    color: var(--ink-2);
+    font-size: 14px;
+  }
+  .wf-run-step i {
+    flex: none;
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+    background: var(--line-2);
+  }
+  .wf-run-step b {
+    color: var(--ink);
+    font-weight: 500;
+  }
+  .wf-run-step.done i {
+    background: var(--ok);
+  }
+  .wf-run-step.failed i {
+    background: var(--danger);
+  }
+  .wf-run-step.running i {
+    background: var(--accent);
+  }
+  .wf-run-step.skipped {
+    opacity: 0.55;
+  }
+  .wf-run-step.failed,
+  .wf-run-step.failed b {
+    color: var(--danger);
+  }
+  .wf-rail {
+    min-width: 0;
+  }
+  .wf-rail-group {
+    min-width: 0;
+    margin: 0;
+    padding: 0;
+    border: 0;
+  }
+  .wf-hour {
+    display: grid;
+    gap: 6px;
+    margin-top: 4px;
+  }
+  .wf-hour-track {
+    position: relative;
+    align-items: end;
+    cursor: ew-resize;
+    outline: none;
+  }
+  .wf-hour-track:focus-visible {
+    outline: 2px solid var(--accent);
+    outline-offset: 2px;
+  }
+  .wf-hour-track s {
+    flex: 1;
+    height: 18px;
+    opacity: 0.35;
+  }
+  .wf-hour-track s.m-f {
+    opacity: 0.65;
+  }
+  .wf-hour-track s.m-on {
+    opacity: 1;
+  }
+  .wf-hour-pin {
+    position: absolute;
+    top: -2px;
+    width: 3px;
+    height: 26px;
+    border-radius: 2px;
+    background: var(--accent);
+    transform: translateX(-50%);
+    pointer-events: none;
+  }
+}

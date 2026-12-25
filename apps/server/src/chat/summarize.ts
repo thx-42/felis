@@ -166,7 +166,12 @@ async function compact(
       limit,
     });
     const answer = sessionSummarySchema.parse(
-      await askWithoutTools(deps, { ...ask, instructions, message }),
+      await askWithoutTools(deps, {
+        ...ask,
+        instructions,
+        message,
+        small: true,
+      }),
     );
     const condensed = answer.summary.trim();
     if (!condensed || condensed.length >= message.length)

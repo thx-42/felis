@@ -36,7 +36,7 @@ test("groups humans before agents and marks agents", () => {
   expect(html.indexOf("Humains")).toBeLessThan(html.indexOf("Teo"));
   expect(html.indexOf("Teo")).toBeLessThan(html.indexOf("Agents"));
   expect(html.indexOf("Agents")).toBeLessThan(html.indexOf("Mimi"));
-  expect(html).toContain("AGENT");
+  expect(html).toContain("Agents");
   expect(html).not.toContain("HUMAIN");
 });
 

@@ -48,6 +48,7 @@
     "safeBadPassword": "Wrong password: check it, then try again.",
     "safeBadCode": "Code refused: type the code your app shows now, or a backup code.",
     "safeBadTotp": "This item's 2FA key cannot be read: fix it in the vault.",
+    "safeItemStale": "This item was changed in the meantime. Copy what you changed, open it again, then redo it.",
     "safeFieldsRequired": "A new item needs its fields: fill them in, then save.",
     "safePasskeyFixed": "A passkey cannot be edited: only its name, use, sites and agents change.",
     "safeItemExists": "An item is already called “{{name}}” in this workspace: choose another name.",
@@ -61,12 +62,15 @@
     "orgLoop": "This agent is already above that chief: pick another one to avoid a loop.",
     "orgGroupUnknown": "This group no longer exists. Reload the org chart.",
     "orgGroupNameTaken": "A role or team is already called {{name}}: pick another name.",
+    "teamNeedsChief": "{{team}} would have no chief left: add another agent first, or delete the group.",
+    "teamNeedsAgent": "Give this role to an agent first: it will be the chief.",
     "orgChiefNotInGroup": "The chief must belong to the group: drag this agent into it first.",
     "boardAssigneeUnknown": "This assignee does not belong to this workspace: pick a member or a group that does.",
     "boardColumnNotEmpty": "This column still has cards: pick another column to move them to, or move them first.",
     "boardLastColumn": "A board keeps at least one column: add another one before deleting this one.",
     "boardLastBoard": "A workspace keeps at least one board: add another one before deleting this one.",
     "boardOtherBoard": "A card does not move between boards: pick a column of the same board.",
+    "phoneLinkExpired": "This QR code has expired or was already used. Show a new one.",
     "pairingInvalid": "This pairing code is unknown or expired. Ask for a new one in Settings › Machines.",
     "pairingLocked": "Too many tries. Wait a minute, then try again.",
     "originRefused": "Connection refused: it must come from Felis's own page. Check that the address you opened is the instance's (FELIS_ORIGIN).",
@@ -102,7 +106,14 @@
     "cardHasAccount": "This person already has a felis account: they sign in with it, not with a code.",
     "cardNotPerson": "Only a person's card can be connected to an agent, not a company's.",
     "cardConnectPrivate": "This card is private to a member: connecting would show their notes to the person. Add them as a member from Settings › Members.",
-    "ingestionAdminOnly": "Only workspace admins change how files are classified."
+    "backupDamaged": "A copy of your data is damaged: felis did not keep it. Try again; if it goes on, check this machine’s disk.",
+    "backupNoRoom": "Not enough disk space for a backup: free some space, then try again.",
+    "backupLinkUsed": "This export link was already used or has expired: choose “Export” again.",
+    "backupUnknownFile": "This file is not a felis export.",
+    "backupNotOpened": "This file cannot be opened: the passphrase is wrong, or the file is damaged.",
+    "backupDataNotEmpty": "The folder {{path}} already holds data: a restore only goes into an empty folder.",
+    "backupOtherKey": "FELIS_VAULT_KEY is not this backup’s key: remove that variable, or set the former key.",
+    "opencodeFreeExists": "OpenCode’s free models are already added to this workspace."
   },
   "board": {
     "defaultName": "General",
@@ -159,5 +170,10 @@
       "key": "What it is",
       "fromKnowledge": "The agent's own knowledge"
     }
+  },
+  "restore": {
+    "passphrase": "Passphrase of the export: ",
+    "noFile": "Name the file to restore: pnpm admin:restore <file.felis>",
+    "done": "Your data is back. Start felis as usual.\n"
   }
 }

@@ -7,12 +7,15 @@ import {
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { type FormEvent, useId, useState } from "react";
 import { useTranslation } from "react-i18next";
+import { AgentCat } from "../avatar/cat-avatar.tsx";
 import { CatStudio } from "../avatar/cat-studio.tsx";
 import { i18n } from "../i18n/i18n.ts";
+import { Box } from "../kit/bits.tsx";
+import { FieldRow } from "../kit/row.tsx";
 import { ApiError, api } from "../lib/api.ts";
 import { useHandleAvailability } from "../onboarding/queries.ts";
 import { Button } from "../ui/button.tsx";
-import { Input } from "../ui/input.tsx";
+import { CardPan } from "./card-pan.tsx";
 
 type Identity = { name: string; handle: string; appearance: AgentAppearance };
 
@@ -32,55 +35,73 @@ function useApply(agentId: string, onApplied: () => void) {
   });
 }
 
-type HandleStatus = "current" | "checking" | "available" | "taken";
+/** A name is not prose: no suggestion, no red line under it. */
+const plain = { maxLength: 64, autoComplete: "off", spellCheck: false };
 
-function handleStatus(
-  handle: string,
-  current: string,
-  available?: boolean,
-): HandleStatus {
-  if (handle === current) return "current";
-  if (available === undefined) return "checking";
-  return available ? "available" : "taken";
-}
-
-function Field({
-  label,
-  value,
-  note,
-  onChange,
-}: {
-  label: string;
-  value: string;
-  note?: string | undefined;
-  onChange: (value: string) => void;
-}) {
-  const id = useId();
-  return (
-    <label htmlFor={id} className="field label">
-      {label}
-      <Input
-        id={id}
-        value={value}
-        onChange={(event) => onChange(event.target.value)}
-        maxLength={64}
-        autoComplete="off"
-        spellCheck={false}
-        className="font-normal text-ink"
-      />
-      {note ? (
-        <span role="status" className="t3 text-xs font-normal">
-          {note}
-        </span>
-      ) : null}
-    </label>
-  );
+/** Whether a handle is free, said under its field; one's own needs no word. */
+function useHandleNote(handle: string, current: string) {
+  const { t } = useTranslation("chat");
+  const available = useHandleAvailability(handle).data?.available;
+  if (handle === current || available === undefined) {
+    return { taken: false, note: undefined };
+  }
+  return {
+    taken: !available,
+    note: t(
+      available
+        ? "proposalForm.handleStatus.available"
+        : "proposalForm.handleStatus.taken",
+    ),
+  };
 }
 
 function failureText(failure: unknown): string | undefined {
   if (failure === null) return undefined;
   if (failure instanceof ApiError) return failure.message;
   return i18n.t("chat:proposalForm.saveFailed");
+}
+
+function IdentityRows({
+  name,
+  handle,
+  note,
+  onName,
+  onHandle,
+}: {
+  name: string;
+  handle: string;
+  note: string | undefined;
+  onName: (name: string) => void;
+  onHandle: (handle: string) => void;
+}) {
+  const { t } = useTranslation("chat");
+  const id = useId();
+  return (
+    <Box>
+      <FieldRow title={t("proposalForm.name")} htmlFor={`${id}-name`}>
+        <input
+          id={`${id}-name`}
+          {...plain}
+          value={name}
+          onChange={(event) => onName(event.target.value)}
+        />
+      </FieldRow>
+      <FieldRow
+        title={t("proposalForm.handle")}
+        text={note}
+        htmlFor={`${id}-handle`}
+      >
+        <input
+          id={`${id}-handle`}
+          {...plain}
+          value={handle}
+          onChange={(event) =>
+            onHandle(event.target.value.replace(/^@/, "").toLowerCase())
+          }
+        />
+      </FieldRow>
+    </Box>
+  );
 }
 
 /** An agent's identity, editable, saved only when the human says so. */
@@ -102,7 +123,6 @@ export function ProposalForm({
   const [handle, setHandle] = useState(initial.handle);
   const [appearance, setAppearance] = useState(initial.appearance);
   const [studio, setStudio] = useState(false);
-  const availability = useHandleAvailability(handle);
   const apply = useApply(agentId, onApplied);
   const body = applyProfileSchema.safeParse({
     name,
@@ -110,17 +130,7 @@ export function ProposalForm({
     appearance,
     ...(messageId === undefined ? {} : { messageId }),
   });
-  const status = handleStatus(
-    handle,
-    currentHandle,
-    availability.data?.available,
-  );
-  const statusNote =
-    status === "available"
-      ? t("proposalForm.handleStatus.available")
-      : status === "taken"
-        ? t("proposalForm.handleStatus.taken")
-        : undefined;
+  const { taken, note } = useHandleNote(handle, currentHandle);
   const error = failureText(apply.error);
 
   function submit(event: FormEvent<HTMLFormElement>) {
@@ -129,47 +139,55 @@ export function ProposalForm({
   }
 
   return (
-    <form
-      onSubmit={submit}
-      aria-label={t("proposalForm.label")}
-      className={`card mt-2 flex flex-col gap-3 p-4 ${studio ? "max-w-4xl" : "max-w-xl"}`}
+    <CardPan
+      wide={studio}
+      label={t("proposalForm.label")}
+      lead={<AgentCat agent={{ handle, appearance }} size={44} still />}
+      title={name}
+      text={`@${handle}`}
+      hue={appearance.hue}
     >
-      <Field label={t("proposalForm.name")} value={name} onChange={setName} />
-      <Field
-        label={t("proposalForm.handle")}
-        value={handle}
-        note={body.success ? statusNote : t("proposalForm.handleHint")}
-        onChange={(value) => setHandle(value.replace(/^@/, "").toLowerCase())}
-      />
-      {studio ? (
-        <CatStudio
-          seed={handle}
-          kind="agent"
-          appearance={appearance}
-          onChange={setAppearance}
+      <form onSubmit={submit} aria-label={t("proposalForm.label")}>
+        <IdentityRows
+          name={name}
+          handle={handle}
+          note={body.success ? note : t("proposalForm.handleHint")}
+          onName={setName}
+          onHandle={setHandle}
         />
-      ) : null}
-      {error === undefined ? null : (
-        <p role="alert" className="text-sm text-danger">
-          {error}
-        </p>
-      )}
-      <div className="flex flex-wrap gap-2">
-        <Button
-          type="submit"
-          variant="accent"
-          disabled={!body.success || status === "taken" || apply.isPending}
-        >
-          {apply.isPending
-            ? t("proposalForm.applying")
-            : t("proposalForm.apply")}
-        </Button>
-        <Button variant="ghost" onClick={() => setStudio((open) => !open)}>
-          {studio
-            ? t("proposalForm.closeStudio")
-            : t("proposalForm.openStudio")}
-        </Button>
-      </div>
-    </form>
+        {studio ? (
+          <CatStudio
+            seed={handle}
+            kind="agent"
+            appearance={appearance}
+            onChange={setAppearance}
+          />
+        ) : null}
+        {error === undefined ? null : (
+          <p role="alert" className="text-danger!">
+            {error}
+          </p>
+        )}
+        <div className="m-cks">
+          <Button
+            type="submit"
+            variant="accent"
+            disabled={!body.success || taken || apply.isPending}
+          >
+            {apply.isPending
+              ? t("proposalForm.applying")
+              : t("proposalForm.apply")}
+          </Button>
+          <Button
+            variant="secondary"
+            onClick={() => setStudio((open) => !open)}
+          >
+            {studio
+              ? t("proposalForm.closeStudio")
+              : t("proposalForm.openStudio")}
+          </Button>
+        </div>
+      </form>
+    </CardPan>
   );
 }

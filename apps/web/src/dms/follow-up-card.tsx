@@ -2,10 +2,12 @@ import type { FollowUp, FollowUpDecide } from "@felis/shared";
 import { Link } from "@tanstack/react-router";
 import { type FormEvent, useState } from "react";
 import { useTranslation } from "react-i18next";
+import { hueFor } from "../kit/hash-hue.ts";
 import { errorText } from "../settings/errors.ts";
 import { Button } from "../ui/button.tsx";
 import { FollowUpDraft } from "./follow-up-draft.tsx";
 import { useDecideFollowUp, useFollowUps } from "./follow-up-queries.ts";
+import { NeedCard } from "./need-card.tsx";
 
 type CheckKey = "calendar" | "reminder" | "mail";
 type Checks = Record<CheckKey, boolean>;
@@ -41,7 +43,7 @@ function CheckBox(props: {
   onChange: (checked: boolean) => void;
 }) {
   return (
-    <label className="flex items-start gap-2 text-sm">
+    <label className="flex items-start gap-2.5">
       <input
         type="checkbox"
         className="mt-0.5"
@@ -143,17 +145,12 @@ function FollowUpHeader({
 }) {
   const { t } = useTranslation("people");
   return (
-    <>
-      <h3 className="text-[15px] leading-snug font-semibold">
-        {t(
-          followUp.draft === null ? "followUps.title" : "followUps.draftTitle",
-        )}
-      </h3>
-      <p className="text-sm font-medium wrap-anywhere">{followUp.title}</p>
+    <div className="grid gap-1">
+      <p className="font-medium wrap-anywhere">{followUp.title}</p>
       {followUp.question ? (
-        <p className="text-sm wrap-anywhere">{followUp.question}</p>
+        <p className="text-ink-2 wrap-anywhere">{followUp.question}</p>
       ) : null}
-      <p className="text-xs text-ink-3">
+      <p className="text-sm text-ink-3">
         {t("followUps.document")}{" "}
         <Link
           className="text-accent underline"
@@ -164,7 +161,7 @@ function FollowUpHeader({
           {followUp.document.name}
         </Link>
       </p>
-    </>
+    </div>
   );
 }
 
@@ -182,11 +179,9 @@ function FollowUpActions(props: {
           {errorText(props.error)}
         </p>
       ) : null}
-      <div className="flex flex-wrap items-center gap-2">
-        <Button variant="accent" disabled={props.busy} onClick={props.onStart}>
-          {t("followUps.start")}
-        </Button>
+      <div className="m-two">
         <Button
+          size="key"
           variant="secondary"
           disabled={props.busy}
           onClick={() =>
@@ -194,6 +189,14 @@ function FollowUpActions(props: {
           }
         >
           {t("followUps.dismiss")}
+        </Button>
+        <Button
+          size="key"
+          variant="accent"
+          disabled={props.busy}
+          onClick={props.onStart}
+        >
+          {t("followUps.start")}
         </Button>
       </div>
     </>
@@ -208,6 +211,7 @@ export function FollowUpCard({
   workspaceId: string;
   followUp: FollowUp;
 }) {
+  const { t } = useTranslation("people");
   const decide = useDecideFollowUp(workspaceId);
   const [checks, setChecks] = useState(() => initialChecks(followUp));
   // Their corrections; the agent's own words until then.
@@ -221,7 +225,12 @@ export function FollowUpCard({
   const answer = (text: string) =>
     send({ calendar: false, reminder: false, mail: false, text });
   return (
-    <div className="mb-3 flex flex-col gap-3 rounded-lg border border-line-2 bg-surface p-4">
+    <NeedCard
+      hue={hueFor(followUp.id)}
+      title={t(
+        followUp.draft === null ? "followUps.title" : "followUps.draftTitle",
+      )}
+    >
       <FollowUpHeader workspaceId={workspaceId} followUp={followUp} />
       <FollowUpDraft
         workspaceId={workspaceId}
@@ -237,23 +246,18 @@ export function FollowUpCard({
         onDecide={send}
       />
       <ReplyForm busy={decide.isPending} onText={answer} />
-    </div>
+    </NeedCard>
   );
 }
 
 /** The follow-up cards waiting in Today. */
 export function FollowUps({ workspaceId }: { workspaceId: string }) {
   const followUps = useFollowUps(workspaceId).data ?? [];
-  if (followUps.length === 0) return null;
-  return (
-    <div className="flex flex-col">
-      {followUps.map((followUp) => (
-        <FollowUpCard
-          key={followUp.id}
-          workspaceId={workspaceId}
-          followUp={followUp}
-        />
-      ))}
-    </div>
-  );
+  return followUps.map((followUp) => (
+    <FollowUpCard
+      key={followUp.id}
+      workspaceId={workspaceId}
+      followUp={followUp}
+    />
+  ));
 }

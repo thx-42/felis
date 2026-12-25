@@ -3,19 +3,13 @@ import type {
   ComputerAgent,
   WorkspaceComputer,
 } from "@felis/shared";
-import { cn } from "../lib/cn.ts";
+import { useTranslation } from "react-i18next";
 import { NappingCat } from "./sleeping.tsx";
 
-/** The lines of a drawn window: a page has a picture, a terminal has not. */
+/** The lines of a drawn window, by width: a terminal writes shorter ones. */
 const drawn = {
-  browser: ["h-7 w-full bg-line-2", "w-4/5", "w-3/5", "w-1/3 bg-accent-strong"],
-  terminal: [
-    "w-2/5 bg-accent-strong",
-    "w-5/6",
-    "w-3/5",
-    "w-1/3 bg-accent-strong",
-    "w-3/4",
-  ],
+  browser: ["45%", "100%", "80%", "96%", "60%"],
+  terminal: ["30%", "70%", "50%", "85%", "40%"],
 };
 
 function MiniWindow({
@@ -25,75 +19,55 @@ function MiniWindow({
   agent: ComputerAgent;
   summary: AgentSummary | undefined;
 }) {
-  if (agent.activity === null) {
+  if (agent.activity === null)
     return (
-      <div className="grid place-items-center rounded-sm border border-line bg-panel">
+      <div className="m-nap">
         <NappingCat agent={summary} size={34} />
       </div>
     );
-  }
   return (
-    <div className="relative flex flex-col gap-1.5 overflow-hidden rounded-sm border border-line-2 bg-surface px-2.5 pt-7 pb-2.5">
-      <span className="absolute inset-x-0 top-0 h-[17px] bg-panel" />
-      {drawn[agent.activity].map((line) => (
-        <i
-          key={line}
-          className={cn("block h-1.5 rounded-[3px] bg-line-2", line)}
-        />
+    <div className="m-win">
+      {drawn[agent.activity].map((width) => (
+        <i key={width} style={{ width }} />
       ))}
-      <span className="absolute right-1.5 bottom-1.5">
-        <NappingCat agent={summary} size={26} asleep={false} />
-      </span>
     </div>
   );
 }
 
 const SHOWN = 4;
 
-/** A computer at a glance: a window per agent, or the dark when it sleeps. */
+/** A computer at a glance: a window per agent, or who it waits for when it sleeps. */
 export function MiniScreens({
   computer,
   agents,
   only,
-  className,
 }: {
   computer: WorkspaceComputer;
   agents: ReadonlyMap<string, AgentSummary>;
   /** Only this agent's window. */
   only?: string;
-  className?: string;
 }) {
+  const { t } = useTranslation("computer");
   const shown = computer.agents
     .filter((agent) => only === undefined || agent.agentId === only)
     .slice(0, SHOWN);
   const dark =
     computer.state !== "running" ||
-    (only !== undefined && shown[0]?.activity === null);
+    shown.every((agent) => agent.activity === null);
   if (dark) {
+    const name = agents.get(shown[0]?.agentId ?? "")?.name;
     return (
-      <div
-        aria-hidden="true"
-        className={cn(
-          "relative grid place-content-center overflow-hidden border-line border-b bg-bg",
-          className,
+      <div className="m-scrn m-z">
+        {name === undefined ? (
+          <NappingCat size={48} />
+        ) : (
+          t("computers.wakesFor", { name })
         )}
-      >
-        <span className="fade fade-down o-15" />
-        <NappingCat
-          agent={only === undefined ? undefined : agents.get(only)}
-          size={60}
-        />
       </div>
     );
   }
   return (
-    <div
-      aria-hidden="true"
-      className={cn(
-        "grid auto-cols-fr grid-flow-col gap-2 border-line border-b bg-linear-to-b from-raised to-navy p-3",
-        className,
-      )}
-    >
+    <div aria-hidden="true" className="m-scrn m-scrs">
       {shown.map((agent) => (
         <MiniWindow
           key={agent.agentId}

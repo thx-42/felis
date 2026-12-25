@@ -118,7 +118,8 @@ test("a follow-up is only proposed, whatever its confidence: nothing enters the 
   const second = await scene.upload(server.browser, "bail.txt", "Bail.");
   expect(second.status).toBe(201);
   await idle();
-  expect(await listFollowUps(server, ws)).toHaveLength(2);
+  // Nothing to answer or to write, and years ahead: it waits for its time.
+  expect(await listFollowUps(server, ws)).toHaveLength(1);
   expect(eventsOf(server, ws)).toHaveLength(0);
   // An agenda entry wakes an agent on the file's words: none without a click.
   expect(server.db.select().from(schedule).all()).toEqual(wakes);

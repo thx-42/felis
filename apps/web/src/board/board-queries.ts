@@ -2,6 +2,7 @@ import {
   type Board,
   boardSchema,
   boardsSchema,
+  type CardDetail,
   type CreateBoard,
   type CreateCard,
   type CreateColumn,
@@ -156,10 +157,38 @@ function cardRequest(workspaceId: string, change: CardChange) {
 /** Any change to a card; the board and the card are read again. */
 export function useChangeCard(workspaceId: string) {
   const queryClient = useQueryClient();
+  const mutationKey = ["card-change", workspaceId];
   return useMutation({
+    mutationKey,
+    // One after the other, in the order of the clicks.
+    scope: { id: mutationKey.join() },
     mutationFn: (change: CardChange) => cardRequest(workspaceId, change),
+    // Shown at once: the next click starts from this one, not from before it.
+    onMutate: (change) => {
+      if (change.kind !== "update") return;
+      const { description, assignees, dueDate } = change.body;
+      queryClient.setQueryData<CardDetail>(
+        cardKey(workspaceId, change.cardId),
+        (card) =>
+          card && {
+            ...card,
+            ...(description !== undefined && { description }),
+            ...(assignees !== undefined && { assignees }),
+            ...(dueDate !== undefined && { dueDate }),
+          },
+      );
+    },
+    onError: (_error, change) => {
+      if (change.kind === "create") return;
+      return queryClient.invalidateQueries({
+        queryKey: cardKey(workspaceId, change.cardId),
+      });
+    },
     onSuccess: (card) => {
-      queryClient.setQueryData(cardKey(workspaceId, card.id), card);
+      // An answer older than a click still leaving would undo it on screen.
+      if (queryClient.isMutating({ mutationKey }) === 1) {
+        queryClient.setQueryData(cardKey(workspaceId, card.id), card);
+      }
       return queryClient.invalidateQueries({
         queryKey: ["board", workspaceId],
       });

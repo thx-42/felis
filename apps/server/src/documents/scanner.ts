@@ -1,7 +1,7 @@
 import { createHash } from "node:crypto";
 import { constants } from "node:fs";
 import { mkdir, open, readdir, realpath } from "node:fs/promises";
-import { extname, join, resolve } from "node:path";
+import { dirname, extname, join, resolve } from "node:path";
 import { and, eq, or, sql } from "drizzle-orm";
 import type { Logger } from "pino";
 import type { Database } from "../db/database.ts";
@@ -96,8 +96,12 @@ export async function collectScanner(
     resolve(await realpath(dataDir), "workspaces", id, "scanner")
   )
     return;
+  const entries = await readdir(dir, { withFileTypes: true });
+  const here = new Set(entries.map((entry) => join(dir, entry.name)));
+  for (const path of hashes.keys())
+    if (dirname(path) === dir && !here.has(path)) hashes.delete(path);
   let remaining = 5;
-  for (const entry of await readdir(dir, { withFileTypes: true })) {
+  for (const entry of entries) {
     if (!entry.isFile() || entry.name.startsWith(".")) continue;
     const mediaType =
       media[extname(entry.name).toLowerCase()] ?? "application/octet-stream";

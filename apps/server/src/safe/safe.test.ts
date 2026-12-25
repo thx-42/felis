@@ -177,3 +177,33 @@ describe("items", () => {
     expect((await browser.post(`${base()}/items`, card)).status).toBe(400);
   });
 });
+
+describe("an item changed meanwhile", () => {
+  it("keeps a newer password from a form opened before it", async () => {
+    const { browser } = server;
+    await openSafe(browser);
+    const { safes } = safeContentsSchema.parse(
+      await (await browser.get(base())).json(),
+    );
+    const first = tdac(safes[0]?.id ?? "");
+    const opened = safeItemDetailSchema.parse(
+      await (await browser.post(`${base()}/items`, first)).json(),
+    );
+    const put = (password: string) =>
+      browser.get(`${base()}/items/${opened.id}`, {
+        method: "PUT",
+        headers: { "content-type": "application/json" },
+        body: JSON.stringify({
+          ...first,
+          fields: { ...first.fields, password },
+          unchangedSince: opened.updatedAt,
+        }),
+      });
+    // Two changes in the same millisecond would look like one.
+    await new Promise((resolve) => setTimeout(resolve, 5));
+    expect((await put("newer")).status).toBe(200);
+    expect((await put("older")).status).toBe(409);
+    const kept = await browser.get(`${base()}/items/${opened.id}`);
+    expect(await kept.json()).toMatchObject({ fields: { password: "newer" } });
+  });
+});

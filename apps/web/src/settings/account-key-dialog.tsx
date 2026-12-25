@@ -84,7 +84,7 @@ function KeyMain({
         </p>
       )}
       {failure === undefined ? null : (
-        <p role="alert" className="text-sm text-danger">
+        <p role="alert" className="m-err">
           {errorText(failure)}
         </p>
       )}
@@ -101,6 +101,7 @@ function KeyMain({
 
 function KeyFooter({
   label,
+  canEdit,
   onRemove,
   onTest,
   testing,
@@ -108,6 +109,7 @@ function KeyFooter({
   entries,
 }: {
   label: string;
+  canEdit: boolean;
   onRemove: () => void;
   onTest: () => void;
   testing: boolean;
@@ -117,7 +119,9 @@ function KeyFooter({
   const { t } = useTranslation("settings");
   return (
     <>
-      <DangerButton label={t("providerCard.delete")} onClick={onRemove} />
+      {canEdit ? (
+        <DangerButton label={t("providerCard.delete")} onClick={onRemove} />
+      ) : null}
       <span className="flex-1" />
       <Button size="sm" disabled={pending} onClick={onTest}>
         {testing ? t("providerCard.testing") : t("providerCard.test")}
@@ -125,6 +129,32 @@ function KeyFooter({
       <MoreMenu name={label} entries={entries} />
     </>
   );
+}
+
+function keyEntries(
+  test: ReturnType<typeof useKeyTest>["test"],
+  canEdit: boolean,
+  removeKey: () => void,
+  t: ReturnType<typeof useTranslation<"settings">>["t"],
+): MenuEntry[] {
+  return [
+    {
+      label: test.isPending
+        ? t("providerCard.testing")
+        : t("providerCard.test"),
+      disabled: test.isPending,
+      onSelect: () => test.mutate(),
+    },
+    ...(canEdit
+      ? [
+          {
+            label: t("providerCard.delete"),
+            danger: true,
+            onSelect: removeKey,
+          },
+        ]
+      : []),
+  ];
 }
 
 export function KeyDialog({
@@ -145,16 +175,7 @@ export function KeyDialog({
     label,
     onClose,
   );
-  const entries: MenuEntry[] = [
-    {
-      label: test.isPending
-        ? t("providerCard.testing")
-        : t("providerCard.test"),
-      disabled: test.isPending,
-      onSelect: () => test.mutate(),
-    },
-    { label: t("providerCard.delete"), danger: true, onSelect: removeKey },
-  ];
+  const entries = keyEntries(test, canEdit, removeKey, t);
   return (
     <AccountDialogFrame
       title={label}
@@ -185,6 +206,7 @@ export function KeyDialog({
       footer={
         <KeyFooter
           label={label}
+          canEdit={canEdit}
           onRemove={removeKey}
           onTest={() => test.mutate()}
           testing={test.isPending}

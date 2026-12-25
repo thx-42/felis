@@ -38,6 +38,54 @@ function blockedRecently(db: Database, itemId: string): number {
   return row?.n ?? 0;
 }
 
+function lastUse(db: Database, itemId: string): SafeItemSummary["lastUse"] {
+  const row = db
+    .select({ agentMemberId: safeUse.agentMemberId, at: safeUse.createdAt })
+    .from(safeUse)
+    .where(and(eq(safeUse.itemId, itemId), eq(safeUse.verdict, "allow")))
+    .orderBy(desc(safeUse.createdAt))
+    .limit(1)
+    .get();
+  return row
+    ? { agentMemberId: row.agentMemberId, at: row.at.toISOString() }
+    : null;
+}
+
+const listedUses = 100;
+
+/** Who used these items since the month began. */
+export function usesOf(db: Database, itemIds: string[], now = new Date()) {
+  if (itemIds.length === 0) return { uses: [], usesCount: 0 };
+  const since = new Date(now.getFullYear(), now.getMonth(), 1);
+  const mine = and(
+    inArray(safeUse.itemId, itemIds),
+    gt(safeUse.createdAt, since),
+  );
+  const total = db.select({ n: count() }).from(safeUse).where(mine).get();
+  const rows = db
+    .select()
+    .from(safeUse)
+    .where(mine)
+    .orderBy(desc(safeUse.createdAt))
+    .limit(listedUses)
+    .all();
+  return {
+    uses: rows.map((use) => ({ ...useView(use), itemId: use.itemId })),
+    usesCount: total?.n ?? 0,
+  };
+}
+
+function useView(use: typeof safeUse.$inferSelect) {
+  return {
+    id: use.id,
+    agentMemberId: use.agentMemberId,
+    threadId: use.threadId,
+    verdict: use.verdict,
+    reason: use.reason,
+    at: use.createdAt.toISOString(),
+  };
+}
+
 export function itemSummary(db: Database, row: ItemRow): SafeItemSummary {
   return {
     id: row.id,
@@ -51,6 +99,7 @@ export function itemSummary(db: Database, row: ItemRow): SafeItemSummary {
     agentIds: row.agentIds,
     createdByAgentId: row.createdByAgentId,
     blocked: blockedRecently(db, row.id),
+    lastUse: lastUse(db, row.id),
     updatedAt: row.updatedAt.toISOString(),
   };
 }
@@ -91,14 +140,7 @@ export function itemDetail(deps: Deps, row: ItemRow): SafeItemDetail {
   return {
     ...itemSummary(deps.db, row),
     fields: fieldsView(openFields(deps.crypto, row)),
-    uses: uses.map((use) => ({
-      id: use.id,
-      agentMemberId: use.agentMemberId,
-      threadId: use.threadId,
-      verdict: use.verdict,
-      reason: use.reason,
-      at: use.createdAt.toISOString(),
-    })),
+    uses: uses.map(useView),
   };
 }
 
@@ -128,6 +170,13 @@ export function saveItem(
   const known = itemId ? requireItem(db, itemId, who, "edit") : undefined;
   if (!known && !input.fields) {
     throw new AppError("SAFE_FIELDS_REQUIRED", "api:errors.safeFieldsRequired");
+  }
+  if (
+    known &&
+    input.unchangedSince !== undefined &&
+    input.unchangedSince !== known.updatedAt.toISOString()
+  ) {
+    throw new AppError("SAFE_ITEM_STALE", "api:errors.safeItemStale");
   }
   if (known?.kind === "passkey" && input.fields) {
     throw new AppError("SAFE_PASSKEY_FIXED", "api:errors.safePasskeyFixed");

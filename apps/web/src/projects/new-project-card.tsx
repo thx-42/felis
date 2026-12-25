@@ -1,9 +1,10 @@
 import { useState } from "react";
 import { useTranslation } from "react-i18next";
+import { Icon } from "../kit/icon.tsx";
 import { cn } from "../lib/cn.ts";
 import { NewProjectDialog } from "./new-project-dialog.tsx";
 
-/** The empty place where the next project goes. */
+/** The empty place where the next project goes, a line at the end of the projects. */
 export function NewProjectCard({
   workspaceId,
   className,
@@ -17,18 +18,16 @@ export function NewProjectCard({
     <>
       <button
         type="button"
-        aria-label={t("new")}
         onClick={() => setCreating(true)}
-        className={cn(
-          "flex flex-col items-center justify-center gap-1 rounded-lg border-[1.5px] border-line-2 border-dashed p-4 text-center text-ink-2 hover:border-accent hover:text-ink",
-          className,
-        )}
+        className={cn("m-row m-code-newpj", className)}
       >
-        <span aria-hidden="true" className="text-xl leading-none">
-          +
+        <span className="m-ic">
+          <Icon name="plus" />
         </span>
-        <span className="text-sm font-semibold">{t("new")}</span>
-        <span className="t3 text-xs">{t("newHint")}</span>
+        <span className="m-tx">
+          <b>{t("new")}</b>
+          <p>{t("newHint")}</p>
+        </span>
       </button>
       {creating ? (
         <NewProjectDialog

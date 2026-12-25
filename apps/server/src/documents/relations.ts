@@ -1,5 +1,5 @@
 import type { DocumentParty } from "@felis/shared";
-import { and, eq, isNull } from "drizzle-orm";
+import { and, eq, isNull, sql } from "drizzle-orm";
 import { z } from "zod";
 import { newId } from "../db/id.ts";
 import { cardFact, documentRelation, personQuestion } from "../db/schema.ts";
@@ -7,13 +7,13 @@ import type { StoredDocument } from "../library/document-note.ts";
 import { viewerOf } from "../people/card-access.ts";
 import { writeCardFact } from "../people/card-facts.ts";
 import type { CardActor } from "../people/card-log.ts";
-import { libraryThreshold } from "../people/confidence.ts";
+import { backedThreshold, libraryThreshold } from "../people/confidence.ts";
 import { askFact } from "../people/fact-question.ts";
 import { rejected } from "../people/fact-review.ts";
 import { alreadyKnownOrAsked, humanUploader } from "../people/party-about.ts";
 import { sameWords } from "../people/same-name.ts";
 import { fold } from "./fold.ts";
-import { isKinTie, oriented } from "./relations-kin.ts";
+import { isKinTie, kinBacked, oriented } from "./relations-kin.ts";
 import { aboutAnother, claimsIdentity, knownTies } from "./relations-known.ts";
 import { betweenParties } from "./relations-party.ts";
 
@@ -69,8 +69,9 @@ export const relationSchema = z.object({
 });
 export type Relation = z.infer<typeof relationSchema>;
 
-// Only retire machine proposals. Human answers and confirmed facts survive a retry.
-function retireProposals(actor: CardActor, path: string) {
+// Only retire what the machine proposed, or kept below the threshold. Human
+// answers and sure facts survive a retry.
+function retireProposals(actor: CardActor, path: string, threshold: number) {
   const { db, workspaceId } = actor;
   const where = and(
     eq(documentRelation.libraryKey, workspaceId),
@@ -78,9 +79,15 @@ function retireProposals(actor: CardActor, path: string) {
   );
   for (const row of db.select().from(documentRelation).where(where).all()) {
     if (row.factId)
-      db.delete(cardFact)
-        .where(and(eq(cardFact.id, row.factId), eq(cardFact.confirmed, false)))
-        .run();
+      db.run(sql`DELETE FROM card_fact WHERE id = ${row.factId} AND (
+        confirmed = 0 OR (
+          confidence < ${threshold} AND human_review = 0 AND NOT EXISTS (
+            SELECT 1 FROM person_question q
+            WHERE q.card_id = card_fact.card_id AND q.answer = 'yes'
+              AND json_extract(q.payload, '$.key') = card_fact.key
+          )
+        )
+      )`);
     if (row.questionId)
       db.delete(personQuestion)
         .where(
@@ -119,6 +126,29 @@ export function strongest(relations: readonly Relation[]): Relation[] {
     });
 }
 
+/**
+ * Whether a tie is kept without asking. A supplier or an employer read a little
+ * unsurely harms nobody; a relative does, unless the two cards back it (D-419).
+ */
+function keptAlone(
+  { db }: CardActor,
+  row: { id: string; name: string },
+  others: ReadonlySet<string>,
+  item: Relation,
+  threshold: number,
+): boolean {
+  if (item.confidence >= threshold) return true;
+  if (item.confidence < backedThreshold(threshold)) return false;
+  if (!isKinTie(item.relation)) return true;
+  const factsOf = (id: string) =>
+    db.select().from(cardFact).where(eq(cardFact.cardId, id)).all();
+  return kinBacked(
+    item.relation,
+    { name: row.name, facts: factsOf(row.id) },
+    { name: item.party, facts: [...others].flatMap(factsOf) },
+  );
+}
+
 export function noteRelations(
   actor: CardActor,
   doc: StoredDocument,
@@ -130,11 +160,11 @@ export function noteRelations(
   relations = betweenParties(relations, parties, sure).filter(
     (item) => !claimsIdentity(item.relation) && !aboutAnother(item, parties),
   );
-  retireProposals(actor, doc.path);
+  const threshold = libraryThreshold(actor.db, actor.workspaceId);
+  retireProposals(actor, doc.path, threshold);
   if (!doc.addedBy) return;
   const viewer = viewerOf(actor.db, actor.workspaceId, doc.addedBy);
   const agent = { ...actor, agent: {} };
-  const threshold = libraryThreshold(actor.db, actor.workspaceId);
   const ties = knownTies(actor);
   const placed = strongest(
     resolvedRelations(relations, parties, cards),
@@ -159,17 +189,20 @@ export function noteRelations(
       continue;
     const doubtful = item.confidence < Math.min(80, threshold);
     if (ties.covers(row.id, others, item, doubtful)) continue;
-    if (item.confidence >= threshold) ties.settle(row.id, others, item);
-    const proposal = doubtful
-      ? {
-          questionId: askFact(
-            agent,
-            row,
-            input,
-            humanUploader(actor, doc.addedBy),
-          ).id,
-        }
-      : { factId: writeCardFact(agent, row, input, threshold).row.id };
+    const kept = keptAlone(actor, row, others, item, threshold);
+    if (kept && !doubtful) ties.settle(row.id, others, item);
+    const needed = kept ? Math.min(threshold, item.confidence) : threshold;
+    const proposal =
+      doubtful && !kept
+        ? {
+            questionId: askFact(
+              agent,
+              row,
+              input,
+              humanUploader(actor, doc.addedBy),
+            ).id,
+          }
+        : { factId: writeCardFact(agent, row, input, needed).row.id };
     actor.db
       .insert(documentRelation)
       .values({

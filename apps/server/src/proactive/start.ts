@@ -5,7 +5,12 @@ import type { CodexPool } from "../providers/codex/pool.ts";
 import type { ModelFactory } from "../runs/model.ts";
 import type { RunService } from "../runs/service.ts";
 import type { createVault } from "../vault/vault.ts";
-import { createWakes, heartbeatReader, syncHeartbeats } from "./agent-wakes.ts";
+import {
+  createWakes,
+  heartbeatReader,
+  syncHeartbeats,
+  type WakeDeps,
+} from "./agent-wakes.ts";
 import { createIdleReviewer } from "./idle-review.ts";
 import { createScheduler } from "./scheduler.ts";
 import { createSensorWatch } from "./sensor-watch.ts";
@@ -20,6 +25,7 @@ export type ProactiveStartDeps = {
   logger: Logger;
   runs: RunService;
   workflows: WorkflowService;
+  remindEvent?: WakeDeps["remindEvent"];
   onPosted?: ((threadId: string, agentMemberId: string) => void) | undefined;
   held: () => boolean;
 };
@@ -32,7 +38,8 @@ export function startProactive(deps: ProactiveStartDeps) {
     logger,
     runs,
     notify: runs.signals.notify,
-    onPosted: deps.onPosted,
+    ...(deps.remindEvent && { remindEvent: deps.remindEvent }),
+    ...(deps.onPosted && { onPosted: deps.onPosted }),
   });
   syncHeartbeats(db, logger, new Date());
   createScheduler({

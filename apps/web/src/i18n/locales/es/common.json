@@ -1,5 +1,4 @@
 {
-  "brand": "Felis Agent",
   "loading": "Cargando…",
   "unsaved": {
     "notice": "Tienes cambios sin guardar.",
@@ -15,7 +14,8 @@
     "reload": "Recargar",
     "notFoundTitle": "Página no encontrada",
     "notFoundBody": "Esta dirección no corresponde a ninguna página.",
-    "home": "Volver al inicio"
+    "home": "Volver al inicio",
+    "clipboard": "El portapapeles rechazó la escritura. Selecciona el texto y cópialo a mano."
   },
   "language": "Idioma",
   "choose": "Elegir…",
@@ -24,5 +24,6 @@
     "body": "Esta acción no está disponible en la demo: aquí no se guarda nada. Instala Felis para hacerlo de verdad.",
     "install": "Instalar Felis",
     "close": "Seguir explorando"
-  }
+  },
+  "close": "Cerrar"
 }

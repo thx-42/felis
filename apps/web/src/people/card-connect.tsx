@@ -15,7 +15,6 @@ import { PersonCodeDialog } from "../manage/add-person-dialog.tsx";
 import { RoleDot } from "../manage/parts.tsx";
 import { usePeople } from "../manage/queries.ts";
 import { errorText } from "../settings/errors.ts";
-import { Button } from "../ui/button.tsx";
 import { Select } from "../ui/select.tsx";
 
 function useConnectCard(workspaceId: string, cardId: string) {
@@ -69,8 +68,8 @@ function RoleDialog({
       }
       onClose={onClose}
     >
-      <div className="field">
-        <span className="label">{t("addPerson.role")}</span>
+      <div className="m-row">
+        <span className="m-tx">{t("addPerson.role")}</span>
         <Select
           label={t("addPerson.role")}
           value={roleId}
@@ -83,9 +82,10 @@ function RoleDialog({
             })),
           ]}
           onChange={setRoleId}
+          className="max-w-[55%]"
         />
       </div>
-      <p className="t3 text-sm">{tp("connect.hint")}</p>
+      <p className="m-note">{tp("connect.hint")}</p>
     </FormDialog>
   );
 }
@@ -116,11 +116,19 @@ export function ConnectCardButton({
       : connect.mutate({ roleId: null }, { onSuccess: setStep });
   return (
     <>
-      <Button variant="secondary" disabled={connect.isPending} onClick={start}>
-        {t("connect.button")}
-      </Button>
+      <button
+        type="button"
+        className="m-row"
+        disabled={connect.isPending}
+        onClick={start}
+      >
+        <span className="m-tx">
+          {t("connect.row")}
+          <p>{t("connect.rowHint")}</p>
+        </span>
+      </button>
       {connect.error ? (
-        <p role="alert" className="w-full text-sm text-danger">
+        <p role="alert" className="m-err">
           {errorText(connect.error)}
         </p>
       ) : null}

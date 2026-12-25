@@ -13,7 +13,7 @@ import {
   setMode,
   setResponder,
 } from "../projects/project-sessions.ts";
-import { requireResponder } from "../projects/session-create.ts";
+import { requireResponder } from "../projects/session-rules.ts";
 import type { SessionEnv } from "./session.ts";
 import { jsonBody } from "./validate.ts";
 

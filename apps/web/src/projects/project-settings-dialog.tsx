@@ -14,79 +14,45 @@ import { GitKeySection } from "./project-git-key.tsx";
 import { VariablesSection } from "./project-variables.tsx";
 import { useUpdateProject } from "./queries.ts";
 import { ResourcesField } from "./resources-field.tsx";
-import {
-  GeneralTab,
-  NetworkSection,
-  type TabProps,
-} from "./settings-fields.tsx";
-import { type SettingsTab, SettingsTabs } from "./settings-tabs.tsx";
+import { GeneralTab, NetworkSection } from "./settings-fields.tsx";
 
-/** The fields of the chosen tab; the draft stays whole across tabs. */
-function TabContent({ tab, ...props }: TabProps & { tab: SettingsTab }) {
-  const { workspaceId, project, draft, readOnly, set } = props;
+function ResourcesSection({
+  draft,
+  readOnly,
+  set,
+}: {
+  draft: SettingsDraft;
+  readOnly: boolean;
+  set: (patch: Partial<SettingsDraft>) => void;
+}) {
   const { t } = useTranslation("projects");
-  const running = ["running", "starting", "stopping"].includes(project.state);
-  switch (tab) {
-    case "general":
-      return <GeneralTab {...props} />;
-    case "resources":
-      return (
-        <Section title={t("settings.resources")}>
-          <ResourcesField
-            value={draft.resources}
-            disabled={readOnly}
-            onChange={(patch) =>
-              set({ resources: { ...draft.resources, ...patch } })
-            }
-          />
+  return (
+    <Section title={t("settings.resources")}>
+      <div className="m-box">
+        <ResourcesField
+          value={draft.resources}
+          disabled={readOnly}
+          onChange={(patch) =>
+            set({ resources: { ...draft.resources, ...patch } })
+          }
+        />
+        <div className="m-row m-code-choice-row">
+          <span className="m-tx">{t("form.idle")}</span>
           <Choice
             values={idleChoices}
             value={draft.idleMinutes}
             disabled={readOnly}
+            groupLabel={t("form.idle")}
             label={(minutes) => t(`form.idles.${minutes ?? "never"}`)}
             onChange={(idleMinutes) => set({ idleMinutes })}
           />
-        </Section>
-      );
-    case "network":
-      return (
-        <NetworkSection
-          draft={draft}
-          readOnly={readOnly}
-          running={running}
-          set={set}
-        />
-      );
-    case "variables":
-      return (
-        <VariablesSection
-          workspaceId={workspaceId}
-          variables={draft.variables}
-          readOnly={readOnly}
-          onChange={(variables) => set({ variables })}
-        />
-      );
-    case "git":
-      return (
-        <GitKeySection
-          workspaceId={workspaceId}
-          credential={draft.credential}
-          readOnly={readOnly}
-          onChange={(credential) => set({ credential })}
-        />
-      );
-    case "agents":
-      return (
-        <AgentsSection
-          workspaceId={workspaceId}
-          projectId={project.id}
-          readOnly={readOnly}
-        />
-      );
-  }
+        </div>
+      </div>
+    </Section>
+  );
 }
 
-/** The settings of a project: opened read-only when it is archived. */
+/** The settings of a project: every section in one sheet, as the mockup's SP.pset. */
 export function ProjectSettingsDialog({
   workspaceId,
   project,
@@ -106,11 +72,10 @@ export function ProjectSettingsDialog({
     setDraft((current) => ({ ...current, ...patch }));
   const readOnly = project.state === "archived";
   const body = readOnly ? undefined : updateBody(project, draft);
-  const [tab, setTab] = useState<SettingsTab>("general");
+  const running = ["running", "starting", "stopping"].includes(project.state);
   return (
     <FormDialog
-      large
-      title={t("settings.title")}
+      title={project.name}
       submitLabel={t("settings.save")}
       canSubmit={body !== undefined}
       state={update}
@@ -119,9 +84,8 @@ export function ProjectSettingsDialog({
         if (body) update.mutate(body, { onSuccess: onClose });
       }}
     >
-      <SettingsTabs value={tab} onChange={setTab}>
-        <TabContent
-          tab={tab}
+      <div className="m-code-form">
+        <GeneralTab
           workspaceId={workspaceId}
           project={project}
           draft={draft}
@@ -129,7 +93,31 @@ export function ProjectSettingsDialog({
           focusRunCommand={focusRunCommand}
           set={set}
         />
-      </SettingsTabs>
+        <ResourcesSection draft={draft} readOnly={readOnly} set={set} />
+        <NetworkSection
+          draft={draft}
+          readOnly={readOnly}
+          running={running}
+          set={set}
+        />
+        <VariablesSection
+          workspaceId={workspaceId}
+          variables={draft.variables}
+          readOnly={readOnly}
+          onChange={(variables) => set({ variables })}
+        />
+        <GitKeySection
+          workspaceId={workspaceId}
+          credential={draft.credential}
+          readOnly={readOnly}
+          onChange={(credential) => set({ credential })}
+        />
+        <AgentsSection
+          workspaceId={workspaceId}
+          projectId={project.id}
+          readOnly={readOnly}
+        />
+      </div>
     </FormDialog>
   );
 }

@@ -4,9 +4,8 @@ import {
   type UpdateGoal,
 } from "@felis/shared";
 import { eq } from "drizzle-orm";
-import { readAgentFile, writeAgentFile } from "../agents/agent-store.ts";
+import { changeAgentFile } from "../agents/change-agent-file.ts";
 import { mayAnswer } from "../agents/personal-guard.ts";
-import { retired } from "../agents/retired.ts";
 import { handleOfMember } from "../board/board-tool-people.ts";
 import type { Database } from "../db/database.ts";
 import { agent, member } from "../db/schema.ts";
@@ -28,7 +27,7 @@ import { mayWake, namedIn, openGoalOnCard, sayToTeam } from "./goal-store.ts";
 
 const notNow = () => new AppError("INVALID_REQUEST", "goals:errors.notNow");
 
-/** Who takes over the parts of an agent that is no longer there (D-240). */
+/** Who takes over an agent's parts: it is no longer there (D-240), or a human prefers another. */
 export function successor(
   db: Database,
   row: GoalRow,
@@ -38,22 +37,36 @@ export function successor(
   const left = treeOf(db, row.id).some(
     (one) => one.ownerMemberId === input.from && !isClosed(one),
   );
-  if (!isLaunched(row) || !left || !retired(db, input.from)) throw notNow();
+  if (!isLaunched(row) || !left) throw notNow();
   const to = inChargeOf(db, row.workspaceId, input.assignee);
+  if (to.memberId === input.from) throw notNow();
   if (!mayAnswer(db, to.memberId, userId)) {
     throw new AppError("AGENT_OWNER_ONLY", "goals:errors.ownerOnly");
   }
   return to;
 }
 
-/** A human changes a goal before launching it. */
+/**
+ * A human changes a goal, launched or not. Under way it keeps who is in charge
+ * (that is handed over), what is already reached, and its team is told.
+ */
 export function changeGoal(
   db: Database,
   row: GoalRow,
   input: UpdateGoal,
-  userId: string,
+  { memberId: by, userId }: { memberId: string; userId: string },
 ): void {
-  if (row.status !== "approval") throw notNow();
+  const going = isLaunched(row) && !isClosed(row);
+  // While its result is checked, the judge reads the criteria as they were.
+  if (going ? row.status === "checking" : row.status !== "approval") {
+    throw notNow();
+  }
+  if (going && input.assignee) throw notNow();
+  if (going && (input.maxTurns ?? row.maxTurns) < row.turnsUsed) {
+    throw new AppError("INVALID_REQUEST", "goals:errors.turnsUsed", {
+      params: { count: row.turnsUsed },
+    });
+  }
   const inCharge =
     input.assignee && inChargeOf(db, row.workspaceId, input.assignee);
   if (inCharge && !mayAnswer(db, inCharge.memberId, userId)) {
@@ -66,9 +79,17 @@ export function changeGoal(
       title: title ?? row.title,
       objective: objective ?? row.objective,
       maxTurns: maxTurns ?? row.maxTurns,
+      effort: input.effort === undefined ? row.effort : input.effort,
       ownerMemberId: inCharge?.memberId ?? row.ownerMemberId,
       groupId: inCharge ? inCharge.groupId : row.groupId,
     });
+    if (going) {
+      const text = translate(
+        workspaceLocale(db, row.workspaceId),
+        "goals:model.changedByHuman",
+      );
+      sayToTeam(db, row.id, { by, text, to: [row.ownerMemberId] });
+    }
   });
 }
 
@@ -106,11 +127,10 @@ export async function launchAlways(
   const found = trustable(db, row, userId);
   if (!found) throw new AppError("FORBIDDEN", "goals:errors.notTrustable");
   assertUnlocked(db, row.workspaceId, row.launcherMemberId ?? "");
-  const file = await readAgentFile(found.path);
-  await writeAgentFile(found.path, {
+  await changeAgentFile(found.path, (file) => ({
     ...file,
     header: { ...file.header, launchGoals: true },
-  });
+  }));
 }
 
 /** Reached or stopped, the human wants more: the same agents go on. */

@@ -4,7 +4,11 @@ import { errorText } from "../settings/errors.ts";
 import { graphIssues } from "./graph-edit.ts";
 import { useSaveWorkflow, useSavingWorkflow } from "./queries.ts";
 
-type Draft = { id: string; baseUpdatedAt: string; graph: WorkflowGraph };
+/** `base` is the saved version the draft was started from. */
+type Draft = { id: string; base: WorkflowDetail; graph: WorkflowGraph };
+
+const sameGraph = (a: WorkflowGraph, b: WorkflowGraph) =>
+  JSON.stringify(a) === JSON.stringify(b);
 
 const nextDraft = (
   current: Draft | undefined,
@@ -12,8 +16,7 @@ const nextDraft = (
   graph: WorkflowGraph,
 ): Draft => ({
   id: workflow.id,
-  baseUpdatedAt:
-    current?.id === workflow.id ? current.baseUpdatedAt : workflow.updatedAt,
+  base: current?.id === workflow.id ? current.base : workflow,
   graph,
 });
 
@@ -26,8 +29,11 @@ const savePayload = (
   description: workflow.description,
   graph,
   active: workflow.active,
+  // Switched on or off meanwhile, its graph is still the one edited.
   baseUpdatedAt:
-    draft?.id === workflow.id ? draft.baseUpdatedAt : workflow.updatedAt,
+    draft?.id === workflow.id && !sameGraph(draft.base.graph, workflow.graph)
+      ? draft.base.updatedAt
+      : workflow.updatedAt,
 });
 
 /**
@@ -53,9 +59,7 @@ export function useWorkflowDraft(
   const graph =
     workflow !== undefined && draft?.id === workflow.id ? draft.graph : loaded;
   const dirty =
-    loaded !== undefined &&
-    graph !== undefined &&
-    JSON.stringify(graph) !== JSON.stringify(loaded);
+    loaded !== undefined && graph !== undefined && !sameGraph(graph, loaded);
   const issues = useMemo(
     () => (graph === undefined ? [] : graphIssues(graph)),
     [graph],
@@ -72,8 +76,12 @@ export function useWorkflowDraft(
   const saveDraft = () => {
     if (workflow === undefined || graph === undefined) return;
     save.mutate(savePayload(workflow, draft, graph), {
-      onSuccess: () =>
-        setDraft((current) => (current?.graph === graph ? undefined : current)),
+      onSuccess: (base) =>
+        setDraft((current) =>
+          current === undefined || current.graph === graph
+            ? undefined
+            : { ...current, base },
+        ),
     });
   };
   return {

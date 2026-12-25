@@ -1,15 +1,16 @@
 import type { Project } from "@felis/shared";
-import { eq } from "drizzle-orm";
+import { and, eq, inArray } from "drizzle-orm";
 import type { Logger } from "pino";
 import type { SpawnerLink } from "../computers/link.ts";
 import type { Database } from "../db/database.ts";
-import { project } from "../db/schema.ts";
+import { project, run } from "../db/schema.ts";
 import { AppError } from "../errors.ts";
 import type { MachineLinks } from "../machines/machine-links.ts";
 import { boatMachineOf } from "../machines/vm/boat-machine.ts";
 import { type BoatDeps, stopBoat } from "../machines/vm/boat-project.ts";
 import { stopProject } from "./project-power.ts";
 import { toProject } from "./project-store.ts";
+import { threadsOf } from "./project-threads.ts";
 
 type Link = Pick<SpawnerLink, "request" | "connected">;
 type Links = Pick<MachineLinks, "of">;
@@ -133,6 +134,19 @@ function isIdle(row: ProjectRow, now: Date): boolean {
   );
 }
 
+/** A model may think longer than the delay between two commands. */
+function agentAtWork(db: Database, projectId: string): boolean {
+  const threads = threadsOf(db, projectId);
+  if (threads.length === 0) return false;
+  return (
+    db
+      .select({ id: run.id })
+      .from(run)
+      .where(and(inArray(run.threadId, threads), eq(run.status, "running")))
+      .get() !== undefined
+  );
+}
+
 class IdleStopError extends Error {
   readonly projectId: string;
 
@@ -159,7 +173,7 @@ export async function stopIdleProjects(
   const stopped: string[] = [];
   const failures: IdleStopError[] = [];
   for (const row of running) {
-    if (!isIdle(row, now)) continue;
+    if (!isIdle(row, now) || agentAtWork(db, row.id)) continue;
     try {
       await stopProject(db, links.of(row.machineId), row.id);
       await afterStop?.(row);

@@ -27,6 +27,7 @@ import { checkUploads } from "../chat/uploads.ts";
 import type { Database } from "../db/database.ts";
 import { member, message } from "../db/schema.ts";
 import { AppError } from "../errors.ts";
+import { workflowOfThread } from "../proactive/workflow-chat.ts";
 import { waitingRun } from "../runs/decisions.ts";
 import { sendNow, workingRun } from "../runs/held.ts";
 import { jobOf } from "../runs/job.ts";
@@ -206,7 +207,8 @@ export function threadProjectRoutes(db: Database) {
     const forArtifact = isMakingThread(db, threadId);
     // Born elsewhere, its conversation is read over that place (D-245).
     const artifact = artifactOver(db, threadId);
-    const found = { projectId, forArtifact, artifact };
+    const workflowId = workflowOfThread(db, threadId)?.id ?? null;
+    const found = { projectId, forArtifact, artifact, workflowId };
     return context.json(threadProjectSchema.parse(found));
   });
 }

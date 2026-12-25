@@ -24,6 +24,7 @@ export function macLocale(): string {
 export function floating(
   name: string,
   size: { width: number; height: number },
+  scripted = true,
 ): BrowserWindow {
   const window = new BrowserWindow({
     ...size,
@@ -40,7 +41,7 @@ export function floating(
     webPreferences: {
       sandbox: true,
       contextIsolation: true,
-      preload: preload(name),
+      ...(scripted ? { preload: preload(name) } : {}),
     },
   });
   guardNavigation(window.webContents);
@@ -59,7 +60,7 @@ export function askConsent(
   request: ConsentRequest,
   deadline: number,
 ): Promise<ConsentChoice> {
-  const window = floating("consent", { width: 460, height: 520 });
+  const window = floating("consent", { width: 580, height: 620 });
   const contents = window.webContents;
   return new Promise((done) => {
     let answered = false;
@@ -94,9 +95,25 @@ export function askConsent(
   });
 }
 
+/**
+ * A line of pixels that runs around the screen while an agent has it. Clicks go
+ * through it, the agent's own included, and its screenshots leave it out where
+ * macOS allows.
+ */
+function border(): BrowserWindow {
+  const { bounds } = screen.getPrimaryDisplay();
+  const window = floating("border", bounds, false);
+  window.setIgnoreMouseEvents(true);
+  window.setContentProtection(true);
+  window.setBounds(bounds);
+  window.once("ready-to-show", () => window.showInactive());
+  return window;
+}
+
 /** The banner at the top of the screen while an agent has it. */
 export class Banner {
   #window: BrowserWindow | undefined;
+  #border: BrowserWindow | undefined;
   readonly #onStop: () => void;
 
   constructor(onStop: () => void) {
@@ -109,8 +126,9 @@ export class Banner {
   show(state: BannerState): void {
     this.hide();
     const { workArea } = screen.getPrimaryDisplay();
-    const width = 520;
-    const window = floating("banner", { width, height: 56 });
+    const width = 640;
+    this.#border = border();
+    const window = floating("banner", { width, height: 84 });
     window.setPosition(
       Math.round(workArea.x + (workArea.width - width) / 2),
       workArea.y + 8,
@@ -123,9 +141,10 @@ export class Banner {
   }
 
   hide(): void {
-    if (this.#window !== undefined && !this.#window.isDestroyed()) {
-      this.#window.close();
+    for (const window of [this.#window, this.#border]) {
+      if (window !== undefined && !window.isDestroyed()) window.close();
     }
     this.#window = undefined;
+    this.#border = undefined;
   }
 }

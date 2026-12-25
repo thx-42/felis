@@ -16,11 +16,7 @@
     "share": "Share",
     "fullscreen": "Open alone in a tab",
     "more": "More",
-    "close": "Close",
-    "version": "v{{version}}",
     "versionOf": "Version {{version}}",
-    "versions": "Version shown",
-    "latest": "latest",
     "olderNote": "Version {{version}}, read-only.",
     "restore": "Go back to this version",
     "rename": "Rename",
@@ -28,10 +24,11 @@
     "download": "Download the files",
     "delete": "Delete",
     "deleteConfirm": "Delete “{{title}}” and all its versions? The public link will stop working.",
-    "conversation": "Conversation",
     "loading": "Loading the artifact…",
     "notFound": "This artifact cannot be found.",
-    "back": "Back"
+    "tabs": "Artifact tabs",
+    "access": "Access",
+    "data": "Data"
   },
   "share": {
     "title": "Who can open it?",
@@ -39,8 +36,8 @@
     "room": "Those who see the room",
     "workspace": "The workspace's members",
     "public": "Anyone with the link",
-    "copy": "Copy",
-    "copied": "Copied"
+    "copied": "Copied",
+    "copyLink": "Copy link"
   },
   "visibility": {
     "private": "Only me",
@@ -105,16 +102,46 @@
     }
   },
   "list": {
-    "title": "Artifacts",
+    "title": "Creations",
     "all": "All",
     "apps": "Apps",
     "designs": "Designs",
     "private": "private message",
-    "search": "Search artifacts",
+    "search": "Search creations",
     "noMatch": "No artifact matches.",
+    "templatesTitle": "Start from a template",
+    "documents": "Documents",
+    "noDocuments": "No documents yet. Ask for one just above.",
+    "versions": "Previous versions",
+    "models": {
+      "poster": {
+        "title": "Poster",
+        "hint": "A3, to print"
+      },
+      "slides": {
+        "title": "Slides",
+        "hint": "16:9, ten slides"
+      },
+      "web": {
+        "title": "Web page",
+        "hint": "Adapts to phones"
+      },
+      "card": {
+        "title": "Card",
+        "hint": "Birthday, wishes"
+      },
+      "dashboard": {
+        "title": "Dashboard",
+        "hint": "Live figures"
+      },
+      "document": {
+        "title": "Document",
+        "hint": "A4, to send"
+      }
+    },
+    "recent": "Recent",
     "seeAll": "See all",
-    "collapse": "Show less",
-    "recent": "Recent"
+    "collapse": "Show less"
   },
   "public": {
     "signIn": "This artifact is for the members of its workspace.",
@@ -122,7 +149,6 @@
     "notFound": "This artifact cannot be found, or it is not shared with you."
   },
   "bridge": {
-    "signIn": "Sign in to Felis to save this data.",
     "failed": "Saving failed."
   },
   "design": {
@@ -141,7 +167,6 @@
     "noComments": "No comments yet. Click an element, “Comment on the board”, or pick “Comment” for a point.",
     "settled": "settled by a later version",
     "open": "open · made on v{{version}}",
-    "note": "Note",
     "hand": "Hand",
     "text": "Text",
     "rectangle": "Rectangle",
@@ -160,12 +185,10 @@
     "pageMove": "Move to…",
     "pageEmpty": "This page is empty.",
     "pageAsk": "Ask {{agent}} to draw this page",
-    "nothingSelected": "Nothing selected.",
-    "empty": "Nothing yet.",
     "tab": {
-      "properties": "Properties",
-      "settings": "Settings",
-      "code": "Code"
+      "code": "Code",
+      "style": "Style",
+      "layers": "Layers"
     },
     "section": {
       "text": "Text",
@@ -198,11 +221,7 @@
       "copy": "Copy",
       "copied": "Copied",
       "none": "No code to show.",
-      "export": "Export",
-      "exportBoard": "This board as HTML",
-      "exportAll": "The whole design as HTML (.zip)",
-      "exportPng": "This board as PNG ({{scale}}×)",
-      "exportAllPng": "The whole design as HTML and PNG (.zip)"
+      "export": "Export"
     },
     "failed": "The change failed: {{detail}}",
     "agent": "the agent",
@@ -231,7 +250,36 @@
     "position": "Position in the animation",
     "fullscreenHint": "Double-click a board's name to open it full screen",
     "showPanel": "Show the panel",
-    "hidePanel": "Hide the panel"
+    "hidePanel": "Hide the panel",
+    "toolbar": "Tools",
+    "panel": "Design panel",
+    "export": {
+      "png": "This board as an image ({{scale}}×)",
+      "png1": "PNG, at the board's size",
+      "png2": "PNG, twice its size",
+      "web": "This board as a web page",
+      "webHint": "Standalone HTML",
+      "all": "The whole design",
+      "allHint": "HTML and images, in a zip",
+      "allPng": "The whole design, with its images",
+      "allPngHint": "HTML and PNG, in a zip"
+    },
+    "zoom": "Zoom",
+    "note": "Note",
+    "mood": {
+      "title": "Mood",
+      "pad": "Mood",
+      "calm": "Calm",
+      "joyful": "Joyful",
+      "wild": "Wild",
+      "day": "day",
+      "night": "night",
+      "space": "Space",
+      "lessSpace": "Less space",
+      "moreSpace": "More space",
+      "animated": "Animated",
+      "hint": "Touch an element to tune it instead."
+    }
   },
   "problems": {
     "title_one": "The page hit {{count}} error.",
@@ -241,7 +289,8 @@
     "sent": "Sent to the agent in the conversation.",
     "error": "Error: {{detail}}",
     "load": "Not loaded: {{detail}}",
-    "policy": "Blocked by the page's security: {{detail}}"
+    "policy": "Blocked by the page's security: {{detail}}",
+    "correct": "Fix"
   },
   "window": {
     "noConversation": "This artifact’s conversation isn’t open to you.",
@@ -311,6 +360,58 @@
     "giveUp": "Give up",
     "giveUpConfirm": "The request and its conversation will be deleted.",
     "deleteToo": "Its conversation will be deleted too.",
-    "resize": "Drag to resize the conversation"
+    "resize": "Drag to resize the conversation",
+    "say": "Tell {{name}} what you have in mind…"
+  },
+  "versions": {
+    "latest": "Back to now",
+    "label": "Versions",
+    "title": "Versions",
+    "item": "Version {{version}}",
+    "current": "Current",
+    "loading": "Loading versions…",
+    "unavailable": "Versions unavailable.",
+    "empty": "No creations yet.",
+    "show": "Show the versions",
+    "hide": "Hide the versions"
+  },
+  "app": {
+    "width": "App width",
+    "size": "App size",
+    "phone": "Phone",
+    "desktop": "Computer",
+    "fit": "Fit the space",
+    "tablet": "Tablet",
+    "full": "Full screen",
+    "leaveFull": "Leave full screen"
+  },
+  "data": {
+    "title": "Data kept by the creation",
+    "rows": "{{total}} rows",
+    "scope": "Scope",
+    "key": "Key",
+    "value": "Value",
+    "loading": "Loading data…",
+    "empty": "This creation keeps no data yet.",
+    "scopes": {
+      "shared": "Shared",
+      "me": "Me"
+    }
+  },
+  "code": {
+    "files": "Files",
+    "new": "new",
+    "gone": "deleted",
+    "since": "Since version {{version}}",
+    "first": "First version",
+    "added": "{{count}} lines added",
+    "removed": "{{count}} lines removed",
+    "changes": "Show the changes",
+    "save": "Save",
+    "saving": "Saving…",
+    "cancel": "Cancel",
+    "unsaved": "Changed, not saved yet",
+    "readOnly": "Read only",
+    "editor": "Code of {{path}}"
   }
 }

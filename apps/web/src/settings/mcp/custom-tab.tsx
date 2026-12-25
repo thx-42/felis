@@ -74,12 +74,12 @@ function Feedback({
         </p>
       ) : null}
       {problem ? (
-        <p role="alert" className="text-sm text-danger">
+        <p role="alert" className="m-err">
           {problem}
         </p>
       ) : null}
       {error ? (
-        <p role="alert" className="text-sm text-danger">
+        <p role="alert" className="m-err">
           {errorText(error)}
         </p>
       ) : null}

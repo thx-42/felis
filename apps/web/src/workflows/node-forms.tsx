@@ -9,7 +9,7 @@ import {
 } from "./node-forms-action.tsx";
 import { AgentForm, QuarantineForm } from "./node-forms-ai.tsx";
 import {
-  type RegisterFocus,
+  type FocusBinding,
   type RoomOption,
   useFocusedField,
 } from "./node-forms-fields.tsx";
@@ -19,13 +19,7 @@ import {
   MessageForm,
   NotifyForm,
 } from "./node-forms-output.tsx";
-import {
-  CalendarForm,
-  MailForm,
-  ManualForm,
-  ScheduleForm,
-  WebhookForm,
-} from "./node-forms-trigger.tsx";
+import { TriggerForm } from "./node-forms-trigger.tsx";
 import { ReferenceChips } from "./reference-chips.tsx";
 import type { UpstreamField } from "./upstream.ts";
 
@@ -64,24 +58,13 @@ type OutputNode = Extract<
 >;
 
 function triggerBody(node: TriggerNode, onChange: Emit): JSX.Element {
-  switch (node.type) {
-    case "schedule":
-      return <ScheduleForm config={node.config} onChange={onChange} />;
-    case "mail":
-      return <MailForm config={node.config} onChange={onChange} />;
-    case "webhook":
-      return <WebhookForm config={node.config} onChange={onChange} />;
-    case "calendar":
-      return <CalendarForm config={node.config} onChange={onChange} />;
-    case "manual":
-      return <ManualForm />;
-  }
+  return <TriggerForm node={node} onChange={onChange} />;
 }
 
 function actionBody(
   node: ActionNode,
   onChange: Emit,
-  register: RegisterFocus,
+  register: FocusBinding,
 ): JSX.Element {
   switch (node.type) {
     case "bash":
@@ -116,7 +99,7 @@ function actionBody(
 function logicBody(
   node: LogicNode,
   onChange: Emit,
-  register: RegisterFocus,
+  register: FocusBinding,
   agents: readonly string[],
 ): JSX.Element {
   switch (node.type) {
@@ -138,7 +121,7 @@ function aiBody(
   node: AiNode,
   shared: Shared,
   onChange: Emit,
-  register: RegisterFocus,
+  register: FocusBinding,
 ): JSX.Element {
   switch (node.type) {
     case "agent":
@@ -165,7 +148,7 @@ function outputBody(
   node: OutputNode,
   shared: Shared,
   onChange: Emit,
-  register: RegisterFocus,
+  register: FocusBinding,
 ): JSX.Element {
   switch (node.type) {
     case "message":
@@ -203,7 +186,7 @@ function formBody(
   node: WorkflowNode,
   shared: Shared,
   onChange: Emit,
-  register: RegisterFocus,
+  register: FocusBinding,
 ): JSX.Element {
   switch (node.type) {
     case "schedule":

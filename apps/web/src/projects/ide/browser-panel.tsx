@@ -90,6 +90,17 @@ function usePreviewSession(workspaceId: string, projectId: string) {
   };
 }
 
+function sendPreview(
+  frame: HTMLIFrameElement | null,
+  origin: string | undefined,
+  command: Command,
+): boolean {
+  const target = frame?.contentWindow;
+  if (!target || origin === undefined) return false;
+  target.postMessage({ source: "felis", type: command }, origin);
+  return true;
+}
+
 function usePreview(
   workspaceId: string,
   projectId: string,
@@ -102,11 +113,8 @@ function usePreview(
   const frame = useRef<HTMLIFrameElement>(null);
   const { origin } = session;
 
-  const send = (command: Command) => {
-    const target = frame.current?.contentWindow;
-    if (target === null || target === undefined || origin === undefined) return;
-    target.postMessage({ source: "felis", type: command }, origin);
-  };
+  const send = (command: Command): boolean =>
+    sendPreview(frame.current, origin, command);
   const go = (next: string) => {
     if (origin === undefined || !next.startsWith("/")) return;
     session.setPath(next);
@@ -150,7 +158,7 @@ function usePreview(
     },
   });
   const pick = () => {
-    send(picking ? "cancelPick" : "pick");
+    if (!send(picking ? "cancelPick" : "pick")) return;
     setPicking(!picking);
   };
   return {
@@ -180,7 +188,7 @@ export function BrowserView(
   );
   const { session } = preview;
   return (
-    <>
+    <div className="m-cav m-code-browser">
       <PreviewToolbar
         address={session.address}
         mobile={preview.mobile}
@@ -198,21 +206,16 @@ export function BrowserView(
         onPort={preview.changePort}
       />
       {preview.picking ? (
-        <p className="px-2.5 py-1 text-xs text-ink-3">
-          {t("ide.browser.picking")}
-        </p>
+        <p className="m-hint2 m-code-browserpick">{t("ide.browser.picking")}</p>
       ) : null}
       {session.preview.isError ? (
-        <p role="alert" className="px-3 py-2 text-danger text-sm">
+        <p role="alert" className="m-code-err m-code-browserpick">
           {errorText(session.preview.error)}
         </p>
       ) : null}
       {session.src === undefined ? null : (
         <div
-          className={cn(
-            "min-h-0 flex-1 overflow-hidden bg-white",
-            preview.mobile && "flex justify-center",
-          )}
+          className={cn("m-code-frame", preview.mobile && "m-code-frame-phone")}
         >
           <iframe
             ref={preview.frame}
@@ -220,13 +223,10 @@ export function BrowserView(
             title={t("ide.browser.frameTitle")}
             sandbox="allow-scripts allow-forms allow-same-origin allow-popups allow-modals allow-downloads"
             allow="clipboard-write"
-            className={cn(
-              "h-full border-0",
-              preview.mobile ? "w-[390px]" : "w-full",
-            )}
+            className={preview.mobile ? "m-code-iframe-phone" : "m-code-iframe"}
           />
         </div>
       )}
-    </>
+    </div>
   );
 }

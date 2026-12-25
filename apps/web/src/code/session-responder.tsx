@@ -20,11 +20,20 @@ export function SessionResponder({
   agentName: string;
 }) {
   const set = useSetResponder(workspaceId, session);
-  const [draft, setDraft] = useState(() => draftOf(session.responder));
+  const { responder: current } = session;
+  const [draft, setDraft] = useState(() => draftOf(current));
+  // Changed by someone else, or on another device: the picker follows.
+  const [shown, setShown] = useState(current);
+  if (JSON.stringify(shown) !== JSON.stringify(current)) {
+    setShown(current);
+    setDraft(draftOf(current));
+  }
   const change = (next: ResponderDraft) => {
     setDraft(next);
     const responder = responderOf(next);
-    if (responder !== undefined) set.mutate(responder);
+    if (responder !== undefined) {
+      set.mutate(responder, { onError: () => setDraft(draftOf(current)) });
+    }
   };
   return (
     <>
@@ -36,7 +45,7 @@ export function SessionResponder({
         disabled={session.state !== "active"}
       />
       {set.isError ? (
-        <span role="alert" className="text-danger text-xs">
+        <span role="alert" className="m-code-err">
           {errorText(set.error)}
         </span>
       ) : null}

@@ -218,6 +218,25 @@ test("CONTEXT lines say where the piece was sent, SYSTEM for older traces", () =
   expect(inContext).not.toContain("SYSTEM");
 });
 
+test("the problems export keeps only entries flagged with a problem", () => {
+  const text = exportText(trace, { ...options, problemsOnly: true });
+  expect(text).toContain("Entrées : 2 (problèmes seulement)");
+  expect(text).toMatch(/\[#03 \d{2}:\d{2}:\d{2}\] RESULT/);
+  expect(text).toMatch(/\[#04 \d{2}:\d{2}:\d{2}\] ERROR/);
+  expect(text).not.toContain("REQUEST");
+  const json = devtoolsTraceSchema.parse(
+    JSON.parse(exportJson(trace, { ...options, problemsOnly: true })),
+  );
+  expect(json.entries.map((entry) => entry.type)).toEqual(["RESULT", "ERROR"]);
+  const both = exportText(trace, {
+    ...options,
+    upTo: 3,
+    problemsOnly: true,
+  });
+  expect(both).toMatch(/\[#03 \d{2}:\d{2}:\d{2}\] RESULT/);
+  expect(both).not.toMatch(/\[#04 .* ERROR/);
+});
+
 test("a REQUEST without text does not repeat its raw response", () => {
   const text = exportText(trace, options);
   expect(text).not.toContain('"req-1"');

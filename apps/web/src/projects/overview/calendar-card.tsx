@@ -54,13 +54,13 @@ function MetricTabs({
 }) {
   const { t } = useTranslation("projects");
   return (
-    <div className="seg flex-wrap">
+    <div className="m-sgm m-code-metric">
       {metrics.map((value) => (
         <button
           key={value}
           type="button"
           aria-pressed={metric === value}
-          className={cn(metric === value && "on")}
+          className={cn(metric === value && "m-on")}
           onClick={() => onPick(value)}
         >
           {t(`activity.metric.${value}`)}
@@ -97,20 +97,26 @@ export function CalendarCard({
     tokens: n.compact(calendar.total),
   }[metric];
   const unknown = metric === "lines" && !activity.linesKnown;
+  const lowDay = activity.days.find(
+    (day) => measureOf(day, metric) === calendar.lowest,
+  );
+  const highDay = activity.days.find(
+    (day) => measureOf(day, metric) === calendar.highest,
+  );
   return (
-    <div className="card flex min-w-0 flex-col gap-2 p-[18px]">
-      <div className="flex flex-wrap items-center justify-between gap-2">
-        <h3 className="label">{t("activity.daily")}</h3>
+    <div className="m-code-chartcard">
+      <div className="m-flx m-code-charthead">
+        <h3 className="m-code-chartlabel m-gr">{t("activity.daily")}</h3>
         <MetricTabs metric={metric} onPick={setMetric} />
       </div>
-      <div className="flex flex-wrap items-baseline justify-between gap-2">
-        <p className="text-[32px] font-semibold leading-tight tracking-tight">
+      <div className="m-flx m-code-chartsum">
+        <p className="m-code-figureval m-mono">
           {bigTotal}{" "}
-          <span className="t3 text-[15px] font-medium">
+          <span className="m-code-unit">
             {t(`activity.total.${metric}`, { removed: n.plain(removed) })}
           </span>
         </p>
-        <p className="t3 text-xs">
+        <p className="m-hint2 m-code-chartnote">
           {unknown
             ? t("activity.linesOff")
             : metric === "who"
@@ -145,8 +151,8 @@ export function CalendarCard({
       />
       <Legend
         metric={metric}
-        low={text(calendar.lowest, undefined)}
-        high={text(calendar.highest, undefined)}
+        low={text(calendar.lowest, lowDay)}
+        high={text(calendar.highest, highDay)}
         workers={activity.workers.map((worker, index) => ({
           name: names(worker.memberId),
           color: workerColors[index] ?? chartColor.muted,

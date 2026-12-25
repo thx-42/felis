@@ -2,13 +2,14 @@ import type { DocumentParty } from "@felis/shared";
 import { sameAddress } from "./field-compare.ts";
 import type { Resolvable } from "./identity-resolve.ts";
 import type { Stats } from "./identity-stats.ts";
-import { isMinor, shownAsChild } from "./life-stage.ts";
+import { isChildRole, isMinor, shownAsChild } from "./life-stage.ts";
 import { matchScore } from "./name-match.ts";
 import { isProfessional, parseName } from "./name-parse.ts";
 import { profileOf } from "./profile-match.ts";
 import { familyOf } from "./same-name.ts";
 
-type Named = Pick<DocumentParty, "name" | "kind" | "data">;
+type Named = Pick<DocumentParty, "name" | "kind" | "data"> &
+  Partial<Pick<DocumentParty, "role">>;
 
 /** « Léa », alone: a cashier, a pupil, anybody. « M. DURAND » and « 田中太郎 » say more. */
 export function isFirstNameOnly({ name, kind }: Named): boolean {
@@ -96,7 +97,10 @@ export function relativeCalled<T extends Resolvable>(
   // Someone named in full too would not be called by a first name beside it.
   const free = candidates.filter((one) => !document.named.includes(one));
   const company = document.named.some((one) => one.kind === "person");
-  const child = shownAsChild(party.data) || isMinor(profileOf(party.data));
+  const child =
+    isChildRole(party.role) ||
+    shownAsChild(party.data) ||
+    isMinor(profileOf(party.data));
   const found = called(word, free).flatMap((card) => {
     const anchor = closest(card, document.linked);
     // The full names say which family this is: first names add to it, and
@@ -113,8 +117,9 @@ export function relativeCalled<T extends Resolvable>(
       Number(anchor === "same") +
       // Three first names of one home by chance is out of the question.
       (ties.every((home) => home === "same") ? Math.min(2, ties.length) : 0) +
-      // A pupil or a child of the home, not the salesman who shares the name.
-      Number(child) +
+      // A pupil or a child beside a relative is no salesman who shares the name,
+      // even while the address of one of them is not known yet.
+      (child ? 2 : 0) +
       Number(card.names.some((name) => isFirstNameOnly({ ...party, name })));
     const sure = signs >= 2 && !compared.different.includes("age");
     return [{ card, compared, sure }];

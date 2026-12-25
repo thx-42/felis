@@ -1,5 +1,6 @@
 import { type ReactNode, useState } from "react";
 import { useTranslation } from "react-i18next";
+import { copyText } from "../../lib/clipboard.ts";
 import { cn } from "../../lib/cn.ts";
 import { Button } from "../../ui/button.tsx";
 import { LineIcon } from "../../ui/line-icon.tsx";
@@ -20,35 +21,53 @@ export function CopyButton({
 }) {
   const { t } = useTranslation("gateway");
   const [copied, setCopied] = useState(false);
+  const [error, setError] = useState<string>();
   const accessible = label ?? t("wizard.copy");
   async function copy() {
-    const clipboard = navigator.clipboard;
-    if (!clipboard) return;
-    try {
-      await clipboard.writeText(value);
-      setCopied(true);
-    } catch {
+    const result = await copyText(value);
+    if (!result.ok) {
       setCopied(false);
+      setError(result.error);
+      return;
     }
+    setError(undefined);
+    setCopied(true);
   }
   if (iconOnly) {
     return (
-      <Button
-        variant="ghost"
-        size="icon"
-        aria-label={accessible}
-        title={accessible}
-        onClick={() => void copy()}
-      >
-        <LineIcon d={copied ? glyphs.check : glyphs.copy} className="size-4" />
-      </Button>
+      <>
+        <Button
+          variant="ghost"
+          size="icon"
+          aria-label={accessible}
+          title={accessible}
+          onClick={() => void copy()}
+        >
+          <LineIcon
+            d={copied ? glyphs.check : glyphs.copy}
+            className="size-4"
+          />
+        </Button>
+        {error ? (
+          <span role="alert" className="text-xs text-danger">
+            {error}
+          </span>
+        ) : null}
+      </>
     );
   }
   return (
-    <Button variant={variant} size="sm" onClick={() => void copy()}>
-      <LineIcon d={copied ? glyphs.check : glyphs.copy} className="size-4" />
-      {copied ? t("wizard.copied") : accessible}
-    </Button>
+    <>
+      <Button variant={variant} size="sm" onClick={() => void copy()}>
+        <LineIcon d={copied ? glyphs.check : glyphs.copy} className="size-4" />
+        {copied ? t("wizard.copied") : accessible}
+      </Button>
+      {error ? (
+        <span role="alert" className="text-xs text-danger">
+          {error}
+        </span>
+      ) : null}
+    </>
   );
 }
 

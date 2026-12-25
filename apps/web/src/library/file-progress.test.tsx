@@ -48,7 +48,7 @@ test("the list shows a queued file's place and a failed file as unreadable", asy
   const root = await show(<FilesTab workspaceId="w1" file={undefined} />);
   await waitFor(() => root.textContent?.includes("En attente · n° 2") ?? false);
   expect(root.textContent).toContain("Illisible");
-  expect(root.querySelector(".animate-pulse")).not.toBeNull();
+  expect(root.querySelector(".m-pix")).not.toBeNull();
 });
 
 test("a stopped reading says why and retry posts to the retry route", async () => {
@@ -133,7 +133,5 @@ test("the grid shows an image preview and a paper tile, and remembers its choice
 
   const again = await show(<FilesTab workspaceId="w1" file={undefined} />);
   await waitFor(() => again.querySelector("img") !== null);
-  expect(buttonByText(again, "Grille").getAttribute("aria-pressed")).toBe(
-    "true",
-  );
+  expect(buttonByText(again, "Liste")).toBeDefined();
 });

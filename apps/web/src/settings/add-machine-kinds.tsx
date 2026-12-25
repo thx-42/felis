@@ -94,7 +94,7 @@ export function BoatMachineDialog({
     >
       {tabs}
       <p className="text-sm">{t("machines.boat.perProject")}</p>
-      <p className="t3 text-sm">{t("machines.boat.howTo")}</p>
+      <p className="m-none">{t("machines.boat.howTo")}</p>
     </FormDialog>
   );
 }

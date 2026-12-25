@@ -66,7 +66,7 @@ export function MemoryForm({
     });
   };
   return (
-    <form className="flex flex-col gap-2 card card-pad" onSubmit={submit}>
+    <form className="m-pan flex flex-col gap-3" onSubmit={submit}>
       <label className="label flex flex-col gap-1">
         {t("memory.text")}
         <textarea
@@ -113,7 +113,7 @@ export function MemoryForm({
           <ExpiryField value={expires} onChange={setExpires} />
         ) : null}
       </div>
-      <div className="flex gap-2">
+      <div className="flex justify-end gap-2">
         <Button type="submit" variant="accent" disabled={!ready || saving}>
           {t("memory.save")}
         </Button>

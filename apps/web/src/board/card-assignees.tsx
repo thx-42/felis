@@ -1,215 +1,44 @@
 import type { CardAssignee, OrgGroup, SidebarMember } from "@felis/shared";
-import * as DropdownMenu from "@radix-ui/react-dropdown-menu";
+import { useState } from "react";
 import { useTranslation } from "react-i18next";
 import { stillHere } from "../app-views/present.ts";
+import { MemberAvatar } from "../avatar/member-avatar.tsx";
+import { cn } from "../lib/cn.ts";
 import "../org/org-tree.css";
-import { Face } from "../picker/face.tsx";
-import { Button } from "../ui/button.tsx";
-import { CloseIcon } from "../ui/close-icon.tsx";
+import { keyOf } from "./board-card-tile.tsx";
 
-const tag = "chip";
+/** Past this many, the others wait behind a button. */
+const shownFirst = 6;
 
-const keyOf = (assignee: CardAssignee) =>
-  assignee.kind === "member"
-    ? `member:${assignee.memberId}`
-    : `group:${assignee.groupId}`;
-
-function RemoveButton({
-  name,
-  onRemove,
-}: {
-  name: string;
-  onRemove: () => void;
-}) {
-  const { t } = useTranslation("rooms");
-  return (
-    <button
-      type="button"
-      aria-label={t("board.card.assignees.remove", { name })}
-      onClick={onRemove}
-      className="icon-btn size-6 flex-none"
-    >
-      <CloseIcon size={14} />
-    </button>
-  );
-}
-
-function AssigneeRow({
-  assignee,
-  members,
-  groups,
-  onRemove,
-}: {
+type Choice = {
   assignee: CardAssignee;
-  members: readonly SidebarMember[];
-  groups: readonly OrgGroup[];
-  onRemove: () => void;
-}) {
-  const { t } = useTranslation("rooms");
-  if (assignee.kind === "member") {
-    const member = members.find((entry) => entry.id === assignee.memberId);
-    if (!member) return null;
-    return (
-      <li className="chip h-[30px] gap-2 pl-1 pr-1.5">
-        <Face one={member} size={20} />
-        <RemoveButton name={member.displayName} onRemove={onRemove} />
-      </li>
-    );
-  }
-  const group = groups.find((entry) => entry.id === assignee.groupId);
-  if (!group) return null;
-  return (
-    <li className="flex items-center gap-1">
-      <span className={`org-${group.color} ${tag}`}>
-        <span aria-hidden className="org-dot h-2.5 w-2.5 rounded-full" />
-        {group.name}
-      </span>
-      <span className="t3 text-xs">{t("board.card.assignees.team")}</span>
-      <RemoveButton name={group.name} onRemove={onRemove} />
-    </li>
-  );
+  name: string;
+  member?: SidebarMember;
+  group?: OrgGroup;
+};
+
+/** Agents first, then the teams, then the people. */
+function choicesOf(
+  members: readonly SidebarMember[],
+  groups: readonly OrgGroup[],
+): Choice[] {
+  const here = stillHere(members).map((member) => ({
+    assignee: { kind: "member" as const, memberId: member.id },
+    name: member.displayName,
+    member,
+  }));
+  return [
+    ...here.filter(({ member }) => member.kind === "agent"),
+    ...groups.map((group) => ({
+      assignee: { kind: "group" as const, groupId: group.id },
+      name: group.name,
+      group,
+    })),
+    ...here.filter(({ member }) => member.kind === "human"),
+  ];
 }
 
-function TeamEntry({
-  group,
-  checked,
-  onToggle,
-}: {
-  group: OrgGroup;
-  checked: boolean;
-  onToggle: () => void;
-}) {
-  const { t } = useTranslation("rooms");
-  return (
-    <DropdownMenu.CheckboxItem
-      checked={checked}
-      onSelect={(event) => {
-        event.preventDefault();
-        onToggle();
-      }}
-      className="flex cursor-pointer select-none items-start gap-2 rounded-sm px-3 py-2 text-sm outline-none data-[highlighted]:bg-hover"
-    >
-      <span className="flex min-w-0 flex-1 flex-col gap-0.5">
-        <span className={`org-${group.color} ${tag} self-start`}>
-          <span aria-hidden className="org-dot h-2.5 w-2.5 rounded-full" />
-          {group.name}
-        </span>
-        <span className="t3 text-xs">{t("board.card.assignees.teamHint")}</span>
-      </span>
-      <DropdownMenu.ItemIndicator className="text-accent">
-        ✓
-      </DropdownMenu.ItemIndicator>
-    </DropdownMenu.CheckboxItem>
-  );
-}
-
-function MemberEntry({
-  member,
-  checked,
-  onToggle,
-}: {
-  member: SidebarMember;
-  checked: boolean;
-  onToggle: () => void;
-}) {
-  return (
-    <DropdownMenu.CheckboxItem
-      checked={checked}
-      onSelect={(event) => {
-        event.preventDefault();
-        onToggle();
-      }}
-      className="flex cursor-pointer select-none items-start gap-2 rounded-sm px-3 py-2 text-sm outline-none data-[highlighted]:bg-hover"
-    >
-      <Face one={member} size={24} />
-      <DropdownMenu.ItemIndicator className="text-accent">
-        ✓
-      </DropdownMenu.ItemIndicator>
-    </DropdownMenu.CheckboxItem>
-  );
-}
-
-function AssignMenu({
-  assignees,
-  members,
-  groups,
-  onChange,
-  disabled,
-}: {
-  assignees: readonly CardAssignee[];
-  members: readonly SidebarMember[];
-  groups: readonly OrgGroup[];
-  onChange: (assignees: CardAssignee[]) => void;
-  disabled: boolean;
-}) {
-  const { t } = useTranslation("rooms");
-  const assigned = new Set(assignees.map(keyOf));
-  const toggle = (assignee: CardAssignee) => {
-    const key = keyOf(assignee);
-    onChange(
-      assigned.has(key)
-        ? assignees.filter((entry) => keyOf(entry) !== key)
-        : [...assignees, assignee],
-    );
-  };
-  const ordered = stillHere(members).sort((left, right) =>
-    left.kind === right.kind ? 0 : left.kind === "agent" ? -1 : 1,
-  );
-  return (
-    <DropdownMenu.Root modal={false}>
-      <DropdownMenu.Trigger asChild disabled={disabled}>
-        <Button variant="secondary" size="sm">
-          {t("board.card.assignees.assign")}
-        </Button>
-      </DropdownMenu.Trigger>
-      <DropdownMenu.Portal>
-        <DropdownMenu.Content
-          align="start"
-          sideOffset={4}
-          className="pop z-40 max-h-80 w-72 overflow-auto p-1 text-ink"
-        >
-          <DropdownMenu.Label className="t3 px-3 py-1.5 text-xs">
-            {t("board.card.assignees.teams")}
-          </DropdownMenu.Label>
-          {groups.map((group) => {
-            const assignee: CardAssignee = {
-              kind: "group",
-              groupId: group.id,
-            };
-            return (
-              <TeamEntry
-                key={group.id}
-                group={group}
-                checked={assigned.has(keyOf(assignee))}
-                onToggle={() => toggle(assignee)}
-              />
-            );
-          })}
-          <DropdownMenu.Separator className="my-1 h-px bg-line" />
-          <DropdownMenu.Label className="t3 px-3 py-1.5 text-xs">
-            {t("board.card.assignees.members")}
-          </DropdownMenu.Label>
-          {ordered.map((member) => {
-            const assignee: CardAssignee = {
-              kind: "member",
-              memberId: member.id,
-            };
-            return (
-              <MemberEntry
-                key={member.id}
-                member={member}
-                checked={assigned.has(keyOf(assignee))}
-                onToggle={() => toggle(assignee)}
-              />
-            );
-          })}
-        </DropdownMenu.Content>
-      </DropdownMenu.Portal>
-    </DropdownMenu.Root>
-  );
-}
-
-/** Who works on a card: members or whole teams, with an assign menu. */
+/** Who works on a card: members or whole teams, a press adds or removes one. */
 export function CardAssignees({
   assignees,
   members,
@@ -224,36 +53,54 @@ export function CardAssignees({
   disabled?: boolean;
 }) {
   const { t } = useTranslation("rooms");
+  const [all, setAll] = useState(false);
+  const assigned = new Set(assignees.map(keyOf));
+  const has = ({ assignee }: Choice) => assigned.has(keyOf(assignee));
+  const choices = choicesOf(members, groups);
+  const chosen = choices.filter(has);
+  const others = choices.filter((one) => !has(one));
+  const room = Math.max(0, shownFirst - chosen.length);
+  const shown = all ? choices : [...chosen, ...others.slice(0, room)];
+  const toggle = (one: Choice) =>
+    onChange(
+      has(one)
+        ? assignees.filter((entry) => keyOf(entry) !== keyOf(one.assignee))
+        : [...assignees, one.assignee],
+    );
   return (
     <section>
-      <h3 className="eyebrow mb-2.5">{t("board.card.assignees.title")}</h3>
-      {assignees.length === 0 ? (
-        <p className="t3 text-[13px]">{t("board.card.assignees.empty")}</p>
-      ) : (
-        <ul className="flex list-none flex-wrap items-center gap-2">
-          {assignees.map((assignee) => (
-            <AssigneeRow
-              key={keyOf(assignee)}
-              assignee={assignee}
-              members={members}
-              groups={groups}
-              onRemove={() =>
-                onChange(
-                  assignees.filter((entry) => keyOf(entry) !== keyOf(assignee)),
-                )
-              }
-            />
-          ))}
-        </ul>
-      )}
-      <div className="mt-2.5">
-        <AssignMenu
-          assignees={assignees}
-          members={members}
-          groups={groups}
-          onChange={onChange}
-          disabled={disabled}
-        />
+      <h3 className="m-sub">{t("board.card.assignees.title")}</h3>
+      <div className="m-chs">
+        {shown.map((one) => (
+          <button
+            key={keyOf(one.assignee)}
+            type="button"
+            disabled={disabled}
+            aria-pressed={has(one)}
+            title={one.group ? t("board.card.assignees.teamHint") : undefined}
+            className={cn("inline-flex items-center gap-2", has(one) && "m-on")}
+            onClick={() => toggle(one)}
+          >
+            {one.member ? <MemberAvatar member={one.member} size={22} /> : null}
+            {one.group ? (
+              <span className={`org-${one.group.color}`} aria-hidden="true">
+                <span className="org-dot block size-2.5 rounded-full" />
+              </span>
+            ) : null}
+            {one.name}
+          </button>
+        ))}
+        {shown.length < choices.length ? (
+          <button
+            type="button"
+            className="border-dashed! text-ink-2!"
+            onClick={() => setAll(true)}
+          >
+            {t("board.card.assignees.others", {
+              count: choices.length - shown.length,
+            })}
+          </button>
+        ) : null}
       </div>
     </section>
   );

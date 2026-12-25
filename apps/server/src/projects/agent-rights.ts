@@ -4,6 +4,7 @@ import type {
   ProjectAgentRights,
 } from "@felis/shared";
 import { and, asc, eq } from "drizzle-orm";
+import { ownerOfAgent } from "../agents/personal-guard.ts";
 import type { Database } from "../db/database.ts";
 import { member, project, projectAgentRight } from "../db/schema.ts";
 import { AppError } from "../errors.ts";
@@ -66,6 +67,18 @@ export function projectAgentRights(
       right: given.get(row.agentId) ?? "none",
     })),
   };
+}
+
+/** Only its owner lends a personal agent to a project. */
+export function assertMayLend(
+  db: Database,
+  userId: string,
+  agentId: string,
+): void {
+  const owner = ownerOfAgent(db, agentId);
+  if (owner !== null && owner !== userId) {
+    throw new AppError("FORBIDDEN", "projects:errors.personalAgent");
+  }
 }
 
 /** A human sets an agent's right on a project; `none` removes it. */

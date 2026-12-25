@@ -1,6 +1,10 @@
 import type { SpawnerRequest, SpawnerResult } from "@felis/shared";
 import type Docker from "dockerode";
-import type { Container, ContainerCreateOptions } from "dockerode";
+import type {
+  Container,
+  ContainerCreateOptions,
+  ContainerInspectInfo,
+} from "dockerode";
 import {
   DriverError,
   ensureVolume,
@@ -54,9 +58,7 @@ export function projectContainerConfig(
         `${projectHomeVolume(projectId)}:/home/dev`,
       ],
       NetworkMode: projectNetwork(projectId),
-      Memory: request.memoryBytes,
-      NanoCpus: Math.round(request.cpus * 1e9),
-      PidsLimit: request.pids,
+      ...sizeOf(request),
       SecurityOpt: ["no-new-privileges"],
       CapDrop: ["ALL"],
       ...(request.gvisor ? { Runtime: "runsc" } : {}),
@@ -75,6 +77,36 @@ async function removeContainer(container: Container): Promise<void> {
   }
 }
 
+function sizeOf(request: ProjectStart) {
+  return {
+    Memory: request.memoryBytes,
+    NanoCpus: Math.round(request.cpus * 1e9),
+    PidsLimit: request.pids,
+  };
+}
+
+/** The project's size may have changed since its container was made. */
+async function resize(
+  container: Container,
+  info: ContainerInspectInfo,
+  request: ProjectStart,
+): Promise<void> {
+  const size = sizeOf(request);
+  const { Memory, NanoCpus, PidsLimit } = info.HostConfig;
+  if (
+    Memory === size.Memory &&
+    NanoCpus === size.NanoCpus &&
+    PidsLimit === size.PidsLimit
+  )
+    return;
+  try {
+    // Docker gives swap as much again when none is asked: it must follow.
+    await container.update({ ...size, MemorySwap: size.Memory * 2 });
+  } catch (error) {
+    throw failed("changing the project's size", error);
+  }
+}
+
 async function ensureProjectContainer(
   docker: Docker,
   request: ProjectStart,
@@ -84,7 +116,10 @@ async function ensureProjectContainer(
   try {
     const info = await container.inspect();
     const gone = await removeIfOutdated(docker, container, info, request.image);
-    if (!gone && !envChanged(info, request.env)) return container;
+    if (!gone && !envChanged(info, request.env)) {
+      await resize(container, info, request);
+      return container;
+    }
     // Other variables: made again with them, its volumes kept.
     if (!gone) await removeContainer(container);
   } catch (error) {

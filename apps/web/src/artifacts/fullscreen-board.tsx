@@ -145,7 +145,7 @@ export function FullscreenBoard({
       data-theme="dark"
       onPointerMove={wake}
       onPointerDown={wake}
-      className="fixed inset-0 z-50 bg-bg outline-none"
+      className="m-mkfs m-dfs outline-none"
     >
       <BoardPage
         view={view}

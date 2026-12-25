@@ -1,7 +1,7 @@
 import type { WorkingAgent } from "@felis/shared";
 import { and, eq, inArray } from "drizzle-orm";
 import { alias } from "drizzle-orm/sqlite-core";
-import { readAgentFile } from "../agents/agent-store.ts";
+import { readableAgentFile } from "../agents/agent-store.ts";
 import type { Database } from "../db/database.ts";
 import { agent, member, run } from "../db/schema.ts";
 
@@ -52,9 +52,12 @@ export async function agentsAtWork(
     rows
       .filter((row) => places.has(row.workspaceId))
       .map(async ({ memberId, filePath }) => {
-        const { name, appearance } = (await readAgentFile(filePath)).header;
-        return { memberId, name, appearance };
+        const file = await readableAgentFile(filePath);
+        if (!file) return [];
+        const { name, appearance } = file.header;
+        return [{ memberId, name, appearance }];
       }),
   );
-  return { named, others: rows.length - named.length };
+  const known = named.flat();
+  return { named: known, others: rows.length - known.length };
 }

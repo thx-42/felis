@@ -1,44 +1,8 @@
-import {
-  type DocumentStatus,
-  type IngestionMode,
-  ingestionBatchSize,
-} from "@felis/shared";
+import type { DocumentStatus } from "@felis/shared";
 import { and, asc, eq, inArray } from "drizzle-orm";
 import type { Database } from "../db/database.ts";
-import { agent, documentIngestion, documentText } from "../db/schema.ts";
-import { workspaceOfLibrary } from "../library/document-people.ts";
+import { agent, documentText } from "../db/schema.ts";
 import { type LibraryTarget, libraryKey } from "../library/note-file.ts";
-
-export function ingestionModeOf(
-  db: Database,
-  workspaceId: string,
-): IngestionMode {
-  const row = db
-    .select({ mode: documentIngestion.mode })
-    .from(documentIngestion)
-    .where(eq(documentIngestion.workspaceId, workspaceId))
-    .get();
-  return row?.mode ?? "auto";
-}
-
-export function saveIngestionMode(
-  db: Database,
-  workspaceId: string,
-  mode: IngestionMode,
-): void {
-  db.insert(documentIngestion)
-    .values({ workspaceId, mode })
-    .onConflictDoUpdate({
-      target: documentIngestion.workspaceId,
-      set: { mode },
-    })
-    .run();
-}
-
-/** Whether a file whose text was just read waits before being classified. */
-export function holdsForLater(db: Database, target: LibraryTarget): boolean {
-  return ingestionModeOf(db, workspaceOfLibrary(db, target)) !== "auto";
-}
 
 /** The workspace's library and those of its agents, or of one owner's only. */
 export function librariesToIngest(
@@ -110,15 +74,4 @@ export function takeForReading(
     }
     return paths;
   });
-}
-
-/**
- * A full batch is one of five new files: those that failed before are not
- * counted, so a file that cannot be classified never starts batches by itself.
- */
-export function batchIsFull(db: Database, target: LibraryTarget): boolean {
-  return (
-    ingestionModeOf(db, workspaceOfLibrary(db, target)) === "batch" &&
-    pathsIn(db, target, ["waiting"]).length >= ingestionBatchSize
-  );
 }

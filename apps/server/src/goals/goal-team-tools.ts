@@ -129,7 +129,11 @@ function accept(where: GoalWhere, row: GoalRow, raw: unknown): GoalAnswer {
 }
 
 /** The one who gave a part says whether it is done (D-232). */
-function review(where: GoalWhere, row: GoalRow, raw: unknown): GoalAnswer {
+async function review(
+  where: GoalWhere,
+  row: GoalRow,
+  raw: unknown,
+): Promise<GoalAnswer> {
   const { db, workspaceId } = where;
   const locale = localeOf(where);
   const input = goalInputs[locale].review_part.parse(raw);
@@ -139,7 +143,7 @@ function review(where: GoalWhere, row: GoalRow, raw: unknown): GoalAnswer {
   }
   const { title } = part;
   if (input.decision === "drop") {
-    if (where.goals) void where.goals.stop(part);
+    if (where.goals) await where.goals.stop(part);
     else closeGoal(db, part, "stopped");
     return say(where, "goals:model.dropped", { title });
   }
@@ -212,7 +216,11 @@ function wait(where: GoalWhere, row: GoalRow): GoalAnswer {
 
 const handlers: Record<
   string,
-  (where: GoalWhere, row: GoalRow, raw: unknown) => GoalAnswer
+  (
+    where: GoalWhere,
+    row: GoalRow,
+    raw: unknown,
+  ) => GoalAnswer | Promise<GoalAnswer>
 > = {
   tell_team: tellTeam,
   write_agreement: propose,
@@ -223,12 +231,12 @@ const handlers: Record<
 };
 
 /** What an agent does within the goal it works on. */
-export function teamTool(
+export async function teamTool(
   where: GoalWhere,
   row: GoalRow,
   name: string,
   input: unknown,
-): GoalAnswer {
+): Promise<GoalAnswer> {
   const verdict = authorize({
     actorMemberId: where.agentMemberId,
     targetMemberId: row.ownerMemberId,

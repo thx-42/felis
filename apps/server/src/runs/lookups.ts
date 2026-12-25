@@ -15,6 +15,7 @@ import {
 import { boardTool, boardToolNames } from "../board/board-tools.ts";
 import { scheduleCardWakes } from "../board/card-wakes.ts";
 import { roomTool, roomToolNames } from "../chat/room-tools.ts";
+import { AppError } from "../errors.ts";
 import { goalTeamToolNames, goalToolNames } from "../goals/goal-tool-input.ts";
 import { goalTool, isGoalTool } from "../goals/goal-tools.ts";
 import { diagnoseTool, diagnoseToolName } from "../health/diagnose-tool.ts";
@@ -173,10 +174,11 @@ async function answer(
   if (boardToolNames.includes(name)) {
     const done = boardTool(where, name, call.input);
     if (done.added && done.cardId) {
+      const place = done.place ?? job;
       scheduleCardWakes(deps.db, {
-        workspaceId: job.workspaceId,
+        workspaceId: place.workspaceId,
         cardId: done.cardId,
-        by: job.agentMemberId,
+        by: place.agentMemberId,
         assignees: done.added,
         reason: "assigned",
       });
@@ -254,6 +256,13 @@ export async function runLookup(
     });
     return text;
   } catch (error) {
+    // A refusal felis words itself is an answer: the agent reads it and goes on.
+    if (error instanceof AppError) {
+      const reason = deps.registry.mask(error.messageIn(locale));
+      const text = translate(locale, "runs:model.callFailed", { reason });
+      failCall(deps.db, row.id, text);
+      return text;
+    }
     failCall(
       deps.db,
       row.id,

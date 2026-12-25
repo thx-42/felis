@@ -1,27 +1,22 @@
-import type { ReactNode } from "react";
-import { ProjectsPage } from "../projects/projects-page.tsx";
+import { CodeHome } from "./code-home.tsx";
 import { NewSession } from "./new-session.tsx";
 import { ProjectChat } from "./project-chat.tsx";
 import { ProjectOverview } from "./project-overview.tsx";
 import { SessionView } from "./session-view.tsx";
 import type { CodeNav, Target } from "./target.ts";
 
-/** The middle of the code space: all projects, one of them, a conversation
- * or a new session. */
+/** What a chat pane shows: the whole code space, a project, a conversation or a new one. */
 export function CodeMain({
   workspaceId,
   target,
   nav,
-  tools,
-  onFold,
 }: {
   workspaceId: string;
   target: Target | undefined;
   nav: CodeNav;
-  tools?: ReactNode | undefined;
-  onFold?: (() => void) | undefined;
 }) {
-  if (target === undefined) return <ProjectsPage workspaceId={workspaceId} />;
+  if (target === undefined)
+    return <CodeHome workspaceId={workspaceId} nav={nav} />;
   if (target.view === "overview") {
     return (
       <ProjectOverview
@@ -29,8 +24,6 @@ export function CodeMain({
         workspaceId={workspaceId}
         project={target.project}
         nav={nav}
-        tools={tools}
-        onFold={onFold}
       />
     );
   }

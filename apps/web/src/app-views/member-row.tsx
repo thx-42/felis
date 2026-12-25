@@ -4,9 +4,11 @@ import { useTranslation } from "react-i18next";
 import { MemberAvatar } from "../avatar/member-avatar.tsx";
 import { useComputer } from "../computer/queries.ts";
 import { useDmSender } from "../dms/use-dm-sender.ts";
+import { Crown } from "../kit/crown.tsx";
+import { Icon } from "../kit/icon.tsx";
 import { useRoleMenu } from "../manage/role-menu.tsx";
 import { useStatusLabel, WithStatus } from "../presence/status-dot.tsx";
-import { Badge } from "../ui/badge.tsx";
+import { errorText } from "../settings/errors.ts";
 import { ButtonMenu, type MenuEntry, RightClickMenu } from "./menu.tsx";
 
 type Props = {
@@ -17,9 +19,6 @@ type Props = {
   /** The chief of its group: a crown after its name (D-131). */
   chief?: boolean | undefined;
 };
-
-const rowClass =
-  "row min-w-0 flex-1 w-full text-left focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent";
 
 function RowButton({
   member,
@@ -35,29 +34,21 @@ function RowButton({
       type="button"
       {...props}
       onClick={() => onSelect(member)}
-      className={rowClass}
+      className="m-row"
     >
       <WithStatus status={status}>
-        <MemberAvatar member={member} size={32} />
+        <MemberAvatar member={member} size={36} />
       </WithStatus>
-      <span className="flex min-w-0 flex-1 flex-col leading-tight">
-        <span className="flex min-w-0 items-center gap-1.5">
-          <span className="truncate text-sm">{member.displayName}</span>
-          {chief ? (
-            <span className="text-xs text-ink-3" title={t("membersList.chief")}>
-              ♛
-            </span>
-          ) : null}
-          {member.kind === "agent" ? (
-            <Badge variant="agent" size="tag">
-              {t("badge.agent")}
-            </Badge>
-          ) : null}
-        </span>
-        {status === undefined ? null : (
-          <span className="truncate text-xs text-ink-3">{label(status)}</span>
-        )}
+      <span className="m-tx">
+        <b>{member.displayName}</b>
+        {status === undefined ? null : <p>{label(status)}</p>}
       </span>
+      {chief ? (
+        <span className="m-tag m-chft">
+          <Crown />
+          {t("membersList.chief")}
+        </span>
+      ) : null}
     </button>
   );
 }
@@ -89,11 +80,12 @@ function AgentRow(props: Props & { agentId: string }) {
   const here = member.toolsOff
     ? all.filter((entry) => entry.label !== t("memberRow.screen"))
     : all;
-  const entries = [...(member.theirs ? card : here), ...roles];
+  const entries = [...(member.theirs ? card : here), ...roles.entries];
+  const failure = error ?? (roles.error ? errorText(roles.error) : undefined);
   return (
     <li>
       <RightClickMenu entries={entries}>
-        <div className="flex items-center">
+        <div className="m-srw">
           <RowButton
             member={member}
             status={status}
@@ -104,16 +96,16 @@ function AgentRow(props: Props & { agentId: string }) {
             <ButtonMenu
               entries={entries}
               label={t("memberRow.actions", { name: member.displayName })}
-              className="icon-btn size-[var(--touch)] flex-none md:pointer-fine:hidden"
+              className="m-ig"
             >
-              ⋯
+              <Icon name="dots" />
             </ButtonMenu>
           ) : null}
         </div>
       </RightClickMenu>
-      {error === undefined ? null : (
+      {failure === undefined ? null : (
         <p role="alert" className="px-2 text-xs text-danger">
-          {error}
+          {failure}
         </p>
       )}
     </li>
@@ -127,24 +119,29 @@ function HumanRow(props: Props) {
   const roles = useRoleMenu(workspaceId, member);
   const entries: MenuEntry[] = [
     { label: t("memberRow.profile"), onSelect: () => onSelect(member) },
-    ...roles,
+    ...roles.entries,
   ];
   return (
     <li>
       <RightClickMenu entries={entries}>
-        <div className="flex items-center">
+        <div className="m-srw">
           <RowButton member={member} status={status} onSelect={onSelect} />
           {entries.length > 1 ? (
             <ButtonMenu
               entries={entries}
               label={t("memberRow.actions", { name: member.displayName })}
-              className="icon-btn size-[var(--touch)] flex-none md:pointer-fine:hidden"
+              className="m-ig"
             >
-              ⋯
+              <Icon name="dots" />
             </ButtonMenu>
           ) : null}
         </div>
       </RightClickMenu>
+      {roles.error ? (
+        <p role="alert" className="px-2 text-xs text-danger">
+          {errorText(roles.error)}
+        </p>
+      ) : null}
     </li>
   );
 }

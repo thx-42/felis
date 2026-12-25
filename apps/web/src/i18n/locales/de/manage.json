@@ -12,13 +12,15 @@
     "general": "Allgemein",
     "members": "Mitglieder",
     "roles": "Rollen",
-    "providers": "Anbieter",
+    "providers": "KI-Anbieter",
     "computers": "Computer",
-    "gateway": "Gateway",
-    "mcp": "Tools (MCP)",
-    "sensors": "Sensoren",
+    "gateway": "Messenger",
+    "mcp": "Apps",
+    "sensors": "E-Mails und Kalender",
     "resources": "Ressourcen",
-    "activity": "Protokoll"
+    "activity": "Protokoll",
+    "intake": "Eingehende Dateien",
+    "code": "Code"
   },
   "general": {
     "face": "Foto und Farbe",
@@ -26,7 +28,6 @@
     "timezone": "Zeitzone",
     "nameless": "Der Workspace braucht einen Namen.",
     "noPhoto": "Wähle ein Foto oder ein anderes Symbol.",
-    "identity": "Workspace",
     "ingest": {
       "title": "Bibliothek",
       "run": "Erfassung neu starten",
@@ -34,7 +35,7 @@
       "cost": "Nur selten nötig, etwa nach einem Update: Das Modell liest jede Datei neu, was Guthaben kostet. Kein Agent kann das starten.",
       "done": "Verknüpfungen neu berechnet",
       "confidence": "Automatische Validierungsschwelle",
-      "confidenceHint": "Ab diesem Schwellenwert werden neue, vom Modell abgeleitete Informationen und Beziehungen ohne Prüfung übernommen. Darunter prüft sie eine Person.",
+      "confidenceHint": "Ab diesem Schwellenwert wird alles, was das Modell ableitet, ohne Prüfung übernommen. Bis zu 25 Punkte darunter gilt das auch für Unkritisches und für alles, was andere Hinweise stützen. Nur den Rest prüft eine Person.",
       "confidenceUnit": "%",
       "confidenceSave": "Schwelle speichern",
       "confidenceSaved": "Schwelle gespeichert",
@@ -84,8 +85,10 @@
         "backfillRunning_one": "Übernahme läuft: {{count}} Mail durchgesehen",
         "backfillRunning_other": "Übernahme läuft: {{count}} Mails durchgesehen",
         "backfillDone_one": "Übernahme abgeschlossen: {{count}} Mail durchgesehen",
-        "backfillDone_other": "Übernahme abgeschlossen: {{count}} Mails durchgesehen"
-      }
+        "backfillDone_other": "Übernahme abgeschlossen: {{count}} Mails durchgesehen",
+        "pace": "Ablage und Tempo"
+      },
+      "readingTitle": "Dokumente lesen"
     }
   },
   "members": {
@@ -128,7 +131,7 @@
     "help": "Ziehe eine Rolle, um ihren Rang zu ändern. Niemand ändert jemanden über sich.",
     "owner": "Inhaber",
     "ownerHint": "{{name}}, über allen",
-    "everyone": "Alle",
+    "everyone": "Ohne Rolle",
     "everyoneHint": "Wer keine Rolle hat",
     "none": "Ohne Rolle",
     "count_one": "{{count}} Mitglied",
@@ -136,7 +139,9 @@
     "led": "{{name}} leitet",
     "up": "Einen Rang höher",
     "down": "Einen Rang tiefer",
-    "empty": "Noch keine Rolle. Eine Rolle gibt Menschen und Agenten Rechte oder macht sie zu einem Team."
+    "empty": "Noch keine Rolle. Eine Rolle gibt Menschen und Agenten Rechte oder macht sie zu einem Team.",
+    "stairs": "Von der größten zur kleinsten Macht",
+    "who": "Wer sie hat"
   },
   "rights": {
     "title": "Rechte im Workspace",
@@ -159,23 +164,14 @@
     }
   },
   "forThem": {
-    "title": "Was Agenten für sie tun dürfen",
-    "askHint": "„Fragen“: Der Agent fragt zuerst den Inhaber des Workspace.",
     "answer": {
-      "yes": "Ja",
-      "ask": "Fragen",
-      "no": "Nein"
+      "y": "frei",
+      "a": "mit Zustimmung",
+      "n": "nie"
     },
     "scope": {
-      "all": "Alle geteilten",
-      "mine": "Nur die eigenen"
-    },
-    "group": {
-      "talk": "Sprechen",
-      "documents": "Dokumente",
-      "organisation": "Kalender, E-Mails und Erinnerungen",
-      "actions": "Aktionen",
-      "workspace": "Workspace"
+      "all": "alle geteilten Dokumente",
+      "mine": "nur eigene Dokumente"
     },
     "talk": "Mit den Agenten sprechen",
     "others": "Die Unterhaltungen anderer sehen",
@@ -194,7 +190,7 @@
     "vault": "Die Passwörter des Tresors verwenden",
     "manage": "Personen, Rollen und Agenten verwalten",
     "decide": {
-      "label": "Wenn eine Antwort nötig ist:",
+      "label": "Wenn gefragt werden muss",
       "first": "Die erste Person, die antwortet, entscheidet",
       "all": "Alle müssen zustimmen (ein einziges Nein genügt)"
     }
@@ -202,8 +198,9 @@
   "team": {
     "title": "Team",
     "is": "Diese Rolle ist ein Team",
-    "hint": "Ein Chef und ein Rahmen im Organigramm",
-    "busy": "{{name}} ist schon im Team {{team}}"
+    "hint": "Eine Leitung und Agenten, als Gruppe gezeigt",
+    "busy": "{{name}} ist schon im Team {{team}}",
+    "none": "Gib diese Rolle zuerst einem Agenten: Er führt dann."
   },
   "chief": {
     "label": "Chef",
@@ -213,9 +210,9 @@
     "update": "Seine Agenten ändern",
     "delete": "Seine Agenten löschen",
     "power": {
-      "alone": "Allein",
-      "ask": "Mit meiner Zustimmung",
-      "no": "Nein"
+      "alone": "frei",
+      "ask": "mit meiner Zustimmung",
+      "no": "nie"
     },
     "others": "Die anderen Mitglieder können keinen Agenten erstellen, ändern oder löschen."
   },
@@ -260,7 +257,8 @@
       "partner": "Partner",
       "collaborator": "Mitarbeiter",
       "client": "Kunde"
-    }
+    },
+    "from": "Mit einer Vorlage beginnen"
   },
   "deleteRole": {
     "title": "Rolle „{{name}}“ löschen?",
@@ -362,7 +360,6 @@
     "yesterday": "Gestern",
     "for": "für {{name}}",
     "noRequest": "ohne Anfrage",
-    "seeDetail": "Details anzeigen",
     "before": "Vorher: {{value}}",
     "after": "Nachher: {{value}}",
     "empty": "Nichts für diesen Filter.",
@@ -415,5 +412,28 @@
       "documentKeptPrivate": "hat « {{name}} » privat aufbewahrt",
       "documentKeptShared": "hat « {{name}} » in die gemeinsame Bibliothek gelegt"
     }
+  },
+  "phrase": {
+    "main": "darf mit den Agenten sprechen: <talk>{{talk}}</talk>, lesen: <docScope>{{docScope}}</docScope>, den Kalender nutzen: <calendar>{{calendar}}</calendar>, E-Mails senden: <mailsend>{{mailsend}}</mailsend>, bezahlen: <pay>{{pay}}</pay>, den Computer der Agenten nutzen: <computer>{{computer}}</computer>.",
+    "more": "Dokumente: erstellen <create>{{create}}</create>, im Messenger erhalten <receive>{{receive}}</receive>, nach außen senden <send>{{send}}</send>, löschen <delete>{{delete}}</delete>. Außerdem: Gespräche anderer sehen <others>{{others}}</others>, eigene E-Mails lesen lassen <mailread>{{mailread}}</mailread>, Erinnerungen erhalten <remind>{{remind}}</remind>, im Internet suchen <web>{{web}}</web>, den Tresor nutzen <vault>{{vault}}</vault>, Personen und Agenten verwalten <manage>{{manage}}</manage>.",
+    "decide": "Wenn gefragt werden muss: <decide>{{decide}}</decide>.",
+    "chief": "<b>{{name}}</b> führt das Team: Agenten erstellen <create>{{create}}</create>, ändern <update>{{update}}</update>, löschen <delete>{{delete}}</delete>.",
+    "owner": "darf alles und behält diese Rolle immer.",
+    "everyone": "hat noch keine Rolle. Tippe auf ein Gesicht, um eine zu vergeben.",
+    "hint": "Tippe auf ein Wort, um es zu ändern, auf ein Gesicht, um dessen Rechte zu sehen.",
+    "all": "Den Rest zeigen",
+    "less": "Weniger zeigen"
+  },
+  "seen": {
+    "agent": "Agent, mit allen Rollen",
+    "person": "Mitglied, mit allen Rollen",
+    "you": "Du, mit allen Rollen",
+    "close": "Schließen",
+    "y": "Allein",
+    "a": "Fragt zuerst",
+    "n": "Nicht erlaubt",
+    "nothing": "nichts",
+    "owner": "Der Eigentümer behält immer seine Rolle.",
+    "roles": "Eine oder mehrere Rollen. Die großzügigste gilt."
   }
 }

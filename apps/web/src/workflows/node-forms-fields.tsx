@@ -14,35 +14,26 @@ export type FocusBinding = FocusEventHandler<
   HTMLInputElement | HTMLTextAreaElement
 >;
 
-export type RegisterFocus = (apply: (value: string) => void) => FocusBinding;
-
-type FocusedField = {
-  element: HTMLInputElement | HTMLTextAreaElement;
-  apply: (value: string) => void;
-};
-
 /** Remembers the last text field focused, so a chip inserts where the caret is. */
 export function useFocusedField(): {
-  register: RegisterFocus;
+  register: FocusBinding;
   insert: (reference: string) => void;
 } {
-  const focused = useRef<FocusedField | undefined>(undefined);
+  const focused = useRef<HTMLInputElement | HTMLTextAreaElement>(undefined);
 
-  const register: RegisterFocus = (apply) => (event) => {
-    focused.current = { element: event.currentTarget, apply };
+  const register: FocusBinding = (event) => {
+    focused.current = event.currentTarget;
   };
 
   function insert(reference: string): void {
-    const field = focused.current;
-    if (field === undefined) return;
-    const { element } = field;
+    const element = focused.current;
     // A mode switch can unmount the field that last had focus.
-    if (!element.isConnected) return;
+    if (!element?.isConnected) return;
     const start = element.selectionStart ?? element.value.length;
     const end = element.selectionEnd ?? start;
-    const next =
-      element.value.slice(0, start) + reference + element.value.slice(end);
-    field.apply(next);
+    // As if typed: the field's own handler runs, with the settings of now.
+    element.setRangeText(reference, start, end, "end");
+    element.dispatchEvent(new Event("input", { bubbles: true }));
     const caret = start + reference.length;
     requestAnimationFrame(() => {
       element.focus();

@@ -19,7 +19,10 @@
     "loginRefused": "Conexión rechazada",
     "private": "{{owner}} reserva esta cuenta de {{provider}} para sí. Conecta la tuya en Mi espacio, Proveedores.",
     "codexTimeout": "Codex no respondió a tiempo. Comprueba que funciona y vuelve a intentar la operación.",
-    "codexAborted": "La operación de Codex se interrumpió. Vuelve a intentarla si es necesario."
+    "codexAborted": "La operación de Codex se interrumpió. Vuelve a intentarla si es necesario.",
+    "replaySubscription": "Esta cuenta usa una suscripción: para reproducir hace falta una cuenta con clave de API.",
+    "opencodeDownload": "No se pudo descargar OpenCode. Comprueba la conexión a Internet del servidor y vuelve a intentarlo.",
+    "opencodeUnsupported": "Los modelos gratuitos de OpenCode no funcionan en este tipo de máquina. Elige otro proveedor."
   },
   "prompts": {
     "replyOk": "Responde solo: ok",

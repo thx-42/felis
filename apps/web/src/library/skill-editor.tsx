@@ -116,8 +116,8 @@ export function SkillEditorForm({
     draft.description.trim() !== "" &&
     (!creating || skillNameSchema.safeParse(draft.name).success);
   return (
-    <section className="flex flex-col gap-4 mx-auto w-full max-w-[720px]">
-      <h3 className="h2">
+    <section className="flex flex-col gap-4">
+      <h3 className="m-sub">
         {creating
           ? t("library.skills.editor.new")
           : t("library.skills.editor.edit", { name: draft.name })}
@@ -181,6 +181,8 @@ function SkillEditorFields({
 }) {
   const { t } = useTranslation("rooms");
   const [draft, setDraft] = useState<Draft>(() => initialDraft(name, skill));
+  // The version edited, whatever is reloaded since.
+  const [opened] = useState(skill);
   const [error, setError] = useState<string>();
   const save = useSaveSkill(workspaceId);
   const remove = useDeleteSkill(workspaceId);
@@ -190,7 +192,10 @@ function SkillEditorFields({
     const body = saveSkillSchema.safeParse({
       description: draft.description,
       body: draft.body,
-      ...(name === undefined && { create: true }),
+      ...(name === null && { create: true }),
+      ...(opened && {
+        before: { description: opened.description, body: opened.body },
+      }),
     });
     const skillName = name ?? draft.name;
     if (!body.success || !skillNameSchema.safeParse(skillName).success) {

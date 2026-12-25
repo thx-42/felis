@@ -24,12 +24,15 @@ function textOf(md: string | null) {
   };
 }
 
-function view(db: Database, row: Row) {
+function view(db: Database, row: Row, userId: string) {
   const { header } = parseAgentFile(row.after ?? row.before ?? "");
+  const owner = row.agentId === null ? null : ownerOfAgent(db, row.agentId);
+  // What a personal agent is told is for its owner alone.
+  const shown = row.kind === "update" && (owner === null || owner === userId);
   return {
-    personal: row.agentId !== null && ownerOfAgent(db, row.agentId) !== null,
-    before: row.kind === "update" ? textOf(row.before) : null,
-    after: row.kind === "update" ? textOf(row.after) : null,
+    personal: owner !== null,
+    before: shown ? textOf(row.before) : null,
+    after: shown ? textOf(row.after) : null,
     id: row.id,
     kind: row.kind,
     status: row.status,
@@ -102,7 +105,9 @@ export function agentChangeRoutes(
         .limit(100)
         .all();
       return context.json(
-        agentChangesSchema.parse({ changes: rows.map((row) => view(db, row)) }),
+        agentChangesSchema.parse({
+          changes: rows.map((row) => view(db, row, context.var.userId)),
+        }),
       );
     })
     .post("/workspaces/:ws/agent-changes/:id/:answer", async (context) => {

@@ -7,6 +7,7 @@ import {
   normalizeGatewayFile,
   parseJsonBody,
   readOptionalSecret,
+  rememberEvent,
   requiredString,
   safeEqual,
 } from "./shared.ts";
@@ -31,7 +32,10 @@ type CloudSettings = {
   phoneNumberId: string;
 };
 
-type CloudState = { settings?: CloudSettings | undefined };
+type CloudState = {
+  settings?: CloudSettings | undefined;
+  seenMessages: Set<string>;
+};
 
 function validSignature(
   body: Buffer,
@@ -86,6 +90,7 @@ function verifyChallenge(
 
 async function receiveCloud(
   context: GatewayAdapterContext,
+  state: CloudState,
   request: Request,
   doFetch: typeof fetch,
 ): Promise<Response> {
@@ -111,7 +116,15 @@ async function receiveCloud(
     });
   }
   for (const message of cloudInboundOf(parsed.data, context, doFetch)) {
-    await context.callbacks.onMessage(message);
+    const key = `${message.externalChatId}:${message.externalMessageId}`;
+    if (!rememberEvent(state.seenMessages, key)) continue;
+    try {
+      await context.callbacks.onMessage(message);
+    } catch (error) {
+      // Meta sends it again after a failure: it must not be taken for a repeat.
+      state.seenMessages.delete(key);
+      throw error;
+    }
   }
   return new Response("ok", { status: 200 });
 }
@@ -152,7 +165,7 @@ export function createWhatsAppCloudAdapter(
   context: GatewayAdapterContext,
   deps: WhatsAppCloudDeps = {},
 ): GatewayAdapter {
-  const state: CloudState = {};
+  const state: CloudState = { seenMessages: new Set() };
   const doFetch = deps.fetch ?? globalThis.fetch;
   return {
     supportsButtons: false,
@@ -188,7 +201,7 @@ export function createWhatsAppCloudAdapter(
       requireCloudSettings(state);
       if (request.method === "GET") return verifyChallenge(context, request);
       if (request.method === "POST") {
-        return receiveCloud(context, request, doFetch);
+        return receiveCloud(context, state, request, doFetch);
       }
       return new Response(null, { status: 405 });
     },

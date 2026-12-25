@@ -1,11 +1,21 @@
 import type { Profile } from "@felis/shared";
 import { Link } from "@tanstack/react-router";
-import type { CSSProperties } from "react";
+import type { ReactNode } from "react";
 import { useTranslation } from "react-i18next";
-import { CatAvatar } from "../avatar/cat-avatar.tsx";
 import { ProfileBanner } from "../avatar/profile-banner.tsx";
+import { Dither } from "../kit/bits.tsx";
+import { hueFor } from "../kit/hash-hue.ts";
+import { skin } from "../kit/hue.ts";
+import { Row } from "../kit/row.tsx";
+import { Face } from "../shell/faces.tsx";
 import { Button } from "../ui/button.tsx";
-import { LineIcon } from "../ui/line-icon.tsx";
+
+export type PictureControl = {
+  busy: boolean;
+  error: string | undefined;
+  onFile: (file: File) => void;
+  onRemove: () => void;
+};
 
 function FileButton({
   label,
@@ -16,11 +26,13 @@ function FileButton({
   busy: boolean;
   onFile: (file: File) => void;
 }) {
+  const { t } = useTranslation("settings");
   return (
-    <label className="btn btn-sm cursor-pointer">
-      {label}
+    <label className="btn btn-sm relative">
+      {t("profile.change")}
       <input
         type="file"
+        aria-label={label}
         accept="image/png,image/jpeg,image/webp"
         className="sr-only"
         disabled={busy}
@@ -34,150 +46,121 @@ function FileButton({
   );
 }
 
-/** The cat's editor, reached from a small pencil under the photo. */
-function EditCat() {
-  const { t } = useTranslation("settings");
-  return (
-    <Link
-      to="/settings"
-      search={{ section: "chat" }}
-      replace
-      aria-label={t("profile.editCat")}
-      title={t("profile.editCat")}
-      className="absolute -bottom-1 left-1/2 grid size-8 -translate-x-1/2 place-items-center rounded-full border border-line bg-surface text-ink-2 shadow-sm hover:bg-hover hover:text-ink"
-    >
-      <LineIcon d="M4 20l1-4L16 5l3 3L8 19zM14 7l3 3" className="size-4" />
-    </Link>
-  );
-}
-
-function Photo({ profile }: { profile: Profile }) {
-  const { t } = useTranslation("settings");
-  return (
-    <span className="relative flex-none">
-      <span className="grid size-[88px] place-items-center overflow-hidden rounded-full bg-raised ring-4 ring-surface">
-        {profile.avatarUrl === null ? (
-          <CatAvatar
-            seed={profile.handle}
-            kind="human"
-            size={80}
-            appearance={profile.appearance}
-          />
-        ) : (
-          <img
-            src={profile.avatarUrl}
-            alt={t("profile.avatarAlt", { name: profile.displayName })}
-            width={88}
-            height={88}
-            className="size-full object-cover"
-          />
-        )}
-      </span>
-      <EditCat />
-    </span>
-  );
-}
-
-function HeaderErrors({
-  photoError,
-  bannerError,
+export function PictureRow({
+  title,
+  label,
+  remove,
+  control,
 }: {
-  photoError: string | undefined;
-  bannerError: string | undefined;
+  title: string;
+  label: string;
+  /** Set when there is something to remove. */
+  remove: string | undefined;
+  control: PictureControl;
 }) {
-  if (photoError === undefined && bannerError === undefined) return null;
   return (
-    <div className="relative flex flex-col gap-1 px-[22px] pb-4">
-      {photoError === undefined ? null : (
-        <p role="alert" className="text-sm text-danger">
-          {photoError}
-        </p>
-      )}
-      {bannerError === undefined ? null : (
-        <p role="alert" className="text-sm text-danger">
-          {bannerError}
-        </p>
-      )}
-    </div>
+    <Row
+      title={title}
+      text={
+        control.error === undefined ? undefined : (
+          <span role="alert" className="text-danger">
+            {control.error}
+          </span>
+        )
+      }
+      aside={
+        <span className="flex gap-1.5">
+          {remove === undefined ? null : (
+            <Button
+              variant="ghost"
+              size="sm"
+              disabled={control.busy}
+              onClick={control.onRemove}
+            >
+              {remove}
+            </Button>
+          )}
+          <FileButton
+            label={label}
+            busy={control.busy}
+            onFile={control.onFile}
+          />
+        </span>
+      }
+    />
   );
 }
 
-export function ProfileHeader({
+/** The photo, the banner and the cat: one line each. */
+export function ProfileLooks({
   profile,
-  photoBusy,
-  bannerBusy,
-  photoError,
-  bannerError,
-  onPhoto,
-  onBanner,
-  onRemovePhoto,
-  onRemoveBanner,
+  photo,
+  banner,
 }: {
   profile: Profile;
-  photoBusy: boolean;
-  bannerBusy: boolean;
-  photoError: string | undefined;
-  bannerError: string | undefined;
-  onPhoto: (file: File) => void;
-  onBanner: (file: File) => void;
-  onRemovePhoto: () => void;
-  onRemoveBanner: () => void;
+  photo: PictureControl;
+  banner: PictureControl;
 }) {
   const { t } = useTranslation("settings");
   return (
-    <article className="relative overflow-hidden rounded-lg border border-line bg-surface">
-      <ProfileBanner
-        url={profile.bannerUrl}
-        hue={profile.appearance?.hue}
-        className="h-[120px] rounded-none border-0"
+    <>
+      <PictureRow
+        title={t("profile.photoLine")}
+        label={t("profile.choosePhoto")}
+        remove={
+          profile.avatarUrl === null ? undefined : t("profile.removePhoto")
+        }
+        control={photo}
       />
-      <span
-        aria-hidden="true"
-        className="fade fade-corner o-15 pointer-events-none"
-        style={{ "--fade": "var(--accent)" } as CSSProperties}
+      <PictureRow
+        title={t("profile.bannerLine")}
+        label={t("profile.chooseBanner")}
+        remove={
+          profile.bannerUrl === null ? undefined : t("profile.removeBanner")
+        }
+        control={banner}
       />
-      <div className="relative mt-[-44px] flex flex-wrap items-end gap-[18px] px-[22px] pb-5">
-        <Photo profile={profile} />
-        <span className="flex min-w-[200px] flex-1 flex-col pb-1">
-          <strong className="truncate text-[22px] font-semibold tracking-[-0.02em]">
-            {profile.displayName}
-          </strong>
-          <span className="t3 text-[13px]">@{profile.handle}</span>
-        </span>
-        <div className="flex flex-wrap items-center gap-2">
-          <FileButton
-            label={t("profile.choosePhoto")}
-            busy={photoBusy}
-            onFile={onPhoto}
-          />
-          <FileButton
-            label={t("profile.chooseBanner")}
-            busy={bannerBusy}
-            onFile={onBanner}
-          />
-          {profile.avatarUrl === null ? null : (
-            <Button
-              variant="ghost"
-              size="sm"
-              disabled={photoBusy}
-              onClick={onRemovePhoto}
-            >
-              {t("profile.removePhoto")}
-            </Button>
-          )}
-          {profile.bannerUrl === null ? null : (
-            <Button
-              variant="ghost"
-              size="sm"
-              disabled={bannerBusy}
-              onClick={onRemoveBanner}
-            >
-              {t("profile.removeBanner")}
-            </Button>
-          )}
-        </div>
-      </div>
-      <HeaderErrors photoError={photoError} bannerError={bannerError} />
-    </article>
+      <Row
+        title={t("profile.catLine")}
+        text={t("profile.catHint")}
+        aside={
+          <Link
+            to="/settings"
+            search={{ section: "chat" }}
+            replace
+            aria-label={t("profile.editCat")}
+            className="m-bt m-sm no-underline"
+          >
+            {t("profile.catOpen")}
+          </Link>
+        }
+      />
+    </>
+  );
+}
+
+/** Oneself as the others see it: the face, the name, the banner behind. */
+export function ProfileHeader({
+  profile,
+  children,
+}: {
+  profile: Profile;
+  children?: ReactNode;
+}) {
+  const hue = profile.appearance?.hue ?? hueFor(profile.id);
+  return (
+    <div className="m-pan m-flx m-prh" style={skin({ h: hue })}>
+      {profile.bannerUrl === null ? (
+        <Dither />
+      ) : (
+        <ProfileBanner url={profile.bannerUrl} hue={hue} />
+      )}
+      <Face human size={64} who={{ ...profile, name: profile.displayName }} />
+      <span className="m-gr">
+        <h3>{profile.displayName}</h3>
+        <p>@{profile.handle}</p>
+      </span>
+      {children}
+    </div>
   );
 }

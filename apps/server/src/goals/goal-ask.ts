@@ -47,8 +47,11 @@ export function agreementsText(
       const missing = one.parties
         .filter((party) => !party.accepted)
         .map((party) => at(db, party.memberId));
-      const state =
-        missing.length === 0
+      const state = one.decided
+        ? translate(locale, "goals:model.decidedBy", {
+            who: at(db, one.decidedByMemberId ?? one.byMemberId),
+          })
+        : missing.length === 0
           ? translate(locale, "goals:model.agreed")
           : translate(locale, "goals:model.notAgreed", {
               who: missing.join(", "),

@@ -6,7 +6,7 @@ function shown(value: unknown): string {
 }
 
 const block =
-  "max-h-40 overflow-auto rounded-sm border border-line bg-bg px-3 py-2 font-mono text-xs whitespace-pre-wrap break-words";
+  "max-h-40 overflow-auto rounded-[10px] border border-line bg-bg px-3 py-2 font-mono text-[13px] whitespace-pre-wrap break-words";
 
 /**
  * What a call was given: a command as it will run, otherwise one line per
@@ -31,7 +31,7 @@ export function ToolArguments({
     <dl className={`${block} grid grid-cols-[auto_1fr] gap-x-3 gap-y-1`}>
       {entries.map(([key, value]) => (
         <div key={key} className="contents">
-          <dt className="t3">{humanize(key)}</dt>
+          <dt className="text-ink-3">{humanize(key)}</dt>
           <dd className="min-w-0">{shown(value)}</dd>
         </div>
       ))}

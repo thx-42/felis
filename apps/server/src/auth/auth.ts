@@ -8,8 +8,10 @@ import { clientIpHeader } from "../http/client-ip.ts";
 import { secondFactorHook } from "./passkey-hooks.ts";
 import { acceptPasskeyAsSecondFactor } from "./second-factor.ts";
 
-/** The only client that may ask for a device code: the Mac app (D-193). */
+/** The clients that may ask for a device code: the Mac app and the phone app. */
 export const desktopClientId = "felis-desktop";
+export const mobileClientId = "felis-mobile";
+const deviceClients: readonly string[] = [desktopClientId, mobileClientId];
 const passkeyLimit = { window: 60, max: 20 };
 /** Passwords and codes can be guessed: few tries per minute and per address. */
 const guessLimit = { window: 60, max: 10 };
@@ -97,12 +99,12 @@ export function createAuth(options: {
       secondFactorPasskey(origin),
       // A passkey or an authenticator app is the second step of a sign-in.
       twoFactor({ issuer: "Felis" }),
-      // The Mac app signs in through the browser (D-193).
+      // The Mac and phone apps sign in through a browser (D-193, D-387).
       bearer(),
       deviceAuthorization({
         expiresIn: "10m",
         interval: "3s",
-        validateClient: (clientId) => clientId === desktopClientId,
+        validateClient: (clientId) => deviceClients.includes(clientId),
       }),
     ],
   });

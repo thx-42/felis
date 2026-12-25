@@ -1,0 +1,52 @@
+/* The edge of the screen while an agent uses it: dashes that run around. */
+:root {
+  --dash: light-dark(#4a63e6, #7b93ff) 0 12px, transparent 12px 24px;
+  color-scheme: light dark;
+}
+html,
+body {
+  margin: 0;
+  height: 100%;
+  background: transparent;
+  overflow: hidden;
+}
+i {
+  position: absolute;
+  animation: run-across 0.8s steps(4) infinite;
+}
+i:nth-child(-n + 2) {
+  inset: 0 0 auto;
+  height: 6px;
+  background: repeating-linear-gradient(90deg, var(--dash)) 0 0 / 240px;
+}
+i:nth-child(2) {
+  inset: auto 0 0;
+  animation-direction: reverse;
+}
+i:nth-child(n + 3) {
+  inset: 0 auto 0 0;
+  width: 6px;
+  background: repeating-linear-gradient(0deg, var(--dash)) 0 0 / 100% 240px;
+  animation-name: run-down;
+}
+i:nth-child(3) {
+  animation-direction: reverse;
+}
+i:nth-child(4) {
+  inset: 0 0 0 auto;
+}
+@keyframes run-across {
+  to {
+    background-position-x: 24px;
+  }
+}
+@keyframes run-down {
+  to {
+    background-position-y: 24px;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  i {
+    animation: none;
+  }
+}

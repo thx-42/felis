@@ -18,6 +18,7 @@ import {
   titleOf,
   writeNoteContent,
 } from "./note-file.ts";
+import { linkCountsOf, readNotes } from "./notes-graph.ts";
 import { resolveLink, wikilinksOf } from "./wikilinks.ts";
 
 const bodySchema = z.string().max(200_000);
@@ -49,13 +50,19 @@ export async function listNotes(
   dataDir: string,
   target: LibraryTarget,
 ): Promise<NoteSummary[]> {
-  const files = await listNoteFiles(dataDir, target);
-  return Promise.all(
-    files.map(async (file) => {
-      const content = await readNoteContent(dataDir, target, file.path);
-      return summaryFrom(file.path, content);
-    }),
+  const notes = await readNotes(dataDir, target);
+  const paths = notes.map((note) => note.path);
+  const counts = linkCountsOf(
+    notes.map((note) => ({
+      path: note.path,
+      body: note.content.body,
+    })),
+    paths,
   );
+  return notes.map((note) => ({
+    ...summaryFrom(note.path, note.content),
+    linkCount: counts.get(note.path) ?? 0,
+  }));
 }
 
 export async function readNote(
@@ -124,14 +131,27 @@ async function write(
   return summaryOf(input.path, info.mtimeMs, header);
 }
 
+/** Writes a note; `openedAt`, the version it was edited from, must be the last. */
 export function writeNote(
   dataDir: string,
   target: LibraryTarget,
   input: Writing,
+  openedAt?: string,
 ): Promise<NoteSummary> {
   return changingLibrary(dataDir, target, async () => {
     await assertNotDocuments(libraryRoot(dataDir, target), input.path);
-    const saved = await write(dataDir, target, input);
+    const stale = () =>
+      new AppError("NOTE_STALE", "common:errors.noteStale", {
+        params: { path: input.path },
+      });
+    let since: number | undefined;
+    if (openedAt !== undefined && !input.create) {
+      const now = await readNoteContent(dataDir, target, input.path);
+      if (summaryFrom(input.path, now).updatedAt !== openedAt) throw stale();
+      since = now.mtimeMs;
+    }
+    const saved = await write(dataDir, target, input, since);
+    if (!saved && since !== undefined) throw stale();
     if (!saved) throw invalid("noteWriteFailed", { path: input.path });
     return saved;
   });

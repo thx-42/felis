@@ -16,11 +16,7 @@
     "share": "分享",
     "fullscreen": "在新标签页中单独打开",
     "more": "更多",
-    "close": "关闭",
-    "version": "v{{version}}",
     "versionOf": "版本 {{version}}",
-    "versions": "显示的版本",
-    "latest": "最新",
     "olderNote": "版本 {{version}}，只读。",
     "restore": "回到此版本",
     "rename": "重命名",
@@ -28,10 +24,11 @@
     "download": "下载文件",
     "delete": "删除",
     "deleteConfirm": "删除“{{title}}”及其所有版本？公开链接将失效。",
-    "conversation": "对话",
     "loading": "正在加载产物…",
     "notFound": "找不到此产物。",
-    "back": "返回"
+    "tabs": "作品标签页",
+    "access": "访问",
+    "data": "数据"
   },
   "share": {
     "title": "谁可以打开？",
@@ -39,8 +36,8 @@
     "room": "能看到此房间的人",
     "workspace": "工作区成员",
     "public": "拥有链接的任何人",
-    "copy": "复制",
-    "copied": "已复制"
+    "copied": "已复制",
+    "copyLink": "复制链接"
   },
   "visibility": {
     "private": "仅我",
@@ -105,16 +102,46 @@
     }
   },
   "list": {
-    "title": "产物",
+    "title": "创作",
     "all": "全部",
     "apps": "应用",
     "designs": "设计",
     "private": "私信",
-    "search": "搜索产物",
+    "search": "搜索创作",
     "noMatch": "没有匹配的产物。",
+    "templatesTitle": "从模板开始",
+    "documents": "文档",
+    "noDocuments": "还没有文档。在上方提出一个吧。",
+    "versions": "以前的版本",
+    "models": {
+      "poster": {
+        "title": "海报",
+        "hint": "A3，可打印"
+      },
+      "slides": {
+        "title": "演示文稿",
+        "hint": "16:9，十页"
+      },
+      "web": {
+        "title": "网页",
+        "hint": "适配手机"
+      },
+      "card": {
+        "title": "贺卡",
+        "hint": "生日、祝福"
+      },
+      "dashboard": {
+        "title": "仪表盘",
+        "hint": "实时数据"
+      },
+      "document": {
+        "title": "文档",
+        "hint": "A4，可发送"
+      }
+    },
+    "recent": "最近",
     "seeAll": "查看全部",
-    "collapse": "收起",
-    "recent": "最近"
+    "collapse": "收起"
   },
   "public": {
     "signIn": "此产物仅对其工作区成员开放。",
@@ -122,7 +149,6 @@
     "notFound": "找不到此产物，或它未与你共享。"
   },
   "bridge": {
-    "signIn": "登录 Felis 以保存此数据。",
     "failed": "保存失败。"
   },
   "design": {
@@ -141,7 +167,6 @@
     "noComments": "还没有评论。点击某个元素、“在画板上评论”，或选择“评论”来添加一个点。",
     "settled": "已由后续版本解决",
     "open": "未解决 · 创建于 v{{version}}",
-    "note": "便签",
     "hand": "抓手",
     "text": "文本",
     "rectangle": "矩形",
@@ -160,12 +185,10 @@
     "pageMove": "移动到…",
     "pageEmpty": "此页面是空的。",
     "pageAsk": "让 {{agent}} 绘制此页面",
-    "nothingSelected": "未选中任何内容。",
-    "empty": "还没有内容。",
     "tab": {
-      "properties": "属性",
-      "settings": "设置",
-      "code": "代码"
+      "code": "代码",
+      "style": "样式",
+      "layers": "图层"
     },
     "section": {
       "text": "文本",
@@ -198,11 +221,7 @@
       "copy": "复制",
       "copied": "已复制",
       "none": "没有可显示的代码。",
-      "export": "导出",
-      "exportBoard": "将此画板导出为 HTML",
-      "exportAll": "将整个设计导出为 HTML（.zip）",
-      "exportPng": "将此画板导出为 PNG（{{scale}}×）",
-      "exportAllPng": "将整个设计导出为 HTML 和 PNG（.zip）"
+      "export": "导出"
     },
     "failed": "更改失败：{{detail}}",
     "agent": "agent",
@@ -231,7 +250,36 @@
     "position": "动画中的位置",
     "fullscreenHint": "双击画板名称即可全屏打开",
     "showPanel": "显示面板",
-    "hidePanel": "隐藏面板"
+    "hidePanel": "隐藏面板",
+    "toolbar": "工具",
+    "panel": "设计面板",
+    "export": {
+      "png": "将此画板导出为图片（{{scale}}×）",
+      "png1": "画板原尺寸 PNG",
+      "png2": "两倍尺寸 PNG",
+      "web": "将此画板导出为网页",
+      "webHint": "独立 HTML",
+      "all": "整个设计",
+      "allHint": "HTML 和图片，打包为 zip",
+      "allPng": "带图片的整个设计",
+      "allPngHint": "HTML 和 PNG，打包为 zip"
+    },
+    "zoom": "缩放",
+    "note": "备注",
+    "mood": {
+      "title": "情绪",
+      "pad": "情绪",
+      "calm": "平静",
+      "joyful": "欢快",
+      "wild": "狂放",
+      "day": "白天",
+      "night": "夜晚",
+      "space": "间距",
+      "lessSpace": "减小间距",
+      "moreSpace": "增大间距",
+      "animated": "动效",
+      "hint": "点击一个元素即可调整它。"
+    }
   },
   "problems": {
     "title_one": "页面遇到 {{count}} 个错误。",
@@ -241,7 +289,8 @@
     "sent": "已发送给对话中的 agent。",
     "error": "错误：{{detail}}",
     "load": "未加载：{{detail}}",
-    "policy": "被页面的安全策略阻止：{{detail}}"
+    "policy": "被页面的安全策略阻止：{{detail}}",
+    "correct": "修复"
   },
   "window": {
     "noConversation": "你无法查看这个作品的对话。",
@@ -311,6 +360,58 @@
     "giveUp": "放弃",
     "giveUpConfirm": "该请求及其对话将被删除。",
     "deleteToo": "其对话也将被删除。",
-    "resize": "拖动以调整对话宽度"
+    "resize": "拖动以调整对话宽度",
+    "say": "告诉 {{name}} 你的想法…"
+  },
+  "versions": {
+    "latest": "回到现在",
+    "label": "版本",
+    "title": "版本",
+    "item": "版本 {{version}}",
+    "current": "当前",
+    "loading": "正在加载版本…",
+    "unavailable": "版本不可用。",
+    "empty": "还没有创作。",
+    "show": "显示版本",
+    "hide": "隐藏版本"
+  },
+  "app": {
+    "width": "应用宽度",
+    "size": "应用大小",
+    "phone": "手机",
+    "desktop": "电脑",
+    "fit": "适应空间",
+    "tablet": "平板",
+    "full": "全屏",
+    "leaveFull": "退出全屏"
+  },
+  "data": {
+    "title": "创作保存的数据",
+    "rows": "{{total}} 行",
+    "scope": "范围",
+    "key": "键",
+    "value": "值",
+    "loading": "正在加载数据…",
+    "empty": "这个创作还没有保存任何数据。",
+    "scopes": {
+      "shared": "共享",
+      "me": "我"
+    }
+  },
+  "code": {
+    "files": "文件",
+    "new": "新增",
+    "gone": "已删除",
+    "since": "自版本 {{version}} 起",
+    "first": "第一个版本",
+    "added": "新增 {{count}} 行",
+    "removed": "删除 {{count}} 行",
+    "changes": "查看更改",
+    "save": "保存",
+    "saving": "正在保存…",
+    "cancel": "取消",
+    "unsaved": "已修改，尚未保存",
+    "readOnly": "只读",
+    "editor": "{{path}} 的代码"
   }
 }

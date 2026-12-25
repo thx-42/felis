@@ -1,7 +1,6 @@
 import type { Profile } from "@felis/shared";
 import { type ReactNode, useEffect } from "react";
 import { useTranslation } from "react-i18next";
-import { columnsClass } from "../manage/frame.tsx";
 import { useMe } from "../onboarding/queries.ts";
 import { UnsavedBar } from "../ui/unsaved-bar.tsx";
 import { AccountClaimSection } from "./account-claim.tsx";
@@ -26,7 +25,7 @@ function Section(props: { id: SettingsSection; children: ReactNode }) {
   );
 }
 
-/** What a page of the account shows: the profile, the security, or the preferences. */
+/** What a page of the account shows: the profile, the security, how it looks…. */
 function PageSections({
   page,
   draft,
@@ -41,21 +40,23 @@ function PageSections({
       </Section>
     );
   }
-  if (page === "preferences") {
+  if (page === "appearance") {
     return (
-      <div className={columnsClass}>
-        <Section id="appearance">
-          <AppearanceSection />
+      <Section id="appearance">
+        <AppearanceSection />
+      </Section>
+    );
+  }
+  if (page === "notifications") {
+    return (
+      <>
+        <Section id="notifications">
+          <NotificationsSection />
         </Section>
-        <div className="flex min-w-0 flex-col gap-7">
-          <Section id="notifications">
-            <NotificationsSection />
-          </Section>
-          <Section id="messages">
-            <MessagesSection />
-          </Section>
-        </div>
-      </div>
+        <Section id="messages">
+          <MessagesSection />
+        </Section>
+      </>
     );
   }
   return (
@@ -77,10 +78,8 @@ function Account({
 }) {
   const draft = useProfileDraft(profile);
   return (
-    <div className="flex flex-1 flex-col">
-      <div className="flex flex-col gap-7">
-        <PageSections page={menuSection(section)} draft={draft} />
-      </div>
+    <>
+      <PageSections page={menuSection(section)} draft={draft} />
       <UnsavedBar
         dirty={draft.dirty}
         saving={draft.saving}
@@ -92,18 +91,17 @@ function Account({
           settingsPage(next.search) === "account"
         }
       />
-    </div>
+    </>
   );
 }
 
-/** "My account", as in the mockup: cards two by two, saved from the bar. */
+/** The pages about oneself, saved from the bar. */
 export function AccountPage({ section }: { section: SettingsSection }) {
   const { t } = useTranslation("common");
   const profile = useMe().data?.user;
   useEffect(() => {
     document.getElementById(section)?.scrollIntoView({ block: "start" });
   }, [section]);
-  if (profile === undefined)
-    return <p className="text-sm text-ink-3">{t("loading")}</p>;
+  if (profile === undefined) return <p className="m-none">{t("loading")}</p>;
   return <Account key={profile.id} profile={profile} section={section} />;
 }

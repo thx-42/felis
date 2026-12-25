@@ -1,0 +1,194 @@
+{
+  "back": "Back to settings",
+  "title": "Agent interfaces",
+  "width": "Width",
+  "view": "View",
+  "views": {
+    "drawn": "Drawn",
+    "sent": "Description"
+  },
+  "examples": "Examples",
+  "tenRules": "The ten rules",
+  "broken_one": "{{count}} rule broken",
+  "broken_other": "{{count}} rules broken",
+  "compareRules": "Compare with and without the rules",
+  "with": "With",
+  "without": "Without",
+  "refused": "Refused before showing",
+  "refusedText": "The agent is told what is wrong and starts over. You only see the good version.",
+  "wouldSend": "In a conversation, your answer would go to the agent.",
+  "sentHint": "The agent describes the content. Felis takes care of margins, sizes and phones.",
+  "sizes": {
+    "small": "{{width}} px, small phone",
+    "phone": "{{width}} px, phone",
+    "panel": "{{width}} px, panel",
+    "computer": "{{width}} px, computer"
+  },
+  "settings": {
+    "drawn": "What an agent draws",
+    "style": "Style",
+    "styles": {
+      "felis": "Felis",
+      "compact": "Compact",
+      "contrast": "High contrast"
+    },
+    "checkUi": "Check before showing",
+    "checkUiHint": "An unreadable or confusing interface goes back to the agent.",
+    "freePages": "Allow free pages",
+    "freePagesHint": "When the components are not enough. Always isolated, without network.",
+    "rules": "Design rules",
+    "follows": "A design follows",
+    "follow": {
+      "house": "My style",
+      "project": "The project",
+      "none": "Nothing"
+    },
+    "followsHint": {
+      "house": "Your colours, your fonts, your tone.",
+      "project": "The agent takes the style of the project you talk about.",
+      "none": "The agent picks a direction each time."
+    },
+    "house": "My house style",
+    "houseHint": "The agent reads it before each design.",
+    "housePlaceholder": "Colours, fonts, shapes, what to avoid…",
+    "seeRules": "See the rules",
+    "seeRulesHint": "Ten rules, with examples to try.",
+    "open": "Open"
+  },
+  "compare": {
+    "name": "Compare",
+    "title": "Three hotels near tram 28",
+    "walk_one": "{{count}} minute on foot",
+    "walk_other": "{{count}} minutes on foot",
+    "which": "Which one?",
+    "go": "Pick this hotel"
+  },
+  "form": {
+    "name": "Ask",
+    "title": "To book the court",
+    "saturday": "Sat 21",
+    "sunday": "Sun 22",
+    "day": "Which day",
+    "time": "What time",
+    "who": "With whom",
+    "go": "Book the court"
+  },
+  "sliders": {
+    "name": "Adjust",
+    "title": "Travel budget",
+    "about": "Hotel and trains, for two",
+    "nights": "Nights",
+    "price": "Price per night, in euros",
+    "go": "Search with this budget"
+  },
+  "table": {
+    "name": "List",
+    "title": "Kitchen works",
+    "furniture": "Furniture",
+    "fitting": "Fitting",
+    "plumbing": "Plumbing",
+    "wiring": "Wiring",
+    "paid": "Paid",
+    "due": "To pay",
+    "planned": "Planned",
+    "total": "Total: {{amount}}"
+  },
+  "chart": {
+    "name": "Show",
+    "title": "Electricity has gone down since January"
+  },
+  "steps": {
+    "name": "Move forward",
+    "title": "Your passport application",
+    "photo": {
+      "name": "Photo",
+      "text": "Received"
+    },
+    "proof": {
+      "name": "Proof of address",
+      "text": "Found in your files"
+    },
+    "meeting": {
+      "name": "Town hall appointment",
+      "text": "24 March at 9:30?"
+    },
+    "pickup": {
+      "name": "Pickup",
+      "text": "Three weeks later"
+    },
+    "other": "Another day",
+    "go": "Take this slot"
+  },
+  "day": {
+    "name": "Inform",
+    "title": "Lisbon, Saturday 9 May",
+    "hour": "{{hour}}:00",
+    "advice": "No rain. A jacket for the evening."
+  },
+  "vote": {
+    "name": "Vote",
+    "title": "What do we eat on Saturday?",
+    "which": "Your choice",
+    "votes_one": "{{count}} vote",
+    "votes_other": "{{count}} votes",
+    "lasagna": "Lasagna",
+    "curry": "Curry",
+    "pancakes": "Pancakes",
+    "go": "Vote for this dish"
+  },
+  "careless": {
+    "title": "🏨 COMPLETE hotel comparison",
+    "name": "Name",
+    "price": "Price",
+    "distance": "Distance",
+    "note": "Rating",
+    "cancel": "Cancellation",
+    "action": "Action",
+    "book": "Book",
+    "ok": "Submit",
+    "undo": "Cancel",
+    "more": "Learn more"
+  },
+  "rules": {
+    "question": {
+      "name": "One question per interface",
+      "text": "What does not help decide stays in the text."
+    },
+    "primary": {
+      "name": "A single main button",
+      "text": "It says what will happen: “Pick this hotel”, never “Submit”."
+    },
+    "first": {
+      "name": "The most important comes first",
+      "text": "The price large, the detail small. Three text sizes at most."
+    },
+    "narrow": {
+      "name": "Readable from 280 px",
+      "text": "Columns stack, a table becomes a list. Never any sideways scrolling."
+    },
+    "touch": {
+      "name": "Fingers, not a mouse",
+      "text": "Whatever is touched is at least 44 px."
+    },
+    "color": {
+      "name": "Colour has a meaning",
+      "text": "Green: done. Yellow: needs you. The rest is neutral."
+    },
+    "few": {
+      "name": "Three choices, six fields",
+      "text": "Beyond that, the agent sorts or asks two questions."
+    },
+    "real": {
+      "name": "Real data",
+      "text": "A gap is written “to be confirmed”. No invented figure, no decorative emoji."
+    },
+    "chart": {
+      "name": "A chart says its conclusion",
+      "text": "The title is the sentence to remember, not the name of the chart."
+    },
+    "trace": {
+      "name": "An answer leaves a trace",
+      "text": "Once sent, only your choice remains."
+    }
+  }
+}

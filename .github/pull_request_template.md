@@ -20,6 +20,7 @@ the release notes. -->
 
 - [ ] `pnpm check` passes
 - [ ] Flow tried by hand (or `pnpm test:browser` for a flow change)
+- [ ] UI change: checklist of `docs/interface.md` done, phone and desktop screenshots attached
 - [ ] Texts in the translation catalogs, not hard-coded
 - [ ] `docs/decisions.md` updated if a technical choice was made
 

@@ -9,7 +9,11 @@ import {
   projectAgentRight,
 } from "../db/schema.ts";
 import { AppError } from "../errors.ts";
-import { agentOf, setProjectAgentRight } from "./agent-rights.ts";
+import {
+  agentOf,
+  assertMayLend,
+  setProjectAgentRight,
+} from "./agent-rights.ts";
 import { projectOf } from "./project-store.ts";
 
 type Where = { workspaceId: string; projectId: string };
@@ -74,6 +78,8 @@ export function setProjectLead(
     throw new AppError("PROJECT_ARCHIVED", "projects:errors.archived");
   }
   const who = lead ? answerer(db, workspaceId, lead) : null;
+  const agentId = who ? agentOf(db, who) : null;
+  if (agentId !== null) assertMayLend(db, input.userId, agentId);
   openProjectThread(db, input);
   db.update(channel)
     .set({
@@ -82,7 +88,6 @@ export function setProjectLead(
     })
     .where(eq(channel.projectId, projectId))
     .run();
-  const agentId = who ? agentOf(db, who) : null;
   if (agentId !== null) giveEdit(db, { workspaceId, projectId, agentId });
   return projectLead(db, input);
 }

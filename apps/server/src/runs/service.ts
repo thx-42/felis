@@ -1,10 +1,7 @@
 import { delegateToolName, subscriptionPresetSchema } from "@felis/shared";
 import { and, eq, inArray } from "drizzle-orm";
-import { retired } from "../agents/retired.ts";
 import { expireRoleAsks } from "../approvals/expiry.ts";
-import { writersIn } from "../chat/access.ts";
 import { provider, run } from "../db/schema.ts";
-import { AppError } from "../errors.ts";
 import { createGoalEngine } from "../goals/goal-engine.ts";
 import { translate } from "../i18n/i18n.ts";
 import { workspaceLocale } from "../i18n/workspace-locale.ts";
@@ -24,6 +21,7 @@ import { loadSteps } from "./pause.ts";
 import type { Peers } from "./peers.ts";
 import { createRunQueue, type Line } from "./queue.ts";
 import { createSignals } from "./signals.ts";
+import { startsAgain } from "./start-again.ts";
 import { openCalls } from "./step-results.ts";
 import {
   decideCall,
@@ -82,17 +80,6 @@ async function stopThread(
     )
     .all();
   for (const { id } of open) await cancelRun(deps, queue, signals, id);
-}
-
-/** An agent removed from a room cannot be made to answer there again. */
-function assertStillThere(
-  db: RunServiceDeps["db"],
-  { threadId, agentMemberId }: { threadId: string; agentMemberId: string },
-): void {
-  const gone = writersIn(db, threadId, [agentMemberId]).length === 0;
-  if (gone || retired(db, agentMemberId)) {
-    throw new AppError("RUN_NOT_RETRYABLE", "runs:errors.agentNoAccess");
-  }
 }
 
 /** A run waiting on a human's approval, question or handover must not resume by itself. */
@@ -265,14 +252,7 @@ export function createRunService(given: RunServiceDeps) {
     cancel: (runId: string) => cancelRun(deps, queue, signals, runId),
     /** Its agent is gone: those waiting behind it answer all the same. */
     dismiss: (runId: string) => cancelRun(deps, queue, signals, runId, "kept"),
-    retry(runId: string): string {
-      const previous = jobOf(deps.db, runId);
-      assertStillThere(deps.db, previous);
-      if (queue.runningIn(previous.threadId) || previous.status === "done") {
-        throw new AppError("RUN_NOT_RETRYABLE", "runs:errors.runNotRetryable");
-      }
-      return queue.start(previous.threadId, previous.agentMemberId);
-    },
+    ...startsAgain(deps, queue, signals),
     recover(): void {
       recover(deps, queue);
       engine.recover();

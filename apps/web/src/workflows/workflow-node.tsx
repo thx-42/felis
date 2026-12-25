@@ -8,6 +8,7 @@ import {
 import { type KeyboardEvent, useEffect, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { cn } from "../lib/cn.ts";
+import { isComposing } from "../lib/composing.ts";
 import { useAnnotationActions } from "./annotation-actions.tsx";
 import { CommentNote } from "./comment-note.tsx";
 import { graphId } from "./flow-changes.ts";
@@ -57,9 +58,7 @@ export function StepNode({ data }: NodeProps<FlowNode>) {
         </span>
       </header>
       <strong className="workflow-card-title">{title}</strong>
-      <small className="workflow-card-summary">
-        {node.type === "schedule" ? <code>{summary}</code> : summary}
-      </small>
+      <small className="workflow-card-summary">{summary}</small>
       <Handle
         type="target"
         position={Position.Left}
@@ -136,6 +135,7 @@ function GroupBody({ id, label }: { id: string; label: string }) {
   }
 
   function keyDown(event: KeyboardEvent<HTMLInputElement>): void {
+    if (isComposing(event)) return;
     if (event.key === "Escape") cancelled.current = true;
     if (event.key === "Escape" || event.key === "Enter") {
       event.preventDefault();

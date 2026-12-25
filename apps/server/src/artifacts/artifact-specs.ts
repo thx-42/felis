@@ -87,6 +87,7 @@ export const artifactSpecs = perLocale((locale: Locale) => {
           .default("app")
           .describe(say("artifacts:model.kind")),
         files,
+        my_page: z.boolean().optional().describe(say("artifacts:model.myPage")),
       }),
     },
     edit_artifact: editSpec(say, title, files, artifact),

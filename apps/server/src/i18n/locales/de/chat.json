@@ -11,6 +11,10 @@
     "pageSendLength": "Eine Seite sendet einen Text von 1 bis {{max}} Zeichen über felis.send(text).",
     "noInterface": "Diese Nachricht hat keine Oberfläche. Lade den Thread neu.",
     "messageNotFound": "Nachricht nicht gefunden.",
+    "messageEmpty": "Diese Nachricht enthält keinen Text zum Behalten.",
+    "temporaryThreadKeep": "Aus einem temporären Thread wird nichts übernommen: Er verschwindet, wenn du ihn verlässt.",
+    "lastReplyOnly": "Nur die letzte Antwort der Unterhaltung kann neu erstellt werden.",
+    "redoRequesterOnly": "Nur wer gefragt hat, kann die Antwort neu erstellen lassen.",
     "channelNotFound": "Unterhaltung nicht gefunden.",
     "threadNotFound": "Thread nicht gefunden.",
     "messageNotInThread": "Nachricht nicht in diesem Thread gefunden. Aktualisiere die Unterhaltung.",
@@ -38,7 +42,8 @@
     "roomNoManage": "Du kannst diesen Raum nicht ändern.",
     "grantSubjectNotFound": "Eine Person, ein Agent oder eine Rolle der Liste gibt es in diesem Workspace nicht.",
     "grantsLockOut": "Diese Einstellungen würden dir die Verwaltung dieses Raums nehmen: Behalte sie für dich oder für eine Rolle, die du hast.",
-    "grantSubjectAbove": "Du kannst die Rechte einer Rolle oder eines Mitglieds über dir nicht ändern."
+    "grantSubjectAbove": "Du kannst die Rechte einer Rolle oder eines Mitglieds über dir nicht ändern.",
+    "entryAbove": "Jemand mit einer höheren Rolle als deiner würde den Zugang zu diesem Raum verlieren. Lass die Person in der Zugangsliste."
   },
   "cards": {
     "actionLine": "- {{key}}: {{value}}",

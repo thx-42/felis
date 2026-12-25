@@ -1,7 +1,9 @@
 import type { ProjectSession } from "@felis/shared";
 import { useState } from "react";
 import { useTranslation } from "react-i18next";
-import { FormDialog, fieldClass } from "../app-views/form-dialog.tsx";
+import { FormDialog } from "../app-views/form-dialog.tsx";
+import { useCodeSettings } from "../settings/code-queries.ts";
+import { errorText } from "../settings/errors.ts";
 import {
   useCommitSession,
   useMergeReview,
@@ -15,8 +17,9 @@ type Ids = { workspaceId: string; session: ProjectSession };
 function CommitDialog({
   workspaceId,
   session,
+  onCommitted,
   onClose,
-}: Ids & { onClose: () => void }) {
+}: Ids & { onCommitted: () => void; onClose: () => void }) {
   const { t } = useTranslation("projects");
   const [message, setMessage] = useState("");
   const commit = useCommitSession(workspaceId, session);
@@ -27,12 +30,19 @@ function CommitDialog({
       canSubmit={message.trim() !== ""}
       state={commit}
       onClose={onClose}
-      onSubmit={() => commit.mutate(message.trim(), { onSuccess: onClose })}
+      onSubmit={() =>
+        commit.mutate(message.trim(), {
+          onSuccess: () => {
+            onClose();
+            onCommitted();
+          },
+        })
+      }
     >
-      <label className="flex flex-col gap-1.5 text-sm">
-        <span className="label">{t("code.git.message")}</span>
+      <label className="m-lb">
+        {t("code.git.message")}
         <textarea
-          className={fieldClass}
+          className="m-fld m-gta"
           rows={3}
           value={message}
           onChange={(event) => setMessage(event.target.value)}
@@ -40,6 +50,13 @@ function CommitDialog({
       </label>
     </FormDialog>
   );
+}
+
+/** The merge dialog's checkbox starts from the space's code settings. */
+function useDropBranch(workspaceId: string) {
+  const saved = useCodeSettings(workspaceId).data?.settings.dropBranchOnMerge;
+  const [chosen, setChosen] = useState<boolean | undefined>(undefined);
+  return [chosen ?? saved ?? true, setChosen] as const;
 }
 
 function MergeDialog({
@@ -50,7 +67,7 @@ function MergeDialog({
   const { t } = useTranslation("projects");
   const review = useMergeReview(workspaceId, session, true);
   const merge = useMergeSession(workspaceId, session);
-  const [drop, setDrop] = useState(true);
+  const [drop, setDrop] = useDropBranch(workspaceId);
   const found = review.data;
   const conflicts = found?.conflicts ?? [];
   const uncommitted = found?.uncommitted ?? [];
@@ -67,7 +84,7 @@ function MergeDialog({
       onClose={onClose}
       onSubmit={() => merge.mutate(drop, { onSuccess: onClose })}
     >
-      <p className="mono text-sm">
+      <p className="m-mono m-code-mergeline">
         {t("code.git.mergeInto", {
           branch: session.branch ?? "",
           base: session.baseBranch,
@@ -75,32 +92,32 @@ function MergeDialog({
       </p>
       {found === undefined ? null : (
         <>
-          <p className="t3 text-sm">
+          <p className="m-hint2 m-code-mergefiles">
             {t("code.git.files", {
               count: found.files.length,
               commits: found.commits,
             })}
           </p>
-          <ul className="max-h-40 overflow-y-auto text-[13px]">
+          <ul className="m-code-mergelist m-mono">
             {found.files.map((file) => (
-              <li key={file.path} className="flex gap-2 py-0.5">
-                <span className="mono min-w-0 flex-1 truncate">
-                  {file.path}
+              <li key={file.path}>
+                <span className="m-mono m-gr">{file.path}</span>
+                <span className="m-ad">
+                  <b className="m-plus">+{file.added}</b>
+                  <b className="m-mns">−{file.removed}</b>
                 </span>
-                <span className="num text-ok">+{file.added}</span>
-                <span className="num text-danger">−{file.removed}</span>
               </li>
             ))}
           </ul>
           {uncommitted.length === 0 ? null : (
-            <p role="alert" className="text-sm text-danger">
+            <p role="alert" className="m-code-err">
               {t("code.git.uncommitted", { files: uncommitted.join(", ") })}
             </p>
           )}
           <p
             role={conflicts.length === 0 ? undefined : "alert"}
             className={
-              conflicts.length === 0 ? "text-sm text-ok" : "text-sm text-danger"
+              conflicts.length === 0 ? "m-pc2 m-g m-code-mergeok" : "m-code-err"
             }
           >
             {conflicts.length === 0
@@ -112,11 +129,11 @@ function MergeDialog({
           </p>
         </>
       )}
-      <label className="flex items-center gap-2 text-sm">
+      <label className="m-flx m-code-check">
         <input
           type="checkbox"
           checked={drop}
-          onChange={(e) => setDrop(e.target.checked)}
+          onChange={(event) => setDrop(event.target.checked)}
         />
         {t("code.git.dropBranch")}
       </label>
@@ -136,7 +153,7 @@ export function SessionActions({ workspaceId, session }: Ids) {
     <>
       <button
         type="button"
-        className="btn btn-sm"
+        className="m-bt m-sm"
         onClick={() => setDialog("commit")}
       >
         {t("code.git.commit")}
@@ -145,7 +162,7 @@ export function SessionActions({ workspaceId, session }: Ids) {
         <>
           <button
             type="button"
-            className="btn btn-sm"
+            className="m-bt m-sm"
             disabled={push.isPending}
             title={push.isError ? push.error.message : undefined}
             onClick={() => push.mutate()}
@@ -157,28 +174,29 @@ export function SessionActions({ workspaceId, session }: Ids) {
                 : t("code.git.push")}
           </button>
           {pr === null ? null : (
-            <a
-              className="btn btn-sm"
-              href={pr}
-              target="_blank"
-              rel="noreferrer"
-            >
+            <a className="m-bt m-sm" href={pr} target="_blank" rel="noreferrer">
               {t("code.git.pr")}
             </a>
           )}
           <button
             type="button"
-            className="btn btn-accent btn-sm"
+            className="m-bt m-go m-sm"
             onClick={() => setDialog("merge")}
           >
             {t("code.git.merge")}
           </button>
         </>
       )}
+      {push.error ? (
+        <p role="alert" className="m-code-err">
+          {errorText(push.error)}
+        </p>
+      ) : null}
       {dialog === "commit" ? (
         <CommitDialog
           workspaceId={workspaceId}
           session={session}
+          onCommitted={push.reset}
           onClose={close}
         />
       ) : null}

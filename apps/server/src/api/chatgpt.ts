@@ -90,6 +90,14 @@ async function status(
   row: { id: string; preset: string },
   locale: Locale,
 ) {
+  if (row.preset === "opencode-free") {
+    return {
+      state: "connected",
+      email: null,
+      plan: null,
+      quotas: null,
+    } as const;
+  }
   if (row.preset === "claude") {
     return {
       state: "connected",
@@ -134,12 +142,13 @@ export function hideOwner(found: SubscriptionStatus, ownerOnly: boolean) {
 export function chatgptRoutes(db: Database, codex: CodexPool | undefined) {
   const owned = (context: ChatgptContext) =>
     ownedProvider(db, context.var.userId, param(context, "id"));
-  // Only its owner signs an account in or out, from their own space.
+  // Only from the space it belongs to, by who may change its settings.
   const own = (context: ChatgptContext) => {
     const row = owned(context);
     if (row.lentFromId !== null) {
       throw new AppError("NOT_FOUND", "api:errors.providerNotFound");
     }
+    requireRight(db, context.var.userId, row.workspaceId, "workspace");
     return row;
   };
   return new Hono<SessionEnv>()

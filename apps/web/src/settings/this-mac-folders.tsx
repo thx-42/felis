@@ -50,6 +50,12 @@ async function openFolder(
   try {
     input.onChanged(await input.bridge.attachFolder(picked.ticket, project.id));
   } catch {
+    // Without its folder the project is of no use: it goes, or says why not.
+    try {
+      await input.deleteProject(project.id);
+    } catch (failure) {
+      return errorText(failure);
+    }
     return i18n.t("settings:mac.folders.attachFailed");
   }
   // Opened means running: the code space shows its terminal at once. A failed
@@ -187,7 +193,7 @@ export function ThisMacFolders(input: FolderInput) {
   const { t } = useTranslation("settings");
   const { error, busy, pick, drop, show, forget } = useFolderActions(input);
   return (
-    <section className="flex flex-col">
+    <section>
       <GroupHead
         title={t("mac.folders.title")}
         action={
@@ -197,7 +203,7 @@ export function ThisMacFolders(input: FolderInput) {
         }
       />
       {error === null ? null : (
-        <p role="alert" className="mb-2 text-danger text-sm">
+        <p role="alert" className="m-err">
           {error}
         </p>
       )}

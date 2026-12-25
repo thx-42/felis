@@ -1,6 +1,8 @@
 import type { PersonQuestion } from "@felis/shared";
 import type { TFunction } from "i18next";
 import { useTranslation } from "react-i18next";
+import { NeedCard } from "../dms/need-card.tsx";
+import { hueFor } from "../kit/hash-hue.ts";
 import { ApiError } from "../lib/api.ts";
 import { Button } from "../ui/button.tsx";
 import { peopleErrorText } from "./people-errors.ts";
@@ -28,53 +30,48 @@ function QuestionCard({
   const answer = useAnswerPersonQuestion(workspaceId, question.id);
   const error = questionError(answer.error, t);
   return (
-    <div className="mb-3 flex flex-col gap-3 rounded-lg border border-line-2 bg-surface p-4">
-      <h3 className="text-[15px] leading-snug font-semibold">
-        {t(
-          question.kind === "match"
-            ? "questions.matchTitle"
-            : "questions.title",
-        )}
-      </h3>
-      <p className="text-sm text-ink-2 wrap-anywhere">{question.question}</p>
+    <NeedCard
+      hue={hueFor(question.cardId ?? question.id)}
+      title={t(
+        question.kind === "match" ? "questions.matchTitle" : "questions.title",
+      )}
+    >
+      <p className="text-ink-2 wrap-anywhere">{question.question}</p>
       {error === null ? null : (
         <p role="alert" className="text-sm text-danger">
           {error}
         </p>
       )}
-      <div className="flex flex-wrap items-center gap-2">
+      <div className="m-two">
         <Button
-          variant="accent"
-          disabled={answer.isPending}
-          onClick={() => answer.mutate("yes")}
-        >
-          {t("questions.yes")}
-        </Button>
-        <Button
+          size="key"
           variant="secondary"
           disabled={answer.isPending}
           onClick={() => answer.mutate("no")}
         >
           {t("questions.no")}
         </Button>
+        <Button
+          size="key"
+          variant="accent"
+          disabled={answer.isPending}
+          onClick={() => answer.mutate("yes")}
+        >
+          {t("questions.yes")}
+        </Button>
       </div>
-    </div>
+    </NeedCard>
   );
 }
 
 /** The people questions waiting in Today: « Je note ça ? », Oui or Non. */
 export function PersonQuestions({ workspaceId }: { workspaceId: string }) {
   const questions = usePersonQuestions(workspaceId).data ?? [];
-  if (questions.length === 0) return null;
-  return (
-    <div className="flex flex-col">
-      {questions.map((question) => (
-        <QuestionCard
-          key={question.id}
-          workspaceId={workspaceId}
-          question={question}
-        />
-      ))}
-    </div>
-  );
+  return questions.map((question) => (
+    <QuestionCard
+      key={question.id}
+      workspaceId={workspaceId}
+      question={question}
+    />
+  ));
 }

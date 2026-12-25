@@ -1,11 +1,12 @@
 import { type Note, notePathSchema } from "@felis/shared";
-import { type FormEvent, useState } from "react";
+import { type FormEvent, type ReactNode, useState } from "react";
 import { Trans, useTranslation } from "react-i18next";
 import { MentionButton } from "../chat/mentions.tsx";
 import { errorText } from "../settings/errors.ts";
 import { Button } from "../ui/button.tsx";
 import { NoteHeaderActions } from "./note-actions.tsx";
 import { NoteEditor } from "./note-editor.tsx";
+import { NoteLinks } from "./note-links.tsx";
 import { NoteMarkdown } from "./note-markdown.tsx";
 import {
   type LibraryScope,
@@ -27,9 +28,9 @@ function Byline({ note }: { note: Note }) {
   const { t, i18n } = useTranslation("rooms");
   const date = dateOf(note.updatedAt, i18n.language);
   return (
-    <p className="t3 text-[12.5px]">
+    <p className="m-by">
       {note.path.includes("/") && (
-        <span>{note.path.slice(0, note.path.lastIndexOf("/"))} · </span>
+        <span>{note.path.slice(0, note.path.lastIndexOf("/"))}, </span>
       )}
       {note.modifiedBy === null ? (
         t("notes.modified", { date })
@@ -42,6 +43,26 @@ function Byline({ note }: { note: Note }) {
         />
       )}
     </p>
+  );
+}
+
+/** The note's text, without a first heading that only repeats its title. */
+function withoutTitle({ body, title }: Note): string {
+  const [first = "", ...rest] = body.trimStart().split("\n");
+  return first.replace(/^#\s+/, "").trim() === title && first.startsWith("# ")
+    ? rest.join("\n")
+    : body;
+}
+
+function Head({ note, children }: { note: Note; children: ReactNode }) {
+  return (
+    <header className="m-flx items-start!">
+      <div className="m-gr min-w-0">
+        <h1 className="wrap-anywhere">{note.title}</h1>
+        <Byline note={note} />
+      </div>
+      {children}
+    </header>
   );
 }
 
@@ -125,7 +146,7 @@ function DeleteConfirm({
 }) {
   const { t } = useTranslation("rooms");
   return (
-    <section className="flex flex-col gap-2 card card-pad border-danger text-sm">
+    <section className="m-pan flex flex-col gap-2">
       <p>{t("notes.deleteWarning")}</p>
       {error ? (
         <p role="alert" className="text-xs text-danger">
@@ -153,11 +174,13 @@ function useNoteMode(note: Note) {
   // A note just created is empty: it opens ready to be written.
   const [mode, setMode] = useState<Mode>(note.body === "" ? "edit" : "view");
   const [draft, setDraft] = useState(note.body);
+  const [openedAt, setOpenedAt] = useState(note.updatedAt);
   const startEdit = () => {
     setDraft(note.body);
+    setOpenedAt(note.updatedAt);
     setMode("edit");
   };
-  return { mode, setMode, draft, setDraft, startEdit };
+  return { mode, setMode, draft, setDraft, openedAt, startEdit };
 }
 
 async function submitRename(
@@ -192,64 +215,49 @@ export function NoteView({
   const save = useSaveNote(scope);
   const rename = useRenameNote(scope);
   const remove = useRemoveNote(scope);
-  const { mode, setMode, draft, setDraft, startEdit } = useNoteMode(note);
+  const { mode, setMode, draft, setDraft, openedAt, startEdit } =
+    useNoteMode(note);
+  const follow = { onOpen, onCreate };
   return (
-    <article className="mx-auto flex min-h-full w-full max-w-[720px] flex-col px-4 py-5 md:p-10">
-      <header className="mb-5">
-        <h2 className="mb-1.5 text-2xl md:text-[34px] wrap-anywhere leading-tight font-semibold tracking-[-0.02em]">
-          {note.title}
-        </h2>
-        <Byline note={note} />
-      </header>
-      {mode === "rename" ? (
-        <div className="mb-6 max-w-md">
-          <RenameForm
-            initial={note.path}
-            busy={rename.isPending}
-            error={rename.error}
-            onSubmit={(to) => submitRename(note.path, to, rename, onOpen)}
-            onCancel={() => setMode("view")}
+    <article className="m-md">
+      <Head note={note}>
+        {mode === "view" ? (
+          <NoteHeaderActions
+            onEdit={startEdit}
+            onRename={() => setMode("rename")}
+            onDelete={() => setMode("delete")}
           />
-        </div>
+        ) : null}
+      </Head>
+      {mode === "rename" ? (
+        <RenameForm
+          initial={note.path}
+          busy={rename.isPending}
+          error={rename.error}
+          onSubmit={(to) => submitRename(note.path, to, rename, onOpen)}
+          onCancel={() => setMode("view")}
+        />
       ) : null}
       {mode === "delete" ? (
-        <div className="mb-6 max-w-md">
-          <DeleteConfirm
-            busy={remove.isPending}
-            error={remove.error}
-            onConfirm={() => remove.mutate(note.path, { onSuccess: onRemoved })}
-            onCancel={() => setMode("view")}
-          />
-        </div>
-      ) : null}
-      {mode === "view" ? (
-        <NoteHeaderActions
-          scope={scope}
-          note={note}
-          onEdit={startEdit}
-          onRename={() => setMode("rename")}
-          onDelete={() => setMode("delete")}
-          onOpen={onOpen}
-          onCreate={onCreate}
+        <DeleteConfirm
+          busy={remove.isPending}
+          error={remove.error}
+          onConfirm={() => remove.mutate(note.path, { onSuccess: onRemoved })}
+          onCancel={() => setMode("view")}
         />
       ) : null}
       {mode === "edit" ? (
         <NoteEditor
           draft={draft}
           preview={(body) => (
-            <NoteMarkdown
-              body={body}
-              links={note.links}
-              onOpen={onOpen}
-              onCreate={onCreate}
-            />
+            <NoteMarkdown body={body} links={note.links} {...follow} />
           )}
           busy={save.isPending}
           error={save.error}
           onChange={setDraft}
           onSave={() =>
             save.mutate(
-              { path: note.path, body: draft },
+              { path: note.path, body: draft, unchangedSince: openedAt },
               { onSuccess: () => setMode("view") },
             )
           }
@@ -257,11 +265,13 @@ export function NoteView({
         />
       ) : (
         <NoteMarkdown
-          body={note.body}
+          body={withoutTitle(note)}
           links={note.links}
-          onOpen={onOpen}
-          onCreate={onCreate}
+          {...follow}
         />
+      )}
+      {mode === "edit" ? null : (
+        <NoteLinks scope={scope} note={note} {...follow} />
       )}
     </article>
   );

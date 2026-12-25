@@ -1,7 +1,8 @@
 import {
   type AgentHierarchy,
+  type AgentHierarchyView,
   agentChangesSchema,
-  agentHierarchySchema,
+  agentHierarchyViewSchema,
 } from "@felis/shared";
 import {
   useMutation,
@@ -21,11 +22,11 @@ export function useHierarchies(agentIds: readonly string[]) {
       queryFn: () =>
         api(
           `/api/agents/${encodeURIComponent(agentId)}/hierarchy`,
-          agentHierarchySchema,
+          agentHierarchyViewSchema,
         ),
     })),
   });
-  const map = new Map<string, AgentHierarchy>();
+  const map = new Map<string, AgentHierarchyView>();
   results.forEach((result, index) => {
     const id = agentIds[index];
     if (id !== undefined && result.data) map.set(id, result.data);
@@ -36,11 +37,12 @@ export function useHierarchies(agentIds: readonly string[]) {
 export function useSaveHierarchy(agentId: string) {
   const queryClient = useQueryClient();
   return useMutation({
-    mutationFn: (body: AgentHierarchy) =>
+    // Only what a human sets: the server refuses the rest of a view.
+    mutationFn: ({ directLine, heartbeat, launchGoals }: AgentHierarchy) =>
       api(
         `/api/agents/${encodeURIComponent(agentId)}/hierarchy`,
-        agentHierarchySchema,
-        { method: "PUT", body },
+        agentHierarchyViewSchema,
+        { method: "PUT", body: { directLine, heartbeat, launchGoals } },
       ),
     onSuccess: (saved) => {
       queryClient.setQueryData(hierarchyKey(agentId), saved);
@@ -85,28 +87,6 @@ export function useAnswerChange(workspaceId: string) {
       // An agent may be gone, or back with its private conversations.
       await queryClient.invalidateQueries({ queryKey: ["agents"] });
       await queryClient.invalidateQueries({ queryKey: ["dms"] });
-    },
-  });
-}
-
-/** Moves an agent under someone else (or nobody), the rest of its place kept. */
-export function useMoveAgent() {
-  const queryClient = useQueryClient();
-  return useMutation({
-    mutationFn: ({
-      agentId,
-      hierarchy,
-    }: {
-      agentId: string;
-      hierarchy: AgentHierarchy;
-    }) =>
-      api(
-        `/api/agents/${encodeURIComponent(agentId)}/hierarchy`,
-        agentHierarchySchema,
-        { method: "PUT", body: hierarchy },
-      ),
-    onSuccess: (saved, { agentId }) => {
-      queryClient.setQueryData(hierarchyKey(agentId), saved);
     },
   });
 }

@@ -8,6 +8,7 @@ import {
   logFailure,
   normalizeGatewayFile,
   requiredString,
+  requirePort,
 } from "./shared.ts";
 import { inboundOf } from "./whatsapp-baileys-inbound.ts";
 import {
@@ -36,13 +37,6 @@ type BaileysState = {
   reconnectTimer?: ReturnType<typeof setTimeout> | undefined;
 };
 
-function requirePort(state: BaileysState): BaileysPort {
-  if (!state.port) {
-    throw new AppError("GATEWAY_NOT_STARTED", "common:errors.internal");
-  }
-  return state.port;
-}
-
 async function handleMessages(
   context: GatewayAdapterContext,
   state: BaileysState,
@@ -68,7 +62,13 @@ function scheduleReconnect(
     if (state.stopped) return;
     const prev = state.port;
     state.port = undefined;
-    void prev?.stop().catch(() => {});
+    void prev?.stop().catch((error: unknown) => {
+      logFailure(
+        context.logger,
+        "WhatsApp previous connection stop failed",
+        error,
+      );
+    });
     catchAndLog(
       startBaileys(context, state, deps),
       context.logger,
@@ -181,13 +181,13 @@ export function createWhatsAppBaileysAdapter(
       await active?.stop();
     },
     async send(message) {
-      const active = requirePort(state);
+      const active = requirePort(state.port);
       for (const chunk of chunkText(message.bodyText, MAX_MESSAGE_LENGTH)) {
         await active.sendMessage(message.externalChatId, chunk);
       }
     },
     async sendFile(target, file) {
-      const active = requirePort(state);
+      const active = requirePort(state.port);
       await active.sendFile(target.externalChatId, normalizeGatewayFile(file));
     },
     async sendTyping(target) {

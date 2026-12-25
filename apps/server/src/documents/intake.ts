@@ -156,7 +156,7 @@ export async function collectMail(
     if (
       cfg.mail === "important" &&
       !parts.length &&
-      !/\b(invoice|facture|devis|contrat|échéance|paiement|acuerdo|rechnung|contract|payment)\b|請求|发票/iu.test(
+      !/(?<!\p{L})(invoice|facture|devis|contrat|échéance|paiement|acuerdo|rechnung|contract|payment)(s|en)?(?!\p{L})|請求|发票/iu.test(
         mail.subject,
       )
     )

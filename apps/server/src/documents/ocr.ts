@@ -5,7 +5,8 @@ import { join } from "node:path";
 import { setTimeout as sleep } from "node:timers/promises";
 import pLimit from "p-limit";
 import { createWorker, type Worker } from "tesseract.js";
-import { enlarged } from "./ocr-scale.ts";
+import { AppError } from "../errors.ts";
+import { assertDecodable, enlarged } from "./ocr-scale.ts";
 
 type LanguagePack = {
   code: string;
@@ -80,7 +81,14 @@ async function readInTime(
   bytes: Uint8Array,
   timeoutMs: number,
 ): Promise<string> {
-  const engine = free.pop() ?? (await startEngine());
+  const engine =
+    free.pop() ??
+    (await startEngine().catch((cause: unknown) => {
+      // Nothing to do with the image: it is read once the engine is back.
+      throw new AppError("OCR_UNAVAILABLE", "library:errors.ocrUnavailable", {
+        cause,
+      });
+    }));
   const limit = new AbortController();
   let stuck = false;
   const late = sleep(timeoutMs, undefined, {
@@ -105,7 +113,10 @@ export function recognize(
   bytes: Uint8Array,
   timeoutMs = IMAGE_TIMEOUT_MS,
 ): Promise<string> {
-  const run = engines(() => readInTime(bytes, timeoutMs));
+  const run = engines(() => {
+    assertDecodable(bytes);
+    return readInTime(bytes, timeoutMs);
+  });
   const settled = run.catch(() => undefined);
   running.add(settled);
   void settled.then(() => running.delete(settled));

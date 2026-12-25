@@ -1,6 +1,6 @@
 import { z } from "zod";
 import { agentAppearanceSchema } from "./appearance.ts";
-import { idleReviewModeSchema } from "./idle-review.ts";
+import { idleReviewModeSchema, initiativeWhenSchema } from "./idle-review.ts";
 import { agentMcpSchema } from "./mcp.ts";
 
 export const handleSchema = z.string().regex(/^[a-z][a-z0-9_]{1,31}$/);
@@ -58,6 +58,14 @@ export const manageReportsSchema = z.strictObject({
 export type AgentHeartbeat = z.infer<typeof agentHeartbeatSchema>;
 export type ManageReports = z.infer<typeof manageReportsSchema>;
 
+/** How much of an agent's own memory is always in its sight. */
+export const memoryRoomSchema = z.enum(["small", "medium", "large"]);
+export type MemoryRoom = z.infer<typeof memoryRoomSchema>;
+/** What others see beside its name; what it is doing when `auto`. */
+export const agentStatusSchema = z.enum(["auto", "online", "dnd"]);
+export type AgentStatus = z.infer<typeof agentStatusSchema>;
+export const statusNoteSchema = z.string().trim().max(80);
+
 export const agentHeaderSchema = z.strictObject({
   handle: handleSchema,
   provider: z.string().min(1),
@@ -86,6 +94,15 @@ export const agentHeaderSchema = z.strictObject({
   heartbeat: agentHeartbeatSchema.optional(),
   /** Power zone: reviews quiet threads when left idle; discreet when absent. */
   idleReview: idleReviewModeSchema.optional(),
+  /** Power zone: when it takes the initiative. */
+  initiativeWhen: initiativeWhenSchema.optional(),
+  /** Power zone: nothing on its own between 9 pm and 7 am. */
+  quietNights: z.literal(true).optional(),
+  /** Power zone: medium when absent. */
+  memoryRoom: memoryRoomSchema.optional(),
+  /** Set by a human: the status shown, and a line beside it. */
+  statusShown: agentStatusSchema.optional(),
+  statusNote: statusNoteSchema.optional(),
   /** Power zone: the handle of the agent or human it answers to. */
   reportsTo: handleSchema.optional(),
   /** Power zone: a human it may reach directly when it is urgent. */

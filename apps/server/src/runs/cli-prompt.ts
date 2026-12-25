@@ -19,6 +19,7 @@ import {
 import { compactedContext } from "./prompt-context.ts";
 import { runCalls } from "./tool-calls.ts";
 import { openingLine } from "./tool-guide.ts";
+import { uiPolicyOf } from "./ui-policy.ts";
 
 /** A run relaunched after a restart tells the agent what its actions gave. */
 export function interruptedNote(
@@ -132,7 +133,7 @@ export function cliPrompt(
         : translate(locale, "runs:prompt.resume");
   return {
     instructions: instructions(
-      context,
+      { ...context, freePages: uiPolicyOf(db, input.agentMemberId).freePages },
       input.file,
       handles,
       input.skills ?? [],

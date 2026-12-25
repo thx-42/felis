@@ -7,8 +7,9 @@ import { useEffect, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { roomOf } from "../app-views/present.ts";
 import { useSidebar } from "../app-views/queries.ts";
-import { cn } from "../lib/cn.ts";
-import { Button } from "../ui/button.tsx";
+import { Icon } from "../kit/icon.tsx";
+import { Sheet } from "../kit/sheet.tsx";
+import { copyText } from "../lib/clipboard.ts";
 import { useChangeArtifact } from "./queries.ts";
 
 /** The address anyone with the link opens. */
@@ -26,18 +27,28 @@ function useChoices(artifact: ArtifactSummary): ArtifactVisibility[] {
   );
 }
 
-/** Who may open the artifact: only a human chooses (D-121). */
-export function SharePopover({
-  artifact,
-  onClose,
-}: {
-  artifact: ArtifactSummary;
-  onClose: () => void;
-}) {
+function useCopyLink(link: string) {
+  const [copied, setCopied] = useState(false);
+  const [error, setError] = useState<string>();
+  const copy = async () => {
+    const result = await copyText(link);
+    if (!result.ok) {
+      setCopied(false);
+      setError(result.error);
+      return;
+    }
+    setError(undefined);
+    setCopied(true);
+  };
+  return { copied, error, copy };
+}
+
+/** Who may open the artifact, and the public link: only a human chooses (D-121). */
+export function SharePanel({ artifact }: { artifact: ArtifactSummary }) {
   const { t } = useTranslation("artifacts");
   const change = useChangeArtifact(artifact.id);
-  const [copied, setCopied] = useState(false);
   const link = publicLink(artifact.slug);
+  const { copied, error: copyError, copy } = useCopyLink(link);
   const choices = useChoices(artifact);
   // Shown at once; the server's answer, or its refusal, has the last word.
   const [current, setCurrent] = useState(artifact.visibility);
@@ -50,65 +61,69 @@ export function SharePopover({
     );
   };
   return (
-    <div
-      role="dialog"
-      aria-label={t("share.title")}
-      onKeyDown={(event) => {
-        if (event.key !== "Escape") return;
-        // Escape closes this dialog only, not the artifact window behind it.
-        event.stopPropagation();
-        onClose();
-      }}
-      className="pop absolute top-14 right-5 z-30 grid w-[min(92vw,340px)] gap-1 p-2 text-sm"
-    >
-      <b className="px-2.5 pt-1 pb-2 font-semibold">{t("share.title")}</b>
-      {choices.map((visibility) => (
-        <label
-          key={visibility}
-          className={cn(
-            "row min-h-[38px] cursor-pointer text-sm",
-            current === visibility && "on",
-          )}
-        >
-          <input
-            type="radio"
-            name="visibility"
-            className="accent-[var(--accent)]"
-            checked={current === visibility}
+    <div className="m-mk-card">
+      <fieldset className="m-box min-w-0">
+        <legend className="sr-only">{t("share.title")}</legend>
+        {choices.map((visibility) => (
+          <button
+            key={visibility}
+            type="button"
+            aria-pressed={current === visibility}
             disabled={change.isPending}
-            onChange={() => choose(visibility)}
-          />
-          {t(`share.${visibility}`)}
-        </label>
-      ))}
+            onClick={() => choose(visibility)}
+            className="m-row"
+          >
+            <span className="m-tx">{t(`share.${visibility}`)}</span>
+            {current === visibility ? (
+              <Icon name="ok" className="text-accent" />
+            ) : null}
+          </button>
+        ))}
+      </fieldset>
       {current === "private" ? null : (
-        <div className="mx-1 mt-2 mb-0.5 flex gap-2">
+        <div className="m-sharelink">
           <input
             readOnly
             value={link}
             aria-label={t("share.public")}
             onFocus={(event) => event.currentTarget.select()}
-            className="input mono h-[34px] min-w-0 flex-1 text-xs"
+            className="m-fld"
           />
-          <Button
-            variant="secondary"
-            size="sm"
-            className="h-[34px]"
-            onClick={() =>
-              void navigator.clipboard
-                .writeText(link)
-                .then(() => setCopied(true))
-            }
+          <button
+            type="button"
+            className="m-bt m-go"
+            onClick={() => void copy()}
           >
-            {copied ? t("share.copied") : t("share.copy")}
-          </Button>
+            {copied ? t("share.copied") : t("share.copyLink")}
+          </button>
         </div>
       )}
+      {copyError ? (
+        <p role="alert" className="m-err-text">
+          {copyError}
+        </p>
+      ) : null}
       {change.error ? (
-        <small className="px-2.5 text-xs text-danger">
+        <small role="alert" className="m-err-text">
           {change.error.message}
         </small>
       ) : null}
     </div>
+  );
+}
+
+/** A sheet with who may open the artifact. */
+export function SharePopover({
+  artifact,
+  onClose,
+}: {
+  artifact: ArtifactSummary;
+  onClose: () => void;
+}) {
+  const { t } = useTranslation("artifacts");
+  return (
+    <Sheet title={t("share.title")} onClose={onClose}>
+      <SharePanel artifact={artifact} />
+    </Sheet>
   );
 }

@@ -46,6 +46,7 @@ export function useSafeState() {
 export function useUnlock() {
   const queryClient = useQueryClient();
   return useMutation({
+    gcTime: 0,
     mutationFn: (input: SafeUnlock) =>
       api("/api/safe/unlock", safeStateSchema, { body: input }),
     onSuccess: (state) => queryClient.setQueryData(stateKey, state),
@@ -126,6 +127,8 @@ function useSafeMutation<T, R>(
 ) {
   const queryClient = useQueryClient();
   return useMutation({
+    // What was sent holds secrets: gone with the form, not five minutes later.
+    gcTime: 0,
     mutationFn: run,
     onError: (error) => lockedOut(queryClient, error),
     onSettled: async () => {
@@ -149,6 +152,15 @@ export function useSaveItem(workspaceId: string) {
         { method: input.id ? "PUT" : "POST", body: input.data },
       ),
   );
+}
+
+/** Creates them one by one: what came through before a failure stays. */
+export function useImportItems(workspaceId: string) {
+  return useSafeMutation(workspaceId, async (items: SaveSafeItem[]) => {
+    for (const body of items) {
+      await api(`${base(workspaceId)}/items`, safeItemDetailSchema, { body });
+    }
+  });
 }
 
 export function useDeleteItem(workspaceId: string) {

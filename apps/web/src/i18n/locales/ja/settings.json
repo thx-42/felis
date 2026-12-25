@@ -1,20 +1,25 @@
 {
   "appearance": {
-    "title": "外観",
     "theme": {
       "system": "システム",
       "light": "ライト",
       "dark": "ダーク"
     },
     "language": "言語",
-    "themeLabel": "テーマ"
+    "themeLabel": "テーマ",
+    "textSizeLabel": "文字サイズ",
+    "textSize": {
+      "normal": "標準",
+      "large": "大"
+    }
   },
   "notifications": {
     "title": "通知",
     "messages": "プライベートメッセージと承認リクエスト",
     "unsupported": "このブラウザは通知を受け取れません。iPhoneの場合は、まずFelisをホーム画面に追加し（共有 › ホーム画面に追加）、そこから開いてください。",
     "blocked": "ブラウザの設定でFelisの通知がブロックされています。",
-    "refused": "通知が許可されませんでした。"
+    "refused": "通知が許可されませんでした。",
+    "phone": "このスマートフォンの設定"
   },
   "profile": {
     "title": "プロフィール",
@@ -34,41 +39,44 @@
       "changed": "以前のメッセージで、あなたへの@メンションは古い@のままになります。"
     },
     "invalid": "保存する前にニックネームとハンドルを確認してください。",
-    "editCat": "うちの猫を編集"
+    "editCat": "うちの猫を編集",
+    "catLine": "あなたの猫",
+    "catHint": "毛色、目、アクセサリー。",
+    "catOpen": "着せ替え",
+    "bannerLine": "バナー",
+    "photoLine": "写真",
+    "change": "変更",
+    "mainAgent": "メインエージェント",
+    "mainAgentHint": "スマホではいつもワンタップ。",
+    "mainAgentHow": "スマートフォンの中央ボタンで開く相手です。"
   },
   "cat": {
-    "title": "うちの猫",
     "hint": "あなたが表示されるすべての場所に、あなたの猫が表示されます。",
     "photoHint": "代わりに写真が表示されます。「プロフィール」で写真を削除すると猫が表示されます。"
   },
   "sections": {
-    "profile": "プロフィール",
+    "profile": "プロフィールと猫",
     "security": "セキュリティ",
     "appearance": "外観",
     "notifications": "通知",
     "chat": "うちの猫",
-    "providers": "プロバイダー",
-    "sensors": "センサー",
-    "gateway": "Gateway",
-    "mcp": "ツール（MCP）",
-    "machines": "サーバーとマシン",
+    "providers": "AI プロバイダー",
+    "sensors": "メールとカレンダー",
+    "gateway": "メッセージアプリ",
+    "mcp": "アプリ",
+    "machines": "マシン",
     "mac": "このコンピューター",
     "voice": "音声",
     "updates": "アップデート",
     "messages": "メッセージ",
     "preferences": "環境設定"
   },
-  "groups": {
-    "account": "マイアカウント",
-    "instance": "インスタンス",
-    "app": "このアプリ",
-    "own": "自分のスペース"
-  },
   "screen": {
+    "back": "戻る",
     "navLabel": "設定",
     "title": "設定",
-    "closeLabel": "設定を閉じる",
-    "closeTitle": "閉じる（Esc）"
+    "search": "設定を検索",
+    "nothing": "該当する設定はありません。"
   },
   "avatar": {
     "cropFailed": "画像の切り抜きに失敗しました。",
@@ -88,7 +96,6 @@
     "done": "完了：アカウントがこの人に紐づきました。"
   },
   "security": {
-    "title": "セキュリティ",
     "signOut": "サインアウト",
     "signOutFailed": "サインアウトに失敗しました。",
     "passkeys": {
@@ -102,8 +109,7 @@
       "add": "passkeyを追加",
       "hint": "任意：パスワードのあとに、passkeyでサインインを確認します。",
       "cardHint": "任意、パスワードのあと",
-      "count_one": "{{count}}件のpasskey",
-      "count_other": "{{count}}件のpasskey"
+      "addShort": "追加"
     },
     "sessions": {
       "title": "開いているセッション",
@@ -111,16 +117,17 @@
       "revokeFailed": "セッションを閉じられませんでした。もう一度お試しください。",
       "current": "このデバイス",
       "close": "閉じる"
-    }
+    },
+    "signIn": "サインイン"
   },
   "password": {
     "title": "パスワード",
     "current": "現在のパスワード",
     "changed": "パスワードを変更しました。他のセッションは閉じられました。",
     "change": "パスワードを変更",
-    "accountLoadFailed": "アカウントの状態を読み込めませんでした。",
     "changeFailed": "パスワードは変更されませんでした。",
-    "active": "有効"
+    "active": "有効",
+    "changeShort": "変更"
   },
   "twoFactor": {
     "title": "二要素認証",
@@ -131,12 +138,15 @@
     "enroll": {
       "stepScan": "1. 認証アプリ（Aegis、2FAS、Google Authenticator、1Password…）でこのコードをスキャンしてください。",
       "qrAlt": "二要素認証のQRコード",
-      "secretHint": "カメラがない場合は、キーを入力してください：<code>{{secret}}</code>",
+      "secretHint": "カメラがない場合は、このキーを入力してください：",
       "stepBackup": "2. これらのバックアップコードは安全な場所に保管してください。スマートフォンを紛失した場合、各コードは1回のサインインに使用できます。",
       "stepCode": "3. アプリに表示されるコード",
       "verifying": "確認中…",
       "submit": "有効にする",
-      "codeRejected": "コードが拒否されました。もう一度お試しください。"
+      "codeRejected": "コードが拒否されました。もう一度お試しください。",
+      "copy": "クリックしてコピー",
+      "copyAll": "クリックしてすべてコピー",
+      "copied": "コピーしました"
     },
     "gate": {
       "password": "パスワード",
@@ -167,6 +177,10 @@
       "claude": {
         "title": "Claude",
         "hint": "ProまたはMax（トークンを使用）"
+      },
+      "opencode-free": {
+        "title": "OpenCode 無料",
+        "hint": "制限あり、アカウントもキーも不要"
       }
     },
     "codex": {
@@ -208,14 +222,11 @@
     "limitsKeyHint": "キーの場合、モデルに公開料金がないときの計算に価格が使われます。",
     "limitsSubscriptionHint": "上限はサブスクリプションの制限に追加されます。",
     "readOnly": "これらの制限はワークスペースのオーナーのみ変更できます。",
-    "noUsage": "このアカウントの使用量はまだ分かりません。"
+    "noUsage": "このアカウントの使用量はまだ分かりません。",
+    "manage": "管理"
   },
   "providersPage": {
-    "add": "+ 追加",
-    "empty": "アカウントがありません：キーまたはサブスクリプションを追加して始めてください。",
-    "cap": "上限",
-    "usage": "今月",
-    "models": "モデル"
+    "empty": "アカウントがありません：キーまたはサブスクリプションを追加して始めてください。"
   },
   "quotaBar": {
     "session": "5時間セッション",
@@ -314,6 +325,12 @@
       "host": "SMTP サーバー",
       "port": "ポート",
       "secure": "暗号化接続"
+    },
+    "removeConfirm": "センサー「{{name}}」を削除しますか？",
+    "states": {
+      "ok": "接続済み",
+      "error": "要確認",
+      "new": "未読み取り"
     }
   },
   "messages": {
@@ -335,13 +352,6 @@
       "memory": "メモリ",
       "disk": "ディスク",
       "vmHours": "今月のVM時間"
-    },
-    "columns": {
-      "project": "プロジェクト",
-      "machine": "マシン",
-      "size": "サイズ",
-      "state": "状態",
-      "resources": "リソース"
     },
     "limits": {
       "title": "上限",
@@ -370,7 +380,6 @@
       "keyRef": "Vault内のキー参照",
       "keyNote": "秘密鍵はVault内に保持されます。",
       "connect": "接続",
-      "connecting": "接続中…",
       "back": "戻る",
       "confirm": "これで正しいので追加",
       "stepSsh": "SSH接続",
@@ -571,7 +580,9 @@
       },
       "shortcut": "ショートカット（アプリがバックグラウンドでも動作）",
       "shortcutKey": "⌥ Space",
-      "sendHint": "{{key}}をもう一度押すと送信"
+      "sendHint": "{{key}}をもう一度押すと送信",
+      "sendAtOnce": "音声入力が終わったらすぐに送信",
+      "sendAtOnceHint": "オフの場合、テキストは確認できるよう入力欄に残ります"
     },
     "listen": {
       "title": "読み上げ",
@@ -586,17 +597,21 @@
       "sampleText": "こんにちは。これは読み上げのサンプルです。",
       "auto": "各返信を読み上げる",
       "speed": "速度",
-      "voicesHelp": "音声を追加：システム設定 › アクセシビリティ › 読み上げコンテンツ"
+      "voicesHelp": "音声を追加：システム設定 › アクセシビリティ › 読み上げコンテンツ",
+      "play": "再生",
+      "phoneLine": "スマートフォンの音声。インストール不要"
     },
     "privacy": "音声と読み上げるテキストはこのコンピューターに留まります。",
-    "privacySent": "音声入力や読み上げの内容は{{names}}に送信されます。"
+    "privacySent": "音声入力や読み上げの内容は{{names}}に送信されます。",
+    "privacyPhone": "音声と読み上げるテキストはこのスマートフォンに留まります。"
   },
   "about": {
     "install": {
       "title": "別の コンピューター にインストール",
       "appleSilicon": "Apple Silicon Mac 用をダウンロード",
       "intel": "Intel Mac 用をダウンロード",
-      "firstOpen": "ファイルを開いて Felis をアプリケーションフォルダにドラッグします。初回起動時に macOS が確認を求めます: システム設定 › プライバシーとセキュリティ › このまま開く。"
+      "firstOpen": "ファイルを開いて Felis をアプリケーションフォルダにドラッグします。初回起動時に macOS が確認を求めます: システム設定 › プライバシーとセキュリティ › このまま開く。",
+      "get": "ダウンロード"
     },
     "links": {
       "releases": "すべてのバージョン",
@@ -604,10 +619,6 @@
     }
   },
   "providerUsage": {
-    "cap": "{{value}} トークン / 月",
-    "used": "{{tokens}} トークン",
-    "usedCost": "{{tokens}} · ≈ {{cost}}",
-    "edit": "上限",
     "capField": "上限（1か月あたりのトークン数）",
     "inputPrice": "入力（100万トークンあたり $）",
     "outputPrice": "出力（100万トークンあたり $）",
@@ -618,7 +629,6 @@
     "monthlyPrice": "月額料金（$）"
   },
   "vm": {
-    "title": "マシン",
     "add": "アカウントを追加",
     "empty": "プロバイダーアカウントがありません: マシンをレンタルするには Hetzner Cloud、DigitalOcean、boat.dev のいずれかを追加してください。",
     "delete": "削除",
@@ -689,7 +699,6 @@
     "withdraw": "外す"
   },
   "webSearch": {
-    "title": "ウェブ検索",
     "add": "キーを追加",
     "intro": "エージェントはコンピューターなしでウェブを検索し、ページを読みます。これらのサービスを順に試し、上限に達したら次へ進みます。",
     "delete": "削除",
@@ -708,13 +717,17 @@
       "tinyfish": "TinyFish"
     },
     "obtain": "キーを取得",
-    "deleteNamed": "{{name}}を削除"
+    "deleteNamed": "{{name}}を削除",
+    "deleteConfirm": "{{name}} のキーを削除しますか？"
   },
   "providerTabs": {
     "usage": "使用量",
     "accounts": "アカウント",
-    "machines": "マシン",
-    "search": "ウェブ検索"
+    "machines": "レンタルマシン",
+    "search": "ウェブ検索",
+    "models": "モデル",
+    "limits": "上限",
+    "interfaces": "エージェントの画面"
   },
   "usage": {
     "total": "合計",
@@ -788,5 +801,244 @@
     "connected": "接続済み",
     "add": "アカウントを追加",
     "addHint": "APIキー、またはすでに持っているサブスクリプション。"
+  },
+  "menu": {
+    "providers": {
+      "name": "AI プロバイダー",
+      "words": "アカウント サブスクリプション キー モデル ChatGPT Claude ウェブ検索 レンタルマシン"
+    },
+    "usage": {
+      "name": "使用量",
+      "words": "トークン 費用"
+    },
+    "limits": {
+      "name": "上限",
+      "words": "上限 支出 予算 安全策 ループ サブエージェント"
+    },
+    "gateway": {
+      "name": "メッセージアプリ",
+      "words": "WhatsApp Telegram Discord Slack Signal iMessage SMS"
+    },
+    "sensors": {
+      "name": "メールとカレンダー",
+      "words": "センサー 受信箱 Gmail IMAP CalDAV webhook"
+    },
+    "mcp": {
+      "name": "アプリ",
+      "words": "MCP ツール Notion GitHub サーバー"
+    },
+    "machines": {
+      "name": "マシン",
+      "words": "コンピューター サーバー Docker SSH Mac フォルダ"
+    },
+    "profile": {
+      "name": "プロフィールと猫",
+      "words": "名前 写真 バナー ID"
+    },
+    "security": {
+      "name": "セキュリティ",
+      "words": "パスキー パスワード 二段階認証 デバイス セッション"
+    },
+    "voice": {
+      "name": "音声",
+      "words": "音声入力 マイク 読み上げ"
+    },
+    "notifications": {
+      "name": "通知",
+      "words": "お知らせ メッセージ"
+    },
+    "appearance": {
+      "name": "外観",
+      "words": "テーマ ライト ダーク 言語 ツール"
+    },
+    "general": {
+      "name": "一般",
+      "words": "名前 画像 言語 タイムゾーン"
+    },
+    "members": {
+      "name": "メンバー",
+      "words": "招待 人 コード"
+    },
+    "roles": {
+      "name": "ロール",
+      "words": "権限"
+    },
+    "intake": {
+      "name": "ファイルの取り込み",
+      "words": "監視フォルダ 書類 読み取り リンク"
+    },
+    "resources": {
+      "name": "リソース",
+      "words": "メモリ ディスク CPU プロジェクト 上限"
+    },
+    "activity": {
+      "name": "記録",
+      "words": "エージェントの操作 書き出し"
+    },
+    "status": {
+      "name": "状態",
+      "words": "障害 サービス 診断",
+      "count_zero": "問題なし",
+      "count_one": "1 件の問題",
+      "count_other": "{{count}} 件の問題"
+    },
+    "updates": {
+      "name": "アップデート",
+      "words": "バージョン nightly 新機能"
+    },
+    "interfaces": {
+      "name": "エージェントの画面",
+      "words": "スタイル 部品 決まり ページ デザイン"
+    },
+    "code": {
+      "name": "コード",
+      "words": "エージェント モデル Claude Codex アカウント ブランチ 接頭辞 マージ モード ショートカット git"
+    }
+  },
+  "menuGroups": {
+    "models": "知能",
+    "linked": "Felis に接続",
+    "you": "あなた",
+    "space": "{{name}} スペース",
+    "app": "Felis"
+  },
+  "machineTabs": {
+    "machines": "マシン",
+    "mac": "このコンピューター",
+    "computers": "エージェントの PC"
+  },
+  "relay": {
+    "title": "アカウントが上限に達したら",
+    "choice": "Felisの動き",
+    "next": "次のアカウントへ",
+    "wait": "待つ",
+    "hint": "エージェントは、この順番で最初に空いているアカウントを使って返事をします。会話はそのアカウントに送られます。",
+    "up": "{{name}}を上へ",
+    "down": "{{name}}を下へ",
+    "model": "{{name}}のモデル",
+    "remove": "{{name}}を外す",
+    "add": "引き継ぎ先を追加",
+    "none": "切り替えるには、2つ目のアカウントを追加してください。",
+    "warn": "切り替わったら知らせる"
+  },
+  "models": {
+    "defaults": "既定",
+    "newAgents": "会話",
+    "newAgentsHint": "新しいエージェントのモデルです。",
+    "effort": "思考",
+    "effortAuto": "モデルに任せる",
+    "small": "小さな作業",
+    "smallHint": "タイトルと要約。",
+    "same": "同じモデル",
+    "other": "別のモデル",
+    "visible": "メニューに表示",
+    "visibleHint": "非表示のモデルも、すでに使っているエージェントでは引き続き使われます。",
+    "limits": "エージェント別（今月）",
+    "free": "制限なし",
+    "medium": "中：2,000万",
+    "light": "小：500万",
+    "custom": "{{tokens}}",
+    "used": "{{tokens}}トークン使用",
+    "limitsHint": "上限に達すると、返事を終えてから翌月まで待ちます。"
+  },
+  "limits": {
+    "month": "今月",
+    "spent": "実際の支出",
+    "spentHint": "従量課金のアカウントのみ。定額プランの費用は変わりません。",
+    "of": "上限 {{cap}} のうち",
+    "cap": "上限額",
+    "capHint": "超えると、引き上げるまで従量課金のアカウントが止まります。",
+    "none": "なし",
+    "warn": "80% で知らせる",
+    "safeguards": "安全策",
+    "turns": "あなたの返事なしで続くターン",
+    "turnsHint": "会話でエージェント同士が返事をし合うとき。",
+    "unlimited": "無制限",
+    "subAgents": "同時に動くサブエージェント",
+    "loops": "繰り返しのループを止める",
+    "loopsHint": "同じ操作を延々と繰り返すエージェントを停止します。"
+  },
+  "code": {
+    "tabs": {
+      "label": "コード設定",
+      "tools": "ツール",
+      "git": "Git",
+      "shortcuts": "ショートカット"
+    },
+    "tools": {
+      "agents": "スペースのエージェント",
+      "noAgents": "このスペースにエージェントはいません。",
+      "loading": "読み込み中…",
+      "ready": "準備完了",
+      "agentsFailed": "エージェントを読み込めませんでした。ページを再読み込みしてください。",
+      "harnesses": "ツールと接続済みアカウント",
+      "harnessHint": "AI プロバイダーで {{name}} アカウントを接続すると、コードで応答できます。",
+      "linked": "接続済み",
+      "unlinked": "未接続",
+      "account": "接続済みアカウント",
+      "providersFailed": "アカウントを読み込めませんでした。ページを再読み込みしてください。",
+      "start": "会話の開始",
+      "checking": "確認中…"
+    },
+    "fields": {
+      "mode": "開始モード",
+      "modeHint": "新しい会話が確認なしでできること。",
+      "modeAuto": "自動（コンピューターに応じて）",
+      "responder": "開始時の応答者",
+      "responderHint": "新しい会話で応答する人。",
+      "responderAgent": "会話のエージェント",
+      "responderModel": "モデル",
+      "newBranch": "新しい会話",
+      "newBranchHint": "新しい会話が作業する場所。",
+      "newBranchOwn": "専用のブランチ",
+      "newBranchCurrent": "現在のブランチ",
+      "prefix": "ブランチ接頭辞",
+      "prefixHint": "新しいブランチ名の先頭。既定: session/",
+      "prefixInvalid": "この接頭辞は無効です。空白、「..」、Git が禁止する文字を避けてください。",
+      "dropBranch": "マージ後にブランチを削除",
+      "dropBranchHint": "会話をマージするとき、この選択を先にチェックします。"
+    },
+    "git": {
+      "branches": "ブランチ"
+    },
+    "shortcuts": {
+      "title": "ショートカット",
+      "search": "すべて検索",
+      "searchHint": "Felis のどこからでも検索を開きます。",
+      "changes": "変更",
+      "changesHint": "コンピューターのコードスタジオで変更を開きます。",
+      "terminal": "ターミナル",
+      "terminalHint": "コンピューターのコードスタジオでターミナルを開きます。",
+      "authorize": "許可",
+      "authorizeHint": "待機中の承認リクエストを許可します。",
+      "escape": "閉じる・スキップ",
+      "escapeHint": "待機中の質問をスキップするか、カードを閉じます。",
+      "escapeKey": "Esc"
+    }
+  },
+  "freeModels": {
+    "plan": "無料、制限あり",
+    "title": "無料ですが、制限は厳しめです",
+    "limit": "数通のメッセージで止まり、何時間も待つことがあります。上限はOpenCodeが決め、変更されることもあります。同じ回線を使う全員で共有されるようです。",
+    "speed": "定額プランより応答は遅く、質も下がります。モデルがなくなることもあります。",
+    "privacy": "改善のために入力内容を保存するモデルもあります。機密情報は書かないでください。",
+    "start": "無料で試す",
+    "installing": "インストール中…",
+    "wait": "初回はOpenCodeのプログラム（約130 MB）をダウンロードします。このページを開いたままにしてください。"
+  },
+  "phones": {
+    "title": "スマートフォン",
+    "intro": "iPhone や Android で Felis を使い、通知を受け取れます。",
+    "link": "スマートフォンを連携",
+    "scan": "スマートフォンで Felis を開き、このコードを読み取ってください。5 分で期限切れになります。",
+    "qr": "スマートフォン連携用の QR コード",
+    "ask": "「{{device}}」を連携しますか？",
+    "askDetail": "アカウントにアクセスできるようになります。スマートフォンに {{code}} と表示されていることを確認してください。",
+    "approve": "連携",
+    "deny": "拒否",
+    "cancel": "キャンセル",
+    "linked": "「{{device}}」を連携しました。",
+    "expired": "コードの期限が切れました。新しいコードを表示してください。",
+    "failed": "スマートフォンを連携できませんでした。もう一度お試しください。"
   }
 }

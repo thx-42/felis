@@ -1,7 +1,5 @@
 import type { Locale } from "@felis/shared";
 import { and, desc, eq } from "drizzle-orm";
-import { noMentions } from "../chat/mentions.ts";
-import { postMessage } from "../chat/post-message.ts";
 import type { Database } from "../db/database.ts";
 import { gatewayChat, toolCall } from "../db/schema.ts";
 import { translate } from "../i18n/i18n.ts";
@@ -13,14 +11,14 @@ import { executeCommand, type GatewayCommandDeps } from "./commands.ts";
 import {
   connectionAgentName,
   ensureGatewayChat,
+  type GatewayChatRow,
   rememberInbound,
-  syncRespondingAgent,
 } from "./conversation.ts";
 import { configureDiscord, groupAllowed } from "./group-policy.ts";
-import { reportLostFiles, storeInboundFiles } from "./inbound-files.ts";
 import { mentionsAsMembers } from "./mentions.ts";
 import { resolveLinkedMember, tryConsumePairing } from "./pairing.ts";
 import { parseApprovalReply, parseCommand } from "./parse-command.ts";
+import { postAndRespond } from "./post-and-respond.ts";
 import type { ProgressState } from "./progress.ts";
 import { sendTo, sendToChat } from "./send.ts";
 import type {
@@ -41,7 +39,6 @@ export type GatewayDispatchDeps = GatewayCommandDeps & {
   progress: ProgressState;
 };
 
-type ChatRow = typeof gatewayChat.$inferSelect;
 type Linked = { memberId: string; userId: string | null };
 
 async function pairingStep(
@@ -107,66 +104,6 @@ function pendingAsk(db: Database, threadId: string) {
     .get();
 }
 
-async function sendTyping(
-  deps: GatewayDispatchDeps,
-  adapter: GatewayAdapter,
-  msg: GatewayInboundMessage,
-): Promise<void> {
-  try {
-    await adapter.sendTyping?.({
-      externalChatId: msg.externalChatId,
-      externalThreadId: msg.externalThreadId ?? "",
-    });
-  } catch (error) {
-    deps.logger.warn(
-      { err: error, chatId: msg.externalChatId },
-      "Gateway typing indicator failed",
-    );
-  }
-}
-
-async function postAndRespond(
-  deps: GatewayDispatchDeps,
-  adapter: GatewayAdapter,
-  connection: GatewayConnectionRow,
-  chat: ChatRow,
-  linked: Linked,
-  msg: GatewayInboundMessage,
-  locale: Locale,
-): Promise<void> {
-  const answering = chat.overrideAgentMemberId ?? connection.agentMemberId;
-  if (!answering) return;
-  syncRespondingAgent(deps.db, chat, answering);
-  const { ids: files, lost } = await storeInboundFiles(
-    deps,
-    {
-      memberId: linked.memberId,
-      workspaceId: connection.workspaceId,
-      threadId: chat.threadId,
-    },
-    msg.files ?? [],
-  );
-  await reportLostFiles(deps, adapter, msg, lost, locale);
-  if (msg.bodyText.trim() === "" && files.length === 0) return;
-  const posted = postMessage(deps.db, {
-    threadId: chat.threadId,
-    authorMemberId: linked.memberId,
-    bodyMd: msg.bodyText,
-    mentions: { ...noMentions, files },
-  });
-  deps.runs.signals.notify(connection.workspaceId);
-  await sendTyping(deps, adapter, msg);
-  // A person without an account starts a run like anyone; answering a
-  // waiting one, or deciding, needs an account until approvals are routed.
-  deps.runs.respond(
-    chat.threadId,
-    linked.userId === null
-      ? undefined
-      : { messageId: posted.id, bodyMd: posted.bodyMd, userId: linked.userId },
-    [answering],
-  );
-}
-
 export async function handleInbound(
   deps: GatewayDispatchDeps,
   connection: GatewayConnectionRow,
@@ -191,6 +128,10 @@ export async function handleInbound(
     await sendTo(adapter, msg, accountRequestReply(deps.db, linked, locale));
     return;
   }
+  const files = { ...msg, bodyText: "" };
+  const sender = { ...linked, userId: null };
+  const postFiles = (target: GatewayChatRow): Promise<void> =>
+    postAndRespond(deps, adapter, connection, target, sender, files, locale);
   const reply = configureDiscord(deps.db, connection, msg, linked, locale);
   if (reply) return sendTo(adapter, msg, reply);
   if (!groupAllowed(connection, msg)) return;
@@ -210,19 +151,7 @@ export async function handleInbound(
       locale,
     );
     if (!msg.files?.length) return;
-    // The word was the decision; its files are a message of their own. Without
-    // a user it answers no waiting run: it would refuse the next ask there.
-    const files = { ...msg, bodyText: "" };
-    const sender = { ...linked, userId: null };
-    await postAndRespond(
-      deps,
-      adapter,
-      connection,
-      chat,
-      sender,
-      files,
-      locale,
-    );
+    await postFiles(chat);
     return;
   }
   const command = parseCommand(msg.bodyText);
@@ -236,6 +165,15 @@ export async function handleInbound(
       command,
     });
     await sendToChat(adapter, chat, reply);
+    if (msg.files?.length) {
+      const current =
+        deps.db
+          .select()
+          .from(gatewayChat)
+          .where(eq(gatewayChat.id, chat.id))
+          .get() ?? chat;
+      await postFiles(current);
+    }
     return;
   }
   await postAndRespond(deps, adapter, connection, chat, linked, msg, locale);

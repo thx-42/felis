@@ -50,7 +50,10 @@ async function sceneWith(reply: Reply): Promise<ReaderScene> {
   return created;
 }
 
-async function reread(created: ReaderScene, reply: Reply): Promise<void> {
+async function reread(
+  created: ReaderScene,
+  reply: Reply | null,
+): Promise<void> {
   created.setReply(invoice([], "2026-12-11", reply));
   enqueueReading(
     { db: created.server.db, dataDir: created.server.dataDir },
@@ -122,6 +125,13 @@ test("re-reading without a deadline retires the open proposal", async () => {
   expect(await list(scene)).toHaveLength(1);
   await reread(scene, asking({ due: null, dueConfidence: 0 }));
   expect(await list(scene)).toEqual([]);
+  expect(followUpRows(scene)).toEqual([]);
+});
+
+test("re-reading a file that calls for nothing any more retires its proposal", async () => {
+  scene = await sceneWith(asking());
+  expect(await list(scene)).toHaveLength(1);
+  await reread(scene, null);
   expect(followUpRows(scene)).toEqual([]);
 });
 

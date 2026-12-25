@@ -11,6 +11,10 @@ import { AppError } from "../errors.ts";
 import type { MachineLinks } from "../machines/machine-links.ts";
 import { endSession, sessionsOf } from "../projects/project-sessions.ts";
 import { finishSessionCard } from "../projects/session-card.ts";
+import {
+  forgetSessionChanges,
+  rememberSessionStats,
+} from "../projects/session-changes.ts";
 import { createSession } from "../projects/session-create.ts";
 import {
   dropSessionWorktree,
@@ -56,13 +60,18 @@ async function merged(
     string,
     { out: { json: { dropBranch: boolean } } }
   >,
-  input: { link: Parameters<typeof mergeSession>[0]; session: ProjectSession },
+  input: {
+    link: Parameters<typeof rememberSessionStats>[0];
+    session: ProjectSession;
+  },
 ): Promise<void> {
   const { link, session } = input;
   // A merge takes the folder away, under the feet of a turn at work in it.
   assertSessionIdle(db, session.threadId);
+  await rememberSessionStats(link, session);
   await mergeSession(link, session, context.req.valid("json").dropBranch);
   endSession(db, session.id, "merged", new Date());
+  forgetSessionChanges(session.projectId);
   finishSessionCard(db, {
     workspaceId: ids.workspaceOf(context),
     userId: context.var.userId,
@@ -70,8 +79,8 @@ async function merged(
   });
 }
 
-/** A project's sessions (D-172): list, open, review, merge, close. */
-export function projectSessionRoutes(
+/** Resolution of a project and its active session, shared by the routes below. */
+function sessionAccess(
   db: Database,
   links: Links | undefined,
   ids: { workspaceOf: Resolve; projectIdOf: Resolve },
@@ -94,6 +103,16 @@ export function projectSessionRoutes(
     }
     return { link, session };
   };
+  return { running, named };
+}
+
+/** A project's sessions (D-172): list, open, review, merge, close. */
+export function projectSessionRoutes(
+  db: Database,
+  links: Links | undefined,
+  ids: { workspaceOf: Resolve; projectIdOf: Resolve },
+) {
+  const { running, named } = sessionAccess(db, links, ids);
   return new Hono<SessionEnv>()
     .get(base, (context) =>
       context.json({ sessions: sessionsOf(db, ids.projectIdOf(context)) }),
@@ -111,6 +130,7 @@ export function projectSessionRoutes(
         who,
         context.req.valid("json"),
       );
+      forgetSessionChanges(projectId);
       return context.json(created, 201);
     })
     .get(`${base}/:sessionId/review`, async (context) => {
@@ -132,6 +152,7 @@ export function projectSessionRoutes(
       async (context) => {
         const { link, session } = named(context);
         assertSessionIdle(db, session.threadId);
+        await rememberSessionStats(link, session);
         if (session.branch !== null) {
           await dropSessionWorktree(
             link,
@@ -140,6 +161,7 @@ export function projectSessionRoutes(
           );
         }
         endSession(db, session.id, "closed", new Date());
+        forgetSessionChanges(session.projectId);
         return context.body(null, 204);
       },
     );

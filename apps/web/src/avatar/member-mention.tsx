@@ -32,7 +32,7 @@ export function MemberMention({
         event.preventDefault();
         onClick();
       }}
-      className={cn(look, "cursor-pointer text-accent")}
+      className={cn(look, "m-ment")}
     >
       {content}
     </button>

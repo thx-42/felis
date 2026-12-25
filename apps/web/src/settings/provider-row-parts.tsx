@@ -4,6 +4,7 @@ import { i18n } from "../i18n/i18n.ts";
 
 /** "Connected · ChatGPT Plus", as in the mockup. */
 export function planLabel(preset: string, plan: string | null): string {
+  if (preset === "opencode-free") return i18n.t("settings:freeModels.plan");
   if (!plan) return i18n.t("settings:providerCard.connected");
   const name = plan.charAt(0).toUpperCase() + plan.slice(1);
   return i18n.t("settings:providerCard.connectedWithPlan", {

@@ -6,7 +6,8 @@
   },
   "banner": {
     "choose": "Changer la bannière",
-    "remove": "Retirer la bannière"
+    "remove": "Retirer la bannière",
+    "line": "Bannière"
   },
   "profile": {
     "name": "Nom",
@@ -19,7 +20,15 @@
     "answersOthersHint": "Décoché, personne d’autre ne peut lui écrire ni le mentionner, même par un autre agent. Il ne touche jamais à ton coffre pour quelqu’un d’autre."
   },
   "instructions": {
-    "label": "Son fichier .md : rôle, personnalité, consignes"
+    "versions": "Versions précédentes",
+    "versionsHint": "Les consignes d’avant, les trente dernières.",
+    "noVersions": "Aucune version précédente : les consignes n’ont pas changé.",
+    "until": "Jusqu’au {{date}}",
+    "restore": "Reprendre",
+    "label": "Son fichier .md : rôle, personnalité, consignes",
+    "help": "Aide",
+    "page": "Sa page",
+    "pageHint": "Une page qu’il dessine et tient à jour : son travail, ses chiffres."
   },
   "effort": {
     "label": "Effort de réflexion",
@@ -55,26 +64,17 @@
     },
     "available": "Disponible",
     "busy": "Occupé",
-    "personal": "Personnel · tous tes workspaces",
+    "personal": "Personnel · tous tes espaces",
     "count_one": "{{count}} agent",
     "count_other": "{{count}} agents",
     "online_one": "{{count}} agent en ligne",
     "online_other": "{{count}} agents en ligne",
     "newWhere": "Où créer l’agent ?"
   },
-  "profilePanel": {
-    "label": "Profil de l’agent",
-    "noDescription": "Aucune description pour l’instant.",
-    "model": "Modèle",
-    "workspace": "Espace de travail",
-    "memberSince": "Membre depuis",
-    "open": "Voir la fiche",
-    "close": "Fermer le profil"
-  },
   "tabs": {
     "label": "Onglets",
-    "settingsLabel": "Paramètres de l’agent",
-    "settings": "Paramètres",
+    "settingsLabel": "Réglages de l’agent",
+    "settings": "Réglages",
     "agentFallback": "Agent",
     "profile": {
       "label": "Profil"
@@ -89,7 +89,7 @@
       "label": "Mémoire"
     },
     "library": {
-      "label": "Bibliothèque"
+      "label": "Notes"
     },
     "appearance": {
       "label": "Apparence"
@@ -98,7 +98,13 @@
       "label": "Ordinateur"
     },
     "tools": {
-      "label": "Outils"
+      "label": "Ce qu’il peut utiliser"
+    },
+    "answers": {
+      "label": "À qui il répond"
+    },
+    "initiative": {
+      "label": "Initiative"
     }
   },
   "model": {
@@ -120,8 +126,7 @@
     "none": "Aucun fournisseur connecté."
   },
   "activity": {
-    "title": "En ce moment",
-    "quiet": "Tout est calme"
+    "title": "En ce moment"
   },
   "scope": {
     "all": "Tous",
@@ -138,7 +143,9 @@
     "rooms_one": "Il anime {{rooms}} : choisis-y un autre agent dans les réglages du salon, sinon personne n’y répondra.",
     "rooms_many": "Il anime {{rooms}} : choisis-y un autre agent dans les réglages de chaque salon, sinon personne n’y répondra.",
     "rooms_other": "Il anime {{rooms}} : choisis-y un autre agent dans les réglages de chaque salon, sinon personne n’y répondra.",
-    "undo": "Tu peux revenir en arrière : page Équipe, « Historique des changements », « Annuler »."
+    "undo": "Tu peux revenir en arrière : page Agents, « Corbeille », « Reprendre ».",
+    "workflows": "Ses automatismes vont à",
+    "nobody": "Personne"
   },
   "idleReview": {
     "label": "Revue d’inactivité",
@@ -151,6 +158,78 @@
       "active": "Relit les fils en suspens après un temps calme et continue seul dans le fil concerné.",
       "discreet": "S’organise en coulisses (mémoire, bibliothèque, tâches) sans reprendre tes fils seul. Te propose parfois le mode actif quand il pourrait avancer sans toi.",
       "off": "Aucune revue automatique pendant les temps d’inactivité."
+    }
+  },
+  "initiative": {
+    "when": "Quand",
+    "calm": "Après un temps calme",
+    "morning": "Le matin",
+    "evening": "Le soir",
+    "nights": "Jamais la nuit",
+    "nightsHint": "De 21 h à 7 h, il n’entreprend rien de lui-même.",
+    "checkIn": "Son petit bilan",
+    "wakes": "Se réveille",
+    "wakesHint": "Il vérifie s’il y a quelque chose à faire, puis se rendort.",
+    "hourly": "Chaque heure",
+    "fourADay": "4 fois par jour",
+    "every": "Toutes les {{minutes}} min",
+    "never": "Jamais",
+    "lastWake": "Dernier réveil",
+    "notYet": "Pas encore"
+  },
+  "trash": {
+    "title": "Corbeille",
+    "count_one": "{{count}} agent supprimé",
+    "count_many": "{{count}} agents supprimés",
+    "count_other": "{{count}} agents supprimés",
+    "hint": "Un agent repris revient avec sa mémoire et ses consignes.",
+    "empty": "Rien dans la corbeille.",
+    "deletedOn": "Supprimé le {{date}}",
+    "restore": "Reprendre"
+  },
+  "memoryRoom": {
+    "label": "Place accordée",
+    "hint": "Ce qu’il garde toujours sous les yeux.",
+    "small": "Petite",
+    "medium": "Moyenne",
+    "large": "Grande"
+  },
+  "presence": {
+    "title": "Sa présence",
+    "status": "Statut",
+    "hint": "Ce que les autres voient. Il répond dans tous les cas.",
+    "auto": "Automatique",
+    "online": "Disponible",
+    "dnd": "Ne pas déranger",
+    "note": "Message",
+    "notePlaceholder": "Je classe les factures"
+  },
+  "page": {
+    "title": "La page de {{name}}",
+    "back": "Retour",
+    "empty": "{{name}} n’a pas encore de page : demande-lui de la dessiner.",
+    "loadError": "Cette page n’a pas pu être chargée.",
+    "askChange": "Lui demander un changement",
+    "askDraw": "Lui demander de la dessiner",
+    "ask": "Demander",
+    "changeDraft": "Change ta page.",
+    "drawDraft": "Dessine ta page : ton travail et tes chiffres.",
+    "code": "Voir le code",
+    "codeHint": "HTML isolé, sans réseau.",
+    "open": "Ouvrir",
+    "visibleBy": "Visible par",
+    "private": "Moi",
+    "workspace": "L’espace",
+    "stats": {
+      "tasksDone_one": "tâche terminée ce mois",
+      "tasksDone_many": "tâches terminées ce mois",
+      "tasksDone_other": "tâches terminées ce mois",
+      "tasksInProgress_one": "tâche en cours",
+      "tasksInProgress_many": "tâches en cours",
+      "tasksInProgress_other": "tâches en cours",
+      "answers_one": "réponse donnée ce mois",
+      "answers_many": "réponses données ce mois",
+      "answers_other": "réponses données ce mois"
     }
   }
 }

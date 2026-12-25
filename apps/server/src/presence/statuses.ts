@@ -1,6 +1,6 @@
 import type { MemberStatus } from "@felis/shared";
 import { and, eq, inArray, isNotNull, isNull } from "drizzle-orm";
-import { readAgentFile } from "../agents/agent-store.ts";
+import { readableAgentFile } from "../agents/agent-store.ts";
 import type { Computers } from "../computers/service.ts";
 import type { Database } from "../db/database.ts";
 import { agent, member, provider, run } from "../db/schema.ts";
@@ -78,12 +78,18 @@ export async function workspaceStatuses(
     rows.map(async (row): Promise<[string, MemberStatus]> => {
       if (row.userId) return [row.id, deps.presence.status(row.userId)];
       if (!row.path) return [row.id, "offline"];
-      const { header } = await readAgentFile(row.path);
-      // Without its model, it cannot answer whatever is asked of it.
-      if (!providers.has(`${row.home} ${header.provider}`)) {
+      const file = await readableAgentFile(row.path);
+      // Without its file or its model, it cannot answer whatever is asked of it.
+      if (!file || !providers.has(`${row.home} ${file.header.provider}`)) {
         return [row.id, "offline"];
       }
-      return [row.id, activity(deps, workspaceId, row.id, runs)];
+      const { statusShown = "auto" } = file.header;
+      return [
+        row.id,
+        statusShown === "auto"
+          ? activity(deps, workspaceId, row.id, runs)
+          : statusShown,
+      ];
     }),
   );
   return Object.fromEntries(entries);
