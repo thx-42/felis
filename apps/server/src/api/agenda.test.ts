@@ -3,7 +3,7 @@ import { agendaSchema, workflowGraphSchema } from "@felis/shared";
 import { eq } from "drizzle-orm";
 import { afterEach, expect, test } from "vitest";
 import { newId } from "../db/id.ts";
-import { calendarEntry, member } from "../db/schema.ts";
+import { agent, calendarEntry, member, user } from "../db/schema.ts";
 import { addWakeup } from "../proactive/scheduler.ts";
 import { saveSensor } from "../proactive/sensor-store.ts";
 import { workspaceWithMoka } from "../proactive/testing.ts";
@@ -134,4 +134,55 @@ test("routines, a heartbeat, a reminder and a run, between two instants", async 
     `/api/workspaces/${ws}/agenda?from=${to}&to=${from}`,
   );
   expect(wrong.status).toBe(400);
+});
+
+test("a personal agent's reminder is for its owner alone", async () => {
+  server = await createSignedInApp();
+  const { ws, humanId, agentId } = await workspaceWithMoka(server);
+  const now = new Date();
+  addWakeup(server.db, {
+    workspaceId: ws,
+    agentMemberId: seatOf(agentId),
+    at: new Date(now.getTime() + 60_000),
+    timezone: "Europe/Paris",
+    payload: { threadId: "t", note: "offrir un cadeau", by: humanId },
+    now,
+  });
+  const from = now.toISOString();
+  const to = new Date(now.getTime() + 3_600_000).toISOString();
+  const lea = await server.signInSecondAccount();
+  const other = server.db
+    .select()
+    .from(user)
+    .where(eq(user.handle, "lea"))
+    .get();
+  server.db
+    .insert(member)
+    .values({
+      id: "lea-seat",
+      workspaceId: ws,
+      userId: other?.id,
+      role: "owner",
+    })
+    .run();
+  const reminders = async () => {
+    const seen = await lea.get(
+      `/api/workspaces/${ws}/agenda?from=${from}&to=${to}`,
+    );
+    return agendaSchema
+      .parse(await seen.json())
+      .items.filter((entry) => entry.kind === "reminder").length;
+  };
+  expect(await reminders()).toBe(1);
+  const owner = server.db
+    .select()
+    .from(member)
+    .where(eq(member.id, humanId))
+    .get()?.userId;
+  server.db
+    .update(agent)
+    .set({ ownerUserId: owner })
+    .where(eq(agent.id, agentId))
+    .run();
+  expect(await reminders()).toBe(0);
 });

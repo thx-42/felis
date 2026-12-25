@@ -1,3 +1,5 @@
+import { watchPause } from "./pause.ts";
+
 /** Mono samples at 16 kHz, which the Mac's dictation model reads. */
 const sampleRate = 16_000;
 
@@ -53,6 +55,30 @@ function openRecording(stream: MediaStream): Recording {
       ended = true;
       if (recorder.state !== "inactive") recorder.stop();
       stopTracks();
+    },
+  };
+}
+
+/**
+ * The microphone of a call: `onPause` once a sentence is over. When nothing was
+ * said, `stop` gives nothing, so that no noise is taken for words.
+ */
+export async function startSentence(onPause: () => void): Promise<Recording> {
+  const stream = await navigator.mediaDevices.getUserMedia({
+    audio: { echoCancellation: true, noiseSuppression: true },
+  });
+  const recording = openRecording(stream);
+  const pause = watchPause(stream, onPause);
+  return {
+    async stop() {
+      const heard = pause.heard();
+      pause.stop();
+      const samples = await recording.stop();
+      return heard ? samples : new Float32Array(0);
+    },
+    cancel() {
+      pause.stop();
+      recording.cancel();
     },
   };
 }

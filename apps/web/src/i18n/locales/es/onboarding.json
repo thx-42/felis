@@ -12,16 +12,15 @@
     "localeLabel": "Idioma",
     "timezoneLabel": "Zona horaria",
     "nameLabel": "Nombre del espacio de trabajo",
-    "createFailed": "No se pudo crear.",
     "photo": "Foto del workspace"
   },
   "agent": {
-    "title": "Un agente nuevo",
+    "title": "Crear un agente",
     "createFailed": "No se pudo crear el agente. Inténtalo de nuevo en un momento.",
     "creating": "Creando…",
-    "submit": "Conócelo",
+    "submit": "Crear y hablarle",
     "kind": {
-      "label": "¿Qué tipo de agente?",
+      "label": "¿Para quién trabajará?",
       "workspace": {
         "title": "Agente del espacio de trabajo",
         "text": "Al servicio de todo el equipo"
@@ -31,8 +30,24 @@
         "text": "Te acompaña, solo tú hablas con él"
       }
     },
-    "next": "Después se presenta y tú aceptas.",
-    "cancel": "Cancelar"
+    "cancel": "Cancelar",
+    "intro": "Sin formularios: dile qué esperas de él y se convierte en ese agente.",
+    "thinksWith": "Piensa con",
+    "changeModel": "Cambiar",
+    "steps": {
+      "talk": {
+        "title": "Le hablas",
+        "text": "Dile lo que necesitas, con tus palabras."
+      },
+      "proposal": {
+        "title": "Te propone algo",
+        "text": "Un nombre, un oficio y una cara de gato, que puedes cambiar."
+      },
+      "ready": {
+        "title": "Tú aceptas",
+        "text": "Se une a la columna izquierda, listo para trabajar."
+      }
+    }
   },
   "tour": {
     "label": "Visita",
@@ -98,7 +113,8 @@
     "apiKeys": "Claves API",
     "subscription": {
       "chatgpt": "ChatGPT (Codex)",
-      "claude": "Claude Pro o Max"
+      "claude": "Claude Pro o Max",
+      "opencode-free": "OpenCode gratis (limitado)"
     },
     "state": {
       "connected": "Conectado",
@@ -110,7 +126,8 @@
       "ready": "Listo"
     },
     "linkedHint": "Tu proveedor está conectado. Podrás añadir otros más tarde.",
-    "addAnother": "Añadir otro proveedor"
+    "addAnother": "Añadir otro proveedor",
+    "free": "Gratis, sin cuenta"
   },
   "form": {
     "invalidWorkspace": "Comprueba el nombre, el icono, el idioma y la zona horaria, e inténtalo de nuevo.",

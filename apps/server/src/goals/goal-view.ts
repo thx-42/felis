@@ -1,7 +1,7 @@
 import type { GoalDetail, GoalPart, GoalSummary } from "@felis/shared";
 import { and, asc, eq, inArray, isNull } from "drizzle-orm";
 import { mayAnswer, ownerOfMember } from "../agents/personal-guard.ts";
-import { inChannel } from "../chat/access.ts";
+import { inChannel, readsThread, threadPlace } from "../chat/access.ts";
 import type { Database } from "../db/database.ts";
 import { channel, goal, run, thread } from "../db/schema.ts";
 import { agreementsOf } from "./agreements.ts";
@@ -61,6 +61,19 @@ export function managesGoal(
   });
 }
 
+/** The person the goal works for, or someone who may manage it, settles an agreement. */
+export function mayDecideGoal(
+  db: Database,
+  row: GoalRow,
+  viewer: Viewer,
+): boolean {
+  const root = rootOf(db, row);
+  if (root.requesterUserId !== null && root.requesterUserId === viewer.userId) {
+    return true;
+  }
+  return managesGoal(db, root, viewer);
+}
+
 /** The conversation where a part's turn waits for a human. */
 export function askingOf(db: Database, row: GoalRow) {
   if (row.runId === null || row.threadId === null) return undefined;
@@ -70,6 +83,14 @@ export function askingOf(db: Database, row: GoalRow) {
     .innerJoin(thread, eq(thread.id, run.threadId))
     .where(and(eq(run.id, row.runId), eq(run.status, "waiting")))
     .get();
+}
+
+/** The agent's work holds what its tools read: only who reads that conversation sees it. */
+function readableThread(db: Database, row: GoalRow, viewer: Viewer) {
+  if (row.threadId === null) return null;
+  const place = threadPlace(db, row.threadId);
+  const reads = place && readsThread(db, place, viewer.memberId);
+  return reads ? row.threadId : null;
 }
 
 function partOf(db: Database, row: GoalRow, viewer: Viewer): GoalPart {
@@ -95,6 +116,7 @@ function partOf(db: Database, row: GoalRow, viewer: Viewer): GoalPart {
         }
       : null,
     report: row.report,
+    workThreadId: readableThread(db, row, viewer),
   };
 }
 
@@ -102,7 +124,7 @@ export function goalDetail(
   db: Database,
   row: GoalRow,
   viewer: Viewer,
-): GoalDetail {
+): Omit<GoalDetail, "after" | "next"> {
   const root = rootOf(db, row);
   return {
     id: root.id,
@@ -118,6 +140,7 @@ export function goalDetail(
     error: root.error,
     turnsUsed: root.turnsUsed,
     maxTurns: root.maxTurns,
+    effort: root.effort ?? null,
     parts: treeOf(db, root.id).map((one) => partOf(db, one, viewer)),
     messages: messagesOf(db, root.id).map((one) => ({
       id: one.id,
@@ -127,6 +150,7 @@ export function goalDetail(
     })),
     agreements: agreementsOf(db, root.id),
     mayManage: managesGoal(db, root, viewer),
+    mayDecide: mayDecideGoal(db, root, viewer),
   };
 }
 

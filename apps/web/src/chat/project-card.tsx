@@ -8,7 +8,6 @@ import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { Link } from "@tanstack/react-router";
 import { type FormEvent, useState } from "react";
 import { useTranslation } from "react-i18next";
-import { fieldClass } from "../app-views/form-dialog.tsx";
 import { api } from "../lib/api.ts";
 import { Choice } from "../projects/form-parts.tsx";
 import { useMachineNames } from "../projects/machine-name.ts";
@@ -23,10 +22,9 @@ import {
 import { useMachines } from "../projects/queries.ts";
 import { resourcesDraftOf } from "../projects/resources.ts";
 import { ResourcesField } from "../projects/resources-field.tsx";
-import { errorText } from "../settings/errors.ts";
 import { Button } from "../ui/button.tsx";
-import { Card, CardTitle } from "../ui/card.tsx";
 import { Select } from "../ui/select.tsx";
+import { CardError, CardPan } from "./card-pan.tsx";
 
 type Props = { card: ProjectCard; workspaceId: string; messageId: string };
 
@@ -109,15 +107,15 @@ function Proposal({ card, workspaceId, messageId }: Props) {
     if (body) accept.mutate(body);
   };
   return (
-    <form className="flex flex-col gap-3" onSubmit={submit}>
-      <div className="flex flex-wrap items-center gap-3">
+    <form onSubmit={submit}>
+      <div className="grid gap-3 sm:grid-cols-2">
         <input
           aria-label={t("projects:form.name")}
           value={draft.name}
           maxLength={60}
           autoComplete="off"
           onChange={(event) => set({ name: event.target.value })}
-          className={fieldClass}
+          className="m-fld"
         />
         <MachineSelect
           choices={choices}
@@ -131,8 +129,8 @@ function Proposal({ card, workspaceId, messageId }: Props) {
           set({ resources: { ...draft.resources, ...patch } })
         }
       />
-      <div className="flex items-center gap-3">
-        <span className="t2 text-xs">{t("projects:form.idle")}</span>
+      <div className="grid gap-1.5">
+        <span className="m-lb">{t("projects:form.idle")}</span>
         <Choice
           values={idleChoices}
           value={draft.idleMinutes}
@@ -140,15 +138,11 @@ function Proposal({ card, workspaceId, messageId }: Props) {
           onChange={(idleMinutes) => set({ idleMinutes })}
         />
       </div>
-      {accept.error ? (
-        <p role="alert" className="text-sm text-danger">
-          {errorText(accept.error)}
-        </p>
-      ) : null}
+      <CardError error={accept.error} />
       <Button
         type="submit"
         variant="accent"
-        className="self-start"
+        className="justify-self-start"
         disabled={accept.isPending || body === undefined}
       >
         {accept.isPending ? t("projectCard.creating") : t("projectCard.create")}
@@ -162,18 +156,17 @@ export function ProjectCardView(props: Props) {
   const { t } = useTranslation("chat");
   const { card, workspaceId } = props;
   return (
-    <Card className="mt-2 flex max-w-2xl flex-col gap-3 p-4">
-      <CardTitle className="text-sm font-semibold">
-        {t("projectCard.title", { name: card.name })}
-      </CardTitle>
-      {card.reason ? <p className="text-sm">{card.reason}</p> : null}
+    <CardPan
+      icon="code"
+      title={t("projectCard.title", { name: card.name })}
+      text={card.reason}
+    >
       {card.applied ? (
-        <p role="status" className="flex items-center gap-3 text-sm">
-          <span className="t2">{t("projectCard.created")}</span>
+        <p role="status" className="m-cdone m-0!">
+          <span>{t("projectCard.created")}</span>
           <Link
             to="/w/$workspaceId/projects/$projectId"
             params={{ workspaceId, projectId: card.applied.projectId }}
-            className="text-accent"
           >
             {t("projectCard.open")}
           </Link>
@@ -181,6 +174,6 @@ export function ProjectCardView(props: Props) {
       ) : (
         <Proposal {...props} />
       )}
-    </Card>
+    </CardPan>
   );
 }

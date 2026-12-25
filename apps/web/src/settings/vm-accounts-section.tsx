@@ -1,32 +1,18 @@
 import type { VmAccount, VmProviderKind } from "@felis/shared";
 import { useState } from "react";
 import { useTranslation } from "react-i18next";
+import { Fold } from "../kit/fold.tsx";
 import { icons } from "../manage/icons.ts";
 import { Button } from "../ui/button.tsx";
 import { AddVmAccountDialog } from "./add-vm-account.tsx";
 import { errorText } from "./errors.ts";
-import {
-  AddTile,
-  Badge,
-  CardFoot,
-  CardTop,
-  cardGrid,
-  EmptyState,
-  GroupHead,
-  SetCard,
-} from "./kit.tsx";
+import { AddTile, Badge, cardGrid, EmptyState, GroupHead } from "./kit.tsx";
 import { RowIcon } from "./section.tsx";
 import { VmHoursCard } from "./vm-hours-card.tsx";
 import { useDeleteVmAccount, useVmAccounts } from "./vm-queries.ts";
 import { VmSleepField } from "./vm-sleep-field.tsx";
 
 const cloudPath = "M7 18a4.5 4.5 0 0 1-.6-8.96A6 6 0 0 1 18 10a4 4 0 0 1-.5 8z";
-
-const kindColors: Record<VmProviderKind, string> = {
-  hetzner: "var(--series-2)",
-  digitalocean: "var(--series-1)",
-  boat: "var(--series-3)",
-};
 
 export function VmKindIcon({
   kind,
@@ -69,34 +55,30 @@ function AccountCard({
   const defaults = [account.region, account.size].filter(
     (value): value is string => value !== null,
   );
-  const color = kindColors[account.kind];
   return (
-    <SetCard tint={color}>
-      <CardTop
-        face={
-          <Badge color={color}>
-            <VmKindIcon kind={account.kind} bare />
-          </Badge>
-        }
-        title={account.name}
-        subtitle={[t(`vm.kinds.${account.kind}`), ...defaults].join(" · ")}
-      />
-      <CardFoot>
-        {account.kind === "boat" ? (
-          <span className="t3 text-[13px]">{t("vm.kinds.boat")}</span>
-        ) : (
+    <Fold
+      lead={
+        <Badge>
+          <VmKindIcon kind={account.kind} bare />
+        </Badge>
+      }
+      title={account.name}
+      text={[t(`vm.kinds.${account.kind}`), ...defaults].join(" · ")}
+    >
+      <div className="m-flx mt-3 justify-end">
+        {account.kind === "boat" ? null : (
           <VmSleepField workspaceId={workspaceId} account={account} />
         )}
         <Button
           size="sm"
-          variant="ghost"
+          variant="danger"
           className="ml-auto"
           onClick={onDelete}
         >
           {t("vm.delete")}
         </Button>
-      </CardFoot>
-    </SetCard>
+      </div>
+    </Fold>
   );
 }
 
@@ -112,7 +94,7 @@ export function VmAccountsSection({ workspaceId }: { workspaceId: string }) {
   return (
     <>
       {accounts.isError ? (
-        <p role="alert" className="text-sm text-danger">
+        <p role="alert" className="m-err">
           {errorText(accounts.error)}
         </p>
       ) : null}
@@ -133,18 +115,18 @@ export function VmAccountsSection({ workspaceId }: { workspaceId: string }) {
       )}
       {list.length === 0 ? null : <VmHoursCard workspaceId={workspaceId} />}
       {remove.isError ? (
-        <p role="alert" className="text-sm text-danger">
+        <p role="alert" className="m-err">
           {errorText(remove.error)}
         </p>
       ) : null}
-      <section className="flex flex-col gap-3">
+      <section>
         <GroupHead title={t("vm.add")} />
-        <div className="grid grid-cols-1 gap-2.5 sm:grid-cols-3">
+        <div className="m-box">
           {kinds.map((kind) => (
             <AddTile
               key={kind}
               face={
-                <Badge color={kindColors[kind]} size={32}>
+                <Badge>
                   <VmKindIcon kind={kind} bare />
                 </Badge>
               }

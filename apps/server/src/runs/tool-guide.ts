@@ -9,6 +9,12 @@ import {
 } from "@felis/shared";
 import { type TextKey, translate } from "../i18n/i18n.ts";
 
+/** Left out where agents may not write whole pages. */
+const pages: TextKey[] = [
+  "runs:guide.showHtml.intro",
+  "runs:guide.showHtml.send",
+];
+
 const tools: TextKey[] = [
   "runs:guide.cards",
   "runs:guide.proposeProfile",
@@ -19,8 +25,8 @@ const tools: TextKey[] = [
   "runs:guide.showUi.components",
   "runs:guide.showUi.markdown",
   "runs:guide.showUi.button",
-  "runs:guide.showHtml.intro",
-  "runs:guide.showHtml.send",
+  "runs:guide.showUi.rules",
+  ...pages,
   "runs:guide.skills",
   // Fixed text: here it stays in the cached system prompt (D-282).
   "runs:memory.guide",
@@ -34,9 +40,15 @@ const outputs = Object.entries(workflowNodeOutputs)
   .map(([type, fields]) => `${type}.${fields.join("/")}`)
   .join(", ");
 
-export function toolGuide(file: AgentFile, locale: Locale): string {
+export function toolGuide(
+  file: AgentFile,
+  locale: Locale,
+  freePages = true,
+): string {
   return [
-    ...tools.map((key) => translate(locale, key)),
+    ...(freePages ? tools : tools.filter((key) => !pages.includes(key))).map(
+      (key) => translate(locale, key),
+    ),
     translate(locale, "runs:guide.workflows", { outputs }),
     ...(file.header.nascent ? birth : []).map((key) => translate(locale, key)),
   ].join("\n");

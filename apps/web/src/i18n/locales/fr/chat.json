@@ -9,7 +9,6 @@
     "myCat": "J’ai composé ton chat moi-même."
   },
   "composer": {
-    "placeholder": "{{label}}…",
     "replyPlaceholder": "Ou réponds avec tes mots…",
     "explain": "Expliquer mon refus",
     "refusalPlaceholder": "Ou explique pourquoi tu refuses…",
@@ -26,7 +25,8 @@
     "skip": "Passer la question",
     "skipTitle": "Passer la question (Échap)",
     "createFailed": "Le fil n’a pas pu être créé. Réessaie.",
-    "tooManyFiles": "Pas plus de {{max}} fichiers joints."
+    "tooManyFiles": "Pas plus de {{max}} fichiers joints.",
+    "message": "Message"
   },
   "dictation": {
     "start": "Dicter",
@@ -35,7 +35,10 @@
     "transcribing": "Transcription…",
     "micDenied": "Le micro n’a pas pu s’ouvrir. Autorise Felis dans les réglages de ton Mac.",
     "notInstalled": "Le modèle de dictée n’est pas installé. Installe-le dans Réglages › Voix.",
-    "failed": "La dictée a échoué. Réessaie."
+    "failed": "La dictée a échoué. Réessaie.",
+    "finish": "Terminer la dictée",
+    "hintPhone": "Touche le micro pour finir",
+    "micDeniedPhone": "Le micro n’a pas pu s’ouvrir. Autorise Felis dans les réglages de ton téléphone."
   },
   "mention": {
     "suggestions": "Suggestions",
@@ -45,7 +48,7 @@
     "artifactDesign": "Maquette",
     "cardHint": "Carte · {{board}} › {{column}}",
     "projectHint": "Projet",
-    "noteHint": "Note de la bibliothèque"
+    "noteHint": "Note de l’espace"
   },
   "attachments": {
     "label": "Fichiers joints",
@@ -84,18 +87,25 @@
     "noAgent": "Aucun agent n’a encore travaillé ici."
   },
   "messageActions": {
+    "redo": "Refaire la réponse",
+    "task": "En faire une tâche",
+    "remember": "Garder en mémoire",
+    "taskDone": "Ajouté à À faire",
+    "rememberDone": "C’est retenu",
     "editLabel": "Modifier le message",
     "editHint": "La version modifiée part dans un nouveau fil ; ce message reste.",
     "cancel": "Annuler",
     "sendInThread": "Envoyer dans un fil",
-    "edit": "Modifier",
-    "fork": "Forker",
+    "edit": "Modifier et renvoyer",
+    "fork": "Repartir d’ici",
     "delete": "Supprimer",
     "menuLabel": "Actions du message",
     "deleteTitle": "Supprimer ce message ?",
     "deleteConfirm": "Supprimer",
     "deleteBody": "Il est effacé définitivement. Les fils ouverts depuis ce message restent.",
-    "reply": "Répondre"
+    "reply": "Répondre",
+    "sheet": "Message",
+    "copy": "Copier"
   },
   "activity": {
     "unknownAgent": "Un agent",
@@ -121,7 +131,7 @@
     "bash": "est en train de lancer une commande",
     "readFile": "est en train de lire un fichier",
     "writeFile": "est en train d’écrire un fichier",
-    "skill": "est en train de consulter une skill",
+    "skill": "est en train de consulter un savoir-faire",
     "findTools": "est en train de chercher un outil",
     "proposeMcp": "est en train de préparer un accès",
     "editFile": "est en train de modifier un fichier",
@@ -160,11 +170,12 @@
     "serverAsks": "Le service demande aussi ta confirmation :",
     "parameters": "Voir les paramètres",
     "guardDoubts": "Le garde a un doute :",
-    "roleAsked": "J’ai demandé l’accord de ceux qui gèrent le workspace.",
+    "roleAsked": "J’ai demandé l’accord de ceux qui gèrent l’espace.",
     "roleYes": "{{yes}} sur {{total}} ont accepté",
     "roleNoted": "Ta réponse est notée."
   },
   "conversation": {
+    "read": "Lu",
     "readOnly": "Tu peux lire ce salon, pas y écrire.",
     "actionFailed": "L’action a échoué. Vérifie ta connexion puis réessaie.",
     "responder": "{{name}} te répond ici",
@@ -173,8 +184,7 @@
     "loading": "Chargement des messages…",
     "retry": "Réessayer",
     "messagesLabel": "Messages de {{title}}",
-    "members": "Membres",
-    "closeMembers": "Fermer les membres"
+    "info": "Voir la fiche de {{name}}"
   },
   "markdown": {
     "imageFallback": "Image",
@@ -200,7 +210,9 @@
     "label": "Message d’origine"
   },
   "temporaryNote": {
-    "body": "Fil temporaire : effacé dès que tu le quittes. Ce que l’agent fait sur son ordinateur reste."
+    "body": "Rien n’est gardé.",
+    "title": "Conversation temporaire",
+    "leave": "Quitter"
   },
   "tool": {
     "using": "Utilise",
@@ -208,8 +220,8 @@
     "terminal": "Terminal",
     "readFile": "Lecture de fichier",
     "writeFile": "Écriture de fichier",
-    "skill": "la skill {{name}}",
-    "listSkills": "Liste des skills",
+    "skill": "le savoir-faire {{name}}",
+    "listSkills": "Liste des savoir-faire",
     "findTools": "Recherche d’outils",
     "result": "Résultat",
     "exitCode": "code {{code}}",
@@ -241,13 +253,13 @@
       "searched": "Cherche dans la mémoire : {{text}}"
     },
     "library": {
-      "searched": "Cherche dans la bibliothèque : {{text}}",
+      "searched": "Cherche dans les fichiers : {{text}}",
       "read": "Lit la note : {{text}}",
       "written": "Note écrite : {{text}}",
       "deleted": "Note mise à la corbeille : {{text}}"
     },
     "listSecrets": "Consulte le coffre des agents",
-    "skillWritten": "Skill écrite : {{text}}",
+    "skillWritten": "Savoir-faire écrit : {{text}}",
     "selfEdited": "Modifie son propre profil",
     "talkingWith": "En discussion avec",
     "openTalk": "Ouvrir la discussion",
@@ -264,7 +276,10 @@
     "web": {
       "searched": "Cherche sur internet : {{text}}",
       "read": "Lit la page : {{text}}"
-    }
+    },
+    "many_one": "{{count}} action",
+    "many_other": "{{count}} actions",
+    "many_many": "{{count}} actions"
   },
   "cardView": {
     "applied": "Profil appliqué : {{name}} (@{{handle}})."
@@ -317,13 +332,13 @@
     "rename": "Renommer cette session : le nom suit"
   },
   "workflowCard": {
-    "label": "Workflow proposé",
+    "label": "Automatisme proposé",
     "steps_one": "{{count}} étape",
     "steps_other": "{{count}} étapes",
     "preview": "Prévisualiser",
     "accept": "Accepter",
     "accepting": "Activation…",
-    "acceptedBy": "Validé par {{name}} le {{when}} : le workflow est actif.",
+    "acceptedBy": "Validé par {{name}} le {{when}} : l’automatisme est actif.",
     "declinedBy": "Refusé par {{name}} le {{when}}.",
     "someone": "quelqu’un",
     "close": "Fermer",
@@ -351,10 +366,10 @@
     "open": "Ouvrir le projet"
   },
   "workspaceCard": {
-    "title": "Créer un workspace ?",
-    "pitch": "Un workspace, c’est un lieu à plusieurs : des salons, des tâches, d’autres agents et, si tu veux, des proches. Ton agent personnel reste à toi où que tu sois.",
+    "title": "Créer un espace ?",
+    "pitch": "Un espace, c’est un lieu à plusieurs : des salons, des tâches, d’autres agents et, si tu veux, des proches. Ton agent personnel reste à toi où que tu sois.",
     "tour": {
-      "label": "Ce que contient un workspace",
+      "label": "Ce que contient un espace",
       "agents": {
         "tab": "Agents",
         "title": "Des agents, chacun son métier",
@@ -390,9 +405,6 @@
     },
     "demo": {
       "you": "Toi",
-      "time": "18:25",
-      "room": "général",
-      "workspace": "Studio Lune",
       "group": "Produit",
       "todo": "À faire",
       "doing": "En cours",
@@ -426,9 +438,9 @@
         }
       }
     },
-    "create": "Créer un workspace",
+    "create": "Créer un espace",
     "decline": "Pas maintenant",
-    "formTitle": "Ton workspace",
+    "formTitle": "Ton espace",
     "purpose": "Pour quoi faire ?",
     "purposes": {
       "home": "Maison",
@@ -438,8 +450,8 @@
     },
     "submit": "Créer {{name}}",
     "creating": "Création…",
-    "created": "Workspace « {{name}} » créé",
-    "declined": "Pas de workspace pour l’instant",
+    "created": "Espace « {{name}} » créé",
+    "declined": "Pas d’espace pour l’instant",
     "open": "Ouvrir"
   },
   "chips": {
@@ -453,16 +465,15 @@
   "sessions": {
     "title": "Sessions",
     "nameNeeded": "Donne un nom : /rename suivi du nouveau nom.",
-    "new": "Nouvelle session",
-    "search": "Chercher dans les sessions",
+    "new": "Nouvelle conversation",
+    "search": "Chercher dans les conversations",
     "summarize": "Compacter",
     "summarizing": "Compaction en cours…",
     "summaryProgress": "Nouveau texte : {{current}} / {{minimum}} caractères",
     "lastSummary": "Dernière compaction le {{date}}",
     "confirmSummary": "Condenser les nouveaux échanges en conservant les résumés précédents ? L’historique reste visible. Cette opération consomme des jetons.",
     "recap": "Résumé",
-    "none": "Aucune session.",
-    "all": "Tout voir dans la Bibliothèque",
+    "none": "Aucune conversation.",
     "age": {
       "today": "Aujourd’hui",
       "week": "Cette semaine",
@@ -475,7 +486,13 @@
     },
     "current": "ouverte",
     "more": "Actions de la conversation",
-    "origin": "Depuis {{network}} · {{name}}"
+    "origin": "Depuis {{network}} · {{name}}",
+    "with": "Avec {{name}}",
+    "allTitle": "Toutes les conversations",
+    "allText": "Ici, et depuis tes messageries",
+    "everyone": "Voir celles de tous les agents",
+    "unread": "À lire",
+    "startedOn": "La conversation a commencé là-bas. Tu peux continuer ici."
   },
   "agentCard": {
     "title": "Nouvel agent : {{name}}",
@@ -484,7 +501,7 @@
     "handleTaken": "Ce handle est déjà pris.",
     "description": "Description",
     "instructions": "Prompt système",
-    "computer": "Son propre computer",
+    "computer": "Son propre ordinateur",
     "access": "Accès",
     "accessAsk": "Demande avant d’agir",
     "accessFull": "Accès libre",
@@ -495,33 +512,33 @@
   },
   "place": {
     "names": {
-      "account-profile": "Profil",
+      "account-profile": "Profil et chat",
       "account-security": "Sécurité",
-      "account-preferences": "Préférences",
-      "account-providers": "Fournisseurs",
-      "account-sensors": "Capteurs",
-      "account-machines": "Serveur et machines",
+      "account-preferences": "Apparence",
+      "account-providers": "Fournisseurs d’IA",
+      "account-sensors": "E-mails et agendas",
+      "account-machines": "Machines",
       "account-mac": "Cet ordinateur",
       "account-voice": "Voix",
       "account-updates": "Mises à jour",
       "workspace-general": "Général",
       "workspace-members": "Membres",
       "workspace-roles": "Rôles",
-      "workspace-providers": "Fournisseurs",
+      "workspace-providers": "Fournisseurs d’IA",
       "workspace-computers": "Ordinateurs",
-      "workspace-mcp": "Outils (MCP)",
-      "workspace-sensors": "Capteurs",
+      "workspace-mcp": "Applications",
+      "workspace-sensors": "E-mails et agendas",
       "workspace-resources": "Ressources",
-      "workspace-workflows": "Workflows",
-      "workspace-library": "Bibliothèque",
-      "workspace-artifacts": "Artefacts",
+      "workspace-workflows": "Automatismes",
+      "workspace-library": "Fichiers",
+      "workspace-artifacts": "Créations",
       "workspace-projects": "Projets",
       "workspace-agent-talks": "Échanges entre agents"
     },
-    "account": "Paramètres du compte",
-    "workspaceSettings": "Paramètres de {{workspace}}",
+    "account": "Réglages du compte",
+    "workspaceSettings": "Réglages de {{workspace}}",
     "in": "dans :",
-    "noWorkspace": "Crée d’abord un workspace.",
+    "noWorkspace": "Crée d’abord un espace.",
     "open": "Ouvrir {{name}}"
   },
   "idleReviewCard": {
@@ -535,5 +552,47 @@
     "stopOffers": "Ne plus proposer",
     "declinedOnce": "Proposition refusée.",
     "declinedForever": "Je ne te le proposerai plus."
+  },
+  "plus": {
+    "title": "Ajouter",
+    "photo": "Photo",
+    "file": "Fichier",
+    "note": "Note ou fichier de l’espace",
+    "goal": "Un objectif",
+    "goalHint": "Il y travaille jusqu’au bout",
+    "plan": "Plan d’abord",
+    "planHint": "Il montre ses étapes avant d’agir",
+    "slash": "Tape / dans le message pour les mêmes choses."
+  },
+  "info": {
+    "files": "Fichiers",
+    "mute": "Silence",
+    "unmute": "Réactiver",
+    "screen": "Écran",
+    "conversations": "Conversations",
+    "newHint": "Celle-ci reste dans la liste.",
+    "temporary": "Conversation temporaire",
+    "temporaryHint": "Rien n’est gardé ni retenu.",
+    "setMain": "En faire mon agent principal",
+    "isMain": "C’est ton agent principal",
+    "mainHint": "Son visage reste au centre, en bas du téléphone.",
+    "settings": "Réglages de {{name}}",
+    "room": "Régler le salon",
+    "roomHint": "Nom, accès, personnes, agent principal"
+  },
+  "call": {
+    "start": "Appeler",
+    "with": "Appeler {{name}}",
+    "listening": "T’écoute…",
+    "transcribing": "Écrit ce que tu as dit…",
+    "thinking": "Réfléchit…",
+    "speaking": "Te répond…",
+    "needs": "Attend ta réponse à l’écran : raccroche pour la donner.",
+    "stopped": "L’appel est en pause.",
+    "unready": "Pour appeler, choisis d’abord qui t’écoute et qui te lit les réponses.",
+    "settings": "Régler la voix",
+    "retry": "Reprendre",
+    "done": "J’ai fini de parler",
+    "hangUp": "Raccrocher"
   }
 }

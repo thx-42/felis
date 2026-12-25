@@ -61,6 +61,16 @@ const brands: Record<string, SimpleIcon> = {
 
 const tile = "inline-flex flex-none items-center justify-center rounded-sm";
 
+/** The brand behind a site: `api.github.com` is GitHub's. */
+export function serviceOf(site: string): string | undefined {
+  return site
+    .toLowerCase()
+    .split(".")
+    .slice(0, -1)
+    .reverse()
+    .find((part) => part in brands);
+}
+
 /** A service's logo, or its initial when we have none. */
 export function ServiceLogo({
   name,
@@ -73,12 +83,13 @@ export function ServiceLogo({
   small?: boolean;
 }) {
   const brand = brands[name.replace(/-\d+$/, "")];
-  const box = cn(tile, small ? "size-5" : "size-7");
+  // On a line of a list it sits on the same square as every icon.
+  const box = small ? cn(tile, "size-5") : "m-ic";
   if (!brand) {
     return (
       <span
         aria-hidden="true"
-        className={cn(box, "bg-raised text-xs font-semibold text-ink")}
+        className={cn(box, small && "bg-raised text-xs font-semibold text-ink")}
       >
         {title.slice(0, 1).toUpperCase()}
       </span>

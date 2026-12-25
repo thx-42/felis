@@ -75,12 +75,41 @@ export const workflowProposalSchema = z.object({
 export const workflowsSchema = z.object({
   workflows: z.array(workflowSummarySchema),
 });
+export const workflowTrialStepSchema = z.object({
+  nodeId: z.string(),
+  /** `would`: not run, only its resolved inputs shown; `skipped`: branch not taken. */
+  status: z.enum(["done", "would", "skipped", "failed"]),
+  /** What a node that really ran left for the next ones. */
+  output: z.record(z.string(), z.string()),
+  branch: z.enum(["yes", "no"]).nullable(),
+  /** Inputs with values filled; a vault reference stays a reference. */
+  inputs: z.record(z.string(), z.string()),
+  error: z.string().nullable(),
+});
+
+export const workflowTrialSchema = z.object({
+  steps: z.array(workflowTrialStepSchema),
+});
+
 export const workflowRunsSchema = z.object({
   runs: z.array(workflowRunSchema),
 });
 
 export type SaveWorkflow = z.infer<typeof saveWorkflowSchema>;
+export type WorkflowTrial = z.infer<typeof workflowTrialSchema>;
+export type WorkflowTrialStep = z.infer<typeof workflowTrialStepSchema>;
 export type WorkflowRunView = z.infer<typeof workflowRunSchema>;
 export type WorkflowSummary = z.infer<typeof workflowSummarySchema>;
 export type WorkflowDetail = z.infer<typeof workflowDetailSchema>;
 export type WorkflowProposalView = z.infer<typeof workflowProposalSchema>;
+
+/** Where one talks an automation over, once opened, and with whom (D-415). */
+export const workflowConversationSchema = z.object({
+  conversation: z
+    .object({ threadId: z.string(), agentMemberId: z.string() })
+    .nullable(),
+});
+
+export const openWorkflowConversationSchema = z.strictObject({
+  agentId: z.string().min(1),
+});

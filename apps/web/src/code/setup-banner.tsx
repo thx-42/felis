@@ -17,30 +17,25 @@ export function SetupBanner({
   if (state === "none" || state === "done") return null;
   const failed = state === "failed";
   return (
-    <div
-      role={failed ? "alert" : "status"}
-      className="flex flex-none flex-col gap-1 border-b border-line bg-panel px-4 py-2 text-sm"
-    >
-      <span className={failed ? "text-danger" : "text-ink-2"}>
-        {!failed && <span className="dot busy mr-2 inline-block" />}
+    <div role={failed ? "alert" : "status"} className="m-code-setup">
+      <span className={failed ? "m-code-err" : "m-flx"}>
+        {failed ? null : <span className="m-dot m-busy" />}
         {t(`code.setup.${state}`)}
       </span>
       {failed ? (
         <>
-          <p className="t3 text-xs">{t("code.setup.failedHint")}</p>
+          <p className="m-hint2 m-code-setup-text">
+            {t("code.setup.failedHint")}
+          </p>
           {setup?.detail ? (
-            <pre className="mono max-h-32 overflow-auto whitespace-pre-wrap text-xs text-ink-3">
-              {setup.detail}
-            </pre>
+            <pre className="m-mono m-code-setup-pre">{setup.detail}</pre>
           ) : null}
         </>
       ) : null}
       {setup?.log ? (
-        <details className="t3 text-xs" open={failed}>
-          <summary className="cursor-pointer">{t("code.setup.logs")}</summary>
-          <pre className="mono mt-1 max-h-48 overflow-auto whitespace-pre-wrap text-ink-3">
-            {setup.log}
-          </pre>
+        <details className="m-code-setup-logs" open={failed}>
+          <summary>{t("code.setup.logs")}</summary>
+          <pre className="m-mono m-code-setup-pre">{setup.log}</pre>
         </details>
       ) : null}
     </div>

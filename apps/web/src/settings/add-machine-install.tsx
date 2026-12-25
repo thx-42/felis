@@ -115,7 +115,7 @@ export function InstallFailure({
   };
   return (
     <div className="flex flex-col gap-2.5">
-      <p role="alert" className="text-sm text-danger">
+      <p role="alert" className="m-err">
         {message}
       </p>
       {command === null && detail !== "" ? (
@@ -135,7 +135,7 @@ export function InstallFailure({
             </Button>
           </div>
           {copyError ? (
-            <p role="alert" className="text-xs text-danger">
+            <p role="alert" className="m-err">
               {copyError}
             </p>
           ) : null}

@@ -184,7 +184,7 @@ export function LinkGraph({
     <svg
       viewBox={`0 0 ${width} ${height}`}
       aria-label={t("notes.graphLabel", { title })}
-      className="card h-auto w-full bg-surface p-1.5"
+      className="mx-auto block h-auto w-full max-w-[300px] overflow-visible"
     >
       <title>{t("notes.graphLabel", { title })}</title>
       {neighbours.map((entry) => (

@@ -1,4 +1,5 @@
 import { and, eq, isNull } from "drizzle-orm";
+import { z } from "zod";
 import { openDm } from "../chat/dms.ts";
 import { agent, channel, member } from "../db/schema.ts";
 import { translate } from "../i18n/i18n.ts";
@@ -26,6 +27,25 @@ function partiesOf(deps: WakeDeps, eventId: string) {
     .get();
   if (!asked || !author?.userId) return undefined;
   return { event, agentId: asked.agentId, userId: author.userId };
+}
+
+const reminderPayload = z.object({
+  offsetMs: z.coerce.number().int().positive(),
+});
+
+/** An event reminder rings: who wrote it hears about the occurrence it is for. */
+export async function eventReminds(deps: WakeDeps, due: DueSchedule) {
+  const parsed = reminderPayload.safeParse(due.payload);
+  if (!parsed.success || !deps.remindEvent) {
+    deps.logger.warn(
+      { scheduleId: due.id },
+      "event reminder dropped: unreadable payload or no sender",
+    );
+    return;
+  }
+  const startAt = new Date(due.scheduledAt.getTime() + parsed.data.offsetMs);
+  await deps.remindEvent(due.refId, startAt);
+  deps.notify(due.workspaceId);
 }
 
 /** An event of the agenda starts: its description is asked of its agent. */

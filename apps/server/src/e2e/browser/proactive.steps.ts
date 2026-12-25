@@ -2,7 +2,8 @@ import type { Page } from "playwright";
 import {
   answered,
   button,
-  openAgentsSpace,
+  openPrivateTalk,
+  openTool,
   openWorkspaceSettings,
   picks,
   sees,
@@ -92,19 +93,12 @@ async function createPixel(world: World): Promise<void> {
   if (!created.ok()) throw new Error(`Pixel not created: ${created.status()}`);
 }
 
-async function openPixel(page: Page): Promise<void> {
-  await openAgentsSpace(page);
-  await page.getByLabel("Rechercher un agent").fill("pix");
-  await button(page, "Message privé").click();
-  await page.waitForURL(/\/t\//);
-}
-
 /** Tranche 5, 8: Minou builds the workflow, Teo previews then accepts it. */
 export async function acceptsAWorkflow(world: World): Promise<void> {
   const { page, fake } = world;
   await createPixel(world);
   await page.goto(world.server.origin);
-  await openPixel(page);
+  await openPrivateTalk(page, "Pixel");
   fake.queue(
     { chunks: [], tool: { name: "draft_workflow", input: draft } },
     // The words and the card in one turn: the card ends it.
@@ -126,73 +120,93 @@ export async function acceptsAWorkflow(world: World): Promise<void> {
   await preview.getByText("Collecte").waitFor();
   await shot(page, "50-workflow-preview");
   await preview.getByRole("button", { name: "Accepter", exact: true }).click();
-  await sees(page, /le workflow est actif\./);
+  await sees(page, /l’automatisme est actif\./);
 }
 
 /** Tranche 5, 1: launched by hand from the Workflows page; the run shows each step. */
 export async function launchesTheWorkflow(world: World): Promise<void> {
   const { page, fake } = world;
   await page.goto(world.server.origin);
-  await page.getByRole("link", { name: "Workflows", exact: true }).click();
-  await page.getByRole("link", { name: "Surveillance du disque" }).waitFor();
-  await page.getByText("Seuil : 85 %.").waitFor();
+  await openTool(page, "Automatismes");
+  await page.getByRole("switch", { name: "Surveillance du disque" }).waitFor();
   await shot(page, "51-workflows-page");
+  await page.getByRole("link", { name: "Modifier", exact: true }).click();
+  await sees(page, "Toutes les heures");
+  await shot(page, "51b-workflow-phrase");
+  await button(page, "Canevas").click();
+  await page.getByText("Seuil : 85 %.").waitFor();
   fake.queue({ chunks: ["Disque à 91 % : il faut faire de la place."] });
-  await button(page, "▶ Lancer").click();
-  await page.getByRole("button", { name: /^Exécutions/ }).click();
+  await button(page, "Lancer").click();
+  await button(page, "Passages").click();
   await page
-    .getByRole("cell", { name: /Disque à 91 %/ })
+    .getByRole("dialog", { name: "Passages" })
+    .getByText(/Disque à 91 %/)
     .first()
     .waitFor({ timeout: 20_000 });
   await shot(page, "52-workflow-run");
 }
 
-/** Tranche 5, 11, 7 and 4: the org chart and its groups, then Pixel's heartbeat. */
+/** Deleted from its card, once confirmed: the list no longer has it. */
+export async function deletesTheWorkflow(world: World): Promise<void> {
+  const { page } = world;
+  await page.goto(world.server.origin);
+  await openTool(page, "Automatismes");
+  await button(page, "Supprimer « Surveillance du disque »").click();
+  const dialog = page.getByRole("dialog", { name: /^Supprimer « Surv/ });
+  await button(dialog, "Supprimer").click();
+  await page
+    .getByRole("switch", { name: "Surveillance du disque" })
+    .waitFor({ state: "detached" });
+}
+
+/** A group: its first agent leads it; another joins by a drop, then leaves. */
+async function makesAGroup(page: Page): Promise<void> {
+  const loose = page.getByRole("region", { name: "Sans groupe" });
+  await button(page, "Nouveau groupe").click();
+  const dialog = page.getByRole("dialog", { name: "Nouveau groupe" });
+  await dialog.getByLabel("Nom du groupe").fill("Recherche");
+  await button(dialog, "Ajouter Pixel").click();
+  await button(dialog, "Pixel, chef").waitFor();
+  await shot(page, "52-org-group");
+  await button(dialog, "Créer le groupe").click();
+  const card = page.getByRole("button", { name: /^Recherche\b/ });
+  await card.getByText("Pixel, chef").waitFor();
+  await loose.getByRole("button", { name: /^Minou Chef/ }).dragTo(card);
+  await card.getByText("Pixel dirige Minou Chef").waitFor();
+  await shot(page, "53-org-chart");
+  await card.click();
+  const sheet = page.getByRole("dialog", { name: "Recherche" });
+  await button(sheet, "Minou Chef").click();
+  await button(sheet, "Retirer").click();
+  await button(sheet, "Ajouter Minou Chef").waitFor();
+  await button(sheet, "Pixel, chef").click();
+  await button(sheet, "Sa place").click();
+}
+
+/** Tranche 5, 11, 7 and 4: the team and its groups, then Pixel's rounds. */
 export async function organizesTheAgents(world: World): Promise<void> {
   const { page } = world;
   await page.goto(world.server.origin);
-  // The Team space opens on its org chart; « Entre agents » is its other tab.
-  await page.getByRole("link", { name: "Équipe", exact: true }).click();
-  const chart = page.locator(".org-canvas");
-  const pixel = chart.getByRole("button", { name: /^Pixel/ }).first();
-  const loose = page.getByRole("region", { name: "Sans place" });
-  // Out of the hierarchy first: the tray's corner, its middle may hold a card.
-  await pixel.dragTo(loose, { targetPosition: { x: 20, y: 20 } });
-  await loose.getByRole("button", { name: /^Pixel/ }).waitFor();
-  // A group, named in its settings beside the frame.
-  await button(page, "+ Groupe").click();
-  await page.getByLabel("Nom", { exact: true }).fill("Recherche");
-  await page.getByLabel("Nom", { exact: true }).press("Enter");
-  // The frame holds the group's title, its only button by the group's name.
-  const frame = chart.locator(".org-group").filter({
-    has: page.getByRole("button", { name: /^Recherche\b/ }),
-  });
-  await frame.waitFor();
-  await shot(page, "52-org-group");
-  await button(page, "Fermer").first().click();
-  // Dropped into the empty frame, Pixel becomes its chief.
-  await loose.getByRole("button", { name: /^Pixel/ }).dragTo(frame);
-  await frame.getByRole("button", { name: /^Pixel/ }).waitFor();
-  await shot(page, "53-org-chart");
-  await frame.getByRole("button", { name: /^Pixel/ }).click();
-  await page.getByLabel(/Heartbeat/).check();
-  await button(page, "Enregistrer").click();
-  await button(page, "Enregistré").waitFor();
-  await page.getByRole("link", { name: "Entre agents", exact: true }).click();
+  await openTool(page, "Équipe");
+  await makesAGroup(page);
+  const agent = page.getByRole("dialog", { name: "Pixel" });
+  const rounds = agent.getByRole("switch", { name: "Passe voir de lui-même" });
+  await rounds.click();
+  await agent.getByLabel("Toutes les (minutes)").waitFor();
+  await button(agent, "Fermer").click();
+  await page.getByRole("tab", { name: "Entre agents" }).click();
   await sees(page, /Aucun échange entre agents/);
   await page.getByRole("link", { name: "Agenda", exact: true }).click();
-  await page.getByRole("switch", { name: "Automatismes" }).waitFor();
-  const automations = page
-    .getByRole("button", { name: /automatismes?$/ })
-    .first();
+  const automations = page.getByRole("switch", {
+    name: "Montrer les automatismes",
+  });
   await automations.click();
   await page
-    .getByTitle(/Surveillance du disque/)
+    .getByRole("button", { name: /Surveillance du disque/ })
     .first()
     .waitFor();
-  await page.keyboard.press("Escape");
-  await automations.waitFor();
   await shot(page, "54-agenda");
+  await automations.click();
   await writesAnEvent(world);
 }
 
@@ -214,18 +228,15 @@ async function writesAnEvent(world: World): Promise<void> {
   await dialog.getByRole("button", { name: "Créer" }).click();
   await page.getByRole("button", { name: /Revue des voyages/ }).waitFor();
   await shot(page, "57-agenda-event");
-  await button(page, "Mois").click();
-  await page
-    .getByRole("button", { name: /Revue des voyages/ })
-    .first()
-    .waitFor();
+  await page.getByRole("tab", { name: "Mois" }).click();
+  await sees(page, "Revue des voyages");
   await shot(page, "57-agenda-month");
 }
 
 /** Tranche 5, 3: a webhook sensor, its secret shown once; notifications offered. */
 export async function addsASensor(world: World): Promise<void> {
   const { page } = world;
-  await openWorkspaceSettings(world, "Capteurs");
+  await openWorkspaceSettings(world, "E-mails et agendas");
   // Each kind has its tile; the webhook's opens the form on that kind.
   await page
     .getByRole("button", { name: /^Webhook/ })

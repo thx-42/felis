@@ -43,7 +43,7 @@ export function AgentSelect(props: Props) {
         <Menu.Trigger
           disabled={props.disabled}
           aria-label={`${label} : ${chosen?.displayName ?? placeholder}`}
-          className="flex min-h-12 w-full items-center gap-2 rounded-sm border border-line-2 bg-raised px-2 py-1 text-ink hover:bg-hover focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent disabled:opacity-60"
+          className="flex min-h-[46px] w-full items-center gap-2 rounded-[11px] border border-line-2 bg-bg px-3 py-1 text-ink hover:bg-hover focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent disabled:opacity-60"
         >
           <Current one={chosen} empty={placeholder} />
           <span aria-hidden="true" className="px-1 text-ink-3">

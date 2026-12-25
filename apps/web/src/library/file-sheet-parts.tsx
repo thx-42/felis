@@ -1,112 +1,31 @@
 import type { DocumentData, DocumentDetail } from "@felis/shared";
 import { Link } from "@tanstack/react-router";
-import { type FormEvent, useState } from "react";
 import { useTranslation } from "react-i18next";
-import { CatAvatar } from "../avatar/cat-avatar.tsx";
-import { cn } from "../lib/cn.ts";
-import { errorText } from "../settings/errors.ts";
+import { Pill } from "../kit/bits.tsx";
+import { Icon } from "../kit/icon.tsx";
 import { Button } from "../ui/button.tsx";
-import { useAddDocumentNote, useRenameDocument } from "./document-queries.ts";
-import { titleOf } from "./file-filters.ts";
-import { documentDate } from "./file-format.ts";
 import { Highlight } from "./highlight.tsx";
-import type { LibraryScope } from "./queries.ts";
-
-function PencilIcon() {
-  return (
-    <svg
-      width="16"
-      height="16"
-      viewBox="0 0 24 24"
-      fill="none"
-      stroke="currentColor"
-      strokeWidth="1.7"
-      strokeLinecap="round"
-      strokeLinejoin="round"
-      aria-hidden="true"
-    >
-      <path d="M4 20h4L19 9l-4-4L4 16zM13.5 6.5l4 4" />
-    </svg>
-  );
-}
-
-/** The sheet's readable title, renamed in place; the file keeps its name. */
-export function SheetTitle({
-  scope,
-  doc,
-}: {
-  scope: LibraryScope;
-  doc: DocumentDetail;
-}) {
-  const { t } = useTranslation("rooms");
-  const rename = useRenameDocument(scope, doc.path);
-  const [draft, setDraft] = useState<string | null>(null);
-  const submit = (event: FormEvent) => {
-    event.preventDefault();
-    const title = draft?.trim() ?? "";
-    if (title === "") return;
-    rename.mutate(title, { onSuccess: () => setDraft(null) });
-  };
-  if (draft === null) {
-    return (
-      <div className="flex items-center gap-2">
-        <h1 className="h1 min-w-0 flex-1 wrap-anywhere">{titleOf(doc)}</h1>
-        <button
-          type="button"
-          className="icon-btn flex-none"
-          aria-label={t("library.files.sheet.rename")}
-          title={t("library.files.sheet.rename")}
-          onClick={() => setDraft(titleOf(doc))}
-        >
-          <PencilIcon />
-        </button>
-      </div>
-    );
-  }
-  return (
-    <form className="flex flex-wrap items-center gap-2" onSubmit={submit}>
-      <input
-        className="input h-11 min-w-0 flex-1 text-lg font-semibold"
-        aria-label={t("library.files.sheet.rename")}
-        value={draft}
-        maxLength={120}
-        onChange={(event) => setDraft(event.target.value)}
-      />
-      <Button type="submit" disabled={rename.isPending}>
-        {t("library.files.sheet.save")}
-      </Button>
-      <Button variant="ghost" onClick={() => setDraft(null)}>
-        {t("library.files.sheet.cancel")}
-      </Button>
-      {rename.isError ? (
-        <p role="alert" className="w-full text-xs text-danger">
-          {errorText(rename.error)}
-        </p>
-      ) : null}
-    </form>
-  );
-}
 
 /** The two or three figures the agent marked as the ones that count. */
+const keyFigures = (data: readonly DocumentData[]) =>
+  data.filter((item) => item.highlight).slice(0, 3);
+
 export function KeyFigures({ data }: { data: readonly DocumentData[] }) {
-  const figures = data.filter((item) => item.highlight).slice(0, 3);
+  const figures = keyFigures(data);
   if (figures.length === 0) return null;
   return (
-    <div className="grid grid-cols-2 gap-2.5 md:grid-cols-3">
-      {figures.map((item, index) => (
-        <div
-          key={`${item.key}:${item.value}`}
-          className={cn(
-            "flex flex-col gap-1 px-4 py-3.5",
-            index === 0 ? "glow max-md:col-span-2" : "card",
-          )}
-        >
-          <span className="num relative text-[22px] leading-tight font-semibold wrap-anywhere">
-            {item.value}
+    <div className="m-pan">
+      <div className="m-sol mt-0!">
+        {figures.map((item) => (
+          <span
+            key={`${item.key}:${item.value}`}
+            title={item.where ?? undefined}
+          >
+            {item.key}
+            <b className="wrap-anywhere">{item.value}</b>
           </span>
-          <span className="t2 relative text-[13px]">{item.key}</span>
-        </div>
-      ))}
+        ))}
+      </div>
     </div>
   );
 }
@@ -120,56 +39,122 @@ function groupsOf(data: readonly DocumentData[], other: string) {
   return [...groups];
 }
 
-/** Everything the agent read in the file, by theme, each with its place. */
-export function ReadFacts({
-  doc,
-  query,
-}: {
-  doc: DocumentDetail;
-  query: string;
-}) {
-  const { t } = useTranslation("rooms");
-  if (doc.data.length === 0) return null;
+function Fact({ item, query }: { item: DocumentData; query: string }) {
   return (
-    <section className="flex flex-col gap-2">
-      <h2 className="eyebrow">
-        {doc.classifiedBy
-          ? t("library.files.sheet.readBy", { name: doc.classifiedBy })
-          : t("library.files.sheet.read")}
-      </h2>
-      <div className="card overflow-hidden">
-        {groupsOf(doc.data, t("library.files.sheet.other")).map(
-          ([name, items], index) => (
-            <div key={name} className={cn(index > 0 && "border-t border-line")}>
-              <h3 className="t3 px-4 pt-2.5 pb-1 text-xs font-semibold">
-                {name}
-              </h3>
-              {items.map((item) => (
-                <div
-                  key={`${item.key}:${item.value}:${item.where}`}
-                  className="flex items-start justify-between gap-4 px-4 py-2"
-                >
-                  <span className="t2 min-w-0 flex-1 pt-px text-sm">
-                    {item.key}
-                  </span>
-                  <span className="flex min-w-0 max-w-[60%] flex-col items-end gap-0.5 text-right">
-                    <span className="text-[15px] font-medium wrap-anywhere">
-                      <Highlight text={item.value} query={query} />
-                    </span>
-                    {item.where ? (
-                      <span className="t3 text-xs wrap-anywhere">
-                        {item.where}
-                      </span>
-                    ) : null}
-                  </span>
-                </div>
-              ))}
-              <div className="h-1.5" />
+    <div className="m-fact">
+      <span>{item.key}</span>
+      <b className="min-w-0 wrap-anywhere">
+        <Highlight text={item.value} query={query} />
+        {item.where ? (
+          <small className="block text-[13px] font-normal text-ink-3">
+            {item.where}
+          </small>
+        ) : null}
+      </b>
+    </div>
+  );
+}
+
+const readKeys = {
+  "pdf-text": "library.files.sheet.method.pdfText",
+  ocr: "library.files.sheet.method.ocr",
+  docx: "library.files.sheet.method.docx",
+  spreadsheet: "library.files.sheet.method.spreadsheet",
+  email: "library.files.sheet.method.email",
+  html: "library.files.sheet.method.html",
+  odt: "library.files.sheet.method.odt",
+  pptx: "library.files.sheet.method.pptx",
+  plain: "library.files.sheet.method.plain",
+} as const;
+
+/** The file as a file: its name, its pages, who read it and how. */
+function About({ doc }: { doc: DocumentDetail }) {
+  const { t } = useTranslation("rooms");
+  const rows = [
+    [t("library.files.sheet.about.file"), doc.name],
+    [
+      t("library.files.sheet.about.pages"),
+      doc.pages > 0 ? String(doc.pages) : null,
+    ],
+    [t("library.files.sheet.about.addedBy"), doc.addedBy],
+    [t("library.files.sheet.about.readBy"), doc.classifiedBy],
+    [
+      t("library.files.sheet.about.method"),
+      doc.read ? t(readKeys[doc.read]) : null,
+    ],
+  ] as const;
+  return (
+    <>
+      <h3 className="m-sub">{t("library.files.sheet.about.title")}</h3>
+      <div className="m-pan">
+        {rows.map(([label, value]) =>
+          value === null ? null : (
+            <div key={label} className="m-fact">
+              <span>{label}</span>
+              <b className="min-w-0 wrap-anywhere">{value}</b>
             </div>
           ),
         )}
       </div>
-    </section>
+    </>
+  );
+}
+
+/** Everything the agent read in the file, by theme, each with its place. */
+export function ReadFacts({
+  doc,
+  query,
+  besideFigures = false,
+}: {
+  doc: DocumentDetail;
+  query: string;
+  /** The key figures are in sight already: they are not said twice. */
+  besideFigures?: boolean;
+}) {
+  const { t } = useTranslation("rooms");
+  const said = besideFigures ? keyFigures(doc.data) : [];
+  const groups = groupsOf(
+    doc.data.filter((item) => !said.includes(item)),
+    t("library.files.sheet.other"),
+  );
+  return (
+    <>
+      {doc.data.length === 0 ? (
+        <div className="m-pan">
+          <p>{t("library.files.sheet.noFacts")}</p>
+        </div>
+      ) : null}
+      {groups.map(([name, items]) => (
+        <div key={name}>
+          {groups.length > 1 ? <h3 className="m-sub">{name}</h3> : null}
+          <div className="m-pan">
+            {items.map((item) => (
+              <Fact
+                key={`${item.key}:${item.value}:${item.where}`}
+                item={item}
+                query={query}
+              />
+            ))}
+          </div>
+        </div>
+      ))}
+      <About doc={doc} />
+    </>
+  );
+}
+
+function Party({ party }: { party: DocumentDetail["parties"][number] }) {
+  return (
+    <>
+      <span className="m-ic">
+        <Icon name={party.kind === "person" ? "ppl" : "biz"} />
+      </span>
+      <span className="m-tx">
+        {party.name}
+        {party.about ? <p>{party.about}</p> : null}
+      </span>
+      {party.role ? <Pill>{party.role}</Pill> : null}
+    </>
   );
 }
 
@@ -185,42 +170,12 @@ export function SheetParties({
 }) {
   const { t } = useTranslation("rooms");
   return (
-    <section className="flex flex-col gap-1.5">
-      <div className="flex items-center justify-between">
-        <h2 className="eyebrow">{t("library.files.sheet.parties")}</h2>
-        <Button variant="ghost" size="sm" onClick={onEdit}>
-          {t("library.files.peopleEdit")}
-        </Button>
-      </div>
-      {doc.parties.length === 0 ? (
-        <p className="t3 text-sm">{t("library.files.peopleNone")}</p>
-      ) : null}
-      {doc.parties.map((party) => {
-        const body = (
-          <>
-            <span
-              className={cn(
-                "av flex-none bg-panel text-xs font-semibold",
-                party.kind === "person" ? "rounded-full" : "rounded-[10px]",
-              )}
-              style={{ width: 34, height: 34 }}
-            >
-              {party.name.slice(0, 2).toUpperCase()}
-            </span>
-            <span className="flex min-w-0 flex-1 flex-col gap-0.5">
-              <span className="flex flex-wrap items-center gap-1.5 font-medium">
-                {party.name}
-                {party.role ? <span className="chip">{party.role}</span> : null}
-              </span>
-              {party.about ? (
-                <span className="t2 text-[13.5px]">{party.about}</span>
-              ) : null}
-            </span>
-          </>
-        );
-        return party.cardId === null ? (
-          <div key={party.name} className="row px-2.5 py-2">
-            {body}
+    <div className="m-pan">
+      {doc.parties.length === 0 ? <p>{t("library.files.peopleNone")}</p> : null}
+      {doc.parties.map((party) =>
+        party.cardId === null ? (
+          <div key={party.name} className="m-row">
+            <Party party={party} />
           </div>
         ) : (
           <Link
@@ -228,92 +183,16 @@ export function SheetParties({
             to="/w/$workspaceId/people"
             params={{ workspaceId }}
             search={{ card: party.cardId }}
-            className="row px-2.5 py-2 no-underline"
+            className="m-row no-underline"
           >
-            {body}
+            <Party party={party} />
+            <Icon name="go" />
           </Link>
-        );
-      })}
-    </section>
-  );
-}
-
-/** Comments by people and agents; an agent reads them when it finds the file. */
-export function SheetComments({
-  scope,
-  doc,
-}: {
-  scope: LibraryScope;
-  doc: DocumentDetail;
-}) {
-  const { t, i18n } = useTranslation("rooms");
-  const [body, setBody] = useState("");
-  const add = useAddDocumentNote(scope, doc.path);
-  const submit = (event: FormEvent) => {
-    event.preventDefault();
-    const trimmed = body.trim();
-    if (trimmed !== "")
-      add.mutate(
-        { body: trimmed },
-        { onSuccess: () => setBody((now) => (now === body ? "" : now)) },
-      );
-  };
-  return (
-    <section className="flex flex-col gap-3">
-      <h2 className="eyebrow">{t("library.files.comments.title")}</h2>
-      {doc.notes.map((note) => (
-        <div key={`${note.at}:${note.by}`} className="flex gap-2.5">
-          {note.agent ? (
-            <span
-              className="av av-cat flex-none"
-              style={{ width: 28, height: 28 }}
-            >
-              <CatAvatar seed={note.by} kind="agent" size={28} still />
-            </span>
-          ) : (
-            <span
-              className="av av-human flex-none text-xs"
-              style={{ width: 28, height: 28 }}
-            >
-              {note.by.slice(0, 1).toUpperCase()}
-            </span>
-          )}
-          <div className="flex min-w-0 flex-1 flex-col gap-0.5">
-            <span className="text-[13px]">
-              <b>{note.by}</b>{" "}
-              <span className="t3">
-                · {documentDate(note.at, i18n.language)}
-              </span>
-            </span>
-            <p className="m-0 text-[14.5px] leading-normal whitespace-pre-wrap">
-              {note.body}
-            </p>
-          </div>
-        </div>
-      ))}
-      <form className="flex gap-2" onSubmit={submit}>
-        <input
-          className="input h-11 min-w-0 flex-1"
-          aria-label={t("library.files.comments.label")}
-          placeholder={t("library.files.comments.placeholder")}
-          value={body}
-          onChange={(event) => setBody(event.target.value)}
-        />
-        <Button
-          type="submit"
-          variant="secondary"
-          className="h-11"
-          disabled={add.isPending || body.trim() === ""}
-        >
-          {t("library.files.comments.send")}
-        </Button>
-      </form>
-      {add.isError ? (
-        <p role="alert" className="text-xs text-danger">
-          {errorText(add.error)}
-        </p>
-      ) : null}
-      <p className="t3 text-xs">{t("library.files.comments.hint")}</p>
-    </section>
+        ),
+      )}
+      <Button variant="secondary" className="mt-3" onClick={onEdit}>
+        {t("library.files.peopleEdit")}
+      </Button>
+    </div>
   );
 }

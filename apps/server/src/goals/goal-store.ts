@@ -1,4 +1,8 @@
-import { defaultGoalTurns, type GoalStatus } from "@felis/shared";
+import {
+  defaultGoalTurns,
+  type FixedEffort,
+  type GoalStatus,
+} from "@felis/shared";
 import { and, eq, isNull, notInArray } from "drizzle-orm";
 import { handleOfMember } from "../board/board-tool-people.ts";
 import { isClosed as isClosedRoom } from "../chat/access.ts";
@@ -33,11 +37,15 @@ export type NewGoal = {
   approvedBy?: string | undefined;
   status: GoalStatus;
   maxTurns?: number | undefined;
+  /** Reasoning effort of its agents; null keeps each agent's own. */
+  effort?: FixedEffort | null | undefined;
   /** The goal or part it belongs to. */
   parent?: GoalRow | undefined;
   cardId?: string | undefined;
   /** The conversation it was born in. */
   threadId?: string | undefined;
+  /** The reached goal it goes on from, and what its agent is told of it. */
+  after?: { row: GoalRow; news: string } | undefined;
 };
 
 /** The closed room a conversation is in, or the goal worked on there. */
@@ -67,7 +75,12 @@ export function insertGoal(db: Database, input: NewGoal): GoalRow {
         parentId: input.parent?.id ?? null,
         rootId: input.parent?.rootId ?? id,
         cardId: input.cardId ?? null,
-        roomId: input.parent?.roomId ?? closedRoomOf(db, input.threadId),
+        roomId:
+          input.parent?.roomId ??
+          input.after?.row.roomId ??
+          closedRoomOf(db, input.threadId),
+        afterGoalId: input.after?.row.id ?? null,
+        news: input.after?.news ?? "",
         title: input.title,
         objective: input.objective,
         ownerMemberId: input.inCharge.memberId,
@@ -78,6 +91,7 @@ export function insertGoal(db: Database, input: NewGoal): GoalRow {
         approvedBy: input.approvedBy ?? null,
         status: input.status,
         maxTurns: input.maxTurns ?? defaultGoalTurns,
+        effort: input.effort ?? null,
         due: input.status === "active",
         createdAt: new Date(),
       })

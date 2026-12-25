@@ -66,14 +66,14 @@ export function SessionEditor({
   }, [mutate, folder]);
   if (editor.isError) {
     return (
-      <p role="alert" className="p-4 text-sm text-danger">
+      <p role="alert" className="m-err m-code-pad">
         {errorText(editor.error)}
       </p>
     );
   }
   if (src === undefined) {
     return (
-      <p className="t3 p-4 text-sm">
+      <p className="m-emp m-code-pad">
         {percent === undefined
           ? t("code.editor.starting")
           : t("code.editor.installing", { percent })}

@@ -1,6 +1,5 @@
 import { secretGenres, type TypedFields } from "@felis/shared";
 import { useTranslation } from "react-i18next";
-import { Button } from "../ui/button.tsx";
 import { Input } from "../ui/input.tsx";
 import { Select } from "../ui/select.tsx";
 
@@ -67,14 +66,13 @@ function LoginFields({
         value={fields.password}
         onChange={(password) => set({ ...fields, password })}
       />
-      <Button
-        variant="ghost"
-        size="sm"
-        className="self-start"
+      <button
+        type="button"
+        className="m-bt m-sm self-start"
         onClick={() => set({ ...fields, password: generatePassword() })}
       >
         {t("form.generate")}
-      </Button>
+      </button>
       <Text
         id="safe-totp"
         label={t("fields.totp")}
@@ -168,9 +166,7 @@ function CardFields({
           mono
         />
       </div>
-      <p className="t2 rounded-md bg-raised px-3 py-2 text-sm">
-        {t("form.cardNote")}
-      </p>
+      <p className="m-guard">{t("form.cardNote")}</p>
     </>
   );
 }

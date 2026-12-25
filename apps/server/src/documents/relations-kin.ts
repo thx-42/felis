@@ -1,9 +1,12 @@
 import type { DocumentParty } from "@felis/shared";
 import { and, eq } from "drizzle-orm";
 import { card, cardFact } from "../db/schema.ts";
+import { birthNames } from "../people/birth-name.ts";
 import { type CardViewer, maySeeCard } from "../people/card-access.ts";
 import type { CardActor } from "../people/card-log.ts";
+import { sameHome } from "../people/companions.ts";
 import { profileOf } from "../people/profile-match.ts";
+import { familyOf } from "../people/same-name.ts";
 import { fold } from "./fold.ts";
 import type { Relation } from "./relations.ts";
 
@@ -23,6 +26,28 @@ export const isKinTie = (relation: string) =>
 
 /** Spouses, brothers, sisters: the same word from both sides. */
 export const isPeerTie = (relation: string) => peer.test(fold(relation));
+
+type Relative = { name: string; facts: Fields };
+
+/**
+ * « mère » of a child who bears her name, « conjoint » of a namesake at the
+ * same address: the cards already say what the reading was unsure of.
+ */
+export function kinBacked(
+  relation: string,
+  one: Relative,
+  other: Relative,
+): boolean {
+  const families = ({ name, facts }: Relative) =>
+    [name, ...birthNames([name], facts)].flatMap(
+      (said) => familyOf(said) ?? [],
+    );
+  const theirs = families(other);
+  return (
+    families(one).some((family) => theirs.includes(family)) &&
+    (!isPeerTie(relation) || sameHome(one.facts, other.facts))
+  );
+}
 
 const bornOn = (facts: Fields) =>
   [...(profileOf(facts).get("birthDate") ?? [])][0];

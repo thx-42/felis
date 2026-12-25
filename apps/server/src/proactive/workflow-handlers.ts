@@ -23,22 +23,25 @@ export type HandlerDeps = Pick<
   runs: Pick<RunService, "work" | "cancel" | "signals">;
   /** An agent posted where a human reads it: a notification may follow. */
   onPosted?: ((threadId: string, agentMemberId: string) => void) | undefined;
+  /** Test seams of the HTTP node; never set in production. */
+  http?: { fetch?: typeof fetch; allowPrivateHosts?: boolean } | undefined;
 };
 
 /** What runs each kind of node; triggers have none, they fired already. */
 export function workflowHandlers(deps: HandlerDeps): NodeHandlers {
-  const { db, runs } = deps;
+  const { db, runs, http } = deps;
+  const httpDeps = {
+    resolveSecret: deps.vault.resolve,
+    mask: deps.registry.mask,
+    ...(http?.fetch === undefined ? {} : { fetch: http.fetch }),
+    ...(http?.allowPrivateHosts === undefined
+      ? {}
+      : { allowPrivateHosts: http.allowPrivateHosts }),
+  };
   return {
     bash: (run) => runBashNode(deps, run),
     read_file: (run) => runReadFileNode(deps, run),
-    http: (run) =>
-      runHttpNode(
-        {
-          resolveSecret: deps.vault.resolve,
-          mask: deps.registry.mask,
-        },
-        run,
-      ),
+    http: (run) => runHttpNode(httpDeps, run),
     if: (run) => runIf(deps, run),
     wait: (run) => runWaitNode({ db }, run),
     agent: (run) => runAgentNode({ db, runs }, run),

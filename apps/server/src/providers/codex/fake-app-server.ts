@@ -137,7 +137,8 @@ function handleAccount(id: number, method: string): boolean {
     });
     // A login no one finishes, to see what happens if the process dies first.
     if (!existsSync(join(home, "fake-login-hangs"))) {
-      setTimeout(completeLogin, 100);
+      // Long enough for a busy browser to show the code before it goes.
+      setTimeout(completeLogin, 1000);
     }
   } else if (method === "account/read") {
     const auth = readAuth();

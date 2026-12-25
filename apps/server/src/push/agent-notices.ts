@@ -13,6 +13,7 @@ import {
 import { translate } from "../i18n/i18n.ts";
 import { workspaceLocale } from "../i18n/workspace-locale.ts";
 import type { Job } from "../runs/execute.ts";
+import { accountSender } from "./account-notice.ts";
 import { approvalSender } from "./approval-notices.ts";
 import { goalSender } from "./goal-notice.ts";
 import type { PushNotice } from "./pusher.ts";
@@ -204,11 +205,7 @@ export function createAgentNotices(deps: NoticeDeps) {
   const { db } = deps;
   const { goal, goalAsks } = goalSender(db, deps.pusher);
   const { roleAsks, approvalClosed } = approvalSender(deps);
-  const notify = (
-    userId: string | undefined,
-    threadId: string,
-    notice: Omit<PushNotice, "url">,
-  ) => send(deps, userId, threadId, notice);
+  const notify = send.bind(null, deps);
   /** A message an agent posted on its own, or as the end of its turn. */
   function spoke(threadId: string, agentMemberId: string): void {
     const place = placeOf(db, threadId);
@@ -251,6 +248,7 @@ export function createAgentNotices(deps: NoticeDeps) {
     spoke,
     guardBlocked,
     goal,
+    account: accountSender(db, deps.pusher),
     approvalClosed,
     onTurn(job: Job, status: "done" | "waiting"): void {
       if (status === "done") {

@@ -1,7 +1,7 @@
 import type { ArtifactSummary } from "@felis/shared";
 import { useState } from "react";
 import { useTranslation } from "react-i18next";
-import { FormDialog, fieldClass } from "../app-views/form-dialog.tsx";
+import { FormDialog } from "../app-views/form-dialog.tsx";
 import {
   useArtifacts,
   useChangeArtifact,
@@ -30,10 +30,12 @@ export function RenameDialog({
       }
       onClose={onClose}
     >
-      <label className="grid gap-1 text-sm">
-        {t("panel.renamePrompt")}
+      <label className="m-mkfield">
+        <span className="m-lb" style={{ margin: 0 }}>
+          {t("panel.renamePrompt")}
+        </span>
         <input
-          className={fieldClass}
+          className="m-fld"
           value={title}
           maxLength={120}
           onChange={(event) => setTitle(event.target.value)}
@@ -73,7 +75,7 @@ export function DeleteDialog({
       onSubmit={() => remove.mutate(undefined, { onSuccess: onDeleted })}
       onClose={onClose}
     >
-      <p className="text-sm">
+      <p className="m-mkfield">
         {t("panel.deleteConfirm", { title: artifact.title })}
         {conversationGoes ? ` ${t("making.deleteToo")}` : null}
       </p>

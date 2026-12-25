@@ -6,7 +6,7 @@ import {
   answered,
   button,
   closeSettings,
-  openAgentPage,
+  openPrivateTalk,
   openWorkspaceSettings,
   picks,
   sees,
@@ -18,13 +18,13 @@ import type { World } from "./world.ts";
 const token = "secret-1";
 
 async function openMcp(world: World): Promise<void> {
-  await openWorkspaceSettings(world, "Outils (MCP)");
+  await openWorkspaceSettings(world, "Applications");
   await sees(world.page, "Serveurs connectés");
 }
 
-function card(page: Page, title: string) {
-  return page.getByRole("group", { name: title, exact: true });
-}
+/** A server's line, once it answers; a press unfolds what it holds. */
+const connected = (page: Page, title: string) =>
+  page.getByRole("button", { name: new RegExp(`${title}.*Connecté`, "s") });
 
 /** Slice 4, 1: the officials, and a registry entry that prefills the form. */
 export async function browsesTheCatalog(world: World): Promise<void> {
@@ -33,7 +33,7 @@ export async function browsesTheCatalog(world: World): Promise<void> {
   for (const name of ["GitHub", "Google Workspace", "Notion", "Linear"]) {
     await sees(page, name);
   }
-  await page.getByRole("searchbox").fill("météo");
+  await page.getByRole("searchbox", { name: /serveur MCP/ }).fill("météo");
   await sees(page, "Prévisions à trois jours");
   await sees(page, "Non vérifié");
   await shot(page, "t4-01-catalog");
@@ -60,7 +60,7 @@ export async function addsAHeaderServer(world: World): Promise<void> {
   await sees(page, "✓ 1 outil trouvé");
   await shot(page, "t4-02-custom");
   await button(page, "Ajouter").click();
-  await card(page, "Echo").getByText("Connecté").waitFor();
+  await connected(page, "Echo").waitFor();
   expect(await page.content()).not.toContain(token);
 }
 
@@ -77,7 +77,7 @@ export async function connectsWithOauth(world: World): Promise<void> {
   // Adding goes straight to the service's sign-in, and back.
   await button(page, "Ajouter").click();
   await sees(page, /est connecté\./);
-  await card(page, "Carnet").getByText("Connecté").waitFor();
+  await connected(page, "Carnet").waitFor();
   expect(server.issued()).toBeGreaterThan(0);
   await shot(page, "t4-03-oauth");
 }
@@ -109,7 +109,8 @@ export async function importsABlock(world: World): Promise<void> {
 export async function lendsAServerToTheAgent(world: World): Promise<void> {
   const { page, fake } = world;
   await openMcp(world);
-  const echo = card(page, "Echo");
+  await connected(page, "Echo").click();
+  const echo = page.getByRole("group", { name: "Echo", exact: true });
   const give = echo.getByRole("checkbox", { name: /^Donner Echo à Minou/ });
   await expect.poll(() => give.isChecked()).toBe(true);
   await echo.getByRole("button", { name: "1 outil" }).click();
@@ -121,10 +122,7 @@ export async function lendsAServerToTheAgent(world: World): Promise<void> {
     .waitFor();
   await closeSettings(page);
 
-  await page.goto(world.server.origin);
-  await openAgentPage(page, "minou");
-  await button(page, "Envoyer un message").click();
-  await page.waitForURL(/\/t\//);
+  await openPrivateTalk(page, "Minou Chef");
   fake.queue(
     { chunks: [], tool: { name: "echo__echo", input: { text: "coucou" } } },
     { chunks: ["L’écho répond."] },

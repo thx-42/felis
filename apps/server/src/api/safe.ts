@@ -19,6 +19,7 @@ import {
   itemsIn,
   requireItem,
   saveItem,
+  usesOf,
 } from "../safe/items.ts";
 import { ensureSafes, safeView, visibleSafes } from "../safe/safes.ts";
 import {
@@ -69,6 +70,10 @@ function itemRoutes(db: Database, crypto: ItemCrypto) {
         safeContentsSchema.parse({
           safes: safes.map((row) => safeView(db, row)),
           items,
+          ...usesOf(
+            db,
+            items.map((item) => item.id),
+          ),
         }),
       );
     })

@@ -186,6 +186,9 @@ test("a locked team moves nobody in or out, and only the owner opens it", async 
   expect((await call("PATCH", `/${dev}`, { locked: false })).status).toBe(403);
   become("owner");
   expect((await call("PATCH", `/${dev}`, { locked: false })).status).toBe(200);
+  // A team keeps a chief: its last agent leaves only once another is there.
+  expect((await call("DELETE", `/${dev}/members/${nox}`)).status).toBe(400);
+  expect((await call("PUT", `/${dev}/members/${sora}`)).status).toBe(200);
   expect((await call("DELETE", `/${dev}/members/${nox}`)).status).toBe(200);
 });
 

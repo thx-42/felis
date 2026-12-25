@@ -1,0 +1,781 @@
+/* Settings: what the app has and the mockup did not draw, in the same clothes. */
+@layer components {
+  .m-stgh {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    margin-bottom: 16px;
+    flex-wrap: wrap;
+  }
+  .m-setg .m-stgh h1,
+  .m-stgh h1 {
+    flex: 1;
+    min-width: 0;
+    font-size: 30px;
+    margin: 0;
+    overflow-wrap: anywhere;
+  }
+  /* The list stands where the app's column was, the page in the middle of the rest. */
+  .m-d .m-body:has(> .m-setg) {
+    padding: 0;
+  }
+  .m-d .m-body > .m-setg {
+    grid-template-columns: 300px minmax(0, 1fr);
+    gap: 0;
+    max-width: none;
+  }
+  .m-setg .m-stg {
+    max-width: 720px;
+    margin-inline: auto;
+    padding: 0;
+  }
+  .m-setg .m-stg > * {
+    max-width: 720px;
+  }
+  .m-setg > .m-sl + div {
+    padding: 36px 32px 60px;
+  }
+  .m-stg .m-tabs {
+    margin-bottom: 14px;
+  }
+  .m-stg section:not(:last-child) {
+    margin-bottom: 4px;
+  }
+  .m-snv button.m-row,
+  .m-snv a.m-row,
+  .m-set a.m-row {
+    color: var(--ink);
+  }
+  .m-snv .m-row {
+    width: 100%;
+  }
+  .m-stgr {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+  .m-stgr h2 {
+    font: inherit;
+    letter-spacing: 0;
+  }
+  .m-stgr small {
+    color: var(--ink-3);
+    font-size: 14px;
+    margin-right: auto;
+  }
+  .m-stgr > :last-child:not(h2, small) {
+    margin-left: auto;
+  }
+  .m-setg > nav {
+    overflow-y: auto;
+    scrollbar-width: none;
+    padding: 14px 12px 40px;
+    background: light-dark(#eeeef1, #0d0d0f);
+    border-right: 1px solid var(--line);
+  }
+  .m-d .m-setg > nav > .m-backto {
+    margin: 0 0 12px;
+  }
+  .m-stg .m-hint2 {
+    text-align: left;
+    padding-inline: 4px;
+    margin-bottom: 14px;
+  }
+  .m-stsel.input {
+    width: auto !important;
+    flex: none;
+    max-width: 60%;
+    background: var(--bg);
+    font-size: 15px;
+  }
+  .m-stsel.input > span:first-child {
+    text-align: right;
+  }
+  .m-fdr.m-tall {
+    flex-wrap: wrap;
+    padding-bottom: 12px;
+    gap: 6px;
+  }
+  .m-fdr.m-tall .m-tx {
+    flex: 1 0 100%;
+  }
+  .m-fdr textarea {
+    width: 100%;
+    border: 1px solid var(--line-2);
+    border-radius: 10px;
+    background: var(--bg);
+    padding: 10px 12px;
+    font-size: 16px;
+    resize: vertical;
+  }
+  .m-fdr input.m-short {
+    flex: none;
+    width: 92px;
+    text-align: right;
+  }
+  .m-fdr :is(input, textarea)[aria-invalid="true"] {
+    border-color: var(--danger);
+  }
+  .m-stg .m-err,
+  .m-sheet .m-err,
+  .m-sbr .m-err {
+    color: var(--danger);
+    font-size: 14px;
+    padding: 8px 2px;
+  }
+  .m-sbr > :is(p, form, .m-bt, .btn) {
+    margin: 10px 0;
+  }
+  .m-shp {
+    color: var(--ink-2);
+    margin-bottom: 12px;
+  }
+  .m-stg > .m-none,
+  .m-sl > .m-none {
+    color: var(--ink-3);
+    padding: 12px 4px;
+  }
+  /* A list of its own, no wider than it reads. */
+  .m-narrow {
+    display: grid;
+    gap: 14px;
+    max-width: 760px;
+  }
+  /* A line that opens, with a button of its own beside. */
+  .m-open {
+    display: flex;
+    flex: 1;
+    align-items: center;
+    gap: 12px;
+    min-width: 0;
+    text-align: left;
+  }
+  /* Gauges in a narrow column: the bars go under the words. */
+  .m-gslim .m-row {
+    flex-wrap: wrap;
+    padding-inline: 0;
+  }
+  .m-gslim .m-tx {
+    flex: 1 0 100%;
+  }
+  .m-gslim .m-gau {
+    flex: 1;
+  }
+  .m-form {
+    display: grid;
+    gap: 12px;
+  }
+  /* Turning 2FA on: what the phone scans, then what is kept and typed. */
+  .m-enroll {
+    display: grid;
+    gap: 24px;
+  }
+  .m-d .m-enroll {
+    grid-template-columns: 1fr 1fr;
+    gap: 32px;
+  }
+  .m-enroll > div {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+    min-width: 0;
+  }
+  .m-enroll img {
+    align-self: center;
+    width: 200px;
+    height: 200px;
+    border-radius: 10px;
+    background: #fff;
+    padding: 10px;
+  }
+  .m-enroll .btn[type="submit"] {
+    margin-top: auto;
+    min-height: 44px;
+  }
+  .m-copy {
+    display: grid;
+    gap: 8px;
+    width: 100%;
+    border: 1px solid var(--line-2);
+    border-radius: 10px;
+    background: var(--card);
+    padding: 12px;
+    text-align: left;
+    cursor: copy;
+  }
+  .m-copy:hover {
+    border-color: var(--accent);
+  }
+  .m-copy code {
+    overflow-wrap: anywhere;
+    font-family: var(--font-mono);
+    font-size: 13px;
+    line-height: 1.6;
+  }
+  .m-copy.m-many > span {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 2px 12px;
+  }
+  .m-copy > small {
+    color: var(--accent);
+    font-size: 12px;
+  }
+  .m-form > .btn[type="submit"] {
+    min-height: 48px;
+    font-size: 16px;
+    border-radius: 12px;
+  }
+  /* Oneself, the banner behind when there is one. */
+  .m-prh > img {
+    position: absolute !important;
+    inset: 0;
+    height: 100%;
+    border: 0;
+    opacity: 0.35;
+    mask-image: linear-gradient(#000, transparent);
+  }
+  .m-prh p {
+    color: var(--ink-2);
+  }
+  /* A card of a settings page that has not become lines yet. */
+  .m-stcard {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    text-align: left;
+  }
+  .m-stcard > .m-row {
+    padding: 0;
+    min-height: 0;
+  }
+  .m-stcard > .m-row::before,
+  .m-box .m-stcard::before {
+    display: none;
+  }
+  .m-box > .m-stcard,
+  .m-box > :is(li, fieldset) > .m-stcard {
+    width: 100%;
+    margin: 0;
+    padding: 12px 0;
+    border: 0;
+    border-radius: 0;
+    background: none;
+  }
+  .m-box > .m-stcard + .m-stcard,
+  .m-box > :is(li, fieldset) + :is(li, fieldset),
+  .m-box > .m-stcard + .m-row {
+    border-top: 1px solid var(--line);
+  }
+  .m-nil {
+    display: grid;
+    justify-items: center;
+    gap: 10px;
+    padding: 28px 24px;
+    text-align: center;
+    color: var(--ink-2);
+  }
+  .m-nil svg {
+    width: 26px;
+    height: 26px;
+    color: var(--ink-3);
+  }
+  .m-nil p {
+    max-width: 44ch;
+    text-wrap: balance;
+  }
+  /* One choice among lines. */
+  .m-pick {
+    cursor: pointer;
+  }
+  .m-pick:has(:disabled) {
+    cursor: default;
+  }
+  .m-pick:has(:focus-visible) {
+    outline: 2px solid var(--accent);
+    outline-offset: -2px;
+    border-radius: 10px;
+  }
+  .m-dim {
+    opacity: 0.5;
+  }
+  .m-dotpick {
+    flex: none;
+    width: 20px;
+    height: 20px;
+    border-radius: 50%;
+    border: 1.5px solid var(--line-2);
+  }
+  .m-dotpick.m-on {
+    border: 6px solid var(--accent);
+  }
+  .m-ic.m-rb {
+    background: color-mix(in oklab, var(--group) 18%, transparent);
+    color: var(--group);
+  }
+  .m-ic.m-rb svg {
+    width: 17px;
+    height: 17px;
+  }
+  .m-tick {
+    flex: none;
+    width: 26px;
+    height: 26px;
+    border-radius: 8px;
+    display: grid;
+    place-items: center;
+    border: 1.5px solid var(--line-2);
+    color: transparent;
+    position: relative;
+  }
+  .m-tick::after {
+    content: "";
+    position: absolute;
+    inset: -9px;
+  }
+  .m-tick[aria-checked="true"] {
+    background: var(--accent);
+    border-color: var(--accent);
+    color: var(--accent-ink);
+  }
+  .m-tick:disabled {
+    opacity: 0.45;
+  }
+  .m-tick svg {
+    width: 15px;
+    height: 15px;
+    stroke-width: 2.6;
+  }
+  /* Who may do what in a room: a name, then three ticks. */
+  .m-prm {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) repeat(3, 96px) 38px;
+    align-items: center;
+    min-height: 58px;
+    padding: 6px 0;
+    position: relative;
+  }
+  .m-prm + .m-prm {
+    border-top: 1px solid var(--line);
+  }
+  .m-prm-t {
+    min-height: 40px;
+    font-size: 13px;
+    color: var(--ink-3);
+    text-align: center;
+  }
+  .m-prm-t > :first-child {
+    text-align: left;
+  }
+  .m-prm-h {
+    font-size: 13px;
+    color: var(--ink-3);
+    padding: 14px 0 4px;
+    border-top: 1px solid var(--line);
+  }
+  .m-prm-n {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    min-width: 0;
+  }
+  .m-prm-n p {
+    font-size: 14px;
+    color: var(--ink-3);
+  }
+  .m-prm-c {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    gap: 8px;
+  }
+  .m-prm-w {
+    display: none;
+    font-size: 14px;
+    color: var(--ink-2);
+  }
+  .m-p .m-prm {
+    grid-template-columns: repeat(3, 1fr);
+    gap: 10px 4px;
+    padding: 12px 0;
+  }
+  .m-p .m-prm-t {
+    display: none;
+  }
+  .m-p .m-prm-n {
+    grid-column: 1 / -1;
+    padding-right: 40px;
+  }
+  .m-p .m-prm-c {
+    justify-content: flex-start;
+  }
+  .m-p .m-prm-w {
+    display: inline;
+  }
+  .m-p .m-prm-x {
+    position: absolute;
+    top: 8px;
+    right: -6px;
+  }
+}
+/* A voice engine: its line, then what it lets choose. */
+@layer components {
+  .m-eng + .m-eng,
+  .m-eng .m-row + .m-row {
+    border-top: 1px solid var(--line);
+  }
+  .m-eng .m-row::before {
+    display: none;
+  }
+  .m-eng label.m-tx {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+  }
+}
+@layer components {
+  /* A shared computer: its screen, its name, who sits at it. */
+  .m-pcs {
+    display: grid;
+    gap: 12px;
+    margin-bottom: 14px;
+  }
+  .m-d .m-pcs {
+    grid-template-columns: repeat(auto-fill, minmax(min(100%, 380px), 1fr));
+  }
+  .m-pcs > li {
+    display: grid;
+  }
+  .m-pcc {
+    display: flex;
+    flex-direction: column;
+    margin: 0;
+  }
+  .m-pcc > .m-row {
+    padding-block: 0;
+  }
+  .m-pcc > :is(.m-cks, .m-two) {
+    margin-top: auto;
+  }
+  .m-pcq {
+    display: flex;
+    flex-wrap: wrap;
+    flex: none;
+    align-items: center;
+    justify-content: flex-end;
+    gap: 6px;
+  }
+  .m-pcst {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0 5px;
+  }
+  .m-pcst > i {
+    width: 7px;
+    height: 7px;
+    border-radius: 50%;
+    background: var(--ink-3);
+  }
+  .m-pcst.m-on > i {
+    background: var(--ok);
+  }
+  .m-pcgive {
+    display: grid;
+    flex: 1;
+    align-content: center;
+    gap: 4px;
+    margin-top: 12px;
+    border: 1px dashed var(--line-2);
+    border-radius: 10px;
+    padding: 16px;
+  }
+  .m-pcgive > p {
+    color: var(--ink-2);
+    font-size: 13px;
+  }
+  .m-pcgive > div:empty {
+    display: none;
+  }
+  .m-pcgive > div {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+    margin-top: 8px;
+  }
+  .m-pcgive button {
+    display: inline-flex;
+    align-items: center;
+    gap: 7px;
+    min-height: 36px;
+    border: 1px solid var(--line-2);
+    border-radius: 10px;
+    background: var(--bg);
+    padding: 0 12px 0 8px;
+    font-weight: 500;
+    font-size: 14px;
+  }
+  .m-pcgive button svg {
+    width: 16px;
+    height: 16px;
+  }
+  .m-pcgive button:hover {
+    border-color: var(--accent);
+  }
+  .m-scrn.m-scrs {
+    display: grid;
+    grid-auto-columns: minmax(0, 1fr);
+    grid-auto-flow: column;
+    gap: 10px;
+  }
+  .m-scrs > .m-nap {
+    display: grid;
+    place-items: center;
+  }
+  .m-ver .m-flx {
+    position: relative;
+  }
+  .m-stcard .m-row p {
+    overflow-wrap: anywhere;
+  }
+}
+@layer components {
+  .m-stch {
+    margin: 10px 0 14px;
+  }
+  .m-mbt {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: flex-end;
+    align-items: center;
+    gap: 6px;
+    max-width: 55%;
+  }
+  .m-p .m-mbr {
+    flex-wrap: wrap !important;
+  }
+  .m-p .m-mbr > .m-tx {
+    flex: 1 0 calc(100% - 110px);
+  }
+  .m-p .m-mbt {
+    order: 3;
+    max-width: none;
+    width: 100%;
+    justify-content: flex-start;
+    padding: 0 0 8px 52px;
+  }
+  .m-det {
+    font: 13px / 1.5 var(--font-code);
+    color: var(--ink-2);
+    white-space: pre-wrap;
+    overflow-wrap: anywhere;
+    padding: 10px 0;
+  }
+  .m-fdr input.m-code6 {
+    flex: none;
+    width: 150px;
+    text-align: center;
+    letter-spacing: 0.25em;
+  }
+  .m-figs {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 16px;
+  }
+  .m-p .m-figs {
+    grid-template-columns: 1fr 1fr;
+  }
+  .m-fig {
+    font-size: 14px;
+    color: var(--ink-2);
+  }
+  .m-fig b {
+    display: block;
+    font-size: 26px;
+    font-weight: 600;
+    letter-spacing: -0.02em;
+    color: var(--ink);
+  }
+  .m-fig b.text-ok {
+    color: var(--ok);
+  }
+  .m-fig small {
+    display: block;
+    font-size: 13px;
+    line-height: 1.35;
+    color: var(--ink-3);
+  }
+}
+@layer components {
+  .m-lgd {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px 18px;
+    margin-top: 12px;
+    font-size: 14px;
+    color: var(--ink-2);
+  }
+  .m-lgd span {
+    display: flex;
+    align-items: center;
+    gap: 7px;
+  }
+  .m-lgd i {
+    width: 9px;
+    height: 9px;
+  }
+  .m-lgd b {
+    font-weight: 600;
+    color: var(--ink);
+  }
+}
+@layer components {
+  .m-box > .m-none {
+    padding: 14px 0;
+    color: var(--ink-3);
+  }
+  .m-none a {
+    color: var(--accent);
+  }
+}
+@layer components {
+  .m-sbr > .m-flx:last-child {
+    margin-bottom: 10px;
+  }
+}
+@layer components {
+  .m-p .m-stg .m-fdr:has(.m-tx p):not(:has(.m-short, .m-code6)) {
+    flex-wrap: wrap;
+    padding-bottom: 12px;
+    gap: 8px;
+  }
+  .m-p
+    .m-stg
+    .m-fdr:has(.m-tx p):not(:has(.m-short, .m-code6))
+    :is(.m-tx, input) {
+    flex: 1 0 100%;
+  }
+  .m-p .m-stg .m-fdr .m-tx {
+    flex-shrink: 0;
+  }
+  .m-p .m-stg .m-fdr:has(.m-short, .m-code6) .m-tx {
+    flex-shrink: 1;
+  }
+  .m-p .m-stg .m-fdr input {
+    flex: 0 1 60%;
+    min-width: 0;
+  }
+  .m-p .m-mbr {
+    row-gap: 0;
+  }
+  /* The menu of the line gives roles too. */
+  .m-p .m-mbt .m-ig,
+  .m-p .m-mbt:not(:has(.m-pc2)) {
+    display: none;
+  }
+
+  /* An agent's screen takes the window. */
+  :is(.m-d, .m-p) dialog.m-whole {
+    position: fixed;
+    inset: 0;
+    width: 100vw;
+    max-width: none;
+    height: 100dvh;
+    max-height: none;
+    margin: 0;
+    padding: 0;
+    border: 0;
+    outline: none;
+    background: var(--bg);
+    color: var(--ink);
+  }
+  .m-whole > .m-scr {
+    width: 100%;
+    max-width: none;
+    height: 100%;
+  }
+  .m-pct {
+    position: relative;
+    z-index: 1;
+    justify-content: center;
+    margin: 0;
+    border: 0;
+    padding: 0 16px 8px;
+  }
+  .m-pcf {
+    position: relative;
+    z-index: 1;
+    display: flex;
+    flex: 1;
+    width: min(1180px, calc(100% - 32px));
+    min-height: 0;
+    margin: 4px auto 0;
+    overflow: hidden;
+    border-radius: 14px;
+    background: var(--bg);
+    box-shadow:
+      0 0 0 1px var(--line-2),
+      0 30px 70px -30px rgb(0 0 0 / 0.7);
+    transition: box-shadow 0.2s;
+  }
+  .m-pcf.m-on,
+  .m-pcf:has(.m-pctake:is(:hover, :focus-visible)) {
+    box-shadow:
+      0 0 0 3px var(--accent),
+      0 30px 70px -30px rgb(0 0 0 / 0.7);
+  }
+  .m-pctake {
+    position: absolute;
+    inset: 0;
+    cursor: pointer;
+    outline: none;
+  }
+  .m-pcn {
+    display: grid;
+    flex: 1;
+    place-content: center;
+    justify-items: center;
+    gap: 10px;
+    padding: 24px;
+    text-align: center;
+  }
+  .m-pcn h2 {
+    margin: 12px 0 0;
+    font-size: 26px;
+    letter-spacing: -0.02em;
+  }
+  .m-whole .m-nt2 {
+    min-height: 0;
+    max-width: 60ch;
+    margin: 4px auto 0;
+  }
+  .m-pcsay {
+    width: 100%;
+    margin: 0;
+    text-align: left;
+  }
+}
+
+/* Linking the phone app: the QR code to scan, and the way out under it. */
+@layer components {
+  .m-phlink {
+    display: grid;
+    justify-items: center;
+    gap: 12px;
+    padding: 16px 0;
+    text-align: center;
+  }
+}
+
+/* A choice in a list fills its line from edge to edge: the box rounds it. */
+@layer components {
+  .m-box:has(> .m-row.m-pick, > .m-row.m-on) {
+    padding-block: 0;
+  }
+  .m-box .m-row:is(.m-pick, .m-on) {
+    width: calc(100% + 32px);
+    margin-inline: -16px;
+    padding-inline: 16px;
+    border-radius: 0;
+  }
+}

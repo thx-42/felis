@@ -1,5 +1,6 @@
+import * as Menu from "@radix-ui/react-dropdown-menu";
 import { useTranslation } from "react-i18next";
-import { ButtonMenu } from "../../app-views/menu.tsx";
+import { Icon } from "../../kit/icon.tsx";
 import {
   leaves,
   type PaneKind,
@@ -37,20 +38,29 @@ export function ToolButtons({
   const { t } = useTranslation("projects");
   const open = new Set(leaves(tree).map((leaf) => leaf.kind));
   return (
-    <ButtonMenu
-      label={t("open")}
-      className="btn btn-sm"
-      entries={toolKinds.map((kind) => ({
-        label: t(`code.layout.kind.${kind}`),
-        current: open.has(kind),
-        onSelect: () => onTool(kind),
-      }))}
-    >
-      <GlobeIcon />
-      <span>{t("open")}</span>
-      <span aria-hidden="true" className="text-ink-3">
-        ▾
-      </span>
-    </ButtonMenu>
+    <Menu.Root modal={false}>
+      <Menu.Trigger className="m-bt m-sm m-code-tools" aria-label={t("open")}>
+        <GlobeIcon />
+        <span>{t("open")}</span>
+        <Icon name="down" />
+      </Menu.Trigger>
+      <Menu.Portal>
+        <Menu.Content align="start" sideOffset={6} className="m-code-menu">
+          {toolKinds.map((kind) => (
+            <Menu.CheckboxItem
+              key={kind}
+              className="m-row m-code-item"
+              checked={open.has(kind)}
+              onCheckedChange={() => onTool(kind)}
+            >
+              <span className="m-tx">{t(`code.layout.kind.${kind}`)}</span>
+              <Menu.ItemIndicator className="m-code-check">
+                <Icon name="ok" />
+              </Menu.ItemIndicator>
+            </Menu.CheckboxItem>
+          ))}
+        </Menu.Content>
+      </Menu.Portal>
+    </Menu.Root>
   );
 }

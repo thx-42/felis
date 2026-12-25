@@ -26,14 +26,6 @@ const keyPages: Record<WebSearchProvider, string> = {
   tinyfish: "https://agent.tinyfish.ai/",
 };
 
-const providerColors: Record<WebSearchProvider, string> = {
-  exa: "var(--series-1)",
-  tavily: "var(--series-4)",
-  firecrawl: "var(--series-2)",
-  parallel: "var(--series-3)",
-  tinyfish: "var(--series-other)",
-};
-
 const trashIcon = "M4 7h16M10 11v6M14 11v6M6 7l1 13h10l1-13M9 7V4h6v3";
 
 function GripIcon({ muted = false }: { muted?: boolean }) {
@@ -60,13 +52,11 @@ function GripIcon({ muted = false }: { muted?: boolean }) {
 
 function Row({
   title,
-  color,
   detail,
   onDelete,
   deleting,
 }: {
   title: string;
-  color: string;
   detail: string;
   onDelete?: (() => void) | undefined;
   deleting?: boolean | undefined;
@@ -75,9 +65,7 @@ function Row({
   return (
     <div className="flex min-h-[54px] items-center gap-3 border-line border-t px-3.5 py-2.5 first:border-t-0">
       <GripIcon muted={onDelete === undefined} />
-      <Badge color={color} size={30}>
-        {title.charAt(0).toUpperCase()}
-      </Badge>
+      <Badge size={30}>{title.charAt(0).toUpperCase()}</Badge>
       <span className="flex min-w-0 flex-1 flex-col">
         <b className="truncate font-medium">{title}</b>
         <span className="t3 truncate text-[13px]">{detail}</span>
@@ -190,7 +178,7 @@ export function WebSearchSection({ workspaceId }: { workspaceId: string }) {
     <>
       <p className="t3 max-w-[760px] text-sm">{t("webSearch.intro")}</p>
       {keys.isError ? (
-        <p role="alert" className="text-sm text-danger">
+        <p role="alert" className="m-err">
           {errorText(keys.error)}
         </p>
       ) : null}
@@ -199,7 +187,6 @@ export function WebSearchSection({ workspaceId }: { workspaceId: string }) {
           <Row
             key={key.id}
             title={t(`webSearch.providers.${key.provider}`)}
-            color={providerColors[key.provider]}
             detail={t("webSearch.withKey")}
             onDelete={
               keys.data?.canEdit
@@ -218,17 +205,16 @@ export function WebSearchSection({ workspaceId }: { workspaceId: string }) {
         ))}
         <Row
           title={t("webSearch.freeTitle")}
-          color="var(--series-other)"
           detail={t("webSearch.freeDetail")}
         />
       </div>
       {remove.isError ? (
-        <p role="alert" className="text-sm text-danger">
+        <p role="alert" className="m-err">
           {errorText(remove.error)}
         </p>
       ) : null}
       {canAdd && free.length > 0 ? (
-        <section className="flex flex-col gap-3">
+        <section>
           <GroupHead title={t("webSearch.add")} />
           <div className="grid grid-cols-1 gap-2.5 sm:grid-cols-3">
             {free.map((name) => {
@@ -237,9 +223,7 @@ export function WebSearchSection({ workspaceId }: { workspaceId: string }) {
                 <AddTile
                   key={name}
                   face={
-                    <Badge color={providerColors[name]} size={32}>
-                      {label.charAt(0).toUpperCase()}
-                    </Badge>
+                    <Badge size={32}>{label.charAt(0).toUpperCase()}</Badge>
                   }
                   title={label}
                   hint={t("webSearch.obtain")}

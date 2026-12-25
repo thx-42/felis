@@ -1,5 +1,4 @@
 {
-  "title": "Projets",
   "new": "Nouveau projet",
   "empty": "Aucun projet ici pour l’instant.",
   "filters": {
@@ -14,10 +13,6 @@
     "stopping": "Arrêt",
     "archived": "Archivé",
     "error": "Erreur"
-  },
-  "source": {
-    "empty": "Vide",
-    "clone": "Cloné"
   },
   "sizeLine": "{{cpus}} CPU · {{memory}} · {{disk}} Go",
   "machine": {
@@ -35,7 +30,7 @@
   },
   "form": {
     "title": "Nouveau projet",
-    "create": "Créer",
+    "create": "Créer le projet",
     "name": "Nom",
     "namePlaceholder": "kumo-web",
     "nameHint": "Minuscules, chiffres et tirets.",
@@ -80,7 +75,10 @@
       "vue-ts": "Vue + TypeScript : Vite",
       "react-ts": "React + TypeScript : Vite",
       "node": "Node.js : serveur simple"
-    }
+    },
+    "origin": "D’où il vient",
+    "where": "Où il tourne",
+    "size": "Taille"
   },
   "power": {
     "start": "Allumer",
@@ -96,9 +94,8 @@
     "delete": "Supprimer"
   },
   "settings": {
-    "title": "Réglages du projet",
     "save": "Enregistrer",
-    "general": "Général",
+    "general": "Réglages",
     "resources": "Ressources",
     "network": "Réseau",
     "localNetwork": "Réseau local",
@@ -126,7 +123,7 @@
     "lead": "Chef de projet",
     "leadNone": "Personne",
     "leadHelp": "Il répond dans la conversation du projet sans qu’on le mentionne.",
-    "noAgents": "Aucun agent dans ce workspace.",
+    "noAgents": "Aucun agent dans cet espace.",
     "vaultValue": "coffre · {{name}}"
   },
   "open": "Ouvrir",
@@ -308,27 +305,31 @@
     "agentLabel": "Qui travaille",
     "noEditor": "Aucun agent n’a le droit de modifier ce projet : donne-lui ce droit dans les réglages du projet.",
     "ownBranchHint": "Ses changements ne touchent pas ceux des autres sessions ; tu les fusionnes quand ils te vont.",
-    "pick": "Choisis une conversation à gauche.",
     "openAsChat": "Ouvrir comme conversation",
     "stopped": "Le projet est éteint.",
     "state": {
-      "merged": "fusionnée",
-      "closed": "close",
-      "waiting": "t’attend"
+      "merged": "Fusionnée",
+      "closed": "Close",
+      "waiting": "T’attend",
+      "working": "Travaille",
+      "idle": "Prêt",
+      "pullRequest": "Pull request {{n}}"
     },
     "panels": {
-      "diff": "Diff",
+      "diff": "Changements",
       "preview": "Aperçu",
       "terminal": "Terminal",
-      "editor": "VS Code"
+      "editor": "VS Code",
+      "label": "Panneaux",
+      "file": "Fil",
+      "git": "Git",
+      "files": "Fichiers"
     },
-    "foldInbox": "Replier ou ouvrir les conversations (Ctrl+B)",
-    "manage": "Tous les projets",
     "diff": {
       "binary": "Fichier binaire : pas de lignes à montrer.",
       "over": "La session est finie : son dossier n’existe plus.",
       "empty": "Rien à relire ici.",
-      "restore": "Revenir au tour {{n}}",
+      "restore": "Remettre le code ainsi",
       "scope": {
         "turn": "Dernier tour",
         "uncommitted": "Non validé",
@@ -340,7 +341,14 @@
       "commentNote": "Commentaire sur {{path}}, ligne {{line}} (« {{code}} ») : {{comment}}",
       "restoreTitle": "Revenir au tour {{n}} ?",
       "restoreBody": "Le dossier de la session reprend l'état de la fin du tour {{n}}. Tout ce qui a changé depuis est supprimé, tes propres modifications comprises. Les commits restent.",
-      "restoreConfirm": "Revenir"
+      "restoreConfirm": "Revenir",
+      "scopes": "Périmètre",
+      "commentPlaceholder": "Dis ce qui doit changer ici",
+      "turn": "Tour {{n}}",
+      "turnAt": "Tour {{n}}, {{time}}",
+      "backNow": "Revenir à maintenant",
+      "dragHint": "Glisse pour relire un tour",
+      "turns": "Tours de la conversation"
     },
     "who": {
       "title": "Qui répond",
@@ -384,7 +392,11 @@
       "pushed": "Poussé.",
       "working": "…",
       "cancel": "Annuler",
-      "uncommitted": "Travail non validé dans la session : {{files}}. Valide-le avant de fusionner."
+      "uncommitted": "Travail non validé dans la session : {{files}}. Valide-le avant de fusionner.",
+      "actions": "Actions de la session",
+      "base": "Base",
+      "state": "État",
+      "summary": "Fusion"
     },
     "editor": {
       "starting": "VS Code démarre…",
@@ -398,18 +410,13 @@
       "linked": "Carte liée à cette session"
     },
     "actions": "Actions du projet",
-    "phone": {
-      "sessions": "Conversations",
-      "chat": "Conversation",
-      "review": "Revue"
-    },
     "projectChat": "Conversation du projet",
     "back": "Retour",
     "fold": "Replier ou ouvrir {{name}}",
     "newSession": "Nouvelle conversation",
     "noSession": "Aucune conversation pour l’instant.",
     "draft": {
-      "heading": "Que faut-il faire ?",
+      "heading": "Qu’est-ce qu’on fabrique ?",
       "hint": "Décris la tâche : la conversation s’ouvre et se nomme toute seule.",
       "label": "Message à envoyer",
       "send": "Envoyer",
@@ -475,22 +482,93 @@
         "title": "Explorer le code",
         "text": "Comprendre avant de toucher"
       }
+    },
+    "title": "Code",
+    "subtitle": "Tes projets, avec un agent",
+    "newProject": "Projet",
+    "make": {
+      "title": "Qu’est-ce qu’on fabrique ?",
+      "hint": "{{name}}, nouvelle branche. Le projet s’allume tout seul à l’envoi.",
+      "power": "Le projet s’allume à l’envoi.",
+      "modes": {
+        "label": "Que faire",
+        "code": "Coder",
+        "design": "Dessiner d’abord",
+        "app": "Mini-app"
+      }
+    },
+    "conversations": "Conversations",
+    "projects": "Projets",
+    "project": {
+      "short": {
+        "running": "allumé",
+        "stopped": "endormi",
+        "starting": "démarrage",
+        "stopping": "arrêt",
+        "archived": "archivé",
+        "error": "erreur"
+      },
+      "status": {
+        "running": "En ligne",
+        "stopped": "Endormi",
+        "starting": "Démarrage",
+        "stopping": "Arrêt",
+        "archived": "Archivé",
+        "error": "Erreur"
+      }
+    },
+    "files": {
+      "modified": "Modifié",
+      "mark": "M",
+      "loading": "Chargement du fichier…",
+      "truncated": "Fichier tronqué : seule une partie est montrée.",
+      "empty": "Aucun fichier pour l’instant."
+    },
+    "terminal": {
+      "tabs": "Terminaux",
+      "tab": "Terminal {{n}}",
+      "newTab": "Nouvel onglet terminal",
+      "outputLabel": "Sortie du terminal",
+      "attach": "Joindre la sortie"
+    },
+    "run": {
+      "none": "Ce projet n’a pas de commande de lancement : indique-la dans ses réglages."
+    },
+    "race": {
+      "start": "Faire courir plusieurs agents",
+      "pickTitle": "Faire courir plusieurs agents",
+      "pickHint": "Choisis deux ou trois répondants : chacun ouvre sa conversation et sa branche.",
+      "go": "Lancer la course",
+      "chosen": "Choisi",
+      "panelTitle": "La course",
+      "panelHint": "Même demande, chacun dans son dossier. Tu gardes la meilleure version.",
+      "close": "Fermer",
+      "working": "Travaille",
+      "done": "Terminé",
+      "view": "Voir",
+      "keep": "Garder",
+      "files": "{{count}} fichiers",
+      "durationMinutes": "{{minutes}} min {{seconds}} s",
+      "durationSeconds": "{{seconds}} s",
+      "keepTitle": "Garder la version de {{label}} ?",
+      "keepBody": "Les autres conversations de la course seront archivées ou supprimées. Rien n’est fait sans ton accord.",
+      "keepAlone": "Aucune autre conversation de la course n’est encore ouverte.",
+      "keepMode": "Sort des autres",
+      "modeArchive": "Archiver les autres",
+      "modeDelete": "Supprimer les autres",
+      "modeArchiveHint": "Leur conversation se termine, leur branche reste.",
+      "modeDeleteHint": "Leur conversation et leur branche sont supprimées."
     }
   },
   "newHint": "Dépôt Git ou dossier vide",
   "search": "Chercher un projet",
-  "sessionCount_one": "{{count}} session",
-  "sessionCount_other": "{{count}} sessions",
-  "waitingCount_one": "{{count}} t’attend",
-  "waitingCount_other": "{{count}} t’attendent",
   "stats": {
     "seconds": "{{seconds}} s",
     "minutes": "{{minutes}} min",
     "hours": "{{hours}} h {{minutes}}"
   },
   "overview": {
-    "newSession": "Nouvelle session",
-    "chat": "Conversation"
+    "newSession": "Nouvelle session"
   },
   "env": {
     "title": "Machine",

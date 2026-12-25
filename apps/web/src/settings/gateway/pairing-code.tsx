@@ -54,7 +54,7 @@ export function PairingLink({
       ) : null}
       {pairing ? <CodeBlock code={pairing.code} /> : null}
       {error ? (
-        <p role="alert" className="text-sm text-danger">
+        <p role="alert" className="m-err">
           {errorText(error)}
         </p>
       ) : null}

@@ -10,6 +10,8 @@ export const columnDescriptionSchema = z.string().trim().max(500);
 export const cardTitleSchema = z.string().trim().min(1).max(200);
 export const cardDescriptionSchema = z.string().max(20000);
 export const cardCommentSchema = z.string().trim().min(1).max(10000);
+/** A card's due date, as a calendar day: YYYY-MM-DD. */
+export const cardDueDateSchema = z.iso.date();
 
 /** A card is given to a member (human or agent), or to a group: its chief shares it out. */
 export const cardAssigneeSchema = z.discriminatedUnion("kind", [
@@ -45,6 +47,8 @@ export const boardCardSchema = z.object({
   columnId: z.string(),
   title: z.string(),
   description: z.string(),
+  /** Its calendar day, or null when it has none. */
+  dueDate: cardDueDateSchema.nullable().optional(),
   assignees: z.array(cardAssigneeSchema),
   checklist: checklistCountSchema,
   comments: z.number().int(),
@@ -143,12 +147,15 @@ export const createCardSchema = z.strictObject({
   columnId: z.string().min(1),
   title: cardTitleSchema,
   description: cardDescriptionSchema.optional(),
+  dueDate: cardDueDateSchema.optional(),
   assignees: z.array(cardAssigneeSchema).max(20).optional(),
 });
 
 export const updateCardSchema = z.strictObject({
   title: cardTitleSchema.optional(),
   description: cardDescriptionSchema.optional(),
+  /** Its due day; null clears it. */
+  dueDate: cardDueDateSchema.nullable().optional(),
   /** Replaces the whole list. */
   assignees: z.array(cardAssigneeSchema).max(20).optional(),
   /** A column and a place in it among the cards not archived, from 0. */

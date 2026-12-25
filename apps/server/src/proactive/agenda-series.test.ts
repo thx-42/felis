@@ -32,6 +32,11 @@ test("an hourly routine becomes one item a day, counted from first to last", () 
     start: "2026-12-07T23:00:00.000Z",
     end: "2026-12-08T22:00:00.000Z",
   });
+  expect(items[0]?.hours).toHaveLength(24);
+  expect(items[0]?.hours?.[1]).toEqual({
+    start: "2026-12-08T00:00:00.000Z",
+    count: 1,
+  });
 });
 
 test("a few repeats, other entries and written events stay as they are", () => {
@@ -55,5 +60,13 @@ test("the day is the workspace's: around midnight in Paris, not in UTC", () => {
     ),
   );
   expect(foldSeries(night, "Europe/Paris")).toHaveLength(6);
-  expect(foldSeries(night, "UTC")).toMatchObject([{ count: 6 }]);
+  expect(foldSeries(night, "UTC")).toMatchObject([
+    {
+      count: 6,
+      hours: [
+        { start: "2026-12-08T22:00:00.000Z", count: 3 },
+        { start: "2026-12-08T23:00:00.000Z", count: 3 },
+      ],
+    },
+  ]);
 });

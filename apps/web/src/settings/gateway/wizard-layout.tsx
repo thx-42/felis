@@ -118,7 +118,7 @@ export function WizardLayout({
           <div className="flex flex-1 flex-col gap-4 overflow-auto p-5 md:p-7">
             <StepList steps={steps} index={finished ? steps.length : index} />
             {failure ? (
-              <p role="alert" className="text-sm text-danger">
+              <p role="alert" className="m-err">
                 {errorText(failure)}
               </p>
             ) : null}

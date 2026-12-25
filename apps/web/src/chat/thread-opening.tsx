@@ -6,20 +6,24 @@ import {
   temporaryThread,
   useEnterThread,
 } from "../app-views/branch-api.ts";
+import { Icon } from "../kit/icon.tsx";
 import { ApiError, apiVoid } from "../lib/api.ts";
 import { openFinder } from "../sessions/side-view.ts";
 import { useSummaryAction } from "../sessions/summary-action.ts";
 import type { SessionCommand } from "./mention-trigger.ts";
 
-export function TemporaryNote() {
+export function TemporaryNote({ onLeave }: { onLeave: () => void }) {
   const { t } = useTranslation("chat");
   return (
-    <p
-      role="note"
-      className="flex-none border-b border-line bg-raised px-4 py-2 text-sm text-ink-3"
-    >
-      {t("temporaryNote.body")}
-    </p>
+    <div role="note" className="m-tb8">
+      <Icon name="lock" />
+      <span className="m-gr">
+        <b>{t("temporaryNote.title")}</b> {t("temporaryNote.body")}
+      </span>
+      <button type="button" className="m-bt m-sm" onClick={onLeave}>
+        {t("temporaryNote.leave")}
+      </button>
+    </div>
   );
 }
 

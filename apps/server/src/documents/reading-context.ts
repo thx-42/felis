@@ -68,12 +68,20 @@ function cardLine(
 
 /**
  * What the workspace already knows that touches this file. Cards go by a short
- * id (« c3 »): `ids` gives the real one of each.
+ * id (« c3 »): `ids` gives the real one of each, `names` what a person calls it.
  */
 export async function readingContext(
   input: Parameters<ReadingAgent>[0],
-): Promise<{ text: string; ids: Map<string, string> }> {
-  const none = { text: "", ids: new Map<string, string>() };
+): Promise<{
+  text: string;
+  ids: Map<string, string>;
+  names: Map<string, string>;
+}> {
+  const none = {
+    text: "",
+    ids: new Map<string, string>(),
+    names: new Map<string, string>(),
+  };
   const { db, target, path, dataDir } = input;
   if (typeof target !== "string" && target.kind === "agent") return none;
   const workspace = libraryKey(target);
@@ -131,5 +139,6 @@ export async function readingContext(
   const ids = new Map(
     context.cards.map((one, index) => [one.id, cards[index]?.id ?? ""]),
   );
-  return { text: JSON.stringify(context), ids };
+  const names = new Map(context.cards.map((one) => [one.id, one.name]));
+  return { text: JSON.stringify(context), ids, names };
 }

@@ -2,7 +2,7 @@ import type { Message } from "@felis/shared";
 import { useContext, useEffect, useRef } from "react";
 import { MessageActionsContext } from "../chat/message-actions.tsx";
 import { plainText } from "./read-aloud.ts";
-import { canReadAloud, speak } from "./speaker.ts";
+import { canReadAloud, inCall, speak } from "./speaker.ts";
 import { loadVoiceSettings } from "./voice-settings.ts";
 
 /**
@@ -21,7 +21,7 @@ export function useAutoRead(messages: readonly Message[]): void {
     const fresh = messages.filter((message) => !seen.current?.has(message.id));
     for (const message of fresh) seen.current.add(message.id);
     const settings = loadVoiceSettings();
-    if (!settings.auto || !canReadAloud(settings)) return;
+    if (inCall() || !settings.auto || !canReadAloud(settings)) return;
     const reply = fresh.findLast(
       (message) =>
         message.authorMemberId !== self &&

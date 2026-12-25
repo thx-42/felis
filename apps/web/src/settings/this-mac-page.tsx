@@ -10,8 +10,9 @@ import { useNavigate } from "@tanstack/react-router";
 import { useEffect, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { desktopBridge } from "../desktop/bridge.ts";
+import { Box, IconTile, Pill } from "../kit/bits.tsx";
+import { Row } from "../kit/row.tsx";
 import { ApiError } from "../lib/api.ts";
-import { cn } from "../lib/cn.ts";
 import { useMe } from "../onboarding/queries.ts";
 import {
   useCreateProject,
@@ -21,7 +22,6 @@ import {
 } from "../projects/queries.ts";
 import { Button } from "../ui/button.tsx";
 import { ResetSection } from "../updates/reset-instance.tsx";
-import { Badge, CardTop, SetCard } from "./kit.tsx";
 import { ThisMacFolders } from "./this-mac-folders.tsx";
 import { OpenAtLoginRow } from "./this-mac-login.tsx";
 import { ThisMacScreen } from "./this-mac-screen.tsx";
@@ -40,39 +40,31 @@ type ThisMacPanelProps = {
 function MacCard({ mac }: { mac: ThisMac }) {
   const { t } = useTranslation("settings");
   const memory = Math.round(mac.system.memoryBytes / gibibyte);
-  const dot =
-    mac.node === "running"
-      ? ""
-      : mac.node === "starting"
-        ? "busy"
-        : mac.node === "failed"
-          ? "err"
-          : "off";
   return (
-    <SetCard tint="var(--accent)" className="min-h-0">
-      <CardTop
-        face={
-          <Badge color="var(--accent)" size={48}>
-            F
-          </Badge>
-        }
+    <Box>
+      <Row
+        lead={<IconTile name="screen" />}
         title={mac.computerName}
-        subtitle={t("mac.appVersion", { version: mac.appVersion })}
-        aside={
-          <span className="chip">
-            <i aria-hidden="true" className={cn("dot", dot)} />
-            {t(`mac.node.${mac.node}`)}
-          </span>
-        }
-      />
-      <p className="relative t3 text-[13px]">
-        {t("mac.system", {
+        text={`${t("mac.system", {
           version: `${mac.system.platform === "linux" ? "Linux" : "macOS"} ${mac.system.version}`,
           arch: mac.system.arch,
           memory,
-        })}
-      </p>
-    </SetCard>
+        })} · ${t("mac.appVersion", { version: mac.appVersion })}`}
+        aside={
+          <Pill
+            tone={
+              mac.node === "running"
+                ? "good"
+                : mac.node === "failed"
+                  ? "ask"
+                  : "plain"
+            }
+          >
+            {t(`mac.node.${mac.node}`)}
+          </Pill>
+        }
+      />
+    </Box>
   );
 }
 
@@ -87,19 +79,17 @@ function LinkCard({
 }) {
   const { t } = useTranslation("settings");
   return (
-    <SetCard tint="var(--accent)" className="min-h-0 gap-3">
-      <p className="relative t3 text-sm">{t("mac.link.explanation")}</p>
-      <div className="relative">
-        <Button onClick={onLink} disabled={linking}>
-          {linking ? t("mac.link.linking") : t("mac.link.button")}
-        </Button>
-      </div>
+    <div className="m-pan">
+      <p className="m-shp">{t("mac.link.explanation")}</p>
+      <Button onClick={onLink} disabled={linking}>
+        {linking ? t("mac.link.linking") : t("mac.link.button")}
+      </Button>
       {error === null ? null : (
-        <p role="alert" className="relative text-danger text-sm">
+        <p role="alert" className="m-err">
           {error}
         </p>
       )}
-    </SetCard>
+    </div>
   );
 }
 
@@ -140,31 +130,23 @@ function useLinkAction(
 
 function LinkedContent(props: PanelContentProps & { machineId: string }) {
   const { mac, bridge, machineId, onChanged } = props;
-  const twoColumns = mac.system.platform !== "linux";
   return (
-    <div
-      className={cn(
-        "grid grid-cols-1 items-start gap-x-7 gap-y-6",
-        twoColumns && "xl:grid-cols-2",
-      )}
-    >
-      <div className="flex flex-col gap-6">
-        <ThisMacFolders
-          mac={{ ...mac, machineId }}
-          workspaceId={props.workspaceId}
-          bridge={bridge}
-          createProject={props.createProject}
-          deleteProject={props.deleteProject}
-          startProject={props.startProject}
-          onChanged={onChanged}
-          onOpenProject={props.onOpenProject}
-        />
-        <OpenAtLoginRow mac={mac} bridge={bridge} onChanged={onChanged} />
-      </div>
+    <>
+      <ThisMacFolders
+        mac={{ ...mac, machineId }}
+        workspaceId={props.workspaceId}
+        bridge={bridge}
+        createProject={props.createProject}
+        deleteProject={props.deleteProject}
+        startProject={props.startProject}
+        onChanged={onChanged}
+        onOpenProject={props.onOpenProject}
+      />
+      <OpenAtLoginRow mac={mac} bridge={bridge} onChanged={onChanged} />
       {mac.system.platform === "linux" ? null : (
         <ThisMacScreen mac={mac} bridge={bridge} />
       )}
-    </div>
+    </>
   );
 }
 
@@ -174,14 +156,14 @@ function ThisMacContent(props: PanelContentProps) {
   const { linking, linkError, link } = useLinkAction(bridge, onChanged);
   const machineId = mac.machineId;
   return (
-    <div className="flex flex-col gap-7">
-      <p className="-mt-3 text-sm text-ink-2">{t("mac.folders.intro")}</p>
+    <div>
+      <p className="m-shp">{t("mac.folders.intro")}</p>
       <MacCard mac={mac} />
       {machineId === null ? (
-        <div className="flex max-w-[760px] flex-col gap-3.5">
-          <OpenAtLoginRow mac={mac} bridge={bridge} onChanged={onChanged} />
+        <>
           <LinkCard linking={linking} error={linkError} onLink={link} />
-        </div>
+          <OpenAtLoginRow mac={mac} bridge={bridge} onChanged={onChanged} />
+        </>
       ) : (
         <LinkedContent {...props} machineId={machineId} />
       )}

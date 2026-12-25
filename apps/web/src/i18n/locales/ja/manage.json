@@ -12,13 +12,15 @@
     "general": "一般",
     "members": "メンバー",
     "roles": "ロール",
-    "providers": "プロバイダー",
+    "providers": "AI プロバイダー",
     "computers": "コンピューター",
-    "gateway": "ゲートウェイ",
-    "mcp": "ツール（MCP）",
-    "sensors": "センサー",
+    "gateway": "メッセージアプリ",
+    "mcp": "アプリ",
+    "sensors": "メールとカレンダー",
     "resources": "リソース",
-    "activity": "アクティビティ"
+    "activity": "記録",
+    "intake": "ファイルの取り込み",
+    "code": "コード"
   },
   "general": {
     "face": "写真と色",
@@ -26,7 +28,6 @@
     "timezone": "タイムゾーン",
     "nameless": "ワークスペースには名前が必要です。",
     "noPhoto": "写真か、ほかのアイコンを選んでください。",
-    "identity": "ワークスペース",
     "ingest": {
       "title": "ライブラリ",
       "run": "取り込みをやり直す",
@@ -34,7 +35,7 @@
       "cost": "アップデート後など、まれに行う操作です。モデルがすべてのファイルを読み直すため、クレジットを消費します。エージェントは実行できません。",
       "done": "つながりを再計算しました",
       "confidence": "自動承認のしきい値",
-      "confidenceHint": "このしきい値以上なら、モデルが推測した新しい情報や関係は確認なしで採用されます。下回る場合は人が確認します。",
+      "confidenceHint": "このしきい値以上なら、モデルの推測は確認なしで採用されます。25ポイント下までは、影響の小さいものやほかの手がかりで裏付けられるものも採用されます。残りだけを人が確認します。",
       "confidenceUnit": "%",
       "confidenceSave": "しきい値を保存",
       "confidenceSaved": "しきい値を保存しました",
@@ -82,8 +83,10 @@
         "mailSince": "この日以降の過去のメールを取り込む",
         "mailSinceHint": "空欄なら新着メールだけを読みます。過去のメールは新しい順にまとめて読み直し、ワークフローは起動せず、1日あたりのソース数に含まれます。「すべて」なら、以前スキップしたメールも取り込みます。",
         "backfillRunning_other": "取り込み中：{{count}} 件のメールを確認",
-        "backfillDone_other": "取り込み完了：{{count}} 件のメールを確認"
-      }
+        "backfillDone_other": "取り込み完了：{{count}} 件のメールを確認",
+        "pace": "整理とペース"
+      },
+      "readingTitle": "書類の読み取り"
     }
   },
   "members": {
@@ -126,7 +129,7 @@
     "help": "ロールをドラッグすると順位が変わります。自分より上の相手は誰も変更できません。",
     "owner": "オーナー",
     "ownerHint": "{{name}}、全員の上",
-    "everyone": "全員",
+    "everyone": "ロールなし",
     "everyoneHint": "ロールのない人",
     "none": "ロールなし",
     "count_one": "{{count}}人",
@@ -134,7 +137,9 @@
     "led": "チーフは{{name}}",
     "up": "順位を1つ上げる",
     "down": "順位を1つ下げる",
-    "empty": "まだロールがありません。ロールは人間とエージェントに権限を与えたり、チームにしたりします。"
+    "empty": "まだロールがありません。ロールは人間とエージェントに権限を与えたり、チームにしたりします。",
+    "stairs": "権限の大きい順",
+    "who": "このロールの人"
   },
   "rights": {
     "title": "ワークスペースでの権限",
@@ -157,23 +162,14 @@
     }
   },
   "forThem": {
-    "title": "エージェントが彼らのためにできること",
-    "askHint": "「尋ねる」：エージェントはまずワークスペースの所有者に確認します。",
     "answer": {
-      "yes": "はい",
-      "ask": "尋ねる",
-      "no": "いいえ"
+      "y": "自由に",
+      "a": "許可を得て",
+      "n": "不可"
     },
     "scope": {
-      "all": "共有されているすべて",
-      "mine": "自分のもののみ"
-    },
-    "group": {
-      "talk": "会話",
-      "documents": "ドキュメント",
-      "organisation": "カレンダー、メール、リマインダー",
-      "actions": "操作",
-      "workspace": "ワークスペース"
+      "all": "共有文書すべて",
+      "mine": "自分の文書のみ"
     },
     "talk": "エージェントと話す",
     "others": "他の人の会話を見る",
@@ -192,7 +188,7 @@
     "vault": "金庫のパスワードを使う",
     "manage": "人、ロール、エージェントを管理する",
     "decide": {
-      "label": "確認が必要なとき：",
+      "label": "許可が必要なとき",
       "first": "最初に回答した人が決めます",
       "all": "全員が同意する必要があります（1人が拒否すれば十分です）"
     }
@@ -200,8 +196,9 @@
   "team": {
     "title": "チーム",
     "is": "このロールはチームです",
-    "hint": "チーフと、組織図の枠",
-    "busy": "{{name}}はすでにチーム「{{team}}」にいます"
+    "hint": "リーダーとエージェントがグループとして表示されます",
+    "busy": "{{name}}はすでにチーム「{{team}}」にいます",
+    "none": "先にエージェントへ付けてください。リーダーになります。"
   },
   "chief": {
     "label": "チーフ",
@@ -211,8 +208,8 @@
     "update": "チームのエージェントを変更",
     "delete": "チームのエージェントを削除",
     "power": {
-      "alone": "単独で",
-      "ask": "私の承認が必要",
+      "alone": "自由に",
+      "ask": "私の許可を得て",
       "no": "不可"
     },
     "others": "ほかのメンバーはエージェントの作成、変更、削除ができません。"
@@ -258,7 +255,8 @@
       "partner": "パートナー",
       "collaborator": "共同作業者",
       "client": "クライアント"
-    }
+    },
+    "from": "テンプレートから作る"
   },
   "deleteRole": {
     "title": "ロール「{{name}}」を削除しますか？",
@@ -360,7 +358,6 @@
     "yesterday": "昨日",
     "for": "{{name}} のために",
     "noRequest": "依頼なし",
-    "seeDetail": "詳細を見る",
     "before": "変更前：{{value}}",
     "after": "変更後：{{value}}",
     "empty": "このフィルターに一致するものはありません。",
@@ -413,5 +410,28 @@
       "documentKeptPrivate": "« {{name}} » を非公開で保存しました",
       "documentKeptShared": "« {{name}} » を共有ライブラリに入れました"
     }
+  },
+  "phrase": {
+    "main": "エージェントと話す：<talk>{{talk}}</talk>、読めるもの：<docScope>{{docScope}}</docScope>、予定表：<calendar>{{calendar}}</calendar>、メール送信：<mailsend>{{mailsend}}</mailsend>、支払い：<pay>{{pay}}</pay>、エージェントのパソコン：<computer>{{computer}}</computer>。",
+    "more": "文書：作成 <create>{{create}}</create>、メッセージアプリで受信 <receive>{{receive}}</receive>、外部へ送信 <send>{{send}}</send>、削除 <delete>{{delete}}</delete>。そのほか：他の人の会話を見る <others>{{others}}</others>、自分のメールを読ませる <mailread>{{mailread}}</mailread>、リマインダー <remind>{{remind}}</remind>、ネット検索 <web>{{web}}</web>、保管庫 <vault>{{vault}}</vault>、人とエージェントの管理 <manage>{{manage}}</manage>。",
+    "decide": "許可が必要なとき：<decide>{{decide}}</decide>。",
+    "chief": "<b>{{name}}</b> がチームを率います。エージェントの作成 <create>{{create}}</create>、変更 <update>{{update}}</update>、削除 <delete>{{delete}}</delete>。",
+    "owner": "何でもでき、このロールは変わりません。",
+    "everyone": "まだロールがありません。顔を押して付けられます。",
+    "hint": "言葉を押すと変更、顔を押すとできることが見られます。",
+    "all": "残りを見る",
+    "less": "閉じる"
+  },
+  "seen": {
+    "agent": "エージェント（全ロールの合計）",
+    "person": "メンバー（全ロールの合計）",
+    "you": "あなた（全ロールの合計）",
+    "close": "閉じる",
+    "y": "自由に",
+    "a": "先に確認",
+    "n": "できない",
+    "nothing": "なし",
+    "owner": "オーナーのロールは変わりません。",
+    "roles": "ロールは複数可。最もゆるい設定が優先されます。"
   }
 }

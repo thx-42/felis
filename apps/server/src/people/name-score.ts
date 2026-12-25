@@ -210,8 +210,9 @@ export function compareNames(
   candidate: string,
   company: boolean,
   stats: Stats,
+  places?: ReadonlySet<string>,
 ): NameEvidence {
   return company
-    ? companyClues(input, candidate, stats.size)
+    ? companyClues(input, candidate, stats.size, places)
     : personClues(input, candidate, stats);
 }

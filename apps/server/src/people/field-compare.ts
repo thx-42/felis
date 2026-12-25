@@ -1,5 +1,6 @@
 import { type Clue, clue, type Level } from "./identity-clue.ts";
 import { chance, type Stats } from "./identity-stats.ts";
+import { isTownOf } from "./name-place.ts";
 import type { Profile } from "./profile-match.ts";
 
 type Weight = { level: Level; agree: number; disagree: number };
@@ -117,6 +118,13 @@ function typedClues(
         "agree",
       ),
     ];
+  if (
+    key === "address" &&
+    [...mine].some((a) =>
+      [...theirs].some((b) => isTownOf(a, b) || isTownOf(b, a)),
+    )
+  )
+    return [clue("city", "household", 1, "agree")];
   return weight.disagree
     ? [clue(key, weight.level, weight.disagree, "disagree")]
     : [];

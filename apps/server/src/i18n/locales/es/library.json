@@ -1,5 +1,6 @@
 {
   "errors": {
+    "ocrUnavailable": "La lectura de imágenes no se inició en este servidor; el archivo no tiene la culpa. Vuelve a leerlo en un momento; si continúa, reinicia felis.",
     "documentUnreadable": "No se ha podido leer este archivo: puede estar dañado o protegido. Intenta exportarlo de nuevo como PDF.",
     "documentTooLarge": "El archivo supera los {{limit}} MB. Elige un archivo más pequeño.",
     "documentInvalidPath": "La ruta de archivo «{{path}}» no es válida. Usa una ruta dentro de «documents/», por ejemplo «documents/factura.pdf».",

@@ -9,6 +9,7 @@ import {
 } from "@tanstack/react-router";
 import { type ReactNode, Suspense } from "react";
 import { z } from "zod";
+import { agentPageRoute } from "./agents/agent-page-route.tsx";
 import { agentSearchSchema } from "./agents/agent-tabs.tsx";
 import { AppLayout } from "./app-views/app-layout.tsx";
 import { NotFoundScreen, RouteErrorScreen } from "./app-views/error-screen.tsx";
@@ -27,6 +28,7 @@ import { RecoveryPage } from "./auth/recovery-page.tsx";
 import { requireSession } from "./auth/require-session.ts";
 import { boardSearchSchema } from "./board/board-search.ts";
 import { codeRoute } from "./code/routes.tsx";
+import { interfacesRoute } from "./interfaces/routes.tsx";
 import {
   AgendaPage,
   AgentEditPage,
@@ -38,8 +40,8 @@ import {
   SafePage,
   SettingsScreen,
   TasksPage,
-  TeamFrame,
-  TeamOrgPage,
+  TeamPage,
+  teamSearchSchema,
   WorkflowsPage,
   workflowsSearchSchema,
 } from "./lazy-pages.ts";
@@ -60,13 +62,14 @@ import {
   messagesRoute,
   todayRoute,
 } from "./shell/list-routes.tsx";
+import { toolRoutes } from "./shell/tool-routes.tsx";
 import { statusRoute } from "./status/routes.tsx";
 
 function AgentDetailRoute() {
   const { agentId } = useParams({ strict: false });
   const { tab, note } = agentDetailRoute.useSearch();
   if (agentId === undefined) return null;
-  return <AgentEditPage agentId={agentId} tab={tab ?? "profile"} note={note} />;
+  return <AgentEditPage agentId={agentId} tab={tab} note={note} />;
 }
 
 function ThreadRoute() {
@@ -75,24 +78,13 @@ function ThreadRoute() {
   return <ThreadView workspaceId={workspaceId} threadId={threadId} />;
 }
 
-function AgentTalksRoute() {
-  const { workspaceId } = useParams({ strict: false });
-  const { thread } = agentTalksRoute.useSearch();
-  if (workspaceId === undefined) return null;
-  return (
-    <TeamFrame workspaceId={workspaceId}>
-      <AgentTalksPage workspaceId={workspaceId} thread={thread} />
-    </TeamFrame>
-  );
-}
-
 function LibraryRoute() {
   const { workspaceId } = useParams({ strict: false });
   const { tab, note, file, agent, skill, q } = libraryRoute.useSearch();
   return workspaceId === undefined ? null : (
     <LibraryPage
       workspaceId={workspaceId}
-      tab={tab ?? "notes"}
+      tab={tab ?? (note ? "notes" : skill ? "skills" : "files")}
       note={note}
       file={file}
       agent={agent}
@@ -202,12 +194,11 @@ const goalRoute = createRoute({
   component: GoalRoute,
 });
 
-const agentTalksRoute = createRoute({
-  getParentRoute: () => appRoute,
-  path: "/w/$workspaceId/agent-talks",
-  validateSearch: (search) => agentTalksSearchSchema.parse(search),
-  component: AgentTalksRoute,
-});
+const agentTalksRoute = workspacePage(
+  "/w/$workspaceId/agent-talks",
+  AgentTalksPage,
+  agentTalksSearchSchema,
+);
 
 const libraryRoute = createRoute({
   getParentRoute: () => appRoute,
@@ -223,7 +214,11 @@ const boardRoute = workspacePage(
 );
 const safeRoute = workspacePage("/w/$workspaceId/safe", SafePage);
 const agendaRoute = workspacePage("/w/$workspaceId/agenda", AgendaPage);
-const orgRoute = workspacePage("/w/$workspaceId/org", TeamOrgPage);
+const orgRoute = workspacePage(
+  "/w/$workspaceId/org",
+  TeamPage,
+  teamSearchSchema,
+);
 
 const agentDetailRoute = createRoute({
   getParentRoute: () => appRoute,
@@ -267,7 +262,9 @@ const routeTree = rootRoute.addChildren([
     goalRoute,
     libraryRoute,
     peopleRoute(appRoute),
+    ...toolRoutes(appRoute),
     statusRoute(appRoute),
+    interfacesRoute(appRoute),
     artifactsRoute(appRoute),
     makingRoute(appRoute),
     ...projectsRoute(appRoute),
@@ -277,6 +274,7 @@ const routeTree = rootRoute.addChildren([
     todayRoute(appRoute),
     agentsListRoute(appRoute),
     agentDetailRoute,
+    agentPageRoute(appRoute),
     settingsRoute,
     ...manageRoutes(appRoute),
     deviceRoute(appRoute),

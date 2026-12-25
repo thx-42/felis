@@ -153,6 +153,9 @@ export type ThisMac = z.infer<typeof thisMacSchema>;
 export type PickedFolder = z.infer<typeof pickedFolderSchema>;
 export type DesktopErrorCode = z.infer<typeof desktopErrorCodeSchema>;
 
+export const signInExitSchema = z.enum(["browser", "instances"]);
+export type SignInExit = z.infer<typeof signInExitSchema>;
+
 /** `window.felisDesktop`, in the Mac app only. Failures reject with an Error whose message is a DesktopErrorCode. */
 export type FelisDesktop = {
   thisMac(): Promise<ThisMac>;
@@ -205,12 +208,36 @@ export type FelisDesktop = {
   setPassword(password: string): Promise<void>;
   /** The password changed in the settings: the app signs in with it now. */
   rememberPassword(password: string): Promise<void>;
+  /**
+   * Leaves the sign-in page: for the browser, which knows the passkeys, or to
+   * choose another felis. Absent from apps that only sign in by browser.
+   */
+  leaveSignIn?: (to: SignInExit) => Promise<void>;
   /** Absent from apps older than the Linux launcher. */
   desktopIntegration?: () => Promise<DesktopIntegration>;
   /** Installs the launcher and icon; a system notification says how it went. */
   installDesktopIntegration?: () => Promise<DesktopIntegration>;
   /** The person closed the banner: it does not come back. */
   dismissDesktopIntegration?: () => Promise<DesktopIntegration>;
+};
+
+/**
+ * `window.felisMobile.voice`, in the phone app only: the same models as the
+ * Mac's, run by the phone, which plays what it reads itself.
+ */
+export type PhoneVoice = {
+  /** The models this phone can run: a small one is not offered them all. */
+  voice(): Promise<Partial<VoiceModels>>;
+  installVoice(model: LocalVoiceModel): Promise<Partial<VoiceModels>>;
+  removeVoice(model: LocalVoiceModel): Promise<Partial<VoiceModels>>;
+  onVoice(listener: (models: Partial<VoiceModels>) => void): () => void;
+  transcribe: FelisDesktop["transcribe"];
+  /** Resolves once heard, or stopped; a null speaker is the phone's own voice. */
+  read(
+    text: string,
+    options: { speaker: number | null; speed: number; language: string },
+  ): Promise<void>;
+  stopReading(): void;
 };
 
 /** What the Mac knows that the instance does not, for the menu-bar panel. */

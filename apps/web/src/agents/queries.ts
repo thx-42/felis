@@ -41,6 +41,8 @@ export function useUpdateAgent(agentId: string) {
       await queryClient.invalidateQueries({ queryKey: ["agent", agentId] });
       await queryClient.invalidateQueries({ queryKey: ["agents"] });
       await queryClient.invalidateQueries({ queryKey: ["sidebar"] });
+      // The room it is given is part of what the memory list shows.
+      await queryClient.invalidateQueries({ queryKey: ["memories"] });
     },
   });
 }

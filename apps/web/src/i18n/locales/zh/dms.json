@@ -1,10 +1,5 @@
 {
-  "waiting_one": "{{count}} 项待处理请求",
-  "waiting_other": "{{count}} 项待处理请求",
   "today": "今天",
-  "now": "当前",
-  "history": "最近 7 天",
-  "replies": "回复和提及",
   "actions": {
     "write_note": "已保存笔记",
     "create_artifact": "已创建作品",
@@ -14,15 +9,10 @@
     "bash": "已执行命令",
     "read_file": "已读取文件"
   },
-  "work": "智能体动态",
   "mute": "静音",
   "unmute": "取消静音",
   "unread_one": "{{count}} 条未读消息",
   "unread_other": "{{count}} 条未读消息",
-  "unreadStack": {
-    "label": "未读私信",
-    "agent": "{{name}} · 未读消息"
-  },
   "page": {
     "title": "私信",
     "loadError": "无法加载私信。",
@@ -31,15 +21,18 @@
   "conversations": "对话",
   "openError": "无法打开该私信。",
   "agentFallback": "智能体",
-  "space": {
-    "profile": "资料",
-    "about": "关于",
-    "model": "模型",
-    "workspace": "工作区",
-    "screen": "查看其屏幕",
-    "settings": "智能体设置",
-    "personal": "个人",
-    "everywhere": "你的全部",
-    "agent": "智能体"
-  }
+  "greeting": "你好，{{name}}",
+  "toAnswer_one": "有 1 件事等你答复",
+  "toAnswer_other": "有 {{count}} 件事等你答复",
+  "needsYou": "需要你",
+  "settled": "一切就绪",
+  "settledText": "智能体会继续工作，你可以关闭应用。",
+  "planned": "今日安排",
+  "working": "进行中",
+  "doneToday": "今日完成",
+  "week": "最近 7 天",
+  "back": "回到今天",
+  "openAgenda": "日程",
+  "waiting_one": "{{count}} 项待处理请求",
+  "waiting_other": "{{count}} 项待处理请求"
 }

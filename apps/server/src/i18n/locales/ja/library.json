@@ -1,5 +1,6 @@
 {
   "errors": {
+    "ocrUnavailable": "このサーバーで画像の読み取りを開始できませんでした。ファイルに問題はありません。しばらくしてからもう一度読み取ってください。続く場合は felis を再起動してください。",
     "documentUnreadable": "このファイルを読み取れませんでした。破損しているか、保護されている可能性があります。PDF として再度エクスポートしてください。",
     "documentTooLarge": "ファイルは {{limit}} MB を超えています。小さいファイルを選んでください。",
     "documentInvalidPath": "ファイルパス「{{path}}」は無効です。「documents/」の下のパス（例: 「documents/invoice.pdf」）を使ってください。",

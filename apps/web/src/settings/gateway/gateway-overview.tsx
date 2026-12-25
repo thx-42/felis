@@ -5,19 +5,18 @@ import type {
 } from "@felis/shared";
 import { gatewayNetworks } from "@felis/shared";
 import { useTranslation } from "react-i18next";
+import { Box, IconTile } from "../../kit/bits.tsx";
+import { Row } from "../../kit/row.tsx";
 import type { People } from "../../manage/queries.ts";
-import { Button } from "../../ui/button.tsx";
-import { LineIcon } from "../../ui/line-icon.tsx";
 import { Select } from "../../ui/select.tsx";
 import { errorText } from "../errors.ts";
+import { AddTile } from "../kit.tsx";
 import { useSetGatewayPreference } from "./api.ts";
 import {
-  AddNetworkCard,
-  AdminConnectionCard,
-  PersonalConnectionCard,
-  SharedConnectionCard,
+  AddNetwork,
+  ManagedConnection,
+  SharedConnection,
 } from "./connection-card.tsx";
-import { glyphs } from "./glyphs.ts";
 import { connectionLabel, linkOf, reconnectRequest } from "./helpers.ts";
 import { NetworkBadge } from "./network-badge.tsx";
 import type { WizardRequest } from "./types.ts";
@@ -49,50 +48,44 @@ function NotifyCard({
       ? overview.notifyConnectionId
       : "felis";
   return (
-    <div className="flex flex-wrap items-center gap-4 rounded-2xl border border-line bg-surface px-4.5 py-4">
-      <LineIcon d={glyphs.bell} className="size-5 flex-none text-ink-2" />
-      <span className="flex min-w-[220px] flex-1 flex-col">
-        <strong className="font-semibold">{t("notify.title")}</strong>
-        <span className="text-[13px] text-ink-3">{t("notify.hint")}</span>
-      </span>
-      <Select
-        label={t("notify.ariaLabel")}
-        value={current}
-        disabled={preference.isPending}
-        options={options}
-        onChange={(id) =>
-          preference.mutate({ connectionId: id === "felis" ? null : id })
+    <Box>
+      <Row
+        lead={<IconTile name="bell" />}
+        title={t("notify.title")}
+        text={t("notify.hint")}
+        aside={
+          <Select
+            label={t("notify.ariaLabel")}
+            value={current}
+            disabled={preference.isPending}
+            options={options}
+            onChange={(id) =>
+              preference.mutate({ connectionId: id === "felis" ? null : id })
+            }
+            className="m-stsel"
+          />
         }
-        className="max-md:w-full md:w-auto md:min-w-[220px]"
       />
       {preference.error ? (
-        <p role="alert" className="w-full text-sm text-danger">
+        <p role="alert" className="m-err">
           {errorText(preference.error)}
         </p>
       ) : null}
-    </div>
+    </Box>
   );
 }
 
 function MemberWhatsAppCard({ onAdd }: { onAdd: () => void }) {
   const { t } = useTranslation("gateway");
   return (
-    <div className="flex flex-wrap items-center gap-4 rounded-2xl border border-line bg-surface px-4.5 py-4">
-      <NetworkBadge network="whatsapp" size={32} />
-      <span className="flex min-w-[220px] flex-1 flex-col">
-        <strong className="flex flex-wrap items-center gap-2 font-semibold">
-          {t("memberWhatsAppAgent.title")}
-          <span className="chip">{t("beta")}</span>
-        </strong>
-        <span className="text-[13px] text-ink-3">
-          {t("memberWhatsAppAgent.hint")}
-        </span>
-      </span>
-      <Button size="sm" variant="secondary" onClick={onAdd}>
-        <LineIcon d={glyphs.plus} className="size-4" />
-        {t("memberWhatsAppAgent.add")}
-      </Button>
-    </div>
+    <Box>
+      <AddTile
+        face={<NetworkBadge network="whatsapp" size={34} />}
+        title={`${t("memberWhatsAppAgent.title")} · ${t("beta")}`}
+        hint={t("memberWhatsAppAgent.hint")}
+        onAdd={onAdd}
+      />
+    </Box>
   );
 }
 
@@ -105,27 +98,18 @@ function AddSection({
 }) {
   const { t } = useTranslation("gateway");
   return (
-    <section className="flex flex-col gap-2">
-      <div className="flex flex-wrap items-baseline gap-2.5">
-        <h2 className="text-sm font-semibold">{t("sections.addConnection")}</h2>
-        <span className="text-[13px] text-ink-3">
-          {t("sections.addConnectionHint")}
-        </span>
-      </div>
-      <div className="grid grid-cols-1 gap-2.5 sm:grid-cols-2 lg:grid-cols-3">
-        {gatewayNetworks.map((network) => (
-          <AddNetworkCard
-            key={network}
-            network={network}
-            count={
-              overview.connections.filter((one) => one.network === network)
-                .length
-            }
-            onAdd={() => onAdd(network)}
-          />
-        ))}
-      </div>
-    </section>
+    <Box title={t("sections.addConnection")}>
+      {gatewayNetworks.map((network) => (
+        <AddNetwork
+          key={network}
+          network={network}
+          count={
+            overview.connections.filter((one) => one.network === network).length
+          }
+          onAdd={() => onAdd(network)}
+        />
+      ))}
+    </Box>
   );
 }
 
@@ -153,42 +137,36 @@ function ConnectionGrid({
       );
   if (shown.length === 0) return null;
   return (
-    <section className="flex flex-col gap-2">
-      <div className="flex min-h-7 items-center gap-2.5">
-        <h2 className="text-sm font-semibold">{t("sections.connections")}</h2>
-        <span className="text-[13px] text-ink-3">{shown.length}</span>
-      </div>
-      <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 xl:grid-cols-3">
-        {shown.map((connection) =>
-          canManage ? (
-            <AdminConnectionCard
-              key={connection.id}
-              connection={connection}
-              all={connections}
-              people={people}
-              onOpen={() => onOpen(connection)}
-              onReconnect={() => onWizard(reconnectRequest(connection))}
-            />
-          ) : connection.ownerMemberId === selfMemberId ? (
-            <PersonalConnectionCard
-              key={connection.id}
-              connection={connection}
-              all={connections}
-              people={people}
-              onOpen={() => onOpen(connection)}
-            />
-          ) : (
-            <SharedConnectionCard
-              key={connection.id}
-              connection={connection}
-              people={people}
-              selfMemberId={selfMemberId}
-              onPair={() => onPair(connection)}
-            />
-          ),
-        )}
-      </div>
-    </section>
+    <Box title={t("sections.connections")}>
+      {shown.map((connection) =>
+        canManage ? (
+          <ManagedConnection
+            key={connection.id}
+            connection={connection}
+            all={connections}
+            people={people}
+            onOpen={() => onOpen(connection)}
+            onReconnect={() => onWizard(reconnectRequest(connection))}
+          />
+        ) : connection.ownerMemberId === selfMemberId ? (
+          <ManagedConnection
+            key={connection.id}
+            connection={connection}
+            all={connections}
+            people={people}
+            onOpen={() => onOpen(connection)}
+          />
+        ) : (
+          <SharedConnection
+            key={connection.id}
+            connection={connection}
+            people={people}
+            selfMemberId={selfMemberId}
+            onPair={() => onPair(connection)}
+          />
+        ),
+      )}
+    </Box>
   );
 }
 
@@ -209,8 +187,8 @@ export function GatewayOverviewView({
 }) {
   const { t } = useTranslation("gateway");
   return (
-    <div className="flex flex-col gap-6">
-      <p className="-mt-3 text-sm text-ink-2">{t("subtitle")}</p>
+    <div>
+      <p className="m-shp">{t("subtitle")}</p>
       <NotifyCard workspaceId={workspaceId} overview={overview} />
       <ConnectionGrid
         overview={overview}

@@ -84,7 +84,7 @@ function KeyMain({
         </p>
       )}
       {failure === undefined ? null : (
-        <p role="alert" className="text-sm text-danger">
+        <p role="alert" className="m-err">
           {errorText(failure)}
         </p>
       )}

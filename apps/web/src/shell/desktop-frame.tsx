@@ -4,6 +4,7 @@ import { CommandPalette } from "./command-palette.tsx";
 import { DesktopIntegrationBanner } from "./desktop-integration-banner.tsx";
 import { DockerBanner } from "./docker-banner.tsx";
 import { commandHeld } from "./shortcut.ts";
+import { toggleSide } from "./side-fold.ts";
 import { TabStrip } from "./tab-strip.tsx";
 import { TabsProvider } from "./use-tabs.tsx";
 
@@ -11,15 +12,18 @@ function Framed({ children }: { children: ReactNode }) {
   const [searching, setSearching] = useState(false);
   useEffect(() => {
     const onKey = (event: KeyboardEvent) => {
-      if (!commandHeld(event) || event.key.toLowerCase() !== "k") return;
+      if (!commandHeld(event)) return;
+      const key = event.key.toLowerCase();
+      if (key !== "k" && key !== "\\") return;
       event.preventDefault();
-      setSearching((open) => !open);
+      if (key === "k") setSearching((open) => !open);
+      else toggleSide();
     };
     window.addEventListener("keydown", onKey);
     return () => window.removeEventListener("keydown", onKey);
   }, []);
   return (
-    <div className="flex h-dvh flex-col bg-bg pt-[env(safe-area-inset-top)] text-ink">
+    <div className="flex h-dvh flex-col bg-bg text-ink">
       <TabStrip onSearch={() => setSearching(true)} />
       <DockerBanner />
       <DesktopIntegrationBanner />

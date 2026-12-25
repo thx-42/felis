@@ -1,15 +1,11 @@
-import {
-  type AgentAppearance,
-  type AgentHeader,
-  isMcpToolName,
-  type Locale,
-} from "@felis/shared";
+import { type AgentHeader, isMcpToolName, type Locale } from "@felis/shared";
 import type { ModelMessage } from "ai";
 import { translate } from "../i18n/i18n.ts";
 import { workspaceLocale } from "../i18n/workspace-locale.ts";
 import { proposalRefusal } from "../mcp/proposal.ts";
 import { projectProposalRefusal } from "../projects/project-proposal.ts";
 import { runsAction } from "./actions.ts";
+import type { CardAgent } from "./card-build.ts";
 import type { ExecuteDeps, Job } from "./execute.ts";
 import { handoverAsk, handoverToolName } from "./handover.ts";
 import { isLookup, runLookup } from "./lookups.ts";
@@ -19,8 +15,6 @@ import { shownUi, uiRefused } from "./show-ui.ts";
 import { cardFromCall, isCardTool } from "./tools.ts";
 
 export type Pending = { toolCallId: string; toolName: string; input: unknown };
-
-type CardAgent = { memberId: string; appearance: AgentAppearance };
 
 /** Tool calls of the last step that have no result yet. */
 export function openCalls(steps: ModelMessage[]): Pending[] {
@@ -95,7 +89,7 @@ function cardResult(
   }
   if (call.toolName !== "show_ui")
     return translate(locale, "runs:model.cardRefused");
-  const shown = shownUi(call.input);
+  const shown = shownUi(call.input, agent.ui?.checkUi);
   return "card" in shown
     ? translate(locale, "runs:model.cardRefused")
     : uiRefused(shown, locale);

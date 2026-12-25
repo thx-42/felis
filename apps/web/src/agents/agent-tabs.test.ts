@@ -1,10 +1,10 @@
 import { expect, test } from "vitest";
 import { agentSearchSchema, visibleAgentTabs } from "./agent-tabs.tsx";
 
-test("only personal agents see the memory and library tabs", () => {
+test("only personal agents see the library tab", () => {
   expect(visibleAgentTabs(true)).toContain("memory");
   expect(visibleAgentTabs(true)).toContain("library");
-  expect(visibleAgentTabs(false)).not.toContain("memory");
+  expect(visibleAgentTabs(false)).toContain("memory");
   expect(visibleAgentTabs(false)).not.toContain("library");
   expect(visibleAgentTabs(false)).toContain("profile");
 });

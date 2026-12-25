@@ -1,4 +1,5 @@
 import { type Locale, locales } from "@felis/shared";
+import fr_adoption from "./locales/fr/adoption.json" with { type: "json" };
 import fr_agents from "./locales/fr/agents.json" with { type: "json" };
 import fr_artifacts from "./locales/fr/artifacts.json" with { type: "json" };
 import fr_auth from "./locales/fr/auth.json" with { type: "json" };
@@ -11,6 +12,7 @@ import fr_devtools from "./locales/fr/devtools.json" with { type: "json" };
 import fr_dms from "./locales/fr/dms.json" with { type: "json" };
 import fr_gateway from "./locales/fr/gateway.json" with { type: "json" };
 import fr_goals from "./locales/fr/goals.json" with { type: "json" };
+import fr_interfaces from "./locales/fr/interfaces.json" with { type: "json" };
 import fr_manage from "./locales/fr/manage.json" with { type: "json" };
 import fr_mcp from "./locales/fr/mcp.json" with { type: "json" };
 import fr_models from "./locales/fr/models.json" with { type: "json" };
@@ -69,6 +71,8 @@ const fr = {
   dms: fr_dms,
   gateway: fr_gateway,
   goals: fr_goals,
+  adoption: fr_adoption,
+  interfaces: fr_interfaces,
   manage: fr_manage,
   mcp: fr_mcp,
   models: fr_models,

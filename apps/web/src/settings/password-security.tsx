@@ -11,10 +11,11 @@ import {
 } from "../auth/password-fields.tsx";
 import { desktopBridge } from "../desktop/bridge.ts";
 import { i18n } from "../i18n/i18n.ts";
+import { Row } from "../kit/row.tsx";
+import { Sheet } from "../kit/sheet.tsx";
 import { api } from "../lib/api.ts";
 import { Button } from "../ui/button.tsx";
 import { errorText } from "./errors.ts";
-import { Badge, CardFoot, CardTop, SetCard } from "./kit.tsx";
 
 export const securityStateKey = ["security-state"];
 
@@ -51,12 +52,14 @@ async function savePassword(input: {
   await bridge.rememberPassword(input.password).catch(() => undefined);
 }
 
+/** One's password, changed in a sheet. */
 export function PasswordSettings() {
   const { t } = useTranslation("settings");
   const queryClient = useQueryClient();
   const [current, setCurrent] = useState("");
   const [password, setPassword] = useState("");
   const [confirmation, setConfirmation] = useState("");
+  const [open, setOpen] = useState(false);
   const [message, setMessage] = useState<{ ok: boolean; text: string }>();
   const save = useMutation({
     mutationFn: savePassword,
@@ -74,6 +77,7 @@ export function PasswordSettings() {
       setCurrent("");
       setPassword("");
       setConfirmation("");
+      setOpen(false);
       setMessage({ ok: true, text: t("password.changed") });
     } catch (failure) {
       setMessage({ ok: false, text: errorText(failure) });
@@ -81,53 +85,50 @@ export function PasswordSettings() {
   }
 
   return (
-    <SetCard tint="var(--ok)" className="sm:col-span-2 xl:col-span-2">
-      <CardTop
-        face={
-          <Badge color="var(--ink-3)" size={40}>
-            ••
-          </Badge>
-        }
+    <>
+      <Row
         title={t("password.title")}
-      />
-      <form onSubmit={submit} className="relative flex flex-col gap-3">
-        <PasswordInput
-          id="settings-current-password"
-          label={t("password.current")}
-          value={current}
-          onChange={setCurrent}
-          autoComplete="current-password"
-        />
-        <NewPasswordFields
-          idPrefix="settings-new"
-          password={password}
-          confirmation={confirmation}
-          onPassword={setPassword}
-          onConfirmation={setConfirmation}
-        />
-        {message === undefined ? null : (
-          <p
-            role={message.ok ? "status" : "alert"}
-            className={message.ok ? "text-sm text-ok" : "text-sm text-danger"}
-          >
-            {message.text}
-          </p>
-        )}
-        <div className="flex justify-end">
-          <Button
-            type="submit"
-            variant="secondary"
-            size="sm"
-            disabled={save.isPending}
-          >
-            {t("password.change")}
+        text={
+          message?.ok ? (
+            <span role="status">{message.text}</span>
+          ) : (
+            t("password.active")
+          )
+        }
+        aside={
+          <Button size="sm" onClick={() => setOpen(true)}>
+            {t("password.changeShort")}
           </Button>
-        </div>
-      </form>
-      <CardFoot>
-        <i className="dot" />
-        <span>{t("password.active")}</span>
-      </CardFoot>
-    </SetCard>
+        }
+      />
+      {open ? (
+        <Sheet title={t("password.change")} onClose={() => setOpen(false)}>
+          <form onSubmit={submit} className="m-form">
+            <PasswordInput
+              id="settings-current-password"
+              label={t("password.current")}
+              value={current}
+              onChange={setCurrent}
+              autoComplete="current-password"
+            />
+            <NewPasswordFields
+              idPrefix="settings-new"
+              password={password}
+              confirmation={confirmation}
+              onPassword={setPassword}
+              onConfirmation={setConfirmation}
+            />
+            {message === undefined || message.ok ? null : (
+              <p role="alert" className="m-err">
+                {message.text}
+              </p>
+            )}
+            <Button type="submit" variant="accent" disabled={save.isPending}>
+              {t("password.change")}
+            </Button>
+          </form>
+        </Sheet>
+      ) : null}
+    </>
   );
 }

@@ -1,5 +1,5 @@
-// The agent says what a party is, from the file or what it knows (D-306).
-import { eq } from "drizzle-orm";
+// The agent says what a party is, from the file or what it knows (D-306), and
+// never asks about it: a description decides nothing (D-419).
 import { afterEach, expect, test } from "vitest";
 import { personQuestion } from "../db/schema.ts";
 import { idle } from "../documents/reading-queue.ts";
@@ -18,10 +18,9 @@ afterEach(async () => {
   await scene?.server.cleanup();
 });
 
-test("a well-known body is described on its card, a sure one is confirmed, a guess is asked to the uploader", async () => {
+test("a well-known body is described on its card, an unsure one is kept, a mere guess is dropped, and nobody is asked", async () => {
   scene = await readerScene();
-  const { server, cardsBase, setReply, upload, leaBrowser, leaMemberId } =
-    scene;
+  const { server, cardsBase, setReply, upload, leaBrowser } = scene;
   setReply(
     invoice([
       {
@@ -29,7 +28,7 @@ test("a well-known body is described on its card, a sure one is confirmed, a gue
         about: {
           text: "Caisse de sécurité sociale des agriculteurs",
           fromKnowledge: true,
-          confidence: 84,
+          confidence: 60,
         },
       },
       {
@@ -62,19 +61,12 @@ test("a well-known body is described on its card, a sure one is confirmed, a gue
       key: "Ce que c’est",
       value: "Caisse de sécurité sociale des agriculteurs",
       source: "Connaissances de l’agent",
-      confidence: 84,
-      confirmed: false,
+      confidence: 60,
+      confirmed: true,
     }),
   ]);
   expect((await detailOf(server, `${cardsBase}/${kervalec.id}`)).facts).toEqual(
     [],
   );
-  const asked = server.db
-    .select()
-    .from(personQuestion)
-    .where(eq(personQuestion.cardId, kervalec.id))
-    .all();
-  expect(asked).toHaveLength(1);
-  expect(asked[0]?.recipientIds).toContain(leaMemberId);
-  expect(asked[0]?.question).toContain("Peut-être une entreprise de travaux");
+  expect(server.db.select().from(personQuestion).all()).toEqual([]);
 });

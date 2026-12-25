@@ -13,6 +13,7 @@ import { agent, channel, gatewayChat, member, run } from "../db/schema.ts";
 import { translate } from "../i18n/i18n.ts";
 import type { createLimitsReader } from "../panel/limits.ts";
 import { limitsReply } from "./limits.ts";
+import { writesInChat } from "./may-write.ts";
 import { listSessions, newConversation, resumeSession } from "./sessions.ts";
 import type { GatewayConnectionRow, GatewayRuns } from "./types.ts";
 
@@ -233,6 +234,9 @@ async function statusReply(
   });
 }
 
+/** What changes the conversation for everyone in it. */
+const changes: readonly GatewayCommand["kind"][] = ["new", "resume", "stop"];
+
 /** Executes one parsed command and returns the reply to send back. */
 export async function executeCommand(
   deps: GatewayCommandDeps,
@@ -240,6 +244,12 @@ export async function executeCommand(
 ): Promise<string> {
   const { db } = deps;
   const { locale, command } = input;
+  if (
+    changes.includes(command.kind) &&
+    !writesInChat(db, input.chat, input.memberId)
+  ) {
+    return translate(locale, "chat:errors.roomReadOnly");
+  }
   switch (command.kind) {
     case "sessions":
       return listSessions(db, input);

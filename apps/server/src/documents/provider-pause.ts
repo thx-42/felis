@@ -1,5 +1,6 @@
 import { setTimeout as sleep } from "node:timers/promises";
 import { APICallError, NoObjectGeneratedError, RetryError } from "ai";
+import { AppError } from "../errors.ts";
 
 const FIRST_WAIT_MS = 30_000;
 const LONGEST_WAIT_MS = 15 * 60_000;
@@ -34,9 +35,16 @@ function pause(library: string, ms: number): void {
   changed();
 }
 
+/** What is told of a refusal: the status, when the provider answered one. */
+export type Outage = Pick<APICallError, "statusCode" | "responseHeaders">;
+
 /** The provider's own failure (quota, rate, outage), not this file's. */
-function outage(error: unknown): APICallError | undefined {
+function outage(error: unknown): Outage | undefined {
   const cause = RetryError.isInstance(error) ? error.lastError : error;
+  // A subscription (ChatGPT, Claude) says it in felis's own words.
+  if (cause instanceof AppError && cause.code === "QUOTA_REACHED") {
+    return { statusCode: 429 };
+  }
   if (!APICallError.isInstance(cause)) return undefined;
   const status = cause.statusCode;
   return status === undefined ||
@@ -47,10 +55,11 @@ function outage(error: unknown): APICallError | undefined {
     : undefined;
 }
 
-function waitFor(error: APICallError, tries: number): number {
+function waitFor(error: Outage, tries: number): number {
   const header = error.responseHeaders?.["retry-after"];
   const asked = Number(header);
-  if (header && Number.isFinite(asked))
+  // "0" says nothing of when: asked at once, thirty tries last a second.
+  if (header && Number.isFinite(asked) && asked > 0)
     return Math.min(asked * 1000, LONGEST_WAIT_MS);
   return Math.min(FIRST_WAIT_MS * 2 ** tries, LONGEST_WAIT_MS);
 }
@@ -62,7 +71,7 @@ function waitFor(error: APICallError, tries: number): number {
 export async function whenProviderAnswers<T>(
   library: string,
   ask: () => Promise<T>,
-  onWait: (error: APICallError, ms: number) => void,
+  onWait: (error: Outage, ms: number) => void,
 ): Promise<T> {
   for (let tries = 0; ; tries += 1) {
     while (isPaused(library))

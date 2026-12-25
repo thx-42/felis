@@ -1,7 +1,6 @@
 import type { McpCardField } from "@felis/shared";
 import { useId } from "react";
 import { useTranslation } from "react-i18next";
-import { Input } from "../ui/input.tsx";
 
 type Values = Record<string, string>;
 
@@ -24,10 +23,11 @@ export function McpCardFields({
         <label
           key={field.key}
           htmlFor={`${id}-${field.key}`}
-          className="field label"
+          className="m-field"
         >
-          {field.label}
-          <Input
+          <span className="m-lb">{field.label}</span>
+          <input
+            className="m-fld"
             id={`${id}-${field.key}`}
             type={field.secret ? "password" : "text"}
             autoComplete="off"
@@ -38,7 +38,7 @@ export function McpCardFields({
           />
         </label>
       ))}
-      <p className="t3 text-xs sm:col-span-2">{t("card.secretNote")}</p>
+      <p className="m-note m-0! sm:col-span-2">{t("card.secretNote")}</p>
     </div>
   );
 }

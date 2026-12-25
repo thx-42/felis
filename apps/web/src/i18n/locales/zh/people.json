@@ -1,11 +1,11 @@
 {
-  "title": "人物",
-  "intro": "为智能体认识的每个人和每家公司建一张卡片，按圈子排列。智能体会把每张新卡片放进合适的圈子；你也可以移动它。",
-  "toVerify_one": "{{count}} 张卡片待确认。",
-  "toVerify_other": "{{count}} 张卡片待确认。",
+  "title": "联系人",
+  "intro": "他们认识的人",
+  "toVerify_one": "{{count}} 张待确认",
+  "toVerify_other": "{{count}} 张待确认",
   "newCircle": "新圈子",
-  "newCard": "新卡片",
-  "allCircles": "所有圈子",
+  "newCard": "添加",
+  "allCircles": "全部",
   "circlesLabel": "圈子",
   "loading": "加载中…",
   "empty": "还没有卡片。",
@@ -14,31 +14,23 @@
     "member": "成员",
     "person": "个人",
     "company": "公司",
-    "agent": "智能体",
-    "human": "人类"
+    "agent": "智能体"
   },
   "list": {
     "fromDocument": "根据《{{doc}}》"
   },
   "card": {
-    "back": "人物",
     "circle": "圈子",
     "addedBy": "由 {{name}} 添加",
     "someone": "某人",
     "me": "我",
-    "actionsLabel": "{{name}} 的操作",
     "confirm": "没问题",
-    "merge": "合并到…",
+    "merge": "与另一张卡片合并",
     "delete": "删除",
     "edit": "编辑",
-    "tabsLabel": "卡片内容",
     "tabs": {
-      "info": "信息",
-      "notes": "笔记 · {{count}}",
-      "names": "如何称呼",
-      "documents": "文档 · {{count}}",
-      "links": "关联",
-      "sources": "来源 · {{count}}"
+      "notes": "备注",
+      "links": "关联"
     },
     "emptyTitle": "还没有什么内容",
     "emptyBody": "智能体会在对话和文档中逐渐补充 {{name}} 的卡片。你也可以自己填写。",
@@ -67,9 +59,17 @@
     "documentsAll": "全部",
     "documentTypes": "文档类型",
     "documentUntyped": "文档",
-    "linksTitle": "此图有什么用",
     "linksHint": "与 {{name}} 关联的人员、公司和文档。智能体用它来判断该通知谁、该重读什么。",
-    "linksGraphLabel": "{{name}} 及其关联"
+    "linksGraphLabel": "{{name}} 及其关联",
+    "circleLine": "{{kind}}，圈子 {{circle}}",
+    "know": "你的智能体知道的",
+    "factCheck": "{{confidence}}%，真的吗？",
+    "documentsTitle": "文档",
+    "nameWith": "与 {{name}} 交谈时",
+    "nameOutside": "与外部人员交谈时",
+    "nameOther": "根据交谈对象使用其他称呼",
+    "confidence": "{{confidence}} %",
+    "conflictOther": "{{name}} 的{{key}}有两个不同的值。"
   },
   "dialogs": {
     "newCircleTitle": "新圈子",
@@ -93,8 +93,7 @@
     "deleteSubmit": "删除"
   },
   "errors": {
-    "forbidden": "只有工作区管理员才能执行此操作。",
-    "save": "无法保存此更改。"
+    "forbidden": "只有工作区管理员才能执行此操作。"
   },
   "questions": {
     "title": "要记下这个吗？",
@@ -124,7 +123,6 @@
     "mailDraft": "把这份草稿发送给 {{address}}"
   },
   "sources": {
-    "empty": "暂无来源。",
     "open": "打开",
     "sure": "确定"
   },
@@ -141,8 +139,9 @@
   },
   "verify": "待确认",
   "connect": {
-    "button": "连接到智能体",
     "title": "将 {{name}} 连接到智能体",
-    "hint": "{{name}} 将以此角色加入工作区，无需 felis 账户。你会得到一个代码，由其通过即时通讯发给智能体。"
+    "hint": "{{name}} 将以此角色加入工作区，无需 felis 账户。你会得到一个代码，由其通过即时通讯发给智能体。",
+    "row": "关联消息应用",
+    "rowHint": "把验证码发给对方，对方就能给你的智能体发消息。"
   }
 }

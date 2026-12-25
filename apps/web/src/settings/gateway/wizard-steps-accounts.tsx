@@ -1,4 +1,4 @@
-import { Switch } from "../../manage/parts.tsx";
+import { Switch } from "../../kit/controls.tsx";
 import type { StepContext, WizardStep } from "./types.ts";
 import { SecretField, TextField } from "./wizard-parts.tsx";
 
@@ -44,7 +44,7 @@ export function matrixSteps(ctx: StepContext): WizardStep[] {
           </span>
           <Switch
             label={t("steps.matrix.e2eeLabel")}
-            on={form.e2ee}
+            checked={form.e2ee}
             onChange={(e2ee) => patch({ e2ee })}
           />
         </div>

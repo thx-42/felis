@@ -1,0 +1,3 @@
+[submodule "apps/mobile"]
+	path = apps/mobile
+	url = ../felis-mobile.git

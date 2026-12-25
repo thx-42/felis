@@ -3,6 +3,7 @@ import { useTranslation } from "react-i18next";
 
 /** At most this many pages are drawn: a longer file opens in full. */
 const maxPages = 20;
+const sharpWidth = 900;
 
 async function drawPages(
   url: string,
@@ -16,7 +17,8 @@ async function drawPages(
   const task = pdfjs.getDocument({ url, withCredentials: true });
   const pdf = await task.promise;
   try {
-    const width = into.clientWidth;
+    // Sharp once enlarged too.
+    const width = Math.max(into.clientWidth, sharpWidth);
     const ratio = window.devicePixelRatio || 1;
     for (let index = 1; index <= Math.min(pdf.numPages, maxPages); index++) {
       if (signal.aborted) break;
@@ -30,7 +32,7 @@ async function drawPages(
       const canvas = document.createElement("canvas");
       canvas.width = viewport.width;
       canvas.height = viewport.height;
-      canvas.className = "w-full rounded-sm shadow-soft";
+      canvas.className = "m-pgc";
       into.append(canvas);
       await page.render({ canvas, viewport }).promise;
     }
@@ -79,7 +81,10 @@ export function PdfPages({ url, name }: { url: string; name: string }) {
       ) : null}
       {state === "failed" ? (
         <p role="alert" className="text-sm text-danger">
-          {t("library.files.sheet.pdfFailed")}
+          {t("library.files.sheet.pdfFailed")}{" "}
+          <a href={url} target="_blank" rel="noreferrer">
+            {t("library.files.sheet.openFile")}
+          </a>
         </p>
       ) : null}
       {pages > maxPages ? (
@@ -87,9 +92,6 @@ export function PdfPages({ url, name }: { url: string; name: string }) {
           {t("library.files.sheet.pdfMore", { count: maxPages, total: pages })}
         </p>
       ) : null}
-      <a className="t2 text-sm" href={url} target="_blank" rel="noreferrer">
-        {t("library.files.sheet.openFile")}
-      </a>
     </div>
   );
 }

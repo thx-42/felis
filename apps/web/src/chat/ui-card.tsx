@@ -2,6 +2,7 @@ import { A2uiSurface, MarkdownComponentContext } from "@a2ui/react";
 import { type ActionPayload, MessageProcessor } from "@a2ui/web_core";
 import { basicCatalog } from "@a2ui/web_core/catalogs/basic/v1";
 import {
+  type AiSettings,
   a2uiMessages,
   messageSchema,
   plainLabel,
@@ -10,9 +11,11 @@ import {
 import { useEffect, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { ApiError, api } from "../lib/api.ts";
+import { useAiSettings } from "../settings/ai-queries.ts";
 import { Markdown } from "./markdown.tsx";
+import { useMentionSpace } from "./mentions.tsx";
 import "@material-symbols/font-400/outlined.css";
-import { CardHeader } from "./card-header.tsx";
+import { CardPan } from "./card-pan.tsx";
 import "./ui-card.css";
 
 // The React package's own prop type avoids the zod 3 / zod 4 type clash.
@@ -55,16 +58,24 @@ function useProcessor(
 export function UiCardView({
   card,
   messageId,
+  look,
+  onSend,
 }: {
   card: UiCard;
   messageId: string;
+  /** How it looks; the choice of the space around when left out. */
+  look?: AiSettings["uiStyle"] | undefined;
+  /** An example: its buttons call this instead of answering a message. */
+  onSend?: (() => void) | undefined;
 }) {
   const { t } = useTranslation("chat");
+  const spaceLook = useAiSettings(useMentionSpace()).data?.settings.uiStyle;
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [sentAction, setSentAction] = useState<string | null>(null);
 
   const built = useProcessor(card, messageId, async (payload) => {
+    if (onSend) return onSend();
     setBusy(true);
     setError(null);
     try {
@@ -84,17 +95,9 @@ export function UiCardView({
 
   const sent = sentAction ?? card.answer?.action ?? null;
 
+  const title = card.title === undefined ? undefined : plainLabel(card.title);
   if (processor === null) {
-    return (
-      <section className="card mt-2 max-w-2xl p-4">
-        {card.title === undefined ? null : (
-          <div className="mb-2">
-            <CardHeader icon="ask">{plainLabel(card.title)}</CardHeader>
-          </div>
-        )}
-        <p className="t3 text-sm">{t("uiCard.renderFailed")}</p>
-      </section>
-    );
+    return <CardPan wide plain title={title} text={t("uiCard.renderFailed")} />;
   }
 
   // web_core carries zod 3 while the app uses zod 4: the runtime surface is
@@ -104,23 +107,20 @@ export function UiCardView({
     | undefined;
 
   return (
-    <section aria-busy={busy} className="card mt-2 max-w-2xl p-4">
-      {card.title === undefined ? null : (
-        <div className="mb-3">
-          <CardHeader icon="ask">{plainLabel(card.title)}</CardHeader>
-        </div>
-      )}
-      <MarkdownComponentContext.Provider value={UiMarkdown}>
-        {surface === undefined ? null : <A2uiSurface surface={surface} />}
-      </MarkdownComponentContext.Provider>
+    <CardPan wide plain busy={busy} title={title}>
+      <div className="m-a2" data-look={look ?? spaceLook}>
+        <MarkdownComponentContext.Provider value={UiMarkdown}>
+          {surface === undefined ? null : <A2uiSurface surface={surface} />}
+        </MarkdownComponentContext.Provider>
+      </div>
       {error === null ? null : (
-        <p role="alert" className="mt-1 text-sm text-danger">
+        <p role="alert" className="text-danger!">
           {error}
         </p>
       )}
       {sent === null ? null : (
-        <p className="t3 mt-2 text-xs">{t("uiCard.sent")}</p>
+        <p className="text-[13px]!">{t("uiCard.sent")}</p>
       )}
-    </section>
+    </CardPan>
   );
 }

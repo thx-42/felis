@@ -1,5 +1,4 @@
 {
-  "title": "Projekte",
   "new": "Neues Projekt",
   "empty": "Hier gibt es noch keine Projekte.",
   "filters": {
@@ -14,10 +13,6 @@
     "stopping": "Wird gestoppt",
     "archived": "Archiviert",
     "error": "Fehler"
-  },
-  "source": {
-    "empty": "Leer",
-    "clone": "Geklont"
   },
   "sizeLine": "{{cpus}} CPU · {{memory}} · {{disk}} GB",
   "machine": {
@@ -35,7 +30,7 @@
   },
   "form": {
     "title": "Neues Projekt",
-    "create": "Erstellen",
+    "create": "Projekt erstellen",
     "name": "Name",
     "namePlaceholder": "kumo-web",
     "nameHint": "Kleinbuchstaben, Ziffern und Bindestriche.",
@@ -80,7 +75,10 @@
       "vue-ts": "Vue + TypeScript: Vite",
       "react-ts": "React + TypeScript: Vite",
       "node": "Node.js: einfacher Server"
-    }
+    },
+    "origin": "Woher es kommt",
+    "where": "Wo es läuft",
+    "size": "Größe"
   },
   "power": {
     "start": "Starten",
@@ -96,9 +94,8 @@
     "delete": "Löschen"
   },
   "settings": {
-    "title": "Projekteinstellungen",
     "save": "Speichern",
-    "general": "Allgemein",
+    "general": "Einstellungen",
     "resources": "Ressourcen",
     "network": "Netzwerk",
     "localNetwork": "Lokales Netzwerk",
@@ -306,27 +303,31 @@
     "agentLabel": "Wer arbeitet",
     "noEditor": "Kein Agent darf dieses Projekt bearbeiten: Erteile ihm dieses Recht in den Projekteinstellungen.",
     "ownBranchHint": "Seine Änderungen bleiben von denen anderer Sitzungen getrennt, bis du sie zusammenführst.",
-    "pick": "Wähle links eine Unterhaltung.",
     "openAsChat": "Als Unterhaltung öffnen",
     "stopped": "Das Projekt ist aus.",
     "state": {
-      "merged": "zusammengeführt",
-      "closed": "geschlossen",
-      "waiting": "wartet"
+      "merged": "Zusammengeführt",
+      "closed": "Geschlossen",
+      "waiting": "Wartet",
+      "working": "Arbeitet",
+      "idle": "Bereit",
+      "pullRequest": "Pull Request {{n}}"
     },
     "panels": {
-      "diff": "Diff",
+      "diff": "Änderungen",
       "preview": "Vorschau",
       "terminal": "Terminal",
-      "editor": "VS Code"
+      "editor": "VS Code",
+      "label": "Bereiche",
+      "file": "Verlauf",
+      "git": "Git",
+      "files": "Dateien"
     },
-    "foldInbox": "Unterhaltungen ein- oder ausklappen (Strg+B)",
-    "manage": "Alle Projekte",
     "diff": {
       "binary": "Binärdatei: keine Zeilen anzuzeigen.",
       "over": "Die Sitzung ist beendet: Ihr Ordner ist weg.",
       "empty": "Hier gibt es nichts zu prüfen.",
-      "restore": "Zurück zu Runde {{n}}",
+      "restore": "Code so zurücksetzen",
       "scope": {
         "turn": "Letzte Runde",
         "uncommitted": "Nicht committet",
@@ -338,7 +339,14 @@
       "commentNote": "Kommentar zu {{path}}, Zeile {{line}} („{{code}}“): {{comment}}",
       "restoreTitle": "Zurück zu Zug {{n}}?",
       "restoreBody": "Der Ordner der Sitzung erhält wieder den Stand vom Ende von Zug {{n}}. Alles seither Geänderte wird gelöscht, auch deine eigenen Änderungen. Commits bleiben erhalten.",
-      "restoreConfirm": "Zurück"
+      "restoreConfirm": "Zurück",
+      "scopes": "Umfang",
+      "commentPlaceholder": "Sag, was sich hier ändern soll",
+      "turn": "Runde {{n}}",
+      "turnAt": "Runde {{n}}, {{time}}",
+      "backNow": "Zurück zur Gegenwart",
+      "dragHint": "Ziehen, um eine Runde erneut zu lesen",
+      "turns": "Runden der Unterhaltung"
     },
     "who": {
       "title": "Wer antwortet",
@@ -382,7 +390,11 @@
       "pushed": "Gepusht.",
       "working": "…",
       "cancel": "Abbrechen",
-      "uncommitted": "Nicht committete Arbeit in der Sitzung: {{files}}. Committe sie vor dem Merge."
+      "uncommitted": "Nicht committete Arbeit in der Sitzung: {{files}}. Committe sie vor dem Merge.",
+      "actions": "Sitzungsaktionen",
+      "base": "Basis",
+      "state": "Status",
+      "summary": "Zusammenführen"
     },
     "editor": {
       "starting": "VS Code startet…",
@@ -396,18 +408,13 @@
       "linked": "Karte mit dieser Sitzung verknüpft"
     },
     "actions": "Projektaktionen",
-    "phone": {
-      "sessions": "Unterhaltungen",
-      "chat": "Chat",
-      "review": "Prüfen"
-    },
     "projectChat": "Projektunterhaltung",
     "back": "Zurück",
     "fold": "{{name}} ein- oder ausklappen",
     "newSession": "Neue Unterhaltung",
     "noSession": "Noch keine Unterhaltung.",
     "draft": {
-      "heading": "Was ist zu tun?",
+      "heading": "Was bauen wir?",
       "hint": "Beschreibe die Aufgabe: Die Unterhaltung öffnet und benennt sich selbst.",
       "label": "Zu sendende Nachricht",
       "send": "Senden",
@@ -473,22 +480,93 @@
         "title": "Den Code erkunden",
         "text": "Verstehen, bevor du anfasst"
       }
+    },
+    "title": "Code",
+    "subtitle": "Deine Projekte, mit einem Agenten",
+    "newProject": "Projekt",
+    "make": {
+      "title": "Was bauen wir?",
+      "hint": "{{name}}, neuer Zweig. Das Projekt startet beim Senden von selbst.",
+      "power": "Das Projekt startet beim Senden.",
+      "modes": {
+        "label": "Was tun",
+        "code": "Programmieren",
+        "design": "Erst entwerfen",
+        "app": "Mini-App"
+      }
+    },
+    "conversations": "Unterhaltungen",
+    "projects": "Projekte",
+    "project": {
+      "short": {
+        "running": "an",
+        "stopped": "schlafend",
+        "starting": "startet",
+        "stopping": "stoppt",
+        "archived": "archiviert",
+        "error": "Fehler"
+      },
+      "status": {
+        "running": "Online",
+        "stopped": "Schlafend",
+        "starting": "Startet",
+        "stopping": "Stoppt",
+        "archived": "Archiviert",
+        "error": "Fehler"
+      }
+    },
+    "files": {
+      "modified": "Geändert",
+      "mark": "M",
+      "loading": "Datei wird geladen…",
+      "truncated": "Gekürzte Datei: nur ein Teil wird angezeigt.",
+      "empty": "Noch keine Dateien."
+    },
+    "terminal": {
+      "tabs": "Terminals",
+      "tab": "Terminal {{n}}",
+      "newTab": "Neuer Terminal-Tab",
+      "outputLabel": "Terminalausgabe",
+      "attach": "Ausgabe anhängen"
+    },
+    "run": {
+      "none": "Dieses Projekt hat keinen Startbefehl: Lege ihn in seinen Einstellungen fest."
+    },
+    "race": {
+      "start": "Mehrere Agenten antreten lassen",
+      "pickTitle": "Mehrere Agenten antreten lassen",
+      "pickHint": "Wähle zwei oder drei Antwortende: jeder öffnet seine eigene Unterhaltung und seinen Zweig.",
+      "go": "Rennen starten",
+      "chosen": "Gewählt",
+      "panelTitle": "Das Rennen",
+      "panelHint": "Dieselbe Anfrage, jeder in seinem Ordner. Du behältst die beste Version.",
+      "close": "Schließen",
+      "working": "Arbeitet",
+      "done": "Fertig",
+      "view": "Ansehen",
+      "keep": "Behalten",
+      "files": "{{count}} Dateien",
+      "durationMinutes": "{{minutes}} Min. {{seconds}} s",
+      "durationSeconds": "{{seconds}} s",
+      "keepTitle": "Version von {{label}} behalten?",
+      "keepBody": "Die anderen Unterhaltungen des Rennens werden archiviert oder gelöscht. Ohne deine Bestätigung passiert nichts.",
+      "keepAlone": "Noch keine andere Unterhaltung des Rennens offen.",
+      "keepMode": "Was mit den anderen geschieht",
+      "modeArchive": "Andere archivieren",
+      "modeDelete": "Andere löschen",
+      "modeArchiveHint": "Ihre Unterhaltung endet, ihr Zweig bleibt.",
+      "modeDeleteHint": "Ihre Unterhaltung und ihr Zweig werden gelöscht."
     }
   },
   "newHint": "Git-Repository oder leerer Ordner",
   "search": "Projekte suchen",
-  "sessionCount_one": "{{count}} Sitzung",
-  "sessionCount_other": "{{count}} Sitzungen",
-  "waitingCount_one": "{{count}} wartet auf dich",
-  "waitingCount_other": "{{count}} warten auf dich",
   "stats": {
     "seconds": "{{seconds}} s",
     "minutes": "{{minutes}} Min.",
     "hours": "{{hours}} Std. {{minutes}}"
   },
   "overview": {
-    "newSession": "Neue Sitzung",
-    "chat": "Unterhaltung"
+    "newSession": "Neue Sitzung"
   },
   "env": {
     "title": "Maschine",
