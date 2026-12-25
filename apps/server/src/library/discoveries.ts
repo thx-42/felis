@@ -15,6 +15,7 @@ import { listQuestions } from "../people/card-questions.ts";
 import { libraryThreshold } from "../people/confidence.ts";
 import { factPayloadSchema } from "../people/fact-question.ts";
 import { matchPayloadSchema } from "../people/match-payload.ts";
+import { successive } from "../people/successive.ts";
 import type { StoredDocument } from "./document-note.ts";
 import type { DocumentDeps } from "./document-people.ts";
 import { type Indexed, indexedCards } from "./knowledge-index.ts";
@@ -205,12 +206,17 @@ function conflicts(db: Database, docs: Documents, cards: Map<string, Indexed>) {
     for (const field of ["phone", "email", "address"] as const) {
       const values = new Map<string, Entity>();
       const origins = new Set<string>();
+      const dates = new Map<string, string[]>();
       for (const item of card.values) {
         if (item.kind !== field) continue;
         const source = sources.get(item.source) ?? item.source;
         origins.add(source);
         values.set(item.value, { ...item, source });
+        const date = docs.get(source)?.date;
+        const seen = dates.get(item.value) ?? [];
+        dates.set(item.value, date ? [...seen, date] : seen);
       }
+      if (field === "address" && successive([...dates.values()])) continue;
       if (values.size > 1 && origins.size > 1)
         result.push({
           kind: "conflict",

@@ -5915,3 +5915,17 @@ magasin et une filiation. Complète D-302, D-306 et D-315.
   partagée porte ses mots, et non plus « … ». Un SIRET n'est plus pris pour une carte bancaire.
 - **Mesure**, en rejouant les 150 lectures enregistrées : 26 questions → 0, 30 faits à vérifier → 2,
   les mêmes 89 fiches.
+
+## D-420 — Des points nommés et des déménagements reconnus sur la carte des liens (2026-12-25)
+
+- **Un point porte son champ et sa valeur** (« Profession · ingénieur logiciel »). Un champ qui
+  donne une adresse, un téléphone ou un numéro déjà connu rejoint ce point au lieu d'en créer un
+  second. « 14 avenue des Lilas » rejoint l'adresse complète si elle est la seule possible. Un
+  numéro de sécurité sociale ne montre que sa fin, et son milieu n'est plus lu comme un téléphone.
+- **Un déménagement n'est plus un écart** (`people/successive.ts`) : au moins trois quarts des
+  papiers à l'ancienne adresse précèdent le premier à la nouvelle. Pas tous : un acte recopié des
+  années plus tard cite encore l'ancienne. Deux adresses employées en même temps restent un écart.
+  Un papier sans date compte à son jour d'ajout. Téléphone et e-mail ne suivent pas cette règle :
+  deux numéros peuvent être une erreur.
+- **Sur une fiche**, une même date écrite autrement, un lieu plus ou moins détaillé et un numéro
+  tronqué ne sont plus des écarts.
