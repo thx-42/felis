@@ -17,6 +17,17 @@ const accountSchema = z.object({
 });
 const contextSchema = z.object({ context: z.string() });
 
+const signInSchema = z.object({ twoFactorRedirect: z.boolean().optional() });
+
+/** The password is right, but the account asks for a second step only the person has. */
+export class SecondFactorNeeded extends Error {
+  readonly origin: string;
+  constructor(origin: string) {
+    super("this Mac's instance asks for a second factor");
+    this.origin = origin;
+  }
+}
+
 type Files = { setupToken: string; account: string; data: string };
 
 /** A handle felis accepts, made from the Mac's account name: `Teo Babou` gives `teo_babou`. */
@@ -139,6 +150,8 @@ async function signIn(origin: string, handle: string, password: string) {
     handle,
     password,
   });
+  const { twoFactorRedirect } = signInSchema.parse(await response.json());
+  if (twoFactorRedirect === true) throw new SecondFactorNeeded(origin);
   return response.headers
     .getSetCookie()
     .map((line) => line.split(";")[0])
@@ -174,6 +187,7 @@ async function account(origin: string, files: Files, cipher: Cipher) {
 /**
  * The app's session on this Mac's instance: signed in with the sealed
  * password, then the usual device code, approved by the app itself.
+ * Throws `SecondFactorNeeded` when the password alone is not enough.
  */
 export async function localSession(
   origin: string,

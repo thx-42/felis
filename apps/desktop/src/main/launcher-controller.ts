@@ -25,6 +25,7 @@ import {
 } from "./device-login.ts";
 import { displayHost, instanceOrigin } from "./instance-url.ts";
 import type { InstanceStore } from "./instances.ts";
+import { SecondFactorNeeded } from "./local-account.ts";
 import { logger } from "./log.ts";
 
 type Hooks = {
@@ -155,13 +156,19 @@ export class LauncherController {
     this.#hooks.send(channels.connecting, "");
     // About every percent: enough for the progress line.
     let shown = 0;
-    const { origin, token } = await this.#hooks.startLocal((done, total) => {
-      if (total > 0 && done - shown < total / 100 && done < total) return;
-      shown = done;
-      this.#hooks.send(channels.download, { done, total });
-    });
-    await this.#store.signIn(origin, token);
-    await this.#hooks.signedIn(origin, token);
+    try {
+      const { origin, token } = await this.#hooks.startLocal((done, total) => {
+        if (total > 0 && done - shown < total / 100 && done < total) return;
+        shown = done;
+        this.#hooks.send(channels.download, { done, total });
+      });
+      await this.#store.signIn(origin, token);
+      await this.#hooks.signedIn(origin, token);
+    } catch (error) {
+      if (!(error instanceof SecondFactorNeeded)) throw error;
+      // The app has no second factor: the person signs in in their browser.
+      await this.#signIn(error.origin);
+    }
   }
 
   #listen(): void {

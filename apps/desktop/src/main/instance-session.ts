@@ -10,6 +10,32 @@ export function useInstance(next: Current): void {
   current = next;
 }
 
+let onRenewed: (token: string) => void = () => {};
+
+/**
+ * Turning two-factor on or off replaces the session: the server ends the old
+ * token and gives the new one in this header (Better Auth's bearer plugin).
+ */
+const renewedHeader = "set-auth-token";
+
+/** Told when the instance replaces the token that signs the requests. */
+export function onTokenRenewed(listener: (token: string) => void): void {
+  onRenewed = listener;
+}
+
+/** Only the instance's own sign-in routes may replace the token. */
+function renewedToken(
+  url: string,
+  headers: Record<string, string[]> | undefined,
+): string | undefined {
+  if (!isInstanceUrl(url)) return undefined;
+  if (!new URL(url).pathname.startsWith("/api/auth/")) return undefined;
+  const found = Object.entries(headers ?? {}).find(
+    ([name]) => name.toLowerCase() === renewedHeader,
+  );
+  return found?.[1][0] || undefined;
+}
+
 /**
  * Same scheme, host and port as the instance: nothing else gets the token.
  * Plain http stays intentional for a LAN instance (instance-url.ts, D-194).
@@ -45,6 +71,12 @@ export function prepareSession(session: Session): void {
       headers.Authorization = `Bearer ${current.token}`;
     }
     callback({ requestHeaders: headers });
+  });
+  // Before the page sees the answer, so its next request has the new token.
+  session.webRequest.onHeadersReceived((details, callback) => {
+    const token = renewedToken(details.url, details.responseHeaders);
+    if (token !== undefined && token !== current?.token) onRenewed(token);
+    callback({});
   });
   const allowed = new Set([
     "notifications",

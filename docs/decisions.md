@@ -5893,3 +5893,13 @@ Retours de Teo après essai :
   un nouvel ordinateur (l'interrupteur reste visible avant de créer).
 - **Activer l'A2F tient en deux colonnes sur ordinateur** : QR code et clé d'un côté, codes de secours
   et saisie de l'autre. Un clic sur un bloc de codes le copie.
+
+## D-422 — L'app Mac accepte la double authentification de son propre felis (2026-12-25)
+
+Activer l'A2F sur « ce Mac » mettait la personne dehors : Better Auth remplace alors la session, l'app
+gardait l'ancien jeton, puis sa reconnexion automatique (D-201) s'arrêtait au code demandé.
+
+- **L'app suit le jeton remplacé** : elle lit l'en-tête `set-auth-token` des réponses `/api/auth/` de
+  l'instance, et d'elles seules. Vaut aussi pour une instance distante.
+- **Le mot de passe gardé par l'app ne contourne pas l'A2F** : quand un second facteur est demandé, la
+  connexion passe par le navigateur (D-193), comme pour une instance distante.

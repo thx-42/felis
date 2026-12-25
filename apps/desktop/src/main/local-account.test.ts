@@ -3,12 +3,15 @@ import { existsSync } from "node:fs";
 import { mkdtemp, readFile, rm } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
+import { totpNow } from "@felis/shared";
 import { afterAll, beforeAll, expect, test } from "vitest";
+import { z } from "zod";
 import { probeInstance } from "./device-login.ts";
 import {
   handleOf,
   localSession,
   needsPassword,
+  SecondFactorNeeded,
   setPassword,
 } from "./local-account.ts";
 
@@ -123,3 +126,48 @@ test("signs in with the password the person chose", async () => {
   });
   expect(typed.status).toBe(200);
 });
+
+test("two-factor replaces the session, then asks for more than the password", async () => {
+  const files = {
+    setupToken: join(dir, "setup.token"),
+    account: join(dir, "account.json"),
+    data: join(dir, "data"),
+  };
+  const post = (path: string, token: string, body: object) =>
+    fetch(`${origin}/api/auth${path}`, {
+      method: "POST",
+      headers: {
+        authorization: `Bearer ${token}`,
+        "content-type": "application/json",
+        origin,
+      },
+      body: JSON.stringify(body),
+    });
+  const me = async (token: string) => {
+    const headers = { authorization: `Bearer ${token}` };
+    return (await fetch(`${origin}/api/me`, { headers })).status;
+  };
+  // Signed in by password: the instance limits how often a device code is claimed.
+  const password = "a password of mine";
+  const signedIn = await fetch(`${origin}/api/sign-in/password`, {
+    method: "POST",
+    headers: { "content-type": "application/json", origin },
+    body: JSON.stringify({ handle: "renamed", password }),
+  });
+  const token = signedIn.headers.get("set-auth-token") ?? "";
+  const enabled = await post("/two-factor/enable", token, { password });
+  const { totpURI } = z
+    .object({ totpURI: z.string() })
+    .parse(await enabled.json());
+  const secret = new URL(totpURI).searchParams.get("secret") ?? "";
+  const { code } = totpNow(secret);
+  const verified = await post("/two-factor/verify-totp", token, { code });
+  expect(verified.status).toBe(200);
+
+  const renewed = verified.headers.get("set-auth-token") ?? "";
+  expect(await me(token)).toBe(401);
+  expect(await me(renewed)).toBe(200);
+  await expect(localSession(origin, files, cipher)).rejects.toThrow(
+    SecondFactorNeeded,
+  );
+}, 60_000);

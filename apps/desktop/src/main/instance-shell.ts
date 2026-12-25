@@ -2,7 +2,7 @@ import { t } from "../i18n.ts";
 import { channels } from "../launcher-api.ts";
 import type { AppWindow } from "./app-window.ts";
 import { instanceLabel } from "./instance-label.ts";
-import { useInstance } from "./instance-session.ts";
+import { onTokenRenewed, useInstance } from "./instance-session.ts";
 import type { InstanceStore } from "./instances.ts";
 import { logger } from "./log.ts";
 import { type StripStatus, stripChannel } from "./strip-status.ts";
@@ -31,6 +31,7 @@ export class InstanceShell {
     this.#isLocal = isLocal;
     this.#view = view;
     this.#store = store;
+    onTokenRenewed((token) => this.#renew(token));
     view.strip.webContents.on("did-finish-load", () =>
       this.#status(this.#online),
     );
@@ -102,6 +103,17 @@ export class InstanceShell {
       .catch((error: unknown) => {
         logger.warn({ err: error, origin }, "loading the instance failed");
       });
+  }
+
+  /** The instance replaced the session: the old token no longer works. */
+  #renew(token: string): void {
+    const origin = this.#origin;
+    if (origin === undefined) return;
+    this.#token = token;
+    useInstance({ origin, token });
+    this.#store.signIn(origin, token).catch((error: unknown) => {
+      logger.error({ err: error }, "could not keep the renewed session");
+    });
   }
 
   /** Asks again an instance that did not answer. */

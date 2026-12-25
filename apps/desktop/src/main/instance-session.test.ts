@@ -4,8 +4,13 @@ import { beforeEach, expect, test, vi } from "vitest";
 vi.mock("electron", () => ({ shell: { openExternal: vi.fn() } }));
 
 const { shell } = await import("electron");
-const { guardNavigation, isInstanceUrl, prepareSession, useInstance } =
-  await import("./instance-session.ts");
+const {
+  guardNavigation,
+  isInstanceUrl,
+  onTokenRenewed,
+  prepareSession,
+  useInstance,
+} = await import("./instance-session.ts");
 
 const openExternal = vi.mocked(shell.openExternal);
 const instance = "http://localhost:59762";
@@ -33,10 +38,24 @@ type CheckHandler = (
   details: CheckDetails,
 ) => boolean;
 
+type HeadersHandler = (
+  details: { url: string; responseHeaders?: Record<string, string[]> },
+  callback: (answer: object) => void,
+) => void;
+
 function handlers() {
-  const found: { request?: RequestHandler; check?: CheckHandler } = {};
+  const found: {
+    request?: RequestHandler;
+    check?: CheckHandler;
+    received?: HeadersHandler;
+  } = {};
   const session = {
-    webRequest: { onBeforeSendHeaders: () => undefined },
+    webRequest: {
+      onBeforeSendHeaders: () => undefined,
+      onHeadersReceived: (handler: HeadersHandler) => {
+        found.received = handler;
+      },
+    },
     setPermissionRequestHandler: (handler: RequestHandler) => {
       found.request = handler;
     },
@@ -45,10 +64,11 @@ function handlers() {
     },
   };
   prepareSession(session as unknown as Session);
-  if (found.request === undefined || found.check === undefined) {
-    throw new Error("permission handlers were not registered");
+  const { request, check, received } = found;
+  if (!request || !check || !received) {
+    throw new Error("the session handlers were not registered");
   }
-  return { request: found.request, check: found.check };
+  return { request, check, received };
 }
 
 function granted(
@@ -75,6 +95,23 @@ test("the token goes to the instance, WebSockets included, and nowhere else", ()
   expect(isInstanceUrl("ws://localhost:1234/terminal")).toBe(false);
   expect(isInstanceUrl("https://example.com/")).toBe(false);
   expect(isInstanceUrl("wss://localhost:59762/x")).toBe(false);
+});
+
+test("follows the token the instance's sign-in routes replace, and no other", () => {
+  const { received } = handlers();
+  const renewed: string[] = [];
+  onTokenRenewed((token) => renewed.push(token));
+  const answered = vi.fn();
+  const answer = (url: string, token: string) =>
+    received({ url, responseHeaders: { "Set-Auth-Token": [token] } }, answered);
+
+  answer(`${instance}/api/auth/two-factor/verify-totp`, "new");
+  answer(`${instance}/api/auth/get-session`, "t");
+  answer(`${instance}/files/page.html`, "forged");
+  answer("https://evil.example/api/auth/get-session", "forged");
+
+  expect(renewed).toEqual(["new"]);
+  expect(answered).toHaveBeenCalledTimes(4);
 });
 
 test("permissions follow the requesting frame, never the page's current URL", () => {
