@@ -91,7 +91,6 @@
     "deleteText": "Agenten können es dann nicht mehr benutzen."
   },
   "form": {
-    "newTitle": "Neuer Eintrag: {{kind}}",
     "editTitle": "„{{name}}“ bearbeiten",
     "safe": "Tresor",
     "name": "Name",

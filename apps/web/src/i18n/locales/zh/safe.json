@@ -88,7 +88,6 @@
     "deleteText": "智能体将无法再使用它。"
   },
   "form": {
-    "newTitle": "新建条目：{{kind}}",
     "editTitle": "编辑“{{name}}”",
     "safe": "保管库",
     "name": "名称",

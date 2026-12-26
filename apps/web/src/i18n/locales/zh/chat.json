@@ -482,7 +482,6 @@
       "dm": "私信"
     },
     "current": "当前",
-    "more": "对话操作",
     "origin": "来自 {{network}} · {{name}}",
     "with": "与 {{name}}",
     "allTitle": "所有对话",

@@ -1,8 +1,8 @@
 import { mergeForThem, rolesOf } from "@felis/shared";
-import { and, eq } from "drizzle-orm";
+import { eq } from "drizzle-orm";
 import { ownerOfMember } from "../agents/personal-guard.ts";
 import type { Database } from "../db/database.ts";
-import { member, run } from "../db/schema.ts";
+import { run } from "../db/schema.ts";
 import { forRequester, type Requester } from "../permissions/requester.ts";
 import { readRoleBook } from "./role-book.ts";
 
@@ -40,20 +40,6 @@ export function requesterOf(
     memberId: asked,
     forThem: mergeForThem(roles.map((role) => role.forThem)),
   };
-}
-
-/** Whether this account owns the workspace: who decides for a role (D-297). */
-export function ownsWorkspace(
-  db: Database,
-  workspaceId: string,
-  userId: string,
-): boolean {
-  const row = db
-    .select({ role: member.role })
-    .from(member)
-    .where(and(eq(member.workspaceId, workspaceId), eq(member.userId, userId)))
-    .get();
-  return row?.role === "owner";
 }
 
 /**

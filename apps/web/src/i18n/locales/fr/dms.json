@@ -21,7 +21,6 @@
   },
   "conversations": "Conversations",
   "openError": "Le message privé n’a pas pu être ouvert.",
-  "agentFallback": "Agent",
   "greeting": "Bonjour {{name}}",
   "toAnswer_one": "une réponse à donner",
   "toAnswer_other": "{{count}} réponses à donner",

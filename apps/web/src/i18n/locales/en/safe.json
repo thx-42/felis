@@ -91,7 +91,6 @@
     "deleteText": "Agents will no longer be able to use it."
   },
   "form": {
-    "newTitle": "New item: {{kind}}",
     "editTitle": "Edit “{{name}}”",
     "safe": "Vault",
     "name": "Name",

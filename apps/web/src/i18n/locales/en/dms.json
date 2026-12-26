@@ -20,7 +20,6 @@
   },
   "conversations": "Conversations",
   "openError": "The private message could not be opened.",
-  "agentFallback": "Agent",
   "greeting": "Hello {{name}}",
   "toAnswer_one": "one answer to give",
   "toAnswer_other": "{{count}} answers to give",

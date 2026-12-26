@@ -86,7 +86,6 @@
     "criterion": "Critère {{number}}",
     "addCriterion": "Ajouter un critère",
     "removeCriterion": "Retirer le critère {{number}}",
-    "choose": "Choisir un agent ou un groupe",
     "draft": {
       "offer": "{{name}} peut les écrire à partir de ta demande. Tu gardes la main.",
       "pending": "{{name}} écrit les critères…",

@@ -42,7 +42,6 @@
     "url": "URL del repositorio",
     "credential": "Clave de la bóveda",
     "machine": "Máquina",
-    "resources": "Recursos",
     "sizes": {
       "small": "Pequeño",
       "medium": "Mediano",
@@ -128,105 +127,12 @@
   },
   "open": "Abrir",
   "ide": {
-    "activity": "Actividad",
-    "views": {
-      "files": "Archivos",
-      "search": "Buscar",
-      "git": "Git",
-      "agents": "Agentes",
-      "settings": "Ajustes del proyecto"
-    },
-    "refresh": "Actualizar",
-    "truncated": "Lista incompleta: encuentra el resto con la búsqueda.",
-    "unsaved": "Cambios sin guardar",
-    "close": "Cerrar {{name}}",
-    "stopped": "El proyecto está apagado.",
-    "conflict": "Conflicto con otro cambio",
-    "saveFailed": "No se pudo guardar: {{reason}}",
     "terminal": {
       "title": "Terminal",
-      "problems": "Problemas",
-      "ports": "Puertos",
-      "new": "Nueva terminal",
       "name": "Terminal {{n}}",
-      "close": "Cerrar terminal {{n}}",
-      "collapse": "Contraer",
-      "expand": "Expandir",
-      "reconnect": "Sesión finalizada: volver a abrir",
-      "dev": "dev"
-    },
-    "search": {
-      "placeholder": "Buscar",
-      "case": "Distinguir mayúsculas",
-      "regex": "Expresión regular",
-      "results_one": "{{count}} resultado",
-      "results_other": "{{count}} resultados",
-      "files": "{{count}} archivos",
-      "none": "Sin resultados.",
-      "truncated": "Resultados incompletos: precisa el patrón.",
-      "results_many": "{{count}} resultados"
+      "reconnect": "Sesión finalizada: volver a abrir"
     },
     "git": {
-      "branch": "Cambiar de rama",
-      "detached": "HEAD desacoplado",
-      "sync": "↑{{ahead}} ↓{{behind}}",
-      "syncTitle": "{{ahead}} por subir, {{behind}} por bajar",
-      "message": "Mensaje del commit",
-      "commit": "Commit",
-      "commitFiles_one": "Hacer commit de {{count}} archivo",
-      "commitFiles_other": "Hacer commit de {{count}} archivos",
-      "changes": "Cambios",
-      "stage": "Preparar {{name}}",
-      "stageAll": "Preparar todo",
-      "clean": "Sin cambios.",
-      "history": "Historial",
-      "noCommits": "Sin commits.",
-      "historyTruncated": "Solo se muestran los últimos 200 commits.",
-      "letters": {
-        "M": "Modificado",
-        "A": "Añadido",
-        "D": "Eliminado",
-        "R": "Renombrado",
-        "C": "Copiado",
-        "U": "En conflicto",
-        "?": "Sin seguimiento"
-      },
-      "before": "Antes · {{side}}",
-      "after": "Después · {{side}}",
-      "head": "HEAD",
-      "index": "índice",
-      "worktree": "copia de trabajo",
-      "binary": "Archivo binario: no hay diferencias que mostrar.",
-      "noChanges": "Sin cambios.",
-      "earlierLines": "Cargar las líneas anteriores",
-      "moreLines": "Cargar {{page}} líneas más ({{shown}} de {{total}})",
-      "branches": {
-        "search": "Buscar o crear una rama",
-        "local": "Locales",
-        "remote": "Remotas",
-        "current": "Rama actual",
-        "create": "Crear la rama {{name}}",
-        "none": "Sin ramas.",
-        "ahead": "↑{{ahead}}",
-        "aheadTitle_one": "{{count}} commit por subir",
-        "aheadTitle_other": "{{count}} commits por subir",
-        "newFrom": "Nueva rama desde <mono>{{name}}</mono>",
-        "newName": "Nombre de la nueva rama",
-        "aheadTitle_many": "{{count}} commits por subir"
-      },
-      "diffTab": "{{name}} · diff",
-      "stageFile": "Preparar este archivo",
-      "unstageFile": "Quitar del stage",
-      "position": "{{index}} de {{count}}",
-      "previous": "Cambio anterior",
-      "next": "Cambio siguiente",
-      "fetch": "Traer",
-      "fetchBusy": "Trayendo…",
-      "push": "Subir",
-      "pushBusy": "Subiendo…",
-      "pull": "Bajar",
-      "pullBusy": "Bajando…",
-      "moreActions": "Más acciones de Git",
       "access": {
         "title": "Acceso a {{host}}",
         "refuse": "Rechazar",
@@ -235,16 +141,10 @@
         "more": "+{{count}}",
         "noKey": "Este proyecto no tiene clave de Git: añádela en los ajustes del proyecto y vuelve a ejecutar el comando.",
         "settings": "Ajustes del proyecto"
-      },
-      "commitFiles_many": "Hacer commit de {{count}} archivos"
-    },
-    "ports": {
-      "none": "Ningún puerto a la escucha.",
-      "listening": "a la escucha"
+      }
     },
     "browser": {
       "title": "Navegador",
-      "open": "Navegador",
       "back": "Atrás",
       "forward": "Adelante",
       "reload": "Recargar",
@@ -257,27 +157,6 @@
       "picking": "Haz clic en un elemento de la página; Esc para cancelar",
       "openTab": "Abrir en una pestaña",
       "elementNote": "Elemento elegido en la vista previa ({{path}}): `{{selector}}`, {{width}} × {{height}} px\n```html\n{{html}}\n```"
-    },
-    "readBackFailed": "No se pudo releer el archivo: {{reason}}",
-    "agents": {
-      "none": "Ningún agente tiene acceso a este proyecto.",
-      "noWrites": "Aún no hay escrituras.",
-      "lines": "L{{start}}–{{end}}"
-    },
-    "side": {
-      "conversation": "Conversación",
-      "close": "Cerrar el panel"
-    },
-    "problems": {
-      "check": "Comprobar",
-      "checking": "Comprobando…",
-      "notRun": "Ejecuta la comprobación para ver los errores del proyecto.",
-      "none": "Sin problemas.",
-      "noCommand": "No hay comando de comprobación: añádelo en los ajustes del proyecto.",
-      "truncated": "Solo se muestran los primeros 500 problemas.",
-      "timedOut": "La comprobación tardó más de 2 minutos: esto es lo que imprimió.",
-      "error": "Error",
-      "warning": "Advertencia"
     }
   },
   "archive": {

@@ -42,7 +42,6 @@
     "url": "Repository URL",
     "credential": "Vault key",
     "machine": "Machine",
-    "resources": "Resources",
     "sizes": {
       "small": "Small",
       "medium": "Medium",
@@ -128,103 +127,12 @@
   },
   "open": "Open",
   "ide": {
-    "activity": "Activity",
-    "views": {
-      "files": "Files",
-      "search": "Search",
-      "git": "Git",
-      "agents": "Agents",
-      "settings": "Project settings"
-    },
-    "refresh": "Refresh",
-    "truncated": "Incomplete list: find the rest by searching.",
-    "unsaved": "Unsaved changes",
-    "close": "Close {{name}}",
-    "stopped": "The project is off.",
-    "conflict": "Conflict with another change",
-    "saveFailed": "Could not save: {{reason}}",
     "terminal": {
       "title": "Terminal",
-      "problems": "Problems",
-      "ports": "Ports",
-      "new": "New terminal",
       "name": "Terminal {{n}}",
-      "close": "Close terminal {{n}}",
-      "collapse": "Collapse",
-      "expand": "Expand",
-      "reconnect": "Session ended: reopen",
-      "dev": "dev"
-    },
-    "search": {
-      "placeholder": "Search",
-      "case": "Match case",
-      "regex": "Regular expression",
-      "results_one": "{{count}} result",
-      "results_other": "{{count}} results",
-      "files": "{{count}} files",
-      "none": "No results.",
-      "truncated": "Incomplete results: narrow the pattern."
+      "reconnect": "Session ended: reopen"
     },
     "git": {
-      "branch": "Switch branch",
-      "detached": "Detached HEAD",
-      "sync": "↑{{ahead}} ↓{{behind}}",
-      "syncTitle": "{{ahead}} to push, {{behind}} to pull",
-      "message": "Commit message",
-      "commit": "Commit",
-      "commitFiles_one": "Commit {{count}} file",
-      "commitFiles_other": "Commit {{count}} files",
-      "changes": "Changes",
-      "stage": "Stage {{name}}",
-      "stageAll": "Stage all",
-      "clean": "No changes.",
-      "history": "History",
-      "noCommits": "No commits.",
-      "historyTruncated": "Only the last 200 commits are shown.",
-      "letters": {
-        "M": "Modified",
-        "A": "Added",
-        "D": "Deleted",
-        "R": "Renamed",
-        "C": "Copied",
-        "U": "Conflicted",
-        "?": "Untracked"
-      },
-      "before": "Before · {{side}}",
-      "after": "After · {{side}}",
-      "head": "HEAD",
-      "index": "index",
-      "worktree": "working copy",
-      "binary": "Binary file: no diff to show.",
-      "noChanges": "No changes.",
-      "earlierLines": "Load the previous lines",
-      "moreLines": "Load {{page}} more lines ({{shown}} of {{total}})",
-      "branches": {
-        "search": "Search or create a branch",
-        "local": "Local",
-        "remote": "Remote",
-        "current": "Current branch",
-        "create": "Create branch {{name}}",
-        "none": "No branches.",
-        "ahead": "↑{{ahead}}",
-        "aheadTitle_one": "{{count}} commit to push",
-        "aheadTitle_other": "{{count}} commits to push",
-        "newFrom": "New branch from <mono>{{name}}</mono>",
-        "newName": "Name of the new branch"
-      },
-      "diffTab": "{{name}} · diff",
-      "stageFile": "Stage this file",
-      "unstageFile": "Unstage",
-      "position": "{{index}} of {{count}}",
-      "previous": "Previous change",
-      "next": "Next change",
-      "fetch": "Fetch",
-      "fetchBusy": "Fetching…",
-      "push": "Push",
-      "pushBusy": "Pushing…",
-      "pull": "Pull",
-      "pullBusy": "Pulling…",
-      "moreActions": "More Git actions",
       "access": {
         "title": "Access to {{host}}",
         "refuse": "Refuse",
@@ -235,13 +143,8 @@
         "settings": "Project settings"
       }
     },
-    "ports": {
-      "none": "No port listening.",
-      "listening": "listening"
-    },
     "browser": {
       "title": "Browser",
-      "open": "Browser",
       "back": "Back",
       "forward": "Forward",
       "reload": "Reload",
@@ -254,27 +157,6 @@
       "picking": "Click an element on the page — Escape to cancel",
       "openTab": "Open in a tab",
       "elementNote": "Element picked in the preview ({{path}}): `{{selector}}`, {{width}} × {{height}} px\n```html\n{{html}}\n```"
-    },
-    "readBackFailed": "Could not read the file back: {{reason}}",
-    "agents": {
-      "none": "No agent has access to this project.",
-      "noWrites": "No writes yet.",
-      "lines": "L{{start}}–{{end}}"
-    },
-    "side": {
-      "conversation": "Conversation",
-      "close": "Close the panel"
-    },
-    "problems": {
-      "check": "Check",
-      "checking": "Checking…",
-      "notRun": "Run the check to see the project's errors.",
-      "none": "No problems.",
-      "noCommand": "No check command: add one in the project's settings.",
-      "truncated": "Only the first 500 problems are shown.",
-      "timedOut": "The check took more than 2 minutes: here is what it printed.",
-      "error": "Error",
-      "warning": "Warning"
     }
   },
   "archive": {

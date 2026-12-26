@@ -42,7 +42,6 @@
     "url": "仓库 URL",
     "credential": "保险库密钥",
     "machine": "机器",
-    "resources": "资源",
     "sizes": {
       "small": "小",
       "medium": "中",
@@ -128,103 +127,12 @@
   },
   "open": "打开",
   "ide": {
-    "activity": "活动",
-    "views": {
-      "files": "文件",
-      "search": "搜索",
-      "git": "Git",
-      "agents": "智能体",
-      "settings": "项目设置"
-    },
-    "refresh": "刷新",
-    "truncated": "列表不完整：通过搜索查找其余内容。",
-    "unsaved": "未保存的更改",
-    "close": "关闭 {{name}}",
-    "stopped": "项目已关闭。",
-    "conflict": "与另一处更改冲突",
-    "saveFailed": "无法保存：{{reason}}",
     "terminal": {
       "title": "终端",
-      "problems": "问题",
-      "ports": "端口",
-      "new": "新建终端",
       "name": "终端 {{n}}",
-      "close": "关闭终端 {{n}}",
-      "collapse": "折叠",
-      "expand": "展开",
-      "reconnect": "会话已结束：重新打开",
-      "dev": "dev"
-    },
-    "search": {
-      "placeholder": "搜索",
-      "case": "区分大小写",
-      "regex": "正则表达式",
-      "results_one": "{{count}} 个结果",
-      "results_other": "{{count}} 个结果",
-      "files": "{{count}} 个文件",
-      "none": "无结果。",
-      "truncated": "结果不完整：请缩小匹配范围。"
+      "reconnect": "会话已结束：重新打开"
     },
     "git": {
-      "branch": "切换分支",
-      "detached": "游离 HEAD",
-      "sync": "↑{{ahead}} ↓{{behind}}",
-      "syncTitle": "{{ahead}} 个待推送，{{behind}} 个待拉取",
-      "message": "提交信息",
-      "commit": "提交",
-      "commitFiles_one": "提交 {{count}} 个文件",
-      "commitFiles_other": "提交 {{count}} 个文件",
-      "changes": "更改",
-      "stage": "暂存 {{name}}",
-      "stageAll": "全部暂存",
-      "clean": "没有更改。",
-      "history": "历史记录",
-      "noCommits": "暂无提交。",
-      "historyTruncated": "仅显示最近 200 条提交。",
-      "letters": {
-        "M": "已修改",
-        "A": "新增",
-        "D": "已删除",
-        "R": "重命名",
-        "C": "已复制",
-        "U": "有冲突",
-        "?": "未跟踪"
-      },
-      "before": "之前 · {{side}}",
-      "after": "之后 · {{side}}",
-      "head": "HEAD",
-      "index": "索引",
-      "worktree": "工作副本",
-      "binary": "二进制文件：无法显示差异。",
-      "noChanges": "没有更改。",
-      "earlierLines": "加载前面的行",
-      "moreLines": "再加载 {{page}} 行（{{shown}} / {{total}}）",
-      "branches": {
-        "search": "搜索或创建分支",
-        "local": "本地",
-        "remote": "远程",
-        "current": "当前分支",
-        "create": "创建分支 {{name}}",
-        "none": "暂无分支。",
-        "ahead": "↑{{ahead}}",
-        "aheadTitle_one": "{{count}} 个提交待推送",
-        "aheadTitle_other": "{{count}} 个提交待推送",
-        "newFrom": "从 <mono>{{name}}</mono> 新建分支",
-        "newName": "新分支的名称"
-      },
-      "diffTab": "{{name}} · 差异",
-      "stageFile": "暂存此文件",
-      "unstageFile": "取消暂存",
-      "position": "第 {{index}} / {{count}}",
-      "previous": "上一处更改",
-      "next": "下一处更改",
-      "fetch": "获取",
-      "fetchBusy": "获取中…",
-      "push": "推送",
-      "pushBusy": "推送中…",
-      "pull": "拉取",
-      "pullBusy": "拉取中…",
-      "moreActions": "更多 Git 操作",
       "access": {
         "title": "访问 {{host}}",
         "refuse": "拒绝",
@@ -235,13 +143,8 @@
         "settings": "项目设置"
       }
     },
-    "ports": {
-      "none": "没有正在监听的端口。",
-      "listening": "监听中"
-    },
     "browser": {
       "title": "浏览器",
-      "open": "浏览器",
       "back": "后退",
       "forward": "前进",
       "reload": "重新加载",
@@ -254,27 +157,6 @@
       "picking": "在页面上点击一个元素 — 按 Escape 取消",
       "openTab": "在新标签页中打开",
       "elementNote": "在预览中选取的元素（{{path}}）：`{{selector}}`，{{width}} × {{height}} px\n```html\n{{html}}\n```"
-    },
-    "readBackFailed": "无法回读文件：{{reason}}",
-    "agents": {
-      "none": "没有 Agent 可访问此项目。",
-      "noWrites": "暂无写入。",
-      "lines": "第 {{start}}–{{end}} 行"
-    },
-    "side": {
-      "conversation": "对话",
-      "close": "关闭面板"
-    },
-    "problems": {
-      "check": "检查",
-      "checking": "检查中…",
-      "notRun": "运行检查以查看项目的错误。",
-      "none": "没有问题。",
-      "noCommand": "没有检查命令：请在项目设置中添加一个。",
-      "truncated": "仅显示前 500 个问题。",
-      "timedOut": "检查耗时超过 2 分钟：以下是其输出。",
-      "error": "错误",
-      "warning": "警告"
     }
   },
   "archive": {

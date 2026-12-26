@@ -482,7 +482,6 @@
       "dm": "プライベートメッセージ"
     },
     "current": "表示中",
-    "more": "会話の操作",
     "origin": "{{network}} から · {{name}}",
     "with": "{{name}}との会話",
     "allTitle": "すべての会話",

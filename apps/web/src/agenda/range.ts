@@ -2,8 +2,6 @@ import type { AgendaItem } from "@felis/shared";
 
 export type View = "month" | "week" | "day";
 
-export const views: readonly View[] = ["month", "week", "day"];
-
 /** Minutes an event without an end, or a very short one, is drawn with. */
 const minimumMinutes = 30;
 const dayMinutes = 1440;

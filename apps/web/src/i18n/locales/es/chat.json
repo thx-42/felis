@@ -486,7 +486,6 @@
       "dm": "Mensajes privados"
     },
     "current": "abierta",
-    "more": "Acciones de la conversación",
     "origin": "Desde {{network}} · {{name}}",
     "with": "Con {{name}}",
     "allTitle": "Todas las conversaciones",

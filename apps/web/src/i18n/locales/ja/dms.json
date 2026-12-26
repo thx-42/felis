@@ -20,7 +20,6 @@
   },
   "conversations": "会話",
   "openError": "プライベートメッセージを開けませんでした。",
-  "agentFallback": "エージェント",
   "greeting": "{{name}}さん、こんにちは",
   "toAnswer_one": "返事が 1 件必要です",
   "toAnswer_other": "返事が {{count}} 件必要です",

@@ -19,10 +19,6 @@ export function triggerOf(graph: WorkflowGraph): TriggerNode | undefined {
   return graph.nodes.find(isTriggerNode);
 }
 
-export function stepLabel(node: WorkflowNode, t: TFunction<"workflows">) {
-  return node.label ?? t(`steps.${node.type}`);
-}
-
 export function sensorNameOf(
   sensors: readonly { id: string; name: string }[],
   id: string,

@@ -1,8 +1,4 @@
-import {
-  projectPortsSchema,
-  projectProblemsSchema,
-  projectRunCommandSchema,
-} from "@felis/shared";
+import { projectPortsSchema, projectRunCommandSchema } from "@felis/shared";
 import { useQuery } from "@tanstack/react-query";
 import { api } from "../../lib/api.ts";
 
@@ -43,26 +39,5 @@ export function useProjectPorts(
       api(`${projectUrl(workspaceId, projectId)}/ports`, projectPortsSchema),
     enabled,
     refetchInterval: enabled ? PORTS_INTERVAL_MS : false,
-  });
-}
-
-/**
- * The problems of the last check, kept for the session: the panel lists them,
- * the editor marks them. Only « Vérifier » runs the check (`refetch`).
- */
-export function useProjectProblems(workspaceId: string, projectId: string) {
-  return useQuery({
-    queryKey: ["project-problems", workspaceId, projectId],
-    queryFn: () =>
-      api(
-        `${projectUrl(workspaceId, projectId)}/problems`,
-        projectProblemsSchema,
-        {
-          method: "POST",
-        },
-      ),
-    enabled: false,
-    staleTime: Number.POSITIVE_INFINITY,
-    gcTime: Number.POSITIVE_INFINITY,
   });
 }

@@ -42,7 +42,6 @@
     "url": "リポジトリ URL",
     "credential": "Vault キー",
     "machine": "マシン",
-    "resources": "リソース",
     "sizes": {
       "small": "小",
       "medium": "中",
@@ -128,103 +127,12 @@
   },
   "open": "開く",
   "ide": {
-    "activity": "アクティビティ",
-    "views": {
-      "files": "ファイル",
-      "search": "検索",
-      "git": "Git",
-      "agents": "エージェント",
-      "settings": "プロジェクト設定"
-    },
-    "refresh": "更新",
-    "truncated": "リストは不完全です。残りは検索で探してください。",
-    "unsaved": "未保存の変更",
-    "close": "{{name}} を閉じる",
-    "stopped": "プロジェクトは停止しています。",
-    "conflict": "別の変更と競合しています",
-    "saveFailed": "保存できませんでした：{{reason}}",
     "terminal": {
       "title": "ターミナル",
-      "problems": "問題",
-      "ports": "ポート",
-      "new": "新しいターミナル",
       "name": "ターミナル {{n}}",
-      "close": "ターミナル {{n}} を閉じる",
-      "collapse": "折りたたむ",
-      "expand": "展開",
-      "reconnect": "セッション終了：再度開く",
-      "dev": "dev"
-    },
-    "search": {
-      "placeholder": "検索",
-      "case": "大文字と小文字を区別",
-      "regex": "正規表現",
-      "results_one": "{{count}} 件の結果",
-      "results_other": "{{count}} 件の結果",
-      "files": "{{count}} ファイル",
-      "none": "結果がありません。",
-      "truncated": "結果が不完全です。パターンを絞り込んでください。"
+      "reconnect": "セッション終了：再度開く"
     },
     "git": {
-      "branch": "ブランチを切り替え",
-      "detached": "Detached HEAD",
-      "sync": "↑{{ahead}} ↓{{behind}}",
-      "syncTitle": "プッシュ {{ahead}} 件、プル {{behind}} 件",
-      "message": "コミットメッセージ",
-      "commit": "コミット",
-      "commitFiles_one": "{{count}} 件のファイルをコミット",
-      "commitFiles_other": "{{count}} 件のファイルをコミット",
-      "changes": "変更",
-      "stage": "{{name}} をステージ",
-      "stageAll": "すべてステージ",
-      "clean": "変更はありません。",
-      "history": "履歴",
-      "noCommits": "コミットはありません。",
-      "historyTruncated": "最新の 200 コミットのみ表示しています。",
-      "letters": {
-        "M": "変更あり",
-        "A": "追加",
-        "D": "削除",
-        "R": "名前変更",
-        "C": "コピー",
-        "U": "競合",
-        "?": "未追跡"
-      },
-      "before": "変更前 · {{side}}",
-      "after": "変更後 · {{side}}",
-      "head": "HEAD",
-      "index": "index",
-      "worktree": "作業コピー",
-      "binary": "バイナリファイル: 表示できる差分はありません。",
-      "noChanges": "変更はありません。",
-      "earlierLines": "前の行を読み込む",
-      "moreLines": "さらに {{page}} 行を読み込む ({{total}} 中 {{shown}})",
-      "branches": {
-        "search": "ブランチを検索または作成",
-        "local": "ローカル",
-        "remote": "リモート",
-        "current": "現在のブランチ",
-        "create": "ブランチ {{name}} を作成",
-        "none": "ブランチはありません。",
-        "ahead": "↑{{ahead}}",
-        "aheadTitle_one": "プッシュするコミット {{count}} 件",
-        "aheadTitle_other": "プッシュするコミット {{count}} 件",
-        "newFrom": "<mono>{{name}}</mono> から新しいブランチ",
-        "newName": "新しいブランチの名前"
-      },
-      "diffTab": "{{name}} · 差分",
-      "stageFile": "このファイルをステージ",
-      "unstageFile": "ステージ解除",
-      "position": "{{count}} 中 {{index}}",
-      "previous": "前の変更",
-      "next": "次の変更",
-      "fetch": "フェッチ",
-      "fetchBusy": "フェッチ中…",
-      "push": "プッシュ",
-      "pushBusy": "プッシュ中…",
-      "pull": "プル",
-      "pullBusy": "プル中…",
-      "moreActions": "その他の Git 操作",
       "access": {
         "title": "{{host}} へのアクセス",
         "refuse": "拒否",
@@ -235,13 +143,8 @@
         "settings": "プロジェクト設定"
       }
     },
-    "ports": {
-      "none": "リッスン中のポートはありません。",
-      "listening": "リッスン中"
-    },
     "browser": {
       "title": "ブラウザ",
-      "open": "ブラウザ",
       "back": "戻る",
       "forward": "進む",
       "reload": "再読み込み",
@@ -254,27 +157,6 @@
       "picking": "ページ上の要素をクリックしてください — キャンセルするには Escape",
       "openTab": "タブで開く",
       "elementNote": "プレビューで選択した要素 ({{path}}): `{{selector}}`、{{width}} × {{height}} px\n```html\n{{html}}\n```"
-    },
-    "readBackFailed": "ファイルを読み戻せませんでした: {{reason}}",
-    "agents": {
-      "none": "このプロジェクトにアクセスできるエージェントはありません。",
-      "noWrites": "まだ書き込みはありません。",
-      "lines": "L{{start}}–{{end}}"
-    },
-    "side": {
-      "conversation": "会話",
-      "close": "パネルを閉じる"
-    },
-    "problems": {
-      "check": "チェック",
-      "checking": "チェック中…",
-      "notRun": "チェックを実行すると、プロジェクトのエラーを確認できます。",
-      "none": "問題はありません。",
-      "noCommand": "チェックコマンドがありません。プロジェクトの設定で追加してください。",
-      "truncated": "最初の 500 件の問題のみ表示しています。",
-      "timedOut": "チェックに 2 分以上かかりました。出力内容は次のとおりです。",
-      "error": "エラー",
-      "warning": "警告"
     }
   },
   "archive": {

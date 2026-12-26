@@ -244,7 +244,3 @@ export async function undoChange(
     decidedByMemberId: input.memberId,
   });
 }
-
-export async function currentFile(db: Database, agentId: string) {
-  return readAgentFile(agentRow(db, agentId).filePath);
-}

@@ -20,7 +20,6 @@
   },
   "conversations": "Conversaciones",
   "openError": "No se pudo abrir el mensaje privado.",
-  "agentFallback": "Agente",
   "unread_many": "{{count}} mensajes sin leer",
   "greeting": "Hola, {{name}}",
   "toAnswer_one": "una respuesta pendiente",

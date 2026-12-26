@@ -95,7 +95,6 @@
     "deleteText": "Los agentes ya no podrán usarla."
   },
   "form": {
-    "newTitle": "Nuevo elemento: {{kind}}",
     "editTitle": "Editar “{{name}}”",
     "safe": "Bóveda",
     "name": "Nombre",

@@ -1,24 +1,9 @@
 import { and, eq } from "drizzle-orm";
-import type { Database } from "../db/database.ts";
 import { newId } from "../db/id.ts";
 import { account, passkey, session, twoFactor, user } from "../db/schema.ts";
 import type { Transaction } from "./registration.ts";
 
 const credential = "credential";
-
-export function hasPassword(
-  db: Database | Transaction,
-  userId?: string,
-): boolean {
-  const owner = userId === undefined ? undefined : eq(account.userId, userId);
-  return (
-    db
-      .select({ id: account.id })
-      .from(account)
-      .where(and(eq(account.providerId, credential), owner))
-      .get() !== undefined
-  );
-}
 
 /** Sets the password Better Auth checks, replacing any previous one. */
 export function storePassword(
