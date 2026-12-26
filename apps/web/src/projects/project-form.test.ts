@@ -157,7 +157,7 @@ test("the Git key is set, kept or taken away by null", () => {
   ).toBeUndefined();
 });
 
-test("the run and check commands are set, or emptied back to the detected ones", () => {
+test("the run command is set, or emptied back to the detected one", () => {
   const same = settingsDraftOf(existing);
   const own = { ...existing, runCommand: "pnpm dev" } as Project;
   expect(updateBody(existing, { ...same, runCommand: " pnpm dev " })).toEqual({
@@ -166,9 +166,6 @@ test("the run and check commands are set, or emptied back to the detected ones",
   expect(updateBody(own, settingsDraftOf(own))).toBeUndefined();
   expect(updateBody(own, { ...same, runCommand: "  " })).toEqual({
     runCommand: null,
-  });
-  expect(updateBody(existing, { ...same, checkCommand: "pnpm lint" })).toEqual({
-    checkCommand: "pnpm lint",
   });
 });
 

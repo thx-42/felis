@@ -99,35 +99,6 @@ function RunCommandField({
   );
 }
 
-/** The command « Problèmes » runs; package.json's scripts stand in while it is empty. */
-function CheckCommandField({
-  draft,
-  readOnly,
-  set,
-}: {
-  draft: SettingsDraft;
-  readOnly: boolean;
-  set: (patch: Partial<SettingsDraft>) => void;
-}) {
-  const { t } = useTranslation("projects");
-  return (
-    <label className="m-row m-fdr">
-      <span className="m-tx">{t("settings.checkCommand")}</span>
-      <input
-        aria-label={t("settings.checkCommand")}
-        placeholder={t("settings.checkCommandDetected")}
-        value={draft.checkCommand}
-        maxLength={500}
-        autoComplete="off"
-        spellCheck={false}
-        disabled={readOnly}
-        onChange={(event) => set({ checkCommand: event.target.value })}
-        className="m-mono"
-      />
-    </label>
-  );
-}
-
 function NameField({
   draft,
   readOnly,
@@ -153,7 +124,7 @@ function NameField({
   );
 }
 
-/** Name and commands: what the project is called and how it runs. */
+/** Name and command: what the project is called and how it runs. */
 export function GeneralTab({
   workspaceId,
   project,
@@ -175,7 +146,6 @@ export function GeneralTab({
           focus={focusRunCommand}
           set={set}
         />
-        <CheckCommandField draft={draft} readOnly={readOnly} set={set} />
       </div>
     </Section>
   );

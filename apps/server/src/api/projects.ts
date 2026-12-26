@@ -18,7 +18,6 @@ import {
 import type { Preview } from "../preview/preview.ts";
 import type { GitAccess } from "../projects/git-access.ts";
 import { projectActivity } from "../projects/project-activity.ts";
-import type { ProjectAgents } from "../projects/project-agents.ts";
 import {
   archiveBoatProject,
   archiveProject,
@@ -191,7 +190,6 @@ export function projectRoutes(deps: {
   /** Bringing up a project's boat VM: install, tunnel and provider options. */
   machineInstall?: MachineInstallDeps | undefined;
   gitAccess?: GitAccess | undefined;
-  projectAgents?: ProjectAgents | undefined;
   logger?: Logger | undefined;
   /** Tells an agent that the project it proposed is ready. */
   runs: RunService;
@@ -199,7 +197,7 @@ export function projectRoutes(deps: {
   preview?: Preview | undefined;
   pricing?: Pricing | undefined;
 }) {
-  const { db, links, gitAccess, projectAgents } = deps;
+  const { db, links, gitAccess } = deps;
   const power = powerDepsOf(deps);
   const workspaceOf = workspaceResolver(db);
   const projectIdOf = projectResolver(db, workspaceOf);
@@ -245,7 +243,7 @@ export function projectRoutes(deps: {
       ),
     )
     .route("/", projectGitRemoteRoutes(db, links, gitAccess, projectIdOf))
-    .route("/", projectAgentRoutes(db, projectAgents, projectIdOf))
+    .route("/", projectAgentRoutes(db, projectIdOf))
     .route("/", projectSessionRoutes(db, links, { workspaceOf, projectIdOf }))
     .route("/", sessionChangesRoutes(db, links, deps.pricing, { projectIdOf }))
     .route(

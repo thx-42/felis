@@ -6049,3 +6049,11 @@ Retour de Teo : ouvrir le navigateur pour se connecter à une app n'a pas de sen
 - Les lignes d'avant n'ont pas de modèle : elles restent sans coût, sauf prix saisi à la main.
 - L'alerte « bientôt au plafond » part **une fois par mois, redémarrages compris**
   (`workspace_ai.near_told_at`) : elle n'était retenue qu'en mémoire.
+
+## D-426 — Le réglage « Vérification » d'un projet est retiré (2026-12-26)
+
+- Il nommait la commande du panneau « Problèmes », que l'interface n'affiche plus. Le réglage ne servait donc
+  à rien. Partent avec lui : la route `/problems`, la lecture des sorties de `tsc` et `eslint`, et la colonne
+  `project.check_command` (migration 0131).
+- Même sort pour la route `/agent-edits` : la trace des dernières lignes écrites par un agent n'avait plus de lecteur.
+- **Rien ne change pour l'agent** : il lance toujours lui-même les vérifications qu'il juge utiles.

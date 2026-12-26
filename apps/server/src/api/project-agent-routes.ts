@@ -1,5 +1,4 @@
 import {
-  agentEditsSchema,
   projectAgentRightsSchema,
   projectLeadSchema,
   projectThreadSchema,
@@ -14,7 +13,6 @@ import {
   projectAgentRights,
   setProjectAgentRight,
 } from "../projects/agent-rights.ts";
-import type { ProjectAgents } from "../projects/project-agents.ts";
 import { projectLead, setProjectLead } from "../projects/project-lead.ts";
 import type { SessionEnv } from "./session.ts";
 import { jsonBody } from "./validate.ts";
@@ -26,13 +24,9 @@ type ProjectIdOf = (context: Context<SessionEnv>) => string;
 /**
  * The agents of a project (D-141): their rights, set by the humans who may
  * change the project (an agent never reaches these routes, so never changes
- * its own), and where they last wrote.
+ * its own), its lead and its conversation.
  */
-export function projectAgentRoutes(
-  db: Database,
-  projectAgents: ProjectAgents | undefined,
-  projectIdOf: ProjectIdOf,
-) {
+export function projectAgentRoutes(db: Database, projectIdOf: ProjectIdOf) {
   return new Hono<SessionEnv>()
     .get(`${base}/agents`, (context) => {
       const projectId = projectIdOf(context);
@@ -90,10 +84,5 @@ export function projectAgentRoutes(
         projectId: projectIdOf(context),
       });
       return context.json(projectThreadSchema.parse({ threadId }));
-    })
-    .get(`${base}/agent-edits`, (context) => {
-      const projectId = projectIdOf(context);
-      const edits = projectAgents?.edits.recent(projectId) ?? [];
-      return context.json(agentEditsSchema.parse({ edits }));
     });
 }

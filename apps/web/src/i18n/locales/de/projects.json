@@ -111,8 +111,6 @@
     "keyUse": "Wird durch einen Klick bei jedem Senden gewährt.",
     "runCommand": "Befehl ausführen",
     "runCommandExample": "npm run dev",
-    "checkCommand": "Prüfen",
-    "checkCommandDetected": "typecheck-, lint- oder check-Skript aus package.json",
     "agents": "Agenten",
     "rights": {
       "none": "Keine",

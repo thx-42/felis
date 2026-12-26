@@ -212,7 +212,6 @@ function testStack(options: AppOptions, db: Database, dataDir: string) {
     codex,
     mcp,
     git,
-    projectAgents,
     modelFactory,
     services,
   };
@@ -254,7 +253,6 @@ export async function createSignedInApp(options: AppOptions = {}) {
       mcp: stack.mcp,
       links: options.links,
       gitAccess: stack.git,
-      projectAgents: stack.projectAgents,
       machineInstall: options.machineInstall,
       hostLinkFile: options.hostLinkFile,
       pairing: devicePairing?.pairing,
@@ -278,7 +276,6 @@ export async function createSignedInApp(options: AppOptions = {}) {
     vault: stack.vault,
     gateway: stack.gateway,
     ...stack.services,
-    projectAgents: stack.projectAgents,
     cleanup: () =>
       cleanupServer(
         database,

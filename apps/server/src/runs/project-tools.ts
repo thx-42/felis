@@ -28,11 +28,7 @@ type Context = GitToolContext & { target: Project; root: string };
 type Runner = (context: Context, input: unknown) => Promise<ToolOutcome>;
 
 const computer = (context: Context) =>
-  context.projects.computerOf(
-    context.target,
-    context.job.agentMemberId,
-    context.root,
-  );
+  context.projects.computerOf(context.target, context.root);
 
 function list(lines: string[], empty: string, locale: Locale): ToolOutcome {
   if (lines.length === 0) return plain(empty);

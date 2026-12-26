@@ -111,8 +111,6 @@
     "keyUse": "Granted by a click on each send.",
     "runCommand": "Run command",
     "runCommandExample": "npm run dev",
-    "checkCommand": "Check",
-    "checkCommandDetected": "typecheck, lint or check script of package.json",
     "agents": "Agents",
     "rights": {
       "none": "None",
