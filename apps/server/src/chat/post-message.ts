@@ -15,6 +15,8 @@ export type PostMessageInput = {
   hidden?: boolean;
   mentions?: Mentions;
   replyToId?: string | undefined;
+  /** The human the author writes for, in their place (D-427). */
+  forMemberId?: string | undefined;
   /** Sent while this run worked: it waits, or steers it (`delivery`). */
   during?: { runId: string; delivery: Delivery } | undefined;
 };
@@ -51,6 +53,7 @@ export function postMessage(db: Database, input: PostMessageInput): Message {
         mentions,
         hidden: input.hidden ?? false,
         replyToId: input.replyToId ?? null,
+        forMemberId: input.forMemberId ?? null,
         duringRunId: input.during?.runId ?? null,
         delivery: input.during?.delivery ?? null,
         createdAt,
@@ -74,6 +77,7 @@ export function postMessage(db: Database, input: PostMessageInput): Message {
       mentions,
       ...(input.hidden && { hidden: true }),
       ...(input.replyToId && { replyToId: input.replyToId }),
+      ...(input.forMemberId && { forMemberId: input.forMemberId }),
       ...(input.during && { pending: input.during.delivery }),
       createdAt: createdAt.toISOString(),
     };

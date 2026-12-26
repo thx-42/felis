@@ -192,7 +192,8 @@
     "openProfile": "{{name}} のプロフィールを見る",
     "runTokens": " · 入力{{input}}トークン、出力{{output}}",
     "unknownMember": "不明なメンバー",
-    "agentBadge": "AGENT"
+    "agentBadge": "AGENT",
+    "forOwner": "{{agent}}（{{owner}} の代理）"
   },
   "messageList": {
     "empty": "まだメッセージはありません。最初のメッセージを書いてみましょう。"

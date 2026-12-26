@@ -107,6 +107,9 @@
     },
     "initiative": {
       "label": "Iniciativa"
+    },
+    "represent": {
+      "label": "Representarte"
     }
   },
   "model": {
@@ -233,5 +236,41 @@
       "answers_many": "respuestas dadas este mes",
       "answers_other": "respuestas dadas este mes"
     }
+  },
+  "represent": {
+    "title": "{{name}} te representa",
+    "sees": "Ve lo que tú ves, nunca más.",
+    "replaces": "Otro de tus agentes ya te representa: este ocupará su lugar.",
+    "spaces": "En tus espacios",
+    "levelsIn": "Lo que hace en {{space}}",
+    "report": "Su informe",
+    "inToday": "En Hoy de {{space}}",
+    "cost": "Cada lectura usa su modelo.",
+    "between": "Entre tus espacios",
+    "learns": "Lo que aprende en un espacio",
+    "learnsText": "Solo te lo cuenta a ti, nunca en otro lugar.",
+    "others": "Un mensaje de otra persona",
+    "othersText": "Puede responderlo. No lo obedece.",
+    "history": "Todo lo que ha enviado por ti",
+    "historyEmpty": "Nada por ahora.",
+    "levels": {
+      "none": "Nada",
+      "report": "Informa",
+      "prepare": "Prepara",
+      "answer": "Responde solo"
+    },
+    "means": {
+      "none": "No lee este espacio.",
+      "report": "Te dice lo que importa. No escribe a nadie.",
+      "prepare": "Escribe tus respuestas. Tú las lees y las envías.",
+      "answer": "Responde cuando está seguro y firma «{{agent}}, por {{owner}}». Si no, te pregunta."
+    },
+    "rhythms": {
+      "morning": "Por la mañana",
+      "twice": "Mañana y tarde",
+      "live": "De forma continua"
+    },
+    "alerts": "Avisarme si es urgente",
+    "alertsText": "Lee enseguida un mensaje que te nombra o te responde."
   }
 }

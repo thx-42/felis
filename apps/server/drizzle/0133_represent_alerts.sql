@@ -1,0 +1,1 @@
+ALTER TABLE `representative` ADD `alerts` integer DEFAULT true NOT NULL;

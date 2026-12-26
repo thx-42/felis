@@ -61,6 +61,8 @@ export type PermissionRequest = {
   goal?: { launched?: boolean; leads?: boolean } | undefined;
   /** For `session.resume`: active idle-review mode inside a hidden review thread. */
   idleReview?: { mode: IdleReviewMode; inReview: boolean } | undefined;
+  /** For `owner.represent`: what its owner lets it do in that workspace (D-427). */
+  represents?: "report" | "prepare" | "answer" | undefined;
   /** Who the agent works for; left out, the requester of the running turn. */
   requester?: Requester | undefined;
 };
@@ -89,6 +91,7 @@ const harmless: readonly string[] = [
   "library.read",
   "card.read",
   "board.read",
+  "owner.report",
   "room.read",
   "session.read",
   "artifact.read",
@@ -298,6 +301,11 @@ function agentVerdict(request: PermissionRequest): Verdict {
   // Remembering, writing notes, the board or skills changes what agents read: not while planning.
   if (planningBlocked.includes(action)) {
     return request.planning === true ? "deny" : "allow";
+  }
+  // Speaking for its owner: alone, or once they read it, as they set (D-427).
+  if (action === "owner.represent") {
+    if (request.represents === "answer") return "allow";
+    return request.represents === "prepare" ? "ask" : "deny";
   }
   if (action === "task.delegate") return delegateVerdict(request);
   // A mail leaves felis for good: someone reads it and says yes (D-303).

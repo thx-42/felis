@@ -33,5 +33,37 @@
   "back": "回到今天",
   "openAgenda": "日程",
   "waiting_one": "{{count}} 项待处理请求",
-  "waiting_other": "{{count}} 项待处理请求"
+  "waiting_other": "{{count}} 项待处理请求",
+  "report": {
+    "label": "{{name}} 的汇报",
+    "title": "你不在的时候",
+    "follows_one": "{{count}} 个空间。只有你能看到。",
+    "follows_other": "{{count}} 个空间。只有你能看到。",
+    "settings": "设置它为你做什么",
+    "noSpace": "告诉我要关注哪些空间，我会向你汇报。",
+    "first": "我正在阅读你的空间，第一份汇报马上就来。",
+    "calm": "没有人在等你了。我会继续留意。",
+    "waitsIn_one": "{{space}} 有一件事等着你。",
+    "waitsIn_other": "{{space}} 有 {{count}} 件事等着你。",
+    "waits_one": "有一件事等着你。",
+    "waits_other": "有 {{count}} 件事等着你。",
+    "forYou": "代你",
+    "signed": "署名：{{agent}}，代 {{owner}}",
+    "draft": "准备好的回复",
+    "mine": "我来处理",
+    "send": "发送",
+    "answer": "回复",
+    "reading": "{{name}} 正在重读你的空间…",
+    "askLabel": "问 {{name}} 发生了什么",
+    "askSend": "提问",
+    "ask": {
+      "missed": "昨天我错过了什么？",
+      "waiting": "谁在等我的回复？",
+      "next": "接下来有什么？"
+    },
+    "invite": "{{name}} 可以代表你",
+    "inviteText": "它会阅读你的空间，告诉你重点。",
+    "choose": "选择",
+    "notNow": "暂不"
+  }
 }

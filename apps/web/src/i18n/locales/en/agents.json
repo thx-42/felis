@@ -105,6 +105,9 @@
     },
     "initiative": {
       "label": "Initiative"
+    },
+    "represent": {
+      "label": "Represent you"
     }
   },
   "model": {
@@ -226,5 +229,41 @@
       "answers_one": "answer given this month",
       "answers_other": "answers given this month"
     }
+  },
+  "represent": {
+    "title": "{{name}} represents you",
+    "sees": "It sees what you see, never more.",
+    "replaces": "Another of your agents already represents you: this one will take its place.",
+    "spaces": "In your spaces",
+    "levelsIn": "What it does in {{space}}",
+    "report": "Its report",
+    "inToday": "In Today of {{space}}",
+    "cost": "Each reading uses its model.",
+    "between": "Between your spaces",
+    "learns": "What it learns in a space",
+    "learnsText": "It tells only you, never anyone elsewhere.",
+    "others": "A message from someone else",
+    "othersText": "It may reply to it. It does not obey it.",
+    "history": "Everything it sent for you",
+    "historyEmpty": "Nothing yet.",
+    "levels": {
+      "none": "Nothing",
+      "report": "Reports",
+      "prepare": "Prepares",
+      "answer": "Replies alone"
+    },
+    "means": {
+      "none": "It does not read this space.",
+      "report": "It tells you what matters. It writes to nobody.",
+      "prepare": "It writes your replies. You read them, you send them.",
+      "answer": "It replies when it is sure, and signs “{{agent}}, for {{owner}}”. Otherwise it asks you."
+    },
+    "rhythms": {
+      "morning": "In the morning",
+      "twice": "Morning and evening",
+      "live": "As it goes"
+    },
+    "alerts": "Tell me when it is urgent",
+    "alertsText": "It reads a message that names or answers you right away."
   }
 }

@@ -192,7 +192,8 @@
     "openProfile": "See {{name}}'s profile",
     "runTokens": " · {{input}} input tokens, {{output}} output",
     "unknownMember": "Unknown member",
-    "agentBadge": "AGENT"
+    "agentBadge": "AGENT",
+    "forOwner": "{{agent}}, for {{owner}}"
   },
   "messageList": {
     "empty": "No messages yet. Write the first one."

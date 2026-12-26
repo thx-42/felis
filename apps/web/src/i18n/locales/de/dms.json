@@ -33,5 +33,37 @@
   "back": "Zurück zu heute",
   "openAgenda": "Kalender",
   "waiting_one": "{{count}} offene Anfrage",
-  "waiting_other": "{{count}} offene Anfragen"
+  "waiting_other": "{{count}} offene Anfragen",
+  "report": {
+    "label": "Der Bericht von {{name}}",
+    "title": "Während du weg warst",
+    "follows_one": "{{count}} Bereich. Nur du liest das.",
+    "follows_other": "{{count}} Bereiche. Nur du liest das.",
+    "settings": "Einstellen, was er für dich tut",
+    "noSpace": "Sag mir, welchen Bereichen ich folgen soll, und ich halte dich auf dem Laufenden.",
+    "first": "Ich lese deine Bereiche. Mein erster Bericht kommt.",
+    "calm": "Niemand wartet auf dich. Ich behalte alles im Auge.",
+    "waitsIn_one": "Eine Sache wartet in {{space}} auf dich.",
+    "waitsIn_other": "{{count}} Dinge warten in {{space}} auf dich.",
+    "waits_one": "Eine Sache wartet auf dich.",
+    "waits_other": "{{count}} Dinge warten auf dich.",
+    "forYou": "für dich",
+    "signed": "Unterschrieben {{agent}}, für {{owner}}",
+    "draft": "Die vorbereitete Antwort",
+    "mine": "Ich kümmere mich",
+    "send": "Senden",
+    "answer": "Antworten",
+    "reading": "{{name}} liest deine Bereiche…",
+    "askLabel": "Frag {{name}}, was passiert ist",
+    "askSend": "Fragen",
+    "ask": {
+      "missed": "Was habe ich gestern verpasst?",
+      "waiting": "Wer wartet auf meine Antwort?",
+      "next": "Was steht bald an?"
+    },
+    "invite": "{{name}} kann dich vertreten",
+    "inviteText": "Er liest deine Bereiche und erzählt dir das Wichtigste.",
+    "choose": "Auswählen",
+    "notNow": "Nicht jetzt"
+  }
 }

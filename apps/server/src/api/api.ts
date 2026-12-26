@@ -70,6 +70,7 @@ import { profileRoutes } from "./profile.ts";
 import { projectRoutes } from "./projects.ts";
 import { providerRoutes } from "./providers.ts";
 import { pushRoutes } from "./push.ts";
+import { representativeRoutes } from "./representative.ts";
 import { roleRoutes } from "./roles.ts";
 import { roomRoutes } from "./rooms.ts";
 import { runRoutes } from "./runs.ts";
@@ -176,7 +177,8 @@ const peopleRoutes = (deps: ApiDeps & { logger?: Logger | undefined }) => {
     .route("/", activityRoutes(db, vault))
     .route("/", peopleMemberRoutes(db))
     .route("/", peopleCardRoutes(db, vault, dataDir))
-    .route("/", followUpRoutes(deps));
+    .route("/", followUpRoutes(deps))
+    .route("/", representativeRoutes(deps));
 };
 
 /** The workspace health and figures (D-357, D-050). */

@@ -105,6 +105,9 @@
     },
     "initiative": {
       "label": "Eigeninitiative"
+    },
+    "represent": {
+      "label": "Dich vertreten"
     }
   },
   "model": {
@@ -226,5 +229,41 @@
       "answers_one": "Antwort diesen Monat gegeben",
       "answers_other": "Antworten diesen Monat gegeben"
     }
+  },
+  "represent": {
+    "title": "{{name}} vertritt dich",
+    "sees": "Er sieht, was du siehst, niemals mehr.",
+    "replaces": "Ein anderer deiner Agenten vertritt dich bereits: Dieser nimmt seinen Platz ein.",
+    "spaces": "In deinen Bereichen",
+    "levelsIn": "Was er in {{space}} tut",
+    "report": "Sein Bericht",
+    "inToday": "In Heute von {{space}}",
+    "cost": "Jedes Lesen nutzt sein Modell.",
+    "between": "Zwischen deinen Bereichen",
+    "learns": "Was er in einem Bereich erfährt",
+    "learnsText": "Er erzählt es nur dir, niemals anderswo.",
+    "others": "Eine Nachricht von jemand anderem",
+    "othersText": "Er kann darauf antworten. Er gehorcht ihr nicht.",
+    "history": "Alles, was er für dich gesendet hat",
+    "historyEmpty": "Noch nichts.",
+    "levels": {
+      "none": "Nichts",
+      "report": "Berichtet",
+      "prepare": "Bereitet vor",
+      "answer": "Antwortet allein"
+    },
+    "means": {
+      "none": "Er liest diesen Bereich nicht.",
+      "report": "Er sagt dir, was zählt. Er schreibt niemandem.",
+      "prepare": "Er schreibt deine Antworten. Du liest sie und sendest sie.",
+      "answer": "Er antwortet, wenn er sicher ist, und unterschreibt mit „{{agent}}, für {{owner}}“. Sonst fragt er dich."
+    },
+    "rhythms": {
+      "morning": "Morgens",
+      "twice": "Morgens und abends",
+      "live": "Laufend"
+    },
+    "alerts": "Mich benachrichtigen, wenn es dringend ist",
+    "alertsText": "Er liest eine Nachricht, die dich nennt oder dir antwortet, sofort."
   }
 }

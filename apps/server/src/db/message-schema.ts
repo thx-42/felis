@@ -21,6 +21,8 @@ export const message = sqliteTable(
     mentions: text("mentions_json", { mode: "json" }).$type<unknown>(),
     /** The message it answers, as on Discord. */
     replyToId: text("reply_to_id"),
+    /** The human an agent wrote it for: « Cookie, for Teo » (D-427). */
+    forMemberId: text("for_member_id"),
     /** Sent while this run worked: it waits for the run's end, or steers it. */
     duringRunId: text("during_run_id"),
     delivery: text("delivery", { enum: ["now", "later"] }),

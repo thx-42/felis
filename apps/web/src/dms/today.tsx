@@ -11,6 +11,7 @@ import { useMe } from "../onboarding/queries.ts";
 import { usePanel } from "../panel/queries.ts";
 import { usePersonQuestions } from "../people/people-queries.ts";
 import { PersonQuestions } from "../people/person-questions.tsx";
+import { ReportCard, useReportsIn } from "../representative/report-card.tsx";
 import { Face } from "../shell/faces.tsx";
 import { SpacePage } from "../shell/space-page.tsx";
 import { useMainAgent } from "../shell/use-main-agent.ts";
@@ -111,6 +112,7 @@ export function Today({ workspaceId }: { workspaceId: string }) {
   const { t } = useTranslation(["dms", "common"]);
   const name = useMe().data?.user?.displayName ?? "";
   const panel = usePanel();
+  const reported = useReportsIn(workspaceId);
   const news = useQuery({
     queryKey: ["panel", "activity"],
     queryFn: () => api("/api/panel/activity", activitySchema),
@@ -149,7 +151,8 @@ export function Today({ workspaceId }: { workspaceId: string }) {
       ) : null}
       <div className="m-tdy">
         <div>
-          {ready && waiting === 0 ? <Calm /> : null}
+          <ReportCard workspaceId={workspaceId} />
+          {ready && waiting === 0 && !reported ? <Calm /> : null}
           <Needs needs={needs} />
           <FollowUps workspaceId={workspaceId} />
           <PersonQuestions workspaceId={workspaceId} />

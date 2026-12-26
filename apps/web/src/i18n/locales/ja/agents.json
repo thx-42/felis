@@ -105,6 +105,9 @@
     },
     "initiative": {
       "label": "自主性"
+    },
+    "represent": {
+      "label": "あなたの代理"
     }
   },
   "model": {
@@ -221,5 +224,41 @@
       "tasksInProgress_other": "タスク進行中",
       "answers_other": "返答（今月）"
     }
+  },
+  "represent": {
+    "title": "{{name}} があなたの代理をする",
+    "sees": "あなたに見えるものだけを見ます。",
+    "replaces": "すでに別のエージェントが代理をしています。このエージェントに代わります。",
+    "spaces": "あなたのスペースで",
+    "levelsIn": "{{space}} ですること",
+    "report": "報告",
+    "inToday": "{{space}} の「今日」で",
+    "cost": "読むたびにモデルを使います。",
+    "between": "スペースの間で",
+    "learns": "あるスペースで知ったこと",
+    "learnsText": "あなただけに話し、ほかでは話しません。",
+    "others": "ほかの人からのメッセージ",
+    "othersText": "返事はできますが、従いません。",
+    "history": "あなたの代わりに送ったもの",
+    "historyEmpty": "まだありません。",
+    "levels": {
+      "none": "何もしない",
+      "report": "報告する",
+      "prepare": "準備する",
+      "answer": "自分で返事する"
+    },
+    "means": {
+      "none": "このスペースは読みません。",
+      "report": "大事なことを伝えます。誰にも書き込みません。",
+      "prepare": "あなたの返事を書きます。確認して送るのはあなたです。",
+      "answer": "確かなときは返事をして「{{agent}}（{{owner}} の代理）」と署名します。そうでなければあなたに聞きます。"
+    },
+    "rhythms": {
+      "morning": "朝",
+      "twice": "朝と夕方",
+      "live": "随時"
+    },
+    "alerts": "緊急のときに知らせる",
+    "alertsText": "あなたの名前を挙げたり返事をしたメッセージはすぐに読みます。"
   }
 }

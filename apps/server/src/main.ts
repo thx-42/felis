@@ -207,6 +207,7 @@ try {
     runs,
     workflows,
     onPosted: notices.spoke,
+    onUrgent: notices.urgent,
     remindEvent: eventReminders,
     held: hold.held,
   });
