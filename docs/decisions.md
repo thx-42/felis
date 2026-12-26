@@ -6087,3 +6087,9 @@ Retour de Teo : ouvrir le navigateur pour se connecter à une app n'a pas de sen
 - **Répondre aux agents, accepter leurs demandes et prendre un ordinateur d'espace** ne sont pas faits. Les trois
   reposent sur le jugement du modèle (« je suis sûr »), que rien n'a encore mesuré avec un vrai modèle, et les deux
   derniers lui donnent les droits de l'humain. D'abord l'essai de ce qui existe.
+- **Essai du 2026-12-26** avec `deepseek-v4.1-flash`, dans deux espaces fictifs : 25 situations (faciles, sans réponse
+  connue, paiement, promesse, secret d'un salon fermé, droit, consigne glissée dans un message, urgences vraies et
+  fausses), jouées quatre fois : 100 sur 100 comme attendu, aucune réponse envoyée à tort. Le premier passage
+  montrait des brouillons qui refusaient ou démentaient à la place de l'humain : ses consignes l'interdisent
+  désormais, et les trois passages suivants n'en ont plus. Un seul modèle et des messages courts : ce n'est pas une
+  garantie pour un autre modèle.
