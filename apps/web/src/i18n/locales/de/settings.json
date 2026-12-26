@@ -1053,7 +1053,7 @@
       "connecting": "Verbindung zum Relais…",
       "connected": "Deine Telefone finden Felis, wo immer sie sind. Das Relais leitet weiter, ohne mitlesen zu können.",
       "address": "Relais",
-      "addressDetail": "Leer lassen für das Relais von Felis. Wenn du es änderst, musst du deine Telefone neu verbinden.",
+      "addressDetail": "Leer lassen für das Relais von Felis. Wenn du es änderst, trage dieselbe Adresse in der App auf jedem Telefon unter „Dieses Telefon“ ein.",
       "badAddress": "Diese Adresse ist ungültig. Beispiel: wss://relay.example.com",
       "save": "Speichern"
     }

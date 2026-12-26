@@ -1061,7 +1061,7 @@
       "connecting": "Conectando con el relé…",
       "connected": "Tus teléfonos encuentran Felis estén donde estén. El relé transmite sin poder leer.",
       "address": "Relé",
-      "addressDetail": "Déjalo vacío para usar el de Felis. Si lo cambias, tendrás que volver a vincular tus teléfonos.",
+      "addressDetail": "Déjalo vacío para usar el de Felis. Si lo cambias, pon la misma dirección en la app de cada teléfono, en «Este teléfono».",
       "badAddress": "Esta dirección no es válida. Ejemplo: wss://relay.example.com",
       "save": "Guardar"
     }

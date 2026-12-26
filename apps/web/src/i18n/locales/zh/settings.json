@@ -1050,7 +1050,7 @@
       "connecting": "正在连接中继…",
       "connected": "无论手机在哪里都能找到 Felis。中继只负责转发，无法读取内容。",
       "address": "中继",
-      "addressDetail": "留空则使用 Felis 的中继。更改后需要重新连接你的手机。",
+      "addressDetail": "留空则使用 Felis 的中继。更改后，请在每部手机应用的“此手机”中填写相同的地址。",
       "badAddress": "此地址无效。示例：wss://relay.example.com",
       "save": "保存"
     }

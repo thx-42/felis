@@ -5961,6 +5961,9 @@ hébergé par lui, remplaçable dans les réglages, en Rust, dans un sous-module
   Une page d'artefact, elle, reçoit l'adresse du téléphone (`pageOrigin`) : le navigateur la compare
   à celle de la page autour. Le client écoute les deux adresses de `localhost` (IPv4 et IPv6), pour
   qu'aucune autre app ne réponde à sa place.
+- **Le relais se change aussi sur le téléphone** (« Ce téléphone », et l'écran « Personne ne répond »).
+  La clé du téléphone et l'identité de l'instance ne dépendent pas du relais : seule l'adresse
+  change, sans relier à nouveau.
 - **Seulement pour une instance sans HTTPS.** Avec une adresse HTTPS, l'app y va directement, et les
   cookies `Secure` ne passeraient pas par `http://localhost` sur iPhone.
 - **Réglages dans `relay.json`, clé dans `relay.key`** (dossier de données) : deux valeurs propres à

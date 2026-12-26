@@ -1059,7 +1059,7 @@
       "connecting": "Connexion au relais…",
       "connected": "Tes téléphones trouvent Felis où qu’ils soient. Le relais transmet sans pouvoir lire.",
       "address": "Relais",
-      "addressDetail": "Laisse vide pour celui de Felis. Si tu en changes, il faudra relier à nouveau tes téléphones.",
+      "addressDetail": "Laisse vide pour celui de Felis. Si tu en changes, mets la même adresse dans l’app de chaque téléphone, sous « Ce téléphone ».",
       "badAddress": "Cette adresse n’est pas valable. Exemple : wss://relais.exemple.fr",
       "save": "Enregistrer"
     }
