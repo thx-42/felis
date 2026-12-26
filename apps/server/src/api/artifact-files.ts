@@ -1,4 +1,5 @@
 import { artifactPathSchema, artifactTypes } from "@felis/shared";
+import type { HttpBindings } from "@hono/node-server";
 import { Hono } from "hono";
 import { reachOf, readsAsMember } from "../artifacts/access.ts";
 import { buildOf } from "../artifacts/app/app-builds.ts";
@@ -17,6 +18,7 @@ import { publicCanvas } from "../artifacts/public-canvas.ts";
 import { type FileGrant, verifyFiles } from "../artifacts/token.ts";
 import type { Database } from "../db/database.ts";
 import { workspaceLocale } from "../i18n/workspace-locale.ts";
+import { pageOrigin } from "../relay/tunnel.ts";
 
 export const filesRoot = "/artifact-files";
 
@@ -68,8 +70,10 @@ async function served(
  * An artifact's files, for whoever holds a token (D-120). No session: the
  * frame is an opaque origin, and the token was handed out after the check.
  */
-export function artifactFileRoutes(db: Database, key: Buffer, origin: string) {
-  return new Hono().get(`${filesRoot}/:token/*`, async (context) => {
+export function artifactFileRoutes(db: Database, key: Buffer, own: string) {
+  const routes = new Hono<{ Bindings: Partial<HttpBindings> }>();
+  return routes.get(`${filesRoot}/:token/*`, async (context) => {
+    const origin = pageOrigin(context.env?.incoming, own);
     const token = context.req.param("token");
     const grant = verifyFiles(key, token);
     const rest = context.req.path.slice(filesRoot.length + token.length + 2);

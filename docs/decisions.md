@@ -5958,6 +5958,9 @@ hébergé par lui, remplaçable dans les réglages, en Rust, dans un sous-module
 - **Côté téléphone, un petit client Rust** (module Expo) ouvre `http://localhost:<port>`. L'instance
   réécrit `Host` et `Origin` en les siens : les contrôles d'origine restent ceux d'avant. Une autre
   app du téléphone peut frapper à ce port ; elle n'y trouve que la page de connexion.
+  Une page d'artefact, elle, reçoit l'adresse du téléphone (`pageOrigin`) : le navigateur la compare
+  à celle de la page autour. Le client écoute les deux adresses de `localhost` (IPv4 et IPv6), pour
+  qu'aucune autre app ne réponde à sa place.
 - **Seulement pour une instance sans HTTPS.** Avec une adresse HTTPS, l'app y va directement, et les
   cookies `Secure` ne passeraient pas par `http://localhost` sur iPhone.
 - **Réglages dans `relay.json`, clé dans `relay.key`** (dossier de données) : deux valeurs propres à

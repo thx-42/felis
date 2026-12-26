@@ -13,6 +13,20 @@ const refusal =
 /** Only a reverse proxy may say these, and there is none here. */
 const proxyHeaders = new Set(["x-forwarded-for", "cf-connecting-ip"]);
 
+/** Where a phone sees this instance, for its requests that came by a tunnel. */
+const phonePages = new WeakMap<IncomingMessage, string>();
+
+/**
+ * The origin of the pages around what `request` asks for: this instance's own,
+ * or the phone's address for it. For what a browser compares with the page's.
+ */
+export function pageOrigin(
+  request: IncomingMessage | undefined,
+  own: string,
+): string {
+  return (request && phonePages.get(request)) ?? own;
+}
+
 /**
  * The phone shows the pages on an address of its own, http://localhost:<port>.
  * Here they are this instance's: every origin check then means the same. A
@@ -36,6 +50,7 @@ function asOwnRequest(request: IncomingMessage, own: URL): void {
   request.rawHeaders = raw;
   for (const name of proxyHeaders) delete request.headers[name];
   if (!isPhone) return;
+  phonePages.set(request, page);
   request.headers.host = own.host;
   if (request.headers.origin === page) request.headers.origin = own.origin;
 }

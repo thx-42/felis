@@ -4,9 +4,12 @@ import { createServer, type RequestOptions, request } from "node:http";
 import type { AddressInfo } from "node:net";
 import type { Duplex } from "node:stream";
 import { connect, type TLSSocket } from "node:tls";
+import type { RelayAddress } from "@felis/shared";
+import { vi } from "vitest";
 import type WebSocket from "ws";
 import { createWebSocketStream, WebSocketServer } from "ws";
 import { maxMessageBytes } from "./link.ts";
+import type { Relay } from "./relay.ts";
 
 /** The instance's side of PROTOCOL.md; the real relay has its own tests. */
 export async function startFakeRelay() {
@@ -64,14 +67,19 @@ export async function secure(raw: Duplex): Promise<TLSSocket> {
   return socket;
 }
 
-async function ask(socket: TLSSocket, options: RequestOptions, body?: string) {
+export async function ask(
+  socket: TLSSocket,
+  options: RequestOptions,
+  body?: string,
+) {
   const asked = request({ createConnection: () => socket, ...options });
   // Cut after its answer, a connection kept open still reports it here.
   asked.on("error", () => {});
   asked.end(body);
   const [response] = await once(asked, "response");
   const bytes = Buffer.concat(await response.toArray());
-  return { status: response.statusCode, bytes };
+  const { statusCode: status, headers } = response;
+  return { status, headers, bytes };
 }
 
 export async function send(socket: TLSSocket, path: string, body?: unknown) {
@@ -88,3 +96,24 @@ export async function send(socket: TLSSocket, path: string, body?: unknown) {
 
 export const get = async (socket: TLSSocket, path: string, headers = {}) =>
   (await ask(socket, { path, headers })).bytes;
+
+/** What a QR code says once the instance waits at its relay. */
+export async function addressOf(relay: Relay): Promise<RelayAddress> {
+  await vi.waitFor(() => {
+    if (relay.state().status !== "connected") throw new Error("not connected");
+  });
+  const address = relay.address();
+  if (address === null) throw new Error("no address while connected");
+  return address;
+}
+
+/** A connection of the phone that scanned the QR code holding `key`. */
+export async function phoneWith(
+  far: FakeRelay,
+  key: string,
+  raw?: Duplex,
+): Promise<TLSSocket> {
+  const socket = await secure(raw ?? (await far.call()));
+  socket.write(Buffer.from(key, "base64url"));
+  return socket;
+}

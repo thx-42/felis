@@ -5,20 +5,15 @@ import { createServer, type Server } from "node:http";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import type { Duplex } from "node:stream";
-import type { TLSSocket } from "node:tls";
-import type { RelayAddress } from "@felis/shared";
-import { createAdaptorServer } from "@hono/node-server";
-import { eq } from "drizzle-orm";
 import { afterEach, beforeEach, expect, test, vi } from "vitest";
 import type WebSocket from "ws";
-import { createSignedInApp } from "../api/testing.ts";
-import { mobileClientId } from "../auth/auth.ts";
-import { session } from "../db/schema.ts";
 import { createTestDatabase } from "../db/testing.ts";
 import { createRelay, type Relay } from "./relay.ts";
 import {
+  addressOf,
   type FakeRelay,
   get,
+  phoneWith,
   secure,
   send,
   startFakeRelay,
@@ -34,9 +29,9 @@ let web: Server;
 let relay: Relay;
 let far: FakeRelay;
 
-function newRelay(own = origin, db = database.db): Promise<Relay> {
+function newRelay(own = origin): Promise<Relay> {
   return createRelay({
-    db,
+    db: database.db,
     dataDir,
     origin: own,
     relayUrl: far.url,
@@ -66,19 +61,8 @@ afterEach(async () => {
   await rm(dataDir, { recursive: true, force: true });
 });
 
-async function connected(): Promise<RelayAddress> {
-  await vi.waitFor(() => expect(relay.state().status).toBe("connected"));
-  const address = relay.address();
-  if (address === null) throw new Error("no address while connected");
-  return address;
-}
-
-/** A connection of the phone that scanned the QR code holding `key`. */
-async function phone(key: string, raw?: Duplex): Promise<TLSSocket> {
-  const socket = await secure(raw ?? (await far.call()));
-  socket.write(Buffer.from(key, "base64url"));
-  return socket;
-}
+const connected = () => addressOf(relay);
+const phone = (key: string, raw?: Duplex) => phoneWith(far, key, raw);
 
 test("a phone with the access key reaches the web server as if at home", async () => {
   relay.start(web);
@@ -219,68 +203,4 @@ test("two copies of an instance do not push each other out every second", async 
     vi.advanceTimersByTime(1);
     await until(() => relay.state().status === "connected");
   }
-});
-
-/** The real felis behind the relay, and a phone linked by its owner. */
-async function linkedPhone() {
-  const server = await createSignedInApp({
-    relay: async ({ db }) => {
-      relay = await newRelay(origin, db);
-      return relay;
-    },
-  });
-  web = createAdaptorServer({ fetch: server.app.fetch }) as Server;
-  relay.start(web);
-  const { key: shown } = await connected();
-  const socket = await phone(shown);
-  const client = { client_id: mobileClientId };
-  const asked = (await send(socket, "/api/auth/device/code", client)).body;
-  await server.browser.get(`/api/auth/device?user_code=${asked.user_code}`);
-  await server.browser.post("/api/auth/device/approve", {
-    userCode: asked.user_code,
-  });
-  const granted = await send(socket, "/api/auth/device/token", {
-    ...client,
-    grant_type: "urn:ietf:params:oauth:grant-type:device_code",
-    device_code: asked.device_code,
-  });
-  expect(granted.status).toBe(200);
-  const { access_token: token, relay_key: key } = granted.body;
-  return { server, shown, key: String(key), token: String(token) };
-}
-
-test("a phone's key lives as long as its session, and no longer", async () => {
-  vi.useFakeTimers({ toFake: ["Date", "setInterval", "clearInterval"] });
-  const { server, shown, key, token } = await linkedPhone();
-  const { key: unused } = await connected();
-  // A picture of the QR code opens nothing once it served.
-  expect((await send(await phone(shown), "/api/health")).status).toBe(401);
-  // Long after the QR codes, only the phone that signed in still gets in.
-  vi.setSystemTime(Date.now() + 60 * 60_000);
-  const raw = await far.call();
-  const socket = await phone(key, raw);
-  expect((await send(socket, "/api/health")).status).toBe(200);
-  expect((await send(await phone(unused), "/api/health")).status).toBe(401);
-
-  server.db.delete(session).where(eq(session.token, token)).run();
-  socket.resume();
-  const cut = once(raw, "end");
-  vi.advanceTimersByTime(10_000);
-  await cut;
-  expect((await send(await phone(key), "/api/health")).status).toBe(401);
-  await server.cleanup();
-});
-
-test("a phone that tries too often does not use up the others' attempts", async () => {
-  const { server, key } = await linkedPhone();
-  const knock = async (from: string) => {
-    const body = { client_id: mobileClientId };
-    return (await send(await phone(from), "/api/auth/device/code", body))
-      .status;
-  };
-  const answers = [];
-  for (let at = 0; at < 11; at++) answers.push(await knock(key));
-  expect(answers.at(-1)).toBe(429);
-  expect(await knock((await connected()).key)).toBe(200);
-  await server.cleanup();
 });

@@ -40,7 +40,7 @@ export type AppOptions = {
   /** Erasing the instance, built on its database and data folder (D-259). */
   reset?: (deps: { db: Database; dataDir: string }) => InstanceReset;
   /** How phones reach the instance (D-417). */
-  relay?: (deps: { db: Database }) => Promise<Relay>;
+  relay?: (deps: { db: Database; dataDir: string }) => Promise<Relay>;
   backups?: (deps: { db: Database; dataDir: string }) => InstanceBackups;
   /** Installing felis-node on an SSH machine; mutable, filled after startup. */
   machineInstall?: MachineInstallDeps;
