@@ -1,6 +1,7 @@
 import type { DocumentSummary } from "@felis/shared";
 import { useTranslation } from "react-i18next";
 import { Pill } from "../kit/bits.tsx";
+import { type AskDelete, FileActions } from "./file-actions.tsx";
 import { titleOf } from "./file-filters.ts";
 import { documentDate } from "./file-format.ts";
 import { StageMark } from "./file-progress.tsx";
@@ -56,16 +57,20 @@ export function FileRows({
   documents,
   query,
   onOpen,
+  onDelete,
 }: {
   documents: readonly DocumentSummary[];
   query: string;
   onOpen: (path: string) => void;
+  onDelete: AskDelete;
 }) {
   return (
     <ul className="m-lst m-0 list-none p-0">
       {documents.map((doc) => (
         <li key={doc.path}>
-          <FileRow doc={doc} query={query} onOpen={onOpen} />
+          <FileActions doc={doc} onDelete={onDelete}>
+            <FileRow doc={doc} query={query} onOpen={onOpen} />
+          </FileActions>
         </li>
       ))}
     </ul>

@@ -16,15 +16,20 @@ Object.assign(globalThis, { IS_REACT_ACT_ENVIRONMENT: true });
 
 const roots: ReturnType<typeof createRoot>[] = [];
 
-beforeEach(() => localStorage.clear());
-
-afterEach(() => {
-  act(() => {
-    for (const root of roots.splice(0)) root.unmount();
+/**
+ * Called by each test file: a hook set at this module's top would run for the
+ * first file alone when several share a worker.
+ */
+export function cleanBetweenTests() {
+  beforeEach(() => localStorage.clear());
+  afterEach(() => {
+    act(() => {
+      for (const root of roots.splice(0)) root.unmount();
+    });
+    document.body.replaceChildren();
+    vi.unstubAllGlobals();
   });
-  document.body.replaceChildren();
-  vi.unstubAllGlobals();
-});
+}
 
 export const summary: DocumentSummary = {
   path: "documents/facture.txt",
@@ -109,4 +114,19 @@ export function buttonByText(
   );
   if (button === undefined) throw new Error(`no button ${text}`);
   return button;
+}
+
+/** Opens a ⋯ menu and picks one of its entries, which live outside the page's root. */
+export async function pickInMenu(trigger: Element | null, entry: string) {
+  await act(async () => {
+    trigger?.dispatchEvent(
+      new KeyboardEvent("keydown", { key: "Enter", bubbles: true }),
+    );
+  });
+  const found = () =>
+    [...document.querySelectorAll<HTMLElement>('[role="menuitem"]')].find(
+      (one) => one.textContent === entry,
+    );
+  await waitFor(() => found() !== undefined);
+  await act(async () => found()?.click());
 }

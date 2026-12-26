@@ -2,7 +2,15 @@
 import type { FindingsCard } from "@felis/shared";
 import { act } from "react";
 import { expect, test, vi } from "vitest";
-import { json, show, waitFor } from "../library/files-testing.tsx";
+import {
+  cleanBetweenTests,
+  json,
+  show,
+  waitFor,
+} from "../library/files-testing.tsx";
+
+cleanBetweenTests();
+
 import { FindingsCardView } from "./findings-card.tsx";
 
 const item = {

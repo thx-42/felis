@@ -5533,6 +5533,18 @@ L’abonnement ChatGPT refuse toute la demande si un seul champ du format de ré
 depuis D-378, il ne lisait donc plus aucun fichier. Chaque champ facultatif lui est demandé et peut
 valoir null ; les autres fournisseurs gardent le format court. Vérifié avec un vrai appel.
 
+## D-385 — Un document supprimé passe trente jours dans une corbeille (2026-12-22)
+
+Le fichier et sa note sont déplacés dans `.documents-trash/<id>/` de la bibliothèque, avec de quoi
+les remettre (à part de `.trash`, la corbeille des notes, qui liste et vide tout ce qu’elle contient), et l’index est effacé : ni la recherche ni les agents ne les retrouvent, sans filtre
+à oublier ailleurs. Les informations de fiches venues de ce seul fichier et les questions sans
+réponse partent ; ce qu’une personne a validé reste. Les rappels à venir créés depuis le document
+partent si on le demande. Restaurer fait relire le fichier par l’agent (le texte déjà extrait est
+gardé), seul moyen de reconstruire les informations. Peuvent supprimer : la personne qui a ajouté le
+fichier et qui gère l’espace ; aucun outil d’agent.
+
+Reprise le 2026-12-26 dans la nouvelle interface, après une première version laissée de côté.
+
 ## D-387 — L'app téléphone : Expo, un sous-module, et l'instance dans une vue web (2026-12-22)
 
 - **Expo (React Native), un seul code TypeScript** pour iOS et Android. `expo-widgets` (stable

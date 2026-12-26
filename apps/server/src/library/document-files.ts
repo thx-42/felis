@@ -103,6 +103,18 @@ async function pathIsFree(root: string, name: string): Promise<boolean> {
 
 const numberedAttempts = 20;
 
+/** The first of `name`, `name-2`… that neither a file nor a note holds. */
+export async function freeDocumentName(
+  root: string,
+  name: string,
+): Promise<string> {
+  for (let attempt = 0; attempt < numberedAttempts * 2; attempt += 1) {
+    const candidate = numberedName(name, attempt);
+    if (await pathIsFree(root, candidate)) return candidate;
+  }
+  throw invalidDocument("documentInvalidName", { name });
+}
+
 /** `scan.pdf`, `scan-2.pdf`…, then a random mark: a scanner gives one name to thousands of files. */
 function numberedName(name: string, attempt: number): string {
   if (attempt === 0) return name;

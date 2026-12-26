@@ -7,8 +7,16 @@ import {
 } from "@felis/shared";
 import { act } from "react";
 import { expect, test, vi } from "vitest";
-import { buttonByText, json, show, waitFor } from "./files-testing.tsx";
+import {
+  buttonByText,
+  cleanBetweenTests,
+  json,
+  show,
+  waitFor,
+} from "./files-testing.tsx";
 import { NotesBrowser } from "./notes-browser.tsx";
+
+cleanBetweenTests();
 
 const notes = z.object({ notes: z.array(noteSummarySchema) }).parse({
   notes: [

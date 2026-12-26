@@ -5,12 +5,15 @@ import { expect, test, vi } from "vitest";
 import { FilesTab } from "./files-tab.tsx";
 import {
   buttonByText,
+  cleanBetweenTests,
   detail,
   json,
   show,
   summary,
   waitFor,
 } from "./files-testing.tsx";
+
+cleanBetweenTests();
 
 test("the list shows a queued file's place and a failed file as unreadable", async () => {
   const queued: DocumentSummary = {
