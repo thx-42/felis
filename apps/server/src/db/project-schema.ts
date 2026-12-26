@@ -48,8 +48,6 @@ export const project = sqliteTable(
       .notNull(),
     /** The command « Lancer » runs; null means detected from package.json. */
     runCommand: text("run_command"),
-    /** The command « Problèmes » runs; null means detected from package.json. */
-    checkCommand: text("check_command"),
     state: text("state", {
       enum: ["stopped", "starting", "running", "stopping", "archived", "error"],
     })

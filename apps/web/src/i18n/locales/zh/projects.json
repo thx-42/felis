@@ -111,8 +111,6 @@
     "keyUse": "每次发送时点击授权。",
     "runCommand": "运行命令",
     "runCommandExample": "npm run dev",
-    "checkCommand": "检查",
-    "checkCommandDetected": "package.json 的 typecheck、lint 或 check 脚本",
     "agents": "智能体",
     "rights": {
       "none": "无",

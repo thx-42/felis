@@ -244,7 +244,6 @@ try {
           reviewing: proactive.reviewing,
           links: spawner?.links,
           gitAccess,
-          projectAgents,
           machineInstall,
           hostLinkFile: env.hostLinkFile,
           pairing: spawner?.pairing,

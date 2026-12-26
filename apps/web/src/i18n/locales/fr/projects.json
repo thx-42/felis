@@ -111,8 +111,6 @@
     "keyUse": "Accordée par un clic à chaque envoi.",
     "runCommand": "Commande de lancement",
     "runCommandExample": "npm run dev",
-    "checkCommand": "Vérification",
-    "checkCommandDetected": "Script typecheck, lint ou check de package.json",
     "agents": "Agents",
     "rights": {
       "none": "Aucun",

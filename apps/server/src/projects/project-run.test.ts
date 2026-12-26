@@ -1,5 +1,5 @@
 import { expect, test } from "vitest";
-import { detectCheckCommand, detectRunCommand } from "./project-run.ts";
+import { detectRunCommand } from "./project-run.ts";
 
 const scripts = (value: Record<string, string>) =>
   JSON.stringify({ name: "kumo-web", scripts: value });
@@ -36,23 +36,9 @@ test("runs the tool a file at the root names", () => {
   expect(detectRunCommand(null, ["makefile"])).toBe("make");
 });
 
-test("checks the tool a file at the root names", () => {
-  expect(detectCheckCommand(null, ["Cargo.toml"])).toBe(
-    "cargo check --message-format=short",
-  );
-  expect(detectCheckCommand(null, ["go.mod"])).toBe("go vet ./...");
-  expect(detectCheckCommand(null, ["CMakeLists.txt"])).toBe(
-    "cmake -S . -B build && cmake --build build",
-  );
-  expect(detectCheckCommand(null, ["Makefile"])).toBe("make -k");
-});
-
 test("package.json wins over a tool's file at the root", () => {
   const web = scripts({ dev: "vite", lint: "eslint ." });
   expect(detectRunCommand(web, ["Cargo.toml", "go.mod"])).toBe("npm run dev");
-  expect(detectCheckCommand(web, ["Cargo.toml", "go.mod"])).toBe(
-    "npm run lint",
-  );
   expect(detectRunCommand(scripts({ build: "tsc" }), ["Cargo.toml"])).toBe(
     "cargo run",
   );
@@ -60,5 +46,4 @@ test("package.json wins over a tool's file at the root", () => {
 
 test("detects nothing in a folder without a manifest", () => {
   expect(detectRunCommand(null, ["README.md", ".git"])).toBeNull();
-  expect(detectCheckCommand(null, ["README.md", ".git"])).toBeNull();
 });

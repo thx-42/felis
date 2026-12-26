@@ -1,6 +1,5 @@
 import {
   projectPortsSchema,
-  projectProblemsSchema,
   projectRecentFilesSchema,
   projectRunCommandSchema,
   projectSetupSchema,
@@ -13,7 +12,6 @@ import { project } from "../db/schema.ts";
 import { AppError } from "../errors.ts";
 import type { MachineLinks } from "../machines/machine-links.ts";
 import { projectPorts } from "../projects/project-ports.ts";
-import { projectProblems } from "../projects/project-problems.ts";
 import { recentFiles } from "../projects/project-recent.ts";
 import { detectProjectCommand } from "../projects/project-run.ts";
 import { readSetup } from "../projects/project-setup.ts";
@@ -26,17 +24,17 @@ const base = "/workspaces/:workspaceId";
 type Links = Pick<MachineLinks, "of">;
 type ProjectIdOf = (context: Context<SessionEnv>) => string;
 
-function ownCommands(db: Database, projectId: string) {
+function ownRunCommand(db: Database, projectId: string) {
   const row = db
-    .select({ run: project.runCommand, check: project.checkCommand })
+    .select({ run: project.runCommand })
     .from(project)
     .where(eq(project.id, projectId))
     .get();
   if (!row) throw new AppError("NOT_FOUND", "api:errors.notFound");
-  return row;
+  return row.run;
 }
 
-/** « Lancer », the Problems and the Ports panels of the IDE (14b). */
+/** « Lancer » and the Ports panel of a project (14b). */
 export function projectRunRoutes(
   db: Database,
   links: Links | undefined,
@@ -45,7 +43,7 @@ export function projectRunRoutes(
   return new Hono<SessionEnv>()
     .get(`${base}/projects/:projectId/run-command`, async (context) => {
       const projectId = projectIdOf(context);
-      const own = ownCommands(db, projectId).run;
+      const own = ownRunCommand(db, projectId);
       if (own !== null) {
         return context.json(
           projectRunCommandSchema.parse({ command: own, detected: false }),
@@ -59,19 +57,6 @@ export function projectRunRoutes(
       return context.json(
         projectRunCommandSchema.parse({ command, detected: true }),
       );
-    })
-    .post(`${base}/projects/:projectId/problems`, async (context) => {
-      const projectId = projectIdOf(context);
-      requireRunning(db, projectId);
-      const link = projectLink(db, links, projectId);
-      const command =
-        ownCommands(db, projectId).check ??
-        (await detectProjectCommand(link, projectId, "check"));
-      const read =
-        command === null
-          ? { command, problems: [], truncated: false, timedOut: false }
-          : await projectProblems(link, projectId, command);
-      return context.json(projectProblemsSchema.parse(read));
     })
     .get(`${base}/projects/:projectId/tasks`, async (context) => {
       const projectId = projectIdOf(context);

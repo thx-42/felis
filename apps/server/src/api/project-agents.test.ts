@@ -1,7 +1,7 @@
 import { mkdtemp, readFile, rm } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
-import { agentEditsSchema, type ProjectAgentRight } from "@felis/shared";
+import type { ProjectAgentRight } from "@felis/shared";
 import { afterEach, expect, test } from "vitest";
 import type { ScriptedStep } from "../runs/testing.ts";
 import {
@@ -63,8 +63,8 @@ test("a reader reads, searches and lists, but authorize() refuses its writes", a
   );
 });
 
-test("an editor runs commands and edits files; each write is recorded with its lines", async () => {
-  const { say, base } = await withAgent("edit", [
+test("an editor runs commands and edits files", async () => {
+  const { say } = await withAgent("edit", [
     call("project_bash", { command: "printf 'a\\nb\\na\\n' > x.txt" }),
     call("project_edit_file", { path: "x.txt", oldText: "a", newText: "z" }),
     call("project_edit_file", { path: "x.txt", oldText: "b", newText: "B" }),
@@ -81,15 +81,6 @@ test("an editor runs commands and edits files; each write is recorded with its l
   expect(calls[0]?.exitCode).toBe(0);
   expect(calls[1]?.output).toContain("2 fois");
   expect(await readFile(join(setup.dir, "x.txt"), "utf8")).toBe("a\nB\na\n");
-  const edits = agentEditsSchema.parse(
-    await (await setup.server.browser.get(`${base}/agent-edits`)).json(),
-  ).edits;
-  expect(
-    edits.map(({ path, startLine, endLine }) => [path, startLine, endLine]),
-  ).toEqual([
-    ["x.txt", 2, 2],
-    ["src/y.ts", 1, 2],
-  ]);
 });
 
 test("an agent branches, pushes on the asking human's behalf, and never resets pushed commits", async () => {
@@ -137,8 +128,8 @@ test("an agent branches, pushes on the asking human's behalf, and never resets p
 const patch = (...lines: string[]) =>
   ["*** Begin Patch", ...lines, "*** End Patch"].join("\n");
 
-test("a patch updates, adds, deletes and moves files, each write recorded", async () => {
-  const { say, base } = await withAgent("edit", [
+test("a patch updates, adds, deletes and moves files", async () => {
+  const { say } = await withAgent("edit", [
     call("project_apply_patch", {
       patch: patch(
         "*** Update File: a.txt",
@@ -171,15 +162,6 @@ test("a patch updates, adds, deletes and moves files, each write recorded", asyn
   expect(await read("docs/b.md")).toBe("titre\ny\n");
   await expect(read("vieux.txt")).rejects.toThrow();
   await expect(read("b.txt")).rejects.toThrow();
-  const edits = agentEditsSchema.parse(
-    await (await setup.server.browser.get(`${base}/agent-edits`)).json(),
-  ).edits;
-  expect(edits.map(({ path, startLine }) => [path, startLine])).toEqual([
-    ["a.txt", 2],
-    ["src/neuf.ts", 1],
-    // Moved: new at its path, all its lines are the agent's.
-    ["docs/b.md", 1],
-  ]);
 });
 
 test("a patch whose context is not found changes no file and says which part", async () => {

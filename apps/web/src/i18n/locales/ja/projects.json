@@ -111,8 +111,6 @@
     "keyUse": "送信のたびにクリックで許可されます。",
     "runCommand": "実行コマンド",
     "runCommandExample": "npm run dev",
-    "checkCommand": "チェック",
-    "checkCommandDetected": "package.json の typecheck、lint、check スクリプト",
     "agents": "エージェント",
     "rights": {
       "none": "なし",

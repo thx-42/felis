@@ -2,7 +2,6 @@ import { type Project, spawnerRequestSchema } from "@felis/shared";
 import { afterEach, beforeEach, expect, test } from "vitest";
 import type { SpawnerLink } from "../computers/link.ts";
 import { createTestDatabase } from "../db/testing.ts";
-import { changedLines } from "./agent-edits.ts";
 import { createProjectAgents, type ProjectAgents } from "./project-agents.ts";
 
 let database: Awaited<ReturnType<typeof createTestDatabase>>;
@@ -43,26 +42,6 @@ test("an agent whose turn ends while waiting leaves the line with an error", asy
   expect(projects.holderOf("kumo")).toBe("moka");
 });
 
-test("the changed lines are those between what both versions share", () => {
-  expect(changedLines("a\nb\nc\n", "a\nB\nc\n")).toEqual({
-    startLine: 2,
-    endLine: 2,
-  });
-  expect(changedLines("a\nc\n", "a\nb1\nb2\nc\n")).toEqual({
-    startLine: 2,
-    endLine: 3,
-  });
-  expect(changedLines(undefined, "1\n2\n3\n")).toEqual({
-    startLine: 1,
-    endLine: 3,
-  });
-  // Lines only removed: the cursor stays where they were.
-  expect(changedLines("a\nb\nc\n", "a\nc\n")).toEqual({
-    startLine: 2,
-    endLine: 2,
-  });
-});
-
 test("a write sends the spawner only what its request allows", async () => {
   const sent: unknown[] = [];
   const link = {
@@ -79,7 +58,7 @@ test("a write sends the spawner only what its request allows", async () => {
   const target = { id: "kumo", machineId: "local" } as Project;
   // The tool's input also names the project: it must not reach the spawner.
   const input = { path: "package.json", content: "{}", project: "test" };
-  await agents.computerOf(target, "moka").writeFile("", input);
+  await agents.computerOf(target).writeFile("", input);
   expect(sent).toEqual([
     {
       id: "r1",
