@@ -65,11 +65,18 @@ const biome = process.argv.includes("--with-biome")
   ? run(bin("biome"), ["ci"])
   : Promise.resolve(0);
 
-const allLargeWarm = largeProjects.every(([name]) => existsSync(cacheOf(name)));
+const licenses = process.argv.includes("--with-licenses")
+  ? run(process.execPath, [join(root, "scripts", "licenses.ts")])
+  : Promise.resolve(0);
+
+// On CI runners (16 GB RAM), run large projects in parallel even when cold.
+const parallelLarge =
+  process.env.CI === "true" ||
+  largeProjects.every(([name]) => existsSync(cacheOf(name)));
 
 const smallDone = Promise.all(smallProjects.map(checkProject));
 let largeCodes: number[];
-if (allLargeWarm) {
+if (parallelLarge) {
   largeCodes = await Promise.all(largeProjects.map(checkProject));
 } else {
   largeCodes = [];
@@ -80,5 +87,10 @@ if (allLargeWarm) {
   }
 }
 
-const codes = [...(await smallDone), ...largeCodes, await biome];
+const codes = [
+  ...(await smallDone),
+  ...largeCodes,
+  await biome,
+  await licenses,
+];
 if (codes.some((code) => code !== 0)) process.exit(1);

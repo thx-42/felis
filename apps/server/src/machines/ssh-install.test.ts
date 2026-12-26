@@ -34,6 +34,7 @@ afterEach(async () => {
 function connect(ssh: TestSshServer): Promise<Client> {
   return new Promise((resolve, reject) => {
     const client = new Client();
+    client.on("connect", () => client.setNoDelay(true));
     client.on("ready", () => resolve(client));
     client.on("error", reject);
     client.connect({

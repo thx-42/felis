@@ -261,6 +261,9 @@ export async function startTestSshServer(
   let current: Connection | undefined;
   const active = new Set<Connection>();
   const server = new Server({ hostKeys: [hostKey.private] }, (connection) => {
+    (
+      connection as Connection & { setNoDelay?: (noDelay: boolean) => void }
+    ).setNoDelay?.(true);
     state.connections += 1;
     active.add(connection);
     connection.on("close", () => {

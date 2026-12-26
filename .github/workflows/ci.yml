@@ -26,8 +26,27 @@ jobs:
         with:
           # The PR merge commit's first parent is the base for Vitest.
           fetch-depth: 2
+      - uses: actions/cache/restore@0057852bfaa89a56745cba8c7296529d2fc39830 # v4
+        id: ripgrep
+        if: matrix.suite != 'static'
+        with:
+          path: ~/.local/bin/rg
+          key: rg-v1-${{ runner.os }}-${{ runner.arch }}
       - if: matrix.suite != 'static'
-        run: command -v rg || sudo apt-get install -y --no-install-recommends ripgrep
+        run: |
+          if [ -x "$HOME/.local/bin/rg" ] && "$HOME/.local/bin/rg" --version >/dev/null 2>&1; then
+            echo "$HOME/.local/bin" >> "$GITHUB_PATH"
+          elif ! command -v rg >/dev/null 2>&1; then
+            sudo apt-get install -y --no-install-recommends ripgrep
+            mkdir -p "$HOME/.local/bin"
+            cp "$(command -v rg)" "$HOME/.local/bin/rg"
+            echo "$HOME/.local/bin" >> "$GITHUB_PATH"
+          fi
+      - uses: actions/cache/save@0057852bfaa89a56745cba8c7296529d2fc39830 # v4
+        if: matrix.suite != 'static' && steps.ripgrep.outputs.cache-hit != 'true' && (matrix.suite == '1/5' || matrix.suite == 'changed')
+        with:
+          path: ~/.local/bin/rg
+          key: ${{ steps.ripgrep.outputs.cache-primary-key }}
       - uses: actions/cache/restore@0057852bfaa89a56745cba8c7296529d2fc39830 # v4
         id: modules
         with:
@@ -53,8 +72,21 @@ jobs:
         with:
           path: *modules
           key: ${{ steps.modules.outputs.cache-primary-key }}
+      - uses: actions/cache/restore@0057852bfaa89a56745cba8c7296529d2fc39830 # v4
+        id: tsc
+        if: matrix.suite == 'static'
+        with:
+          path: node_modules/.cache/tsc
+          key: tsc-v1-${{ runner.os }}-node26-${{ github.sha }}
+          restore-keys: |
+            tsc-v1-${{ runner.os }}-node26-
       - if: matrix.suite == 'static'
         run: pnpm run check:static
+      - uses: actions/cache/save@0057852bfaa89a56745cba8c7296529d2fc39830 # v4
+        if: matrix.suite == 'static' && steps.tsc.outputs.cache-hit != 'true'
+        with:
+          path: node_modules/.cache/tsc
+          key: ${{ steps.tsc.outputs.cache-primary-key }}
       - if: matrix.suite == 'changed'
         env:
           BASE: ${{ github.event.pull_request.base.sha }}
