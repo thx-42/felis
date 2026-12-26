@@ -276,6 +276,8 @@
     "agents": "Responder a las preguntas de los agentes",
     "agentsText": "Cuando ya conoce tu respuesta, en los espacios donde responde solo. En los demás, la prepara.",
     "accepts": "Aceptar que un agente escriba un archivo",
-    "acceptsText": "En los espacios donde responde solo, si pediste ese trabajo. Siempre te pregunta para ejecutar un comando, pagar, enviar o dar un permiso."
+    "acceptsText": "En los espacios donde responde solo, si pediste ese trabajo. Siempre te pregunta para ejecutar un comando, pagar, enviar o dar un permiso.",
+    "computers": "Trabajar en los ordenadores de tus espacios",
+    "computersText": "Donde puede usar sus herramientas («A quién responde») y tú tienes acceso al ordenador. Allí tiene su propia sesión: sus archivos y accesos se quedan en él."
   }
 }

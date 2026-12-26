@@ -3,6 +3,7 @@ import type { Database } from "../db/database.ts";
 import { newId } from "../db/id.ts";
 import { agent, computer, member, run } from "../db/schema.ts";
 import { AppError } from "../errors.ts";
+import { borrowsHere } from "./borrowed.ts";
 
 export function computerIds(db: Database, workspaceId: string): string[] {
   return db
@@ -17,7 +18,8 @@ export function computerIds(db: Database, workspaceId: string): string[] {
 /**
  * Where an agent's computers are, and the member that holds one for it: its
  * home's, wherever a personal agent works (D-229). It thus has one computer at
- * a time, in all its workspaces together.
+ * a time, in all its workspaces together; a representative may instead work on
+ * those of the workspace it is in (D-430).
  */
 export function computerSeat(
   db: Database,
@@ -35,7 +37,12 @@ export function computerSeat(
     .get();
   if (!here) throw new AppError("NOT_FOUND", "agents:errors.agentNotFound");
   const { workspaceId, agentId, home } = here;
-  if (!agentId || !home || home === workspaceId) {
+  if (
+    !agentId ||
+    !home ||
+    home === workspaceId ||
+    borrowsHere(db, agentMemberId)
+  ) {
     return { workspaceId, holder: agentMemberId };
   }
   const atHome = db
@@ -47,20 +54,22 @@ export function computerSeat(
   return { workspaceId: home, holder: atHome.id };
 }
 
-/** The agent's members, one per workspace it is in. */
-export function seatsOf(db: Database, agentMemberId: string): string[] {
+/** The agent's members that work on the same computers as this one. */
+function seatsOf(db: Database, agentMemberId: string): string[] {
   const self = db
     .select({ agentId: member.agentId })
     .from(member)
     .where(eq(member.id, agentMemberId))
     .get();
   if (!self?.agentId) return [agentMemberId];
+  const { holder } = computerSeat(db, agentMemberId);
   return db
     .select({ id: member.id })
     .from(member)
     .where(eq(member.agentId, self.agentId))
     .all()
-    .map((row) => row.id);
+    .map((row) => row.id)
+    .filter((id) => computerSeat(db, id).holder === holder);
 }
 
 /** Adds a computer to the workspace; it stays asleep until an agent comes. */
@@ -108,7 +117,7 @@ function hasRun(
   return found !== undefined;
 }
 
-/** The agent has a run going, in any workspace: what it holds stays its own. */
+/** The agent has a run going wherever it uses this computer: it stays its own. */
 export const running = (db: Database, agentMemberId: string) =>
   hasRun(db, agentMemberId, "running");
 

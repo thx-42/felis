@@ -118,6 +118,7 @@ on(/^\/api\/representative$/, () => ({
   alerts: true,
   answersAgents: true,
   accepts: false,
+  computers: false,
   places: [],
 }));
 on(/^\/api\/representative\/report$/, () => ({

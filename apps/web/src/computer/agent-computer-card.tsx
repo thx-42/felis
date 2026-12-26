@@ -23,7 +23,7 @@ import { agentTotals, type Period } from "./usage-model.ts";
 function Place({ agent }: { agent: AgentSummary }) {
   const { t } = useTranslation("computer");
   const status = useComputer(agent.id).data;
-  const list = useWorkspaceComputers(agent.workspaceId).data;
+  const list = useWorkspaceComputers(status?.workspaceId).data;
   const control = useSeatControl();
   const [screen, setScreen] = useState(false);
   const computer = list?.computers.find((one) => one.id === status?.computerId);

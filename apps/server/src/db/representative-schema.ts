@@ -36,6 +36,8 @@ export const representative = sqliteTable("representative", {
     .default(true),
   /** Lets them write a file its owner would be asked about (D-429). */
   accepts: integer("accepts", { mode: "boolean" }).notNull().default(false),
+  /** Works on the computers of the workspace it is in (D-430). */
+  computers: integer("computers", { mode: "boolean" }).notNull().default(false),
 });
 
 /** What it may do in one workspace; without a row it does not read it. */

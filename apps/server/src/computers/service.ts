@@ -235,11 +235,14 @@ export function createComputers(deps: ComputersDeps) {
     sweep: (now = Date.now()) => sweep(context, now),
     /** An agent's turn ended: its place goes to the next in line. */
     turnEnded(agentMemberId: string): void {
-      if (running(db, agentMemberId)) return;
       const { holder } = computerSeat(db, agentMemberId);
-      context.ended.set(holder, Symbol());
-      leases.leave(holder, waitEnded());
-      releaseIfIdle(context, holder);
+      // Its owner may have changed, meanwhile, whose computer it works on.
+      for (const one of new Set([holder, agentMemberId])) {
+        if (running(db, one)) continue;
+        context.ended.set(one, Symbol());
+        leases.leave(one, waitEnded());
+        releaseIfIdle(context, one);
+      }
     },
     onStates: (list: { computerId: string; state: ComputerState }[]) =>
       onStates(context, list),

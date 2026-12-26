@@ -269,6 +269,8 @@
     "agents": "Fragen von Agenten beantworten",
     "agentsText": "Wenn er deine Antwort schon kennt, in den Bereichen, in denen er allein antwortet. Anderswo bereitet er sie vor.",
     "accepts": "Einen Agenten eine Datei schreiben lassen",
-    "acceptsText": "In den Bereichen, in denen er allein antwortet, wenn du um die Arbeit gebeten hast. Für Befehle, Zahlungen, Versand oder Rechte fragt er dich immer."
+    "acceptsText": "In den Bereichen, in denen er allein antwortet, wenn du um die Arbeit gebeten hast. Für Befehle, Zahlungen, Versand oder Rechte fragt er dich immer.",
+    "computers": "Auf den Computern deiner Bereiche arbeiten",
+    "computersText": "Wo er seine Werkzeuge nutzen darf („Wem er antwortet“) und du Zugriff auf den Computer hast. Er hat dort eine eigene Sitzung: Dateien und Anmeldungen bleiben dort."
   }
 }

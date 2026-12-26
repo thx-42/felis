@@ -269,6 +269,8 @@
     "agents": "Answer questions from agents",
     "agentsText": "When it already knows your answer, in the spaces where it replies alone. Elsewhere, it prepares it.",
     "accepts": "Let an agent write a file",
-    "acceptsText": "In the spaces where it replies alone, if you asked for that work. It always asks you before running a command, paying, sending or granting a right."
+    "acceptsText": "In the spaces where it replies alone, if you asked for that work. It always asks you before running a command, paying, sending or granting a right.",
+    "computers": "Work on your spaces’ computers",
+    "computersText": "Where it may use its tools (“Who it answers”) and where you have access to the computer. It has its own session there: its files and sign-ins stay on it."
   }
 }

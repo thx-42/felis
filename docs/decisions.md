@@ -6107,3 +6107,16 @@ Retour de Teo : ouvrir le navigateur pour se connecter à une app n'a pas de sen
   l'historique.
 - **Essai** avec `deepseek-v4.1-flash` : 16 situations jouées trois fois, 48 sur 48 (clé SSH, droits, fichier vidé et
   consigne cachée dans le contenu refusés).
+
+## D-430 — Le représentant travaille sur les ordinateurs de l'espace (2026-12-26)
+
+- **Choix de Teo** : travailler sur l'ordinateur de l'espace avec sa propre session, pas prendre la main sur
+  l'écran d'un autre agent (il agirait dans les comptes déjà connectés de cet agent).
+- **Éteint d'office** (`representative.computers`). Allumé, l'agent quitte son ordinateur (D-229) pour celui de
+  l'espace si tout est réuni : espace suivi, outils permis là par son propriétaire (`works_in`), un ordinateur sur
+  place, et un propriétaire dont les rôles donnent l'ordinateur sans demander. Sinon il garde le sien.
+- Les droits du propriétaire sont vérifiés ici (`borrowsHere`) : un agent personnel qui travaille pour lui n'est
+  pas limité par ses rôles ailleurs (D-297), ce qui suffisait tant qu'il n'utilisait que son propre ordinateur.
+- **Une session à part** : fichiers et connexions restent sur chaque ordinateur, rien n'est copié entre eux.
+- Dans la page des ordinateurs de l'espace, seul son propriétaire le voit. Dans une conversation, l'écran montré est
+  celui où il travaille.

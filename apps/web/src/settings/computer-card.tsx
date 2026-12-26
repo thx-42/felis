@@ -232,7 +232,9 @@ export function ComputerCard({ computer, agents, ...on }: CardProps) {
         <GiveComputer
           workspaceId={on.workspaceId}
           computer={computer}
-          agents={[...agents.values()]}
+          agents={[...agents.values()].filter(
+            (agent) => agent.workspaceId === on.workspaceId,
+          )}
         />
       )}
     </div>
