@@ -94,6 +94,14 @@ export async function isRepresented(world: World): Promise<void> {
     .getByText("Il écrit tes réponses. Tu relis, tu envoies.")
     .waitFor();
   await bothSizes(world, "represent-settings");
+  // Saying yes for its owner is off until they turn it on.
+  const accepts = page.getByRole("switch", {
+    name: "Accepter qu’un agent écrive un fichier",
+  });
+  expect(await accepts.isChecked()).toBe(false);
+  await accepts.click();
+  await expect.poll(() => accepts.isChecked()).toBe(true);
+  await bothSizes(world, "represent-also");
 
   seedsAReport(world);
   await opensHomeToday(world);

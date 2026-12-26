@@ -105,6 +105,51 @@ function History({ detail }: { detail: AgentDetail }) {
   );
 }
 
+/** What else it does in their place, each its own switch (D-429). */
+function AlsoMay({
+  agentId,
+  settings,
+}: {
+  agentId: string;
+  settings: Representative;
+}) {
+  const { t } = useTranslation("agents");
+  const set = useSetRepresentative();
+  return (
+    <>
+      <h3 className="m-sub">{t("represent.also")}</h3>
+      <Box>
+        <Row
+          title={t("represent.agents")}
+          text={set.error ? errorText(set.error) : t("represent.agentsText")}
+          aside={
+            <Switch
+              label={t("represent.agents")}
+              checked={settings.answersAgents}
+              disabled={set.isPending}
+              onChange={(answersAgents) =>
+                set.mutate({ agentId, answersAgents })
+              }
+            />
+          }
+        />
+        <Row
+          title={t("represent.accepts")}
+          text={t("represent.acceptsText")}
+          aside={
+            <Switch
+              label={t("represent.accepts")}
+              checked={settings.accepts}
+              disabled={set.isPending}
+              onChange={(accepts) => set.mutate({ agentId, accepts })}
+            />
+          }
+        />
+      </Box>
+    </>
+  );
+}
+
 /** How often it reports, and where that shows: in its home, nowhere else. */
 function Rhythm({
   detail,
@@ -207,6 +252,7 @@ export function RepresentPanel({ detail }: { detail: AgentDetail }) {
               agentName={header.name}
             />
           ))}
+          <AlsoMay agentId={detail.id} settings={settings} />
           <Rhythm detail={detail} settings={settings} />
           <h3 className="m-sub">{t("represent.between")}</h3>
           <Box>

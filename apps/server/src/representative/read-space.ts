@@ -15,6 +15,7 @@ import { workspaceLocale } from "../i18n/workspace-locale.ts";
 import { memberHandles } from "../runs/member-handles.ts";
 import { askWithoutTools, type ToollessDeps } from "../runs/toolless.ts";
 import { type AlertDeps, alertOwner } from "./alert.ts";
+import { openQuestion, spokeEnough } from "./question.ts";
 import { mayReply, type ReplyDeps, replyVerdict, sendReply } from "./reply.ts";
 import type { ItemRow } from "./report.ts";
 import { type FollowedPlace, followedPlaces } from "./store.ts";
@@ -112,9 +113,10 @@ async function prepareReply(
 ): Promise<void> {
   const { db } = deps;
   if (replyVerdict(place, place.agentMemberId) === "deny") return;
-  if (answeredElsewhere(db, asked) || !mayReply(db, place, asked.threadId)) {
-    return;
-  }
+  const here = { threadId: asked.threadId, messageId: asked.id };
+  if (answeredElsewhere(db, asked) || !mayReply(db, place, here)) return;
+  const byAgent = openQuestion(db, place, asked.threadId) === asked.id;
+  if (byAgent && !place.answersAgents) return;
   const around = saidSince(db, {
     workspaceId: place.workspaceId,
     reader: place.ownerMemberId,
@@ -139,8 +141,10 @@ async function prepareReply(
       one.agentMemberId === place.agentMemberId,
   );
   // Only to a person: two representatives would answer each other for ever.
-  if (!askedByHuman(db, asked)) return;
-  if (!now || !answer.sure || !mayReply(db, now, asked.threadId)) return;
+  // An agent at work for its owner is told a few times, then they take over.
+  if (byAgent ? !now?.answersAgents : !askedByHuman(db, asked)) return;
+  if (!now || !answer.sure || !mayReply(db, now, here)) return;
+  if (byAgent && spokeEnough(db, now, asked.threadId)) return;
   if (replyVerdict(now, now.agentMemberId) !== "allow") return;
   if (ownerWroteAfter(db, now, asked)) return;
   sendReply(deps, now, row, { text: answer.reply, status: "alone" });
@@ -241,7 +245,7 @@ export async function readSpace(
     if (!asked || item.text === "") continue;
     // Nobody waits for an answer to what the human wrote themselves.
     const waits =
-      item.waits &&
+      (item.waits || openQuestion(db, place, asked.threadId) === asked.id) &&
       asked.authorMemberId !== place.ownerMemberId &&
       !ownerWroteAfter(db, place, asked);
     const row = keepItem(db, place, asked, { text: item.text, waits });

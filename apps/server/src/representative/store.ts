@@ -23,6 +23,8 @@ export function representativeOf(db: Database, userId: string) {
       agentId: representative.agentId,
       rhythm: representative.rhythm,
       alerts: representative.alerts,
+      answersAgents: representative.answersAgents,
+      accepts: representative.accepts,
       homeWorkspaceId: agent.workspaceId,
     })
     .from(representative)
@@ -50,6 +52,8 @@ export function followedPlaces(db: Database) {
       userId: representative.userId,
       rhythm: representative.rhythm,
       alerts: representative.alerts,
+      answersAgents: representative.answersAgents,
+      accepts: representative.accepts,
       workspaceId: representativePlace.workspaceId,
       level: representativePlace.level,
       readThrough: representativePlace.readThrough,
@@ -130,6 +134,8 @@ export function readRepresentative(
     agentId: found?.agentId ?? null,
     rhythm: found?.rhythm ?? "live",
     alerts: found?.alerts ?? true,
+    answersAgents: found?.answersAgents ?? true,
+    accepts: found?.accepts ?? false,
     places: placesOfUser(db, userId).map(({ readAt: _, ...place }) => place),
   };
 }
@@ -141,7 +147,7 @@ export function readRepresentative(
 export function setRepresentative(
   db: Database,
   userId: string,
-  { agentId, rhythm, alerts }: SetRepresentative,
+  { agentId, rhythm, ...switches }: SetRepresentative,
 ): void {
   if (agentId === null) {
     db.delete(representative).where(eq(representative.userId, userId)).run();
@@ -166,13 +172,13 @@ export function setRepresentative(
       .where(eq(representativePlace.userId, userId))
       .get();
     tx.insert(representative)
-      .values({ userId, agentId, rhythm: rhythm ?? "live", alerts })
+      .values({ userId, agentId, rhythm: rhythm ?? "live", ...switches })
       .onConflictDoUpdate({
         target: representative.userId,
         set: {
           agentId,
           ...(rhythm && { rhythm }),
-          ...(alerts !== undefined && { alerts }),
+          ...switches,
         },
       })
       .run();

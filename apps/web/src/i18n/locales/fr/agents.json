@@ -269,6 +269,11 @@
       "live": "En continu"
     },
     "alerts": "Me prévenir si c’est urgent",
-    "alertsText": "Il lit aussitôt un message qui te nomme ou te répond."
+    "alertsText": "Il lit aussitôt un message qui te nomme ou te répond.",
+    "also": "À ta place, il peut aussi",
+    "agents": "Répondre aux questions des agents",
+    "agentsText": "Quand il connaît déjà ta réponse, dans les espaces où il répond seul. Ailleurs, il la prépare.",
+    "accepts": "Accepter qu’un agent écrive un fichier",
+    "acceptsText": "Dans les espaces où il répond seul, si tu as demandé ce travail. Il te demande toujours pour lancer une commande, payer, envoyer ou donner un droit."
   }
 }

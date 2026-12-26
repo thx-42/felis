@@ -69,6 +69,8 @@ export type AgentAction =
   | "owner.report"
   /** Replies to someone in its owner's place, signed by both (D-427). */
   | "owner.represent"
+  /** Says yes in its owner's place to a file another agent writes (D-429). */
+  | "owner.accept"
   | "secret.list"
   /** Searches the web or reads a public page, from the server (D-275). */
   | "web.search"

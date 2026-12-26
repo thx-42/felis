@@ -12,7 +12,7 @@ import { noMentions } from "../chat/mentions.ts";
 import { postMessage } from "../chat/post-message.ts";
 import type { Database } from "../db/database.ts";
 import { newId } from "../db/id.ts";
-import { channel, member, thread, user } from "../db/schema.ts";
+import { channel, member, run, thread, toolCall, user } from "../db/schema.ts";
 import { workspaceWithMoka } from "../proactive/testing.ts";
 import { sequenceModel } from "../runs/testing.ts";
 import { createRepresentatives } from "./watch.ts";
@@ -126,6 +126,86 @@ const userOf = (db: Database, memberId: string) =>
     .where(eq(member.id, memberId))
     .get()?.id ?? "";
 
+/** Karim's seat becomes an agent's, at work for the owner and waiting on them. */
+export function agentWaits(
+  db: Database,
+  who: { threadId: string; agentMemberId: string; userId: string },
+) {
+  const runId = newId();
+  const { threadId, agentMemberId, userId } = who;
+  db.update(member)
+    .set({ userId: null, agentId: newId() })
+    .where(eq(member.id, agentMemberId))
+    .run();
+  db.insert(run)
+    .values({
+      id: runId,
+      threadId,
+      agentMemberId,
+      status: "waiting",
+      providerId: "none",
+      model: "none",
+      requesterUserId: userId,
+      startedAt: new Date(),
+    })
+    .run();
+  return {
+    runId,
+    asks: (question: string, options: string[] = []) =>
+      postMessage(db, {
+        threadId,
+        authorMemberId: agentMemberId,
+        bodyMd: question,
+        runId,
+        card: { kind: "choices", question, options, multiple: false },
+      }),
+    wants(toolName: string, input: object): string {
+      const id = newId();
+      db.insert(toolCall)
+        .values({
+          id,
+          runId,
+          threadId,
+          callId: id,
+          toolName,
+          inputJson: input,
+          summary: "devis.md",
+          verdict: "ask",
+          status: "pending",
+          startedAt: new Date(),
+        })
+        .run();
+      return id;
+    },
+  };
+}
+
+/** The watch, and what it told the rest of the server. */
+function watching(
+  server: Server,
+  modelFactory: ReturnType<typeof askedModel>["modelFactory"],
+) {
+  const posted: string[] = [];
+  const alerts: string[][] = [];
+  const answered: string[][] = [];
+  const decided: string[] = [];
+  const watch = createRepresentatives({
+    db: server.db,
+    vault: server.vault,
+    dataDir: server.dataDir,
+    modelFactory,
+    logger: pino({ level: "silent" }),
+    notify: () => undefined,
+    onPosted: (threadId) => posted.push(threadId),
+    onAnswered: (threadId, { bodyMd, userId: by }) =>
+      answered.push([threadId, bodyMd, by]),
+    decide: async ({ toolCallId }) => decided.push(toolCallId),
+    onUrgent: (userId, threadId, { title, body }) =>
+      alerts.push([userId, threadId, title, body]),
+  });
+  return { watch, posted, alerts, answered, decided };
+}
+
 export async function representScene() {
   const { modelFactory, next, read } = askedModel();
   const server = await createSignedInApp({ modelFactory });
@@ -147,19 +227,7 @@ export async function representScene() {
         members: authorMemberId === karimId ? [ownerId] : [],
       },
     });
-  const posted: string[] = [];
-  const alerts: string[][] = [];
-  const watch = createRepresentatives({
-    db,
-    vault: server.vault,
-    dataDir: server.dataDir,
-    modelFactory,
-    logger: pino({ level: "silent" }),
-    notify: () => undefined,
-    onPosted: (threadId) => posted.push(threadId),
-    onUrgent: (userId, threadId, { title, body }) =>
-      alerts.push([userId, threadId, title, body]),
-  });
+  const { watch, ...told } = watching(server, modelFactory);
   const put = (path: string, body: object) =>
     server.browser.get(`/api/representative${path}`, {
       method: "PUT",
@@ -181,8 +249,7 @@ export async function representScene() {
   const acts = {
     room,
     say,
-    posted,
-    alerts,
+    ...told,
     watch,
     put,
     follow,

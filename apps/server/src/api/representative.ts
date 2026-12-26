@@ -17,7 +17,11 @@ import type { Database } from "../db/database.ts";
 import { representativeItem } from "../db/schema.ts";
 import { AppError } from "../errors.ts";
 import { askSpaces } from "../representative/ask-spaces.ts";
-import { mayReply, sendReply } from "../representative/reply.ts";
+import {
+  mayReply,
+  type ReplyDeps,
+  sendReply,
+} from "../representative/reply.ts";
 import {
   type ItemRow,
   readReport,
@@ -56,7 +60,7 @@ function waitingItem(db: Database, userId: string, id: string) {
 
 /** Sends the reply as they left it, or leaves the matter to them. */
 function settle(
-  deps: { db: Database; notify: (workspaceId: string) => void },
+  deps: ReplyDeps,
   userId: string,
   row: ItemRow,
   input: DecideReportItem,
@@ -72,7 +76,7 @@ function settle(
   const place = followedPlaces(db).find(
     (one) => one.userId === userId && one.workspaceId === row.workspaceId,
   );
-  if (!place || !mayReply(db, place, row.threadId)) {
+  if (!place || !mayReply(db, place, row)) {
     throw new AppError("FORBIDDEN", "representative:errors.cannotWrite");
   }
   sendReply(deps, place, row, { text: input.text, status: "sent" });
@@ -84,7 +88,7 @@ function settle(
  */
 export function representativeRoutes(
   deps: ToollessDeps & {
-    runs: Pick<RunService, "signals">;
+    runs: Pick<RunService, "signals" | "respond">;
     logger?: Logger | undefined;
   },
 ) {
@@ -132,7 +136,12 @@ export function representativeRoutes(
     .post(`${base}/items/:id`, jsonBody(decideReportItemSchema), (context) => {
       const { userId } = context.var;
       const row = waitingItem(db, userId, context.req.param("id"));
-      settle({ db, notify }, userId, row, context.req.valid("json"));
+      settle(
+        { db, notify, onAnswered: deps.runs.respond },
+        userId,
+        row,
+        context.req.valid("json"),
+      );
       return context.body(null, 204);
     })
     .post(`${base}/ask`, jsonBody(askSpacesSchema), async (context) => {

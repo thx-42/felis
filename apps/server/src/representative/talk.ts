@@ -1,6 +1,7 @@
 import { randomBytes } from "node:crypto";
 import { and, desc, eq, gt, isNull, notInArray } from "drizzle-orm";
 import { isClosed, readsThread } from "../chat/access.ts";
+import { readCard } from "../chat/card.ts";
 import { isGatewayThread } from "../chat/unread.ts";
 import type { Database } from "../db/database.ts";
 import { channel, message, thread } from "../db/schema.ts";
@@ -25,6 +26,8 @@ export type Said = {
   bodyMd: string;
   replyToId: string | null;
   mentions: unknown;
+  /** What an agent offers to answer. */
+  options: readonly string[];
   createdAt: Date;
 };
 
@@ -32,6 +35,11 @@ export type Said = {
 export function idAt(date: Date): string {
   const hex = date.getTime().toString(16).padStart(12, "0");
   return `${hex.slice(0, 8)}-${hex.slice(8)}-7000-8000-000000000000`;
+}
+
+function optionsOf(stored: unknown): readonly string[] {
+  const card = readCard(stored);
+  return card?.kind === "choices" ? card.options : [];
 }
 
 /** What was said in a workspace after a message, where `reader` may read it. */
@@ -81,6 +89,7 @@ export function saidSince(
       bodyMd: row.message.bodyMd,
       replyToId: row.message.replyToId,
       mentions: row.message.mentions,
+      options: optionsOf(row.message.card),
       createdAt: row.message.createdAt,
     }));
 }
@@ -120,7 +129,9 @@ export function transcript(
   // From the end: when it is too long, the oldest is what is left out.
   for (const one of [...said].reverse()) {
     const who = handles.get(one.authorMemberId);
-    const line = `${placeName(one.place)} · ${one.createdAt.toISOString().slice(0, 16)} · @${who?.handle ?? "?"} (${who?.kind ?? "?"}): ${one.bodyMd.trim().slice(0, messageMax)}`;
+    const offered =
+      one.options.length > 0 ? ` [${one.options.join(" | ")}]` : "";
+    const line = `${placeName(one.place)} · ${one.createdAt.toISOString().slice(0, 16)} · @${who?.handle ?? "?"} (${who?.kind ?? "?"}): ${one.bodyMd.trim().slice(0, messageMax)}${offered}`;
     length += line.length;
     if (length > talkMax) break;
     lines.unshift({ one, line });

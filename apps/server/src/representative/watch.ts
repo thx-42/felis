@@ -4,6 +4,8 @@ import { readMentions } from "../chat/mentions.ts";
 import type { Database } from "../db/database.ts";
 import { message } from "../db/schema.ts";
 import { nextClockTime } from "../proactive/schedule-times.ts";
+import { type AcceptDeps, createAccepting } from "./accept.ts";
+import { openQuestion } from "./question.ts";
 import { type RepresentDeps, readSpace, unreadBy } from "./read-space.ts";
 import { type FollowedPlace, followedPlaces } from "./store.ts";
 import type { Said } from "./talk.ts";
@@ -24,6 +26,7 @@ const clocks = { morning: ["07:00"], twice: ["07:00", "18:00"] } as const;
 /** The owner is named, or one of their messages is answered. */
 function callsOwner(db: Database, place: FollowedPlace, one: Said): boolean {
   if (one.authorMemberId === place.ownerMemberId) return false;
+  if (openQuestion(db, place, one.threadId) === one.id) return true;
   if (readMentions(one.mentions).members.includes(place.ownerMemberId)) {
     return true;
   }
@@ -69,14 +72,16 @@ export function isDue(
   return (since >= liveEveryMs && quiet >= quietMs) || since >= longestWaitMs;
 }
 
-type WatchDeps = RepresentDeps & {
-  logger: Pick<Logger, "warn">;
-  held?: (() => boolean) | undefined;
-};
+type WatchDeps = RepresentDeps &
+  AcceptDeps & {
+    logger: Pick<Logger, "warn">;
+    held?: (() => boolean) | undefined;
+  };
 
 /** Reads the workspaces of everyone who chose a representative, in turn. */
 export function createRepresentatives(deps: WatchDeps) {
   const retryAt = new Map<string, number>();
+  const accept = createAccepting(deps);
   let running = false;
   let timer: ReturnType<typeof setInterval> | undefined;
 
@@ -85,6 +90,7 @@ export function createRepresentatives(deps: WatchDeps) {
     running = true;
     try {
       for (const place of followedPlaces(deps.db)) {
+        await accept(place, now);
         const key = `${place.userId}:${place.workspaceId}`;
         if ((retryAt.get(key) ?? 0) > now.getTime()) continue;
         const fresh = unreadBy(deps.db, place, now);
