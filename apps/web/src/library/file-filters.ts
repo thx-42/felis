@@ -58,17 +58,28 @@ function counted(values: readonly string[]): FilterOption[] {
     .sort((a, b) => b.count - a.count || a.value.localeCompare(b.value));
 }
 
-/** What each filter can pick from these files, most frequent first. */
-export function filterOptions(documents: readonly DocumentSummary[]) {
+/** What each filter can pick from these files under the other active filters. */
+export function filterOptions(
+  documents: readonly DocumentSummary[],
+  filters: FileFilters,
+  now = new Date(),
+) {
+  const forFacet = (facet: keyof FileFilters) =>
+    filterDocuments(documents, { ...filters, [facet]: null }, now);
+  const dates = forFacet("date");
   return {
     person: counted(
-      documents.flatMap((doc) => [
+      forFacet("person").flatMap((doc) => [
         ...new Set(doc.people.map((one) => one.name)),
       ]),
     ),
-    type: counted(documents.map((doc) => documentCategory(doc.type))),
+    type: counted(forFacet("type").map((doc) => documentCategory(doc.type))),
+    date: dateRanges.map((range) => ({
+      value: range,
+      count: dates.filter((doc) => inRange(doc.date, range, now)).length,
+    })),
     addedBy: counted(
-      documents.flatMap((doc) => (doc.addedBy ? [doc.addedBy] : [])),
+      forFacet("addedBy").flatMap((doc) => (doc.addedBy ? [doc.addedBy] : [])),
     ),
   };
 }
