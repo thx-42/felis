@@ -96,6 +96,7 @@ export function openSsh(
         ),
       timeoutMs,
     );
+    client.on("connect", () => client.setNoDelay(true));
     client.on("ready", () => settle());
     client.on("error", (cause) =>
       settle(
