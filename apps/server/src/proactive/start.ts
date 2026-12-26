@@ -2,6 +2,7 @@ import type { Logger } from "pino";
 import type { Database } from "../db/database.ts";
 import { startIntake } from "../documents/intake-watch.ts";
 import type { CodexPool } from "../providers/codex/pool.ts";
+import type { AlertDeps } from "../representative/alert.ts";
 import { createRepresentatives } from "../representative/watch.ts";
 import type { ModelFactory } from "../runs/model.ts";
 import type { RunService } from "../runs/service.ts";
@@ -28,6 +29,7 @@ export type ProactiveStartDeps = {
   workflows: WorkflowService;
   remindEvent?: WakeDeps["remindEvent"];
   onPosted?: ((threadId: string, agentMemberId: string) => void) | undefined;
+  onUrgent?: AlertDeps["onUrgent"];
   held: () => boolean;
 };
 
@@ -76,6 +78,7 @@ export function startProactive(deps: ProactiveStartDeps) {
     logger,
     notify: runs.signals.notify,
     onPosted: deps.onPosted,
+    onUrgent: deps.onUrgent,
     held: deps.held,
   });
   representatives.start();

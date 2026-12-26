@@ -14,6 +14,7 @@ import { translate } from "../i18n/i18n.ts";
 import { workspaceLocale } from "../i18n/workspace-locale.ts";
 import { memberHandles } from "../runs/member-handles.ts";
 import { askWithoutTools, type ToollessDeps } from "../runs/toolless.ts";
+import { type AlertDeps, alertOwner } from "./alert.ts";
 import { mayReply, type ReplyDeps, replyVerdict, sendReply } from "./reply.ts";
 import type { ItemRow } from "./report.ts";
 import { type FollowedPlace, followedPlaces } from "./store.ts";
@@ -27,7 +28,8 @@ import {
 } from "./talk.ts";
 
 export type RepresentDeps = ToollessDeps &
-  ReplyDeps & { logger?: Pick<Logger, "warn"> | undefined };
+  ReplyDeps &
+  AlertDeps & { logger?: Pick<Logger, "warn"> | undefined };
 
 const firstLook = 24 * 60 * 60_000;
 /** What a reply may draw on, back in time. */
@@ -43,6 +45,7 @@ const readingSchema = z.object({
       message: z.number().int(),
       text: short(280),
       waits: z.boolean(),
+      urgent: z.boolean(),
     }),
   ),
 });
@@ -232,7 +235,7 @@ export async function readSpace(
     said: fresh,
     schema: readingSchema,
   });
-  const waiting: { row: ItemRow; asked: Said }[] = [];
+  const waiting: { row: ItemRow; asked: Said; urgent: boolean }[] = [];
   for (const item of answer.items.slice(0, itemsPerReading)) {
     const asked = shown[item.message - 1];
     if (!asked || item.text === "") continue;
@@ -242,7 +245,7 @@ export async function readSpace(
       asked.authorMemberId !== place.ownerMemberId &&
       !ownerWroteAfter(db, place, asked);
     const row = keepItem(db, place, asked, { text: item.text, waits });
-    if (row && waits) waiting.push({ row, asked });
+    if (row && waits) waiting.push({ row, asked, urgent: item.urgent });
   }
   db.update(representativePlace)
     .set({ readThrough: fresh.at(-1)?.id ?? place.readThrough, readAt: now })
@@ -256,5 +259,9 @@ export async function readSpace(
       // The report already says who waits: they answer themselves.
       deps.logger?.warn({ err, itemId: row.id }, "preparing a reply failed");
     }
+  }
+  // One notice per reading, once it is known what it could not settle alone.
+  for (const { row, urgent } of waiting) {
+    if (urgent && alertOwner(deps, place, row.id)) return;
   }
 }

@@ -267,6 +267,8 @@
       "morning": "Le matin",
       "twice": "Matin et soir",
       "live": "En continu"
-    }
+    },
+    "alerts": "Me prévenir si c’est urgent",
+    "alertsText": "Il lit aussitôt un message qui te nomme ou te répond."
   }
 }

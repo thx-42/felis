@@ -27,6 +27,8 @@ export const representativeSchema = z.object({
   /** Null while nobody represents them. */
   agentId: z.string().nullable(),
   rhythm: reportRhythmSchema,
+  /** Tells them at once when someone needs them urgently. */
+  alerts: z.boolean(),
   places: z.array(placeSchema),
 });
 
@@ -34,6 +36,7 @@ export const representativeSchema = z.object({
 export const setRepresentativeSchema = z.strictObject({
   agentId: z.string().min(1).nullable(),
   rhythm: reportRhythmSchema.optional(),
+  alerts: z.boolean().optional(),
 });
 
 export const setRepresentLevelSchema = z.strictObject({

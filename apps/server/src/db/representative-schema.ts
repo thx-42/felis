@@ -28,6 +28,8 @@ export const representative = sqliteTable("representative", {
     .notNull()
     .references(() => agent.id, { onDelete: "cascade" }),
   rhythm: text("rhythm", { enum: ["morning", "twice", "live"] }).notNull(),
+  /** Pushes a notice when someone needs its owner urgently. */
+  alerts: integer("alerts", { mode: "boolean" }).notNull().default(true),
 });
 
 /** What it may do in one workspace; without a row it does not read it. */

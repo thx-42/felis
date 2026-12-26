@@ -262,6 +262,8 @@
       "morning": "In the morning",
       "twice": "Morning and evening",
       "live": "As it goes"
-    }
+    },
+    "alerts": "Tell me when it is urgent",
+    "alertsText": "It reads a message that names or answers you right away."
   }
 }

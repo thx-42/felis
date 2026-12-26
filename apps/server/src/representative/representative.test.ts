@@ -23,7 +23,7 @@ async function setUp() {
 const at = (minutes: number) => new Date(Date.now() + minutes * 60_000);
 
 const waits = (text: string, message = 1) => ({
-  items: [{ message, text, waits: true }],
+  items: [{ message, text, waits: true, urgent: false }],
 });
 
 const lastIn = (threadId: string) =>
@@ -41,7 +41,16 @@ test("nobody reads anything before the owner chose; it then reports everywhere",
   say(quotes, karimId, "Le client Martin a accepté son devis.");
   next(
     { items: [] },
-    { items: [{ message: 1, text: "Devis Martin accepté", waits: false }] },
+    {
+      items: [
+        {
+          message: 1,
+          text: "Devis Martin accepté",
+          waits: false,
+          urgent: false,
+        },
+      ],
+    },
   );
   await watch.tick(at(5));
   expect(read).toEqual([]);
@@ -199,4 +208,45 @@ test("answers its owner across workspaces, and only in their private talk", asyn
   ]);
   const job = { runId: "none", agentMemberId: s.pixelId, threadId: quotes };
   expect(representedIn(s.db, job)).toBeNull();
+});
+
+test("tells its owner at once when it is urgent, unless it could settle it", async () => {
+  const s = await setUp();
+  await s.follow("report");
+  const site = s.room("chantier");
+  const urgent = {
+    items: [
+      {
+        message: 1,
+        text: "Karim a une fuite d’eau",
+        waits: true,
+        urgent: true,
+      },
+    ],
+  };
+  // Even with a report in the morning only.
+  await s.put("", { agentId: s.agentId, rhythm: "morning" });
+  s.say(site, s.karimId, "Rien de neuf.");
+  s.next({ items: [] });
+  await s.watch.tick(at(1));
+  s.say(site, s.karimId, "Fuite d’eau, je coupe où ?");
+  s.next(urgent);
+  await s.watch.tick(at(3));
+  expect(s.alerts).toEqual([
+    [s.userId, site, "Urgent, dans #chantier", "Karim a une fuite d’eau"],
+  ]);
+
+  await s.follow("answer");
+  s.say(site, s.karimId, "Et la vanne ?");
+  s.next(urgent, { reply: "Derrière la porte.", sure: true });
+  await s.watch.tick(at(5));
+  expect(lastIn(site)?.bodyMd).toBe("Derrière la porte.");
+  expect(s.alerts).toHaveLength(1);
+
+  await s.put("", { agentId: s.agentId, alerts: false });
+  await s.follow("report");
+  s.say(site, s.karimId, "Ça déborde !");
+  s.next(urgent);
+  await s.watch.tick(at(7));
+  expect(s.alerts).toHaveLength(1);
 });

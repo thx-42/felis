@@ -50,9 +50,9 @@ export function isDue(
     return false;
   }
   const quiet = now.getTime() - last.createdAt.getTime();
-  // Someone waits for a reply it may write: that does not wait for the report.
+  // Someone calls the owner: a reply or an alert does not wait for the report.
   if (
-    place.level !== "report" &&
+    (place.level !== "report" || place.alerts) &&
     quiet >= directQuietMs &&
     fresh.some((one) => callsOwner(db, place, one))
   ) {

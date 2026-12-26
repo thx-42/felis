@@ -269,6 +269,8 @@
       "morning": "Por la mañana",
       "twice": "Mañana y tarde",
       "live": "De forma continua"
-    }
+    },
+    "alerts": "Avisarme si es urgente",
+    "alertsText": "Lee enseguida un mensaje que te nombra o te responde."
   }
 }

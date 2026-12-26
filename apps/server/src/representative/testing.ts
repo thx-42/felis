@@ -112,19 +112,27 @@ function openRoom(
   return id;
 }
 
+const seatIn = (db: Database, workspaceId: string, is: ReturnType<typeof eq>) =>
+  db
+    .select({ id: member.id })
+    .from(member)
+    .where(and(eq(member.workspaceId, workspaceId), is))
+    .get()?.id ?? "";
+
+const userOf = (db: Database, memberId: string) =>
+  db
+    .select({ id: member.userId })
+    .from(member)
+    .where(eq(member.id, memberId))
+    .get()?.id ?? "";
+
 export async function representScene() {
   const { modelFactory, next, read } = askedModel();
   const server = await createSignedInApp({ modelFactory });
   const { db } = server;
   const { home, work, agentId } = await twoWorkspaces(server);
-  const seatIn = (is: ReturnType<typeof eq>) =>
-    db
-      .select({ id: member.id })
-      .from(member)
-      .where(and(eq(member.workspaceId, work), is))
-      .get()?.id ?? "";
-  const ownerId = seatIn(isNotNull(member.userId));
-  const pixelId = seatIn(eq(member.agentId, agentId));
+  const ownerId = seatIn(db, work, isNotNull(member.userId));
+  const pixelId = seatIn(db, work, eq(member.agentId, agentId));
   const karimId = colleague(db, work);
 
   const room = (name: string, restricted = false) =>
@@ -140,6 +148,7 @@ export async function representScene() {
       },
     });
   const posted: string[] = [];
+  const alerts: string[][] = [];
   const watch = createRepresentatives({
     db,
     vault: server.vault,
@@ -148,6 +157,8 @@ export async function representScene() {
     logger: pino({ level: "silent" }),
     notify: () => undefined,
     onPosted: (threadId) => posted.push(threadId),
+    onUrgent: (userId, threadId, { title, body }) =>
+      alerts.push([userId, threadId, title, body]),
   });
   const put = (path: string, body: object) =>
     server.browser.get(`/api/representative${path}`, {
@@ -165,7 +176,19 @@ export async function representScene() {
     await put(`/places/${home}`, { level: "none" });
     await put(`/places/${work}`, { level });
   }
-  const people = { agentId, ownerId, pixelId, karimId };
-  const acts = { room, say, posted, watch, put, follow, report, next, read };
+  const userId = userOf(db, ownerId);
+  const people = { userId, agentId, ownerId, pixelId, karimId };
+  const acts = {
+    room,
+    say,
+    posted,
+    alerts,
+    watch,
+    put,
+    follow,
+    report,
+    next,
+    read,
+  };
   return { server, db, home, work, ...people, ...acts };
 }

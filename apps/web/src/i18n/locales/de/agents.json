@@ -262,6 +262,8 @@
       "morning": "Morgens",
       "twice": "Morgens und abends",
       "live": "Laufend"
-    }
+    },
+    "alerts": "Mich benachrichtigen, wenn es dringend ist",
+    "alertsText": "Er liest eine Nachricht, die dich nennt oder dir antwortet, sofort."
   }
 }

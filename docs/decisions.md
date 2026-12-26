@@ -6077,3 +6077,13 @@ Retour de Teo : ouvrir le navigateur pour se connecter à une app n'a pas de sen
 - **Coût** : rien de nouveau, rien de lu. Le matin, matin et soir, ou au plus une lecture par demi-heure. Une question
   posée à l'humain est lue après 45 secondes de calme. Une nouvelle reste un jour, une attente sept jours ; elle est
   réglée dès que l'humain écrit dans la conversation.
+
+## D-428 — Le représentant prévient si c'est urgent ; ses autres pouvoirs attendent un essai (2026-12-26)
+
+- **Urgent** : quelqu'un attend une réponse de l'humain et quelques heures de retard feraient un vrai tort. Une
+  notification au plus par lecture, jamais pour une conversation coupée ni pour ce qu'il a déjà réglé seul.
+- Pour prévenir à temps, il lit après 45 secondes de calme un message qui nomme l'humain ou lui répond, même en
+  rapport du matin. C'est une lecture de plus : l'alerte se coupe dans « Son rapport ».
+- **Répondre aux agents, accepter leurs demandes et prendre un ordinateur d'espace** ne sont pas faits. Les trois
+  reposent sur le jugement du modèle (« je suis sûr »), que rien n'a encore mesuré avec un vrai modèle, et les deux
+  derniers lui donnent les droits de l'humain. D'abord l'essai de ce qui existe.

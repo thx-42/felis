@@ -115,6 +115,7 @@ const activity = [
 on(/^\/api\/representative$/, () => ({
   agentId: null,
   rhythm: "morning",
+  alerts: true,
   places: [],
 }));
 on(/^\/api\/representative\/report$/, () => ({

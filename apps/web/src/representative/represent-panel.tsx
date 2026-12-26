@@ -144,6 +144,18 @@ function Rhythm({
             />
           }
         />
+        <Row
+          title={t("represent.alerts")}
+          text={t("represent.alertsText")}
+          aside={
+            <Switch
+              label={t("represent.alerts")}
+              checked={settings.alerts}
+              disabled={set.isPending}
+              onChange={(alerts) => set.mutate({ agentId: detail.id, alerts })}
+            />
+          }
+        />
       </Box>
     </>
   );
