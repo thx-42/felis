@@ -1,5 +1,6 @@
 import type { Logger } from "pino";
 import { purgeExpiredTrash } from "../library/trash.ts";
+import { sweepDocumentTrash } from "../library/trash-folder.ts";
 
 const everyMs = 3_600_000;
 
@@ -20,6 +21,9 @@ export function startHousekeeping({
     runs.expireAsks();
     purgeExpiredTrash(dataDir).catch((err: unknown) => {
       logger.warn({ err }, "library trash not purged");
+    });
+    sweepDocumentTrash(dataDir).catch((err: unknown) => {
+      logger.warn({ err }, "document trash not purged");
     });
   };
   tidy();

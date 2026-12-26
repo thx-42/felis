@@ -1,0 +1,186 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<title>Supprimer un document</title>
+<meta name="claude:search" content="Maquette de la suppression d’un document dans la bibliothèque de felis : menu sur la fiche et sur la liste, confirmation qui dit ce qui part avec le fichier, annulation, corbeille de 30 jours, version téléphone.">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="v1.1/ds/felis-ds.css">
+<style>
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%;margin:0}
+body{display:flex;flex-direction:column;overflow:hidden;font-size:15px}
+p,h1,h2,h3,ul{margin:0;padding:0}
+ul{list-style:none}
+button{cursor:pointer}
+[hidden]{display:none!important}
+.mock{display:flex;gap:4px;padding:8px 12px;background:#050506;border-bottom:1px dashed var(--line-2);overflow-x:auto;flex:none}
+.mock button{background:none;border:0;border-radius:8px;padding:5px 11px;font-size:13px;color:var(--ink-3);white-space:nowrap}
+.mock button[aria-pressed=true]{background:var(--hover);color:var(--ink)}
+.note{flex:none;padding:8px 16px;font-size:13px;color:var(--ink-2);border-bottom:1px solid var(--line)}
+.stage{flex:1;min-height:0;position:relative;display:flex;flex-direction:column}
+.scroll{flex:1;overflow:auto}
+.col{max-width:880px;margin:0 auto;padding:16px 24px 48px;display:flex;flex-direction:column;gap:16px}
+.line{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.sp{flex:1}
+h1{font-size:22px;font-weight:600}
+h2{font-size:17px;font-weight:600}
+.dots{width:32px;height:32px;border:0;border-radius:8px;background:none;color:var(--ink-2);font-size:18px;line-height:1}
+.dots:hover,.dots.on{background:var(--hover);color:var(--ink)}
+.anchor{position:relative}
+.menu{position:absolute;right:0;top:36px;width:220px;background:var(--surface);border:1px solid var(--line-2);border-radius:12px;box-shadow:var(--shadow-pop);padding:6px;z-index:3;display:flex;flex-direction:column}
+.menu button{background:none;border:0;text-align:left;padding:8px 10px;border-radius:8px;font-size:14px}
+.menu button:hover{background:var(--hover)}
+.menu .red{color:var(--danger)}
+.menu hr{border:0;border-top:1px solid var(--line);margin:4px 2px;width:auto}
+.row2{display:flex;align-items:center;gap:12px;padding:10px 8px;border-radius:10px;position:relative}
+.row2:hover{background:var(--hover)}
+.thumb{width:32px;height:40px;flex:none;border-radius:4px;background:repeating-linear-gradient(180deg,#e9e9ec 0 5px,#c9c9cf 5px 6px)}
+.tx{flex:1;display:flex;flex-direction:column;gap:2px}
+.tx b{font-weight:500;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.small{font-size:13px;color:var(--ink-3)}
+.veil{position:absolute;inset:0;background:rgb(0 0 0/.6);display:flex;align-items:center;justify-content:center;padding:16px;z-index:5}
+.dialog{width:min(480px,100%);max-height:100%;overflow:auto;background:var(--surface);border:1px solid var(--line-2);border-radius:16px;box-shadow:var(--shadow-pop);padding:20px;display:flex;flex-direction:column;gap:14px}
+.fate{border:1px solid var(--line);border-radius:12px}
+.fate li{padding:10px 12px;font-size:14px;display:flex;gap:10px}
+.fate li+li{border-top:1px solid var(--line)}
+.fate .k{width:64px;flex:none;color:var(--ink-3);font-size:13px}
+.check{display:flex;gap:10px;align-items:flex-start;font-size:14px}
+.check input{accent-color:var(--accent);margin-top:3px}
+.actions{display:flex;justify-content:flex-end;gap:8px;flex-wrap:wrap}
+.btn-red{background:var(--danger);color:#1b0b0b;border-color:transparent}
+.toast{position:absolute;left:50%;bottom:20px;transform:translateX(-50%);display:flex;align-items:center;gap:14px;background:var(--raised);border:1px solid var(--line-2);border-radius:12px;padding:10px 12px 10px 16px;box-shadow:var(--shadow-pop);font-size:14px;white-space:nowrap;max-width:calc(100% - 24px);z-index:4}
+.phone{width:min(390px,100%);height:100%;margin:0 auto;border-inline:1px solid var(--line);position:relative;overflow:hidden;display:flex;flex-direction:column}
+.phone .veil{align-items:flex-end;padding:0}
+.phone .dialog{width:100%;border-radius:20px 20px 0 0}
+.phone .actions{flex-direction:column-reverse}
+.phone .actions button{width:100%;height:44px}
+@media (max-width:600px){.col{padding:12px 16px 40px}}
+</style>
+</head>
+<body>
+<nav class="mock" aria-label="Écrans de la maquette">
+  <button data-s="sheet">1 · Depuis la fiche</button>
+  <button data-s="list">2 · Depuis la liste</button>
+  <button data-s="confirm">3 · Confirmation</button>
+  <button data-s="done">4 · Annuler</button>
+  <button data-s="trash">5 · Corbeille</button>
+  <button data-s="phone">6 · Téléphone</button>
+</nav>
+<p class="note" id="note"></p>
+<div class="stage" id="stage"></div>
+
+<script>
+const S = { screen: "sheet", menu: null, dialog: null, gone: false, toast: false, purged: false };
+const notes = {
+  sheet: "Un menu ⋯ à côté du titre. « Relire » y entre aussi : la fiche garde un seul bouton d’action.",
+  list: "Le même menu sur chaque ligne (⋯, ou clic droit).",
+  confirm: "La fenêtre dit exactement ce qui part et ce qui reste. Rien n’est effacé pour de bon à ce stade.",
+  done: "Après la suppression : retour à la liste, avec « Annuler » pendant quelques secondes.",
+  trash: "La corbeille garde 30 jours. « Supprimer définitivement » sert au fichier déposé par erreur (relevé bancaire, pièce d’identité).",
+  phone: "Sur téléphone, la confirmation monte du bas. Boutons pleine largeur."
+};
+const other = [["Contrat de bail", "Contrat · Agence Morel · 3 sept. 2026"], ["Attestation d’assurance", "Attestation · MAIF · 12 oct. 2026"]];
+const name = "Relevé de compte, novembre";
+
+const menu = (id, extra = "") => `<span class="anchor">
+  <button class="dots ${S.menu === id ? "on" : ""}" data-menu="${id}" aria-label="Actions sur ${name}" aria-expanded="${S.menu === id}">⋯</button>
+  ${S.menu === id ? `<span class="menu">${extra}<button>Renommer</button><button>Télécharger</button><hr><button class="red" data-act="ask">Supprimer…</button></span>` : ""}</span>`;
+
+const row = (title, line, withMenu) => `<li class="row2" ${withMenu ? 'data-context="row"' : ""}><span class="thumb"></span>
+  <span class="tx"><b>${title}</b><span class="small">${line}</span></span>${withMenu ? menu("row") : '<button class="dots" aria-label="Actions">⋯</button>'}</li>`;
+
+const list = () => `<div class="scroll"><div class="col">
+  <div class="line"><h1>Fichiers</h1><span class="small">${S.gone ? 2 : 3} fichiers</span><span class="sp"></span>
+  <button class="btn btn-ghost btn-sm" data-go="trash">Corbeille${S.gone && !S.purged ? " · 1" : ""}</button><button class="btn btn-primary btn-sm">Ajouter des fichiers</button></div>
+  <ul>${S.gone ? "" : row(name, "Relevé · Banque Postale · 30 nov. 2026", true)}${other.map(o => row(o[0], o[1])).join("")}</ul>
+</div></div>`;
+
+const sheet = () => `<div class="scroll"><div class="col">
+  <div><button class="btn btn-ghost btn-sm" data-go="list">← Fichiers</button></div>
+  <div class="line"><h1>${name}</h1><span class="sp"></span>${menu("sheet", "<button>Relire</button>")}</div>
+  <div class="line small"><span class="chip">Relevé</span> Banque Postale · 30 novembre 2026</div>
+  <p>Relevé du compte courant : solde de fin de mois 1 284,10 €, deux prélèvements EDF et assurance.</p>
+  <div class="card card-pad"><div class="line"><span class="tx"><b>Vérifier le prélèvement EDF</b><span class="small">Rappel dans l’agenda le 14 janvier</span></span></div></div>
+</div></div>`;
+
+const dialog = () => `<div class="veil" data-close><div class="dialog" role="dialog" aria-modal="true" aria-label="Supprimer ce document">
+  <h2>Supprimer « ${name} » ?</h2>
+  <p class="small">Il va dans la corbeille pour 30 jours, puis il est effacé.</p>
+  <ul class="fate">
+    <li><span class="k">Part</span><span>Le fichier, son résumé et ses commentaires. Les agents ne le retrouvent plus.</span></li>
+    <li><span class="k">Part</span><span>2 informations sur la fiche « Toi », venues de ce seul fichier (IBAN, adresse).</span></li>
+    <li><span class="k">Reste</span><span>Ce que tu as confirmé ou écrit toi-même, et la fiche « Banque Postale ».</span></li>
+    <li><span class="k">Reste</span><span>Les conversations où le fichier a été envoyé ou cité.</span></li>
+  </ul>
+  <label class="check"><input type="checkbox" checked>Retirer aussi le rappel « Vérifier le prélèvement EDF » du 14 janvier</label>
+  <div class="actions"><button class="btn" data-act="cancel">Garder</button><button class="btn btn-red" data-act="delete">Supprimer</button></div>
+</div></div>`;
+
+const purge = () => `<div class="veil" data-close><div class="dialog" role="alertdialog" aria-modal="true" aria-label="Supprimer définitivement">
+  <h2>Effacer « ${name} » pour de bon ?</h2>
+  <p class="small">Impossible à annuler. Il reste présent dans les sauvegardes faites avant aujourd’hui.</p>
+  <div class="actions"><button class="btn" data-act="cancel">Garder</button><button class="btn btn-red" data-act="purge">Effacer définitivement</button></div>
+</div></div>`;
+
+const trash = () => `<div class="scroll"><div class="col">
+  <div><button class="btn btn-ghost btn-sm" data-go="list">← Fichiers</button></div>
+  <h1>Corbeille</h1>
+  ${S.purged || !S.gone ? '<p class="small">La corbeille est vide. Les fichiers supprimés restent ici 30 jours.</p>'
+  : `<ul><li class="row2" style="flex-wrap:wrap"><span class="thumb"></span><span class="tx"><b>${name}</b><span class="small">Supprimé par toi aujourd’hui · effacé dans 30 jours</span></span>
+    <button class="btn btn-sm" data-act="restore">Restaurer</button><button class="btn btn-ghost btn-sm" data-act="askPurge" style="color:var(--danger)">Supprimer définitivement</button></li></ul>`}
+</div></div>`;
+
+function draw() {
+  const phone = S.screen === "phone";
+  const view = S.screen === "trash" ? trash() : (S.screen === "sheet" || phone || (S.screen === "confirm" && S.dialog)) && !S.gone ? sheet() : list();
+  const over = (S.dialog === "delete" ? dialog() : S.dialog === "purge" ? purge() : "")
+    + (S.toast ? '<div class="toast" role="status">Document mis à la corbeille<button class="btn btn-sm" data-act="restore">Annuler</button></div>' : "");
+  const stage = document.getElementById("stage");
+  stage.innerHTML = phone ? `<div class="phone">${view}${over}</div>` : view + over;
+  document.getElementById("note").textContent = notes[S.screen];
+  document.querySelectorAll("[data-s]").forEach(b => b.setAttribute("aria-pressed", b.dataset.s === S.screen));
+}
+
+function show(screen) {
+  Object.assign(S, { screen, menu: null, dialog: null, toast: false, gone: false, purged: false });
+  if (screen === "sheet") S.menu = "sheet";
+  if (screen === "list") S.menu = "row";
+  if (screen === "confirm" || screen === "phone") S.dialog = "delete";
+  if (screen === "done") { S.gone = true; S.toast = true; }
+  if (screen === "trash") S.gone = true;
+  draw();
+}
+
+const acts = {
+  ask: () => { S.dialog = "delete"; },
+  cancel: () => { S.dialog = null; },
+  delete: () => { S.dialog = null; S.gone = true; S.toast = true; if (S.screen !== "phone") S.screen = "done"; },
+  restore: () => { S.gone = false; S.toast = false; if (S.screen !== "phone") S.screen = "list"; },
+  askPurge: () => { S.dialog = "purge"; },
+  purge: () => { S.dialog = null; S.purged = true; }
+};
+
+document.addEventListener("click", e => {
+  const el = e.target.closest("[data-s],[data-go],[data-menu],[data-act]");
+  if (el?.dataset.s) return show(el.dataset.s);
+  if (el?.dataset.menu) { S.menu = S.menu === el.dataset.menu ? null : el.dataset.menu; }
+  else if (el?.dataset.go) { S.screen = el.dataset.go; S.menu = null; S.toast = false; }
+  else if (el?.dataset.act) { S.menu = null; acts[el.dataset.act](); }
+  else if (e.target.hasAttribute("data-close")) S.dialog = null;
+  else if (S.menu && !e.target.closest(".menu")) S.menu = null;
+  else return;
+  draw();
+});
+document.addEventListener("contextmenu", e => {
+  if (!e.target.closest("[data-context]")) return;
+  e.preventDefault(); S.menu = "row"; draw();
+});
+document.addEventListener("keydown", e => {
+  if (e.key === "Escape") { S.menu = null; S.dialog = null; draw(); }
+});
+show("sheet");
+</script>
+</body>
+</html>

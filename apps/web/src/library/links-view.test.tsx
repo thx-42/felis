@@ -2,7 +2,16 @@
 import type { Discovery, Knowledge } from "@felis/shared";
 import { act } from "react";
 import { expect, test, vi } from "vitest";
-import { buttonByText, json, show, waitFor } from "./files-testing.tsx";
+import {
+  buttonByText,
+  cleanBetweenTests,
+  json,
+  show,
+  waitFor,
+} from "./files-testing.tsx";
+
+cleanBetweenTests();
+
 import { LinksView } from "./links-view.tsx";
 
 const link = { label: null, confirmed: true, sources: [], confidence: 100 };

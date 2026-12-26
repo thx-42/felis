@@ -4,7 +4,9 @@ import { expect, test, vi } from "vitest";
 import { undoDelay } from "../people/undoable.tsx";
 import { DossiersTab } from "./dossiers-tab.tsx";
 import { button, fill, money, stub } from "./dossiers-testing.ts";
-import { show, waitFor } from "./files-testing.tsx";
+import { cleanBetweenTests, show, waitFor } from "./files-testing.tsx";
+
+cleanBetweenTests();
 
 const dossier = (root: HTMLElement, name: string) =>
   root.querySelector(`section[aria-label="Dossier ${name}"]`);

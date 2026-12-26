@@ -31,6 +31,7 @@ import { type LibraryTarget, readNoteContent } from "../library/note-file.ts";
 import { personalHome } from "../memory/personal-memory.ts";
 import { type CardViewer, viewerOf } from "../people/card-access.ts";
 import { requireRight } from "../roles/role-guard.ts";
+import { documentTrashRoutes } from "./document-trash.ts";
 import { dossierRoutes } from "./dossiers.ts";
 import { confidenceRoutes } from "./library-confidence.ts";
 import {
@@ -43,13 +44,13 @@ import { requireMember, type SessionEnv } from "./session.ts";
 import { jsonBody } from "./validate.ts";
 
 type LibraryContext = Context<SessionEnv>;
-type LibraryAccess = {
+export type LibraryAccess = {
   target: LibraryTarget;
   workspaceId: string;
   memberId: string;
   viewer: CardViewer;
 };
-type ResolveAccess = (context: LibraryContext) => LibraryAccess;
+export type ResolveAccess = (context: LibraryContext) => LibraryAccess;
 
 function workspaceTarget(db: Database): ResolveAccess {
   return (context) => {
@@ -245,7 +246,8 @@ function mountDocuments(
   return new Hono<SessionEnv>()
     .route("/", mountDocumentReads(db, dataDir, prefix, resolve))
     .route("/", mountDocumentPeople(db, dataDir, prefix, resolve, masker))
-    .route("/", mountDocumentWrites(db, dataDir, prefix, resolve));
+    .route("/", mountDocumentWrites(db, dataDir, prefix, resolve))
+    .route("/", documentTrashRoutes(db, dataDir, prefix, resolve));
 }
 
 export function libraryDocumentRoutes(

@@ -697,6 +697,31 @@
           "date": "Quand se termine mon assurance ?",
           "person": "Retrouve le contrat signé avec Julie"
         }
+      },
+      "trash": {
+        "actions": "Actions sur {{title}}",
+        "askTitle": "Supprimer « {{title}} » ?",
+        "delete": "Supprimer",
+        "deleteMenu": "Supprimer…",
+        "keep": "Garder",
+        "kept": "Il va dans la corbeille pour 30 jours, puis il est effacé.",
+        "goes": "Part",
+        "stays": "Reste",
+        "goesFile": "Le fichier, son résumé et ses commentaires. Les agents ne le retrouvent plus.",
+        "goesFacts": "Sur la fiche « {{card}} », les informations venues de ce seul fichier ({{keys}}).",
+        "staysFacts": "Ce qu’une personne a confirmé ou écrit, et les fiches.",
+        "staysChats": "Les conversations où le fichier a été envoyé ou cité.",
+        "reminders": "Retirer aussi de l’agenda : {{list}}",
+        "notAllowed": "Seule la personne qui l’a ajouté ou un gestionnaire de l’espace peut le supprimer.",
+        "moved": "Document mis à la corbeille",
+        "undo": "Annuler",
+        "title": "Corbeille",
+        "empty": "La corbeille est vide. Les fichiers supprimés restent ici 30 jours.",
+        "line": "Supprimé par {{name}} · effacé le {{date}}",
+        "restore": "Restaurer",
+        "purge": "Supprimer définitivement",
+        "purgeTitle": "Effacer « {{title}} » pour de bon ?",
+        "purgeText": "Impossible à annuler. Il reste présent dans les sauvegardes déjà faites."
       }
     },
     "skills": {
