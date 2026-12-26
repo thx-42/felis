@@ -134,7 +134,13 @@
     },
     "git": {
       "access": {
-        "title": "{{host}} へのアクセス"
+        "title": "{{host}} へのアクセス",
+        "refuse": "拒否",
+        "allow": "今回のみ許可",
+        "key": "キー: <mono>{{name}}</mono>",
+        "more": "+{{count}}",
+        "noKey": "このプロジェクトには Git キーがありません。プロジェクトの設定で追加してから、コマンドを再実行してください。",
+        "settings": "プロジェクト設定"
       }
     },
     "browser": {

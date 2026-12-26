@@ -134,7 +134,13 @@
     },
     "git": {
       "access": {
-        "title": "Acceso a {{host}}"
+        "title": "Acceso a {{host}}",
+        "refuse": "Rechazar",
+        "allow": "Permitir una vez",
+        "key": "Clave: <mono>{{name}}</mono>",
+        "more": "+{{count}}",
+        "noKey": "Este proyecto no tiene clave de Git: añádela en los ajustes del proyecto y vuelve a ejecutar el comando.",
+        "settings": "Ajustes del proyecto"
       }
     },
     "browser": {

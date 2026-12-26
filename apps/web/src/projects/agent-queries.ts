@@ -8,8 +8,6 @@ import {
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { api } from "../lib/api.ts";
 
-/** An agent's writes are polled this often while the IDE shows a running project. */
-
 const base = (workspaceId: string, projectId: string) =>
   `/api/workspaces/${encodeURIComponent(workspaceId)}/projects/${encodeURIComponent(projectId)}`;
 

@@ -134,7 +134,13 @@
     },
     "git": {
       "access": {
-        "title": "Zugriff auf {{host}}"
+        "title": "Zugriff auf {{host}}",
+        "refuse": "Ablehnen",
+        "allow": "Einmal erlauben",
+        "key": "Schlüssel: <mono>{{name}}</mono>",
+        "more": "+{{count}}",
+        "noKey": "Dieses Projekt hat keinen Git-Schlüssel: Füge einen in den Projekteinstellungen hinzu und führe den Befehl dann erneut aus.",
+        "settings": "Projekteinstellungen"
       }
     },
     "browser": {

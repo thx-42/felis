@@ -134,7 +134,13 @@
     },
     "git": {
       "access": {
-        "title": "访问 {{host}}"
+        "title": "访问 {{host}}",
+        "refuse": "拒绝",
+        "allow": "允许一次",
+        "key": "密钥：<mono>{{name}}</mono>",
+        "more": "+{{count}}",
+        "noKey": "此项目没有 Git 密钥：请在项目设置中添加一个，然后重新运行该命令。",
+        "settings": "项目设置"
       }
     },
     "browser": {
