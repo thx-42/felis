@@ -67,6 +67,7 @@
     "unknown": "to a valid value",
     "FELIS_PREVIEW_DOMAIN": "with a lower-case domain name (e.g. preview.example.com) whose every subdomain leads to Felis, or remove it",
     "FELIS_UPDATED_BY": "to `docker` or `app`, or remove it",
+    "FELIS_RELAY_URL": "with the address of the phones' relay (wss://relay.sputnk.net by default), or leave it empty to use none",
     "FELIS_RELEASES_URL": "with the address of the latest release, or leave it empty to never look for one",
     "FELIS_PREVIEW_PORT": "with a port number between 1 and 65535, or remove it",
     "FELIS_SETUP_TOKEN_FILE": "with the path where the setup token is written, or remove it",

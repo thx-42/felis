@@ -1044,6 +1044,18 @@
     "cancel": "Cancel",
     "linked": "“{{device}}” is linked.",
     "expired": "The code has expired. Show a new one.",
-    "failed": "The phone could not be linked. Try again."
+    "failed": "The phone could not be linked. Try again.",
+    "unreachable": "Phones cannot reach Felis right now: the relay is off or does not answer.",
+    "relay": {
+      "title": "Access from anywhere",
+      "off": "Off: your phones only find Felis on your own network.",
+      "direct": "Not needed: Felis already has its own secure address.",
+      "connecting": "Connecting to the relay…",
+      "connected": "Your phones find Felis wherever they are. The relay passes data on without being able to read it.",
+      "address": "Relay",
+      "addressDetail": "Leave empty for Felis's own. If you change it, put the same address in the app on each phone, under “This phone”.",
+      "badAddress": "This address is not valid. Example: wss://relay.example.com",
+      "save": "Save"
+    }
   }
 }

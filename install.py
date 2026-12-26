@@ -13,8 +13,8 @@ import subprocess
 import sys
 import urllib.request
 
-REVISION = "e193af2da795066799fb8368551cef3be9f3fefe"
-SHA256 = "a5ea9cd6888da7c30e5b55bedaa9070230db7b9635349e10334420257f5d99b3"
+REVISION = "35d343fe254dc2cb6f30795b235a5a388443d662"
+SHA256 = "b86277dd768a9d0f715bf4cbc265a89d8eda329fab2ad1b7f5f3865987a9bb6b"
 LOCAL = "http://localhost:8787"
 DOCKER = ["docker", "--host", "unix:///var/run/docker.sock"]
 COMPOSE = DOCKER + ["compose", "--env-file", ".env", "-f", "compose.yaml", "-p", "felis"]

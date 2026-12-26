@@ -35,6 +35,7 @@ export default {
         "tooling",
         "desktop",
         "mobile",
+        "relay",
       ],
     ],
     "subject-case": [0],

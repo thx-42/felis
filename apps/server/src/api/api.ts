@@ -20,6 +20,7 @@ import type { GitAccess } from "../projects/git-access.ts";
 import { type ClaudeAccess, claudeAccess } from "../providers/claude/access.ts";
 import type { CodexPool } from "../providers/codex/pool.ts";
 import type { Pricing } from "../providers/pricing.ts";
+import type { Relay } from "../relay/relay.ts";
 import type { ModelFactory } from "../runs/model.ts";
 import type { RunService } from "../runs/service.ts";
 import type { Unlocks } from "../safe/unlocks.ts";
@@ -137,6 +138,8 @@ export type ApiDeps = {
   gateway?: GatewayService | undefined;
   /** Erasing the whole instance: nightlies only. */
   reset?: InstanceReset | undefined;
+  /** How phones reach this instance from anywhere (D-417). */
+  relay?: Relay | undefined;
   backups?: InstanceBackups | undefined;
   /** A nightly's version: it alone serves the devtools (D-276). */
   devtools?: { version: string; live: LiveHub } | undefined;

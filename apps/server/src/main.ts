@@ -45,6 +45,7 @@ import { createAgentNotices } from "./push/agent-notices.ts";
 import { createEventReminders } from "./push/event-reminders.ts";
 import { createPusher } from "./push/pusher.ts";
 import { loadVapid } from "./push/vapid.ts";
+import { createRelay } from "./relay/relay.ts";
 import { moveChiefPowersToTeams } from "./roles/chief-powers.ts";
 import { apiKeyModel } from "./runs/model.ts";
 import { createRunService } from "./runs/service.ts";
@@ -63,25 +64,19 @@ try {
   // Before the database and the schedulers: a second instance must not touch them.
   await assertAddressFree(listen);
   await resetIfAsked(dataDir, logger);
-  const secret = (
-    await loadOrCreateKeyFile(join(dataDir, "auth.secret"))
-  ).toString("base64");
+  const authKey = await loadOrCreateKeyFile(join(dataDir, "auth.secret"));
   const { db, close } = openDatabase(join(dataDir, "felis.db"));
   let shutdown = async () => close();
   stopOnSignals(() => shutdown(), { logger });
   ensureLocalMachine(db, translate(defaultLocale, "machines:local.name"));
   const key = await loadVaultKey({ vaultKey, dataDir });
   const backups = instanceBackups({ dataDir, vaultKey: key, logger });
-  const vault = createVault({
-    db,
-    key,
-    registry,
-  });
+  const vault = createVault({ db, key, registry });
   importAgentSecrets(db, vault);
   settleAboutQuestions(db);
   await ensureBrowsers(db, vault);
   const setup = createSetup(db);
-  const auth = createAuth({ db, origin, secret });
+  const auth = createAuth({ db, origin, secret: authKey.toString("base64") });
   const vapid = await loadVapid(dataDir, origin);
   await sweepAppData(db, dataDir);
   const artifactKey = await loadOrCreateKeyFile(join(dataDir, "artifact.key"));
@@ -154,6 +149,7 @@ try {
     link: spawner?.links.of("local"),
     logger,
   });
+  const relay = await createRelay({ ...env, db, logger });
   const devtools = nightlyDevtools(env.version, db, logger);
   const shared = {
     db,
@@ -254,6 +250,7 @@ try {
           backups,
           preview: spawner?.preview,
           updates,
+          relay,
           gateway: started.gateway,
           reset: nightlyReset(env, { db, logger, links: spawner?.links }),
           devtools: devtools.api,
@@ -264,14 +261,15 @@ try {
       hostname: listen.host,
       port: listen.port,
     },
-    (info) => {
-      logger.info({ host: info.address, port: info.port }, "Server listening");
-    },
+    ({ address: host, port }) =>
+      logger.info({ host, port }, "Server listening"),
   );
   spawner?.inject(server);
+  relay.start(server);
   shutdown = serverShutdown({
     server,
     stops: [
+      () => relay.stop(),
       () => proactive.stop(),
       () => workflows.shutdown(),
       () => stopWatching?.(),

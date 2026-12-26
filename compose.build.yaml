@@ -15,6 +15,8 @@ services:
     environment:
       FELIS_ORIGIN: ${FELIS_ORIGIN:-http://localhost:8787}
       FELIS_TRUST_PROXY: ${FELIS_TRUST_PROXY:-none}
+      # No value here: passed on only when set, so that empty means none.
+      FELIS_RELAY_URL:
       FELIS_SPAWNER_TOKEN_FILE: /run/felis-spawner/token
 
   # The only process that talks to Docker: it creates the agents' computers.

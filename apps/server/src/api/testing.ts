@@ -217,10 +217,14 @@ function testStack(options: AppOptions, db: Database, dataDir: string) {
   };
 }
 
-const instanceServices = (
-  { reset, backups }: AppOptions,
+const instanceServices = async (
+  { reset, backups, relay }: AppOptions,
   deps: { db: Database; dataDir: string },
-) => ({ reset: reset?.(deps), backups: backups?.(deps) });
+) => ({
+  reset: reset?.(deps),
+  backups: backups?.(deps),
+  relay: await relay?.(deps),
+});
 
 /** A real server on a temporary database, with the first account signed in. */
 export async function createSignedInApp(options: AppOptions = {}) {
@@ -264,7 +268,7 @@ export async function createSignedInApp(options: AppOptions = {}) {
       googleFetch: options.googleFetch,
       webSearchKeyCheck: options.webSearchKeyCheck,
       preview,
-      ...instanceServices(options, { db, dataDir }),
+      ...(await instanceServices(options, { db, dataDir })),
     },
   });
   const browsers = await signedInBrowsers(app, db, { setup, auth });

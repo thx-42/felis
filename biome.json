@@ -12,6 +12,7 @@
       "!!**/drizzle/meta",
       "!!docs",
       "!!apps/mobile",
+      "!!apps/relay",
       "!!AGENTS.md",
       "!!CLAUDE.md",
       "!!.claude"

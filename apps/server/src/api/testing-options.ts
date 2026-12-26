@@ -15,6 +15,7 @@ import type { Preview } from "../preview/preview.ts";
 import type { GitAccess } from "../projects/git-access.ts";
 import type { ClaudeAccess } from "../providers/claude/access.ts";
 import type { Pricing } from "../providers/pricing.ts";
+import type { Relay } from "../relay/relay.ts";
 import type { ModelFactory, ModelTimeout } from "../runs/model.ts";
 import type { UpdateSource } from "../updates/source.ts";
 import type { createVault } from "../vault/vault.ts";
@@ -38,6 +39,8 @@ export type AppOptions = {
   updateSource?: UpdateSource;
   /** Erasing the instance, built on its database and data folder (D-259). */
   reset?: (deps: { db: Database; dataDir: string }) => InstanceReset;
+  /** How phones reach the instance (D-417). */
+  relay?: (deps: { db: Database; dataDir: string }) => Promise<Relay>;
   backups?: (deps: { db: Database; dataDir: string }) => InstanceBackups;
   /** Installing felis-node on an SSH machine; mutable, filled after startup. */
   machineInstall?: MachineInstallDeps;

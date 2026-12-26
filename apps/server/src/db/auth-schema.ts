@@ -41,6 +41,18 @@ export const session = sqliteTable(
   (table) => [index("session_user_id_index").on(table.userId)],
 );
 
+/** What lets a linked phone in through the relay, for as long as its session (D-417). */
+export const phoneKey = sqliteTable(
+  "phone_key",
+  {
+    hash: text("hash").primaryKey(),
+    sessionId: text("session_id")
+      .notNull()
+      .references(() => session.id, { onDelete: "cascade" }),
+  },
+  (table) => [index("phone_key_session_id_index").on(table.sessionId)],
+);
+
 export const account = sqliteTable(
   "account",
   {

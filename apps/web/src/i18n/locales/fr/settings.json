@@ -1050,6 +1050,18 @@
     "cancel": "Annuler",
     "linked": "« {{device}} » est relié.",
     "expired": "Le code a expiré. Affiches-en un nouveau.",
-    "failed": "Le téléphone n’a pas pu être relié. Réessaie."
+    "failed": "Le téléphone n’a pas pu être relié. Réessaie.",
+    "unreachable": "Felis n’est pas joignable depuis un téléphone pour l’instant : le relais ne répond pas ou il est coupé.",
+    "relay": {
+      "title": "Accès de partout",
+      "off": "Coupé : tes téléphones ne trouvent Felis que sur ton réseau.",
+      "direct": "Inutile ici : Felis a déjà sa propre adresse sécurisée.",
+      "connecting": "Connexion au relais…",
+      "connected": "Tes téléphones trouvent Felis où qu’ils soient. Le relais transmet sans pouvoir lire.",
+      "address": "Relais",
+      "addressDetail": "Laisse vide pour celui de Felis. Si tu en changes, mets la même adresse dans l’app de chaque téléphone, sous « Ce téléphone ».",
+      "badAddress": "Cette adresse n’est pas valable. Exemple : wss://relais.exemple.fr",
+      "save": "Enregistrer"
+    }
   }
 }

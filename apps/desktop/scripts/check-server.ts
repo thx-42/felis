@@ -32,6 +32,7 @@ const server = spawn(
       FELIS_WEB_DIR: join(runtime, "apps", "web", "dist"),
       FELIS_MCP_REGISTRY_URL: "",
       FELIS_RELEASES_URL: "",
+      FELIS_RELAY_URL: "",
     },
   },
 );

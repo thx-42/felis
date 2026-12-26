@@ -5941,6 +5941,50 @@ Retours de Teo après essai :
   se propose, tu valides) ; le modèle habituel de l'espace est déjà choisi et se change d'un clic. Dans
   son espace personnel, elle ne propose plus d'agent d'espace.
 
+## D-417 — L'app téléphone joint un felis de partout, par un relais aveugle (2026-12-24)
+
+Demande de Teo : un relais utilisé par défaut par toutes les instances, chiffré de bout en bout,
+hébergé par lui, remplaçable dans les réglages, en Rust, dans un sous-module.
+
+- **Un tunnel d'octets, pas une API** : l'app affiche l'interface de l'instance dans une vue web. Le
+  relais (`apps/relay`, dépôt `thx-42/felis-relay`) joint deux WebSocket sortantes et recopie. Sans
+  base ni compte. Un tunnel par connexion : pas de multiplexage à écrire, et une image lourde ne
+  bloque pas le reste.
+- **TLS 1.3 de l'instance au téléphone**, plutôt qu'un protocole maison : `node:tls` d'un côté,
+  `rustls` de l'autre. L'identité d'une instance est le hachage de sa clé Ed25519, donné par le QR
+  code : ni autorité ni DNS à croire. `aws-lc-rs` plutôt que `ring` : échange de clés
+  post-quantique, car un relais pourrait garder ce qui passe pour plus tard.
+- **Une clé d'accès par téléphone**, dans le QR code et dite dans le tunnel. Sans elle, le relais, qui
+  connaît l'id, atteindrait la page de connexion de felis jamais exposés jusqu'ici. Celle du QR code
+  vaut 15 minutes au plus et sert une fois : à la connexion, felis remet au téléphone la sienne,
+  jamais affichée, donc une photo du QR code n'ouvre plus rien. Elle vaut aussi longtemps que la
+  session du téléphone (table `phone_key`, le hachage seulement, effacé en cascade) : délier un
+  téléphone lui ferme aussi le relais, en dix secondes au plus.
+- **Chaque clé compte pour une adresse** (IPv6 `fd…` tirée de son hachage) dans les limites de
+  tentatives de connexion : un téléphone n'épuise pas celles des autres.
+- **Le relais limite chaque adresse IP** (100 instances, 512 tunnels, réglables) : personne ne prend
+  toutes les places à lui seul. Il croit `X-Forwarded-For` seulement d'un proxy voisin.
+- **Écarté : un sous-domaine par instance avec un certificat Let's Encrypt** (à la Nabu Casa). Il
+  ouvrirait aussi felis au navigateur, mais 50 certificats par semaine et par domaine ne suffisent
+  pas, et qui tient le DNS peut se faire passer pour l'instance.
+- **Côté téléphone, un petit client Rust** (module Expo) ouvre `http://localhost:<port>`. L'instance
+  réécrit `Host` et `Origin` en les siens : les contrôles d'origine restent ceux d'avant. Une autre
+  app du téléphone peut frapper à ce port ; elle n'y trouve que la page de connexion.
+  Une page d'artefact, elle, reçoit l'adresse du téléphone (`pageOrigin`) : le navigateur la compare
+  à celle de la page autour. Le client écoute les deux adresses de `localhost` (IPv4 et IPv6), pour
+  qu'aucune autre app ne réponde à sa place.
+- **Le relais se change aussi sur le téléphone** (« Ce téléphone », et l'écran « Personne ne répond »).
+  La clé du téléphone et l'identité de l'instance ne dépendent pas du relais : seule l'adresse
+  change, sans relier à nouveau.
+- **Seulement pour une instance sans HTTPS.** Avec une adresse HTTPS, l'app y va directement, et les
+  cookies `Secure` ne passeraient pas par `http://localhost` sur iPhone.
+- **Réglages dans `relay.json`, clé dans `relay.key`** (dossier de données) : deux valeurs propres à
+  l'instance, comme `auth.secret` et `artifact.key`, hors de la base.
+- **Dépendances** : `ws` (déjà là pour les tests) et `@peculiar/x509` (déjà là par
+  `@simplewebauthn/server`), MIT toutes les deux, pour le certificat que Node ne sait pas créer.
+- **Précise la règle « ni tunnel ni proxy inclus »** (`docs/exposer.md`) : elle vaut toujours pour
+  l'accès par navigateur.
+
 ## D-418 — Forcer la version corrigée d’une bibliothèque indirecte (2026-12-25)
 
 - Quand une de nos dépendances demande encore une bibliothèque dans une version signalée par

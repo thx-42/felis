@@ -52,6 +52,7 @@ export * from "./project-sessions.ts";
 export * from "./provider.ts";
 export * from "./push.ts";
 export * from "./random-appearance.ts";
+export * from "./relay.ts";
 export * from "./role.ts";
 export * from "./role-rules.ts";
 export * from "./room.ts";

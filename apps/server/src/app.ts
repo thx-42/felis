@@ -98,12 +98,12 @@ export function createApp({
     auth.handler(withClientIp(request, trustProxy, remoteAddress(context)));
   // Only /api/sign-in/password reaches it, with the e-mail of a handle.
   app.post("/api/auth/sign-in/email", (context) => context.notFound());
+  app.route("/", phoneRoutes({ auth, toAuth, relay: api?.relay }));
   app.on(["GET", "POST"], "/api/auth/*", (context) =>
     toAuth(context, context.req.raw),
   );
   app.route("/", setupRoutes(setup));
   app.route("/", passwordRoutes({ auth, setup, toAuth }));
-  app.route("/", phoneRoutes(auth));
   mount?.(app);
   if (api) {
     const unlocks = createUnlocks();

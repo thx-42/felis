@@ -1041,6 +1041,18 @@
     "cancel": "取消",
     "linked": "“{{device}}”已关联。",
     "expired": "二维码已过期。请显示新的二维码。",
-    "failed": "无法关联手机。请重试。"
+    "failed": "无法关联手机。请重试。",
+    "unreachable": "手机目前无法连接 Felis：中继已关闭或没有响应。",
+    "relay": {
+      "title": "随处访问",
+      "off": "已关闭：手机只能在你的网络中找到 Felis。",
+      "direct": "不需要：Felis 已有自己的安全地址。",
+      "connecting": "正在连接中继…",
+      "connected": "无论手机在哪里都能找到 Felis。中继只负责转发，无法读取内容。",
+      "address": "中继",
+      "addressDetail": "留空则使用 Felis 的中继。更改后，请在每部手机应用的“此手机”中填写相同的地址。",
+      "badAddress": "此地址无效。示例：wss://relay.example.com",
+      "save": "保存"
+    }
   }
 }
