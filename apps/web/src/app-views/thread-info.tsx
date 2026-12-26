@@ -25,6 +25,7 @@ import { useAgentStatuses } from "../presence/queries.ts";
 import { useStatusLabel } from "../presence/status-dot.tsx";
 import { openFinder } from "../sessions/side-view.ts";
 import { useSummaryAction } from "../sessions/summary-action.ts";
+import { errorText } from "../settings/errors.ts";
 import { Face } from "../shell/faces.tsx";
 import { setMainAgentId } from "../shell/main-agent.ts";
 import { useMainAgent } from "../shell/use-main-agent.ts";
@@ -101,19 +102,26 @@ function Quick({
     </button>
   );
   return (
-    <div className="m-quick">
-      {onCall ? button("phone", t("call.start"), onCall) : null}
-      {onScreen ? button("screen", t("info.screen"), onScreen) : null}
-      <Link to="/w/$workspaceId/library" params={{ workspaceId }}>
-        <Icon name="file" />
-        {t("info.files")}
-      </Link>
-      {channelId === undefined
-        ? null
-        : button("bell", t(muted ? "info.unmute" : "info.mute"), () =>
-            mute.mutate(),
-          )}
-    </div>
+    <>
+      <div className="m-quick">
+        {onCall ? button("phone", t("call.start"), onCall) : null}
+        {onScreen ? button("screen", t("info.screen"), onScreen) : null}
+        <Link to="/w/$workspaceId/library" params={{ workspaceId }}>
+          <Icon name="file" />
+          {t("info.files")}
+        </Link>
+        {channelId === undefined
+          ? null
+          : button("bell", t(muted ? "info.unmute" : "info.mute"), () =>
+              mute.mutate(),
+            )}
+      </div>
+      {mute.error ? (
+        <p role="alert" className="m-err">
+          {errorText(mute.error)}
+        </p>
+      ) : null}
+    </>
   );
 }
 

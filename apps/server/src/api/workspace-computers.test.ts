@@ -32,6 +32,7 @@ const config: ComputerConfig = {
   name: "Bureau",
   memoryMb: 1024,
   sleepAfterMinutes: 5,
+  localNetwork: false,
   agentIds: [],
 };
 

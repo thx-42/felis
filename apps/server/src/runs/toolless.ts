@@ -168,7 +168,11 @@ async function withClaude(asker: Asker): Promise<unknown> {
     return output;
   } finally {
     asker.signal.removeEventListener("abort", stop);
-    recordProviderUsage(deps.db, asker.named.id, usage);
+    recordProviderUsage(
+      deps.db,
+      { id: asker.named.id, model: asker.model },
+      usage,
+    );
   }
 }
 
@@ -223,7 +227,11 @@ async function withCodex(asker: Asker): Promise<unknown> {
     );
     return JSON.parse(said);
   } finally {
-    recordProviderUsage(deps.db, asker.named.id, usage);
+    recordProviderUsage(
+      deps.db,
+      { id: asker.named.id, model: asker.model },
+      usage,
+    );
     link.release();
   }
 }

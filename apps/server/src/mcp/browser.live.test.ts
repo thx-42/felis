@@ -105,6 +105,7 @@ describe.skipIf(!image)("Playwright MCP in a real computer", () => {
     await link.request({
       type: "computer.start",
       computerId,
+      localNetwork: true,
       memoryBytes: 2 ** 31,
     });
   }, 120_000);

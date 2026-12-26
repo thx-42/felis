@@ -142,7 +142,6 @@ export type SettingsDraft = {
   /** The command « Lancer » runs; "" to detect it. */
   runCommand: string;
   /** The command « Problèmes » runs; "" to detect it. */
-  checkCommand: string;
 };
 
 /** The settings form of a project, as it is now. */
@@ -155,7 +154,6 @@ export function settingsDraftOf(project: Project): SettingsDraft {
     variables: { ...project.variables },
     credential: project.source.credential ?? "",
     runCommand: project.runCommand ?? "",
-    checkCommand: project.checkCommand ?? "",
   };
 }
 
@@ -205,11 +203,9 @@ export function updateBody(
   if (credential !== (project.source.credential ?? "")) {
     patch.credential = credential === "" ? null : credential;
   }
-  for (const key of ["runCommand", "checkCommand"] as const) {
-    const command = draft[key].trim();
-    if (command !== (project[key] ?? "")) {
-      patch[key] = command === "" ? null : command;
-    }
+  const runCommand = draft.runCommand.trim();
+  if (runCommand !== (project.runCommand ?? "")) {
+    patch.runCommand = runCommand === "" ? null : runCommand;
   }
   const parsed = updateProjectSchema.safeParse(patch);
   return parsed.success ? parsed.data : undefined;

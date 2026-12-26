@@ -192,7 +192,8 @@
     "openProfile": "{{name}} のプロフィールを見る",
     "runTokens": " · 入力{{input}}トークン、出力{{output}}",
     "unknownMember": "不明なメンバー",
-    "agentBadge": "AGENT"
+    "agentBadge": "AGENT",
+    "forOwner": "{{agent}}（{{owner}} の代理）"
   },
   "messageList": {
     "empty": "まだメッセージはありません。最初のメッセージを書いてみましょう。"
@@ -482,7 +483,6 @@
       "dm": "プライベートメッセージ"
     },
     "current": "表示中",
-    "more": "会話の操作",
     "origin": "{{network}} から · {{name}}",
     "with": "{{name}}との会話",
     "allTitle": "すべての会話",

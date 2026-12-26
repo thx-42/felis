@@ -23,6 +23,13 @@ const roleWords = new Set([
   "adherente",
 ]);
 
+/** « Famille Lefèvre » is a home, not a « Camille Lefèvre » with a slip. */
+export function isHousehold(raw: string): boolean {
+  return /^(?:la )?(?:famille|foyer|menage|family|household|familia|familie|haushalt) /u.test(
+    fold(raw),
+  );
+}
+
 /** « Monsieur le Directeur » names a role, not a person. */
 export function isRoleOnly(raw: string): boolean {
   const words = fold(raw)

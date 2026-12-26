@@ -28,7 +28,7 @@ import {
   writeSecrets,
 } from "./store-helpers.ts";
 
-export { getOverview, isWorkspaceManager } from "./store-overview.ts";
+export { getOverview } from "./store-overview.ts";
 
 const personalLimit = 5;
 

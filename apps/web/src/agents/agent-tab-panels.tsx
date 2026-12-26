@@ -4,6 +4,7 @@ import { useTranslation } from "react-i18next";
 import { ComputerSettings } from "../computer/computer-settings.tsx";
 import { Box } from "../kit/bits.tsx";
 import { FieldRow, RowButton } from "../kit/row.tsx";
+import { RepresentPanel } from "../representative/represent-panel.tsx";
 import { AgentTools } from "../settings/mcp/agent-tools.tsx";
 import { AgentBannerRow, AgentHeader } from "./agent-identity.tsx";
 import type { AgentTab } from "./agent-tabs.tsx";
@@ -121,6 +122,7 @@ export function TabPanel(props: FieldsProps & { tab: AgentTab }) {
         <PresencePanel form={form} update={update} />
       </>
     );
+  if (tab === "represent") return <RepresentPanel detail={detail} />;
   if (tab === "initiative")
     return <InitiativePanel detail={detail} form={form} update={update} />;
   if (tab === "model")

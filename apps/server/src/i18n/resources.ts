@@ -16,6 +16,9 @@ import fr_machines from "./locales/fr/machines.json" with { type: "json" };
 import fr_mcp from "./locales/fr/mcp.json" with { type: "json" };
 import fr_projects from "./locales/fr/projects.json" with { type: "json" };
 import fr_providers from "./locales/fr/providers.json" with { type: "json" };
+import fr_representative from "./locales/fr/representative.json" with {
+  type: "json",
+};
 import fr_runs from "./locales/fr/runs.json" with { type: "json" };
 import fr_skills from "./locales/fr/skills.json" with { type: "json" };
 import fr_updates from "./locales/fr/updates.json" with { type: "json" };
@@ -53,6 +56,7 @@ const fr = {
   mcp: fr_mcp,
   projects: fr_projects,
   providers: fr_providers,
+  representative: fr_representative,
   runs: fr_runs,
   skills: fr_skills,
   updates: fr_updates,

@@ -48,6 +48,10 @@ import {
   readWorkflowInputFor,
 } from "../proactive/workflow-tools.ts";
 import { proposeProjectSpecs } from "../projects/project-proposal.ts";
+import {
+  askSpacesToolName,
+  askSpacesToolSpecs,
+} from "../representative/ask-spaces.ts";
 import { roleToolName, roleToolSpecs } from "../roles/role-tools.ts";
 import { secretToolName, secretToolSpecs } from "../secrets/secret-tools.ts";
 import { selfToolNames, selfToolSpecs } from "../skills/skill-tools.ts";
@@ -70,6 +74,7 @@ import { buildProposeGatewayInput } from "./gateway-card-input.ts";
 import { withoutGatewayTools } from "./gateway-tools.ts";
 import { handoverSpecs, handoverToolName } from "./handover.ts";
 import { findToolsName, mcpSpecs } from "./mcp-specs.ts";
+import { proposeNetworkSpecs } from "./network-card-input.ts";
 import { projectToolSpecs } from "./project-inputs.ts";
 import { showUiInputs } from "./show-ui.ts";
 import type { ToolsOf } from "./tools-of.ts";
@@ -188,6 +193,7 @@ export function toolsFor({
   gateway,
   privateDm,
   diagnose,
+  represents,
 }: ToolsOf): Record<string, ToolSpec> {
   if (toolsOff) return {};
   const withComputer = header.computer === true && computersOnline;
@@ -213,7 +219,9 @@ export function toolsFor({
     ...(gatewayRun ? {} : mailToolSpec(locale)),
     ...keepFileToolSpec(locale),
     ...(withComputer ? delegateSpecs(header, locale) : {}),
-    ...(withComputer && !gatewayRun ? handoverSpecs(locale) : {}),
+    ...(withComputer && !gatewayRun
+      ? { ...handoverSpecs(locale), ...proposeNetworkSpecs[locale] }
+      : {}),
     ...(header.computer === true && mac && !gatewayRun
       ? macToolSpecs(locale)
       : {}),
@@ -226,6 +234,7 @@ export function toolsFor({
     ...webToolSpecs(locale),
     ...(gatewayRun ? {} : secretToolSpecs(locale)),
     ...(diagnose ? diagnoseToolSpecs(locale) : {}),
+    ...(represents ? askSpacesToolSpecs(locale) : {}),
     ...(privateDm ? {} : libraryToolSpecs(locale)),
     ...(privateDm ? {} : peopleToolSpecs(locale)),
     ...boardToolSpecs(locale),
@@ -263,6 +272,7 @@ export function runsInLoop(name: string): boolean {
     ...webToolNames,
     secretToolName,
     diagnoseToolName,
+    askSpacesToolName,
     ...libraryToolNames,
     ...peopleToolNames,
     ...boardToolNames,

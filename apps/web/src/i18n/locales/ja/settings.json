@@ -138,12 +138,15 @@
     "enroll": {
       "stepScan": "1. 認証アプリ（Aegis、2FAS、Google Authenticator、1Password…）でこのコードをスキャンしてください。",
       "qrAlt": "二要素認証のQRコード",
-      "secretHint": "カメラがない場合は、キーを入力してください：<code>{{secret}}</code>",
+      "secretHint": "カメラがない場合は、このキーを入力してください：",
       "stepBackup": "2. これらのバックアップコードは安全な場所に保管してください。スマートフォンを紛失した場合、各コードは1回のサインインに使用できます。",
       "stepCode": "3. アプリに表示されるコード",
       "verifying": "確認中…",
       "submit": "有効にする",
-      "codeRejected": "コードが拒否されました。もう一度お試しください。"
+      "codeRejected": "コードが拒否されました。もう一度お試しください。",
+      "copy": "クリックしてコピー",
+      "copyAll": "クリックしてすべてコピー",
+      "copied": "コピーしました"
     },
     "gate": {
       "password": "パスワード",
@@ -505,7 +508,9 @@
       "pickFailed": "フォルダを選択できませんでした。しばらくしてからもう一度お試しください。",
       "attachFailed": "フォルダは選択されましたが、Felisに預けることができませんでした。",
       "showFailed": "Finderを開けませんでした。",
-      "removeFailed": "フォルダを削除できませんでした。"
+      "removeFailed": "フォルダを削除できませんでした。",
+      "where": "「{{name}}」をどのワークスペースで開きますか？",
+      "cancel": "キャンセル"
     },
     "permissions": {
       "title": "macOSの権限",

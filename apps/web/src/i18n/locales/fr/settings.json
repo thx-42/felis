@@ -138,12 +138,15 @@
     "enroll": {
       "stepScan": "1. Scanne ce code avec ton application d’authentification (Aegis, 2FAS, Google Authenticator, 1Password…).",
       "qrAlt": "QR code de la double authentification",
-      "secretHint": "Sans appareil photo, saisis la clé : <code>{{secret}}</code>",
+      "secretHint": "Sans appareil photo, saisis cette clé :",
       "stepBackup": "2. Garde ces codes de secours en lieu sûr : chacun ouvre une connexion une fois si tu perds ton téléphone.",
       "stepCode": "3. Code affiché par l’application",
       "verifying": "Vérification…",
       "submit": "Activer",
-      "codeRejected": "Code refusé. Réessaie."
+      "codeRejected": "Code refusé. Réessaie.",
+      "copy": "Cliquer pour copier",
+      "copyAll": "Cliquer pour tout copier",
+      "copied": "Copié"
     },
     "gate": {
       "password": "Mot de passe",
@@ -507,7 +510,9 @@
       "pickFailed": "Le dossier n’a pas pu être choisi. Réessaie dans un instant.",
       "attachFailed": "Le dossier a été choisi, mais il n’a pas pu être confié à Felis.",
       "showFailed": "Le Finder n’a pas pu être ouvert.",
-      "removeFailed": "Le dossier n’a pas pu être retiré."
+      "removeFailed": "Le dossier n’a pas pu être retiré.",
+      "where": "Dans quel workspace ouvrir « {{name}} » ?",
+      "cancel": "Annuler"
     },
     "permissions": {
       "title": "Autorisations de macOS",

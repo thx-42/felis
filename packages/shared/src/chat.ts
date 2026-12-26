@@ -84,6 +84,8 @@ export const messageSchema = z.object({
   mentions: mentionsSchema,
   /** The message it answers, as on Discord. */
   replyToId: z.string().optional(),
+  /** The human an agent wrote it for, in their place (D-427). */
+  forMemberId: z.string().optional(),
   /** Sent while an agent worked and not read by it yet: waits its turn. */
   pending: z.enum(["now", "later"]).optional(),
 });

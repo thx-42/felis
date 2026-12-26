@@ -164,6 +164,26 @@ svg.i{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:1.7;stro
 .quick{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-bottom:14px}.quick button{border-radius:16px;background:var(--panel);min-height:66px;display:grid;place-items:center;align-content:center;gap:4px;font-size:14px;font-weight:500;color:var(--accent)}
 .sub{font-size:14px;color:var(--ink2);padding:6px 4px 7px;font-weight:500}
 
+/* Le représentant */
+.rpt{border:1px solid var(--line);border-radius:16px;background:var(--card);padding:16px;margin-bottom:12px;position:relative;overflow:hidden}.rpt>:not(.dith){position:relative}
+.rpt .rh{display:flex;align-items:center;gap:12px}.rpt .rh .gr{flex:1;min-width:0}.rpt .rh h3{font-size:18px}.rpt .rh p{color:var(--ink2);font-size:14px}
+.rsay{font-size:19px;line-height:1.4;font-weight:500;letter-spacing:-.01em;margin:14px 0 4px;text-wrap:pretty}
+.rws{border-top:1px solid var(--line);padding:12px 0 4px;margin-top:12px}.rws>.flx{font-weight:600;font-size:15px}.rws>.flx small{font-weight:400;color:var(--ink3);font-size:13px}
+.rln{display:flex;gap:10px;align-items:center;width:100%;min-height:44px;padding:6px 0;font-size:15px;line-height:1.35;text-align:left}.rln .gr{flex:1}.rln .ck{width:20px;height:20px;border-radius:50%;display:grid;place-items:center;flex:none;background:var(--hover);color:var(--ink3)}.rln .ck svg{width:12px;height:12px;stroke-width:3}.rln.dn .ck{background:light-dark(#dcfce7,#12351f);color:var(--ok)}
+.fpt{font:500 12px var(--mono);padding:3px 7px;border-radius:6px;background:var(--soft);color:var(--accent);white-space:nowrap}
+.dft{border-radius:14px;background:var(--bg);border:1px solid var(--line);padding:12px;margin:4px 0 8px;animation:fade .3s}.dft .q{color:var(--ink2);font-size:14px;margin-bottom:10px}.dft .q b{color:var(--ink)}
+.dft textarea{width:100%;min-height:74px;resize:none;border:0;border-radius:12px;background:var(--soft);padding:10px 12px;font:inherit;font-size:15px;line-height:1.4;color:var(--ink)}
+.dft .sg8{display:flex;align-items:center;gap:7px;margin:8px 0 10px;font-size:13px;color:var(--ink2)}
+.nm .ppc,.ppc{margin-left:6px;font-weight:500;color:var(--accent)}
+.ppb{text-align:left;background:var(--card)!important;box-shadow:inset 0 0 0 1.5px var(--accent)}
+.pph{align-self:flex-start;display:flex;flex-wrap:wrap;gap:4px 12px;font-size:13px;color:var(--ink2);padding:6px 4px;max-width:78%;animation:fade .2s}.pph button{color:var(--accent);font-weight:600}
+.rans{margin-top:10px;border-radius:14px;background:var(--bg);border:1px solid var(--line);padding:12px;font-size:15px;line-height:1.45;animation:fade .3s}.rans .src{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px}.rans .src button{min-height:32px;padding:0 10px;border-radius:8px;background:var(--hover);font-size:13px;color:var(--ink2)}
+.rpt .chips{padding:12px 0 8px}.rpt .askb{margin:0}
+.lvl{position:relative;display:grid;grid-template-columns:repeat(4,1fr);margin:16px 0 6px}.lvl::before{content:"";position:absolute;left:12.5%;right:12.5%;top:13px;height:3px;border-radius:3px;background:linear-gradient(90deg,var(--accent) var(--p),var(--line2) var(--p))}
+.lvl button{display:grid;justify-items:center;gap:7px;font-size:13px;color:var(--ink2);min-height:56px;align-content:start;position:relative}.lvl i{width:28px;height:28px;border-radius:50%;background:var(--card);border:2px solid var(--line2);display:grid;place-items:center;transition:transform .25s var(--ease)}.lvl .f i{border-color:var(--accent)}.lvl .on{color:var(--ink);font-weight:600}.lvl .on i{background:var(--accent);border-color:var(--accent);color:#fff;transform:scale(1.12)}.lvl i svg{width:13px;height:13px;stroke-width:3}
+.lvx{font-size:15px;color:var(--ink2);border-radius:12px;background:var(--bg);padding:10px 12px;margin-top:6px;animation:fade .25s}
+@media (prefers-reduced-motion:reduce){.dft,.rans,.lvx,.pph{animation:none}}
+
 /* Feuille */
 .veil{position:absolute;inset:0;background:rgb(0 0 0/.4);z-index:8;animation:fade .2s}
 .sheet{position:absolute;z-index:9;inset:auto 0 0;max-height:92%;overflow-y:auto;scrollbar-width:none;border-radius:32px 32px 0 0;background:var(--bg);padding:10px 20px 44px;animation:up .38s var(--ease)}@keyframes up{from{transform:translateY(100%)}}
@@ -548,6 +568,21 @@ kbd{font:500 12px var(--mono);opacity:.7;margin-left:6px}
 @media(max-width:360px){.pth{font-size:13.5px}.pth span{padding:6px 5px}}
 @media(max-width:520px) and (max-height:760px){.phs .psh+.psh{display:none}.psh{top:92px}.cam .sway,.vf{translate:0 -64px}.cam .cap{bottom:84px;font-size:18px}.cam .lnk{bottom:26px}}
 /*/nat-css*/
+/* Today and Files on a computer (D-424): 8 for 5, 13px in a group, 34px between two. */
+[data-v=today]{
+& .d .cols{grid-template-columns:minmax(0,8fr) minmax(0,5fr);gap:55px}
+& .d :is(.rpt,.need){margin-bottom:34px}
+& .d .opts{gap:13px}
+& .d .cols .sec{padding:34px 0 13px}
+& .d .cols>div>.sec:first-child{padding-top:0}
+}
+[data-v=files] .d .body:has(>.lst):has(>.pan){display:grid;grid-template-columns:minmax(0,8fr) minmax(0,5fr);column-gap:55px;grid-auto-rows:max-content;align-items:start;
+&>*{grid-column:1/-1}
+&>.tabs{justify-self:start}
+&>.lst{grid-column:1;grid-row:5/span 3}
+&>.row{grid-column:2;grid-row:5}
+&>.pan{grid-column:2;grid-row:6}
+}
 </style>
 </head>
 <body>
@@ -586,10 +621,10 @@ caramel:{a:['caramel'],n:'Caramel',at:'08:49',un:1,m:[['caramel','Le cuisiniste 
 luna:{a:['luna'],n:'Luna',at:'08:46',busy:'Compare les hôtels à Graça…',m:[['me','On part à Lisbonne le 9 mai, à deux. Tu regardes ?'],['luna',{d:'A cherché des trains',s:['Trains Paris Lisbonne, 9 mai','Tarifs lus sur sncf-connect.com']}],['luna','Deux allers-retours à 64 €, départ à 7 h 12. Je les mets de côté sans rien réserver.'],['me','Parfait. Et un hôtel près du tram ?']]},
 maison:{a:['tofu','olive'],h:270,n:'général',at:'08:20',un:1,g:1,m:[['me','Quelqu’un sait quand passe le plombier ?'],['olive','Il propose mardi à 9 h. Je t’ai préparé une réponse.'],['olive',{need:'plombier'}],['tofu','La facture de son dernier passage est classée dans Maison.'],['tofu',{f:['Facture plombier.pdf','148 €, payée']}]]},
 vacances:{a:['luna'],h:305,n:'vacances',at:'08:46',g:1,m:[['luna','Trains trouvés pour Lisbonne, 64 € par personne. Je regarde les hôtels.'],['me','Super, près du tram 28 si possible']]},
-ecole:{a:['olive'],h:200,n:'école',at:'Hier',g:1,m:[['olive','Réunion de parents vendredi à 18 h 30, je l’ai mise dans l’agenda.']]},
+ecole:{a:['olive'],h:200,n:'école',at:'Hier',g:1,m:[['olive','Réunion de parents vendredi à 18 h 30, je l’ai mise dans l’agenda.'],['paul','@'+'Camille tu y vas vendredi ?'],['minou',{pp:'Oui, elle y sera. C’est dans son agenda depuis hier.',by:'Écrit par Minou, d’après ton agenda. Tu avais dit oui jeudi.'}]]},
 travaux:{a:['caramel','tofu'],h:50,n:'cuisine',at:'08:49',un:1,g:1,m:[['tofu','Il reste 7 000 € dans le budget cuisine.'],['caramel','Le nouveau devis tient dedans : 6 480 €, pose comprise.']]},
 jardin:{a:['olive'],h:140,n:'jardin',at:'Lun.',g:1,m:[['olive','Les tomates se sèment maintenant. Je t’ai fait une liste.']]},
-devis:{a:['caramel'],h:20,n:'devis',at:'Hier',g:1,m:[['caramel','Deux devis envoyés, un accepté.']]},
+devis:{a:['caramel'],h:20,n:'devis',at:'08:31',un:1,g:1,m:[['caramel','Deux devis envoyés, un accepté.'],['karim','@'+'Camille la cuisine Martin, on la livre quand ? Le client demande.']]},
 site:{a:['pixel','olive'],h:200,n:'site',at:'Jeu.',g:1,m:[['pixel','La page contact est en ligne.']]},
 tofu:{a:['tofu'],n:'Tofu',at:'Hier',m:[['tofu','Facture d’électricité classée : 12 € de moins que le mois dernier.'],['me','Bonne nouvelle, merci']]},
 pixel:{a:['pixel'],n:'Pixel',at:'Hier',m:[['pixel','Sauvegardes vérifiées cette nuit. Tout est bon.']]},
@@ -626,7 +661,7 @@ const RG=[['Intelligence',[['bolt','Fournisseurs d’IA','ChatGPT','Abonnements 
 const D=(c='')=>`<span class="dith ${c}"></span>`,PX='<span class="pix" aria-hidden="true">'+'<s></s>'.repeat(12)+'</span>';
 const nm=k=>(S.ch[k].g?'#':'')+S.ch[k].n;
 const face=(k,c)=>{const x=S.ch[k];return x.g?`<span class="hash" style="--h:${x.h}">${D()}<b>#</b></span>`:av(x.a[0],c||(x.busy?'busy':''))};
-const last=k=>{const x=S.ch[k];if(x.busy)return x.busy;const w8=x.m.find(m=>m[1].need&&!S.done[m[1].need]);if(w8)return N[w8[1].need].q;for(const [w,m] of [...x.m].reverse()){if(typeof m=='string')return(w=='me'?'Toi : ':x.g?A[w].n+' : ':'')+m;if(m.need&&!S.done[m.need])return N[m.need].q;if(m.f)return m.f[0]}return''};
+const last=k=>{const x=S.ch[k];if(x.busy)return x.busy;const w8=x.m.find(m=>m[1].need&&!S.done[m[1].need]);if(w8)return N[w8[1].need].q;for(const [w,m] of [...x.m].reverse()){if(typeof m=='string')return(w=='me'?'Toi : ':x.g?(A[w]?.n??RN[w]?.()??w)+' : ':'')+m;if(m.pp)return A[w].n+', pour toi : '+m.pp;if(m.need&&!S.done[m.need])return N[m.need].q;if(m.f)return m.f[0]}return''};
 const row=(k,sel)=>`<button class="row ${sel?'on':''}" data-a="chat:${k}" data-q="${esc((S.ch[k].n+' '+last(k)).toLowerCase())}">${face(k)}<span class="tx"><b>${S.ch[k].n}<span>${S.ch[k].at}</span></b><p>${esc(last(k))}</p></span>${S.ch[k].un?'<span class="dot"></span>':''}</button>`;
 const left=()=>Object.keys(N).filter(k=>!S.done[k]);
 const opts=k=>N[k].o.map(([t,d],j)=>`<button class="opt" data-a="ans:${k}|${t}"><i>${j+1}</i><span>${t}${d?`<small>${d}</small>`:''}</span></button>`).join('');
@@ -636,8 +671,9 @@ const srch=p=>`<label class="search">${i('search')}<input id="q" type="search" p
 
 function chat(){const k=S.c,x=S.ch[k],h=x.g?x.h:A[x.a[0]].h;let o=`<div class="day">${k!='first'&&cur(k).ag?cur(k).at:'Aujourd’hui'}</div>`;
  x.m.forEach(([w,m],j)=>{const p=x.m[j-1]?.[0],n=x.m[j+1]?.[0],f=p!=w,l=n!=w,nw=j>=(S.seen?.[k]??1e9)?' new':'';
-  if((x.g||(k!='first'&&cur(k).gp))&&f&&w!='me')o+=`<div class="nm">${A[w]?.n??w}</div>`;
-  if(typeof m=='string')o+=`<div role="button" tabindex="0" data-a="msg:" class="b ${w=='me'?'me':''}${f?' first':''}${l?' last':''}${nw}">${esc(m)}${x.g&&l&&w!='me'?av(w,'gav'):''}</div>`;
+  if((x.g||(k!='first'&&cur(k).gp))&&f&&w!='me')o+=`<div class="nm">${esc(A[w]?.n??RN[w]?.()??w)}${m.pp?`<span class="ppc">pour ${esc(S.me)}</span>`:''}</div>`;
+  if(typeof m=='string')o+=`<div role="button" tabindex="0" data-a="msg:" class="b ${w=='me'?'me':''}${f?' first':''}${l?' last':''}${nw}">${esc(m)}${x.g&&l&&w!='me'?(A[w]?av(w,'gav'):''):''}</div>`;
+  else if(m.pp)o+=`<button class="b ppb${f?' first':''}${l?' last':''}${nw}" data-a="open:pp${k}${j}" aria-expanded="${!!S.open['pp'+k+j]}">${esc(m.pp)}${l?av(w,'gav'):''}</button>${S.open['pp'+k+j]?`<div class="pph"><span>${m.by}</span><button data-a="ppx:${k}|${j}">Reprendre la main</button></div>`:''}`;
   else if(m.f)o+=`<button class="file" data-a="file:${m.f[0]}" style="--h:${h}"><span class="pdf"><i></i><i></i><i></i></span><span><b>${m.f[0]}</b><small>${m.f[1]}</small></span></button>`;
   else if(m.d)o+=`<button class="did" data-a="open:${k}${j}" aria-expanded="${!!S.open[k+j]}">${i('ok')}<span>${m.d}</span>${i(S.open[k+j]?'down':'go')}</button>`+(S.open[k+j]?`<div class="steps">${m.s.map(s=>`<span>${s}</span>`).join('')}</div>`:'');
   else if(m.need&&!S.done[m.need])o+=(N[m.need].m?`<div class="b${f?' first':''}">${N[m.need].q}</div>`:'')+need(m.need);
@@ -752,7 +788,7 @@ welcome:['Accueil',['On adopte avant de configurer','Choisir et nommer son chat 
 space:['Mon espace',['Ton agent, à toi seul','Il ouvre la page. Personne d’autre ne lui parle, et il te suit dans les autres espaces.'],['Un lieu entier, pas un onglet','Personnel a ses propres fichiers, son agenda, ses mots de passe et ses conversations privées.'],['Autant d’espaces que tu veux','Un seul bouton en haut. Il ouvre la liste, avec recherche et nouveautés d’abord ; un point signale du nouveau ailleurs.']],
 messages:['Espace partagé',['Autant d’agents que tu veux, les salons restent visibles','Sur ordinateur, une rangée de quatre visages, ceux qui ont du nouveau d’abord, puis « Tous ». Les salons gardent leurs catégories, à replier, avec un + pour en créer.'],['Le dernier message sous chaque salon','On sait s’il faut l’ouvrir sans l’ouvrir.'],['On voit qui travaille','La grille de pixels s’anime sur le chat occupé, le point bleu dit ce qui n’est pas lu.']],
 chat:['Conversation',['L’agent à gauche, toi à droite','Son profil est en haut : le toucher ouvre sa fiche et ce qu’il a le droit de faire.'],['La question porte ses réponses','Actuellement, elle apparaît deux fois : dans le message et au-dessus de la saisie.'],['Moins de bruit','Plus d’étiquette « AGENT » ni d’heure à chaque message.']],
-today:['Aujourd’hui',['Ce qui a besoin de toi, puis le reste','Réponds aux deux cartes pour voir la fin de la journée.'],['Trois écrans en un','Demandes, agenda du jour et travail en cours se lisent dans le même défilement.']],
+today:['Aujourd’hui',['Ton agent te raconte tes espaces','Il lit ce que tu peux lire, répond à ta place si tu l’as permis, et signe toujours « Minou, pour Camille ».'],['Ce qui a besoin de toi, puis le reste','Réponds aux deux cartes pour voir la fin de la journée.'],['Trois écrans en un','Demandes, agenda du jour et travail en cours se lisent dans le même défilement.']],
 files:['Fichiers',['On demande, on ne fouille pas','Une question donne la réponse et le fichier qui le prouve. Les filtres restent à un toucher.'],['Quatre vues au lieu de huit onglets','Fichiers, Liens, Dossiers, Notes. La mémoire et les savoir-faire sont sur la fiche de l’agent, les mots de passe ont leur outil.'],['L’agent demande quand il doute','Avec son pourcentage, et deux boutons.']],
 file:['Un fichier',['Tout ce qui a été lu','Résumé, infos, liens et commentaires, à côté du document.'],['Les liens disent pourquoi','Même adresse, même entreprise, émetteur. « Sûr » ou un pourcentage à confirmer.']],
 note:['Une note',['Les notes se citent entre elles','Les liens s’ouvrent dans le texte, et « Cité dans » montre qui en parle.']],
@@ -763,8 +799,8 @@ settings:['Réglages',['Chaque page va jusqu’au bout','Plus de vingt pages, av
 agenda:['Agenda',['Jour, semaine, mois','Partout, téléphone compris. Touche une heure vide pour ajouter, un jour du mois pour l’ouvrir.'],['Les automatismes se montrent si tu veux','Un interrupteur sous la grille.']],
 info:['Fiche d’un agent',['La fiche d’un contact','Appeler, revoir les fichiers, mettre en silencieux.'],['Les permissions en une phrase','« Sans te demander, Caramel peut… ». Tout ce qui est éteint te sera demandé.']],
 tools:['Outils',['Un onglet à eux','Tous les outils sur un seul écran, à un toucher de n’importe où. Sur ordinateur, ils restent dans la colonne de gauche.'],['Chacun dit à quoi il sert','Un nom courant, quelques mots et ce qu’il contient en ce moment.']]};
-const JP=[['welcome','Accueil'],['space','Mon espace'],['messages','Espace partagé'],['chat','Conversation'],['today','Aujourd’hui'],['files','Fichiers'],['file','Un fichier'],['links','Liens'],['dossiers','Dossiers'],['agenda','Agenda'],['info','Fiche'],['tools','Outils'],['auto','Automatismes'],['settings','Réglages'],['wf','Phrase'],['des','Design'],['atel','Code'],['goal','Objectif'],['app','Mini-app'],['gui','Interfaces'],['cat','Habiller'],['roles','Rôles'],['pcv','Son écran'],['devt','Devtools']];
-document.getElementById('audit').innerHTML=[['Vérifié le 23 décembre',[['Commandes, plan d’abord, temporaire, citation, message en attente', '/ ou + dans la conversation, et toucher un message'], ['Mémoire, savoir-faire, outils, initiative, page d’un agent', 'Fiche de l’agent'], ['Accès, description, agent principal d’un salon', 'Fiche du salon'], ['Connexion, secours, appareil, installation', 'Écrans d’entrée'], ['Alerte et état de l’instance', 'Colonne, puis Réglages, État'], ['Projets : source, taille, variables, accès', 'Code, Projets'], ['Panneau de la barre des menus', 'Réglages, Machines'], ['Messages privés entre personnes', 'Nouveau message, Personnes']]],
+const JP=[['welcome','Accueil'],['space','Mon espace'],['messages','Espace partagé'],['chat','Conversation'],['today','Aujourd’hui'],['rep','Représentant'],['files','Fichiers'],['file','Un fichier'],['links','Liens'],['dossiers','Dossiers'],['agenda','Agenda'],['info','Fiche'],['tools','Outils'],['auto','Automatismes'],['settings','Réglages'],['wf','Phrase'],['des','Design'],['atel','Code'],['goal','Objectif'],['app','Mini-app'],['gui','Interfaces'],['cat','Habiller'],['roles','Rôles'],['pcv','Son écran'],['devt','Devtools']];
+document.getElementById('audit').innerHTML=[['Ton représentant',[['Rapport de tous les espaces, question sur ce qui s’est passé','Aujourd’hui, en haut'],['Réponse préparée ou envoyée pour toi','Aujourd’hui, et dans le salon'],['Ce qu’il a le droit de faire, espace par espace','Fiche de l’agent, Te représenter'],['Ordinateur d’un espace','Aujourd’hui, puis Voir son écran']]],['Vérifié le 23 décembre',[['Commandes, plan d’abord, temporaire, citation, message en attente', '/ ou + dans la conversation, et toucher un message'], ['Mémoire, savoir-faire, outils, initiative, page d’un agent', 'Fiche de l’agent'], ['Accès, description, agent principal d’un salon', 'Fiche du salon'], ['Connexion, secours, appareil, installation', 'Écrans d’entrée'], ['Alerte et état de l’instance', 'Colonne, puis Réglages, État'], ['Projets : source, taille, variables, accès', 'Code, Projets'], ['Panneau de la barre des menus', 'Réglages, Machines'], ['Messages privés entre personnes', 'Nouveau message, Personnes']]],
 ['Conversations',[['Salons et catégories','Messages'],['Messages privés','Personnel, En privé avec'],['Sessions : plusieurs par agent, nouvelle, renommer, dupliquer, supprimer','Sous le nom de l’agent, dans la conversation'],['Sessions venues des messageries et des automatismes','Toutes les conversations, dans Messages'],['Répondre, modifier, forker, supprimer','Toucher un message'],['Résumer, consommation','Fiche de la conversation'],['Demandes d’accord, questions','Dans la bulle et dans Aujourd’hui'],['Échanges entre agents','Équipe, Entre agents']]],
 ['Bibliothèque',[['Fichiers, filtres, état de lecture','Fichiers'],['Fiche : infos lues, personnes, liens, commentaires','Toucher un fichier'],['Carte des liens et liens à confirmer','Fichiers, Liens'],['Dossiers, soldes, anomalies','Fichiers, Dossiers'],['Notes et rétroliens','Fichiers, Notes'],['Mémoire','Fiche de l’agent'],['Skills','Fiche de l’agent, Savoir-faire']]],
 ['Travail',[['Aujourd’hui et historique','Aujourd’hui'],['Agenda : jour, semaine, mois','Agenda'],['Objectifs : accord, équipe, discussion, convenu, critères, tours, effort','Tâches, ou /objectif dans le chat'],['To-do et ses colonnes','Tâches, À faire'],['Workflows, exécutions','Automatismes'],['Canevas des workflows','Automatismes, Modifier']]],
@@ -869,7 +905,7 @@ function draw(){
  stage.className='stage '+(dsk()?'desk':'phone');
  stage.innerHTML=`<div class="${dsk()?'scroll':''}"><div class="dev ${S.dev}">${html}</div></div><div class="note"><h2>${nt[0]}</h2><ul>${nt.slice(1).map(n=>`<li><b>${n[0]}</b>${n[1]}</li>`).join('')}</ul><div class="jump" role="group" aria-label="Aller à un écran">${JP.filter(j=>!(dsk()&&j[0]=='messages')).map(j=>`<button data-a="jump:${j[0]}" class="${j[0]==k?'on':''}">${j[1]}</button>`).join('')}</div></div>`;
  if(S.tour&&S.ver=='new')stage.querySelector(TR[S.tour-1][0])?.classList.add('lit');
- for(const g of['ver','dev'])for(const b of document.getElementById(g).children){const on=b.dataset.a==g+':'+S[g];b.className=on?'on':'';b.setAttribute('aria-pressed',on)}
+ document.documentElement.dataset.v=S.v;for(const g of['ver','dev'])for(const b of document.getElementById(g).children){const on=b.dataset.a==g+':'+S[g];b.className=on?'on':'';b.setAttribute('aria-pressed',on)}
  if(!S.anim){const b=stage.querySelector('.body');if(b&&sc)b.scrollTop=sc}
  const sl=stage.querySelector('.side .lst'),so=sl?.querySelector('.on');if(sl){sl.scrollTop=ls||0;if(so){const d=so.getBoundingClientRect().bottom-sl.getBoundingClientRect().bottom;if(d>0)sl.scrollTop+=d+12}}
  const l=document.getElementById('log');if(l)l.scrollTop=1e6;S.anim='';S.seen=null;size();S.fl=0;S.znew=0;for(const e of stage.querySelectorAll('[data-sc]')){const q=S.scr[e.dataset.sc];if(q){e.scrollTop=q[2]?1e6:q[0];e.scrollLeft=q[1]}else if(e.dataset.sc=='cth')e.scrollTop=1e6}S.v=='des'?placeD():place()}
@@ -1713,6 +1749,44 @@ const side8n=e=>{if(S.v!='mac')return;const s=e.target.closest?.('[data-side]'),
 /* on tourne les pages du doigt */
 let sw8;document.addEventListener('pointerdown',e=>{sw8=S.v=='tel'&&e.target.closest('.dev')?e.clientX:null});document.addEventListener('pointerup',e=>{if(sw8==null)return;const d=e.clientX-sw8,l=['s0','s1','s2','have'],j=l.indexOf(S.nt);sw8=null;if(Math.abs(d)<50||j<0)return;const n=l[j+(d<0?1:-1)];if(n){enter8n(n);draw()}});
 const draw9=draw;draw=function(){draw9();const m=S.v=='tel'?TMOM:S.v=='mac'?MMOM:null;if(!m||S.ver=='old')return;S.ntp=S.v+S.nt;const f=/^s\d$/.test(S.nt)?'s0':S.nt,n=stage.querySelector('.note');n.querySelector('.jump').insertAdjacentHTML('beforebegin',`<div class="mom" role="group" aria-label="Aller à un moment">${m.map(x=>`<button data-a="${x[0]=='s0'?'tel:':x[0]=='open'?'mac:':'nt:'+x[0]}" class="${x[0]==f?'on':''}">${x[1].replace(/ \?/,'\u00a0?')}</button>`).join('')}</div>`);paint(performance.now(),1)};
+/* ── L'agent qui te représente : il rapporte, prépare, répond, et tout se règle sur sa fiche ── */
+S.rp8={on:1,lv:{Maison:3,Atelier:2},tx:'Lundi 23, avant midi. Le plan de travail arrive vendredi.',st:'',q:'',a:null,w:0};
+const RL8=['Rien','Rapporte','Prépare','Répond seul'],RX8=w=>['Il ne lit pas cet espace.','Il te dit ce qui compte. Il n’écrit à personne.','Il écrit tes réponses. Tu relis, tu envoies.',`Il répond quand il est sûr, et signe « ${esc(A.minou.n)}, pour ${esc(S.me)} ». Sinon il te demande.`][w];
+const rset=`data-a="repset:"`,rsig=()=>`<div class="sg8">${av('minou','','--s:22px')}<span>Signé <b>${esc(A.minou.n)}, pour ${esc(S.me)}</b></span></div>`;
+const rln=(t,a,done=1,tag='')=>`<button class="rln ${done?'dn':''}" data-a="${a}"><span class="ck">${i(done?'ok':'msg')}</span><span class="gr">${t}</span>${tag?`<span class="fpt">${tag}</span>`:''}</button>`;
+const rdft=()=>{const r=S.rp8,l=r.lv.Atelier,q='<b>Karim</b> te demande dans #devis : la cuisine Martin, on la livre quand ?';
+ if(r.st=='sent')return rln('Réponse envoyée à Karim sur la livraison','chat:devis',1,'pour toi');
+ if(r.st=='mine')return rln('Tu réponds toi-même à Karim','chat:devis',0);
+ if(l==3)return rln('J’ai répondu à Karim : livraison lundi 23, avant midi','chat:devis',1,'pour toi');
+ if(l==1)return `<div class="dft"><p class="q">${q}</p><button class="bt sm" data-a="chat:devis">Lui répondre</button></div>`;
+ return `<div class="dft"><p class="q">${q}</p><textarea id="rtx" aria-label="La réponse préparée">${esc(r.tx)}</textarea>${rsig()}<div class="two"><button class="bt" data-a="rmine:">Je m’en charge</button><button class="bt go" data-a="rsend:">Envoyer</button></div></div>`};
+const RQ8={'Qu’est-ce que j’ai raté hier ?':['Trois choses. Paul a payé la cantine de Léo. Le client Martin a accepté son devis. Et Karim veut une date de livraison : c’est la seule qui t’attend.',[['#école','chat:ecole'],['#devis','chat:devis']]],'Qui attend ma réponse ?':['Karim, pour la livraison de la cuisine Martin, depuis 08:31. Et Olive, pour le plombier, depuis ce matin.',[['#devis','chat:devis'],['#général','chat:maison']]],'Que devient la cuisine Martin ?':['Devis accepté hier à 17 h 40. Le plan de travail arrive vendredi, donc une livraison lundi 23 tient. Rien n’est encore promis au client.',[['#devis','chat:devis'],['Devis cuisine.pdf','file:Devis cuisine.pdf']]]};
+const rpt=()=>{const r=S.rp8;if(!r.on)return `<div class="rpt" style="--h:275"><div class="rh">${av('minou','','--s:44px')}<span class="gr"><h3>${esc(A.minou.n)} peut te représenter</h3><p>Il lit tes espaces et te raconte l’essentiel.</p></span><button class="bt sm go" data-a="repset:">Choisir</button></div></div>`;
+ const m=r.lv.Maison,a=r.lv.Atelier,wait=a==2&&!r.st||a==1&&!r.st,n=(m>0)+(a>0);
+ return `<section class="rpt" style="--h:275" aria-label="Le rapport de ${esc(A.minou.n)}">${D()}<div class="rh">${av('minou','','--s:48px')}<span class="gr"><h3>Pendant ton absence</h3><p>${n?`${n} espace${n>1?'s':''}, depuis hier 21 h. Toi seul lis ceci.`:'Il ne suit aucun espace.'}</p></span><button class="round" ${rset} aria-label="Régler ce qu’il fait pour toi">${i('gear')}</button></div>
+ <p class="rsay">${!n?'Dis-moi quels espaces suivre, et je te raconterai.':wait?'Une seule chose t’attend à l’Atelier. À la maison, tout avance sans toi.':'Plus personne ne t’attend à l’Atelier ni à la maison. Je garde un œil.'}</p>
+ ${a?`<div class="rws"><div class="flx">${tile('Atelier',26)}<span class="gr">Atelier</span><small>${RL8[a]}</small></div>${rdft()}${rln('Factures de mars exportées depuis le Mac de l’Atelier','pcv:',1,'pour toi')}</div>`:''}
+ ${m?`<div class="rws"><div class="flx">${tile('Maison',26)}<span class="gr">Maison</span><small>${RL8[m]}</small></div>${m==3?rln('J’ai dit à Paul que tu vas à la réunion de vendredi','chat:ecole',1,'pour toi'):rln('Paul demande si tu vas à la réunion de vendredi','chat:ecole',0)}${rln('Paul a payé la cantine de Léo','chat:ecole')}</div>`:''}
+ <div class="chips">${Object.keys(RQ8).map(q=>`<button class="${r.q==q?'on':''}" data-a="rask:${q}">${q}</button>`).join('')}</div>
+ ${r.w?`<div class="rans">${PX} Il relit tes espaces…</div>`:r.a?`<div class="rans" role="status">${r.a[0]}<div class="src">${r.a[1].map(x=>`<button data-a="${x[1]}">${x[0]}</button>`).join('')}</div></div>`:''}
+ <div style="height:10px"></div>${askb('minou','Demande ce qui s’est passé','rq8')}</section>`};
+const today8=V.today;V.today=()=>{const h=today8(),r=rpt();return dsk()?h.replace('<div class="cols"><div>','<div class="cols"><div>'+r):h.replace('<div class="need"',r+'<div class="need"').replace(/^((?:(?!class="rpt").)*?)(<div class="calm")/s,(m,a,b)=>a+r+b)};
+/* sa fiche */
+SP['ag-rep']=()=>{const r=S.rp8,cd=w=>{const l=r.lv[w];return `<div class="pan" style="--h:${WS[w].h}"><div class="flx">${tile(w,34)}<span class="gr"><b>${w}</b></span></div><div class="lvl" role="group" aria-label="Ce qu’il fait dans ${w}" style="--p:${l/3*100}%">${RL8.map((x,j)=>`<button class="${j<l?'f':''} ${j==l?'on':''}" aria-pressed="${j==l}" data-a="rlv:${w}|${j}"><i>${j==l?i('ok'):''}</i>${x}</button>`).join('')}</div><div class="lvx">${RX8(l)}</div></div>`};
+ return ['Te représenter',[{h:()=>`<div class="box"><div class="row">${av('minou','','--s:40px')}<span class="tx">${esc(A.minou.n)} te représente<p>Il voit ce que tu vois, jamais plus.</p></span><button class="sw" role="switch" aria-checked="${!!r.on}" aria-label="Te représente" data-a="ron:"></button></div></div>`},...(r.on?[{h:()=>`<h3 class="sub">Dans tes espaces</h3>`+cd('Atelier')+cd('Maison')},
+ ['À ta place, il peut aussi',[t('Répondre aux questions des agents','Quand il connaît déjà ta réponse.'),t('Prendre la main sur les ordinateurs','Ceux auxquels tu as droit. Tu peux la reprendre à tout moment.'),t('Accepter une demande d’un agent','Il te demande toujours pour payer, supprimer ou donner un droit.',0)]],
+ ['Son rapport',[c('Dans Aujourd’hui','',['Le matin','Matin et soir','En continu'],2),t('Me prévenir si c’est urgent','')]],
+ ['Entre tes espaces',[v('Ce qu’il apprend dans un espace','Il ne le raconte qu’à toi, jamais ailleurs.','Reste privé'),v('Un message d’une autre personne','Il peut y répondre. Il n’y obéit pas.','Jamais un ordre'),b('Tout ce qu’il a fait pour toi','12 actions cette semaine','Voir','@pg:rhist')]]]:[])]]};
+SP.rhist=()=>['Fait pour toi',[['Cette semaine',[b('Réponse à Paul, #école','Hier, 18:12','Voir','@chat:ecole'),b('Factures exportées, Mac de l’Atelier','Hier, 17:50','Voir','@pcv:'),b('Date du plombier donnée à Tofu','Jeudi, 09:04','Voir','@chat:maison')]]]];
+const info9=sheets.info;sheets.info=()=>{const r=info9();if((S.c||'minou')=='minou'){const l=Object.values(S.rp8.lv).filter(Boolean).length,z=r[1].indexOf('<div class="sub">Réglages de');if(z>0)r[1]=r[1].slice(0,z)+`<div class="box"><button class="row" data-a="pg:ag-rep"><span class="ic">${i('ppl')}</span><span class="tx">Te représenter<p>${S.rp8.on?'Il rapporte, prépare et répond pour toi':'Il ne parle qu’avec toi'}</p></span><span class="val">${S.rp8.on?l+' espaces':'Non'}</span>${i('go')}</button></div>`+r[1].slice(z)}return r};
+Object.assign(act,{repset(){S.c='minou';S.pks=['ag-rep'];S.pk0=null;S.sheet='pg'},ron(){S.rp8.on^=1},rlv(p){const [w,j]=p.split('|');S.rp8.lv[w]=+j;if(w=='Atelier'&&S.rp8.st!='sent')S.rp8.st=''},
+ rmine(){S.rp8.st='mine';toast('Il te laisse répondre')},rsend(){const x=document.getElementById('rtx')?.value.trim()||S.rp8.tx;S.rp8.tx=x;S.rp8.st='sent';S.ch.devis.m.push(['minou',{pp:x,by:'Préparé par Minou, relu et envoyé par toi.'}]);S.ch.devis.un=0;toast('Envoyé, signé '+A.minou.n+', pour '+S.me)},
+ rask(q){const r=S.rp8;r.q=q;r.w=1;r.a=null;setTimeout(()=>{r.w=0;r.a=RQ8[q]||['Je n’ai rien vu là-dessus dans tes espaces depuis hier. Je continue de regarder.',[]];S.anim='';if(S.v=='today')draw()},1100)},
+ ppx(p){const [k]=p.split('|');toast('Il ne répond plus ici, c’est à toi');S.c=k}});
+const jump9=act.jump;act.jump=x=>{if(x!='rep')return jump9(x);S.ver='new';S.ws='Personnel';go('today');act.repset()};
+document.addEventListener('submit',e=>{if(e.target.dataset.f!='rq8')return;e.preventDefault();e.stopImmediatePropagation();const q=document.getElementById('rq8').value.trim();if(q){act.rask(q);S.anim='';draw()}},true);
+document.addEventListener('input',e=>{if(e.target.id=='rtx')S.rp8.tx=e.target.value});
+if(location.hash=='#rep')act.jump('rep');if(location.hash=='#today')act.jump('today');
 if(/^#(tel|mac)/.test(location.hash)){const [v,k]=location.hash.slice(1).split('-');act[v]();if(k)enter8n(k,1)}
 /*/nat-js*/
 draw();

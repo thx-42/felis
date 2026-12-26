@@ -9,9 +9,10 @@ import { renderToStaticMarkup } from "react-dom/server";
 import { expect, test } from "vitest";
 import { ComputersList } from "./computers-page.tsx";
 
-const agent = (id: string, name: string) =>
+const agent = (id: string, name: string, workspaceId = "w1") =>
   ({
     id,
+    workspaceId,
     name,
     handle: id,
     appearance: agentAppearanceSchema.parse({ hue: 1, pattern: "solid" }),
@@ -20,6 +21,8 @@ const agent = (id: string, name: string) =>
 const agents = new Map([
   ["a1", agent("a1", "Boby")],
   ["a2", agent("a2", "Eva")],
+  // Known here because it may work here, but of another workspace.
+  ["a3", agent("a3", "Zoé", "w2")],
 ]);
 
 const seat = (overrides: Partial<ComputerAgent>): ComputerAgent => ({
@@ -40,12 +43,14 @@ function show(overrides: Partial<WorkspaceComputer>): string {
     asleepSince: null,
     memoryMb: 2048,
     sleepAfterMinutes: 15,
+    localNetwork: false,
     agents: [],
     ...overrides,
   };
   return renderToStaticMarkup(
     <QueryClientProvider client={new QueryClient()}>
       <ComputersList
+        workspaceId="w1"
         computers={[computer]}
         agents={agents}
         onOpen={() => undefined}
@@ -75,6 +80,9 @@ test("a sleeping computer offers to wake it, if an agent may use it", () => {
   expect(sleeping).toContain("Réveiller");
   expect(sleeping).not.toContain('disabled=""');
   const empty = show({ state: "stopped" });
-  expect(empty).toContain("Aucun agent ne peut s’en servir.");
-  expect(empty).toContain('disabled=""');
+  expect(empty).not.toContain("Réveiller");
+  expect(empty).toContain("Qui s’en sert ?");
+  expect(empty).toMatch(/Boby<\/button>/);
+  expect(empty).toMatch(/Eva<\/button>/);
+  expect(empty).not.toContain("Zoé");
 });

@@ -122,7 +122,8 @@ async function questionAbout(
     quick: true,
     locale,
   };
-  return { question, ids: known?.ids ?? new Map<string, string>() };
+  const none = new Map<string, string>();
+  return { question, ids: known?.ids ?? none, names: known?.names ?? none };
 }
 
 /** One answer, waiting out a provider that refuses for now (D-363). */
@@ -163,7 +164,7 @@ export function createReadingAgent(deps: ReaderDeps): ReadingAgent {
       }) !== "allow"
     )
       return null;
-    const { question, ids } = await questionAbout(deps, input, seat);
+    const { question, ids, names } = await questionAbout(deps, input, seat);
     const raw = await ask(deps, libraryKey(input.target), question);
     const parsed = modelReadingSchema.parse(salvageReading(raw));
     // What the document writes beside a name is put back, whatever the model kept.
@@ -176,7 +177,7 @@ export function createReadingAgent(deps: ReaderDeps): ReadingAgent {
         ...parsed,
         date: ownDate(parsed.date, parsed.data),
         parties,
-        relations: namedRelations(parsed.relations, parties, ids),
+        relations: namedRelations(parsed.relations, parties, ids, names),
         type: parsed.type.trim(),
         summary: parsed.summary.trim(),
       },

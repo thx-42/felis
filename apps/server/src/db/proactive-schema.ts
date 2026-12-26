@@ -3,6 +3,8 @@ import { index, integer, sqliteTable, text } from "drizzle-orm/sqlite-core";
 // Only read inside references(): the cycle with schema.ts is harmless.
 import { member, workspace } from "./schema.ts";
 
+export * from "./representative-schema.ts";
+
 const at = (name: string) => integer(name, { mode: "timestamp_ms" });
 
 /**

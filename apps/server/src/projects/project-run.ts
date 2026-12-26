@@ -45,20 +45,14 @@ function detectScript(
   return `${manager} run ${script}`;
 }
 
-/** The kinds of command read from package.json: « Lancer » and « Problèmes ». */
-const scriptsFor = {
-  run: ["dev", "start"],
-  check: ["typecheck", "lint", "check"],
-} as const;
-
-export type DetectedCommand = keyof typeof scriptsFor;
+/** The scripts of package.json that start a project, in priority order. */
+const runScripts = ["dev", "start"] as const;
 
 /** A tool that declares itself by a file at the project's root. */
 type Tool = {
   /** Any one of these files at the root selects the tool. */
   readonly manifests: readonly string[];
   readonly run: string;
-  readonly check: string;
 };
 
 /**
@@ -66,41 +60,21 @@ type Tool = {
  * order: Rust, Go, CMake, then Make.
  */
 const tools: readonly Tool[] = [
-  {
-    manifests: ["Cargo.toml"],
-    run: "cargo run",
-    check: "cargo check --message-format=short",
-  },
-  { manifests: ["go.mod"], run: "go run .", check: "go vet ./..." },
+  { manifests: ["Cargo.toml"], run: "cargo run" },
+  { manifests: ["go.mod"], run: "go run ." },
   {
     manifests: ["CMakeLists.txt"],
     run: "cmake -S . -B build && cmake --build build",
-    check: "cmake -S . -B build && cmake --build build",
   },
-  { manifests: ["Makefile", "makefile"], run: "make", check: "make -k" },
+  { manifests: ["Makefile", "makefile"], run: "make" },
 ];
 
-/** The command of `kind` of the first tool whose file is at the root. */
-function detectTool(
-  kind: DetectedCommand,
-  files: readonly string[],
-): string | null {
+/** The command of the first tool whose file is at the root. */
+function detectTool(files: readonly string[]): string | null {
   const tool = tools.find(({ manifests }) =>
     manifests.some((manifest) => files.includes(manifest)),
   );
-  return tool?.[kind] ?? null;
-}
-
-/** package.json first; a tool's file at the root when the scripts give nothing. */
-function detectCommand(
-  kind: DetectedCommand,
-  packageJson: string | null,
-  files: readonly string[],
-): string | null {
-  return (
-    detectScript(scriptsFor[kind], packageJson, files) ??
-    detectTool(kind, files)
-  );
+  return tool?.run ?? null;
 }
 
 /**
@@ -112,19 +86,7 @@ export function detectRunCommand(
   packageJson: string | null,
   files: readonly string[],
 ): string | null {
-  return detectCommand("run", packageJson, files);
-}
-
-/**
- * The command that checks the project: `typecheck`, else `lint`, else `check`;
- * else the tool its root names (Cargo, Go, CMake, Make). Null when nothing is
- * detected.
- */
-export function detectCheckCommand(
-  packageJson: string | null,
-  files: readonly string[],
-): string | null {
-  return detectCommand("check", packageJson, files);
+  return detectScript(runScripts, packageJson, files) ?? detectTool(files);
 }
 
 async function execOut(
@@ -141,16 +103,15 @@ async function execOut(
   return result.exitCode === 0 ? result.stdout : null;
 }
 
-/** The command of a kind detected in the project's root (commands run in /workspace). */
+/** The run command detected in the project's root (commands run in /workspace). */
 export async function detectProjectCommand(
   link: Link,
   projectId: string,
-  kind: DetectedCommand = "run",
 ): Promise<string | null> {
   const [packageJson, listing] = await Promise.all([
     execOut(link, projectId, "cat package.json"),
     execOut(link, projectId, "ls -1A"),
   ]);
   const files = (listing ?? "").split("\n").filter((line) => line !== "");
-  return detectCommand(kind, packageJson, files);
+  return detectRunCommand(packageJson, files);
 }

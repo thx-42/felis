@@ -36,6 +36,8 @@ export const computerStatusSchema = z.object({
   access: z.enum(["full", "ask"]),
   /** The computer whose screen is the agent's: only one it may use. */
   computerId: z.string().nullable(),
+  /** Where that computer is: the agent's home, or a workspace it represents its owner in. */
+  workspaceId: z.string(),
   /** Every computer of its workspace, and whether it may use it. */
   computers: z.array(
     z.object({
@@ -73,6 +75,8 @@ export const workspaceComputerSchema = z.object({
   asleepSince: z.number().nullable(),
   memoryMb: z.number().int().positive(),
   sleepAfterMinutes: z.number().int().positive().nullable(),
+  /** Whether it reaches the devices of the local network (D-396). */
+  localNetwork: z.boolean(),
   /** The agents a human allowed to use it. */
   agents: z.array(computerAgentSchema),
 });
@@ -87,6 +91,7 @@ export const computerConfigSchema = z.strictObject({
   name: z.string().trim().min(1).max(60).nullable(),
   memoryMb: z.literal(computerMemories),
   sleepAfterMinutes: z.literal(computerNaps),
+  localNetwork: z.boolean(),
   agentIds: z.array(z.string()).max(500),
 });
 

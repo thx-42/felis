@@ -7,6 +7,7 @@ import { createRoot } from "react-dom/client";
 import { AppErrorBoundary } from "./app-views/error-screen.tsx";
 import { watchDevice } from "./kit/device.ts";
 import { queryClient } from "./lib/query-client.ts";
+import { watchStaleFiles } from "./lib/stale-app.ts";
 import { router } from "./router.tsx";
 import { applyTextSize, readTextSize } from "./theme/text-size.ts";
 import { applyThemeChoice, readThemeChoice } from "./theme/theme.ts";
@@ -23,6 +24,7 @@ if (
   if (viewport) viewport.content += ", maximum-scale=1";
 }
 
+watchStaleFiles();
 watchDevice(document.documentElement);
 applyThemeChoice(
   readThemeChoice(localStorage),

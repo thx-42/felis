@@ -15,12 +15,12 @@
     "photo": "Workspace photo"
   },
   "agent": {
-    "title": "A new agent",
+    "title": "Create an agent",
     "createFailed": "Creating the agent failed. Try again in a moment.",
     "creating": "Creating…",
-    "submit": "Meet it",
+    "submit": "Create and talk to it",
     "kind": {
-      "label": "What kind of agent?",
+      "label": "Who will it work for?",
       "workspace": {
         "title": "Workspace agent",
         "text": "At the service of the whole team"
@@ -30,8 +30,24 @@
         "text": "It follows you, only you talk to it"
       }
     },
-    "next": "Next: it introduces itself, then you accept.",
-    "cancel": "Cancel"
+    "cancel": "Cancel",
+    "intro": "No form to fill in: tell it what you expect, and it becomes that agent.",
+    "thinksWith": "It thinks with",
+    "changeModel": "Change",
+    "steps": {
+      "talk": {
+        "title": "You talk to it",
+        "text": "Say what you need, in your own words."
+      },
+      "proposal": {
+        "title": "It makes an offer",
+        "text": "A name, a job and a cat's face, all yours to change."
+      },
+      "ready": {
+        "title": "You say yes",
+        "text": "It joins the column on the left, ready to work."
+      }
+    }
   },
   "tour": {
     "label": "Tour",

@@ -17,9 +17,6 @@
   .m-hd .m-who .m-hash {
     --s: 54px;
   }
-  .m-d .m-hd .m-who .m-hash {
-    --s: 42px;
-  }
   .m-hero .m-hash {
     --s: 96px;
     margin-bottom: 8px;
@@ -63,9 +60,6 @@
   }
   .m-side .m-hdx .m-ws {
     padding: 0;
-  }
-  .m-side .m-search {
-    margin: 10px 10px 8px;
   }
   .m-side .m-nav.m-w {
     margin: 0 10px;
@@ -148,6 +142,10 @@
   }
   .m-hd .m-who .m-hash {
     display: grid;
+  }
+  /* The name already begins with « # ». */
+  .m-d .m-hd .m-who .m-hash {
+    display: none;
   }
   .m-d .m-hd > button.m-who {
     color: var(--ink);
@@ -529,7 +527,12 @@
     grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
     gap: 10px;
   }
+  /* Pictures start at the same height, whatever the length of the names under them. */
   .m-gridf :is(button, a) {
+    display: flex;
+    flex-direction: column;
+    justify-content: flex-start;
+    text-align: left;
     border: 1px solid var(--line);
     border-radius: 14px;
     background: var(--card);
@@ -541,6 +544,8 @@
     border-color: var(--line-2);
   }
   .m-gridf .m-pv {
+    flex: none;
+    width: 100%;
     height: 104px;
     display: grid;
     place-items: center;

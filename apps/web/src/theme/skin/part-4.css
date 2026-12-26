@@ -908,15 +908,6 @@
   .m-p .m-apw {
     padding: 4px 16px 16px;
   }
-  .m-csr {
-    width: auto;
-    margin-left: 12px;
-    margin-right: 12px;
-  }
-  .m-d .m-side .m-csr {
-    width: calc(100% - 28px);
-    margin: 0 14px;
-  }
   .m-stp2 {
     min-height: 74px;
   }

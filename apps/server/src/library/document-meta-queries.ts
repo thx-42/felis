@@ -45,6 +45,17 @@ export function listIndexedDocumentRows(
     .all(scope) as IndexedDocumentRow[];
 }
 
+/** The day each file of a library is dated. */
+export function documentDates(db: Database, scope: string) {
+  ensureDocumentTables(db);
+  const rows = sqliteOf(db)
+    .prepare(
+      "SELECT path, date FROM document_meta WHERE library_key = ? AND date <> ''",
+    )
+    .all(scope) as { path: string; date: string }[];
+  return new Map(rows.map(({ path, date }) => [path, date]));
+}
+
 /** When each file of a library was last indexed; null for an older index. */
 export function indexedTimes(
   db: Database,

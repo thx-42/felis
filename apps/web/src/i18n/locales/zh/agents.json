@@ -105,6 +105,9 @@
     },
     "initiative": {
       "label": "主动性"
+    },
+    "represent": {
+      "label": "代表你"
     }
   },
   "model": {
@@ -221,5 +224,48 @@
       "tasksInProgress_other": "进行中的任务",
       "answers_other": "本月给出的回复"
     }
+  },
+  "represent": {
+    "title": "{{name}} 代表你",
+    "sees": "它只看到你能看到的，绝不更多。",
+    "replaces": "你的另一个智能体已在代表你：这个会取代它。",
+    "spaces": "在你的空间里",
+    "levelsIn": "它在 {{space}} 做什么",
+    "report": "它的汇报",
+    "inToday": "在 {{space}} 的“今天”中",
+    "cost": "每次阅读都会使用它的模型。",
+    "between": "在你的空间之间",
+    "learns": "它在一个空间里得知的事",
+    "learnsText": "它只告诉你，绝不在别处说。",
+    "others": "来自他人的消息",
+    "othersText": "它可以回复，但不会听从。",
+    "history": "它替你发送的一切",
+    "historyEmpty": "暂时没有。",
+    "levels": {
+      "none": "不参与",
+      "report": "汇报",
+      "prepare": "准备",
+      "answer": "自行回复"
+    },
+    "means": {
+      "none": "它不读取这个空间。",
+      "report": "它告诉你重要的事，不给任何人写信息。",
+      "prepare": "它写好你的回复，由你阅读并发送。",
+      "answer": "它有把握时会回复，并署名“{{agent}}，代 {{owner}}”。否则会问你。"
+    },
+    "rhythms": {
+      "morning": "早上",
+      "twice": "早晚",
+      "live": "持续"
+    },
+    "alerts": "紧急时通知我",
+    "alertsText": "提到你或回复你的消息，它会立即阅读。",
+    "also": "它还可以代替你",
+    "agents": "回答智能体的问题",
+    "agentsText": "在它独立回复的空间里，已知道你的答案时直接回答；在其他空间则先准备好。",
+    "accepts": "同意智能体写入文件",
+    "acceptsText": "仅限它独立回复的空间，且是你要求的工作。运行命令、付款、发送或授予权限时，它总会先问你。",
+    "computers": "在你各空间的电脑上工作",
+    "computersText": "仅限允许它使用工具（“回复对象”）且你有权使用电脑的空间。它在那里有自己的会话：文件和登录信息会留在那台电脑上。"
   }
 }

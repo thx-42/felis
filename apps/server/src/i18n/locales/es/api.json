@@ -106,7 +106,6 @@
     "cardHasAccount": "Esta persona ya tiene una cuenta de felis: entra con ella, no con un código.",
     "cardNotPerson": "Solo la ficha de una persona puede conectarse a un agente, no la de una empresa.",
     "cardConnectPrivate": "Esta ficha es privada de un miembro: conectarla mostraría sus notas a la persona. Añádela como miembro desde Ajustes › Miembros.",
-    "ingestionAdminOnly": "Solo los administradores del espacio cambian cómo se clasifican los archivos.",
     "backupDamaged": "Una copia de tus datos está dañada: felis no la ha guardado. Inténtalo de nuevo; si continúa, revisa el disco de esta máquina.",
     "backupNoRoom": "No hay espacio en el disco para una copia de seguridad: libera espacio e inténtalo de nuevo.",
     "backupLinkUsed": "Este enlace de exportación ya se usó o ha caducado: vuelve a elegir «Exportar».",

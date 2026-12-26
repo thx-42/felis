@@ -1,154 +1,23 @@
 // @vitest-environment happy-dom
-import type {
-  ChosenFolder,
-  FelisDesktop,
-  Project,
-  ThisMac,
-} from "@felis/shared";
-import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
-import { act, type ReactNode } from "react";
-import { createRoot } from "react-dom/client";
-import { afterEach, expect, test, vi } from "vitest";
-import { quietBridge } from "../desktop/testing.ts";
-import { ThisMacPanel } from "./this-mac-page.tsx";
-
-Object.assign(globalThis, { IS_REACT_ACT_ENVIRONMENT: true });
+import type { Project } from "@felis/shared";
+import { act } from "react";
+import { afterEach, expect, test } from "vitest";
+import {
+  buttons,
+  fakeBridge,
+  folder,
+  gibibyte,
+  mac,
+  panel,
+  permissions,
+  show,
+  waitFor,
+} from "./this-mac-testing.tsx";
 
 afterEach(() => {
   document.body.replaceChildren();
   delete window.felisDesktop;
 });
-
-const gibibyte = 1024 ** 3;
-
-function mac(overrides: Partial<ThisMac> = {}): ThisMac {
-  return {
-    appVersion: "1.4.0",
-    computerName: "MacBook Air de Teo",
-    system: { version: "27.2", arch: "arm64", memoryBytes: 8 * gibibyte },
-    machineId: null,
-    openAtLogin: true,
-    node: "off",
-    folders: [],
-    permissions: {
-      microphone: "granted",
-      screen: "granted",
-      accessibility: "granted",
-    },
-    screenSessions: [],
-    ...overrides,
-  };
-}
-
-function folder(projectId: string, name: string, path: string): ChosenFolder {
-  return { projectId, name, path };
-}
-
-function permissions(screen: ThisMac["permissions"]["screen"]) {
-  return { microphone: "granted", screen, accessibility: "granted" } as const;
-}
-
-function fakeBridge(initial: ThisMac) {
-  let current = initial;
-  const listeners = new Set<(mac: ThisMac) => void>();
-  const forgotten: string[] = [];
-  const openPermission = vi.fn(
-    async (_kind: Parameters<FelisDesktop["openPermission"]>[0]) => undefined,
-  );
-  let links = 0;
-  const publish = (next: ThisMac) => {
-    current = next;
-    for (const listener of listeners) listener(next);
-  };
-  const bridge: FelisDesktop = {
-    ...quietBridge(),
-    thisMac: async () => current,
-    link: async () => {
-      links += 1;
-      publish({ ...current, machineId: "m1", node: "running" });
-      return current;
-    },
-    attachFolder: async (_ticket, projectId) => {
-      publish({
-        ...current,
-        folders: [
-          ...current.folders,
-          folder(projectId, "Nouveau", "~/Nouveau"),
-        ],
-      });
-      return current;
-    },
-    forgetFolder: async (projectId) => {
-      forgotten.push(projectId);
-      publish({
-        ...current,
-        folders: current.folders.filter(
-          (entry) => entry.projectId !== projectId,
-        ),
-      });
-      return current;
-    },
-    openPermission,
-    onChange: (listener) => {
-      listeners.add(listener);
-      return () => {
-        listeners.delete(listener);
-      };
-    },
-  };
-  return { bridge, forgotten, openPermission, linked: () => links };
-}
-
-const unusableProject = async (): Promise<Project> => {
-  throw new Error("no project here");
-};
-
-async function show(node: ReactNode): Promise<HTMLElement> {
-  const root = document.createElement("div");
-  document.body.append(root);
-  await act(async () => {
-    createRoot(root).render(
-      <QueryClientProvider
-        client={
-          new QueryClient({
-            defaultOptions: { queries: { retry: false } },
-          })
-        }
-      >
-        {node}
-      </QueryClientProvider>,
-    );
-  });
-  return root;
-}
-
-function buttons(root: HTMLElement, label: string): HTMLButtonElement[] {
-  return [...root.querySelectorAll("button")].filter(
-    (button) => button.textContent === label,
-  );
-}
-
-function panel(): ReactNode {
-  return (
-    <ThisMacPanel
-      workspaceId="w1"
-      createProject={unusableProject}
-      deleteProject={async () => undefined}
-      startProject={async () => undefined}
-      onOpenProject={() => undefined}
-    />
-  );
-}
-
-async function waitFor(check: () => boolean): Promise<void> {
-  await vi.waitFor(
-    async () => {
-      await act(async () => undefined);
-      expect(check()).toBe(true);
-    },
-    { timeout: 2_000, interval: 10 },
-  );
-}
 
 test("Linux links folders without offering macOS permissions", async () => {
   const fake = fakeBridge(
@@ -185,15 +54,7 @@ test("a linked Mac lists the name and path of each folder", async () => {
     }),
   );
   window.felisDesktop = fake.bridge;
-  const root = await show(
-    <ThisMacPanel
-      workspaceId="w1"
-      createProject={unusableProject}
-      deleteProject={async () => undefined}
-      startProject={async () => undefined}
-      onOpenProject={() => undefined}
-    />,
-  );
+  const root = await show(panel());
   await waitFor(() => root.textContent?.includes("kumo-web") ?? false);
   expect(root.textContent).toContain("~/Code/kumo-web");
   expect(root.textContent).toContain("Factures 2026");
@@ -217,17 +78,13 @@ test("removing a folder deletes its project, then forgets the folder", async () 
   try {
     const deleted: string[] = [];
     const root = await show(
-      <ThisMacPanel
-        workspaceId="w1"
-        createProject={unusableProject}
-        startProject={async () => undefined}
-        deleteProject={async (projectId) => {
+      panel({
+        deleteProject: async (projectId) => {
           // The project is deleted before the folder is forgotten.
           expect(fake.forgotten).toEqual([]);
           deleted.push(projectId);
-        }}
-        onOpenProject={() => undefined}
-      />,
+        },
+      }),
     );
     await waitFor(() => buttons(root, "Retirer").length === 2);
     await act(async () => {
@@ -239,6 +96,55 @@ test("removing a folder deletes its project, then forgets the folder", async () 
   } finally {
     window.confirm = confirmed;
   }
+});
+
+test("with several workspaces, the folder opens in the one picked", async () => {
+  const fake = fakeBridge(mac({ machineId: "m1", node: "running" }));
+  window.felisDesktop = {
+    ...fake.bridge,
+    pickFolder: async () => ({
+      ticket: "t1",
+      name: "Nouveau",
+      path: "~/Nouveau",
+    }),
+  };
+  const home = { id: "w1", name: "Maison" };
+  const office = { id: "w2", name: "Bureau" };
+  const calls: string[] = [];
+  const root = await show(
+    panel({
+      workspaces: [home, office],
+      workspaceOf: () => office,
+      createProject: async (workspaceId, body) => {
+        calls.push(`create ${workspaceId} ${body.name}`);
+        return { id: "p9", workspaceId } as Project;
+      },
+      startProject: async (workspaceId, projectId) => {
+        calls.push(`start ${workspaceId} ${projectId}`);
+      },
+      onOpenProject: (workspaceId, projectId) => {
+        calls.push(`open ${workspaceId} ${projectId}`);
+      },
+    }),
+  );
+  await waitFor(() => buttons(root, "Ouvrir un dossier").length === 1);
+  await act(async () => buttons(root, "Ouvrir un dossier")[0]?.click());
+  await waitFor(() => buttons(root, "Bureau").length === 1);
+  // Nothing is made before the answer.
+  expect(calls).toEqual([]);
+  await act(async () => buttons(root, "Bureau")[0]?.click());
+  await waitFor(() => calls.length === 3);
+  expect(calls).toEqual([
+    expect.stringMatching(/^create w2 /),
+    "start w2 p9",
+    "open w2 p9",
+  ]);
+  // The list then says where each folder is.
+  await waitFor(
+    () => root.querySelector("li")?.textContent?.includes("Bureau") === true,
+  );
+  expect(root.querySelector("li")?.textContent).toContain("Nouveau");
+  expect(buttons(root, "Maison")).toHaveLength(0);
 });
 
 test("a denied screen permission offers Autoriser, which opens Settings", async () => {

@@ -7,7 +7,7 @@ import { currentLocale, i18n } from "../i18n/i18n.ts";
 import { cn } from "../lib/cn.ts";
 import { ModelLabel } from "../models/model-label.tsx";
 import { Badge } from "../ui/badge.tsx";
-import { useProfileOpener } from "./mentions.tsx";
+import { useMember, useProfileOpener } from "./mentions.tsx";
 import { useThreadLook } from "./thread-look.ts";
 
 export function timeOf(iso: string): string | undefined {
@@ -102,8 +102,11 @@ export function MessageFrame({
   title,
   above,
   anchor,
+  forMemberId,
   children,
 }: {
+  /** The human an agent wrote it for: « Cookie, for Teo » (D-427). */
+  forMemberId?: string | undefined;
   /** Over the message: the one it answers, as on Discord. */
   above?: ReactNode;
   /** Its id in the page, so a reply can lead to it. */
@@ -123,8 +126,13 @@ export function MessageFrame({
   const mood = useRunMood(run);
   const profile = useProfileOpener(member);
   const mine = member !== undefined && member.id === look.self;
-  const named = look.group && !mine;
-  const name = member?.displayName ?? t("messageFrame.unknownMember");
+  const owner = useMember(forMemberId);
+  // Signed by both, even where a talk of two needs no name.
+  const named = (look.group || owner !== undefined) && !mine;
+  const author = member?.displayName ?? t("messageFrame.unknownMember");
+  const name = owner
+    ? t("messageFrame.forOwner", { agent: author, owner: owner.displayName })
+    : author;
   const time = at === undefined ? undefined : timeOf(at);
   const said = [time, title ?? runTitle(run)].filter(Boolean).join(" · ");
   const face = (
@@ -151,7 +159,7 @@ export function MessageFrame({
             type="button"
             className="m-gav"
             onClick={profile.onOpen}
-            aria-label={t("messageFrame.openProfile", { name })}
+            aria-label={t("messageFrame.openProfile", { name: author })}
           >
             {face}
           </button>

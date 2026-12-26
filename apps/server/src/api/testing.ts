@@ -95,7 +95,8 @@ async function cleanupServer(
     await codex?.stopAll();
     await database.cleanup();
   } finally {
-    await rm(dataDir, { recursive: true, force: true });
+    // A document still being read can write there meanwhile.
+    await rm(dataDir, { recursive: true, force: true, maxRetries: 5 });
   }
 }
 
@@ -211,7 +212,6 @@ function testStack(options: AppOptions, db: Database, dataDir: string) {
     codex,
     mcp,
     git,
-    projectAgents,
     modelFactory,
     services,
   };
@@ -257,7 +257,6 @@ export async function createSignedInApp(options: AppOptions = {}) {
       mcp: stack.mcp,
       links: options.links,
       gitAccess: stack.git,
-      projectAgents: stack.projectAgents,
       machineInstall: options.machineInstall,
       hostLinkFile: options.hostLinkFile,
       pairing: devicePairing?.pairing,
@@ -281,7 +280,6 @@ export async function createSignedInApp(options: AppOptions = {}) {
     vault: stack.vault,
     gateway: stack.gateway,
     ...stack.services,
-    projectAgents: stack.projectAgents,
     cleanup: () =>
       cleanupServer(
         database,

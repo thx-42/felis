@@ -7,6 +7,7 @@ import { Icon } from "../kit/icon.tsx";
 import { useMe } from "../onboarding/queries.ts";
 import { contentKinds } from "./content-entries.ts";
 import { Glyph } from "./glyphs.tsx";
+import { NewAgentItem, newAgentAction } from "./new-agent-row.tsx";
 import { PaletteItem } from "./palette-item.tsx";
 import type { SearchEntry, SearchKind } from "./search-entries.ts";
 import { matchScore } from "./search-match.ts";
@@ -101,6 +102,21 @@ function PaletteHead({ onClose }: { onClose: () => void }) {
   );
 }
 
+/** How well a line answers what is typed. */
+function useScore(byId: ReadonlyMap<string, SearchEntry>) {
+  const { t } = useTranslation("shell");
+  return (value: string, search: string): number => {
+    if (value === inMessages) return 0.01;
+    if (value === newAgentAction) {
+      return matchScore([t("agents.new")], [t("search.createWords")], search);
+    }
+    const entry = byId.get(value);
+    return entry === undefined
+      ? 0
+      : matchScore(entry.crumbs, entry.keywords, search);
+  };
+}
+
 /** The search itself; mounted while the palette is open, so it starts empty. */
 function PaletteSearch({ onClose }: { onClose: () => void }) {
   const { t } = useTranslation("shell");
@@ -137,13 +153,7 @@ function PaletteSearch({ onClose }: { onClose: () => void }) {
     <Command
       label={t("search.label")}
       loop
-      filter={(value, search) => {
-        if (value === inMessages) return 0.01;
-        const entry = byId.get(value);
-        return entry === undefined
-          ? 0
-          : matchScore(entry.crumbs, entry.keywords, search);
-      }}
+      filter={useScore(byId)}
       onKeyDown={(event) => {
         commandKey.current = commandHeld(event);
       }}
@@ -175,6 +185,7 @@ function PaletteSearch({ onClose }: { onClose: () => void }) {
             {found.map(item)}
           </Command.Group>
         ))}
+        <NewAgentItem onClose={onClose} />
         {query === "" ? null : <SearchMessages query={query} onChoose={go} />}
       </Command.List>
       <PaletteHelp />
@@ -212,7 +223,12 @@ export function CommandPalette({
     <dialog
       ref={dialog}
       aria-label={t("search.label")}
-      onClose={onClose}
+      // Escape is known before the dialog shuts, else a ⌘K right after is lost.
+      onCancel={onClose}
+      onClose={(event) => {
+        // Told late: the search may be open again by then.
+        if (!event.currentTarget.open) onClose();
+      }}
       onClick={(event) => {
         if (event.target === event.currentTarget) onClose();
       }}

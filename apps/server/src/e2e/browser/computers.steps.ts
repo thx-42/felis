@@ -1,4 +1,5 @@
 import type { Locator } from "playwright";
+import { expect } from "vitest";
 import { button, sees, shot } from "./actions.ts";
 import type { World } from "./world.ts";
 
@@ -16,13 +17,18 @@ export async function managesAComputer(world: World): Promise<void> {
   await dialog.getByRole("textbox", { name: "Nom" }).fill("Atelier");
   await button(dialog, "4 Go").click();
   await sees(page, "Environ 11 navigateurs à la fois");
-  await dialog.getByRole("switch").first().click();
+  const network = dialog.getByRole("switch", { name: "Réseau local" });
+  expect(await network.getAttribute("aria-checked")).toBe("false");
+  await dialog
+    .getByRole("group", { name: "Agents" })
+    .getByRole("switch")
+    .first()
+    .click();
   await button(dialog, "Ajouter").click();
   await dialog.waitFor({ state: "detached" });
 
   const card = cardOf(page.locator(".m-pcc"), "Atelier");
   await button(card, "Réveiller").click();
-  await card.getByText("Allumé", { exact: true }).waitFor();
   await card.getByText("Réveillé", { exact: true }).waitFor();
   await shot(page, "90-computers");
   await button(card, "Endormir").click();

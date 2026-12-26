@@ -16,6 +16,7 @@ import {
   StudioTitle,
   useFrameText,
 } from "./frame-parts.tsx";
+import { GitAccess } from "./git-access.tsx";
 import { PaneGrid } from "./layout/pane-grid.tsx";
 import { ToolButtons } from "./layout/tool-buttons.tsx";
 import type { PaneLayout } from "./layout/use-pane-layout.ts";
@@ -281,16 +282,20 @@ export function CodeFrame({
 }) {
   const desktop = useDesktop();
   const { title, sub } = useFrameText(target);
-  if (!desktop) {
-    return (
-      <PhoneFrame
-        workspaceId={workspaceId}
-        target={target}
-        nav={nav}
-        title={title}
-        sub={sub}
-      />
-    );
-  }
-  return <DesktopFrame workspaceId={workspaceId} target={target} nav={nav} />;
+  return (
+    <>
+      {desktop ? (
+        <DesktopFrame workspaceId={workspaceId} target={target} nav={nav} />
+      ) : (
+        <PhoneFrame
+          workspaceId={workspaceId}
+          target={target}
+          nav={nav}
+          title={title}
+          sub={sub}
+        />
+      )}
+      <GitAccess workspaceId={workspaceId} project={target.project} />
+    </>
+  );
 }

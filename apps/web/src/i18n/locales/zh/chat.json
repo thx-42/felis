@@ -192,7 +192,8 @@
     "openProfile": "查看 {{name}} 的资料",
     "runTokens": " · {{input}} 个输入 token，{{output}} 个输出",
     "unknownMember": "未知成员",
-    "agentBadge": "智能体"
+    "agentBadge": "智能体",
+    "forOwner": "{{agent}}，代 {{owner}}"
   },
   "messageList": {
     "empty": "还没有消息。写下第一条吧。"
@@ -482,7 +483,6 @@
       "dm": "私信"
     },
     "current": "当前",
-    "more": "对话操作",
     "origin": "来自 {{network}} · {{name}}",
     "with": "与 {{name}}",
     "allTitle": "所有对话",

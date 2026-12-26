@@ -1,14 +1,13 @@
 // Routes of the library pages, registered with on() from ../fake-api.ts.
-import {
-  type DocumentDetail,
-  type DocumentSummary,
-  type Ingestion,
-  type LibraryGraph,
-  type MemoryView,
-  type Note,
-  type NoteSummary,
-  type SkillListItem,
-  setIngestionSchema,
+import type {
+  DocumentDetail,
+  DocumentSummary,
+  Ingestion,
+  LibraryGraph,
+  MemoryView,
+  Note,
+  NoteSummary,
+  SkillListItem,
 } from "@felis/shared";
 import { replaceDocumentFileSource } from "../../library/document-queries.ts";
 import { showcaseCopy, showcaseLocale } from "../copy.ts";
@@ -224,14 +223,8 @@ replaceDocumentFileSource((_scope, path) => {
   return doc === undefined ? "" : documentPreview(doc, showcaseLocale());
 });
 
-let ingestion: Ingestion = { mode: "auto", waiting: 0, canChange: true };
-on(/^\/api\/(workspaces|agents)\/[^/]+\/library\/ingestion$/, (_url, init) => {
-  if (init?.method === "PUT") {
-    const body: unknown = JSON.parse(String(init.body ?? ""));
-    ingestion = { ...ingestion, mode: setIngestionSchema.parse(body).mode };
-  }
-  return ingestion;
-});
+const ingestion: Ingestion = { waiting: 0 };
+on(/^\/api\/(workspaces|agents)\/[^/]+\/library\/ingestion$/, () => ingestion);
 on(
   /^\/api\/(workspaces|agents)\/[^/]+\/library\/ingestion\/run$/,
   () => ingestion,

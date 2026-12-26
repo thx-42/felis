@@ -34,6 +34,7 @@ import { computerProcess } from "./mcp/computer-process.ts";
 import { ensureBrowsers } from "./mcp/grants.ts";
 import { startRegistrySync } from "./mcp/registry.ts";
 import { moveReportsToSeats } from "./org/seat-places.ts";
+import { settleAboutQuestions } from "./people/settle-about.ts";
 import { startProactive } from "./proactive/start.ts";
 import { createWorkflowService } from "./proactive/workflows.ts";
 import { createGitAccess, type GitAccess } from "./projects/git-access.ts";
@@ -70,12 +71,9 @@ try {
   ensureLocalMachine(db, translate(defaultLocale, "machines:local.name"));
   const key = await loadVaultKey({ vaultKey, dataDir });
   const backups = instanceBackups({ dataDir, vaultKey: key, logger });
-  const vault = createVault({
-    db,
-    key,
-    registry,
-  });
+  const vault = createVault({ db, key, registry });
   importAgentSecrets(db, vault);
+  settleAboutQuestions(db);
   await ensureBrowsers(db, vault);
   const setup = createSetup(db);
   const auth = createAuth({ db, origin, secret: authKey.toString("base64") });
@@ -205,6 +203,7 @@ try {
     runs,
     workflows,
     onPosted: notices.spoke,
+    onUrgent: notices.urgent,
     remindEvent: eventReminders,
     held: hold.held,
   });
@@ -242,7 +241,6 @@ try {
           reviewing: proactive.reviewing,
           links: spawner?.links,
           gitAccess,
-          projectAgents,
           machineInstall,
           hostLinkFile: env.hostLinkFile,
           pairing: spawner?.pairing,

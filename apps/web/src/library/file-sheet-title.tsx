@@ -27,8 +27,8 @@ export function SheetTitle({
   };
   if (draft === null) {
     return (
-      <div className="m-flx mt-0.5 mb-2">
-        <h1 className="m-gr text-[27px] wrap-anywhere">{titleOf(doc)}</h1>
+      <div className="m-ftitle">
+        <h1 title={titleOf(doc)}>{titleOf(doc)}</h1>
         <button
           type="button"
           className="m-ig"
@@ -42,7 +42,10 @@ export function SheetTitle({
     );
   }
   return (
-    <form className="my-2 flex flex-wrap items-center gap-2" onSubmit={submit}>
+    <form
+      className="m-ftitle flex flex-wrap items-center gap-2"
+      onSubmit={submit}
+    >
       <input
         className="input min-w-0 flex-1 text-lg font-semibold"
         aria-label={t("library.files.sheet.rename")}

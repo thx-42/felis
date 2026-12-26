@@ -528,6 +528,72 @@
     background: var(--bg);
     box-shadow: var(--shadow-pop);
   }
+  /* Creating an agent: the way in, and what comes after. */
+  .m-newag {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    width: 100%;
+    min-height: 36px;
+    padding: 6px 10px;
+    border-radius: 10px;
+    color: var(--ink-2);
+    font-size: 14px;
+    font-weight: 500;
+  }
+  .m-newag:hover {
+    background: var(--accent-soft);
+    color: var(--ink);
+  }
+  .m-newag svg.m-i {
+    width: 16px;
+    height: 16px;
+  }
+  .m-nexts {
+    counter-reset: next;
+    display: grid;
+    gap: 12px;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+  .m-nexts li {
+    counter-increment: next;
+    display: grid;
+    grid-template-columns: 26px 1fr;
+    column-gap: 12px;
+    font-size: 14px;
+    line-height: 1.35;
+  }
+  .m-nexts li::before {
+    content: counter(next);
+    grid-row: span 2;
+    display: grid;
+    place-items: center;
+    width: 26px;
+    height: 26px;
+    border-radius: 50%;
+    background: var(--accent-soft);
+    color: var(--ink);
+    font-size: 13px;
+    font-weight: 600;
+  }
+  .m-nexts b {
+    color: var(--ink);
+    font-weight: 600;
+  }
+  .m-nexts span {
+    color: var(--ink-2);
+  }
+  .m-thinks {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 6px;
+    margin: 0;
+    color: var(--ink-2);
+    font-size: 14px;
+  }
   .m-newtitle {
     margin: 0;
     color: var(--ink);

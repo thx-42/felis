@@ -316,7 +316,8 @@
       "violet": "紫罗兰色",
       "red": "红色",
       "teal": "蓝绿色",
-      "grey": "灰色"
+      "grey": "灰色",
+      "orange": "橙色"
     }
   },
   "agenda": {
@@ -550,7 +551,6 @@
     "files": {
       "add": "添加",
       "adding": "添加中…",
-      "empty": "还没有文件。添加一个 PDF、照片或文档：智能体会读取它，之后按内容就能找到。",
       "layout": {
         "label": "布局",
         "list": "列表",
@@ -669,15 +669,12 @@
         "added": "由 {{name}} 添加，{{date}}",
         "talk": "聊聊它",
         "talkDraft": "关于 {{name}}：",
-        "noFacts": "尚未读取任何内容。"
+        "noFacts": "尚未读取任何内容。",
+        "zoom": "放大页面"
       },
       "peopleEditTitle": "{{name}} 的人员与公司",
       "waiting": "待归类",
       "ingestion": {
-        "label": "读取新文件",
-        "auto": "自动",
-        "batch": "每 5 个一批",
-        "manual": "手动",
         "run": "立即读取",
         "waiting_one": "{{count}} 个文件等待读取。",
         "waiting_other": "{{count}} 个文件等待读取。"
@@ -685,7 +682,18 @@
       "showMore": "显示更多（剩余 {{remaining}} 个）",
       "uncategorized": "未分类",
       "otherTypes": "其他类型",
-      "otherPeople": "其他卡片"
+      "otherPeople": "其他卡片",
+      "welcome": {
+        "title": "把文件拖到这里",
+        "text": "报价单、发票、合同、照片：智能体会阅读它们，并在你需要时找出来。",
+        "choose": "选择文件",
+        "then": "然后直接问",
+        "asks": {
+          "amount": "水管工的报价是多少？",
+          "date": "我的保险什么时候到期？",
+          "person": "找出和朱莉签的合同"
+        }
+      }
     },
     "skills": {
       "searchPlaceholder": "按名称或描述搜索…",
@@ -771,7 +779,6 @@
       "sure": "确定",
       "toConfirm": "待确认",
       "close": "关闭",
-      "openCard": "打开卡片",
       "families": {
         "person": "人物",
         "company": "公司",
@@ -785,9 +792,6 @@
         "email": "{{name}}有两个不同的邮箱",
         "address": "{{name}}有两个不同的地址"
       },
-      "similarity": "加权档案相似度 · {{score}}%。常见值的权重较低。",
-      "modelEstimate": "AI 估计 · {{score}}%。该线索不足以证明关系。",
-      "currentThreshold": "当前阈值 · {{threshold}}%",
       "previous": "上一组",
       "next": "下一组",
       "noticed": "从你的文件中发现",
@@ -801,8 +805,13 @@
       "linkCount_many": "{{count}} 个关联",
       "linkCount_other": "{{count}} 个关联",
       "open": "打开",
-      "rebuildTitle": "如何建立关联",
-      "score": "{{score}}%"
+      "same": "“{{party}}”和“{{name}}”是同一个吗？",
+      "askSame": "是同一个吗？",
+      "askTie": "这个关联对吗？",
+      "saidYes": "已确认关联",
+      "saidNo": "已排除关联",
+      "together_many": "{{count}} 个共同文件",
+      "together_other": "{{count}} 个共同文件"
     },
     "dossiers": {
       "filterPlaceholder": "搜索开票方、编号、摘录…",

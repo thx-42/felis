@@ -138,12 +138,15 @@
     "enroll": {
       "stepScan": "1. Escanea este código con tu app de autenticación (Aegis, 2FAS, Google Authenticator, 1Password…).",
       "qrAlt": "Código QR de autenticación de dos factores",
-      "secretHint": "Sin cámara, introduce la clave: <code>{{secret}}</code>",
+      "secretHint": "Sin cámara, introduce esta clave:",
       "stepBackup": "2. Guarda estos códigos de respaldo en un lugar seguro: cada uno permite un único inicio de sesión si pierdes el teléfono.",
       "stepCode": "3. Código que muestra la app",
       "verifying": "Comprobando…",
       "submit": "Activar",
-      "codeRejected": "Código rechazado. Inténtalo de nuevo."
+      "codeRejected": "Código rechazado. Inténtalo de nuevo.",
+      "copy": "Haz clic para copiar",
+      "copyAll": "Haz clic para copiarlos todos",
+      "copied": "Copiado"
     },
     "gate": {
       "password": "Contraseña",
@@ -509,7 +512,9 @@
       "pickFailed": "No se pudo seleccionar la carpeta. Inténtalo de nuevo en un momento.",
       "attachFailed": "La carpeta se seleccionó, pero no se pudo confiar a Felis.",
       "showFailed": "No se pudo abrir el Finder.",
-      "removeFailed": "No se pudo quitar la carpeta."
+      "removeFailed": "No se pudo quitar la carpeta.",
+      "where": "¿En qué espacio de trabajo abrir «{{name}}»?",
+      "cancel": "Cancelar"
     },
     "permissions": {
       "title": "Permisos de macOS",

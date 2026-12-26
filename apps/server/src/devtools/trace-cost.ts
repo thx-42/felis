@@ -4,7 +4,7 @@ import type { Pricing } from "../providers/pricing.ts";
 import {
   costFor,
   isSubscription,
-  manualPrice,
+  priceFor,
 } from "../providers/usage-report-range.ts";
 import { accountsOf } from "../providers/usage-report-shares.ts";
 
@@ -12,13 +12,13 @@ type RunCost = { providerId: string; model: string };
 
 function requestCost(
   price: { inputTokens: number | null; outputTokens: number | null },
-  source: Parameters<typeof manualPrice>[0],
+  source: Parameters<typeof priceFor>[0],
   pricing: Pricing | undefined,
   model: string,
 ): number | null {
   if (isSubscription(source)) return null;
   if (price.inputTokens === null && price.outputTokens === null) return null;
-  const found = manualPrice(source) ?? pricing?.priceOf(model) ?? null;
+  const found = priceFor(source, model, pricing);
   return costFor(found, price.inputTokens ?? 0, price.outputTokens ?? 0);
 }
 

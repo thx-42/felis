@@ -316,7 +316,8 @@
       "violet": "Violet",
       "red": "Red",
       "teal": "Teal",
-      "grey": "Grey"
+      "grey": "Grey",
+      "orange": "Orange"
     }
   },
   "agenda": {
@@ -550,7 +551,6 @@
     "files": {
       "add": "Add",
       "adding": "Adding…",
-      "empty": "No files yet. Add a PDF, a photo or a document: the agent reads it and finds it again by its content.",
       "layout": {
         "label": "Layout",
         "list": "List",
@@ -566,7 +566,7 @@
         "noReader": "No agent could read it. Check that a model is configured, then retry.",
         "agentFailed": "The agent could not read it (model unavailable?). Retry reading."
       },
-      "retry": "Retry",
+      "retry": "Read again",
       "retrying": "Retrying…",
       "searchPlaceholder": "An amount, a name, a date…",
       "stage": {
@@ -670,15 +670,12 @@
         "added": "Added by {{name}}, {{date}}",
         "talk": "Talk about it",
         "talkDraft": "About {{name}}: ",
-        "noFacts": "Nothing read yet."
+        "noFacts": "Nothing read yet.",
+        "zoom": "Enlarge the page"
       },
       "peopleEditTitle": "People and companies of {{name}}",
       "waiting": "To classify",
       "ingestion": {
-        "label": "Reading new files",
-        "auto": "Automatic",
-        "batch": "In batches of 5",
-        "manual": "Manual",
         "run": "Read now",
         "waiting_one": "{{count}} file is waiting to be read.",
         "waiting_other": "{{count}} files are waiting to be read."
@@ -686,7 +683,18 @@
       "showMore": "Show more ({{remaining}} remaining)",
       "uncategorized": "Uncategorized",
       "otherTypes": "Other types",
-      "otherPeople": "Other cards"
+      "otherPeople": "Other cards",
+      "welcome": {
+        "title": "Drop your files here",
+        "text": "Quotes, invoices, contracts, photos: your agent reads them and finds them when you need them.",
+        "choose": "Choose files",
+        "then": "Then just ask",
+        "asks": {
+          "amount": "How much was the plumber’s quote?",
+          "date": "When does my insurance end?",
+          "person": "Find the contract signed with Julie"
+        }
+      }
     },
     "skills": {
       "searchPlaceholder": "Search by name or description…",
@@ -772,7 +780,6 @@
       "sure": "Sure",
       "toConfirm": "To confirm",
       "close": "Close",
-      "openCard": "Open the card",
       "families": {
         "person": "People",
         "company": "Companies",
@@ -786,9 +793,6 @@
         "email": "Two different e-mails for {{name}}",
         "address": "Two different addresses for {{name}}"
       },
-      "similarity": "Weighted profile similarity · {{score}}%. Common fields carry less weight.",
-      "modelEstimate": "AI estimate · {{score}}%. This clue does not establish the relationship.",
-      "currentThreshold": "Current threshold · {{threshold}}%",
       "previous": "Previous items",
       "next": "Next items",
       "noticed": "Noticed in your files",
@@ -802,8 +806,14 @@
       "linkCount_many": "{{count}} links",
       "linkCount_other": "{{count}} links",
       "open": "Open",
-      "rebuildTitle": "How links are made",
-      "score": "{{score}}%"
+      "same": "“{{party}}” and “{{name}}”: the same?",
+      "askSame": "Are these the same?",
+      "askTie": "Is this link right?",
+      "saidYes": "Link confirmed",
+      "saidNo": "Link dismissed",
+      "together_one": "{{count}} file in common",
+      "together_many": "{{count}} files in common",
+      "together_other": "{{count}} files in common"
     },
     "dossiers": {
       "filterPlaceholder": "Search an issuer, a reference, an excerpt…",

@@ -2,13 +2,36 @@ import { z } from "@felis/shared";
 import { type AnyRoute, createRoute, useSearch } from "@tanstack/react-router";
 import { useEffect, useState } from "react";
 import { useTranslation } from "react-i18next";
+import { desktopBridge } from "../desktop/bridge.ts";
 import { setupStatus } from "./actions.ts";
 import { AuthLayout } from "./auth-layout.tsx";
 import { LoginHelp } from "./login-help.tsx";
 import type { SecondFactorMethod } from "./password-actions.ts";
 import { PasswordSignIn, SecondFactorStep } from "./password-sign-in.tsx";
 
-export function LoginPage({ redirect }: { redirect: string | undefined }) {
+/** In the desktop app only: back to choosing which felis to open. */
+function OtherFelis() {
+  const { t } = useTranslation("auth");
+  const leave = desktopBridge()?.leaveSignIn;
+  if (leave === undefined) return null;
+  return (
+    <button
+      type="button"
+      className="m-lk2 self-center"
+      onClick={() => void leave("instances")}
+    >
+      {t("login.otherFelis")}
+    </button>
+  );
+}
+
+export function LoginPage({
+  redirect,
+  handle,
+}: {
+  redirect: string | undefined;
+  handle?: string | undefined;
+}) {
   const { t } = useTranslation("auth");
   const [installed, setInstalled] = useState<boolean>();
   const [checkFailed, setCheckFailed] = useState(false);
@@ -72,7 +95,11 @@ export function LoginPage({ redirect }: { redirect: string | undefined }) {
       ) : null}
       {installed === false ? null : (
         <>
-          <PasswordSignIn onSecondFactor={setMethods} redirect={redirect} />
+          <PasswordSignIn
+            onSecondFactor={setMethods}
+            redirect={redirect}
+            known={handle}
+          />
           <button
             type="button"
             className="m-lk2 self-center"
@@ -82,19 +109,22 @@ export function LoginPage({ redirect }: { redirect: string | undefined }) {
           </button>
         </>
       )}
+      <OtherFelis />
     </AuthLayout>
   );
 }
 
 const loginSearchSchema = z.object({
   redirect: z.string().optional(),
+  /** Filled in by the desktop app, for this computer's own account. */
+  handle: z.string().optional(),
 });
 
 function LoginRoute() {
-  const { redirect: target } = loginSearchSchema.parse(
+  const { redirect: target, handle } = loginSearchSchema.parse(
     useSearch({ strict: false }),
   );
-  return <LoginPage redirect={target} />;
+  return <LoginPage redirect={target} handle={handle} />;
 }
 
 /** The sign-in page, remembering where to go back to afterwards. */

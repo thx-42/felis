@@ -3,18 +3,18 @@ import { useState } from "react";
 import { useTranslation } from "react-i18next";
 import { useSidebar } from "../app-views/queries.ts";
 import { MemberAvatar } from "../avatar/member-avatar.tsx";
-import { Dither, IconTile, Pill } from "../kit/bits.tsx";
+import { Dither, Pill } from "../kit/bits.tsx";
 import { Chips, SearchField } from "../kit/controls.tsx";
 import { skin } from "../kit/hue.ts";
 import { useMachineNames } from "../projects/machine-name.ts";
 import { NewProjectDialog } from "../projects/new-project-dialog.tsx";
-import { CardMenu } from "../projects/project-card.tsx";
 import { type CardDialog, CardDialogs } from "../projects/project-dialogs.tsx";
 import { filterProjects, projectFilters } from "../projects/project-form.ts";
 import { useMachines, useProjects } from "../projects/queries.ts";
 import { errorText } from "../settings/errors.ts";
 import { ToolPage } from "../shell/tool-page.tsx";
 import { useWorkspaceChanges } from "./changes-queries.ts";
+import { ProjectLine } from "./project-line.tsx";
 import { QuickStart } from "./quick-start.tsx";
 import { sessionState } from "./session-inbox.tsx";
 import {
@@ -119,47 +119,6 @@ function ConversationsSection({
         </div>
       )}
     </>
-  );
-}
-
-function ProjectLine({
-  workspaceId,
-  project,
-  machineName,
-  onOpen,
-  onDialog,
-}: {
-  workspaceId: string;
-  project: Project;
-  machineName: string;
-  onOpen: () => void;
-  onDialog: (dialog: CardDialog) => void;
-}) {
-  const { t } = useTranslation("projects");
-  const online = project.state === "running";
-  return (
-    <div className="m-code-row">
-      <button type="button" className="m-row" onClick={onOpen}>
-        <IconTile name="code" />
-        <span className="m-tx">
-          <b>{project.name}</b>
-          <p>
-            {machineName}, {t(`code.project.short.${project.state}`)}
-          </p>
-        </span>
-        <Pill tone={online ? "good" : "plain"}>
-          {t(`code.project.status.${project.state}`)}
-        </Pill>
-      </button>
-      <CardMenu
-        project={project}
-        workspaceId={workspaceId}
-        onError={() => undefined}
-        onSettings={() => onDialog({ kind: "settings", project })}
-        onArchive={() => onDialog({ kind: "archive", project })}
-        onDelete={() => onDialog({ kind: "delete", project })}
-      />
-    </div>
   );
 }
 

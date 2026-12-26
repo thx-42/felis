@@ -7,7 +7,7 @@ import {
 import { eq } from "drizzle-orm";
 import { afterEach, beforeEach, expect, test } from "vitest";
 import { memory } from "../db/memory-schema.ts";
-import { member, run } from "../db/schema.ts";
+import { boardCard, member, message, run } from "../db/schema.ts";
 import { scriptedModel } from "../runs/testing.ts";
 import type { createSignedInApp } from "./testing.ts";
 import { firstAgent } from "./testing-runs.ts";
@@ -80,6 +80,20 @@ test("a message becomes a card of the first column", async () => {
   expect(board.cards).toMatchObject([
     { title: "Appeler le plombier", columnId: board.columns[0]?.id },
   ]);
+});
+
+test("a very long answer still becomes a card, cut at what one holds", async () => {
+  const said = await ask("Raconte tout");
+  const reply = said.at(-1)?.id ?? "";
+  server.db
+    .update(message)
+    .set({ bodyMd: `Tout\n${"détail ".repeat(4000)}` })
+    .where(eq(message.id, reply))
+    .run();
+  expect((await act(reply, "task")).status).toBe(201);
+  const card = server.db.select().from(boardCard).get();
+  expect(card?.title).toBe("Tout");
+  expect(card?.descriptionMd).toHaveLength(20_000);
 });
 
 test("what is kept from a private talk stays about its person", async () => {

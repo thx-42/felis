@@ -42,7 +42,6 @@
     "url": "URL du dépôt",
     "credential": "Clé du coffre",
     "machine": "Machine",
-    "resources": "Ressources",
     "sizes": {
       "small": "Petit",
       "medium": "Moyen",
@@ -112,8 +111,6 @@
     "keyUse": "Accordée par un clic à chaque envoi.",
     "runCommand": "Commande de lancement",
     "runCommandExample": "npm run dev",
-    "checkCommand": "Vérification",
-    "checkCommandDetected": "Script typecheck, lint ou check de package.json",
     "agents": "Agents",
     "rights": {
       "none": "Aucun",
@@ -128,105 +125,12 @@
   },
   "open": "Ouvrir",
   "ide": {
-    "activity": "Activité",
-    "views": {
-      "files": "Fichiers",
-      "search": "Rechercher",
-      "git": "Git",
-      "agents": "Agents",
-      "settings": "Réglages du projet"
-    },
-    "refresh": "Actualiser",
-    "truncated": "Liste incomplète : le reste se trouve par la recherche.",
-    "unsaved": "Modifications non enregistrées",
-    "close": "Fermer {{name}}",
-    "stopped": "Le projet est éteint.",
-    "conflict": "Conflit avec une autre modification",
-    "saveFailed": "Enregistrement impossible : {{reason}}",
     "terminal": {
       "title": "Terminal",
-      "problems": "Problèmes",
-      "ports": "Ports",
-      "new": "Nouveau terminal",
       "name": "Terminal {{n}}",
-      "close": "Fermer le terminal {{n}}",
-      "collapse": "Replier",
-      "expand": "Déplier",
-      "reconnect": "Session terminée : rouvrir",
-      "dev": "dev"
-    },
-    "search": {
-      "placeholder": "Rechercher",
-      "case": "Respecter la casse",
-      "regex": "Expression régulière",
-      "results_one": "{{count}} résultat",
-      "results_other": "{{count}} résultats",
-      "files": "{{count}} fichiers",
-      "none": "Aucun résultat.",
-      "truncated": "Résultats incomplets : précise le motif."
+      "reconnect": "Session terminée : rouvrir"
     },
     "git": {
-      "branch": "Changer de branche",
-      "detached": "HEAD détachée",
-      "sync": "↑{{ahead}} ↓{{behind}}",
-      "syncTitle": "{{ahead}} à pousser, {{behind}} à récupérer",
-      "message": "Message du commit",
-      "commit": "Valider",
-      "commitFiles_one": "Valider {{count}} fichier",
-      "commitFiles_many": "Valider {{count}} fichiers",
-      "commitFiles_other": "Valider {{count}} fichiers",
-      "changes": "Modifications",
-      "stage": "Indexer {{name}}",
-      "stageAll": "Tout indexer",
-      "clean": "Aucune modification.",
-      "history": "Historique",
-      "noCommits": "Aucun commit.",
-      "historyTruncated": "Seuls les 200 derniers commits sont affichés.",
-      "letters": {
-        "M": "Modifié",
-        "A": "Ajouté",
-        "D": "Supprimé",
-        "R": "Renommé",
-        "C": "Copié",
-        "U": "En conflit",
-        "?": "Non suivi"
-      },
-      "before": "Avant · {{side}}",
-      "after": "Après · {{side}}",
-      "head": "HEAD",
-      "index": "index",
-      "worktree": "copie de travail",
-      "binary": "Fichier binaire : pas de diff affichable.",
-      "noChanges": "Aucune modification.",
-      "earlierLines": "Charger les lignes précédentes",
-      "moreLines": "Charger {{page}} lignes de plus ({{shown}} sur {{total}})",
-      "branches": {
-        "search": "Chercher ou créer une branche",
-        "local": "Locales",
-        "remote": "Distantes",
-        "current": "Branche courante",
-        "create": "Créer la branche {{name}}",
-        "none": "Aucune branche.",
-        "ahead": "↑{{ahead}}",
-        "aheadTitle_one": "{{count}} commit à pousser",
-        "aheadTitle_many": "{{count}} commits à pousser",
-        "aheadTitle_other": "{{count}} commits à pousser",
-        "newFrom": "Nouvelle branche depuis <mono>{{name}}</mono>",
-        "newName": "Nom de la nouvelle branche"
-      },
-      "diffTab": "{{name}} · diff",
-      "stageFile": "Indexer ce fichier",
-      "unstageFile": "Retirer de l’index",
-      "position": "{{index}} sur {{count}}",
-      "previous": "Modification précédente",
-      "next": "Modification suivante",
-      "fetch": "Récupérer",
-      "fetchBusy": "Récupération…",
-      "push": "Pousser",
-      "pushBusy": "Envoi…",
-      "pull": "Tirer",
-      "pullBusy": "Tirage en cours…",
-      "moreActions": "Autres actions Git",
       "access": {
         "title": "Accès à {{host}}",
         "refuse": "Refuser",
@@ -237,13 +141,8 @@
         "settings": "Réglages du projet"
       }
     },
-    "ports": {
-      "none": "Aucun port en écoute.",
-      "listening": "en écoute"
-    },
     "browser": {
       "title": "Navigateur",
-      "open": "Navigateur",
       "back": "Précédent",
       "forward": "Suivant",
       "reload": "Actualiser",
@@ -256,27 +155,6 @@
       "picking": "Clique sur un élément de la page — Échap pour annuler",
       "openTab": "Ouvrir dans un onglet",
       "elementNote": "Élément pointé dans l’aperçu ({{path}}) : `{{selector}}`, {{width}} × {{height}} px\n```html\n{{html}}\n```"
-    },
-    "readBackFailed": "Relecture du fichier impossible : {{reason}}",
-    "agents": {
-      "none": "Aucun agent n’a accès à ce projet.",
-      "noWrites": "Pas encore d’écriture.",
-      "lines": "L{{start}}–{{end}}"
-    },
-    "side": {
-      "conversation": "Conversation",
-      "close": "Fermer le panneau"
-    },
-    "problems": {
-      "check": "Vérifier",
-      "checking": "Vérification…",
-      "notRun": "Lance la vérification pour voir les erreurs du projet.",
-      "none": "Aucun problème.",
-      "noCommand": "Aucune commande de vérification : ajoute-en une dans les réglages du projet.",
-      "truncated": "Seuls les 500 premiers problèmes sont affichés.",
-      "timedOut": "La vérification a dépassé 2 minutes : voici ce qu’elle a affiché.",
-      "error": "Erreur",
-      "warning": "Avertissement"
     }
   },
   "archive": {

@@ -146,6 +146,19 @@ export async function launchesTheWorkflow(world: World): Promise<void> {
   await shot(page, "52-workflow-run");
 }
 
+/** Deleted from its card, once confirmed: the list no longer has it. */
+export async function deletesTheWorkflow(world: World): Promise<void> {
+  const { page } = world;
+  await page.goto(world.server.origin);
+  await openTool(page, "Automatismes");
+  await button(page, "Supprimer « Surveillance du disque »").click();
+  const dialog = page.getByRole("dialog", { name: /^Supprimer « Surv/ });
+  await button(dialog, "Supprimer").click();
+  await page
+    .getByRole("switch", { name: "Surveillance du disque" })
+    .waitFor({ state: "detached" });
+}
+
 /** A group: its first agent leads it; another joins by a drop, then leaves. */
 async function makesAGroup(page: Page): Promise<void> {
   const loose = page.getByRole("region", { name: "Sans groupe" });

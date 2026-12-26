@@ -46,7 +46,11 @@ async function step(sub: SubAgent, messages: ModelMessage[]) {
   }
   sub.signal.throwIfAborted();
   // Each step counts in the provider's cap, even if a later one fails.
-  recordProviderUsage(sub.deps.db, sub.named.id, await result.totalUsage);
+  recordProviderUsage(
+    sub.deps.db,
+    { id: sub.named.id, model: sub.delegate.model },
+    await result.totalUsage,
+  );
   return { text, calls, messages: (await result.response).messages };
 }
 

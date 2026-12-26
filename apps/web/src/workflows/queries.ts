@@ -120,6 +120,19 @@ export function useSaveWorkflow(workspaceId: string, id: string) {
   });
 }
 
+/** Deletes it with its runs and the conversations held about it. */
+export function useDeleteWorkflow(workspaceId: string, id: string) {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: () =>
+      apiVoid(`${base(workspaceId)}/workflows/${encodeURIComponent(id)}`, {
+        method: "DELETE",
+      }),
+    onSuccess: () =>
+      queryClient.invalidateQueries({ queryKey: ["workflows", workspaceId] }),
+  });
+}
+
 export function useProposal(workspaceId: string, id: string) {
   return useQuery({
     queryKey: ["workflow-proposal", workspaceId, id],

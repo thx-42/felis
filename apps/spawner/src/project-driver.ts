@@ -115,7 +115,9 @@ async function ensureProjectContainer(
   const container = docker.getContainer(name);
   try {
     const info = await container.inspect();
-    const gone = await removeIfOutdated(docker, container, info, request.image);
+    const gone = await removeIfOutdated(docker, container, info, {
+      image: request.image,
+    });
     if (!gone && !envChanged(info, request.env)) {
       await resize(container, info, request);
       return container;

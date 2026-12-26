@@ -315,6 +315,52 @@
   }
 }
 
+/* The column folds away to the left, under the page's edge. */
+@layer components {
+  .m-d .m-dev {
+    transition: grid-template-columns 0.22s ease;
+  }
+  .m-d .m-dev.m-side-folded {
+    grid-template-columns: 0 minmax(0, 1fr);
+  }
+  .m-d .m-dev > .m-side {
+    width: 300px;
+    justify-self: end;
+  }
+  .m-sdb svg {
+    width: 18px;
+    height: 18px;
+  }
+  /* No column on this page: its button keeps its place, unseen. */
+  .m-app:not(:has(.m-side)) .m-sdb,
+  .m-app:has(.m-main .m-stu) .m-sdb {
+    visibility: hidden;
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .m-d .m-dev {
+      transition: none;
+    }
+  }
+}
+/* The search, at the end of the tabs: the tools come right under the space. */
+@layer components {
+  .m-side > .m-hdx {
+    margin-bottom: 8px;
+  }
+  .m-search.m-tsr {
+    width: 230px;
+    height: 30px;
+    margin-left: auto;
+    padding: 0 8px 0 10px;
+    border-radius: 9px;
+    background: var(--hover);
+    font-size: 14px;
+  }
+  .m-tsr svg {
+    width: 15px;
+    height: 15px;
+  }
+}
 /* The result a new goal goes on from, above what is asked. */
 @layer components {
   .m-gfrom {

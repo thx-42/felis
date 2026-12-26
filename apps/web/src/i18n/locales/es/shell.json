@@ -60,7 +60,9 @@
       "org": "jerarquía equipo"
     },
     "inMessages": "Buscar «{{query}}» en los mensajes",
-    "title": "Ir a"
+    "title": "Ir a",
+    "create": "Crear",
+    "createWords": "crear añadir nuevo agente asistente"
   },
   "status": {
     "change": "Cambiar mi estado",
@@ -118,8 +120,7 @@
     "none": "Nadie con ese nombre.",
     "new": "Nuevo agente",
     "manage": "Gestionar mis agentes",
-    "see_many": "Ver los {{count}} agentes",
-    "add": "Añadir"
+    "see_many": "Ver los {{count}} agentes"
   },
   "messages": {
     "search": "Buscar un agente, una sala…"
@@ -195,5 +196,9 @@
     "all": "Todas las herramientas",
     "pin": "Fijar {{name}}",
     "unpin": "Desfijar {{name}}"
+  },
+  "side": {
+    "hide": "Ocultar la barra lateral",
+    "show": "Mostrar la barra lateral"
   }
 }

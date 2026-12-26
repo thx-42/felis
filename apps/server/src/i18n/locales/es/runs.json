@@ -210,6 +210,7 @@
       "noBoard": "No hay ningún tablero “{{name}}”. Tableros: {{boards}}.",
       "ambiguousColumn": "La columna “{{name}}” existe en varios tableros ({{boards}}): indica “board”.",
       "chooseBoard": "Hay varios tableros: vuelve a llamar a list_board con “board” (un nombre o un id) para ver uno.",
+      "elsewhere": "También trabajas en estos workspaces. Una tarjeta que te mencionen puede estar ahí: llama de nuevo a list_board con el id del tablero, o a read_card con el id de la tarjeta. Di en qué workspace está.",
       "noMember": "Nadie tiene el identificador @{{handle}} en este espacio de trabajo: revisa la ortografía o indica el identificador de un humano o de un agente.",
       "noGroup": "No hay ningún grupo “{{name}}”. Grupos: {{groups}}.",
       "noGroups": "No hay ningún grupo en este espacio de trabajo: asigna a los miembros por su identificador.",
@@ -493,7 +494,7 @@
     "handoverUrl": "La dirección de la página que abriste para ellos, si la hay.",
     "handoverTitle": "El título de esa página, tal como lo muestra el navegador: la persona lo ve en lugar de la dirección.",
     "editSelfLook": "Los rasgos de tu gato que quieres cambiar: se mostrará así en todas partes a la vez.",
-    "listBoard": "Lista los tableros del workspace. Con `board` (un nombre o un id), muestra cada columna de ese tablero con su descripción y sus tarjetas (id, título, asignados, checklist, número de comentarios). La descripción de una columna indica cuándo poner una tarjeta ahí: léela antes de elegir. Sin `board`, muestra el tablero único si solo hay uno; de lo contrario, lista los tableros (nombre, id, número de tarjetas) y pide llamar de nuevo con `board`. `archived` lista las tarjetas archivadas en lugar de las demás.",
+    "listBoard": "Lista los tableros del workspace. Con `board` (un nombre o un id), muestra cada columna de ese tablero con su descripción y sus tarjetas (id, título, asignados, checklist, número de comentarios). La descripción de una columna indica cuándo poner una tarjeta ahí: léela antes de elegir. Sin `board`, muestra el tablero único si solo hay uno; de lo contrario, lista los tableros (nombre, id, número de tarjetas) y pide llamar de nuevo con `board`. `archived` lista las tarjetas archivadas en lugar de las demás. En una conversación privada con tu humano, `otherWorkspaces` da también los tableros de sus otros workspaces y las tarjetas que tienes asignadas allí; basta entonces el id de un tablero o de una tarjeta para actuar en él.",
     "readCard": "Lee una tarjeta completa: su tablero, su columna, su descripción y checklist, sus asignados y su actividad (comentarios y otros eventos, con sus autores).",
     "createCard": "Crea una tarjeta en una columna, indicada por su nombre (sin distinguir mayúsculas) o su id. `board` (un nombre o un id) elige el tablero; sin él, la columna se busca en el tablero único, o en todos cuando su nombre es único. Asigna miembros por su handle (personas o agentes) o grupos: un grupo va a su jefe, que lo reparte entre sus miembros asignándolos. Escribe una descripción con un checklist «- [ ]» cuando la tarea tenga pasos.",
     "updateCard": "Cambia una tarjeta: título, descripción, columna, posición, asignados, archivado. Muévela cuando empieces o termines, marca el checklist de su descripción («- [x]») a medida que avanzas y mantenla actualizada. Dar `members` o `groups` reemplaza toda la lista de asignados, con `members` y luego `groups`.",
@@ -585,6 +586,8 @@
       "reason": "Por qué, en una frase"
     },
     "diagnose": "Lee el estado de felis (Gateway, proveedores, sensores, herramientas, instancia) cuando el humano pregunta por qué algo no funciona. Solo lectura: explica la causa con claridad y propone los pasos; el humano repara.",
+    "proposeLocalNetwork": "Propón al humano abrir la red local a tu ordenador. Está cortada por defecto, por seguridad: tu ordenador llega a Internet, pero no a los aparatos del humano (router, impresora, NAS, domótica: direcciones 192.168.x.x, 10.x.x.x, 172.16 a 172.31, 100.64 a 100.127, nombres .local). Úsalo cuando una tarea lo necesite o cuando el humano lo pida, nunca por comodidad. Una tarjeta bajo tu mensaje le permite aceptar con un clic; nada cambia antes. Después tu ordenador se reinicia y puedes continuar.",
+    "localNetworkReason": "A qué quieres llegar y por qué, en una frase",
     "boardDueDate": "Fecha límite opcional de la tarjeta, en formato AAAA-MM-DD (por ejemplo 2026-12-31).",
     "boardDueDateUpdate": "Nueva fecha límite de la tarjeta en formato AAAA-MM-DD, o null para borrarla.",
     "eventLocation": "Lugar del evento: una dirección o un enlace (por ejemplo https://…)"
@@ -638,7 +641,8 @@
       "htmlSent_many": "{{shown}} Envió {{count}} mensajes.",
       "idleReview": "Propuesta de revisión por inactividad ({{mode}}): {{state}}.",
       "declined": "rechazada",
-      "gateway": "Propuse responder desde la mensajería «{{name}}» ({{state}})."
+      "gateway": "Propuse responder desde la mensajería «{{name}}» ({{state}}).",
+      "localNetwork": "Propuse abrir la red local a mi ordenador ({{state}})."
     },
     "proposeMcp": "`propose_mcp_server`: cuando necesites acceso a un servicio (correo, repositorios, notas, pagos…) o te pidan añadir un servidor MCP. Prepara todo tú mismo. Nunca pidas una clave, un token ni una contraseña en la conversación: la persona los escribe en la tarjeta. Cuando acepte, recibirás el estado del servidor: guíala hasta que funcione y luego muéstrale para qué sirve con una primera prueba.",
     "workflows": "Flujos de trabajo: automatizaciones basadas en nodos que se ejecutan sin ti (un desencadenador y luego scripts, lecturas, condiciones, agentes y salidas). Cuando te pidan uno, o cuando una tarea repetitiva sea adecuada para uno, diséñalo por completo: `list_workflows` y `read_workflow` para ver qué existe y los ids de sensores y salas, `draft_workflow` para escribir el grafo completo y luego `propose_workflow` con el id del borrador. Nada se ejecuta hasta que la persona haga clic en «Aceptar»: nunca digas que está activo. Reglas: un solo desencadenador; un nodo lee lo que dejó un nodo anterior con `{{ node_id.field }}`; un correo, un webhook o un calendario solo van a un nodo de cuarentena, que extrae los campos indicados; recoge con un script (bash, http, read_file, mcp) y deja que un nodo agente juzgue; un nodo agente con maySkip puede no decir nada y su rama se detiene en silencio; tras un if, cada enlace tiene rama yes o no. Da a cada nodo, salvo el disparador, un `label`: lo que hace, en dos a cinco palabras, con un verbo en tercera persona y en el idioma de la persona («consulta el tiempo», «compara las temperaturas»), sin dirección, código ni instrucciones; la pantalla forma con ellos una frase. Los secretos se escriben `{{vault:name}}`. Un nodo http escribe su https://host completo: un valor `{{ }}` solo rellena la ruta o la consulta. Explica tus elecciones en comentarios y agrupa los pasos de una fase en grupos; omite las posiciones, se calculan. Campos que deja cada nodo: {{outputs}}; la cuarentena añade los suyos.",

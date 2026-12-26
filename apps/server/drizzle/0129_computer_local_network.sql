@@ -1,0 +1,1 @@
+ALTER TABLE `computer` ADD `local_network` integer DEFAULT false NOT NULL;

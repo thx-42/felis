@@ -316,7 +316,8 @@
       "violet": "紫",
       "red": "赤",
       "teal": "ティール",
-      "grey": "グレー"
+      "grey": "グレー",
+      "orange": "オレンジ"
     }
   },
   "agenda": {
@@ -550,7 +551,6 @@
     "files": {
       "add": "追加",
       "adding": "追加中…",
-      "empty": "まだファイルはありません。PDF、写真、文書を追加すると、エージェントが読み取り、内容から後で見つけられます。",
       "layout": {
         "label": "レイアウト",
         "list": "リスト",
@@ -669,15 +669,12 @@
         "added": "{{name}} が追加（{{date}}）",
         "talk": "相談する",
         "talkDraft": "{{name}} について：",
-        "noFacts": "まだ何も読み取られていません。"
+        "noFacts": "まだ何も読み取られていません。",
+        "zoom": "ページを拡大"
       },
       "peopleEditTitle": "{{name}} の人と企業",
       "waiting": "分類待ち",
       "ingestion": {
-        "label": "新しいファイルの読み取り",
-        "auto": "自動",
-        "batch": "5件ずつ",
-        "manual": "手動",
         "run": "今すぐ読む",
         "waiting_one": "{{count}} 件のファイルが読み取り待ちです。",
         "waiting_other": "{{count}} 件のファイルが読み取り待ちです。"
@@ -685,7 +682,18 @@
       "showMore": "さらに表示 (残り {{remaining}} 件)",
       "uncategorized": "未分類",
       "otherTypes": "その他の種類",
-      "otherPeople": "その他のカード"
+      "otherPeople": "その他のカード",
+      "welcome": {
+        "title": "ここにファイルをドロップ",
+        "text": "見積書、請求書、契約書、写真。エージェントが読み取り、必要なときに見つけます。",
+        "choose": "ファイルを選ぶ",
+        "then": "あとは聞くだけ",
+        "asks": {
+          "amount": "水道工事の見積もりはいくらだった？",
+          "date": "保険はいつ終わる？",
+          "person": "ジュリーと結んだ契約書を探して"
+        }
+      }
     },
     "skills": {
       "searchPlaceholder": "名前または説明で検索…",
@@ -771,7 +779,6 @@
       "sure": "確実",
       "toConfirm": "要確認",
       "close": "閉じる",
-      "openCard": "カードを開く",
       "families": {
         "person": "人物",
         "company": "会社",
@@ -785,9 +792,6 @@
         "email": "{{name}}に異なるメールが2つあります",
         "address": "{{name}}に異なる住所が2つあります"
       },
-      "similarity": "プロファイルの加重類似度 · {{score}}%。共通の値の重みは低くなります。",
-      "modelEstimate": "AI 推定 · {{score}}%。この手がかりだけでは関係を証明できません。",
-      "currentThreshold": "現在のしきい値 · {{threshold}}%",
       "previous": "前の項目",
       "next": "次の項目",
       "noticed": "ファイルから気づいたこと",
@@ -801,8 +805,13 @@
       "linkCount_many": "{{count}}件のつながり",
       "linkCount_other": "{{count}}件のつながり",
       "open": "開く",
-      "rebuildTitle": "つながりの作り方",
-      "score": "{{score}}%"
+      "same": "「{{party}}」と「{{name}}」は同じですか？",
+      "askSame": "同じものですか？",
+      "askTie": "このつながりは正しいですか？",
+      "saidYes": "つながりを確認しました",
+      "saidNo": "つながりを外しました",
+      "together_many": "共通のファイル {{count}} 件",
+      "together_other": "共通のファイル {{count}} 件"
     },
     "dossiers": {
       "filterPlaceholder": "発行元、参照番号、抜粋を検索…",

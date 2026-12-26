@@ -66,9 +66,13 @@
     "add": "Añadir",
     "empty": "Ningún ordenador por ahora.",
     "number": "Ordenador {{number}}",
-    "nobody": "Ningún agente puede usarlo.",
     "addHint": "Un escritorio y un navegador para tus agentes",
-    "wakesFor": "Se despierta cuando {{name}} lo necesita"
+    "wakesFor": "Se despierta cuando {{name}} lo necesita",
+    "ask": "Pedir a {{name}}",
+    "who": "¿Quién lo usa?",
+    "whoHint": "Elige un agente. Luego pídele lo que quieras: enciende el ordenador y lo usa por su cuenta.",
+    "noOne": "Un ordenador es para los agentes de este espacio, y todavía no hay ninguno.",
+    "newAgent": "Crear un agente"
   },
   "dialog": {
     "new": "Nuevo ordenador",
@@ -88,7 +92,10 @@
     "remove": "Eliminar",
     "removeTitle": "¿Eliminar {{name}}?",
     "removeHint": "Se borrarán sus archivos y las sesiones de sus agentes. Es definitivo.",
-    "keep": "Conservar"
+    "keep": "Conservar",
+    "localNetwork": "Red local",
+    "localNetworkHint": "Permite a sus agentes llegar a tu router, impresora, NAS… Desactivada por defecto, por seguridad.",
+    "localNetworkSleeps": "Para cambiarlo, el ordenador se duerme y luego se reinicia."
   },
   "usage": {
     "title": "Quién los usa más",
@@ -114,5 +121,15 @@
     "none": "{{name}} no tiene ningún ordenador: ni terminal, ni navegador, ni pantalla.",
     "first": "Crea un ordenador y asígnalo",
     "own": "Su ordenador"
+  },
+  "networkCard": {
+    "title": "¿Abrir la red local a {{name}}?",
+    "titleMany": "¿Abrir la red local a un ordenador?",
+    "risk": "Sus agentes podrán llegar a los aparatos de tu red (router, impresora, NAS…). Puedes cortarla cuando quieras en Ajustes del espacio de trabajo › Ordenadores.",
+    "allow": "Permitir",
+    "allowOn": "Permitir {{name}}",
+    "done": "Red local abierta.",
+    "already": "La red local ya está abierta.",
+    "none": "{{agent}} no tiene ordenador en este workspace."
   }
 }

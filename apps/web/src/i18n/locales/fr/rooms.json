@@ -316,7 +316,8 @@
       "violet": "Violet",
       "red": "Rouge",
       "teal": "Sarcelle",
-      "grey": "Gris"
+      "grey": "Gris",
+      "orange": "Orange"
     }
   },
   "agenda": {
@@ -551,7 +552,6 @@
     "files": {
       "add": "Ajouter",
       "adding": "Ajout…",
-      "empty": "Aucun fichier pour l’instant. Ajoute un PDF, une photo ou un document : l’agent le lit et le retrouve ensuite par son contenu.",
       "layout": {
         "label": "Disposition",
         "list": "Liste",
@@ -672,15 +672,12 @@
         "added": "Ajouté par {{name}}, {{date}}",
         "talk": "En parler",
         "talkDraft": "À propos de {{name}} : ",
-        "noFacts": "Rien de lu pour l’instant."
+        "noFacts": "Rien de lu pour l’instant.",
+        "zoom": "Agrandir la page"
       },
       "peopleEditTitle": "Personnes et entreprises de {{name}}",
       "waiting": "À classer",
       "ingestion": {
-        "label": "Lecture des nouveaux fichiers",
-        "auto": "Automatique",
-        "batch": "Par lot de 5",
-        "manual": "Manuel",
         "run": "Lire maintenant",
         "waiting_one": "{{count}} fichier attend d’être lu.",
         "waiting_other": "{{count}} fichiers attendent d’être lus.",
@@ -689,7 +686,18 @@
       "showMore": "Afficher plus ({{remaining}} restants)",
       "uncategorized": "Non classés",
       "otherTypes": "Autres types",
-      "otherPeople": "Autres fiches"
+      "otherPeople": "Autres fiches",
+      "welcome": {
+        "title": "Dépose tes fichiers ici",
+        "text": "Devis, factures, contrats, photos : ton agent les lit et les retrouve quand tu en as besoin.",
+        "choose": "Choisir des fichiers",
+        "then": "Ensuite, demande simplement",
+        "asks": {
+          "amount": "Combien coûtait le devis du plombier ?",
+          "date": "Quand se termine mon assurance ?",
+          "person": "Retrouve le contrat signé avec Julie"
+        }
+      }
     },
     "skills": {
       "searchPlaceholder": "Rechercher par nom ou description…",
@@ -775,7 +783,6 @@
       "sure": "Sûr",
       "toConfirm": "À confirmer",
       "close": "Fermer",
-      "openCard": "Ouvrir la fiche",
       "families": {
         "person": "Personnes",
         "company": "Entreprises",
@@ -789,9 +796,6 @@
         "email": "Deux e-mails différents pour {{name}}",
         "address": "Deux adresses différentes pour {{name}}"
       },
-      "similarity": "Similarité pondérée du profil · {{score}} %. Les champs partagés par plusieurs fiches pèsent moins.",
-      "modelEstimate": "Estimation IA · {{score}} %. Cet indice ne prouve pas la relation.",
-      "currentThreshold": "Seuil actuel · {{threshold}} %",
       "previous": "Éléments précédents",
       "next": "Éléments suivants",
       "noticed": "Remarqué dans tes fichiers",
@@ -805,8 +809,14 @@
       "linkCount_many": "{{count}} liens",
       "linkCount_other": "{{count}} liens",
       "open": "Ouvrir",
-      "rebuildTitle": "Comment relier",
-      "score": "{{score}} %"
+      "same": "« {{party}} » et « {{name}} » : les mêmes ?",
+      "askSame": "C’est bien les mêmes ?",
+      "askTie": "Ce lien est-il juste ?",
+      "saidYes": "Lien confirmé",
+      "saidNo": "Lien écarté",
+      "together_one": "{{count}} fichier en commun",
+      "together_many": "{{count}} fichiers en commun",
+      "together_other": "{{count}} fichiers en commun"
     },
     "dossiers": {
       "filterPlaceholder": "Chercher un émetteur, une référence, un extrait…",

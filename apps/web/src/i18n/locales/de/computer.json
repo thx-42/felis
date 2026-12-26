@@ -65,9 +65,13 @@
     "add": "Hinzufügen",
     "empty": "Noch kein Computer.",
     "number": "Computer {{number}}",
-    "nobody": "Kein Agent kann ihn nutzen.",
     "addHint": "Ein Desktop und ein Browser für deine Agenten",
-    "wakesFor": "Wacht auf, wenn {{name}} ihn braucht"
+    "wakesFor": "Wacht auf, wenn {{name}} ihn braucht",
+    "ask": "{{name}} fragen",
+    "who": "Wer benutzt ihn?",
+    "whoHint": "Wähle einen Agenten. Bitte ihn dann um etwas: Er schaltet den Computer ein und benutzt ihn selbst.",
+    "noOne": "Ein Computer ist für die Agenten dieses Arbeitsbereichs da, und es gibt noch keinen.",
+    "newAgent": "Agenten erstellen"
   },
   "dialog": {
     "new": "Neuer Computer",
@@ -86,7 +90,10 @@
     "remove": "Löschen",
     "removeTitle": "{{name}} löschen?",
     "removeHint": "Die Dateien und die Anmeldungen der Agenten werden gelöscht. Das ist endgültig.",
-    "keep": "Behalten"
+    "keep": "Behalten",
+    "localNetwork": "Lokales Netzwerk",
+    "localNetworkHint": "Seine Agenten erreichen dann deinen Router, Drucker, dein NAS… Aus Sicherheitsgründen standardmäßig aus.",
+    "localNetworkSleeps": "Für diese Änderung schläft der Computer ein und startet dann neu."
   },
   "usage": {
     "title": "Wer sie am meisten nutzt",
@@ -111,5 +118,15 @@
     "none": "{{name}} hat keinen Computer: kein Terminal, kein Browser, kein Bildschirm.",
     "first": "Erstelle einen Computer und weise ihn ihnen zu",
     "own": "Sein Computer"
+  },
+  "networkCard": {
+    "title": "Lokales Netzwerk für {{name}} öffnen?",
+    "titleMany": "Lokales Netzwerk für einen Computer öffnen?",
+    "risk": "Seine Agenten können dann die Geräte in deinem Netzwerk erreichen (Router, Drucker, NAS…). Du kannst es jederzeit unter Workspace-Einstellungen › Computer ausschalten.",
+    "allow": "Erlauben",
+    "allowOn": "{{name}} erlauben",
+    "done": "Lokales Netzwerk offen.",
+    "already": "Das lokale Netzwerk ist bereits offen.",
+    "none": "{{agent}} hat in diesem Workspace keinen Computer."
   }
 }

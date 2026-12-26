@@ -23,7 +23,8 @@ import {
   AttentionCards,
   LayoutSwitch,
 } from "./files-home-parts.tsx";
-import { IngestionControls } from "./ingestion-controls.tsx";
+import { FilesLeft } from "./files-left.tsx";
+import { DropArea, FilesWelcome } from "./files-welcome.tsx";
 import type { LibraryScope } from "./queries.ts";
 
 /** A big library shows its files by groups: thousands of rows are slow. */
@@ -105,57 +106,76 @@ function FilesHome({
     (one) => one.question !== null && paths.has(one.document.path),
   );
   const reading = all.filter((doc) => isReading(doc.stage));
+  const attention = questions.length + reading.length;
+  const loaded = documents.data !== undefined;
+  // Nothing to search nor to filter yet.
+  const blank = loaded && all.length === 0 && query === "" && !searching;
   return (
-    <>
-      <SearchField
-        placeholder={t("library.files.searchPlaceholder")}
-        value={query}
-        onChange={onQuery}
-      />
-      <FileFilterBar documents={all} filters={filters} onFilters={onFilters}>
-        <LayoutSwitch layout={layout} onLayout={setLayout} />
-      </FileFilterBar>
+    <DropArea scope={scope}>
+      {blank ? (
+        <FilesWelcome scope={scope} />
+      ) : (
+        <div className="m-fbar">
+          <SearchField
+            placeholder={t("library.files.searchPlaceholder")}
+            value={query}
+            onChange={onQuery}
+          />
+          <FileFilterBar
+            documents={all}
+            filters={filters}
+            onFilters={onFilters}
+          >
+            <LayoutSwitch layout={layout} onLayout={setLayout} />
+          </FileFilterBar>
+        </div>
+      )}
       {documents.error ? (
         <p role="alert">{errorText(documents.error)}</p>
       ) : null}
       {searching ? (
         <AnswerCard documents={shown} query={settled} onOpen={onOpen} />
-      ) : (
-        <AttentionCards
-          questions={questions}
-          reading={reading}
-          onOpen={onOpen}
-        />
-      )}
+      ) : null}
       {searching || hasFilters(filters) ? (
         <p className="py-2 text-sm text-ink-3">
           {t("library.files.results", { count: shown.length })}
         </p>
       ) : null}
-      {documents.data === undefined && !documents.error ? (
+      {!loaded && !documents.error ? (
         <p className="m-emp">{t("common:loading")}</p>
       ) : null}
-      {documents.data !== undefined && shown.length === 0 ? (
+      {loaded && !blank && shown.length === 0 ? (
         <p className="m-emp">
           {searching
             ? t("library.files.noResults", { query: settled.trim() })
-            : hasFilters(filters)
-              ? t("library.files.filters.empty")
-              : t("library.files.empty")}
+            : t("library.files.filters.empty")}
         </p>
       ) : null}
-      <ShownFiles
-        key={JSON.stringify([settled, filters])}
-        scope={scope}
-        documents={shown}
-        layout={layout}
-        query={settled}
-        onOpen={onOpen}
-      />
-      {searching ? null : (
-        <IngestionControls scope={scope} reading={reading.length > 0} />
-      )}
-    </>
+      <div className="m-fhome">
+        {searching || attention === 0 ? null : (
+          <div className="m-fask">
+            <AttentionCards
+              questions={questions}
+              reading={reading}
+              onOpen={onOpen}
+            />
+          </div>
+        )}
+        <div className="m-flist">
+          <ShownFiles
+            key={JSON.stringify([settled, filters])}
+            scope={scope}
+            documents={shown}
+            layout={layout}
+            query={settled}
+            onOpen={onOpen}
+          />
+          {searching ? null : (
+            <FilesLeft scope={scope} reading={reading.length > 0} />
+          )}
+        </div>
+      </div>
+    </DropArea>
   );
 }
 

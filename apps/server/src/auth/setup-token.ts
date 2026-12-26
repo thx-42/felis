@@ -53,20 +53,3 @@ export function assertTokenUsable(
     throw new AppError("INVALID_TOKEN", "api:errors.invalidLink");
   }
 }
-
-export function consumeToken(
-  db: Database,
-  tokenHash: string,
-  purpose: TokenPurpose,
-): void {
-  db.transaction(
-    (tx) => {
-      assertTokenUsable(tx, tokenHash, purpose);
-      tx.update(setupToken)
-        .set({ usedAt: new Date() })
-        .where(eq(setupToken.tokenHash, tokenHash))
-        .run();
-    },
-    { behavior: "immediate" },
-  );
-}

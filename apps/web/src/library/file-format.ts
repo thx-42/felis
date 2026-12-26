@@ -10,11 +10,3 @@ export function documentDate(value: string, language: string): string {
   );
   return format.format(date);
 }
-
-/** The type the agent gave the file, or its media type before it read it. */
-export function documentMeta(
-  doc: { type: string | null; mediaType: string; date: string },
-  language: string,
-): string {
-  return `${doc.type ?? doc.mediaType} · ${documentDate(doc.date, language)}`;
-}

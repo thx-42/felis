@@ -12,6 +12,7 @@ import { Box, IconTile, Pill } from "../kit/bits.tsx";
 import { Icon } from "../kit/icon.tsx";
 import { RowButton } from "../kit/row.tsx";
 import { Sheet } from "../kit/sheet.tsx";
+import { errorText } from "../settings/errors.ts";
 import { Face } from "../shell/faces.tsx";
 import { Select } from "../ui/select.tsx";
 import { ImportSheet } from "./import-sheet.tsx";
@@ -75,6 +76,11 @@ function Members(props: {
           />
         </div>
       ))}
+      {save.error ? (
+        <p role="alert" className="m-err">
+          {errorText(save.error)}
+        </p>
+      ) : null}
     </Box>
   );
 }

@@ -20,6 +20,10 @@ const categoryField =
 const categoryValue =
   /^(?:monsieur|madame|mademoiselle|homme|femme|masculin|feminin|male|female|mister|miss|sarl|sasu|eurl|sas|sci|president|presidente|gerant|gerante|salarie|salariee|eleve|etudiant|etudiante|medecin|patient|patiente|client|cliente|locataire|proprietaire|titulaire|souscripteur|beneficiaire)$/;
 
+const maxQuote = 60;
+const shortened = (text: string) =>
+  text.length > maxQuote ? `${text.slice(0, maxQuote).trimEnd()}…` : text;
+
 // A short value needs its field. A distinctive value can reappear under a different label or in prose.
 export function openField({ key, value }: Field) {
   const field = fold(key),
@@ -56,7 +60,7 @@ export function openField({ key, value }: Field) {
   return {
     id: token(portable ? "value" : `field:${field}`, v),
     phrase: portable ? v : "",
-    label: key.trim(),
+    label: `${key.trim()} · ${shortened(value.trim())}`,
   };
 }
 
@@ -91,7 +95,7 @@ export function* freeClues(text: string) {
       )
         yield {
           id: token("value", fold(quote)),
-          label: "«…»",
+          label: `« ${shortened(quote.trim())} »`,
           phrase: fold(quote),
         };
     }

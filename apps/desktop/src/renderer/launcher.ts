@@ -240,6 +240,11 @@ async function start(): Promise<void> {
     return;
   }
   if (state.mode === "signin") {
+    if (state.browser !== undefined) {
+      connect(place.host, false);
+      await api.signInByBrowser(state.browser);
+      return;
+    }
     if (known.length > 0) goVillage();
     else goHome(true);
     if (state.failure !== undefined) fail(state.failure);

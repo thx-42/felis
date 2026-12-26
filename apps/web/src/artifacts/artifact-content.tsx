@@ -4,6 +4,7 @@ import { Dither } from "../kit/bits.tsx";
 import { hueFor } from "../kit/hash-hue.ts";
 import { skin } from "../kit/hue.ts";
 import { cn } from "../lib/cn.ts";
+import { errorText } from "../settings/errors.ts";
 import { Button } from "../ui/button.tsx";
 import { AppFrame } from "./app-body.tsx";
 import { DeleteDialog, RenameDialog } from "./artifact-dialogs.tsx";
@@ -65,6 +66,9 @@ function OlderNote({
           {t("panel.restore")}
         </Button>
       </div>
+      {restore.error ? (
+        <p className="text-danger!">{errorText(restore.error)}</p>
+      ) : null}
     </div>
   );
 }

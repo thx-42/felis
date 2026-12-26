@@ -65,9 +65,13 @@
     "add": "Add",
     "empty": "No computer yet.",
     "number": "Computer {{number}}",
-    "nobody": "No agent can use it.",
     "addHint": "A desktop and a browser for your agents",
-    "wakesFor": "Wakes when {{name}} needs it"
+    "wakesFor": "Wakes when {{name}} needs it",
+    "ask": "Ask {{name}}",
+    "who": "Who uses it?",
+    "whoHint": "Pick an agent. Then ask it for anything: it turns the computer on and uses it by itself.",
+    "noOne": "A computer is for the agents of this workspace, and there are none yet.",
+    "newAgent": "Create an agent"
   },
   "dialog": {
     "new": "New computer",
@@ -86,7 +90,10 @@
     "remove": "Delete",
     "removeTitle": "Delete {{name}}?",
     "removeHint": "Its files and its agents’ sign-ins will be erased. This cannot be undone.",
-    "keep": "Keep"
+    "keep": "Keep",
+    "localNetwork": "Local network",
+    "localNetworkHint": "Lets its agents reach your router, printer, NAS… Off by default, for safety.",
+    "localNetworkSleeps": "To change this, the computer goes to sleep, then restarts."
   },
   "usage": {
     "title": "Who uses them most",
@@ -111,5 +118,15 @@
     "none": "{{name}} has no computer: no terminal, no browser, no screen.",
     "first": "Create a computer and give it to them",
     "own": "Its computer"
+  },
+  "networkCard": {
+    "title": "Open the local network to {{name}}?",
+    "titleMany": "Open the local network to a computer?",
+    "risk": "Its agents will be able to reach the devices on your network (router, printer, NAS…). You can turn it off anytime in Workspace settings › Computers.",
+    "allow": "Allow",
+    "allowOn": "Allow {{name}}",
+    "done": "Local network open.",
+    "already": "The local network is already open.",
+    "none": "{{agent}} has no computer in this workspace."
   }
 }

@@ -17,7 +17,6 @@ import { createPresence } from "../presence/presence.ts";
 import type { Preview } from "../preview/preview.ts";
 import type { WorkflowService } from "../proactive/workflows.ts";
 import type { GitAccess } from "../projects/git-access.ts";
-import type { ProjectAgents } from "../projects/project-agents.ts";
 import { type ClaudeAccess, claudeAccess } from "../providers/claude/access.ts";
 import type { CodexPool } from "../providers/codex/pool.ts";
 import type { Pricing } from "../providers/pricing.ts";
@@ -72,6 +71,7 @@ import { profileRoutes } from "./profile.ts";
 import { projectRoutes } from "./projects.ts";
 import { providerRoutes } from "./providers.ts";
 import { pushRoutes } from "./push.ts";
+import { representativeRoutes } from "./representative.ts";
 import { roleRoutes } from "./roles.ts";
 import { roomRoutes } from "./rooms.ts";
 import { runRoutes } from "./runs.ts";
@@ -112,8 +112,6 @@ export type ApiDeps = {
     | undefined;
   /** Git credentials asked by projects' containers (D-154). */
   gitAccess?: GitAccess | undefined;
-  /** Agents at work in projects: their writes, for the IDE (D-141). */
-  projectAgents?: ProjectAgents | undefined;
   /** Installing felis-node on an SSH machine: token, tunnel and bundle. */
   machineInstall?: MachineInstallDeps | undefined;
   /** The Mac app's link of the Mac this server runs on (D-289). */
@@ -182,7 +180,8 @@ const peopleRoutes = (deps: ApiDeps & { logger?: Logger | undefined }) => {
     .route("/", activityRoutes(db, vault))
     .route("/", peopleMemberRoutes(db))
     .route("/", peopleCardRoutes(db, vault, dataDir))
-    .route("/", followUpRoutes(deps));
+    .route("/", followUpRoutes(deps))
+    .route("/", representativeRoutes(deps));
 };
 
 /** The workspace health and figures (D-357, D-050). */

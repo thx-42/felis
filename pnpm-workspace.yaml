@@ -20,3 +20,22 @@ allowBuilds:
   "@whiskeysockets/baileys": false
   # postinstall only asks for Open Collective donations
   tesseract.js: false
+# Fixed versions of libraries that our dependencies still ask for in a flawed one.
+# Drop a line once `pnpm why -r <name>` shows every parent asks for the fixed version.
+overrides:
+  "@esbuild-kit/core-utils>esbuild": ^0.25.12
+  "@opentelemetry/core@2": ^2.8.0
+  "@anthropic-ai/sdk>standardwebhooks": ^1.4.2
+  # The HTML family (mail, link previews, page reading): these only work together.
+  "cheerio-select>css-select": ^7.0.0
+  css-what: ^8.1.0
+  dom-serializer: ^3.2.0
+  domelementtype: ^3.0.0
+  domhandler: ^6.0.1
+  domutils: ^4.1.2
+  htmlparser2: ^12.0.0
+  parse5: ^8.1.1
+  parse5-htmlparser2-tree-adapter: ^8.0.2
+  parse5-parser-stream: ^8.1.1
+patchedDependencies:
+  cheerio-select@2.1.0: patches/cheerio-select@2.1.0.patch

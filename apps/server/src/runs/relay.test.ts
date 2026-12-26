@@ -6,7 +6,10 @@ import { desc, eq } from "drizzle-orm";
 import { afterEach, expect, test } from "vitest";
 import { createSignedInApp } from "../api/testing.ts";
 import { provider, run } from "../db/schema.ts";
+import { AppError } from "../errors.ts";
 import { workspaceWithMoka } from "../proactive/testing.ts";
+import { requireSpendAllowed } from "../providers/spend.ts";
+import { recordProviderUsage } from "../providers/token-cap.ts";
 import { scriptedModel } from "./testing.ts";
 
 let server: Awaited<ReturnType<typeof createSignedInApp>>;
@@ -117,6 +120,40 @@ test("an agent at its own cap starts no new turn", async () => {
   expect(view.usedByAgent[agentId]).toBeGreaterThan(1);
   const turn = await say("Encore");
   expect(turn).toMatchObject({ status: "error", asked: [] });
+});
+
+test("what a sub-agent spends counts, and its keepers are told once a month", async () => {
+  const { settle, own } = await setup();
+  await settle({ spendCap: 1, warnSpend: true });
+  const priced = { ...own, preset: "deepseek" as const };
+  const pricing = {
+    priceOf: (model: string) =>
+      model === "deepseek-chat" ? { input: 1, output: 1 } : null,
+    contextOf: () => null,
+  };
+  const now = new Date(2026, 10, 20);
+  const told: number[] = [];
+  const ask = (at: Date) =>
+    requireSpendAllowed(
+      { db: server.db, pricing, onNear: (_ws, spent) => told.push(spent) },
+      "new-run",
+      priced,
+      at,
+    );
+  const use = (inputTokens: number) =>
+    recordProviderUsage(
+      server.db,
+      { id: own.id, model: "deepseek-chat" },
+      { inputTokens, outputTokens: 0 },
+      now,
+    );
+  use(900_000);
+  ask(now);
+  ask(now);
+  expect(told).toEqual([0.9]);
+  use(200_000);
+  expect(() => ask(now)).toThrow(AppError);
+  expect(told).toHaveLength(1);
 });
 
 test("at the space's spending cap, only accounts billed by use stop", async () => {

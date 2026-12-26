@@ -1,8 +1,8 @@
 import { mergeForThem, rolesOf } from "@felis/shared";
-import { and, eq } from "drizzle-orm";
+import { eq } from "drizzle-orm";
 import { ownerOfMember } from "../agents/personal-guard.ts";
 import type { Database } from "../db/database.ts";
-import { member, run } from "../db/schema.ts";
+import { run } from "../db/schema.ts";
 import { forRequester, type Requester } from "../permissions/requester.ts";
 import { readRoleBook } from "./role-book.ts";
 
@@ -31,29 +31,22 @@ export function requesterOf(
   const asked = row?.memberId;
   if (!asked) return undefined;
   const book = readRoleBook(db, job.workspaceId);
-  const seat = book.members.find((one) => one.id === asked);
-  if (seat?.agent) return undefined;
-  if (!seat) return { memberId: asked, forThem: mergeForThem([]) };
-  if (seat.owner) return { memberId: asked, forThem: "owner" };
-  const roles = rolesOf(book, asked).filter((role) => !role.team);
-  return {
-    memberId: asked,
-    forThem: mergeForThem(roles.map((role) => role.forThem)),
-  };
+  if (book.members.find((one) => one.id === asked)?.agent) return undefined;
+  return { memberId: asked, forThem: forThemOf(db, job.workspaceId, asked) };
 }
 
-/** Whether this account owns the workspace: who decides for a role (D-297). */
-export function ownsWorkspace(
+/** What a human's roles let agents do for them in a workspace (D-297). */
+export function forThemOf(
   db: Database,
   workspaceId: string,
-  userId: string,
-): boolean {
-  const row = db
-    .select({ role: member.role })
-    .from(member)
-    .where(and(eq(member.workspaceId, workspaceId), eq(member.userId, userId)))
-    .get();
-  return row?.role === "owner";
+  memberId: string,
+): Requester["forThem"] {
+  const book = readRoleBook(db, workspaceId);
+  const seat = book.members.find((one) => one.id === memberId);
+  if (!seat) return mergeForThem([]);
+  if (seat.owner) return "owner";
+  const roles = rolesOf(book, memberId).filter((role) => !role.team);
+  return mergeForThem(roles.map((role) => role.forThem));
 }
 
 /**

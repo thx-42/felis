@@ -413,5 +413,11 @@
     "label": "Vue",
     "phrase": "Phrase",
     "canvas": "Canevas"
+  },
+  "delete": {
+    "open": "Supprimer « {{name}} »",
+    "title": "Supprimer « {{name}} » ?",
+    "confirm": "Supprimer",
+    "text": "Elle ne se lancera plus. L’historique de ses passages et vos conversations à son sujet disparaissent aussi. C’est définitif."
   }
 }

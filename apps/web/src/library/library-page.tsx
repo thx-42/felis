@@ -10,7 +10,7 @@ import { useSpace } from "../space/queries.ts";
 import { AddFiles } from "./add-files.tsx";
 import { DossiersTab } from "./dossiers-tab.tsx";
 import { FilesTab } from "./files-tab.tsx";
-import { LinksTab } from "./links-tab.tsx";
+import { LinksView } from "./links-view.tsx";
 import { NotesTab } from "./notes-tab.tsx";
 import { SkillsTab } from "./skills-tab.tsx";
 
@@ -46,7 +46,7 @@ function OpenTab(props: LibraryProps) {
     case "skills":
       return <SkillsTab workspaceId={workspaceId} skill={skill} />;
     case "links":
-      return <LinksTab workspaceId={workspaceId} />;
+      return <LinksView workspaceId={workspaceId} />;
     case "dossiers":
       return <DossiersTab workspaceId={workspaceId} />;
     case "files":
@@ -78,24 +78,31 @@ export function LibraryPage(props: LibraryProps) {
     tab === "files" || tab === "links" || tab === "dossiers" ? (
       <AddFiles scope={workspaceId} round={!desktop} />
     ) : null;
+  const views = (
+    <Tabs
+      label={t("library.tabsLabel")}
+      value={tab === "sessions" ? "files" : tab}
+      options={shownTabs.map((id) => ({ id, label: t(`library.tabs.${id}`) }))}
+      onChange={(next) => go(next)}
+    />
+  );
   return (
     <SpacePage workspaceId={workspaceId} action={desktop || sheet ? null : add}>
       {sheet ? null : (
         <>
           <PageHead
             title={t("library.title")}
-            text={own ? t("library.private") : undefined}
-            action={desktop ? add : null}
+            text={own && !desktop ? t("library.private") : undefined}
+            action={
+              desktop ? (
+                <>
+                  {views}
+                  {add}
+                </>
+              ) : null
+            }
           />
-          <Tabs
-            label={t("library.tabsLabel")}
-            value={tab === "sessions" ? "files" : tab}
-            options={shownTabs.map((id) => ({
-              id,
-              label: t(`library.tabs.${id}`),
-            }))}
-            onChange={(next) => go(next)}
-          />
+          {desktop ? null : views}
         </>
       )}
       <OpenTab {...props} />

@@ -35,7 +35,7 @@
       "cost": "À faire rarement, par exemple après une mise à jour : chaque fichier est relu par le modèle, ce qui coûte des crédits. Aucun agent ne peut le lancer.",
       "done": "Liens recalculés",
       "confidence": "Seuil de validation automatique",
-      "confidenceHint": "À partir de ce seuil, les nouvelles informations et relations déduites par le modèle sont acceptées sans relecture. En dessous, une personne les vérifie.",
+      "confidenceHint": "À partir de ce seuil, tout ce que le modèle déduit est accepté sans relecture. Jusqu’à 25 points en dessous, ce qui est sans conséquence ou confirmé par d’autres indices l’est aussi. Une personne ne vérifie que le reste.",
       "confidenceUnit": "%",
       "confidenceSave": "Enregistrer le seuil",
       "confidenceSaved": "Seuil enregistré",

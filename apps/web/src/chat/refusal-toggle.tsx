@@ -16,7 +16,7 @@ export function RefusalToggle({
   const { t } = useTranslation("chat");
   if (ready && !open) setOpen(true);
   return (
-    <div data-collapsed={!open && !ready} className="m-rfs">
+    <div data-collapsed={!open && !ready} className="m-refline">
       <button
         type="button"
         hidden={ready}

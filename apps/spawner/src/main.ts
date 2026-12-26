@@ -109,11 +109,11 @@ async function dockerSetup(
   });
   const lan = dockerLanGuard(docker, image, (error) =>
     log(
-      "The local network rules could not be set: projects are not isolated.",
+      "The local network rules could not be set: projects and computers are not isolated.",
       error,
     ),
   );
-  // Set once at start; each project start tries again until they hold (D-156).
+  // Set once at start; each project or computer start tries again until they hold (D-156).
   void lan.ensure();
   const driver = createDockerDriver(
     docker,

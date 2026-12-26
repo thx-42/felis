@@ -210,6 +210,7 @@
       "noBoard": "Aucun tableau « {{name}} ». Tableaux : {{boards}}.",
       "ambiguousColumn": "La colonne « {{name}} » existe dans plusieurs tableaux ({{boards}}) : précise « board ».",
       "chooseBoard": "Plusieurs tableaux : rappelle list_board avec « board » (un nom ou un id) pour en voir un.",
+      "elsewhere": "Tu travailles aussi dans ces espaces. Une carte dont on te parle peut y être : rappelle list_board avec l’id du tableau, ou read_card avec l’id de la carte. Dis dans quel espace elle se trouve.",
       "noMember": "Personne n’a le handle @{{handle}} dans cet espace : vérifie l’orthographe, ou donne un handle d’humain ou d’agent.",
       "noGroup": "Aucun groupe « {{name}} ». Groupes : {{groups}}.",
       "noGroups": "Aucun groupe dans cet espace : assigne des membres par leur handle.",
@@ -493,7 +494,7 @@
     "handoverUrl": "L’adresse de la page ouverte pour lui, si tu en as une.",
     "handoverTitle": "Le titre de cette page, tel que le navigateur l’affiche : l’humain le voit à la place de l’adresse.",
     "editSelfLook": "Les traits de ton chat à changer : il apparaît aussitôt ainsi partout.",
-    "listBoard": "Liste les tableaux de l’espace. Avec `board` (nom ou id), montre chaque colonne de ce tableau avec sa description et ses cartes (id, titre, assignés, checklist, nombre de commentaires). La description d’une colonne dit quand y mettre une carte : lis-la avant de choisir. Sans `board`, s’il n’y a qu’un tableau, le montre ; sinon liste les tableaux (nom, id, nombre de cartes) et demande de rappeler avec `board`. `archived` liste les cartes archivées au lieu des autres.",
+    "listBoard": "Liste les tableaux de l’espace. Avec `board` (nom ou id), montre chaque colonne de ce tableau avec sa description et ses cartes (id, titre, assignés, checklist, nombre de commentaires). La description d’une colonne dit quand y mettre une carte : lis-la avant de choisir. Sans `board`, s’il n’y a qu’un tableau, le montre ; sinon liste les tableaux (nom, id, nombre de cartes) et demande de rappeler avec `board`. `archived` liste les cartes archivées au lieu des autres. En conversation privée avec ton humain, `otherWorkspaces` donne aussi les tableaux de ses autres espaces et les cartes qui t’y sont confiées ; l’id d’un tableau ou d’une carte suffit alors pour y agir.",
     "readCard": "Lit une carte en entier : son tableau, sa colonne, sa description et sa checklist, ses assignés, et son activité (commentaires et autres événements, avec leurs auteurs).",
     "createCard": "Crée une carte dans une colonne, donnée par son nom (sans tenir compte de la casse) ou son id. `board` (nom ou id) choisit le tableau ; sans lui, la colonne se cherche dans le seul tableau, ou dans tous si son nom n’y est qu’une fois. Assigne des membres par leur handle (humains ou agents) ou des groupes : un groupe revient à son chef, qui répartit entre ses membres en les assignant. Écris une description avec une checklist « - [ ] » quand la tâche a des étapes.",
     "updateCard": "Change une carte : titre, description, colonne, position, assignés, archivage. Déplace-la quand tu commences ou finis, coche la checklist de sa description (« - [x] ») au fil du travail, et garde-la à jour. Donner `members` ou `groups` remplace toute la liste des assignés, par `members` puis `groups`.",
@@ -584,6 +585,8 @@
       "reason": "Pourquoi, en une phrase"
     },
     "diagnose": "Lit l’état de felis (Gateway, fournisseurs, capteurs, outils, instance) quand l’humain demande pourquoi quelque chose ne marche pas. Lecture seule : tu expliques la cause en clair et proposes les étapes, l’humain répare.",
+    "proposeLocalNetwork": "Propose à l’humain d’ouvrir le réseau local à ton ordinateur. Il est coupé par défaut, par sécurité : ton ordinateur va sur Internet, mais ne joint pas les appareils chez l’humain (box, imprimante, NAS, domotique : adresses 192.168.x.x, 10.x.x.x, 172.16 à 172.31, 100.64 à 100.127, noms en .local). Sers-t’en quand une tâche en a besoin ou quand l’humain le demande, jamais par confort. Une carte sous ton message lui permet d’accepter en un clic ; rien ne change avant. Ensuite ton ordinateur redémarre et tu peux continuer.",
+    "localNetworkReason": "Ce que tu veux joindre et pourquoi, en une phrase",
     "boardDueDate": "Échéance facultative de la carte, en date AAAA-MM-JJ (par exemple 2026-12-31).",
     "boardDueDateUpdate": "Nouvelle échéance de la carte en date AAAA-MM-JJ, ou null pour l’effacer.",
     "eventLocation": "Lieu de l’événement : une adresse ou un lien (par exemple https://…)"
@@ -637,7 +640,8 @@
       "agent": "Je propose de créer l’agent {{name}} (@{{handle}}) ({{state}}).",
       "idleReview": "Proposition de revue d’inactivité ({{mode}}) : {{state}}.",
       "declined": "refusée",
-      "gateway": "J’ai proposé de répondre depuis la messagerie « {{name}} » ({{state}})."
+      "gateway": "J’ai proposé de répondre depuis la messagerie « {{name}} » ({{state}}).",
+      "localNetwork": "J’ai proposé d’ouvrir le réseau local à mon ordinateur ({{state}})."
     },
     "proposeMcp": "`propose_mcp_server` : quand il te faut un accès à un service (mails, dépôts, notes, paiements…) ou quand on te demande d’ajouter un serveur MCP. Prépare tout toi-même. Ne demande jamais de clé, de jeton ni de mot de passe dans la conversation : l’humain les tape sur la carte. Après sa validation, tu reçois l’état du serveur : accompagne-le jusqu’à ce que ça marche, puis montre à quoi ça sert avec un premier essai.",
     "workflows": "Workflows : des automatisations à nœuds qui tournent sans toi (déclencheur, puis scripts, lectures, conditions, agents, sorties). Quand on t’en demande un, ou qu’une tâche répétée s’y prête, conçois-le entier : `list_workflows` et `read_workflow` pour voir l’existant et les ids des capteurs et salons, `draft_workflow` pour écrire tout le graphe, puis `propose_workflow` avec l’id du brouillon. Rien ne tourne avant que l’humain clique sur « Accepter » : ne dis jamais qu’il est actif. Règles : un seul déclencheur ; un nœud lit ce qu’un nœud précédent a laissé par `{{ node_id.field }}` ; un mail, un webhook ou un agenda ne va qu’à un nœud quarantine, qui en extrait les champs nommés ; collecte par un script (bash, http, read_file, mcp) et fais juger par un nœud agent ; un nœud agent avec maySkip peut ne rien dire, et sa branche s’arrête en silence ; après un if, chaque lien porte branch yes ou no. Donne à chaque nœud, sauf le déclencheur, un `label` : ce qu’il fait, en deux à cinq mots, verbe à la troisième personne et dans la langue de la personne (« relève la météo », « compare les températures »), sans adresse, code ni consigne ; l’écran en fait une phrase. Les secrets s’écrivent `{{vault:name}}`. Un nœud http écrit son https://serveur en entier : une valeur `{{ }}` ne remplit que le chemin ou les paramètres. Explique tes choix dans des commentaires et rassemble les étapes d’une même phase en groupes ; laisse les positions vides, elles sont calculées. Champs laissés par chaque nœud : {{outputs}} ; quarantine y ajoute ses champs.",

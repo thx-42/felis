@@ -48,6 +48,7 @@ export function SessionFinder({
       title={t("sessions.with", { name })}
       from={finder.query}
       onNew={writes ? () => fresh.mutate() : undefined}
+      newError={fresh.error}
       onAll={() => setEveryone(true)}
       onClose={close}
     />

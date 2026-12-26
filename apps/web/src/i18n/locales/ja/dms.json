@@ -20,7 +20,6 @@
   },
   "conversations": "会話",
   "openError": "プライベートメッセージを開けませんでした。",
-  "agentFallback": "エージェント",
   "greeting": "{{name}}さん、こんにちは",
   "toAnswer_one": "返事が 1 件必要です",
   "toAnswer_other": "返事が {{count}} 件必要です",
@@ -34,5 +33,37 @@
   "back": "今日に戻る",
   "openAgenda": "カレンダー",
   "waiting_one": "{{count}} 件のリクエスト",
-  "waiting_other": "{{count}} 件のリクエスト"
+  "waiting_other": "{{count}} 件のリクエスト",
+  "report": {
+    "label": "{{name}} の報告",
+    "title": "留守の間に",
+    "follows_one": "{{count}} 件のスペース。読めるのはあなただけです。",
+    "follows_other": "{{count}} 件のスペース。読めるのはあなただけです。",
+    "settings": "してもらうことを設定",
+    "noSpace": "見てほしいスペースを教えてください。報告します。",
+    "first": "スペースを読んでいます。まもなく最初の報告が届きます。",
+    "calm": "あなたを待っている人はいません。引き続き見ています。",
+    "waitsIn_one": "{{space}} であなたを待っていることが 1 件あります。",
+    "waitsIn_other": "{{space}} であなたを待っていることが {{count}} 件あります。",
+    "waits_one": "あなたを待っていることが 1 件あります。",
+    "waits_other": "あなたを待っていることが {{count}} 件あります。",
+    "forYou": "代理",
+    "signed": "署名：{{agent}}（{{owner}} の代理）",
+    "draft": "準備した返事",
+    "mine": "自分でする",
+    "send": "送信",
+    "answer": "返事をする",
+    "reading": "{{name}} がスペースを読み直しています…",
+    "askLabel": "何があったか {{name}} に聞く",
+    "askSend": "聞く",
+    "ask": {
+      "missed": "昨日、何を見逃した？",
+      "waiting": "誰が私の返事を待っている？",
+      "next": "もうすぐ何がある？"
+    },
+    "invite": "{{name}} があなたの代理をします",
+    "inviteText": "スペースを読み、大事なことを伝えます。",
+    "choose": "選ぶ",
+    "notNow": "今はしない"
+  }
 }

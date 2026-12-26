@@ -6,6 +6,7 @@ import type {
   ContainerInfo,
 } from "dockerode";
 import { ensureImage } from "./computer-image.ts";
+import { ensureComputerNetwork } from "./computer-network.ts";
 import { execIn, readFileIn, writeFileIn } from "./docker-files.ts";
 import {
   DriverError,
@@ -43,11 +44,12 @@ export { DriverError, type DriverErrorCode } from "./docker-runtime.ts";
 
 export type DriverOptions = {
   image: string;
+  /** Where the computers allowed on the local network are. */
   network: string;
   nanoCpus: number;
 };
 
-type Context = { docker: Docker; options: DriverOptions };
+type Context = { docker: Docker; options: DriverOptions; lan: LanGuard };
 
 type ListEntry = { computerId: string; state: ComputerState };
 
@@ -103,7 +105,7 @@ async function ensureContainer(
   const container = docker.getContainer(containerName(computerId));
   try {
     const info = await container.inspect();
-    const gone = await removeIfOutdated(docker, container, info, options.image);
+    const gone = await removeIfOutdated(docker, container, info, options);
     if (!gone) {
       if (info.HostConfig.Memory !== memoryBytes) {
         await setMemory(container, memoryBytes);
@@ -150,8 +152,16 @@ async function startComputer(
   context: Context,
   computerId: string,
   memoryBytes: number,
+  localNetwork: boolean,
 ): StartResult {
   assertComputerId(computerId);
+  // The local network rules are tried again first, until they hold (D-156).
+  if (!localNetwork) await context.lan.ensure();
+  const network = await ensureComputerNetwork(
+    context.docker,
+    localNetwork,
+    context.options.network,
+  );
   const labels = computerLabels(computerId);
   await Promise.all([
     ensureVolume(context.docker, volumeName(computerId), labels),
@@ -161,7 +171,7 @@ async function startComputer(
   const container = await ensureContainer(
     context.docker,
     computerId,
-    context.options,
+    { ...context.options, network },
     memoryBytes,
   );
   try {
@@ -237,7 +247,7 @@ export function createDockerDriver(
   lan: LanGuard,
   instance: InstanceDriver,
 ) {
-  const context: Context = { docker, options };
+  const context: Context = { docker, options, lan };
   return {
     /** felis's own containers (D-237). */
     instance,
@@ -245,8 +255,8 @@ export function createDockerDriver(
     list: () => listComputers(context.docker),
     describe: () => describeMachine(context.docker, lan),
     usage: () => machineUsage(context.docker),
-    start: (computerId: string, memoryBytes: number) =>
-      startComputer(context, computerId, memoryBytes),
+    start: (computerId: string, memoryBytes: number, localNetwork: boolean) =>
+      startComputer(context, computerId, memoryBytes, localNetwork),
     stop: (computerId: string) => stopComputer(context.docker, computerId),
     remove: (computerId: string, keepFiles: boolean) =>
       removeComputer(context.docker, computerId, keepFiles),

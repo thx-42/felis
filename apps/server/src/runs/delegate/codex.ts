@@ -65,7 +65,11 @@ export async function runCodexSubAgent(sub: SubAgent): Promise<string> {
     );
     return said.trim();
   } finally {
-    recordProviderUsage(deps.db, sub.named.id, usage);
+    recordProviderUsage(
+      deps.db,
+      { id: sub.named.id, model: sub.delegate.model },
+      usage,
+    );
     link.release();
   }
 }

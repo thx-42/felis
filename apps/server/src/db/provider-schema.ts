@@ -46,6 +46,8 @@ export const providerSideUsage = sqliteTable("provider_usage", {
   providerId: text("provider_id")
     .notNull()
     .references(() => provider.id, { onDelete: "cascade" }),
+  /** What its tokens are priced by; null for those counted before it was kept. */
+  model: text("model"),
   inputTokens: integer("input_tokens").notNull(),
   outputTokens: integer("output_tokens").notNull(),
   at: integer("at", { mode: "timestamp_ms" }).notNull(),
@@ -59,4 +61,6 @@ export const workspaceAi = sqliteTable("workspace_ai", {
   settings: text("settings_json", { mode: "json" })
     .$type<AiSettings>()
     .notNull(),
+  /** When its keepers were last told that the month's cap is near. */
+  nearToldAt: integer("near_told_at", { mode: "timestamp_ms" }),
 });

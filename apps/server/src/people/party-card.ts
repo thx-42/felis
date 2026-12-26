@@ -7,8 +7,10 @@ import { isPeopleAdmin } from "./card-access.ts";
 import type { CardActor } from "./card-log.ts";
 import type { CardRow } from "./card-rows.ts";
 import { ensureDefaultCircle } from "./card-store.ts";
-import { libraryThreshold } from "./confidence.ts";
+import { backedThreshold, libraryThreshold } from "./confidence.ts";
 import { rejected } from "./fact-review.ts";
+import { settleFinding } from "./finding-state.ts";
+import { identifiesCard, saysNothing } from "./unsure-fact.ts";
 
 export type CardMatch = { id: string; name: string };
 
@@ -31,15 +33,6 @@ function priorFact(
     .get()?.id;
 }
 
-export function factMissing(
-  db: Database,
-  cardId: string,
-  key: string,
-  value: string,
-): boolean {
-  return priorFact(db, cardId, key, value) === undefined;
-}
-
 export function addPartyFacts(
   db: Database,
   { id: cardId, workspaceId }: CardRow,
@@ -53,7 +46,20 @@ export function addPartyFacts(
     if (rejected(db, cardId, item.key, item.value)) continue;
     const existing = priorFact(db, cardId, item.key, item.value);
     const id = existing ?? newId();
-    const verified = item.confidence !== undefined && confidence >= threshold;
+    const read = item.confidence !== undefined;
+    if (read && confidence < threshold && saysNothing(item)) continue;
+    const verified =
+      read &&
+      (confidence >= threshold ||
+        (confidence >= backedThreshold(threshold) && !identifiesCard(item)));
+    if (existing && verified) {
+      const sure = db
+        .update(cardFact)
+        .set({ confirmed: true })
+        .where(and(eq(cardFact.id, id), eq(cardFact.confirmed, false)))
+        .run();
+      if (sure.changes) settleFinding(db, id, true);
+    }
     if (!existing) {
       db.insert(cardFact)
         .values({

@@ -245,6 +245,8 @@ export function createAgentNotices(deps: NoticeDeps) {
     });
   }
   return {
+    /** Someone needs the owner of a representative at once (D-428). */
+    urgent: notify,
     spoke,
     guardBlocked,
     goal,

@@ -106,6 +106,7 @@ const MessageRow = memo(function MessageRow({
           last={last}
           title={runTitle(run)}
           anchor={messageAnchor(message.id)}
+          forMemberId={message.forMemberId}
           above={
             message.replyToId === undefined ? undefined : (
               <ReplyQuote replyToId={message.replyToId} />
@@ -209,7 +210,8 @@ function threadItems(
       at: message.pending === undefined ? message.createdAt : "99999",
       time: message.createdAt,
       key: `message-${message.id}`,
-      author: message.authorMemberId,
+      // Signed for its owner is not the same voice as the agent's own.
+      author: `${message.authorMemberId}${message.forMemberId ?? ""}`,
       render: (continued: boolean, last: boolean) => (
         <MessageRow
           message={message}

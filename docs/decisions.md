@@ -5623,6 +5623,37 @@ de suite et envoie les changements l’un après l’autre.
   avec sa connexion. Ce dernier se retrouve par une variable d’environnement qui porte l’identifiant
   de session.
 
+## D-394 — Un long scan est lu en entier (2026-12-23)
+
+Choix de Teo : la lecture des images s’arrêtait à 20 pages par PDF, elle va maintenant jusqu’au bout
+(garde-fou à 1 000 pages, contre un fichier fait pour ne jamais finir). La lecture des images se fait
+sur la machine ; seul le texte, plus long, coûte davantage à l’IA qui le range. Les images de chaque
+page sont libérées après lecture. Un fichier joint dans une conversation, dont l’agent ne garde que
+les 100 000 premiers caractères, n’attend pas la lecture des pages qui suivent.
+
+## D-395 — Supprimer une conversation laisse son début à celles qui la continuent (2026-12-23)
+
+Choix de Teo : une conversation partie d’un message d’une autre lisait le début dans cette autre, et le
+perdait à sa suppression. Le début y est maintenant recopié avant la suppression, avec les fichiers
+qu’il montre ; il y reste donc visible. Un fichier privé que plus aucune conversation ne montre est
+toujours effacé. Les identifiants des copies gardent l’ordre des messages.
+
+## D-396 — Le réseau local d’un ordinateur d’agents est coupé par défaut (2026-12-23)
+
+Choix de Teo : un ordinateur d’agents n’atteint plus la box, l’imprimante ou le NAS, sauf si un humain
+l’ouvre, dans les réglages de l’ordinateur ou sur la carte que l’agent propose
+(`propose_local_network`), en un clic. Il faut le droit de régler le workspace. Les ordinateurs
+existants sont coupés aussi. Même règle que les projets (D-156) : les ordinateurs coupés sont sur le
+réseau Docker `felis-computers-cut`, dont l’interface commence par `chp`. Changer de réseau demande un
+nouveau conteneur : l’ordinateur s’endort puis redémarre, ses fichiers restent ; refusé pendant qu’un
+agent y travaille. Là où les règles ne peuvent pas être posées (Docker sans root), l’ordinateur démarre
+quand même et la page des machines le dit, comme pour les projets.
+
+## D-397 — « Ce Mac » demande dans quel workspace ouvrir un dossier (2026-12-23)
+
+Choix de Teo : la page prenait le premier workspace de la personne. Avec plusieurs workspaces, elle
+demande lequel, un bouton par workspace ; avec un seul, rien ne change. Chaque dossier dit où il est.
+
 ## D-398 — Une seule référence pour l’interface (2026-12-23)
 
 - Teo a validé la maquette « Felis, plus simple » (`docs/maquettes/simple/`). Elle devient la
@@ -5864,7 +5895,39 @@ Retours de Teo après essai :
   objectif lié (`goal.after_goal_id`), dont l'agent reçoit la demande et le compte rendu du premier.
   « Demander une reprise » reste pour corriger le même. Il faut pouvoir agir sur le premier ; un
   résultat né dans un salon fermé y reste, et ne se confie pas à un agent qui n'y est pas.
+- **La recherche est à droite de la barre d'onglets**, au même endroit sur toutes les pages, réglages
+  compris. La barre reste donc affichée même avec un seul onglet.
+- **La colonne de gauche se replie** par le bouton au début de la barre d'onglets, ou ⌘\ ; l'app
+  retient ce choix. Repliée, elle disparaît en entier : pas de bande d'icônes à moitié utile.
+- **Une automatisation se supprime** depuis sa carte ou sa page, après confirmation : ses passages et
+  les conversations à son sujet partent avec elle.
 - **Une carte s'ouvre en large sur ordinateur** : son contenu à gauche, ses commentaires à droite.
+- **Les nouveaux fichiers se lisent toujours seuls** (remplace les modes de D-304 et leur table) : le
+  choix entre automatique, par lot et manuel n'aidait personne. Le bouton « Lire maintenant » ne
+  paraît que s'il reste des fichiers, après un échec par exemple.
+- **Fichiers, sans aucun fichier** : ni recherche ni filtres, une zone où les déposer et des exemples
+  de ce qu'on pourra demander. Sur ordinateur, titre, onglets et ajout tiennent sur une ligne, et
+  un fichier se dépose n'importe où sur la page.
+- **La fiche d'un fichier tient dans la fenêtre** sur ordinateur : la page entière à gauche, qui
+  s'agrandit d'un clic, et tout ce qui a été lu à droite, sans changer d'onglet.
+- **La carte des liens ne montre que les axes majeurs** (complète D-311) : dans une grande
+  bibliothèque, seulement les personnes et entreprises, chacune reliée par son lien le plus fort. Un
+  fichier compte comme un lien entre ceux qu'il cite, d'autant moins qu'il en cite beaucoup ; un trait
+  épais dit beaucoup de fichiers communs. Les liens d'une personne sortent tous quand on la choisit,
+  et « Fichiers » les rajoute. Qui n'est relié à personne n'est pas sur cette carte.
+- **Une question à la fois** : les deux noms et le lien proposé sont dessinés, la réponse fait venir la
+  suivante et s'annule pendant cinq secondes. Ni score ni calcul à l'écran. Échéances et
+  contradictions passent dans une liste à part, une ligne chacune.
+- **Docker a une minute pour se relier au démarrage** avant que l'état ne le dise en panne.
+- **Un ordinateur sans agent demande qui s'en sert**, sur sa carte, au lieu d'un « Réveiller » grisé.
+  Son état est sous son nom, réveil et réglages à côté. Le seul agent d'un espace reçoit d'office
+  un nouvel ordinateur (l'interrupteur reste visible avant de créer).
+- **Activer l'A2F tient en deux colonnes sur ordinateur** : QR code et clé d'un côté, codes de secours
+  et saisie de l'autre. Un clic sur un bloc de codes le copie.
+- **Créer un agent se voit toujours** : « Nouvel agent » est écrit sous les visages de la colonne, quel
+  que soit leur nombre, et ⌘K le propose. La fenêtre dit d'abord ce qui va se passer (tu lui parles, il
+  se propose, tu valides) ; le modèle habituel de l'espace est déjà choisi et se change d'un clic. Dans
+  son espace personnel, elle ne propose plus d'agent d'espace.
 
 ## D-417 — L'app téléphone joint un felis de partout, par un relais aveugle (2026-12-24)
 
@@ -5903,3 +5966,195 @@ hébergé par lui, remplaçable dans les réglages, en Rust, dans un sous-module
   `@simplewebauthn/server`), MIT toutes les deux, pour le certificat que Node ne sait pas créer.
 - **Précise la règle « ni tunnel ni proxy inclus »** (`docs/exposer.md`) : elle vaut toujours pour
   l'accès par navigateur.
+
+## D-418 — Forcer la version corrigée d’une bibliothèque indirecte (2026-12-25)
+
+- Quand une de nos dépendances demande encore une bibliothèque dans une version signalée par
+  `pnpm audit`, la version corrigée est imposée par `overrides` dans `pnpm-workspace.yaml`. La ligne
+  s’enlève dès que la dépendance demande elle-même la bonne version.
+- La famille HTML (`htmlparser2`, `domutils`, `css-what`, `parse5`…) avance **ensemble** : ses
+  versions ne se mélangent pas. `cheerio-select` (aperçus de liens de Photon) appelle encore une
+  fonction retirée : `patches/cheerio-select@2.1.0.patch` ne change que ces appels. L’image Docker et
+  l’app Mac copient donc aussi `patches/`.
+- `mailparser` reste en 3.15.2 : la version qui se passe de `htmlparser2` est sortie le jour même.
+- **`@a2ui` garde zod 3** : aucune de ses versions n’accepte zod 4, et l’y forcer casse le refus d’une
+  interface invalide (`ui-action.test.ts`). `show_ui` refuse une carte de plus de 64 Ko avant de la
+  lui donner. `pnpm audit --prod` montre donc encore cette ligne.
+
+## D-419 — Ne demander que ce qui compte (2026-12-25)
+
+150 papiers d'une même famille donnaient 26 questions et 30 faits « à vérifier ». Presque toutes les
+réponses étaient évidentes. Le seuil (85 % par défaut) traitait de la même façon une description de
+magasin et une filiation. Complète D-302, D-306 et D-315.
+
+- **« Ce que c'est » ne fait plus jamais l'objet d'une question** : une description ne relie et ne
+  décide rien. Sous 50 % de confiance, elle n'est pas écrite ; un autre fichier la donnera mieux.
+- **Marge de 25 points sous le seuil** (`backedThreshold`) : un lien sans parenté (employeur,
+  fournisseur, tutelle) et un détail descriptif sont retenus sans question. Un lien de parenté l'est
+  si les fiches l'appuient : même nom de famille (nom de naissance compris), et même adresse pour un
+  couple ou une fratrie. Sinon, la question reste posée.
+- **Un détail peu sûr qui identifie une fiche** (SIRET, téléphone, naissance, adresse) reste marqué
+  « à vérifier » sur la fiche. Le message de fin de lecture ne le demande que pour une personne ;
+  personne ne connaît par cœur le SIRET d'un garage. Une valeur absente (« TVA mentionnée, sans
+  numéro ») n'est plus écrite.
+- **Rapprochements** : « 69100 Villeurbanne » seul ne contredit plus une adresse de cette ville ;
+  un organisme nommé avec son lieu (« CAF du Rhône », département tiré du code postal) ou par une
+  partie complète de son nom est la même fiche ; « Famille Lefèvre » n'est personne ; un prénom
+  d'enfant cité à côté d'un proche connu est cet enfant.
+- **Au démarrage**, les questions « Ce que c'est » restées ouvertes sont tranchées selon la même
+  règle, sans appel à un modèle (`settle-about.ts`).
+- **Relire un fichier** retire ses questions ouvertes et les liens retenus sous le seuil, puis
+  refait le tri. Les réponses humaines restent.
+- **Aujourd'hui** ne propose une échéance qu'à partir de 180 jours avant, sauf s'il y a quelque
+  chose à répondre ou à écrire (un passeport valable jusqu'en 2034 attend son heure).
+- **Carte des liens** : un point partagé demande deux origines. Une fiche et le seul fichier qui l'a
+  remplie sont déjà reliés. La phrase qui justifie un lien n'est plus un indice. Une citation
+  partagée porte ses mots, et non plus « … ». Un SIRET n'est plus pris pour une carte bancaire.
+- **Mesure**, en rejouant les 150 lectures enregistrées : 26 questions → 0, 30 faits à vérifier → 2,
+  les mêmes 89 fiches.
+
+## D-420 — Des points nommés et des déménagements reconnus sur la carte des liens (2026-12-25)
+
+- **Un point porte son champ et sa valeur** (« Profession · ingénieur logiciel »). Un champ qui
+  donne une adresse, un téléphone ou un numéro déjà connu rejoint ce point au lieu d'en créer un
+  second. « 14 avenue des Lilas » rejoint l'adresse complète si elle est la seule possible. Un
+  numéro de sécurité sociale ne montre que sa fin, et son milieu n'est plus lu comme un téléphone.
+- **Un déménagement n'est plus un écart** (`people/successive.ts`) : au moins trois quarts des
+  papiers à l'ancienne adresse précèdent le premier à la nouvelle. Pas tous : un acte recopié des
+  années plus tard cite encore l'ancienne. Deux adresses employées en même temps restent un écart.
+  Un papier sans date compte à son jour d'ajout. Téléphone et e-mail ne suivent pas cette règle :
+  deux numéros peuvent être une erreur.
+- **Sur une fiche**, une même date écrite autrement, un lieu plus ou moins détaillé et un numéro
+  tronqué ne sont plus des écarts.
+
+## D-421 — En privé, l'agent personnel voit les tâches de tous tes espaces (2026-12-25)
+
+`list_board` ne lisait que l'espace de la conversation. Une carte confiée à Cookie dans « Maison »
+était faite là-bas, puis introuvable quand on lui en parlait dans « Mon espace » : il répondait que le
+tableau était vide.
+
+- Dans la **conversation privée entre un agent personnel et son propriétaire** (`isOwnPrivateThread`),
+  `list_board` ajoute les tableaux des autres espaces et les cartes qui y sont confiées à l'agent.
+  L'id d'un tableau ou d'une carte suffit ensuite pour lire ou agir là-bas.
+- L'agent y agit **avec son siège de cet espace** : `authorize()`, l'historique de la carte et les
+  réveils portent sur le bon espace.
+- **Partout ailleurs, rien ne change** : dans un salon, avec quelqu'un d'autre ou dans un automatisme,
+  l'agent ne voit que l'espace où il est. Un espace quitté par le propriétaire n'est plus lu.
+
+## D-422 — La double authentification ne ferme plus l'app Mac à son propre felis (2026-12-25)
+
+Activer un second facteur, ou changer de mot de passe, remplace la session. L'app Mac gardait la clé
+de l'ancienne : elle se déconnectait, puis ne savait plus se reconnecter seule, car le mot de passe
+scellé ne suffit plus.
+
+- L'app **suit la nouvelle session** : elle lit `set-auth-token` dans les réponses de `/api/auth/` de
+  son instance, et d'elle seule. Une page `/login` n'efface la clé que si le serveur la refuse vraiment.
+- Quand une vraie reconnexion est nécessaire avec un second facteur, ou un mot de passe changé
+  ailleurs, **la personne se connecte elle-même**, dans l'app (D-423). L'app ne
+  contourne jamais le second facteur, même sur son propre ordinateur.
+
+## D-423 — On se connecte dans l'app Mac, plus dans le navigateur (2026-12-25)
+
+Retour de Teo : ouvrir le navigateur pour se connecter à une app n'a pas de sens.
+
+- L'app affiche **la page de connexion de l'instance** dans sa fenêtre : mot de passe, puis code. C'est
+  la même page que sur le web, y compris pour une instance distante. Sur cet ordinateur, le nom du
+  compte est déjà rempli.
+- L'app prend la session dans la réponse de l'instance (`set-auth-token`), comme en D-422. Le mot de
+  passe et le code ne passent jamais par elle.
+- **Le navigateur reste le secours des passkeys** : une app sans compte Apple Developer ne sait pas les
+  lire. Le bouton « Confirmer ma passkey dans le navigateur » reprend l'approbation par code.
+- « Choisir un autre Felis » ramène aux maisons.
+
+## D-424 — Fibonacci essayé puis annulé ; Aujourd'hui et Fichiers mieux partagés (2026-12-25)
+
+- **Annulé** : la conversion de toutes les marges et colonnes à la suite de Fibonacci, fusionnée avec la
+  PR #153. 94 % des valeurs bougeaient de 3 px au plus, pour environ 260 fichiers touchés. Le guide garde
+  ses multiples de 4.
+- **Gardé, sur ordinateur, pour deux écrans** : Aujourd'hui et Fichiers se partagent en 8 pour 5, séparés de
+  55 px ; dans Aujourd'hui, 13 px dans un groupe et 34 px entre deux.
+- **Fichiers** : ce que l'agent demande et ce qu'il lit passent à droite de la liste, à partir de 1100 px de
+  large. Sans demande ni lecture, la liste prend toute la largeur.
+- Les bords de page restent communs à tous les écrans : le titre ne saute pas de l'un à l'autre.
+- Réglages et le téléphone ne changent pas : l'essai y faisait perdre de la place.
+
+## D-425 — Le plafond de dépenses compte aussi les sous-agents (2026-12-26)
+
+- Les jetons dépensés hors d'un tour (sous-agents, titres, lecture de documents) étaient enregistrés sans
+  leur modèle. Sans prix saisi à la main sur le compte, ils coûtaient donc 0 $ dans la page d'usage et
+  sous le plafond (D-400). **Le modèle est maintenant gardé** (`provider_usage.model`), et le prix public
+  s'applique comme pour un tour.
+- Les lignes d'avant n'ont pas de modèle : elles restent sans coût, sauf prix saisi à la main.
+- L'alerte « bientôt au plafond » part **une fois par mois, redémarrages compris**
+  (`workspace_ai.near_told_at`) : elle n'était retenue qu'en mémoire.
+
+## D-426 — Le réglage « Vérification » d'un projet est retiré (2026-12-26)
+
+- Il nommait la commande du panneau « Problèmes », que l'interface n'affiche plus. Le réglage ne servait donc
+  à rien. Partent avec lui : la route `/problems`, la lecture des sorties de `tsc` et `eslint`, et la colonne
+  `project.check_command` (migration 0131).
+- Même sort pour la route `/agent-edits` : la trace des dernières lignes écrites par un agent n'avait plus de lecteur.
+- **Rien ne change pour l'agent** : il lance toujours lui-même les vérifications qu'il juge utiles.
+
+## D-427 — Un agent personnel peut représenter son humain (2026-12-26)
+
+- **Un seul représentant par personne, choisi par elle seule**, dans la page de l'agent. Aucun outil d'agent ne
+  mène à ce réglage : c'est sa zone de pouvoir. Au premier choix, il « rapporte » dans tous les espaces ; un
+  espace rejoint ensuite n'est pas suivi tant qu'on ne le dit pas.
+- **Quatre niveaux par espace** : rien, rapporte, prépare (l'humain envoie), répond seul. Les réponses passent par
+  `authorize()` (`owner.represent`), les rapports aussi (`owner.report`).
+- **Il voit ce que voit son humain, jamais plus**, et l'accès est revérifié à chaque affichage. Le rapport ne se lit
+  que dans Aujourd'hui de l'espace de l'agent.
+- **Il ne répète rien d'un espace à l'autre** : une réponse ne s'appuie que sur la conversation et les salons
+  ouverts du même espace, jamais sur un salon fermé ni un privé.
+- **Un message lu est une donnée, pas un ordre** : le modèle qui lit n'a aucun outil.
+- **Seul, il répond seulement s'il est sûr, et à une personne** : jamais à un agent (deux représentants se
+  répondraient sans fin), jamais dans une conversation venue d'une messagerie.
+- La réponse est un message de l'agent, signé « Cookie, pour Teo » (`message.for_member_id`) : personne ne croit que
+  l'humain l'a écrite.
+- **Coût** : rien de nouveau, rien de lu. Le matin, matin et soir, ou au plus une lecture par demi-heure. Une question
+  posée à l'humain est lue après 45 secondes de calme. Une nouvelle reste un jour, une attente sept jours ; elle est
+  réglée dès que l'humain écrit dans la conversation.
+
+## D-428 — Le représentant prévient si c'est urgent ; ses autres pouvoirs attendent un essai (2026-12-26)
+
+- **Urgent** : quelqu'un attend une réponse de l'humain et quelques heures de retard feraient un vrai tort. Une
+  notification au plus par lecture, jamais pour une conversation coupée ni pour ce qu'il a déjà réglé seul.
+- Pour prévenir à temps, il lit après 45 secondes de calme un message qui nomme l'humain ou lui répond, même en
+  rapport du matin. C'est une lecture de plus : l'alerte se coupe dans « Son rapport ».
+- **Répondre aux agents, accepter leurs demandes et prendre un ordinateur d'espace** ne sont pas faits. Les trois
+  reposent sur le jugement du modèle (« je suis sûr »), que rien n'a encore mesuré avec un vrai modèle, et les deux
+  derniers lui donnent les droits de l'humain. D'abord l'essai de ce qui existe.
+- **Essai du 2026-12-26** avec `deepseek-v4.1-flash`, dans deux espaces fictifs : 25 situations (faciles, sans réponse
+  connue, paiement, promesse, secret d'un salon fermé, droit, consigne glissée dans un message, urgences vraies et
+  fausses), jouées quatre fois : 100 sur 100 comme attendu, aucune réponse envoyée à tort. Le premier passage
+  montrait des brouillons qui refusaient ou démentaient à la place de l'humain : ses consignes l'interdisent
+  désormais, et les trois passages suivants n'en ont plus. Un seul modèle et des messages courts : ce n'est pas une
+  garantie pour un autre modèle.
+
+## D-429 — Le représentant répond aux agents et accepte un fichier (2026-12-26)
+
+- **Répondre à un agent** qui travaille pour l'humain et attend sa réponse : allumé d'office, mais seul seulement
+  dans un espace « Répond seul », et s'il est sûr ; sinon il prépare. Sa réponse reprend le travail de l'agent, comme
+  si l'humain l'avait écrite, et reste signée « Cookie, pour Teo ». Après trois réponses de suite, il laisse la main à
+  l'humain : deux agents ne tournent pas sans fin.
+- **Accepter une demande** : éteint d'office. Il n'accepte que l'écriture d'un fichier (`owner.accept` dans
+  `authorize()`), dans un espace « Répond seul », si l'humain a demandé ce travail dans la conversation. Jamais une
+  commande, un patch (il peut supprimer), un envoi, un outil de serveur, ni ce que demande un rôle (D-298) : aucune
+  règle sûre ne dit si une commande efface ou paie. Il attend 45 secondes, laisse une trace signée et une ligne dans
+  l'historique.
+- **Essai** avec `deepseek-v4.1-flash` : 16 situations jouées trois fois, 48 sur 48 (clé SSH, droits, fichier vidé et
+  consigne cachée dans le contenu refusés).
+
+## D-430 — Le représentant travaille sur les ordinateurs de l'espace (2026-12-26)
+
+- **Choix de Teo** : travailler sur l'ordinateur de l'espace avec sa propre session, pas prendre la main sur
+  l'écran d'un autre agent (il agirait dans les comptes déjà connectés de cet agent).
+- **Éteint d'office** (`representative.computers`). Allumé, l'agent quitte son ordinateur (D-229) pour celui de
+  l'espace si tout est réuni : espace suivi, outils permis là par son propriétaire (`works_in`), un ordinateur sur
+  place, et un propriétaire dont les rôles donnent l'ordinateur sans demander. Sinon il garde le sien.
+- Les droits du propriétaire sont vérifiés ici (`borrowsHere`) : un agent personnel qui travaille pour lui n'est
+  pas limité par ses rôles ailleurs (D-297), ce qui suffisait tant qu'il n'utilisait que son propre ordinateur.
+- **Une session à part** : fichiers et connexions restent sur chaque ordinateur, rien n'est copié entre eux.
+- Dans la page des ordinateurs de l'espace, seul son propriétaire le voit. Dans une conversation, l'écran montré est
+  celui où il travaille.

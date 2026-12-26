@@ -31,6 +31,8 @@ export type LauncherState = {
   nightly: boolean;
   /** Run from the sources: the launcher says « Development », in red. */
   development: boolean;
+  /** Sign in to this one by browser right away. */
+  browser?: string;
   host?: string;
   /** `host` is this Mac's own instance: shown as « this Mac », not as localhost:PORT. */
   hostIsLocal?: boolean;
@@ -59,6 +61,7 @@ export type LauncherApi = {
   state(): Promise<LauncherState>;
   probe(input: string): Promise<{ origin: string } | { failure: Failure }>;
   signIn(origin: string): Promise<void>;
+  signInByBrowser(origin: string): Promise<void>;
   /** felis on this Mac, without a server: the app runs it (D-201). */
   useLocal(): Promise<void>;
   reopen(): Promise<void>;
@@ -83,6 +86,7 @@ export const channels = {
   state: "launcher:state",
   probe: "launcher:probe",
   signIn: "launcher:sign-in",
+  signInByBrowser: "launcher:sign-in-by-browser",
   useLocal: "launcher:use-local",
   reopen: "launcher:reopen",
   cancel: "launcher:cancel",

@@ -96,8 +96,45 @@
     gap: 16px;
     align-items: start;
   }
+  .m-d .m-lkv .m-map {
+    height: clamp(430px, calc(100dvh - 300px), 820px);
+  }
   .m-pt {
-    transform: translateX(-50%);
+    transform: translateX(-50%) scale(var(--back, 1));
+    transform-origin: 50% 21px;
+    width: max-content;
+    max-width: 116px;
+    z-index: 1;
+  }
+  .m-pt.m-tiny {
+    z-index: 0;
+  }
+  .m-pt:is(.m-on, :hover, :focus-visible) {
+    z-index: 2;
+  }
+  .m-tie {
+    transform: translate(-50%, -50%) scale(var(--back, 1));
+  }
+  /* A crowded map: a small mark, named when the pointer comes. */
+  .m-pt.m-tiny > span:first-child {
+    width: 18px;
+    height: 18px;
+    margin: 12px;
+    border-radius: 5px;
+  }
+  .m-pt.m-tiny.m-p > span:first-child {
+    border-radius: 50%;
+  }
+  .m-pt.m-tiny svg.m-i {
+    width: 11px;
+    height: 11px;
+  }
+  .m-pt.m-tiny > span + span {
+    margin-top: -12px;
+    opacity: 0;
+  }
+  .m-pt.m-tiny:is(:hover, :focus-visible) > span + span {
+    opacity: 1;
   }
   .m-zoom {
     position: absolute;
@@ -119,14 +156,6 @@
     background: var(--card);
     color: var(--ink-2);
     font-size: 12px;
-  }
-  .m-rmk {
-    padding: 10px 0;
-    border-top: 1px solid var(--line);
-  }
-  h3 + .m-rmk {
-    border: 0;
-    padding-top: 4px;
   }
   .m-yn.m-g {
     color: var(--good, var(--accent));

@@ -8,11 +8,14 @@ import { MiniScreens } from "../computer/mini-screens.tsx";
 import { useSeatControl, useSleepComputer } from "../computer/queries.ts";
 import { computerName, memoryText, seatText } from "../computer/seat-state.ts";
 import { NappingCat, SeatState } from "../computer/sleeping.tsx";
-import { Pill, Pix } from "../kit/bits.tsx";
+import { Pix } from "../kit/bits.tsx";
+import { Icon } from "../kit/icon.tsx";
 import { Row, RowButton } from "../kit/row.tsx";
+import { cn } from "../lib/cn.ts";
 import { Button } from "../ui/button.tsx";
 import { LineIcon } from "../ui/line-icon.tsx";
 import { errorText } from "./errors.ts";
+import { GiveComputer } from "./give-computer.tsx";
 import { Badge } from "./kit.tsx";
 
 const computerIcon = "M5 5h14v10H5zM3 19h18";
@@ -26,15 +29,27 @@ export function ComputerFace() {
   );
 }
 
-function PowerState({ computer }: { computer: WorkspaceComputer }) {
+/** Whether it runs, or what its only agent does in it, then its memory. */
+function Status({
+  computer,
+  alone,
+}: {
+  computer: WorkspaceComputer;
+  alone: ComputerAgent | undefined;
+}) {
   const { t } = useTranslation("computer");
-  if (computer.state === "running") {
-    return <Pill tone="good">{t("state.on")}</Pill>;
-  }
-  if (computer.state === "error") {
-    return <Pill tone="ask">{t("state.error")}</Pill>;
-  }
-  return <Pill>{t("state.asleep")}</Pill>;
+  const { state } = computer;
+  const power =
+    state === "running" ? "on" : state === "error" ? "error" : "asleep";
+  const text =
+    alone && state !== "error" ? seatText(alone).text : t(`state.${power}`);
+  return (
+    <span className={cn("m-pcst", state === "running" && "m-on")}>
+      <i aria-hidden="true" />
+      <span>{text}</span>
+      <span>· {memoryText(computer.memoryMb)}</span>
+    </span>
+  );
 }
 
 /** Who sits at a computer; a click shows their screen. */
@@ -47,10 +62,6 @@ function Seats({
   agents: ReadonlyMap<string, AgentSummary>;
   onScreen: (agentId: string) => void;
 }) {
-  const { t } = useTranslation("computer");
-  if (computer.agents.length === 0) {
-    return <p className="m-none">{t("computers.nobody")}</p>;
-  }
   return (
     <ul>
       {computer.agents.map((agent) => (
@@ -73,87 +84,97 @@ function Seats({
   );
 }
 
-/** The keys of a computer: what one does with it first, then the quiet ones. */
-function Keys({
+/** Beside its name: wake it or put it to sleep, and its settings. */
+function Controls({
   computer,
   first,
-  main,
-  onWrite,
-  onScreen,
   onConfigure,
 }: {
   computer: WorkspaceComputer;
-  /** Whose screen is shown, and who is written to. */
   first: ComputerAgent | undefined;
-} & Pick<CardProps, "main" | "onWrite" | "onScreen" | "onConfigure">) {
+  onConfigure: () => void;
+}) {
   const { t } = useTranslation("computer");
   const control = useSeatControl();
   const sleep = useSleepComputer();
   const error = control.error ?? sleep.error;
   const on = computer.state === "running";
+  const wake = (agentId: string) =>
+    control.mutate({ computerId: computer.id, agentId, action: "wake" });
   return (
-    <>
+    <div className="m-pcq">
+      {on ? (
+        <Button
+          variant="secondary"
+          size="sm"
+          disabled={sleep.isPending}
+          onClick={() => sleep.mutate(computer.id)}
+        >
+          {t("actions.sleep")}
+        </Button>
+      ) : null}
+      {!on && first ? (
+        <Button
+          variant="secondary"
+          size="sm"
+          disabled={control.isPending}
+          onClick={() => wake(first.agentId)}
+        >
+          {control.isPending ? <Pix /> : null}
+          {t("actions.wake")}
+        </Button>
+      ) : null}
+      <button
+        type="button"
+        className="m-ig"
+        aria-label={t("actions.configure")}
+        title={t("actions.configure")}
+        onClick={onConfigure}
+      >
+        <Icon name="gear" />
+      </button>
       {error ? (
         <p role="alert" className="m-err">
           {errorText(error)}
         </p>
       ) : null}
-      <div className={on ? "m-two" : "m-cks"}>
-        {on ? (
-          <>
-            <Button
-              variant="secondary"
-              disabled={first === undefined}
-              onClick={() => first && onWrite(first.agentId)}
-            >
-              {t("actions.write")}
-            </Button>
-            <Button
-              variant={main ? "accent" : "secondary"}
-              disabled={first === undefined}
-              onClick={() => first && onScreen(first.agentId)}
-            >
-              {t("actions.see")}
-            </Button>
-          </>
-        ) : (
-          <Button
-            variant="secondary"
-            disabled={first === undefined || control.isPending}
-            onClick={() =>
-              first &&
-              control.mutate({
-                computerId: computer.id,
-                agentId: first.agentId,
-                action: "wake",
-              })
-            }
-          >
-            {control.isPending ? <Pix /> : null}
-            {t("actions.wake")}
-          </Button>
-        )}
-      </div>
-      <div className="m-pcq">
-        <Button variant="ghost" size="sm" onClick={onConfigure}>
-          {t("actions.configure")}
+    </div>
+  );
+}
+
+/** What one does with a computer: ask its agent, and watch it work. */
+function Uses({
+  first,
+  name,
+  on,
+  main,
+  onWrite,
+  onScreen,
+}: {
+  first: ComputerAgent;
+  name: string;
+  on: boolean;
+} & Pick<CardProps, "main" | "onWrite" | "onScreen">) {
+  const { t } = useTranslation("computer");
+  return (
+    <div className={on ? "m-two" : "m-cks"}>
+      <Button variant="secondary" onClick={() => onWrite(first.agentId)}>
+        {t("computers.ask", { name })}
+      </Button>
+      {on ? (
+        <Button
+          variant={main ? "accent" : "secondary"}
+          onClick={() => onScreen(first.agentId)}
+        >
+          {t("actions.see")}
         </Button>
-        {on ? (
-          <Button
-            variant="ghost"
-            size="sm"
-            disabled={sleep.isPending}
-            onClick={() => sleep.mutate(computer.id)}
-          >
-            {t("actions.sleep")}
-          </Button>
-        ) : null}
-      </div>
-    </>
+      ) : null}
+    </div>
   );
 }
 
 type CardProps = {
+  workspaceId: string;
   computer: WorkspaceComputer;
   agents: ReadonlyMap<string, AgentSummary>;
   /** The computer whose screen is the blue key of the page. */
@@ -165,7 +186,6 @@ type CardProps = {
 
 /** One computer: who is in it, what is on its screens, and its few actions. */
 export function ComputerCard({ computer, agents, ...on }: CardProps) {
-  const { t } = useTranslation("computer");
   const first =
     computer.agents.find((agent) => agent.state === "working") ??
     computer.agents.find((agent) => agent.activity !== null) ??
@@ -186,20 +206,37 @@ export function ComputerCard({ computer, agents, ...on }: CardProps) {
           )
         }
         title={<h3>{computerName(computer)}</h3>}
-        text={
-          alone ? (
-            <span>{seatText(alone).text}</span>
-          ) : (
-            `${t("dialog.memory")} · ${memoryText(computer.memoryMb)}`
-          )
+        text={<Status computer={computer} alone={alone} />}
+        aside={
+          <Controls
+            computer={computer}
+            first={first}
+            onConfigure={on.onConfigure}
+          />
         }
-        aside={<PowerState computer={computer} />}
       />
-      <MiniScreens computer={computer} agents={agents} />
-      {alone ? null : (
-        <Seats computer={computer} agents={agents} onScreen={on.onScreen} />
+      {first ? (
+        <>
+          <MiniScreens computer={computer} agents={agents} />
+          {alone ? null : (
+            <Seats computer={computer} agents={agents} onScreen={on.onScreen} />
+          )}
+          <Uses
+            first={first}
+            name={agents.get(first.agentId)?.name ?? ""}
+            on={computer.state === "running"}
+            {...on}
+          />
+        </>
+      ) : (
+        <GiveComputer
+          workspaceId={on.workspaceId}
+          computer={computer}
+          agents={[...agents.values()].filter(
+            (agent) => agent.workspaceId === on.workspaceId,
+          )}
+        />
       )}
-      <Keys computer={computer} first={first} {...on} />
     </div>
   );
 }

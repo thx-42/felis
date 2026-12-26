@@ -110,6 +110,8 @@ test("asks for the TOTP code after the password", async () => {
     password,
   });
   expect(await first.json()).toMatchObject({ twoFactorRedirect: true });
+  // No session yet: the desktop app follows this header (D-423).
+  expect(first.headers.get("set-auth-token")).toBeNull();
   expect(await signedInHandle(other)).toBeUndefined();
   const badCode = await other.post("/api/auth/two-factor/verify-totp", {
     code: "000000",

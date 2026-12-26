@@ -210,6 +210,7 @@
       "noBoard": "No board “{{name}}”. Boards: {{boards}}.",
       "ambiguousColumn": "The column “{{name}}” exists in several boards ({{boards}}): give “board”.",
       "chooseBoard": "Several boards: call list_board again with “board” (a name or an id) to see one.",
+      "elsewhere": "You also work in these workspaces. A card someone mentions may be there: call list_board again with the board's id, or read_card with the card's id. Say which workspace it is in.",
       "noMember": "Nobody has the handle @{{handle}} in this workspace: check the spelling, or give a human or agent handle.",
       "noGroup": "No group “{{name}}”. Groups: {{groups}}.",
       "noGroups": "No group in this workspace: assign members by their handle.",
@@ -493,7 +494,7 @@
     "handoverUrl": "The address of the page you opened for them, if any.",
     "handoverTitle": "That page's title, as the browser shows it: the human sees it instead of the address.",
     "editSelfLook": "The traits of your cat to change: it shows that way everywhere at once.",
-    "listBoard": "Lists the workspace's boards. With `board` (a name or an id), shows each column of that board with its description and its cards (id, title, assignees, checklist, comment count). A column's description says when to put a card there: read it before choosing. Without `board`, shows the single board if there is only one; otherwise lists the boards (name, id, card count) and asks to call again with `board`. `archived` lists the archived cards instead of the others.",
+    "listBoard": "Lists the workspace's boards. With `board` (a name or an id), shows each column of that board with its description and its cards (id, title, assignees, checklist, comment count). A column's description says when to put a card there: read it before choosing. Without `board`, shows the single board if there is only one; otherwise lists the boards (name, id, card count) and asks to call again with `board`. `archived` lists the archived cards instead of the others. In a private conversation with your human, `otherWorkspaces` also gives the boards of their other workspaces and the cards assigned to you there; the id of a board or card is then enough to act on it.",
     "readCard": "Reads a whole card: its board, its column, its description and checklist, its assignees, and its activity (comments and other events, with their authors).",
     "createCard": "Creates a card in a column, given by its name (case-insensitive) or its id. `board` (a name or an id) picks the board; without it, the column is looked up in the single board, or in all of them when its name is unique. Assigns members by their handle (humans or agents) or groups: a group goes to its chief, who shares it out among its members by assigning them. Write a description with a checklist “- [ ]” when the task has steps.",
     "updateCard": "Changes a card: title, description, column, position, assignees, archiving. Move it when you start or finish, tick the checklist in its description (“- [x]”) as you work, and keep it up to date. Giving `members` or `groups` replaces the whole list of assignees, with `members` then `groups`.",
@@ -584,6 +585,8 @@
       "reason": "Why, in one sentence"
     },
     "diagnose": "Reads felis’s state (Gateway, providers, sensors, tools, instance) when the human asks why something does not work. Read only: explain the cause plainly and suggest the steps; the human repairs.",
+    "proposeLocalNetwork": "Offer the human to open the local network to your computer. It is cut by default, for safety: your computer reaches the internet, but not the devices at the human’s place (router, printer, NAS, home automation: addresses 192.168.x.x, 10.x.x.x, 172.16 to 172.31, 100.64 to 100.127, .local names). Use it when a task needs it or when the human asks, never for convenience. A card under your message lets them accept in one click; nothing changes before. Your computer then restarts and you can go on.",
+    "localNetworkReason": "What you want to reach and why, in one sentence",
     "boardDueDate": "Optional card due date, as YYYY-MM-DD (for example 2026-12-31).",
     "boardDueDateUpdate": "New card due date as YYYY-MM-DD, or null to clear it.",
     "eventLocation": "Where the event takes place: an address or a link (for example https://…)"
@@ -636,7 +639,8 @@
       "agent": "I propose creating the agent {{name}} (@{{handle}}) ({{state}}).",
       "idleReview": "Idle-review proposal ({{mode}}): {{state}}.",
       "declined": "declined",
-      "gateway": "I offered to answer from the messaging app “{{name}}” ({{state}})."
+      "gateway": "I offered to answer from the messaging app “{{name}}” ({{state}}).",
+      "localNetwork": "I offered to open the local network to my computer ({{state}})."
     },
     "proposeMcp": "`propose_mcp_server`: when you need access to a service (mail, repositories, notes, payments…) or are asked to add an MCP server. Prepare everything yourself. Never ask for a key, token or password in the conversation: the human types them on the card. Once they accept, you receive the server’s state: guide them until it works, then show what it is for with a first try.",
     "workflows": "Workflows: node-based automations that run without you (a trigger, then scripts, reads, conditions, agents, outputs). When asked for one, or when a repeated task suits one, design it whole: `list_workflows` and `read_workflow` to see what exists and the ids of sensors and rooms, `draft_workflow` to write the full graph, then `propose_workflow` with the draft's id. Nothing runs before the human clicks \"Accept\": never say it is active. Rules: a single trigger; a node reads what an earlier node left with `{{ node_id.field }}`; a mail, a webhook or a calendar only goes to a quarantine node, which extracts the named fields; collect with a script (bash, http, read_file, mcp) and let an agent node judge; an agent node with maySkip may say nothing, and its branch stops silently; after an if, each link has branch yes or no. Give every node but the trigger a `label`: what it does, in two to five words, a third-person verb in the person’s language (“checks the weather”, “compares temperatures”), with no address, code or instructions; the screen turns them into a sentence. Secrets are written `{{vault:name}}`. An http node spells out its https://host in full: a `{{ }}` value only fills the path or the query. Explain your choices in comments and gather the steps of one phase in groups; leave positions out, they are computed. Fields each node leaves: {{outputs}}; quarantine adds its own fields.",

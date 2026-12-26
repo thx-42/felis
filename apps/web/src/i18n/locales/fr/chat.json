@@ -194,7 +194,8 @@
     "openProfile": "Voir le profil de {{name}}",
     "runTokens": " · {{input}} jetons d’entrée, {{output}} de sortie",
     "unknownMember": "Membre inconnu",
-    "agentBadge": "AGENT"
+    "agentBadge": "AGENT",
+    "forOwner": "{{agent}}, pour {{owner}}"
   },
   "messageList": {
     "empty": "Aucun message pour l’instant. Écris le premier."
@@ -485,7 +486,6 @@
       "dm": "Messages privés"
     },
     "current": "ouverte",
-    "more": "Actions de la conversation",
     "origin": "Depuis {{network}} · {{name}}",
     "with": "Avec {{name}}",
     "allTitle": "Toutes les conversations",

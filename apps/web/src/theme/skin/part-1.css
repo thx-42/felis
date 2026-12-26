@@ -1205,15 +1205,6 @@
     align-items: center;
     margin-bottom: 6px;
   }
-  .m-side .m-search {
-    height: 36px;
-    border-radius: 10px;
-    margin-bottom: 10px;
-    background: var(--hover);
-  }
-  .m-side .m-search input {
-    font-size: 15px;
-  }
   .m-nav {
     display: flex;
     align-items: center;

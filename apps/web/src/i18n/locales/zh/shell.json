@@ -60,7 +60,9 @@
       "org": "层级 团队"
     },
     "inMessages": "在消息中搜索“{{query}}”",
-    "title": "前往"
+    "title": "前往",
+    "create": "创建",
+    "createWords": "创建 添加 新建 智能体 助手"
   },
   "status": {
     "change": "更改我的状态",
@@ -116,8 +118,7 @@
     "yours": "你的",
     "none": "没有这个名字的代理。",
     "new": "新代理",
-    "manage": "管理我的代理",
-    "add": "添加"
+    "manage": "管理我的代理"
   },
   "messages": {
     "search": "搜索代理或房间…"
@@ -188,5 +189,9 @@
     "all": "全部工具",
     "pin": "固定{{name}}",
     "unpin": "取消固定{{name}}"
+  },
+  "side": {
+    "hide": "收起侧边栏",
+    "show": "显示侧边栏"
   }
 }

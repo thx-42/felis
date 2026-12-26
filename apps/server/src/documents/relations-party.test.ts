@@ -85,3 +85,13 @@ test("an employee is not told backwards because the other side is the employer",
   expect(ends("empleado", "empleador")).toEqual(["Paul Roy"]);
   expect(ends("client", "cliente")).toEqual(["Azur SA"]);
 });
+
+test("a card's short id never reaches the person", () => {
+  const [tie] = namedRelations(
+    [{ ...said, partyId: 1, cardId: "c1", evidence: "la fiche c1, pas c7" }],
+    parties,
+    new Map([["c1", "card-1"]]),
+    new Map([["c1", "Tom Roy"]]),
+  );
+  expect(tie?.evidence).toBe("la fiche Tom Roy, pas c7");
+});

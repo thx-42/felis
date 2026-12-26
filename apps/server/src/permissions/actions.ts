@@ -5,6 +5,7 @@ export type AgentAction =
   | "idle_review.propose"
   | "mcp.propose"
   | "gateway.propose"
+  | "local_network.propose"
   | "health.read"
   | "project.propose"
   | "ui.show"
@@ -64,6 +65,12 @@ export type AgentAction =
   | "goal.propose"
   /** Talks, settles, hands out and hands back within a goal it works on. */
   | "goal.work"
+  /** Tells its owner, in private, what happened in their workspaces (D-427). */
+  | "owner.report"
+  /** Replies to someone in its owner's place, signed by both (D-427). */
+  | "owner.represent"
+  /** Says yes in its owner's place to a file another agent writes (D-429). */
+  | "owner.accept"
   | "secret.list"
   /** Searches the web or reads a public page, from the server (D-275). */
   | "web.search"

@@ -36,6 +36,8 @@ vi.mock("electron", () => ({
   },
 }));
 
+// Files share their modules: another test may have loaded it with its own electron.
+vi.resetModules();
 const { captureScreen } = await import("./capture.ts");
 
 function fakeImage(width: number, height: number): FakeImage {

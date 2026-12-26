@@ -10,8 +10,8 @@ import { useRememberSession } from "../sessions/last-seen.ts";
 import { AppShell } from "../shell/app-shell.tsx";
 import { DesktopFrame } from "../shell/desktop-frame.tsx";
 import { Dock } from "../shell/dock.tsx";
-import { useOpenSearch } from "../shell/search-window.tsx";
 import { Side } from "../shell/side.tsx";
+import { useSideFolded } from "../shell/side-fold.ts";
 import { useWhere } from "../shell/where.ts";
 import { TourProvider } from "../tour/tour-context.tsx";
 import { usePrefetchSidebars, useSidebar } from "./queries.ts";
@@ -95,7 +95,7 @@ function LayoutShell({ pathname }: { pathname: string }) {
         ?.project,
   });
   const desktop = useDesktop();
-  const openSearch = useOpenSearch();
+  const folded = useSideFolded();
   const { workspaceId, threadId } = useWhere();
   const sidebar = useSidebar(workspaceId).data;
   const spaces = useMe().data?.workspaces ?? [];
@@ -109,12 +109,13 @@ function LayoutShell({ pathname }: { pathname: string }) {
     if (hasOwnColumn(pathname)) return <AppShell main={<Outlet />} />;
     return (
       <AppShell
+        folded={folded}
         side={
           <Side
+            folded={folded}
             workspaceId={workspaceId}
             sidebar={sidebar}
             threadId={threadId}
-            onSearch={openSearch}
           />
         }
         main={<Outlet />}

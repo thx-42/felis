@@ -106,7 +106,6 @@
     "cardHasAccount": "This person already has a felis account: they sign in with it, not with a code.",
     "cardNotPerson": "Only a person's card can be connected to an agent, not a company's.",
     "cardConnectPrivate": "This card is private to a member: connecting would show their notes to the person. Add them as a member from Settings › Members.",
-    "ingestionAdminOnly": "Only workspace admins change how files are classified.",
     "backupDamaged": "A copy of your data is damaged: felis did not keep it. Try again; if it goes on, check this machine’s disk.",
     "backupNoRoom": "Not enough disk space for a backup: free some space, then try again.",
     "backupLinkUsed": "This export link was already used or has expired: choose “Export” again.",

@@ -11,6 +11,7 @@ import { useMe } from "../onboarding/queries.ts";
 import { usePanel } from "../panel/queries.ts";
 import { usePersonQuestions } from "../people/people-queries.ts";
 import { PersonQuestions } from "../people/person-questions.tsx";
+import { ReportCard, useReportsIn } from "../representative/report-card.tsx";
 import { Face } from "../shell/faces.tsx";
 import { SpacePage } from "../shell/space-page.tsx";
 import { useMainAgent } from "../shell/use-main-agent.ts";
@@ -111,17 +112,22 @@ export function Today({ workspaceId }: { workspaceId: string }) {
   const { t } = useTranslation(["dms", "common"]);
   const name = useMe().data?.user?.displayName ?? "";
   const panel = usePanel();
+  const reported = useReportsIn(workspaceId);
   const news = useQuery({
     queryKey: ["panel", "activity"],
     queryFn: () => api("/api/panel/activity", activitySchema),
     refetchInterval: 30000,
   });
   const needs = inSpace(panel.data?.needs ?? [], workspaceId);
+  const followUps = useFollowUps(workspaceId);
+  const questions = usePersonQuestions(workspaceId);
   const waiting =
     needs.length +
-    (useFollowUps(workspaceId).data?.length ?? 0) +
-    (usePersonQuestions(workspaceId).data?.length ?? 0);
-  const ready = panel.data && !news.isPending;
+    (followUps.data?.length ?? 0) +
+    (questions.data?.length ?? 0);
+  // « All is settled » is only said once every list has answered.
+  const ready =
+    panel.data && !news.isPending && followUps.data && questions.data;
   return (
     <SpacePage
       workspaceId={workspaceId}
@@ -140,12 +146,13 @@ export function Today({ workspaceId }: { workspaceId: string }) {
         title={t("greeting", { name: name.split(" ")[0] })}
         text={useDayLine(waiting)}
       />
-      {news.isError || panel.isError ? (
+      {[news, panel, followUps, questions].some((one) => one.isError) ? (
         <p role="alert">{t("page.loadError")}</p>
       ) : null}
       <div className="m-tdy">
         <div>
-          {ready && waiting === 0 ? <Calm /> : null}
+          <ReportCard workspaceId={workspaceId} />
+          {ready && waiting === 0 && !reported ? <Calm /> : null}
           <Needs needs={needs} />
           <FollowUps workspaceId={workspaceId} />
           <PersonQuestions workspaceId={workspaceId} />

@@ -21,11 +21,17 @@ export function allowedComputers(
 async function computersOfAgent(
   db: Database,
   agentMemberId: string,
+  workspaceId: string,
   all: readonly string[],
 ): Promise<string[]> {
   // A member without an agent file has nothing that narrows its choice.
-  if (!seatOf(db, agentMemberId)) return [...all];
+  const seat = seatOf(db, agentMemberId);
+  if (!seat) return [...all];
   const { header } = await readWorkFile(db, agentMemberId);
+  // Its file names those of its home, never the ones it borrows (D-430).
+  if (seat.away && seat.workspaceId === workspaceId) {
+    return header.computer === true ? [...all] : [];
+  }
   return allowedComputers(header, all);
 }
 
@@ -44,7 +50,7 @@ export async function takeAllowed(
   },
 ): Promise<string> {
   const { workspaceId, agentMemberId, holder, all } = input;
-  const allowed = await computersOfAgent(db, agentMemberId, all);
+  const allowed = await computersOfAgent(db, agentMemberId, workspaceId, all);
   input.assertStillWanted();
   if (allowed.length === 0) throw noneAllowed();
   // An agent allowed them all may also take one added while it waits.

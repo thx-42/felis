@@ -7,6 +7,7 @@ import { Studio } from "../kit/studio.tsx";
 import { useOnce } from "../lib/use-once.ts";
 import { errorText } from "../settings/errors.ts";
 import { UnsavedBar } from "../ui/unsaved-bar.tsx";
+import { DeleteWorkflow } from "./delete-workflow.tsx";
 import { NodeSheet } from "./node-sheet.tsx";
 import { PassagesSheet } from "./passages-sheet.tsx";
 import { ProposalBar } from "./proposal-bar.tsx";
@@ -214,6 +215,13 @@ export function EditorChrome({
       actions={
         <>
           {desktop ? tools : null}
+          {detail.data === undefined ? null : (
+            <DeleteWorkflow
+              workspaceId={workspaceId}
+              id={id}
+              name={detail.data.name}
+            />
+          )}
           <HeaderActions editor={editor} />
         </>
       }

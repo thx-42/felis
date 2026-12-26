@@ -316,7 +316,8 @@
       "violet": "Violett",
       "red": "Rot",
       "teal": "Türkis",
-      "grey": "Grau"
+      "grey": "Grau",
+      "orange": "Orange"
     }
   },
   "agenda": {
@@ -550,7 +551,6 @@
     "files": {
       "add": "Hinzufügen",
       "adding": "Wird hinzugefügt…",
-      "empty": "Noch keine Dateien. Füge ein PDF, ein Foto oder ein Dokument hinzu: Der Agent liest es und findet es später über seinen Inhalt wieder.",
       "layout": {
         "label": "Ansicht",
         "list": "Liste",
@@ -670,15 +670,12 @@
         "added": "Hinzugefügt von {{name}}, {{date}}",
         "talk": "Darüber sprechen",
         "talkDraft": "Zu {{name}}: ",
-        "noFacts": "Noch nichts gelesen."
+        "noFacts": "Noch nichts gelesen.",
+        "zoom": "Seite vergrößern"
       },
       "peopleEditTitle": "Personen und Unternehmen von {{name}}",
       "waiting": "Noch einzuordnen",
       "ingestion": {
-        "label": "Neue Dateien lesen",
-        "auto": "Automatisch",
-        "batch": "In Gruppen von 5",
-        "manual": "Manuell",
         "run": "Jetzt lesen",
         "waiting_one": "{{count}} Datei wartet darauf, gelesen zu werden.",
         "waiting_other": "{{count}} Dateien warten darauf, gelesen zu werden."
@@ -686,7 +683,18 @@
       "showMore": "Mehr anzeigen ({{remaining}} übrig)",
       "uncategorized": "Nicht klassifiziert",
       "otherTypes": "Andere Typen",
-      "otherPeople": "Andere Karten"
+      "otherPeople": "Andere Karten",
+      "welcome": {
+        "title": "Lege deine Dateien hier ab",
+        "text": "Angebote, Rechnungen, Verträge, Fotos: Dein Agent liest sie und findet sie, wenn du sie brauchst.",
+        "choose": "Dateien auswählen",
+        "then": "Danach fragst du einfach",
+        "asks": {
+          "amount": "Wie teuer war das Angebot vom Klempner?",
+          "date": "Wann endet meine Versicherung?",
+          "person": "Finde den Vertrag mit Julie"
+        }
+      }
     },
     "skills": {
       "searchPlaceholder": "Nach Name oder Beschreibung suchen…",
@@ -772,7 +780,6 @@
       "sure": "Sicher",
       "toConfirm": "Zu bestätigen",
       "close": "Schließen",
-      "openCard": "Karte öffnen",
       "families": {
         "person": "Personen",
         "company": "Unternehmen",
@@ -786,9 +793,6 @@
         "email": "Zwei verschiedene E-Mails für {{name}}",
         "address": "Zwei verschiedene Adressen für {{name}}"
       },
-      "similarity": "Gewichtete Profilähnlichkeit · {{score}} %. Häufige Werte zählen weniger.",
-      "modelEstimate": "KI-Schätzung · {{score}} %. Dieser Hinweis belegt die Beziehung nicht.",
-      "currentThreshold": "Aktueller Schwellenwert · {{threshold}} %",
       "previous": "Vorherige Einträge",
       "next": "Nächste Einträge",
       "noticed": "In deinen Dateien bemerkt",
@@ -802,8 +806,14 @@
       "linkCount_many": "{{count}} Verknüpfungen",
       "linkCount_other": "{{count}} Verknüpfungen",
       "open": "Öffnen",
-      "rebuildTitle": "Wie verknüpft wird",
-      "score": "{{score}} %"
+      "same": "„{{party}}“ und „{{name}}“: dieselben?",
+      "askSame": "Sind das dieselben?",
+      "askTie": "Stimmt diese Verbindung?",
+      "saidYes": "Verbindung bestätigt",
+      "saidNo": "Verbindung verworfen",
+      "together_one": "{{count}} gemeinsame Datei",
+      "together_many": "{{count}} gemeinsame Dateien",
+      "together_other": "{{count}} gemeinsame Dateien"
     },
     "dossiers": {
       "filterPlaceholder": "Aussteller, Referenz oder Auszug suchen…",

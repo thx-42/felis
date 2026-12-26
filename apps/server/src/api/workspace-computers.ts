@@ -6,6 +6,7 @@ import {
 import { and, asc, eq, isNull } from "drizzle-orm";
 import { Hono } from "hono";
 import { agentInComputer } from "../computers/agent-view.ts";
+import { borrowersOf } from "../computers/borrowed.ts";
 import { addComputer } from "../computers/rows.ts";
 import type { Computers } from "../computers/service.ts";
 import { agentRights, setComputerRight } from "../computers/set-rights.ts";
@@ -64,6 +65,11 @@ export async function listComputers(
       rows.map((row) => row.id),
     )
   ).filter((right) => known.has(right.agentId));
+  // Their own representative at work here: no one else sees it (D-430).
+  const all = rows.map((row) => row.id);
+  for (const one of borrowersOf(db, userId)) {
+    if (one.workspaceId === workspaceId) rights.push({ ...one, allowed: all });
+  }
   return {
     available: true,
     computers: rows.map((row, index) => ({
@@ -74,6 +80,7 @@ export async function listComputers(
       asleepSince: row.asleepAt?.getTime() ?? null,
       memoryMb: row.memoryMb,
       sleepAfterMinutes: row.sleepAfterMinutes,
+      localNetwork: row.localNetwork,
       agents: rights
         .filter((right) => right.allowed.includes(row.id))
         .map((right) => agentInComputer(db, computers, row.id, right)),
@@ -127,9 +134,11 @@ async function allowOnly(
 async function configure(
   deps: Deps & { computers: Computers },
   input: { userId: string; workspaceId: string; computerId: string },
-  { name, memoryMb, sleepAfterMinutes, agentIds }: ComputerConfig,
+  { name, memoryMb, sleepAfterMinutes, localNetwork, agentIds }: ComputerConfig,
 ): Promise<void> {
-  // First: the spawner may refuse a size, and then nothing has changed.
+  // Refused while an agent works there, and then nothing has changed.
+  await deps.computers.setLocalNetwork(input.computerId, localNetwork);
+  // The spawner may refuse a size: the rest is not saved then.
   await deps.computers.resize(input.computerId, memoryMb);
   deps.db
     .update(computer)

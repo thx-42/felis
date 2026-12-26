@@ -60,7 +60,9 @@
       "org": "hiérarchie équipe"
     },
     "inMessages": "Chercher « {{query}} » dans les messages",
-    "title": "Aller à"
+    "title": "Aller à",
+    "create": "Créer",
+    "createWords": "créer un ajouter nouveau agent assistant"
   },
   "status": {
     "change": "Changer mon statut",
@@ -118,8 +120,7 @@
     "none": "Personne avec ce nom.",
     "new": "Nouvel agent",
     "manage": "Gérer mes agents",
-    "see_many": "Voir les {{count}} agents",
-    "add": "Ajouter"
+    "see_many": "Voir les {{count}} agents"
   },
   "messages": {
     "search": "Rechercher un agent, un salon…"
@@ -195,5 +196,9 @@
     "all": "Tous les outils",
     "pin": "Épingler {{name}}",
     "unpin": "Détacher {{name}}"
+  },
+  "side": {
+    "hide": "Replier la colonne",
+    "show": "Montrer la colonne"
   }
 }

@@ -35,7 +35,7 @@ et reconnaît felis sans voir le logo.
 
 | | Téléphone | Ordinateur |
 |---|---|---|
-| Navigation | Barre du bas : Messages, Aujourd'hui, **agent principal**, Fichiers, Outils | Colonne de gauche : espace, recherche ⌘K, Aujourd'hui, grille d'outils, agents et salons |
+| Navigation | Barre du bas : Messages, Aujourd'hui, **agent principal**, Fichiers, Outils | Barre d'onglets en haut, recherche ⌘K à son extrémité droite ; colonne de gauche : espace, Aujourd'hui, grille d'outils, agents et salons ; elle se replie par le bouton au début de la barre ou ⌘\ |
 | Réglages (les siens, ceux d'un espace, ceux d'un agent) | La liste, puis la page choisie | Leur liste prend la place de la colonne de gauche, « Retour » en haut ramène où on était |
 | Conversation | Plein écran, sans barre du bas | À droite de la colonne |
 | Écran de travail (code, design, devtools, objectif) | Plein écran, flèche retour, une vue à la fois | Plein écran, panneaux côte à côte |
@@ -44,6 +44,7 @@ et reconnaît felis sans voir le logo.
 - **L'agent principal est toujours à un geste** sur téléphone : au centre de la barre, ou en petit
   dans l'en-tête quand la barre n'est pas là. Un second appui ramène où on était.
 - Les salons restent visibles même avec beaucoup d'agents : quatre visages, puis « Tous ».
+  « Nouvel agent » reste écrit juste en dessous, et se trouve aussi par ⌘K.
 - L'espace se change par un seul bouton qui ouvre une liste ; il peut y en avoir cinquante.
 - **Un agent ou un salon a plusieurs conversations.** Une barre sous son nom montre la conversation
   ouverte, les récentes, « + » et « Toutes ». Celles venues d'une messagerie ou d'un automatisme y sont
@@ -72,7 +73,8 @@ et reconnaît felis sans voir le logo.
 
 ## 4. Espacement et taille
 
-- Tout est un multiple de 4 px, pris dans `--s-*`.
+- Tout est un multiple de 4 px, pris dans `--s-*`. Seule exception, sur ordinateur : le partage
+  d'Aujourd'hui et de Fichiers en 8 pour 5 (13, 34 et 55 px, D-424).
 - **Deux blocs ne se touchent jamais.** Au moins 8 px entre deux éléments d'un groupe, 12 px entre
   deux contrôles différents (un champ et une liste), 24 px entre deux sections.
 - Les éléments d'une même colonne ont **les mêmes bords** à gauche et à droite.

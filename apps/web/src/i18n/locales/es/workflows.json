@@ -413,5 +413,11 @@
     "label": "Vista",
     "phrase": "Frase",
     "canvas": "Lienzo"
+  },
+  "delete": {
+    "open": "Eliminar «{{name}}»",
+    "title": "¿Eliminar «{{name}}»?",
+    "confirm": "Eliminar",
+    "text": "Ya no se ejecutará. También desaparecen el historial de sus ejecuciones y vuestras conversaciones sobre ella. Es definitivo."
   }
 }

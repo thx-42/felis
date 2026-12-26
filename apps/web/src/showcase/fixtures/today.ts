@@ -112,6 +112,20 @@ const activity = [
   ),
 ];
 
+on(/^\/api\/representative$/, () => ({
+  agentId: null,
+  rhythm: "morning",
+  alerts: true,
+  answersAgents: true,
+  accepts: false,
+  computers: false,
+  places: [],
+}));
+on(/^\/api\/representative\/report$/, () => ({
+  agentId: null,
+  homeWorkspaceId: null,
+  spaces: [],
+}));
 on(/^\/api\/panel$/, () => panel);
 on(/^\/api\/panel\/activity$/, () => activity);
 on(/^\/api\/workspaces\/[^/]+\/follow-ups$/, () => []);

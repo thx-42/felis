@@ -192,7 +192,8 @@
     "openProfile": "Profil von {{name}} ansehen",
     "runTokens": " · {{input}} Eingabe-Tokens, {{output}} Ausgabe",
     "unknownMember": "Unbekanntes Mitglied",
-    "agentBadge": "AGENT"
+    "agentBadge": "AGENT",
+    "forOwner": "{{agent}}, für {{owner}}"
   },
   "messageList": {
     "empty": "Noch keine Nachrichten. Schreib die erste."
@@ -482,7 +483,6 @@
       "dm": "Private Nachrichten"
     },
     "current": "offen",
-    "more": "Aktionen der Unterhaltung",
     "origin": "Von {{network}} · {{name}}",
     "with": "Mit {{name}}",
     "allTitle": "Alle Unterhaltungen",

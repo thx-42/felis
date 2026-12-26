@@ -7,14 +7,20 @@ import { Button } from "../ui/button.tsx";
 import { Highlight } from "./highlight.tsx";
 
 /** The two or three figures the agent marked as the ones that count. */
+const keyFigures = (data: readonly DocumentData[]) =>
+  data.filter((item) => item.highlight).slice(0, 3);
+
 export function KeyFigures({ data }: { data: readonly DocumentData[] }) {
-  const figures = data.filter((item) => item.highlight).slice(0, 3);
+  const figures = keyFigures(data);
   if (figures.length === 0) return null;
   return (
     <div className="m-pan">
       <div className="m-sol mt-0!">
         {figures.map((item) => (
-          <span key={`${item.key}:${item.value}`}>
+          <span
+            key={`${item.key}:${item.value}`}
+            title={item.where ?? undefined}
+          >
             {item.key}
             <b className="wrap-anywhere">{item.value}</b>
           </span>
@@ -98,15 +104,22 @@ function About({ doc }: { doc: DocumentDetail }) {
 export function ReadFacts({
   doc,
   query,
+  besideFigures = false,
 }: {
   doc: DocumentDetail;
   query: string;
+  /** The key figures are in sight already: they are not said twice. */
+  besideFigures?: boolean;
 }) {
   const { t } = useTranslation("rooms");
-  const groups = groupsOf(doc.data, t("library.files.sheet.other"));
+  const said = besideFigures ? keyFigures(doc.data) : [];
+  const groups = groupsOf(
+    doc.data.filter((item) => !said.includes(item)),
+    t("library.files.sheet.other"),
+  );
   return (
     <>
-      {groups.length === 0 ? (
+      {doc.data.length === 0 ? (
         <div className="m-pan">
           <p>{t("library.files.sheet.noFacts")}</p>
         </div>

@@ -411,5 +411,11 @@
     "label": "View",
     "phrase": "Phrase",
     "canvas": "Canvas"
+  },
+  "delete": {
+    "open": "Delete “{{name}}”",
+    "title": "Delete “{{name}}”?",
+    "confirm": "Delete",
+    "text": "It will no longer run. Its run history and your conversations about it go too. This cannot be undone."
   }
 }
