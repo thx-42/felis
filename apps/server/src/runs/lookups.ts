@@ -37,6 +37,10 @@ import {
   listWorkflowsTool,
   readWorkflowTool,
 } from "../proactive/workflow-tools.ts";
+import {
+  askSpacesTool,
+  askSpacesToolName,
+} from "../representative/ask-spaces.ts";
 import { roleTool, roleToolName } from "../roles/role-tools.ts";
 import { listSecretsTool, secretToolName } from "../secrets/secret-tools.ts";
 import { listSkillsTool, useSkill } from "../skills/use-skill.ts";
@@ -74,6 +78,7 @@ export function isLookup(name: string): boolean {
     ...webToolNames,
     secretToolName,
     diagnoseToolName,
+    askSpacesToolName,
     ...libraryToolNames,
     ...peopleToolNames,
     ...boardToolNames,
@@ -166,6 +171,7 @@ async function answer(
   }
   if (name === editSelfToolName) return editSelfTool(where, call.input);
   if (name === secretToolName) return listSecretsTool(where);
+  if (name === askSpacesToolName) return askSpacesTool(where, call.input);
   if (name === diagnoseToolName) return diagnoseTool(where);
   if (libraryToolNames.includes(name))
     return libraryTool(where, name, call.input);

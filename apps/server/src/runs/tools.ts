@@ -48,6 +48,10 @@ import {
   readWorkflowInputFor,
 } from "../proactive/workflow-tools.ts";
 import { proposeProjectSpecs } from "../projects/project-proposal.ts";
+import {
+  askSpacesToolName,
+  askSpacesToolSpecs,
+} from "../representative/ask-spaces.ts";
 import { roleToolName, roleToolSpecs } from "../roles/role-tools.ts";
 import { secretToolName, secretToolSpecs } from "../secrets/secret-tools.ts";
 import { selfToolNames, selfToolSpecs } from "../skills/skill-tools.ts";
@@ -189,6 +193,7 @@ export function toolsFor({
   gateway,
   privateDm,
   diagnose,
+  represents,
 }: ToolsOf): Record<string, ToolSpec> {
   if (toolsOff) return {};
   const withComputer = header.computer === true && computersOnline;
@@ -229,6 +234,7 @@ export function toolsFor({
     ...webToolSpecs(locale),
     ...(gatewayRun ? {} : secretToolSpecs(locale)),
     ...(diagnose ? diagnoseToolSpecs(locale) : {}),
+    ...(represents ? askSpacesToolSpecs(locale) : {}),
     ...(privateDm ? {} : libraryToolSpecs(locale)),
     ...(privateDm ? {} : peopleToolSpecs(locale)),
     ...boardToolSpecs(locale),
@@ -266,6 +272,7 @@ export function runsInLoop(name: string): boolean {
     ...webToolNames,
     secretToolName,
     diagnoseToolName,
+    askSpacesToolName,
     ...libraryToolNames,
     ...peopleToolNames,
     ...boardToolNames,

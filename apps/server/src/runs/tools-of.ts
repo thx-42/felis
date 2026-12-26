@@ -26,4 +26,6 @@ export type ToolsOf = {
   privateDm?: boolean | undefined;
   /** A personal agent working for an owner who may repair felis (D-357). */
   diagnose?: boolean | undefined;
+  /** Its owner's private talk with the agent that represents them (D-427). */
+  represents?: boolean | undefined;
 };

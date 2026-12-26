@@ -2,6 +2,7 @@ import type { Logger } from "pino";
 import type { Database } from "../db/database.ts";
 import { startIntake } from "../documents/intake-watch.ts";
 import type { CodexPool } from "../providers/codex/pool.ts";
+import { createRepresentatives } from "../representative/watch.ts";
 import type { ModelFactory } from "../runs/model.ts";
 import type { RunService } from "../runs/service.ts";
 import type { createVault } from "../vault/vault.ts";
@@ -66,11 +67,24 @@ export function startProactive(deps: ProactiveStartDeps) {
     held: deps.held,
   });
   idleReviewer.start();
+  const representatives = createRepresentatives({
+    db,
+    vault: deps.vault,
+    modelFactory: deps.modelFactory,
+    dataDir: deps.dataDir,
+    codex: deps.codex,
+    logger,
+    notify: runs.signals.notify,
+    onPosted: deps.onPosted,
+    held: deps.held,
+  });
+  representatives.start();
   const stopIntake = startIntake(deps);
   return {
     reviewing: idleReviewer.reviewing,
     stop: () => {
       stopIntake();
+      representatives.stop();
       return idleReviewer.stop();
     },
   };

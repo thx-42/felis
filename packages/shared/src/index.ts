@@ -96,6 +96,7 @@ export * from "./memory.ts";
 export * from "./people.ts";
 export * from "./project-files.ts";
 export * from "./project-git.ts";
+export * from "./representative.ts";
 export * from "./stats.ts";
 export * from "./text.ts";
 export * from "./upload.ts";

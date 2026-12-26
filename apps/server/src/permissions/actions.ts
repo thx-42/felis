@@ -65,6 +65,10 @@ export type AgentAction =
   | "goal.propose"
   /** Talks, settles, hands out and hands back within a goal it works on. */
   | "goal.work"
+  /** Tells its owner, in private, what happened in their workspaces (D-427). */
+  | "owner.report"
+  /** Replies to someone in its owner's place, signed by both (D-427). */
+  | "owner.represent"
   | "secret.list"
   /** Searches the web or reads a public page, from the server (D-275). */
   | "web.search"

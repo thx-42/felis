@@ -17,6 +17,7 @@ export function readsOutside(name: string): boolean {
     isMcpToolName(name) ||
     name === delegateToolName ||
     [
+      "ask_my_spaces",
       "message_agent",
       "propose_goal",
       "read_goal",
