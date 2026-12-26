@@ -63,6 +63,8 @@ export type PermissionRequest = {
   idleReview?: { mode: IdleReviewMode; inReview: boolean } | undefined;
   /** For `owner.represent`: what its owner lets it do in that workspace (D-427). */
   represents?: "report" | "prepare" | "answer" | undefined;
+  /** For `owner.accept`: the action it would say yes to, if its owner lets it. */
+  accepts?: string | undefined;
   /** Who the agent works for; left out, the requester of the running turn. */
   requester?: Requester | undefined;
 };
@@ -218,6 +220,8 @@ function projectVerdict({
   return powers?.access === "ask" ? "ask" : "allow";
 }
 
+const acceptable = ["computer.write", "project.write"] as const;
+
 const managing = ["agent.create", "agent.update", "agent.retire"];
 
 /**
@@ -306,6 +310,11 @@ function agentVerdict(request: PermissionRequest): Verdict {
   if (action === "owner.represent") {
     if (request.represents === "answer") return "allow";
     return request.represents === "prepare" ? "ask" : "deny";
+  }
+  // Only a file written: never a command, a push, a payment or a right (D-429).
+  if (action === "owner.accept") {
+    const small = acceptable.some((one) => one === request.accepts);
+    return request.represents === "answer" && small ? "allow" : "deny";
   }
   if (action === "task.delegate") return delegateVerdict(request);
   // A mail leaves felis for good: someone reads it and says yes (D-303).

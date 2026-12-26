@@ -116,6 +116,8 @@ on(/^\/api\/representative$/, () => ({
   agentId: null,
   rhythm: "morning",
   alerts: true,
+  answersAgents: true,
+  accepts: false,
   places: [],
 }));
 on(/^\/api\/representative\/report$/, () => ({

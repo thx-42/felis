@@ -79,6 +79,8 @@ export function startProactive(deps: ProactiveStartDeps) {
     notify: runs.signals.notify,
     onPosted: deps.onPosted,
     onUrgent: deps.onUrgent,
+    onAnswered: runs.respond,
+    decide: runs.decide,
     held: deps.held,
   });
   representatives.start();

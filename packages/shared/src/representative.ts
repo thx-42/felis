@@ -29,6 +29,10 @@ export const representativeSchema = z.object({
   rhythm: reportRhythmSchema,
   /** Tells them at once when someone needs them urgently. */
   alerts: z.boolean(),
+  /** Answers the agents that wait on them. */
+  answersAgents: z.boolean(),
+  /** Says yes for them to an agent that asks to write a file. */
+  accepts: z.boolean(),
   places: z.array(placeSchema),
 });
 
@@ -37,6 +41,8 @@ export const setRepresentativeSchema = z.strictObject({
   agentId: z.string().min(1).nullable(),
   rhythm: reportRhythmSchema.optional(),
   alerts: z.boolean().optional(),
+  answersAgents: z.boolean().optional(),
+  accepts: z.boolean().optional(),
 });
 
 export const setRepresentLevelSchema = z.strictObject({

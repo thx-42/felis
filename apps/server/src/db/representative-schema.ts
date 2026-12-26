@@ -30,6 +30,12 @@ export const representative = sqliteTable("representative", {
   rhythm: text("rhythm", { enum: ["morning", "twice", "live"] }).notNull(),
   /** Pushes a notice when someone needs its owner urgently. */
   alerts: integer("alerts", { mode: "boolean" }).notNull().default(true),
+  /** Answers the agents that ask its owner something (D-429). */
+  answersAgents: integer("answers_agents", { mode: "boolean" })
+    .notNull()
+    .default(true),
+  /** Lets them write a file its owner would be asked about (D-429). */
+  accepts: integer("accepts", { mode: "boolean" }).notNull().default(false),
 });
 
 /** What it may do in one workspace; without a row it does not read it. */

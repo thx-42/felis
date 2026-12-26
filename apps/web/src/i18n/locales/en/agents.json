@@ -264,6 +264,11 @@
       "live": "As it goes"
     },
     "alerts": "Tell me when it is urgent",
-    "alertsText": "It reads a message that names or answers you right away."
+    "alertsText": "It reads a message that names or answers you right away.",
+    "also": "In your place, it can also",
+    "agents": "Answer questions from agents",
+    "agentsText": "When it already knows your answer, in the spaces where it replies alone. Elsewhere, it prepares it.",
+    "accepts": "Let an agent write a file",
+    "acceptsText": "In the spaces where it replies alone, if you asked for that work. It always asks you before running a command, paying, sending or granting a right."
   }
 }

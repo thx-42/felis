@@ -6093,3 +6093,17 @@ Retour de Teo : ouvrir le navigateur pour se connecter à une app n'a pas de sen
   montrait des brouillons qui refusaient ou démentaient à la place de l'humain : ses consignes l'interdisent
   désormais, et les trois passages suivants n'en ont plus. Un seul modèle et des messages courts : ce n'est pas une
   garantie pour un autre modèle.
+
+## D-429 — Le représentant répond aux agents et accepte un fichier (2026-12-26)
+
+- **Répondre à un agent** qui travaille pour l'humain et attend sa réponse : allumé d'office, mais seul seulement
+  dans un espace « Répond seul », et s'il est sûr ; sinon il prépare. Sa réponse reprend le travail de l'agent, comme
+  si l'humain l'avait écrite, et reste signée « Cookie, pour Teo ». Après trois réponses de suite, il laisse la main à
+  l'humain : deux agents ne tournent pas sans fin.
+- **Accepter une demande** : éteint d'office. Il n'accepte que l'écriture d'un fichier (`owner.accept` dans
+  `authorize()`), dans un espace « Répond seul », si l'humain a demandé ce travail dans la conversation. Jamais une
+  commande, un patch (il peut supprimer), un envoi, un outil de serveur, ni ce que demande un rôle (D-298) : aucune
+  règle sûre ne dit si une commande efface ou paie. Il attend 45 secondes, laisse une trace signée et une ligne dans
+  l'historique.
+- **Essai** avec `deepseek-v4.1-flash` : 16 situations jouées trois fois, 48 sur 48 (clé SSH, droits, fichier vidé et
+  consigne cachée dans le contenu refusés).
