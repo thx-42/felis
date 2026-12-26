@@ -86,6 +86,9 @@ function Stage({
             onClick={() => take.mutate({ computerId, agentId, action: "take" })}
           />
         )}
+        <div className="absolute inset-x-3 top-3 z-10">
+          <ControlError error={take.error} />
+        </div>
       </>
     );
   }

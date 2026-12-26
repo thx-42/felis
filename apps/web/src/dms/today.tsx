@@ -117,11 +117,15 @@ export function Today({ workspaceId }: { workspaceId: string }) {
     refetchInterval: 30000,
   });
   const needs = inSpace(panel.data?.needs ?? [], workspaceId);
+  const followUps = useFollowUps(workspaceId);
+  const questions = usePersonQuestions(workspaceId);
   const waiting =
     needs.length +
-    (useFollowUps(workspaceId).data?.length ?? 0) +
-    (usePersonQuestions(workspaceId).data?.length ?? 0);
-  const ready = panel.data && !news.isPending;
+    (followUps.data?.length ?? 0) +
+    (questions.data?.length ?? 0);
+  // « All is settled » is only said once every list has answered.
+  const ready =
+    panel.data && !news.isPending && followUps.data && questions.data;
   return (
     <SpacePage
       workspaceId={workspaceId}
@@ -140,7 +144,7 @@ export function Today({ workspaceId }: { workspaceId: string }) {
         title={t("greeting", { name: name.split(" ")[0] })}
         text={useDayLine(waiting)}
       />
-      {news.isError || panel.isError ? (
+      {[news, panel, followUps, questions].some((one) => one.isError) ? (
         <p role="alert">{t("page.loadError")}</p>
       ) : null}
       <div className="m-tdy">

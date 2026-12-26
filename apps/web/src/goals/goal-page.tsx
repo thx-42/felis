@@ -71,6 +71,10 @@ function Top({ workspaceId, goal, members, action }: Props) {
           {done ? <Dither /> : null}
           <GoalAct {...{ workspaceId, goal, members, action }} whole={false} />
         </div>
+      ) : action.error ? (
+        <p role="alert" className="m-err">
+          {errorText(action.error)}
+        </p>
       ) : null}
     </div>
   );
