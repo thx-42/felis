@@ -9,9 +9,12 @@ import { Hono } from "hono";
 import { readAgentFile } from "../agents/agent-store.ts";
 import { changeAgentFile } from "../agents/change-agent-file.ts";
 import { loadAgentForUser } from "../agents/create-agent.ts";
+import { ownerOfAgent } from "../agents/personal-guard.ts";
+import { lastSeat } from "../computers/agent-seats.ts";
 import { agentInComputer } from "../computers/agent-view.ts";
+import { borrowersOf } from "../computers/borrowed.ts";
 import { allowedComputers } from "../computers/rights.ts";
-import { addComputer } from "../computers/rows.ts";
+import { addComputer, awaitsHuman } from "../computers/rows.ts";
 import type { Computers } from "../computers/service.ts";
 import { writeComputers } from "../computers/set-rights.ts";
 import type { Database } from "../db/database.ts";
@@ -71,6 +74,29 @@ export async function agentAllowed(
   return allowedComputers(header, workspaceComputerIds(db, agent.workspaceId));
 }
 
+/** The workspace's computer its owner's agent is at now, away from home. */
+function borrowedNow(
+  db: Database,
+  computers: Computers,
+  agent: { id: string },
+) {
+  const owner = ownerOfAgent(db, agent.id);
+  if (owner === null) return undefined;
+  for (const one of borrowersOf(db, owner)) {
+    if (one.agentId !== agent.id) continue;
+    const { memberId, workspaceId } = one;
+    const held = computers.leases.heldBy(memberId);
+    // It may have let its place go while it waits for its human.
+    const computerId =
+      held ??
+      (awaitsHuman(db, memberId)
+        ? lastSeat(db, memberId)?.computerId
+        : undefined);
+    if (computerId) return { computerId, memberId, workspaceId };
+  }
+  return undefined;
+}
+
 async function status(
   db: Database,
   computers: Computers | undefined,
@@ -82,14 +108,16 @@ async function status(
     header,
     rows.map((row) => row.id),
   );
-  const computerId = computers
-    ? agentComputer(computers, agent, allowed)
-    : null;
+  const away = computers && borrowedNow(db, computers, agent);
+  const computerId =
+    away?.computerId ??
+    (computers ? agentComputer(computers, agent, allowed) : null);
   return {
     available: computers !== undefined,
     enabled: header.computer === true,
     access: header.access ?? "full",
     computerId,
+    workspaceId: away?.workspaceId ?? agent.workspaceId,
     computers: rows.map((row, index) => ({
       id: row.id,
       name: row.name,
@@ -100,7 +128,7 @@ async function status(
       computers && computerId
         ? agentInComputer(db, computers, computerId, {
             agentId: agent.id,
-            memberId: agent.memberId,
+            memberId: away?.memberId ?? agent.memberId,
           })
         : null,
   };

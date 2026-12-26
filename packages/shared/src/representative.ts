@@ -33,6 +33,8 @@ export const representativeSchema = z.object({
   answersAgents: z.boolean(),
   /** Says yes for them to an agent that asks to write a file. */
   accepts: z.boolean(),
+  /** Works on the computers of the workspace it is in, not on its own. */
+  computers: z.boolean(),
   places: z.array(placeSchema),
 });
 
@@ -43,6 +45,7 @@ export const setRepresentativeSchema = z.strictObject({
   alerts: z.boolean().optional(),
   answersAgents: z.boolean().optional(),
   accepts: z.boolean().optional(),
+  computers: z.boolean().optional(),
 });
 
 export const setRepresentLevelSchema = z.strictObject({

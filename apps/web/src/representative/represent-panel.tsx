@@ -145,6 +145,18 @@ function AlsoMay({
             />
           }
         />
+        <Row
+          title={t("represent.computers")}
+          text={t("represent.computersText")}
+          aside={
+            <Switch
+              label={t("represent.computers")}
+              checked={settings.computers}
+              disabled={set.isPending}
+              onChange={(computers) => set.mutate({ agentId, computers })}
+            />
+          }
+        />
       </Box>
     </>
   );

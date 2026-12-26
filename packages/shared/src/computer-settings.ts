@@ -36,6 +36,8 @@ export const computerStatusSchema = z.object({
   access: z.enum(["full", "ask"]),
   /** The computer whose screen is the agent's: only one it may use. */
   computerId: z.string().nullable(),
+  /** Where that computer is: the agent's home, or a workspace it represents its owner in. */
+  workspaceId: z.string(),
   /** Every computer of its workspace, and whether it may use it. */
   computers: z.array(
     z.object({

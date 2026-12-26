@@ -25,6 +25,7 @@ export function representativeOf(db: Database, userId: string) {
       alerts: representative.alerts,
       answersAgents: representative.answersAgents,
       accepts: representative.accepts,
+      computers: representative.computers,
       homeWorkspaceId: agent.workspaceId,
     })
     .from(representative)
@@ -136,6 +137,7 @@ export function readRepresentative(
     alerts: found?.alerts ?? true,
     answersAgents: found?.answersAgents ?? true,
     accepts: found?.accepts ?? false,
+    computers: found?.computers ?? false,
     places: placesOfUser(db, userId).map(({ readAt: _, ...place }) => place),
   };
 }

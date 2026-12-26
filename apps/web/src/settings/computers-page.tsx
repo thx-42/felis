@@ -115,7 +115,8 @@ function Computers({
           <ComputersList
             workspaceId={workspaceId}
             computers={data.computers}
-            agents={new Map(agents.map((agent) => [agent.id, agent]))}
+            // A representative may work here without being of this workspace.
+            agents={new Map(all.map((agent) => [agent.id, agent]))}
             onOpen={setOpen}
             onWrite={(agentId) => void dm.sendDm(agentId)}
             onAdd={() => setOpen({ kind: "add" })}
@@ -126,6 +127,7 @@ function Computers({
       {open?.kind === "screen" ? (
         <ScreenPanel
           computerId={open.computerId}
+          workspaceId={workspaceId}
           agentId={open.agentId}
           onClose={close}
         />

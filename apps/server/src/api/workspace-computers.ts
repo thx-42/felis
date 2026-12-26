@@ -6,6 +6,7 @@ import {
 import { and, asc, eq, isNull } from "drizzle-orm";
 import { Hono } from "hono";
 import { agentInComputer } from "../computers/agent-view.ts";
+import { borrowersOf } from "../computers/borrowed.ts";
 import { addComputer } from "../computers/rows.ts";
 import type { Computers } from "../computers/service.ts";
 import { agentRights, setComputerRight } from "../computers/set-rights.ts";
@@ -64,6 +65,11 @@ export async function listComputers(
       rows.map((row) => row.id),
     )
   ).filter((right) => known.has(right.agentId));
+  // Their own representative at work here: no one else sees it (D-430).
+  const all = rows.map((row) => row.id);
+  for (const one of borrowersOf(db, userId)) {
+    if (one.workspaceId === workspaceId) rights.push({ ...one, allowed: all });
+  }
   return {
     available: true,
     computers: rows.map((row, index) => ({

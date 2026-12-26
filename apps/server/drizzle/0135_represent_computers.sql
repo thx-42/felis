@@ -1,0 +1,1 @@
+ALTER TABLE `representative` ADD `computers` integer DEFAULT false NOT NULL;

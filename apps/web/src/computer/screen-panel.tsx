@@ -128,13 +128,19 @@ function Stage({
 }
 
 /** The computer shown and who is in it; the agent's own when none is named. */
-function useShown(agentId: string, computerId: string | undefined) {
+type Where = {
+  /** A computer of this workspace; the agent's current one without it. */
+  computerId?: string;
+  workspaceId?: string;
+};
+
+function useShown(agentId: string, { computerId, workspaceId }: Where) {
   const status = useComputer(agentId).data;
   const list = useAgents().data?.agents ?? [];
   const agents: Agents = new Map(list.map((agent) => [agent.id, agent]));
   const wanted = computerId ?? status?.computerId ?? undefined;
   const { data, isPending } = useWorkspaceComputers(
-    agents.get(agentId)?.workspaceId,
+    computerId ? workspaceId : status?.workspaceId,
   );
   const computer = data?.computers.find((one) => one.id === wanted);
   return { agents, computer, isPending };
@@ -169,18 +175,17 @@ function useModal() {
 /** An agent's screen over the whole window, with a chip for each of the others. */
 export function ScreenPanel({
   agentId,
-  computerId,
   onClose,
-}: {
+  ...where
+}: Where & {
   agentId: string;
-  computerId?: string;
   onClose: () => void;
 }) {
   const { t } = useTranslation("computer");
   const frame = useRef<HTMLDivElement>(null);
   const dialog = useModal();
   const [tab, setTab] = useState(agentId);
-  const { agents, computer, isPending } = useShown(agentId, computerId);
+  const { agents, computer, isPending } = useShown(agentId, where);
   const seat = computer?.agents.find((one) => one.agentId === tab);
   const agent = agents.get(tab);
   return (
