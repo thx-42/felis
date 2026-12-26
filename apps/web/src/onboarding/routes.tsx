@@ -6,7 +6,7 @@ import {
 } from "@tanstack/react-router";
 import type { ReactNode } from "react";
 import { AdoptionPage } from "../adoption/adoption-page.tsx";
-import { authClient } from "../auth/client.ts";
+import { isSignedOut } from "../auth/require-session.ts";
 import { BirthPage } from "../birth/birth-page.tsx";
 import { AgentPage } from "./agent-page.tsx";
 import { ProfilePage } from "./profile-page.tsx";
@@ -18,8 +18,7 @@ export function onboardingRoutes<Parent extends AnyRoute>(parent: Parent) {
     getParentRoute: () => parent,
     id: "onboarding",
     beforeLoad: async () => {
-      const session = await authClient.getSession();
-      if (!session.data) throw redirect({ to: "/login" });
+      if (await isSignedOut()) throw redirect({ to: "/login" });
     },
     component: () => <Outlet />,
   });
