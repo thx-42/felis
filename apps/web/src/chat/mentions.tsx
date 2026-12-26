@@ -42,6 +42,10 @@ export const MentionsProvider = MentionsContext.Provider;
 export const useMentionSpace = () =>
   useContext(MentionsContext)?.workspaceId ?? "";
 
+/** Someone of the conversation's space, by their member id. */
+export const useMember = (id: string | undefined) =>
+  useContext(MentionsContext)?.members.find((one) => one.id === id);
+
 const scheme = "#mention-";
 const groupScheme = "#group-";
 

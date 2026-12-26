@@ -33,5 +33,37 @@
   "back": "Back to today",
   "openAgenda": "Agenda",
   "waiting_one": "{{count}} pending request",
-  "waiting_other": "{{count}} pending requests"
+  "waiting_other": "{{count}} pending requests",
+  "report": {
+    "label": "{{name}}’s report",
+    "title": "While you were away",
+    "follows_one": "{{count}} space. Only you read this.",
+    "follows_other": "{{count}} spaces. Only you read this.",
+    "settings": "Set what it does for you",
+    "noSpace": "Tell me which spaces to follow, and I will keep you posted.",
+    "first": "I am reading your spaces. My first report is coming.",
+    "calm": "Nobody is waiting for you. I am keeping an eye out.",
+    "waitsIn_one": "One thing awaits you in {{space}}.",
+    "waitsIn_other": "{{count}} things await you in {{space}}.",
+    "waits_one": "One thing awaits you.",
+    "waits_other": "{{count}} things await you.",
+    "forYou": "for you",
+    "signed": "Signed {{agent}}, for {{owner}}",
+    "draft": "The prepared reply",
+    "mine": "I’ll handle it",
+    "send": "Send",
+    "answer": "Reply",
+    "reading": "{{name}} is reading your spaces…",
+    "askLabel": "Ask {{name}} what happened",
+    "askSend": "Ask",
+    "ask": {
+      "missed": "What did I miss yesterday?",
+      "waiting": "Who is waiting for my answer?",
+      "next": "What is coming up?"
+    },
+    "invite": "{{name}} can represent you",
+    "inviteText": "It reads your spaces and tells you what matters.",
+    "choose": "Choose",
+    "notNow": "Not now"
+  }
 }

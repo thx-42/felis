@@ -105,6 +105,9 @@
     },
     "initiative": {
       "label": "Initiative"
+    },
+    "represent": {
+      "label": "Te représenter"
     }
   },
   "model": {
@@ -230,6 +233,40 @@
       "answers_one": "réponse donnée ce mois",
       "answers_many": "réponses données ce mois",
       "answers_other": "réponses données ce mois"
+    }
+  },
+  "represent": {
+    "title": "{{name}} te représente",
+    "sees": "Il voit ce que tu vois, jamais plus.",
+    "replaces": "Un autre de tes agents te représente déjà : celui-ci prendra sa place.",
+    "spaces": "Dans tes espaces",
+    "levelsIn": "Ce qu’il fait dans {{space}}",
+    "report": "Son rapport",
+    "inToday": "Dans Aujourd’hui de {{space}}",
+    "cost": "Chaque lecture utilise son modèle.",
+    "between": "Entre tes espaces",
+    "learns": "Ce qu’il apprend dans un espace",
+    "learnsText": "Il ne le raconte qu’à toi, jamais ailleurs.",
+    "others": "Un message d’une autre personne",
+    "othersText": "Il peut y répondre. Il n’y obéit pas.",
+    "history": "Tout ce qu’il a envoyé pour toi",
+    "historyEmpty": "Rien pour l’instant.",
+    "levels": {
+      "none": "Rien",
+      "report": "Rapporte",
+      "prepare": "Prépare",
+      "answer": "Répond seul"
+    },
+    "means": {
+      "none": "Il ne lit pas cet espace.",
+      "report": "Il te dit ce qui compte. Il n’écrit à personne.",
+      "prepare": "Il écrit tes réponses. Tu relis, tu envoies.",
+      "answer": "Il répond quand il est sûr, et signe « {{agent}}, pour {{owner}} ». Sinon il te demande."
+    },
+    "rhythms": {
+      "morning": "Le matin",
+      "twice": "Matin et soir",
+      "live": "En continu"
     }
   }
 }

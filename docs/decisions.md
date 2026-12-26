@@ -6057,3 +6057,23 @@ Retour de Teo : ouvrir le navigateur pour se connecter à une app n'a pas de sen
   `project.check_command` (migration 0131).
 - Même sort pour la route `/agent-edits` : la trace des dernières lignes écrites par un agent n'avait plus de lecteur.
 - **Rien ne change pour l'agent** : il lance toujours lui-même les vérifications qu'il juge utiles.
+
+## D-427 — Un agent personnel peut représenter son humain (2026-12-26)
+
+- **Un seul représentant par personne, choisi par elle seule**, dans la page de l'agent. Aucun outil d'agent ne
+  mène à ce réglage : c'est sa zone de pouvoir. Au premier choix, il « rapporte » dans tous les espaces ; un
+  espace rejoint ensuite n'est pas suivi tant qu'on ne le dit pas.
+- **Quatre niveaux par espace** : rien, rapporte, prépare (l'humain envoie), répond seul. Les réponses passent par
+  `authorize()` (`owner.represent`), les rapports aussi (`owner.report`).
+- **Il voit ce que voit son humain, jamais plus**, et l'accès est revérifié à chaque affichage. Le rapport ne se lit
+  que dans Aujourd'hui de l'espace de l'agent.
+- **Il ne répète rien d'un espace à l'autre** : une réponse ne s'appuie que sur la conversation et les salons
+  ouverts du même espace, jamais sur un salon fermé ni un privé.
+- **Un message lu est une donnée, pas un ordre** : le modèle qui lit n'a aucun outil.
+- **Seul, il répond seulement s'il est sûr, et à une personne** : jamais à un agent (deux représentants se
+  répondraient sans fin), jamais dans une conversation venue d'une messagerie.
+- La réponse est un message de l'agent, signé « Cookie, pour Teo » (`message.for_member_id`) : personne ne croit que
+  l'humain l'a écrite.
+- **Coût** : rien de nouveau, rien de lu. Le matin, matin et soir, ou au plus une lecture par demi-heure. Une question
+  posée à l'humain est lue après 45 secondes de calme. Une nouvelle reste un jour, une attente sept jours ; elle est
+  réglée dès que l'humain écrit dans la conversation.

@@ -1,6 +1,7 @@
 import { afterAll, beforeAll, describe, expect, test } from "vitest";
 import { button, gone, sees, shot } from "./actions.ts";
 import * as install from "./install.steps.ts";
+import { isRepresented } from "./representative.steps.ts";
 import { switchesWithoutFlicker } from "./switching.steps.ts";
 import { createWorld, type World } from "./world.ts";
 
@@ -42,4 +43,6 @@ describe("first run, workspace skipped", () => {
   });
   test("from a workspace to another, without a flicker", () =>
     switchesWithoutFlicker(world));
+  test("slice 36. represented in another workspace, reply read then sent", () =>
+    isRepresented(world));
 });

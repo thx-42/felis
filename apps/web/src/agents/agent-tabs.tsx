@@ -15,6 +15,7 @@ export const agentTabs = [
   "library",
   "tools",
   "answers",
+  "represent",
   "computer",
   "initiative",
 ] as const;
@@ -28,10 +29,10 @@ export const agentSearchSchema = z.object({
   note: z.string().optional().catch(undefined),
 });
 
-/** A personal agent alone has notes of its own; the others write in the space's. */
+/** A personal agent alone has notes of its own, and an owner to represent. */
 export function visibleAgentTabs(personal: boolean): readonly AgentTab[] {
   if (personal) return agentTabs;
-  return agentTabs.filter((tab) => tab !== "library");
+  return agentTabs.filter((tab) => tab !== "library" && tab !== "represent");
 }
 
 const icons: Record<AgentTab, IconName> = {
@@ -43,6 +44,7 @@ const icons: Record<AgentTab, IconName> = {
   library: "note",
   tools: "all",
   answers: "msg",
+  represent: "ppl",
   computer: "screen",
   initiative: "sun",
 };
