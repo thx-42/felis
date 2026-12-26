@@ -25,6 +25,28 @@
       order: 1;
     }
   }
+  .m-p .m-library-tabs,
+  .m-fbar > .m-chips,
+  .m-factions {
+    flex-wrap: wrap;
+  }
+  .m-p .m-library-tabs button {
+    flex: 1 0 30%;
+    padding: 0 5px;
+  }
+  .m-fbar > .m-chips button {
+    max-width: 100%;
+    white-space: normal;
+    overflow-wrap: anywhere;
+  }
+  .m-p .m-filed .m-row .m-tx b {
+    flex-direction: column;
+    gap: 2px;
+  }
+  .m-p .m-fbar > .m-chips button {
+    min-height: 42px;
+    padding-inline: 8px;
+  }
   .m-d .m-fbar {
     display: flex;
     flex-wrap: wrap;
@@ -237,6 +259,9 @@
   .m-fsheet .m-factions {
     flex: none;
     margin: 0;
+  }
+  .m-p .m-factions {
+    margin-block: 0 12px;
   }
   .m-p .m-factions > * {
     flex: 1;

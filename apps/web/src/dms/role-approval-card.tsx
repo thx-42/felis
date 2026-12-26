@@ -42,7 +42,7 @@ export function RoleApprovalCard({ need }: { need: Approval }) {
       agent={need.agent}
       title={t("roleApproval.ask", { name, summary: need.call.summary })}
     >
-      <p className="text-sm text-ink-3">
+      <p className="text-sm text-ink-2">
         {role.mode === "all"
           ? t("roleApproval.all", {
               yes: role.yes,
@@ -66,7 +66,7 @@ export function RoleApprovalCard({ need }: { need: Approval }) {
               disabled={decide.isPending}
               onClick={() => vote("deny")}
             >
-              {t("roleApproval.deny")}
+              {t("deny")}
             </Button>
             <Button
               size="key"
@@ -74,7 +74,7 @@ export function RoleApprovalCard({ need }: { need: Approval }) {
               disabled={decide.isPending}
               onClick={() => vote("allow")}
             >
-              {t("roleApproval.allow")}
+              {t("allow")}
             </Button>
           </div>
         </>

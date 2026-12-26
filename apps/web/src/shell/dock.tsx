@@ -3,7 +3,7 @@ import { useTranslation } from "react-i18next";
 import { AgentLink } from "../dms/agent-link.tsx";
 import { UnreadDot } from "../dms/unread-dot.tsx";
 import { Icon, type IconName } from "../kit/icon.tsx";
-import { useNeedsBySpace } from "../panel/needs-badge.tsx";
+import { useTodayRequests } from "../panel/needs-badge.tsx";
 import { Face } from "./faces.tsx";
 import { toolAt } from "./tools.ts";
 import { useMainAgent } from "./use-main-agent.ts";
@@ -63,7 +63,7 @@ export function Dock({
 }) {
   const { t } = useTranslation("shell");
   const pathname = useRouterState({ select: (s) => s.location.pathname });
-  const needs = useNeedsBySpace()[workspaceId] ?? 0;
+  const needs = useTodayRequests(workspaceId).waiting;
   const here = placeOf(pathname);
   const count = { messages: unread, today: needs, library: 0, tools: 0 };
   return (

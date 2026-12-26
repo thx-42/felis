@@ -8,15 +8,13 @@ import { Icon } from "../kit/icon.tsx";
 import { PageHead } from "../kit/page.tsx";
 import { api } from "../lib/api.ts";
 import { useMe } from "../onboarding/queries.ts";
-import { usePanel } from "../panel/queries.ts";
-import { usePersonQuestions } from "../people/people-queries.ts";
+import { useTodayRequests } from "../panel/needs-badge.tsx";
 import { PersonQuestions } from "../people/person-questions.tsx";
 import { ReportCard, useReportsIn } from "../representative/report-card.tsx";
 import { Face } from "../shell/faces.tsx";
 import { SpacePage } from "../shell/space-page.tsx";
 import { useMainAgent } from "../shell/use-main-agent.ts";
 import { FollowUps } from "./follow-up-card.tsx";
-import { useFollowUps } from "./follow-up-queries.ts";
 import { ApprovalNeed, QuestionNeed } from "./need-card.tsx";
 import { RoleApprovalCard } from "./role-approval-card.tsx";
 import type { News } from "./today-news.ts";
@@ -111,20 +109,14 @@ function Side({
 export function Today({ workspaceId }: { workspaceId: string }) {
   const { t } = useTranslation(["dms", "common"]);
   const name = useMe().data?.user?.displayName ?? "";
-  const panel = usePanel();
+  const { panel, needs, followUps, questions, waiting } =
+    useTodayRequests(workspaceId);
   const reported = useReportsIn(workspaceId);
   const news = useQuery({
     queryKey: ["panel", "activity"],
     queryFn: () => api("/api/panel/activity", activitySchema),
     refetchInterval: 30000,
   });
-  const needs = inSpace(panel.data?.needs ?? [], workspaceId);
-  const followUps = useFollowUps(workspaceId);
-  const questions = usePersonQuestions(workspaceId);
-  const waiting =
-    needs.length +
-    (followUps.data?.length ?? 0) +
-    (questions.data?.length ?? 0);
   // « All is settled » is only said once every list has answered.
   const ready =
     panel.data && !news.isPending && followUps.data && questions.data;

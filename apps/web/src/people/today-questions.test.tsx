@@ -11,6 +11,7 @@ import { act } from "react";
 import { createRoot } from "react-dom/client";
 import { afterEach, expect, test, vi } from "vitest";
 import { Today } from "../dms/today.tsx";
+import { Dock } from "../shell/dock.tsx";
 
 Object.assign(globalThis, { IS_REACT_ACT_ENVIRONMENT: true });
 
@@ -99,6 +100,7 @@ async function show(
     component: () => (
       <QueryClientProvider client={client}>
         <Today workspaceId="w1" />
+        <Dock workspaceId="w1" unread={0} />
       </QueryClientProvider>
     ),
   });
@@ -136,6 +138,10 @@ test("a question card in Today sends yes to the answer route", async () => {
       (root.textContent?.includes("Faut-il retenir ce fait sur Léa ?") ??
         false),
   );
+  expect(root.textContent).toContain("une réponse à donner");
+  expect(
+    root.querySelector("[data-dock] a[href$='/today'] .m-n")?.textContent,
+  ).toBe("1");
   const yes = [...root.querySelectorAll("button")].find(
     (button) => button.textContent === "Oui",
   );
@@ -169,6 +175,10 @@ test("a 409 answer says it was already answered", async () => {
   const calls: Call[] = [];
   const root = await show(calls, true);
   await waitFor(() => root.textContent?.includes("Je note ça ?") ?? false);
+  expect(root.textContent).toContain("une réponse à donner");
+  expect(
+    root.querySelector("[data-dock] a[href$='/today'] .m-n")?.textContent,
+  ).toBe("1");
   const yes = [...root.querySelectorAll("button")].find(
     (button) => button.textContent === "Oui",
   );

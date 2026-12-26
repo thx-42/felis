@@ -46,8 +46,6 @@
     "ask": "{{name}} me pide: {{summary}}. ¿Lo hago?",
     "first": "La primera respuesta cuenta; los demás verán quién ha decidido.",
     "all": "Todos deben estar de acuerdo: {{yes}} de {{total}} han aceptado. Basta con un solo rechazo.",
-    "allow": "Sí, adelante",
-    "deny": "No",
     "noted": "Tu respuesta está anotada.",
     "someone": "Alguien"
   },
