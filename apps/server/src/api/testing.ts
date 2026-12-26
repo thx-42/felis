@@ -95,7 +95,8 @@ async function cleanupServer(
     await codex?.stopAll();
     await database.cleanup();
   } finally {
-    await rm(dataDir, { recursive: true, force: true });
+    // A document still being read can write there meanwhile.
+    await rm(dataDir, { recursive: true, force: true, maxRetries: 5 });
   }
 }
 
