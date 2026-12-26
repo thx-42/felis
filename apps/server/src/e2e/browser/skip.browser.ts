@@ -1,5 +1,6 @@
 import { afterAll, beforeAll, describe, expect, test } from "vitest";
 import { button, gone, sees, shot } from "./actions.ts";
+import { deletesAFile } from "./documents.steps.ts";
 import * as install from "./install.steps.ts";
 import { isRepresented } from "./representative.steps.ts";
 import { switchesWithoutFlicker } from "./switching.steps.ts";
@@ -45,4 +46,6 @@ describe("first run, workspace skipped", () => {
     switchesWithoutFlicker(world));
   test("slice 36. represented in another workspace, reply read then sent", () =>
     isRepresented(world));
+  test("a file deleted by mistake comes back from the trash", () =>
+    deletesAFile(world));
 });

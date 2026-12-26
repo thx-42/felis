@@ -9,6 +9,7 @@ import { errorText } from "../settings/errors.ts";
 import { useAsk } from "../shell/use-ask.ts";
 import { Button } from "../ui/button.tsx";
 import { documentFileUrl, useRetryDocument } from "./document-queries.ts";
+import type { AskDelete } from "./file-actions.tsx";
 import { titleOf } from "./file-filters.ts";
 import { FilePreview, isReadable, ReadText } from "./file-preview.tsx";
 import type { LibraryScope } from "./queries.ts";
@@ -69,13 +70,15 @@ export function Original({
   );
 }
 
-/** What can be done with the file: read it again, or talk about it. */
+/** What can be done with the file: read it again, talk about it or delete it. */
 export function SheetActions({
   scope,
   doc,
+  onDelete,
 }: {
   scope: LibraryScope;
   doc: DocumentDetail;
+  onDelete: AskDelete;
 }) {
   const { t } = useTranslation("rooms");
   const retry = useRetryDocument(scope, doc.path);
@@ -107,6 +110,14 @@ export function SheetActions({
           }
         >
           {t("library.files.sheet.talk")}
+        </Button>
+        <Button
+          variant="ghost"
+          size={desktop ? "sm" : "key"}
+          className="text-danger"
+          onClick={() => onDelete({ path: doc.path, title: titleOf(doc) })}
+        >
+          {t("library.files.trash.deleteMenu")}
         </Button>
       </div>
       {failure ? (

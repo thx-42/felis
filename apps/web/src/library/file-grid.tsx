@@ -4,6 +4,7 @@ import { Dither } from "../kit/bits.tsx";
 import { hueFor } from "../kit/hash-hue.ts";
 import { skin } from "../kit/hue.ts";
 import { documentFileUrl } from "./document-queries.ts";
+import { type AskDelete, FileActions } from "./file-actions.tsx";
 import { titleOf } from "./file-filters.ts";
 import { documentDate } from "./file-format.ts";
 import { StageMark } from "./file-progress.tsx";
@@ -57,31 +58,35 @@ export function FileGrid({
   scope,
   documents,
   onOpen,
+  onDelete,
 }: {
   scope: LibraryScope;
   documents: readonly DocumentSummary[];
   onOpen: (path: string) => void;
+  onDelete: AskDelete;
 }) {
   const { i18n } = useTranslation("rooms");
   return (
     <div className="m-gridf">
       {documents.map((doc) => (
-        <button key={doc.path} type="button" onClick={() => onOpen(doc.path)}>
-          <Vignette scope={scope} doc={doc} />
-          <span className="m-tt">
-            {titleOf(doc)}
-            <small>
-              {[doc.type, documentDate(doc.date, i18n.language)]
-                .filter(Boolean)
-                .join(", ") || fileLine(doc)}
-            </small>
-            <StageMark
-              stage={doc.stage}
-              position={doc.position}
-              waiting={doc.status === "waiting"}
-            />
-          </span>
-        </button>
+        <FileActions key={doc.path} doc={doc} onDelete={onDelete}>
+          <button type="button" onClick={() => onOpen(doc.path)}>
+            <Vignette scope={scope} doc={doc} />
+            <span className="m-tt">
+              {titleOf(doc)}
+              <small>
+                {[doc.type, documentDate(doc.date, i18n.language)]
+                  .filter(Boolean)
+                  .join(", ") || fileLine(doc)}
+              </small>
+              <StageMark
+                stage={doc.stage}
+                position={doc.position}
+                waiting={doc.status === "waiting"}
+              />
+            </span>
+          </button>
+        </FileActions>
       ))}
     </div>
   );

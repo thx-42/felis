@@ -13,6 +13,7 @@ import { Row } from "../kit/row.tsx";
 import { errorText } from "../settings/errors.ts";
 import { DocumentPeopleDialog } from "./document-people-dialog.tsx";
 import { useDocument } from "./document-queries.ts";
+import type { AskDelete } from "./file-actions.tsx";
 import { documentDate } from "./file-format.ts";
 import { Original, SheetActions } from "./file-original.tsx";
 import { ReadingSteps } from "./file-progress.tsx";
@@ -151,7 +152,11 @@ function Marks({ doc }: { doc: DocumentDetail }) {
   );
 }
 
-function SheetBody({ onBack, ...props }: SheetProps & { onBack: () => void }) {
+function SheetBody({
+  onBack,
+  onDelete,
+  ...props
+}: SheetProps & { onBack: () => void; onDelete: AskDelete }) {
   const { workspaceId, doc, query } = props;
   const { t } = useTranslation("rooms");
   const desktop = useDesktop();
@@ -160,7 +165,9 @@ function SheetBody({ onBack, ...props }: SheetProps & { onBack: () => void }) {
   );
   const title = <SheetTitle scope={workspaceId} doc={doc} />;
   const original = <Original scope={workspaceId} doc={doc} query={query} />;
-  const actions = <SheetActions scope={workspaceId} doc={doc} />;
+  const actions = (
+    <SheetActions scope={workspaceId} doc={doc} onDelete={onDelete} />
+  );
   const understood = (
     <>
       {doc.stage === "done" ? null : (
@@ -203,11 +210,13 @@ export function FileSheet({
   path,
   query,
   onBack,
+  onDelete,
 }: {
   workspaceId: string;
   path: string;
   query: string;
   onBack: () => void;
+  onDelete: AskDelete;
 }) {
   const { t } = useTranslation(["rooms", "common"]);
   const detail = useDocument(workspaceId, path);
@@ -218,6 +227,7 @@ export function FileSheet({
         doc={detail.data}
         query={query}
         onBack={onBack}
+        onDelete={onDelete}
       />
     );
   }
