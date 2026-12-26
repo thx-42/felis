@@ -6039,3 +6039,13 @@ Retour de Teo : ouvrir le navigateur pour se connecter à une app n'a pas de sen
   large. Sans demande ni lecture, la liste prend toute la largeur.
 - Les bords de page restent communs à tous les écrans : le titre ne saute pas de l'un à l'autre.
 - Réglages et le téléphone ne changent pas : l'essai y faisait perdre de la place.
+
+## D-425 — Le plafond de dépenses compte aussi les sous-agents (2026-12-26)
+
+- Les jetons dépensés hors d'un tour (sous-agents, titres, lecture de documents) étaient enregistrés sans
+  leur modèle. Sans prix saisi à la main sur le compte, ils coûtaient donc 0 $ dans la page d'usage et
+  sous le plafond (D-400). **Le modèle est maintenant gardé** (`provider_usage.model`), et le prix public
+  s'applique comme pour un tour.
+- Les lignes d'avant n'ont pas de modèle : elles restent sans coût, sauf prix saisi à la main.
+- L'alerte « bientôt au plafond » part **une fois par mois, redémarrages compris**
+  (`workspace_ai.near_told_at`) : elle n'était retenue qu'en mémoire.

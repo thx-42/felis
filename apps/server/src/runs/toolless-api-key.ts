@@ -84,12 +84,20 @@ async function askApiKey(
       // Two waits of a minute asked by the provider would outlast the signal.
       ...(asker.quick ? { maxRetries: 1 } : {}),
     });
-    recordProviderUsage(deps.db, asker.named.id, result.totalUsage);
+    recordProviderUsage(
+      deps.db,
+      { id: asker.named.id, model: asker.model },
+      result.totalUsage,
+    );
     return result.output;
   } catch (error) {
     if (!NoObjectGeneratedError.isInstance(error)) throw error;
     // A refused answer was paid for all the same: the cap counts it.
-    recordProviderUsage(deps.db, asker.named.id, error.usage);
+    recordProviderUsage(
+      deps.db,
+      { id: asker.named.id, model: asker.model },
+      error.usage,
+    );
     const answer = asker.lenient ? jsonIn(error.text) : undefined;
     if (answer === undefined) throw error;
     return answer;

@@ -20,7 +20,7 @@ export function monthStart(now: Date): Date {
  */
 export function recordProviderUsage(
   db: Database,
-  providerId: string,
+  account: { id: string; model: string },
   usage: RunUsage | undefined,
   at = new Date(),
 ): void {
@@ -28,7 +28,14 @@ export function recordProviderUsage(
   const outputTokens = usage?.outputTokens ?? 0;
   if (inputTokens + outputTokens === 0) return;
   db.insert(providerSideUsage)
-    .values({ id: newId(), providerId, inputTokens, outputTokens, at })
+    .values({
+      id: newId(),
+      providerId: account.id,
+      model: account.model,
+      inputTokens,
+      outputTokens,
+      at,
+    })
     .run();
 }
 

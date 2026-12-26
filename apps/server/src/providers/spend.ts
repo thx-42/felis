@@ -1,7 +1,7 @@
 import type { AiSettingsView } from "@felis/shared";
-import { eq, inArray } from "drizzle-orm";
+import { and, eq, inArray, isNull, lt, or } from "drizzle-orm";
 import type { Database } from "../db/database.ts";
-import { provider, run } from "../db/schema.ts";
+import { provider, run, workspaceAi } from "../db/schema.ts";
 import { AppError } from "../errors.ts";
 import { aiSettingsOf } from "./ai-settings.ts";
 import type { Pricing } from "./pricing.ts";
@@ -10,17 +10,33 @@ import { turnStarted } from "./turn-started.ts";
 import {
   costFor,
   isSubscription,
-  manualPrice,
   type ProviderRow,
+  priceFor,
   selectRuns,
   selectSideUsage,
   usageTokens,
 } from "./usage-report-range.ts";
 import { accountsOf } from "./usage-report-shares.ts";
 
-/** A space is told once a month that its cap is near. */
 const warnAt = 0.8;
-const warned = new Map<string, number>();
+
+/** A space is told once a month that its cap is near, restarts included. */
+function tellsNear(db: Database, workspaceId: string, now: Date): boolean {
+  const { changes } = db
+    .update(workspaceAi)
+    .set({ nearToldAt: now })
+    .where(
+      and(
+        eq(workspaceAi.workspaceId, workspaceId),
+        or(
+          isNull(workspaceAi.nearToldAt),
+          lt(workspaceAi.nearToldAt, monthStart(now)),
+        ),
+      ),
+    )
+    .run();
+  return changes > 0;
+}
 
 /**
  * What the accounts billed by use cost a space since the month began, in
@@ -43,14 +59,14 @@ export function monthSpend(
     const source = billed.get(row.providerId);
     if (!source) continue;
     const { input, output } = usageTokens(row.usageJson);
-    const price = manualPrice(source) ?? pricing?.priceOf(row.model) ?? null;
+    const price = priceFor(source, row.model, pricing);
     spent += costFor(price, input, output) ?? 0;
   }
   for (const row of selectSideUsage(db, workspaceId, since, now)) {
     const source = billed.get(row.providerId);
     if (!source) continue;
-    spent +=
-      costFor(manualPrice(source), row.inputTokens, row.outputTokens) ?? 0;
+    const price = priceFor(source, row.model, pricing);
+    spent += costFor(price, row.inputTokens, row.outputTokens) ?? 0;
   }
   return spent;
 }
@@ -71,8 +87,7 @@ export function threadCosts(
   for (const row of rows) {
     if (isSubscription(row.provider)) continue;
     const { input, output } = usageTokens(row.run.usageJson);
-    const price =
-      manualPrice(row.provider) ?? pricing?.priceOf(row.run.model) ?? null;
+    const price = priceFor(row.provider, row.run.model, pricing);
     const cost = costFor(price, input, output);
     if (cost === null) continue;
     costs.set(row.run.threadId, (costs.get(row.run.threadId) ?? 0) + cost);
@@ -113,13 +128,11 @@ export function requireSpendAllowed(
   );
   if (!account || isSubscription(account)) return;
   const spent = monthSpend(db, row.workspaceId, pricing, now);
-  const month = monthStart(now).getTime();
   if (
     warnSpend &&
     spent >= spendCap * warnAt &&
-    warned.get(row.workspaceId) !== month
+    tellsNear(db, row.workspaceId, now)
   ) {
-    warned.set(row.workspaceId, month);
     deps.onNear?.(row.workspaceId, spent, spendCap);
   }
   if (spent < spendCap) return;
