@@ -45,8 +45,6 @@
     "ask": "{{name}} me demande ceci : {{summary}}. Je le fais ?",
     "first": "La première réponse compte ; les autres verront qui a décidé.",
     "all": "Tout le monde doit être d’accord : {{yes}} sur {{total}} ont accepté. Un seul refus suffit.",
-    "allow": "Oui, vas-y",
-    "deny": "Non",
     "noted": "Ta réponse est notée.",
     "someone": "Quelqu’un"
   },

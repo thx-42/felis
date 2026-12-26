@@ -3,14 +3,14 @@ import { useTranslation } from "react-i18next";
 import { GoalsWaiting } from "../goals/goals-waiting.tsx";
 import { Icon } from "../kit/icon.tsx";
 import { cn } from "../lib/cn.ts";
-import { useNeedsBySpace } from "../panel/needs-badge.tsx";
+import { useTodayRequests } from "../panel/needs-badge.tsx";
 import { useSpace } from "../space/queries.ts";
 import { usePinnedTools } from "./pinned-tools.ts";
 import { toolAt, toolsOf } from "./tools.ts";
 
 function Today({ workspaceId, here }: { workspaceId: string; here: boolean }) {
   const { t } = useTranslation("shell");
-  const needs = useNeedsBySpace()[workspaceId] ?? 0;
+  const needs = useTodayRequests(workspaceId).waiting;
   return (
     <Link
       to="/w/$workspaceId/today"

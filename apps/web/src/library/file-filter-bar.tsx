@@ -2,6 +2,7 @@ import type { DocumentSummary } from "@felis/shared";
 import * as Popover from "@radix-ui/react-popover";
 import { type ReactNode, useState } from "react";
 import { useTranslation } from "react-i18next";
+import { useDesktop } from "../kit/device.ts";
 import { Icon } from "../kit/icon.tsx";
 import {
   type DateRange,
@@ -9,7 +10,6 @@ import {
   type FileFilters,
   type FilterOption,
   filterOptions,
-  hasFilters,
   noFilters,
 } from "./file-filters.ts";
 
@@ -121,6 +121,24 @@ function FilterButton({
 const asOptions = (list: readonly FilterOption[]) =>
   list.map((one) => ({ value: one.value, label: one.value, count: one.count }));
 
+function useChoices(documents: readonly DocumentSummary[]) {
+  const { t } = useTranslation("rooms");
+  const options = filterOptions(documents);
+  const dates = dateRanges.map((range: DateRange) => ({
+    value: range,
+    label: t(`library.files.filters.dates.${range}`),
+  }));
+  return {
+    person: asOptions(options.person),
+    type: options.type.map((one) => ({
+      ...one,
+      label: one.value || t("library.files.uncategorized"),
+    })),
+    date: dates,
+    addedBy: asOptions(options.addedBy),
+  };
+}
+
 /** Person, type, date, added by: each narrows the files, a tap clears it. */
 export function FileFilterBar({
   documents,
@@ -135,27 +153,29 @@ export function FileFilterBar({
   children?: ReactNode;
 }) {
   const { t } = useTranslation("rooms");
-  const options = filterOptions(documents);
-  const dates = dateRanges.map((range: DateRange) => ({
-    value: range,
-    label: t(`library.files.filters.dates.${range}`),
-  }));
-  const choices = {
-    person: asOptions(options.person),
-    type: options.type.map((one) => ({
-      ...one,
-      label: one.value || t("library.files.uncategorized"),
-    })),
-    date: dates,
-    addedBy: asOptions(options.addedBy),
-  };
+  const desktop = useDesktop();
+  const [expanded, setExpanded] = useState(false);
+  const active = keys.filter((key) => filters[key] !== null);
+  const choices = useChoices(documents);
   return (
     <div
       role="toolbar"
       aria-label={t("library.files.filters.label")}
       className="m-chips"
     >
-      {keys.map((key) => (
+      {desktop ? null : (
+        <button
+          type="button"
+          aria-expanded={expanded}
+          onClick={() => setExpanded(!expanded)}
+        >
+          {t("library.files.filters.label")}
+          {active.length ? <span>{active.length}</span> : null}
+          <Icon name="down" className={expanded ? "rotate-180" : ""} />
+        </button>
+      )}
+      {desktop ? null : children}
+      {(desktop || expanded ? keys : active).map((key) => (
         <FilterButton
           key={key}
           name={t(`library.files.filters.${key}`)}
@@ -167,12 +187,12 @@ export function FileFilterBar({
           }
         />
       ))}
-      {hasFilters(filters) ? (
+      {active.length > 0 ? (
         <button type="button" onClick={() => onFilters(noFilters)}>
           {t("library.files.filters.clear")}
         </button>
       ) : null}
-      {children}
+      {desktop ? children : null}
     </div>
   );
 }

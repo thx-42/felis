@@ -148,7 +148,7 @@ test("a first answer decides: the card names the asker and sends allow", async (
   );
   expect(root.querySelector("a")).toBeNull();
   await act(async () => {
-    button(root, "Oui, vas-y").click();
+    button(root, "Autoriser").click();
   });
   await waitFor(() =>
     calls.some((call) => call.url === "/api/tool-calls/c1/decision"),
@@ -169,7 +169,7 @@ test("when all must agree, the card counts yes and notes one's answer", async ()
       ) ?? false,
   );
   await act(async () => {
-    button(root, "Oui, vas-y").click();
+    button(root, "Autoriser").click();
   });
   await waitFor(
     () => root.textContent?.includes("Ta réponse est notée.") ?? false,

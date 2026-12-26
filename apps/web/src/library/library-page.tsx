@@ -80,6 +80,7 @@ export function LibraryPage(props: LibraryProps) {
     ) : null;
   const views = (
     <Tabs
+      className="m-library-tabs"
       label={t("library.tabsLabel")}
       value={tab === "sessions" ? "files" : tab}
       options={shownTabs.map((id) => ({ id, label: t(`library.tabs.${id}`) }))}

@@ -45,8 +45,6 @@
     "ask": "{{name}} bittet mich darum: {{summary}}. Soll ich es tun?",
     "first": "Die erste Antwort zählt; die anderen sehen, wer entschieden hat.",
     "all": "Alle müssen zustimmen: {{yes}} von {{total}} haben zugestimmt. Ein einziges Nein genügt.",
-    "allow": "Ja, mach es",
-    "deny": "Nein",
     "noted": "Deine Antwort ist notiert.",
     "someone": "Jemand"
   },

@@ -182,9 +182,9 @@ function SheetBody({
         {back}
         {title}
         <Marks doc={doc} />
+        {actions}
         {understood}
         {original}
-        {actions}
       </>
     );
   }

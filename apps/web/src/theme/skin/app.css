@@ -41,6 +41,14 @@
   .m-dock {
     bottom: max(14px, env(safe-area-inset-bottom));
   }
+  @media (max-width: 360px) {
+    .m-dock {
+      left: 6px;
+      right: 6px;
+      grid-template-columns: 1fr 1fr 44px 1fr 1fr;
+      column-gap: 4px;
+    }
+  }
   .m-body {
     max-width: 100%;
   }
@@ -164,6 +172,7 @@
     color: var(--ink);
   }
   .m-mystatus.m-onface {
+    max-width: none;
     display: grid;
     place-items: center;
     width: 28px;
@@ -392,6 +401,14 @@
   }
 
   /* What waits on the left, the day on the right; one column on a phone. */
+  .m-scr .m-ban > .m-dith {
+    --dh: 125px;
+    opacity: 0.26;
+  }
+  .m-tdy .m-need > .m-dith {
+    --dh: 72px;
+    opacity: 0.22;
+  }
   .m-d .m-tdy {
     display: grid;
     grid-template-columns: minmax(0, 8fr) minmax(0, 5fr);

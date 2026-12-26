@@ -1,5 +1,6 @@
 // @vitest-environment happy-dom
 import type { DocumentDetail, DocumentSummary } from "@felis/shared";
+import type { Window as HappyWindow } from "happy-dom";
 import { act } from "react";
 import { expect, test, vi } from "vitest";
 import { FilesTab } from "./files-tab.tsx";
@@ -255,4 +256,22 @@ test("one kind of file filters the list, whatever its case, and the rest comes b
   await act(async () => buttonByText(root, "Type").click());
   await act(async () => buttonByText(document.body, "Facture2").click());
   await waitFor(() => root.querySelectorAll("li").length === 2);
+});
+
+test("on a phone the trash stays visible when filters are folded", async ({
+  onTestFinished,
+}) => {
+  const { happyDOM } = window as typeof window & Pick<HappyWindow, "happyDOM">;
+  const width = window.innerWidth;
+  happyDOM.setViewport({ width: 390 });
+  onTestFinished(() => happyDOM.setViewport({ width }));
+  stub([], [quote, msa]);
+  const root = await show(<FilesTab workspaceId="w1" file={undefined} />);
+  await waitFor(() => root.querySelector(".m-fbar") !== null);
+  const toggle = buttonByText(root, "Filtres");
+  expect(toggle.getAttribute("aria-expanded")).toBe("false");
+  expect(buttonByText(root, "Corbeille")).toBeDefined();
+  await act(async () => toggle.click());
+  expect(toggle.getAttribute("aria-expanded")).toBe("true");
+  expect(buttonByText(root, "Personne")).toBeDefined();
 });
